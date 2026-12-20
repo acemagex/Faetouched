@@ -79,14 +79,20 @@ function insertionPoint(rel, block, cwd) {
 }
 
 function main(argv) {
-  let message = null; let dry = false; const specs = [];
+  let message = null; let dry = false; let allowMain = false; const specs = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '-m') message = argv[++i];
     else if (argv[i] === '--dry-run') dry = true;
+    else if (argv[i] === '--allow-main') allowMain = true;
     else specs.push(argv[i]);
   }
   if (!message || !specs.length) { console.log('usage: node tools/commit-lines.js -m "<message>" [--dry-run] insert:<path>=<block file> | file:<path> ... (see the header of this file)'); return 2; }
   const top = git(['rev-parse', '--show-toplevel']).trim();
+  const branch = sh(['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: top }).out.trim();
+  const origin = sh(['remote', 'get-url', 'origin'], { cwd: top }).out.trim();
+  if (branch === 'main' && /github\.com[:/]acemagex\/Faetouched(?:\.git)?$/i.test(origin) && !allowMain && !dry) {
+    throw new Error('main is protected on GitHub; commit on a feature/task branch and open a Pull Request instead (pass --allow-main only if explicitly intended)');
+  }
   const head = git(['rev-parse', 'HEAD'], { cwd: top }).trim();
 
   // Compute each file's new committed content from HEAD's.

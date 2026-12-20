@@ -295,12 +295,26 @@ function briefTitle(text, given) {
   return t.length > 120 ? `${t.slice(0, 119)}…` : t;
 }
 
+function resolveLocalClaudeFile(root, name) {
+  const direct = path.join(root, '.claude', name);
+  if (fs.existsSync(direct)) return direct;
+  try {
+    const { mainOfTaskFolder } = require('./task.js');
+    const main = mainOfTaskFolder(root);
+    if (main) {
+      const fallback = path.join(main, '.claude', name);
+      if (fs.existsSync(fallback)) return fallback;
+    }
+  } catch { /* ignore */ }
+  return direct;
+}
+
 function loadCfg(root = ROOT) {
-  return JSON.parse(fs.readFileSync(path.join(root, '.claude', 'agy-routes.json'), 'utf8'));
+  return JSON.parse(fs.readFileSync(resolveLocalClaudeFile(root, 'agy-routes.json'), 'utf8'));
 }
 
 function readingFrom(root = ROOT) {
-  const f = path.join(root, '.claude', 'routing-decisions.jsonl');
+  const f = resolveLocalClaudeFile(root, 'routing-decisions.jsonl');
   return fs.existsSync(f) ? latestWeekly(fs.readFileSync(f, 'utf8')) : null;
 }
 
@@ -699,7 +713,7 @@ function runs(args) {
   return 0;
 }
 
-module.exports = { latestWeekly, overflowGate, worktreeProblem, preamble, runArgs, parseArgs, briefTitle, runTree, readRuns, runSummary, runDetails, formatRunList, formatRun, redditQuestion, redditPreamble, redditMissingSections, quotaStop, quotaMessage, QUOTA_EXIT, creativePreamble, creativeMissingSections, creative };
+module.exports = { latestWeekly, overflowGate, worktreeProblem, preamble, runArgs, parseArgs, briefTitle, runTree, readRuns, runSummary, runDetails, formatRunList, formatRun, redditQuestion, redditPreamble, redditMissingSections, quotaStop, quotaMessage, QUOTA_EXIT, creativePreamble, creativeMissingSections, creative, loadCfg, resolveLocalClaudeFile };
 
 if (require.main === module) {
   const args = parseArgs(process.argv.slice(2));

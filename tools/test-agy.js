@@ -630,23 +630,27 @@ test('a delegated run gets its role\'s own instructions from routing.json, adapt
     assert.match(preamble('builder', 'm', false, base, '', base), /Do not commit or push\./); // a read run keeps it
     assert.ok(!/subagent's instructions/.test(preamble('analyst', 'm', false, base, '', base)), 'a role with no prompt gets none');
     assert.ok(!/subagent's instructions/.test(preamble('scout', 'm', false, base, '', path.join(base, 'nowhere'))), 'no routing.json, no prompt');
-    // The real file has a prompt for every role agy-routes.json routes.
-    const real = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'routing.json'), 'utf8')).agents;
-    const routed = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'agy-routes.json'), 'utf8')).roles);
-    // A route that stands in for another agent (`as`, B-115) takes that agent's prompt.
-    const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'agy-routes.json'), 'utf8')).roles;
-    const agentOf = (r) => cfg[r].as || r;
-    for (const r of routed) assert.ok(real[agentOf(r)] && real[agentOf(r)].prompt, `routing.json has no prompt for ${r} (agent ${agentOf(r)})`);
-    // A write role's real prompt, adapted, must not forbid the commit its run makes.
-    for (const r of routed.filter((x) => cfg[x].write)) {
-      const p = preamble(agentOf(r), 'm', true, 'C:/wt', 'task/B-1', path.join(__dirname, '..'));
-      assert.ok(!/(do not|don't|never)\s+commit/i.test(p), `the ${r} write-run preamble still forbids committing`);
-      assert.match(p, new RegExp(`The ${agentOf(r)} subagent's instructions`));
+    // The real file has a prompt for every role agy-routes.json routes (when present locally).
+    const { loadCfg, resolveLocalClaudeFile } = require('./agy.js');
+    const routesFile = resolveLocalClaudeFile(path.join(__dirname, '..'), 'agy-routes.json');
+    if (fs.existsSync(routesFile)) {
+      const real = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'routing.json'), 'utf8')).agents;
+      const cfg = loadCfg(path.join(__dirname, '..')).roles;
+      const routed = Object.keys(cfg);
+      // A route that stands in for another agent (`as`, B-115) takes that agent's prompt.
+      const agentOf = (r) => cfg[r].as || r;
+      for (const r of routed) assert.ok(real[agentOf(r)] && real[agentOf(r)].prompt, `routing.json has no prompt for ${r} (agent ${agentOf(r)})`);
+      // A write role's real prompt, adapted, must not forbid the commit its run makes.
+      for (const r of routed.filter((x) => cfg[x].write)) {
+        const p = preamble(agentOf(r), 'm', true, 'C:/wt', 'task/B-1', path.join(__dirname, '..'));
+        assert.ok(!/(do not|don't|never)\s+commit/i.test(p), `the ${r} write-run preamble still forbids committing`);
+        assert.match(p, new RegExp(`The ${agentOf(r)} subagent's instructions`));
+      }
+      // The suite's builds: a write route on Opus that reads the builder's instructions.
+      assert.strictEqual(cfg['suite-builder'].as, 'builder');
+      assert.strictEqual(cfg['suite-builder'].write, true);
+      assert.match(cfg['suite-builder'].model, /^claude-opus-/);
     }
-    // The suite's builds: a write route on Opus that reads the builder's instructions.
-    assert.strictEqual(cfg['suite-builder'].as, 'builder');
-    assert.strictEqual(cfg['suite-builder'].write, true);
-    assert.match(cfg['suite-builder'].model, /^claude-opus-/);
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

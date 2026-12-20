@@ -50,7 +50,9 @@ const PRIVATE_ONLY_PATTERNS = [
   /^\.claude\/fable-week\.md$/,
   /^\.claude\/agy-routes\.json$/,
   /^\.claude\/settings\.local\.json$/,
+  /^\.claude\/scheduled_tasks\.lock$/,
   /^reference\/sessions\//,
+  /^reference\/research\/2026-12-11-rift-wizard-mechanics\.md$/,
 ];
 
 function globToRegExp(glob) {

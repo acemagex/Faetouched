@@ -1,20 +1,17 @@
-// One worktree and branch per task (B-048).
+// One worktree and branch per task (B-048; GitHub PR workflow since 2026-12-19).
 //
 // A worktree is a second working folder of the same repository, with its own
-// branch checked out: a session works and commits there while the main folder
-// (the Prism instance the game runs from) stays on main. Commits on a task
-// branch skip the big-commit gate and go into the review queue instead
-// (tools/review-queue.js); the branch merges into main once every commit is
-// cleared.
+// branch checked out: an agent or contributor works and commits there while the
+// main folder (the Prism instance the game runs from) stays clean on main.
 //
-// Usage (from the main folder or any worktree):
-//   node tools/task.js new B-048        make .tasks/B-048 on a new branch task/B-048 from main
-//   node tools/task.js status [B-048]   task worktrees, commits ahead of main, review states
-//   node tools/task.js merge B-048      bring main in, check the reviews, fast-forward main to the branch,
-//                                       then remove the task's folder and branch (B-067; --keep leaves them)
-//                                       (--allow-gate-change, with the author's OK, for a branch that changes the gate: hooks or its tools)
-//   node tools/task.js remove B-048 --yes   delete the worktree and the merged branch by hand (after --keep);
-//                                       git refuses an unmerged branch or a folder with stray files
+// Primary GitHub Issue / PR commands (equal for Claude, Antigravity, and contributors):
+//   node tools/task.js gh-new <issue#>          label status:in-progress, sync Project #1, make .tasks/gh-<N> on task/gh-<N>-<slug>
+//   node tools/task.js gh-pr <issue#>           run tools/verify.js --changed, push branch, open PR closing #<N>
+//   node tools/task.js gh-status                show active task worktrees, open PRs, and in-progress / agent-ready issues
+//   node tools/task.js gh-remove <issue#> --yes safely remove merged worktree & branch after PR lands
+//
+// Legacy pre-GitHub commands (kept for offline tests and historical compatibility):
+//   node tools/task.js new|status|merge|remove <B-NNN>
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -80,8 +77,16 @@ function checkId(id) {
   return id;
 }
 
+function hasProtectedOrigin(cwd) {
+  const url = gitOk(['remote', 'get-url', 'origin'], cwd) || '';
+  return /github\.com[:/]acemagex\/Faetouched(?:\.git)?$/i.test(url);
+}
+
 function cmdNew(id, cwd) {
   checkId(id);
+  if (hasProtectedOrigin(cwd)) {
+    console.log('task: note — `task.js new B-NNN` is the legacy backlog workflow. For GitHub Issues use: node tools/task.js gh-new <issue#>');
+  }
   const main = mainFolder(cwd);
   const branch = `task/${id}`;
   const wt = taskFolder(main, id);
@@ -271,6 +276,14 @@ function carryAlong(main, tip, plan) {
 
 function cmdMerge(id, rest, cwd) {
   checkId(id);
+  if (hasProtectedOrigin(cwd) && !rest.includes('--legacy')) {
+    console.log([
+      `task: \`main\` is protected on GitHub (acemagex/Faetouched); local \`task.js merge\` is retired.`,
+      `Push your branch and open a Pull Request instead: node tools/task.js gh-pr <issue#>`,
+      `(Pass --legacy only if intentionally exercising the offline local merge gate.)`,
+    ].join('\n'));
+    return 1;
+  }
   // Run main's committed task.js unless this already is it. The marker counts
   // only when it points at a tools-<pid> folder this code makes in the queue
   // folder, so setting it by hand doesn't let a branch's own copy decide.
@@ -399,27 +412,66 @@ function cmdRemove(id, args, cwd) {
 }
 
 // GitHub Issue bridge (equal workflow for Claude, Antigravity, and external contributors):
-//   node tools/task.js gh-new <issue#>   fetch issue title, label status:in-progress, make .tasks/gh-<N> on task/gh-<N>-<slug>
-//   node tools/task.js gh-pr  <issue#>   run tools/verify.js --changed, push feature branch, open PR closing #<N>
-//   node tools/task.js gh-status         list open GitHub Issues labelled status:in-progress or agent-ready
+//   node tools/task.js gh-new <issue#>          fetch issue title, label status:in-progress, sync Project #1, make .tasks/gh-<N> on task/gh-<N>-<slug>
+//   node tools/task.js gh-pr  <issue#>          verify clean tree + tools/verify.js --changed, push feature branch, open PR closing #<N>
+//   node tools/task.js gh-status                show active worktrees, open PRs, and in-progress / agent-ready GitHub Issues
+//   node tools/task.js gh-remove <issue#> --yes remove merged .tasks/gh-<N> worktree and local branch safely
 function slugify(s) {
   return String(s || '').toLowerCase().replace(/^\[[^\]]+\]\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'work';
+}
+
+function syncProjectReadiness(num, { statusName, readinessName }, cwd) {
+  try {
+    const itemsRes = spawnSync('gh', ['project', 'item-list', '1', '--owner', 'acemagex', '--limit', '100', '--format', 'json'], { cwd, encoding: 'utf8' });
+    if (itemsRes.status !== 0 || !itemsRes.stdout) return;
+    const item = (JSON.parse(itemsRes.stdout).items || []).find((it) => it.content && String(it.content.number) === String(num));
+    if (!item) return;
+    const projRes = spawnSync('gh', ['project', 'view', '1', '--owner', 'acemagex', '--format', 'json'], { cwd, encoding: 'utf8' });
+    const fieldsRes = spawnSync('gh', ['project', 'field-list', '1', '--owner', 'acemagex', '--format', 'json'], { cwd, encoding: 'utf8' });
+    if (projRes.status !== 0 || fieldsRes.status !== 0) return;
+    const projectId = JSON.parse(projRes.stdout).id;
+    const fields = JSON.parse(fieldsRes.stdout).fields || [];
+    const setOpt = (fieldName, optName) => {
+      if (!optName) return;
+      const f = fields.find((x) => x.name === fieldName);
+      const opt = f && (f.options || []).find((o) => o.name === optName);
+      if (!f || !opt) return;
+      spawnSync('gh', ['project', 'item-edit', '--project-id', projectId, '--id', item.id, '--field-id', f.id, '--single-select-option-id', opt.id], { cwd, encoding: 'utf8' });
+    };
+    setOpt('Status', statusName);
+    setOpt('Readiness', readinessName);
+  } catch {
+    // Non-fatal: external contributors or tokens without project scope still work cleanly.
+  }
 }
 
 function cmdGhNew(num, cwd) {
   if (!/^\d+$/.test(num || '')) throw new Error('give a numeric GitHub Issue number, e.g. node tools/task.js gh-new 42');
   const main = mainFolder(cwd);
+  // Best-effort refresh of origin/main so new branches start current.
+  const fetched = run(['fetch', '--quiet', 'origin', MAIN], main);
+  const startRef = fetched.code === 0 && gitOk(['rev-parse', '-q', '--verify', `refs/remotes/origin/${MAIN}`], main)
+    ? `origin/${MAIN}`
+    : MAIN;
   const view = spawnSync('gh', ['issue', 'view', num, '--json', 'title,url'], { cwd: main, encoding: 'utf8' });
   const info = view.status === 0 ? JSON.parse(view.stdout) : { title: `issue-${num}`, url: `#${num}` };
   const branch = `task/gh-${num}-${slugify(info.title)}`;
   const wt = taskFolder(main, `gh-${num}`);
-  const existing = worktrees(cwd).find((w) => w.path === wt || w.branch === branch);
+  const existing = worktrees(cwd).find((w) => w.path === wt || (w.branch || '').startsWith(`task/gh-${num}-`));
   if (existing) { console.log(`task: issue #${num} already has worktree ${existing.path} (${existing.branch})`); return 0; }
+  if (fs.existsSync(wt)) throw new Error(`${wt} exists but isn't a worktree of ${branch}: inspect it before reusing`);
   const hasBranch = gitOk(['rev-parse', '-q', '--verify', `refs/heads/${branch}`], cwd);
-  const r = hasBranch ? run(['worktree', 'add', wt, branch], main) : run(['worktree', 'add', '-b', branch, wt, MAIN], main);
+  const r = hasBranch ? run(['worktree', 'add', wt, branch], main) : run(['worktree', 'add', '-b', branch, wt, startRef], main);
   if (r.code !== 0) throw new Error(`git worktree add failed:\n${r.out}`);
   spawnSync('gh', ['issue', 'edit', num, '--add-label', 'status:in-progress', '--remove-label', 'status:ready'], { cwd: main, encoding: 'utf8' });
-  console.log(`task: ready for issue #${num} (${info.url})\n  worktree: ${wt}\n  branch:   ${branch}\n  when done: node tools/task.js gh-pr ${num}`);
+  syncProjectReadiness(num, { statusName: 'In Progress', readinessName: 'In Progress' }, main);
+  console.log([
+    `task: ready for issue #${num} (${info.url})`,
+    `  worktree: ${wt}`,
+    `  branch:   ${branch} (from ${startRef})`,
+    `  work with absolute paths or git -C (never cd into the worktree).`,
+    `  when done: node tools/task.js gh-pr ${num}`,
+  ].join('\n'));
   return 0;
 }
 
@@ -429,17 +481,60 @@ function cmdGhPr(num, cwd) {
   const dir = wt ? wt.path : cwd;
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], dir);
   if (branch === MAIN) throw new Error('refusing gh-pr from main; switch to a task/feature branch');
+  const dirty = gitOk(['status', '--porcelain'], dir);
+  if (dirty) throw new Error(`${dir} has uncommitted or untracked changes; commit or clean them before opening a PR`);
   const v = spawnSync(process.execPath, [path.join(dir, 'tools', 'verify.js'), '--changed'], { cwd: dir, stdio: 'inherit' });
   if (v.status !== 0) throw new Error('verify.js --changed failed; fix problems before opening a PR');
   const push = run(['push', '-u', 'origin', branch], dir);
   if (push.code !== 0) throw new Error(`git push failed:\n${push.out}`);
-  const pr = spawnSync('gh', ['pr', 'create', '--fill', '--body', `Closes #${num}\n\nVerified with \`node tools/verify.js --changed\`.`], { cwd: dir, stdio: 'inherit' });
+  const body = [
+    `Closes #${num}`,
+    '',
+    '## Verification',
+    '- [x] `node tools/verify.js --changed` passed',
+  ].join('\n');
+  const pr = spawnSync('gh', ['pr', 'create', '--fill', '--body', body], { cwd: dir, stdio: 'inherit' });
   return pr.status || 0;
 }
 
 function cmdGhStatus(cwd) {
-  const r = spawnSync('gh', ['issue', 'list', '--state', 'open', '--limit', '30'], { cwd, stdio: 'inherit' });
+  const wts = worktrees(cwd).filter((w) => w.branch && w.branch !== MAIN && w.branch !== 'board/room');
+  console.log('=== Local feature/task worktrees ===');
+  if (!wts.length) {
+    console.log('  (none)');
+  } else {
+    for (const w of wts) {
+      const ahead = gitOk(['rev-list', '--count', `${MAIN}..${w.branch}`], cwd) || '?';
+      const behind = gitOk(['rev-list', '--count', `${w.branch}..${MAIN}`], cwd) || '?';
+      const dirty = gitOk(['status', '--porcelain'], w.path) ? '; dirty' : '';
+      console.log(`  ${w.branch} (${ahead} ahead, ${behind} behind ${MAIN}${dirty}) — ${w.path}`);
+    }
+  }
+  console.log('\n=== Open Pull Requests ===');
+  spawnSync('gh', ['pr', 'list', '--state', 'open', '--limit', '20'], { cwd, stdio: 'inherit' });
+  console.log('\n=== Open GitHub Issues (status:in-progress & agent-ready) ===');
+  const r = spawnSync('gh', ['issue', 'list', '--state', 'open', '--search', 'label:status:in-progress,agent-ready', '--limit', '30'], { cwd, stdio: 'inherit' });
   return r.status || 0;
+}
+
+function cmdGhRemove(num, args, cwd) {
+  if (!/^\d+$/.test(num || '')) throw new Error('give a numeric GitHub Issue number, e.g. node tools/task.js gh-remove 42 --yes');
+  if (!args.includes('--yes')) throw new Error('rerun with --yes to remove the merged worktree and branch (git refuses unmerged branches or stray files)');
+  const main = mainFolder(cwd);
+  const wt = worktrees(cwd).find((w) => (w.branch || '').startsWith(`task/gh-${num}-`) || w.path === taskFolder(main, `gh-${num}`));
+  const branch = wt ? wt.branch : gitOk(['branch', '--list', `task/gh-${num}-*`, '--format=%(refname:short)'], main);
+  if (wt) {
+    const r = run(['worktree', 'remove', wt.path], main);
+    if (r.code !== 0) throw new Error(`git worktree remove refused:\n${r.out}`);
+    console.log(`task: removed worktree ${wt.path}.`);
+  }
+  if (branch) {
+    const r = run(['branch', '-d', branch], main);
+    if (r.code !== 0) throw new Error(`git branch -d refused (pull main first if PR was just merged):\n${r.out}`);
+    console.log(`task: deleted merged branch ${branch}.`);
+  }
+  if (!wt && !branch) console.log(`task: no local worktree or branch found for issue #${num}.`);
+  return 0;
 }
 
 function main(argv) {
@@ -453,8 +548,9 @@ function main(argv) {
     case 'gh-new': return cmdGhNew(id, cwd);
     case 'gh-pr': return cmdGhPr(id, cwd);
     case 'gh-status': return cmdGhStatus(cwd);
+    case 'gh-remove': return cmdGhRemove(id, rest, cwd);
     default:
-      console.log('usage: node tools/task.js new|status|merge|remove <B-NNN> | gh-new|gh-pr <issue#> | gh-status');
+      console.log('usage: node tools/task.js gh-new|gh-pr <issue#> | gh-remove <issue#> --yes | gh-status | [legacy] new|status|merge|remove <B-NNN>');
       return cmd ? 2 : 0;
   }
 }

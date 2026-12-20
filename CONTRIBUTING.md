@@ -6,7 +6,8 @@ Thanks for helping build Faetouched! Whether you're writing Java for the `suite/
 
 ## 1. Finding Work
 
-- Browse the **GitHub Project Board** and **Issues** tab.
+- Browse the [Faetouched Roadmap & Work Board](https://github.com/users/acemagex/projects/1) (views: **Roadmap**, **In Progress**, **Ready for Contributors**, **Agent-Ready**, **Needs Playtest**) and the **Issues** tab.
+- Read the live [Docs Portal](https://acemagex.github.io/Faetouched/) and [Decision Timeline](https://acemagex.github.io/Faetouched/timeline.html).
 - Good starting labels:
   - `good first issue` / `help wanted` — well-scoped tasks open for community contributors.
   - `agent-ready` — maintainer-verified tasks with clear specs and acceptance criteria suitable for AI-assisted implementation.
@@ -63,8 +64,8 @@ AI-assisted PRs are **welcome**, provided they meet the same engineering bar as 
 
 ## 4. Pull Request Workflow
 
-1. Create a focused branch from `main` (e.g., `fix/142-gas-collector-filter` or `feat/180-qualia-tooltip`).
+1. Create a focused branch from `main` (e.g., `fix/142-gas-collector-filter`, `feat/180-qualia-tooltip`, or `node tools/task.js gh-new <issue#>` for maintainers/local agents using `.tasks/gh-<N>` worktrees).
 2. Commit with clear messages explaining *what* changed and *why*.
 3. Run `node tools/verify.js` (and Gradle builds for Java changes).
-4. Open a Pull Request linking `Closes #<issue>` and fill out the PR template checklist.
+4. Open a Pull Request linking `Closes #<issue>` (or `node tools/task.js gh-pr <issue#>`) and fill out the PR template checklist.
 5. Wait for GitHub Actions CI (`verify` + `gradle`) to turn green and address review feedback cleanly.

@@ -2,7 +2,8 @@
 
 **A Minecraft 1.21.1 NeoForge modpack and standalone custom-mod suite built around tactile crafting, magical craftsmanship, kinetic automation, and fae folklore.**
 
-- **Knowledge & Design Docs:** [knowledge/index.md](knowledge/index.md) · **AI Discovery Map:** [llms.txt](llms.txt)
+- **Docs Portal:** [acemagex.github.io/Faetouched](https://acemagex.github.io/Faetouched/) · **Decision Timeline:** [timeline.html](https://acemagex.github.io/Faetouched/timeline.html) · **AI Discovery Map:** [llms.txt](llms.txt)
+- **Roadmap & Work Board:** [GitHub Project #1](https://github.com/users/acemagex/projects/1) · **Knowledge Index:** [knowledge/index.md](knowledge/index.md)
 - **Commands Reference:** [COMMANDS.md](COMMANDS.md)
 - **Full Mod Catalog:** [knowledge/reference/mod-catalog.md](knowledge/reference/mod-catalog.md) ([CSV](reference/modlist.csv))
 - **Agent Instructions:** [AGENTS.md](AGENTS.md) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)

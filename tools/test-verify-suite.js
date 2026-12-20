@@ -13,6 +13,7 @@ const { checkDocs } = require('./check-docs');
 const { generateAll, run: runGen, shortSummary } = require('./gen-docs-index');
 const { scanText } = require('./id-check');
 const { checkHygiene } = require('./check-repo-hygiene');
+const { exportRef } = require('./prepare-public');
 
 function mkTmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'ft-verify-test-'));
@@ -153,6 +154,34 @@ function runTests() {
   test('shortSummary trims cleanly at sentence boundaries', () => {
     const s = shortSummary('First clean sentence here is just over thirty characters. Second sentence makes it way too long ' + 'x'.repeat(200), 150);
     assert.strictEqual(s, 'First clean sentence here is just over thirty characters.');
+  });
+
+  test('prepare-public exports strictly from HEAD, ignoring dirty working-tree edits and excluded paths', () => {
+    const d = mkTmp();
+    const out = mkTmp();
+    try {
+      execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: d });
+      execFileSync('git', ['config', 'user.name', 'Test'], { cwd: d });
+      execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: d });
+      write(d, 'tools/public-exclude.json', JSON.stringify({ excludePaths: ['.claude/routing-log.md'] }));
+      write(d, 'README.md', 'committed version\n');
+      write(d, '.claude/routing-log.md', 'private log\n');
+      execFileSync('git', ['add', '--', '.'], { cwd: d });
+      execFileSync('git', ['commit', '-q', '-m', 'init'], { cwd: d });
+      // Dirty working-tree modification + untracked file must NOT leak into export.
+      write(d, 'README.md', 'dirty uncommitted edit\n');
+      write(d, 'untracked.txt', 'should not export\n');
+
+      const res = exportRef(d, out, { ref: 'HEAD' });
+      assert.strictEqual(res.copied, 2);
+      assert.strictEqual(res.excluded, 1);
+      assert.strictEqual(fs.readFileSync(path.join(out, 'README.md'), 'utf8'), 'committed version\n');
+      assert.strictEqual(fs.existsSync(path.join(out, 'untracked.txt')), false);
+      assert.strictEqual(fs.existsSync(path.join(out, '.claude/routing-log.md')), false);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+      fs.rmSync(out, { recursive: true, force: true });
+    }
   });
 
   console.log(`\nAll ${passed} tests passed.`);
