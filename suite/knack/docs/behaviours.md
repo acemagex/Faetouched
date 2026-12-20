@@ -1,3 +1,12 @@
+---
+title: "Knack Behaviours & Registration API"
+summary: "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackBehavioursEvent."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/src/main/java/dev/acemagex/knack/api/**
+---
 # Writing a behaviour
 
 A **behaviour** is what a knack does, written in Java by a mod; a pack's knack files name it with their own numbers ([knack files](knack-files.md)). Knack's own are `knack:ramp` and `knack:burst` (Tempo striking (`knack:timed_strike`) left Knack in 0.4.0 (B-181, the author, 2026-12-13); its code, data, tests and page are kept in [suite/archive/tempo](../../archive/tempo/README.md).). A behaviour implements `KnackBehaviour<S>` (`dev.acemagex.knack.api`), where `S` is its own settings record, and is registered once at startup:
@@ -59,7 +68,7 @@ The server accepts a client's "block broken" at 0.7 of its own progress, so a sp
 - Never let the client's own clock start or raise a speed.
 - A `MODE` behaviour sets no speed (0.1.0 and 0.2.0; a stint pauses a mode on the server first).
 
-A behaviour that changes speed with a server-set attribute modifier instead (as the spike showed the game follows, and as Knack's own ramp and burst do) has the client follow the synced attribute, so every fall would reach the client one network delay after the server. The author's call (2026-12-10: "Guard the drop"): the fall is guarded, never accepted as a window. Knack's ramp and burst show how ([the ramp](ramp.md), [the burst](burst.md); the order of events is in `behaviours-plan-0.2.md`, section 2):
+A behaviour that changes speed with a server-set attribute modifier instead (as the spike showed the game follows, and as Knack's own ramp and burst do) has the client follow the synced attribute, so every fall would reach the client one network delay after the server. The author's call (2026-12-10: "Guard the drop"): the fall is guarded, never accepted as a window. Knack's ramp and burst show how ([the ramp](ramp.md), [the burst](burst.md)):
 
 - the server sets the modifier from **its** view, so a fall reaches it a margin late (Knack holds the server's data and `speeding()` for `MARGIN_TICKS`), and keeps a modifier for the margin after its knack leaves the held stack (the server may have replaced the stack before the client knows);
 - the client divides each such modifier down to what **its** view allows, whatever is held (1 for a knack the held stack does not carry, and outside survival), in a `PlayerEvent.BreakSpeed` listener of its own, multiplying by 1 or less: Knack's composition asks only the held stack's knacks, so it cannot see a modifier left on the player.
@@ -89,4 +98,4 @@ Each frame, for each knack the held stack carries (active first), Knack asks `hu
 | The tool leaves the hand, goes in a chest, breaks | keeps running (a run is the player's) | kept | kept |
 | A second tool with the same knack | shares the run | shares | shares |
 
-The full table, with the calls that do each, is section 6 of the [design record](api-sketch-0.1.md).
+See the public Java API in `dev.acemagex.knack.api` for exact method signatures.

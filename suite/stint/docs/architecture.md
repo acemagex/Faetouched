@@ -1,3 +1,12 @@
+---
+title: "Stint Architecture & Public Library API"
+summary: "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/src/main/java/dev/acemagex/stint/api/**
+---
 # Stint Architecture & Library Contract
 
 Stint (`stint`, package `dev.acemagex.stint`, current version `0.13.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
@@ -78,7 +87,7 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 | Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
 | Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
-| Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats.md). |
+| Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats-targets-and-sequences.md). |
 
 **Versioning discipline (`0.x`):** Patch releases (`0.y.z`) never break public signatures, wire payloads, or data/record formats. Minor releases (`0.y`) may add API or make documented breaking changes (with format migration or network version bump and simultaneous rebuild of dependent suite mods).
 

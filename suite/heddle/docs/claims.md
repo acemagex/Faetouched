@@ -1,6 +1,17 @@
+---
+title: "Heddle Input Claims"
+summary: "Band-ordered input claims over block/entity places and kinds so stints (band 20) override spells (band 10) without cross-mod coupling."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/claim/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Input claims: who takes a player's press
 
-Since 0.11.0. When two mods would act on the same press (a stint's vein and a spell's staff), one must step aside. The author's rule (2026-12-12): "I think stint's should take priority over spell, for player inputs. Miscasting a spell when aiming at a garden or vein is much more problematic than the unlikely scenario where you need to cast a spell at the same spot as a garden or stint spot." Heddle keeps one table of the places that take a player's input, so a mod asks the table and never names the mod that claimed. The design record is [api-sketch-0.11.md](api-sketch-0.11.md), section 2.
+Since 0.11.0. When two mods would act on the same press (a stint's vein and a spell's staff), one must step aside. The author's rule (2026-12-12): "I think stint's should take priority over spell, for player inputs. Miscasting a spell when aiming at a garden or vein is much more problematic than the unlikely scenario where you need to cast a spell at the same spot as a garden or stint spot." Heddle keeps one table of the places that take a player's input, so a mod asks the table and never names the mod that claimed.
 
 ## Claiming
 
@@ -53,7 +64,7 @@ Read `ClaimedInput.owner()` only for logs; never name the mod that claimed.
 
 | Mod | Claims | Asks |
 |---|---|---|
-| Stint (0.3.1, B-168) | kinds: the blocks its target files start from, band 20, use, and no entity types (the author's choice A1 (c), 2026-12-12, [api-sketch-0.11.md](api-sketch-0.11.md) section 12); places: each record in play, in its record file and not released (its blocks, its zone and the air above, or its entity), band 20, attack and use; a released record claims nothing | nothing |
+| Stint (0.3.1, B-168) | kinds: the blocks its target files start from, band 20, use, and no entity types (stint band 20 beats spell band 10); places: each record in play, in its record file and not released (its blocks, its zone and the air above, or its entity), band 20, attack and use; a released record claims nothing | nothing |
 | Cantrip (later) | nothing | the staff's item use asks `under(player, USE)` and answers "pass" when claimed above 10, so the click goes on to Heddle's unused right-click and a stint starts; a direct key asks `atHit(player, hit, USE)` and casts nothing when claimed above 10 |
 | Knack | nothing | (it steps aside at the unused right-click by its listener order) |
 

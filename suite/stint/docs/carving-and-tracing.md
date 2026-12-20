@@ -1,3 +1,15 @@
+---
+title: "Stint Carving, Patterns & Tracing"
+summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/src/main/java/dev/acemagex/stint/work/**
+  - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
+depends_on:
+  - suite/stint/docs/architecture.md
+---
 # Carving, Patterns & Tracing
 
 Stint provides two general-purpose crafting mechanics — **`stint:carve`** (chipping a voxel or block workpiece around an inner guide) and **`stint:trace`** (following polylines on a surface) — along with the **`stint:workpiece`** block and in-game **`stint:pattern_editor`**. Neither mechanic names any consumer mod; packs or other suite mods supply patterns, path files, sequences, yields, and failure `remains`.

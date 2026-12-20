@@ -1,9 +1,283 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-20",
-  "doc_count": 56,
-  "total_kb": 313.5,
+  "doc_count": 161,
+  "total_kb": 1073.3,
   "nodes": {
+    "fixes/docs/architecture.md": {
+      "id": "fixes/docs/architecture.md",
+      "title": "Faetouched Fixes Architecture & Gate Rules",
+      "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4731,
+      "kb": 4.6,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
+        "fixes/src/main/java/net/faetouched/fixes/core/**",
+        "fixes/src/main/resources/faetouched_fixes.mixins.json"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0017-faetouched-fixes.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "fixes/docs/development.md",
+        "fixes/docs/runtime-and-ui.md",
+        "fixes/docs/worldgen-and-c2me.md"
+      ],
+      "related_by": []
+    },
+    "fixes/docs/development.md": {
+      "id": "fixes/docs/development.md",
+      "title": "Faetouched Fixes: Development, Building & Testing",
+      "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6064,
+      "kb": 5.9,
+      "depth": 2,
+      "covers": [
+        "fixes/build.gradle",
+        "fixes/gradle.properties",
+        "tools/fixes.js",
+        "tools/test-fixes.js"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/playbooks/tester-pack.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0017-faetouched-fixes.md"
+      ]
+    },
+    "fixes/docs/index.md": {
+      "id": "fixes/docs/index.md",
+      "title": "Faetouched Fixes",
+      "summary": "Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3835,
+      "kb": 3.7,
+      "depth": 2,
+      "covers": [
+        "fixes/gradle.properties",
+        "fixes/src/main/java/net/faetouched/fixes/core/Fixes.java"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0017-faetouched-fixes.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0017-faetouched-fixes.md"
+      ]
+    },
+    "fixes/docs/runtime-and-ui.md": {
+      "id": "fixes/docs/runtime-and-ui.md",
+      "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
+      "summary": "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8603,
+      "kb": 8.4,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/caelus/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/citadel/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/emi/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/registrate/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/signature/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/zombieawareness/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "fixes/docs/worldgen-and-c2me.md": {
+      "id": "fixes/docs/worldgen-and-c2me.md",
+      "title": "Faetouched Fixes: Worldgen, Unium & C2ME Patches",
+      "summary": "Worldgen performance, Unium Dynamic Trees distant previews, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6843,
+      "kb": 6.7,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/unium/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-cantrip.md": {
+      "id": "knowledge/apis/suite-cantrip.md",
+      "title": "Cantrip (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3861,
+      "kb": 3.8,
+      "depth": 1,
+      "covers": [
+        "suite/cantrip/gradle.properties",
+        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-heddle.md": {
+      "id": "knowledge/apis/suite-heddle.md",
+      "title": "Heddle (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4466,
+      "kb": 4.4,
+      "depth": 1,
+      "covers": [
+        "suite/heddle/gradle.properties",
+        "suite/heddle/docs/index.md"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-knack.md": {
+      "id": "knowledge/apis/suite-knack.md",
+      "title": "Knack (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3508,
+      "kb": 3.4,
+      "depth": 1,
+      "covers": [
+        "suite/knack/gradle.properties",
+        "minecraft/kubejs/data/faetouched/knack/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-lode.md": {
+      "id": "knowledge/apis/suite-lode.md",
+      "title": "Lode (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3520,
+      "kb": 3.4,
+      "depth": 1,
+      "covers": [
+        "suite/lode/gradle.properties",
+        "minecraft/kubejs/data/faetouched/lode/**",
+        "minecraft/kubejs/server_scripts/faetouched_dowsing.js"
+      ],
+      "depends_on": [
+        "suite/lode/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-qualia.md": {
+      "id": "knowledge/apis/suite-qualia.md",
+      "title": "Qualia (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4079,
+      "kb": 4,
+      "depth": 1,
+      "covers": [
+        "suite/qualia/gradle.properties",
+        "suite/qualia/docs/index.md"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-stint.md": {
+      "id": "knowledge/apis/suite-stint.md",
+      "title": "Stint (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3902,
+      "kb": 3.8,
+      "depth": 1,
+      "covers": [
+        "suite/stint/gradle.properties",
+        "minecraft/kubejs/data/faetouched/stint/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/apis/suite-trellis.md": {
+      "id": "knowledge/apis/suite-trellis.md",
+      "title": "Trellis (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2899,
+      "kb": 2.8,
+      "depth": 1,
+      "covers": [
+        "suite/trellis/gradle.properties",
+        "suite/trellis/docs/index.md"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/decisions/0001-instance-folder-is-project-root.md": {
       "id": "knowledge/decisions/0001-instance-folder-is-project-root.md",
       "title": "0001 Instance Folder Is Project Root",
@@ -327,7 +601,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2899,
+      "bytes": 2916,
       "kb": 2.8,
       "depth": 1,
       "covers": [
@@ -338,11 +612,14 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/playbooks/faetouched-fixes.md",
-        "knowledge/mods/faetouched_fixes.md",
+        "fixes/docs/index.md",
+        "fixes/docs/development.md",
         "knowledge/decisions/0014-tester-pack-on-packwiz.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "fixes/docs/architecture.md",
+        "fixes/docs/index.md"
+      ],
       "related_by": []
     },
     "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md": {
@@ -1278,6 +1555,1874 @@
         "knowledge/world/worldgen/biomes-and-injectors.md"
       ]
     },
+    "suite/cantrip/docs/architecture.md": {
+      "id": "suite/cantrip/docs/architecture.md",
+      "title": "Cantrip Architecture & Invariants",
+      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7825,
+      "kb": 7.6,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/cantrip/docs/data-formats-spells.md",
+        "suite/cantrip/docs/playable-core.md",
+        "suite/cantrip/docs/rules-engine.md",
+        "suite/cantrip/docs/slice-and-roadmap.md",
+        "suite/cantrip/docs/testing.md"
+      ],
+      "related_by": []
+    },
+    "suite/cantrip/docs/data-formats-enemies.md": {
+      "id": "suite/cantrip/docs/data-formats-enemies.md",
+      "title": "Cantrip Data Formats: Enemies & Displays",
+      "summary": "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break displays, and resistance displays.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4857,
+      "kb": 4.7,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/schemas/kind.schema.json",
+        "suite/cantrip/schemas/type.schema.json",
+        "suite/cantrip/schemas/species.schema.json",
+        "suite/cantrip/schemas/*_display.schema.json"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/enemies-and-break.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/data-formats-spells.md": {
+      "id": "suite/cantrip/docs/data-formats-spells.md",
+      "title": "Cantrip Data Formats: Elements, Gems, Spells & Glyphs",
+      "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 15012,
+      "kb": 14.7,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/schemas/element.schema.json",
+        "suite/cantrip/schemas/tag.schema.json",
+        "suite/cantrip/schemas/gem.schema.json",
+        "suite/cantrip/schemas/spell.schema.json",
+        "suite/cantrip/schemas/glyph.schema.json"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/data-formats-staff-and-curios.md": {
+      "id": "suite/cantrip/docs/data-formats-staff-and-curios.md",
+      "title": "Cantrip Data Formats: Staff Parts, Curios & Statuses",
+      "summary": "Schema-validated JSON formats for Cantrip glyph pairs, frames, woods, enchantments, named effects, curios, statuses, control groups, recharge, and boons.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 14991,
+      "kb": 14.6,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/schemas/pair.schema.json",
+        "suite/cantrip/schemas/frame.schema.json",
+        "suite/cantrip/schemas/wood.schema.json",
+        "suite/cantrip/schemas/enchantment.schema.json",
+        "suite/cantrip/schemas/curio_*.schema.json",
+        "suite/cantrip/schemas/status.schema.json"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/rules-engine.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/enemies-and-break.md": {
+      "id": "suite/cantrip/docs/enemies-and-break.md",
+      "title": "Cantrip Enemies, Break Meter & Reactions",
+      "summary": "Kind/Type/Species taxonomy, 5-step resistance order with 99% Physical ceiling, break meters, enchantment break effects, and weapon hits.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9600,
+      "kb": 9.4,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/rules-engine.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/cantrip/docs/data-formats-enemies.md"
+      ],
+      "related_by": []
+    },
+    "suite/cantrip/docs/index.md": {
+      "id": "suite/cantrip/docs/index.md",
+      "title": "Cantrip Documentation",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.5.0), the carved-staff real-time magic and enemy-break mod.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2286,
+      "kb": 2.2,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/gradle.properties",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-cantrip.md"
+      ],
+      "related_by": []
+    },
+    "suite/cantrip/docs/playable-core.md": {
+      "id": "suite/cantrip/docs/playable-core.md",
+      "title": "Cantrip Playable Core, Workstation & Client UX",
+      "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9491,
+      "kb": 9.3,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/rules-engine.md": {
+      "id": "suite/cantrip/docs/rules-engine.md",
+      "title": "Cantrip Rules Engine",
+      "summary": "Eight elements, unified tags, 19 stats and additive pipeline, 9-step damage function, charges/recharge, events/budgets, curios, and CC clarity.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11306,
+      "kb": 11,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/cantrip/docs/data-formats-staff-and-curios.md",
+        "suite/cantrip/docs/enemies-and-break.md"
+      ],
+      "related_by": []
+    },
+    "suite/cantrip/docs/slice-and-roadmap.md": {
+      "id": "suite/cantrip/docs/slice-and-roadmap.md",
+      "title": "Cantrip Test Slice, Stint Handoffs & Roadmap",
+      "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint carving/tracing Heddle outcomes, and segments 5-7.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8174,
+      "kb": 8,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/resources/cantrip_slice/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/testing.md": {
+      "id": "suite/cantrip/docs/testing.md",
+      "title": "Cantrip Testing & Verification",
+      "summary": "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2624,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/test/java/**",
+        "suite/cantrip/testing/**",
+        "tools/cantrip-mutants.js"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/actions-and-guards.md": {
+      "id": "suite/heddle/docs/actions-and-guards.md",
+      "title": "Heddle World Actions: Block Breaking, Touch Guards & Tool Costs",
+      "summary": "Acting on the world as a player via PlayerActions, TouchGuard event checks, unbreakable breaks, and non-breaking tool costs.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9626,
+      "kb": 9.4,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/action/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/activities.md": {
+      "id": "suite/heddle/docs/activities.md",
+      "title": "Heddle Activities & Player Clock",
+      "summary": "Player activity arbitration, claim exclusivity, priority bands (0-9, 10-19, 20-29), lifecycle rules, and logout-paused player clock.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10531,
+      "kb": 10.3,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/activity/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/architecture.md": {
+      "id": "suite/heddle/docs/architecture.md",
+      "title": "Heddle Architecture & Settled Invariants",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.20.0.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11156,
+      "kb": 10.9,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/heddle/docs/actions-and-guards.md",
+        "suite/heddle/docs/activities.md",
+        "suite/heddle/docs/claims.md",
+        "suite/heddle/docs/client-cues-and-hud.md",
+        "suite/heddle/docs/commands.md",
+        "suite/heddle/docs/data-formats.md",
+        "suite/heddle/docs/describers.md",
+        "suite/heddle/docs/made-notice.md",
+        "suite/heddle/docs/medium.md",
+        "suite/heddle/docs/merging.md",
+        "suite/heddle/docs/player-data.md",
+        "suite/heddle/docs/rules-context.md",
+        "suite/heddle/docs/scenes-props-and-drawings.md",
+        "suite/heddle/docs/schemas.md",
+        "suite/heddle/docs/sync.md",
+        "suite/heddle/docs/targets.md",
+        "suite/heddle/docs/testing.md",
+        "suite/heddle/docs/timed-input.md",
+        "suite/heddle/docs/zone-watches-and-input.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/claims.md": {
+      "id": "suite/heddle/docs/claims.md",
+      "title": "Heddle Input Claims",
+      "summary": "Band-ordered input claims over block/entity places and kinds so stints (band 20) override spells (band 10) without cross-mod coupling.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5817,
+      "kb": 5.7,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/claim/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/client-cues-and-hud.md": {
+      "id": "suite/heddle/docs/client-cues-and-hud.md",
+      "title": "Heddle Client: Block Cues, HUD Row & Settings",
+      "summary": "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 14295,
+      "kb": 14,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/heddle/docs/client-outlines.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/client-outlines.md": {
+      "id": "suite/heddle/docs/client-outlines.md",
+      "title": "Heddle Client: Outlines & See-Through Pass",
+      "summary": "Block outlines, face-set outlines (NEAR/FACING/ALL), occlusion cutout, and Heddle see-through render ordering.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10690,
+      "kb": 10.4,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/client-cues-and-hud.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/commands.md": {
+      "id": "suite/heddle/docs/commands.md",
+      "title": "Heddle Commands",
+      "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, timing/calibration, and test switches.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8307,
+      "kb": 8.1,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/data-formats.md": {
+      "id": "suite/heddle/docs/data-formats.md",
+      "title": "Heddle Data Formats & Version Checks",
+      "summary": "Using DataFormat to enforce integer format versions across suite datapack and resource-pack JSON files.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2284,
+      "kb": 2.2,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/describers.md": {
+      "id": "suite/heddle/docs/describers.md",
+      "title": "Heddle Component Describers",
+      "summary": "Registering and querying per-DataComponentType describers so mods display another mod components without coupling.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2413,
+      "kb": 2.4,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/describe/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/index.md": {
+      "id": "suite/heddle/docs/index.md",
+      "title": "Heddle Documentation",
+      "summary": "Canonical standalone technical documentation for Heddle (0.20.0), the shared library beneath the systems suite.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4389,
+      "kb": 4.3,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/gradle.properties",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-heddle.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/made-notice.md": {
+      "id": "suite/heddle/docs/made-notice.md",
+      "title": "Heddle MadeEvent Notice",
+      "summary": "Firing and handling MadeEvent so mods and scripts transform crafted, processed, or harvested outputs before delivery.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2907,
+      "kb": 2.8,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/MadeEvent.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/medium.md": {
+      "id": "suite/heddle/docs/medium.md",
+      "title": "Heddle Medium Interface",
+      "summary": "Emitting fluids/gases into world cells and reading cell contents through Heddle pluggable medium engine contract.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4890,
+      "kb": 4.8,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/medium/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/merging.md": {
+      "id": "suite/heddle/docs/merging.md",
+      "title": "Heddle Component Mergers & Remainders",
+      "summary": "Multi-portion DataComponentType merging with MergeContext and holder-carried rational remainder tags.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7796,
+      "kb": 7.6,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/merge/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/player-data.md": {
+      "id": "suite/heddle/docs/player-data.md",
+      "title": "Heddle Per-Player Data",
+      "summary": "Persistent per-player data slots with death survival rules and private server-to-player synchronization.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4601,
+      "kb": 4.5,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/PlayerData.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/rules-context.md": {
+      "id": "suite/heddle/docs/rules-context.md",
+      "title": "Heddle Rules: Context, Subjects & Randomness",
+      "summary": "Heddle rule evaluation context, named subjects, deterministic random seeds, block subjects, and dying entities.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9785,
+      "kb": 9.6,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/heddle/docs/rules-custom-types.md",
+        "suite/heddle/docs/rules-vanilla-bridge.md",
+        "suite/heddle/docs/rules-writing.md",
+        "suite/heddle/docs/scripts-rules.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/rules-custom-types.md": {
+      "id": "suite/heddle/docs/rules-custom-types.md",
+      "title": "Heddle Rules: Late Binding & Registering Custom Types",
+      "summary": "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8340,
+      "kb": 8.1,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/rules-context.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/rules-vanilla-bridge.md": {
+      "id": "suite/heddle/docs/rules-vanilla-bridge.md",
+      "title": "Heddle Rules: Vanilla Predicates & Loot Bridge",
+      "summary": "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10314,
+      "kb": 10.1,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/rules-context.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/rules-writing.md": {
+      "id": "suite/heddle/docs/rules-writing.md",
+      "title": "Heddle Rules: Writing Rules in Data",
+      "summary": "Schema-validated JSON syntax and built-in conditions, quantities, and outcomes for writing Heddle rules in datapacks.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10598,
+      "kb": 10.3,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/schemas/rule.schema.json"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/rules-context.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/scenes-picking-and-effects.md": {
+      "id": "suite/heddle/docs/scenes-picking-and-effects.md",
+      "title": "Heddle Scenes: Picking & Effect Slot",
+      "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11533,
+      "kb": 11.3,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/schemas/effect.schema.json",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-props-and-drawings.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/scenes-props-and-drawings.md": {
+      "id": "suite/heddle/docs/scenes-props-and-drawings.md",
+      "title": "Heddle Scenes: Frames, Props, Drawings & Cell Bodies",
+      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters with darkening/grain, and CellGrid bodies.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 12409,
+      "kb": 12.1,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/CellGrid.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/heddle/docs/scenes-picking-and-effects.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/schemas.md": {
+      "id": "suite/heddle/docs/schemas.md",
+      "title": "Heddle JSON Schemas & Validation",
+      "summary": "Using Heddle JSON Schemas for editor validation, embedded jar schemas under META-INF/heddle/schemas/, and doc markers.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5772,
+      "kb": 5.6,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/schemas/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/scripts-rules.md": {
+      "id": "suite/heddle/docs/scripts-rules.md",
+      "title": "Heddle KubeJS Scripts: Rule Types & Evaluation",
+      "summary": "Registering custom condition/quantity/outcome types via HeddleEvents.registerTypes and evaluating rules from KubeJS scripts.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11351,
+      "kb": 11.1,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/kubejs/**",
+        "suite/heddle/typings/heddle.d.ts"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/rules-context.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/heddle/docs/scripts-services.md",
+        "suite/heddle/docs/typings.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/scripts-services.md": {
+      "id": "suite/heddle/docs/scripts-services.md",
+      "title": "Heddle KubeJS Scripts: Medium Engine & Player Helpers",
+      "summary": "Answering Heddle medium cells from KubeJS scripts and calling PlayerActions/activity helpers via the Heddle global.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5611,
+      "kb": 5.5,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/kubejs/**",
+        "suite/heddle/typings/heddle.d.ts"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scripts-rules.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/sync.md": {
+      "id": "suite/heddle/docs/sync.md",
+      "title": "Heddle Sync Channels",
+      "summary": "Registering server-to-client definition sync channels with reload broadcasts and disconnect clear hooks.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3475,
+      "kb": 3.4,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/sync/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/targets.md": {
+      "id": "suite/heddle/docs/targets.md",
+      "title": "Heddle Target Kinds & Anchors",
+      "summary": "Pluggable target kinds (block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8167,
+      "kb": 8,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/target/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/testing.md": {
+      "id": "suite/heddle/docs/testing.md",
+      "title": "Heddle Testing & Verification",
+      "summary": "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3542,
+      "kb": 3.5,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/test/java/**",
+        "suite/heddle/testing/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/timed-input.md": {
+      "id": "suite/heddle/docs/timed-input.md",
+      "title": "Heddle Timed Input",
+      "summary": "Beat-based timed input sessions with real-time client frame judging, server rate bounds, and mining suppression.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8710,
+      "kb": 8.5,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/timed/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/heddle/docs/timing-readout.md"
+      ],
+      "related_by": []
+    },
+    "suite/heddle/docs/timing-readout.md": {
+      "id": "suite/heddle/docs/timing-readout.md",
+      "title": "Heddle Timing Readout & Calibration",
+      "summary": "Client timing diagnostics, CSV logging, sound_on_frame clock alignment, and /heddle calibrate sound|sight workflow.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11953,
+      "kb": 11.7,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimedClient.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/timed-input.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/typings.md": {
+      "id": "suite/heddle/docs/typings.md",
+      "title": "Heddle KubeJS TypeScript Typings",
+      "summary": "Using META-INF/heddle/typings/heddle.d.ts for KubeJS editor autocomplete and automated Java signature verification.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7675,
+      "kb": 7.5,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/typings/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scripts-rules.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/heddle/docs/zone-watches-and-input.md": {
+      "id": "suite/heddle/docs/zone-watches-and-input.md",
+      "title": "Heddle Services: Zone Watches, Worn Equipment & Unused Right-Click",
+      "summary": "Non-chunk-loading ZoneWatches with DisturbanceCause, Worn equipment (Curios hook), and UnusedUseEvent fresh-press reporting.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10463,
+      "kb": 10.2,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/zone/**",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/worn/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/behaviours.md": {
+      "id": "suite/knack/docs/behaviours.md",
+      "title": "Knack Behaviours & Registration API",
+      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackBehavioursEvent.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9356,
+      "kb": 9.1,
+      "depth": 3,
+      "covers": [
+        "suite/knack/src/main/java/dev/acemagex/knack/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/knack/docs/burst.md",
+        "suite/knack/docs/commands.md",
+        "suite/knack/docs/knack-files.md",
+        "suite/knack/docs/ramp.md",
+        "suite/knack/docs/rules.md",
+        "suite/knack/docs/scripts.md",
+        "suite/knack/docs/testing.md"
+      ],
+      "related_by": []
+    },
+    "suite/knack/docs/burst.md": {
+      "id": "suite/knack/docs/burst.md",
+      "title": "Knack Built-In Behaviour: knack:burst",
+      "summary": "Schema-validated JSON settings, activation-only cost rule, cooldowns, and HUD timer for the knack:burst behaviour.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5211,
+      "kb": 5.1,
+      "depth": 3,
+      "covers": [
+        "suite/knack/schemas/settings/burst.schema.json",
+        "suite/knack/src/main/java/dev/acemagex/knack/behaviour/burst/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/commands.md": {
+      "id": "suite/knack/docs/commands.md",
+      "title": "Knack Commands",
+      "summary": "Reference for /knack subcommands: listing, granting, removing, swapping, inspecting runs, and ending active runs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2635,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [
+        "suite/knack/src/main/java/dev/acemagex/knack/command/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/index.md": {
+      "id": "suite/knack/docs/index.md",
+      "title": "Knack Documentation",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.0), data-driven tool abilities with unused-right-click activation.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1847,
+      "kb": 1.8,
+      "depth": 3,
+      "covers": [
+        "suite/knack/gradle.properties",
+        "suite/knack/src/main/java/dev/acemagex/knack/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-knack.md"
+      ],
+      "related_by": []
+    },
+    "suite/knack/docs/knack-files.md": {
+      "id": "suite/knack/docs/knack-files.md",
+      "title": "Knack Data Formats: Knacks & Tool Types",
+      "summary": "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7775,
+      "kb": 7.6,
+      "depth": 3,
+      "covers": [
+        "suite/knack/schemas/knack.schema.json",
+        "suite/knack/schemas/tool_type.schema.json"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/ramp.md": {
+      "id": "suite/knack/docs/ramp.md",
+      "title": "Knack Built-In Behaviour: knack:ramp",
+      "summary": "Schema-validated JSON settings for knack:ramp: active-mining buildup, grace window, block bonus ticks, worn cap, and server HUD bar.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7756,
+      "kb": 7.6,
+      "depth": 3,
+      "covers": [
+        "suite/knack/schemas/settings/ramp.schema.json",
+        "suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/rules.md": {
+      "id": "suite/knack/docs/rules.md",
+      "title": "Knack Heddle Rule Types",
+      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3906,
+      "kb": 3.8,
+      "depth": 3,
+      "covers": [
+        "suite/knack/schemas/rules.schema.json"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/scripts.md": {
+      "id": "suite/knack/docs/scripts.md",
+      "title": "Knack KubeJS Scripting",
+      "summary": "Using Knack read-only helpers and KnackEvents activation/end hooks in KubeJS server scripts.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2855,
+      "kb": 2.8,
+      "depth": 3,
+      "covers": [
+        "suite/knack/src/main/java/dev/acemagex/knack/compat/kubejs/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/knack/docs/typings.md"
+      ],
+      "related_by": []
+    },
+    "suite/knack/docs/testing.md": {
+      "id": "suite/knack/docs/testing.md",
+      "title": "Knack Testing & Verification",
+      "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2410,
+      "kb": 2.4,
+      "depth": 3,
+      "covers": [
+        "suite/knack/src/test/java/**",
+        "tools/knack-mutants.js"
+      ],
+      "depends_on": [
+        "suite/knack/docs/behaviours.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/knack/docs/typings.md": {
+      "id": "suite/knack/docs/typings.md",
+      "title": "Knack KubeJS TypeScript Typings",
+      "summary": "Using META-INF/knack/typings/knack.d.ts for editor autocomplete and automated signature checks.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1318,
+      "kb": 1.3,
+      "depth": 3,
+      "covers": [
+        "suite/knack/typings/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/scripts.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/lode/docs/architecture.md": {
+      "id": "suite/lode/docs/architecture.md",
+      "title": "Lode Architecture, Vein Generation & Dowsing Rod",
+      "summary": "Chunk-complete sealed ore vein generator, chunk attachment record, LodeApi, dowsing rod aiming/closing/blending maths, and /lode commands.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4155,
+      "kb": 4.1,
+      "depth": 3,
+      "covers": [
+        "suite/lode/src/main/java/dev/acemagex/lode/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/lode/docs/testing.md"
+      ],
+      "related_by": []
+    },
+    "suite/lode/docs/data-formats.md": {
+      "id": "suite/lode/docs/data-formats.md",
+      "title": "Lode Data Formats: Veins & Dowsing Rods",
+      "summary": "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10538,
+      "kb": 10.3,
+      "depth": 3,
+      "covers": [
+        "suite/lode/schemas/vein.schema.json",
+        "suite/lode/schemas/rod.schema.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/lode/docs/index.md": {
+      "id": "suite/lode/docs/index.md",
+      "title": "Lode Documentation",
+      "summary": "Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1157,
+      "kb": 1.1,
+      "depth": 3,
+      "covers": [
+        "suite/lode/gradle.properties",
+        "suite/lode/src/main/java/dev/acemagex/lode/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-lode.md"
+      ],
+      "related_by": []
+    },
+    "suite/lode/docs/testing.md": {
+      "id": "suite/lode/docs/testing.md",
+      "title": "Lode Testing & Verification",
+      "summary": "Plain JUnit tests, JSON Schema checks, bare-server runs, Rule 8 world-fault checks, and -Dlode.test=true.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2102,
+      "kb": 2.1,
+      "depth": 3,
+      "covers": [
+        "suite/lode/src/test/java/**",
+        "suite/lode/testing/**"
+      ],
+      "depends_on": [
+        "suite/lode/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/architecture.md": {
+      "id": "suite/qualia/docs/architecture.md",
+      "title": "Qualia Architecture & Settled Invariants",
+      "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9787,
+      "kb": 9.6,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/qualia/docs/carry-rules.md",
+        "suite/qualia/docs/commands.md",
+        "suite/qualia/docs/display.md",
+        "suite/qualia/docs/effects-attributes.md",
+        "suite/qualia/docs/entities.md",
+        "suite/qualia/docs/look-tints.md",
+        "suite/qualia/docs/qualia-files.md",
+        "suite/qualia/docs/recipes.md",
+        "suite/qualia/docs/rules.md",
+        "suite/qualia/docs/schemas.md",
+        "suite/qualia/docs/scripts.md",
+        "suite/qualia/docs/shapes.md",
+        "suite/qualia/docs/testing.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/breeding.md": {
+      "id": "suite/qualia/docs/breeding.md",
+      "title": "Qualia Breeding Rules",
+      "summary": "Schema-validated JSON format for Qualia breeding rules: inheritance, mutations, parent/offspring subjects, and hooks.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8374,
+      "kb": 8.2,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/breeding.schema.json"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/entities.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/carry-formulas-and-hooks.md": {
+      "id": "suite/qualia/docs/carry-formulas-and-hooks.md",
+      "title": "Qualia Carry Rules: Formulas, Machines & Hooks",
+      "summary": "Formula-computed carry outputs, multi-carrier machine examples, and invoking Qualia.carry from crafting, MBD2, scripts, and MadeEvent.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10971,
+      "kb": 10.7,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/carry.schema.json",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/carry/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/carry-rules.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/carry-rules.md": {
+      "id": "suite/qualia/docs/carry-rules.md",
+      "title": "Qualia Carry Rules: Format & Aggregates",
+      "summary": "Schema-validated JSON format for Qualia carry rules, input/output matching, aggregate modes, through filters, and named inputs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9182,
+      "kb": 9,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/carry.schema.json"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/qualia/docs/carry-formulas-and-hooks.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/commands.md": {
+      "id": "suite/qualia/docs/commands.md",
+      "title": "Qualia Commands",
+      "summary": "Server and client /qualia subcommands for inspecting, setting, testing carry/recipes, probing, and debugging client looks.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10930,
+      "kb": 10.7,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/command/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/display.md": {
+      "id": "suite/qualia/docs/display.md",
+      "title": "Qualia Display, Tooltips & Jade",
+      "summary": "Unified QualiaApi.lines formatter, colourblind bands and triangles, F3+H loss warning, and Jade tank/item/entity display.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5966,
+      "kb": 5.8,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/compat/jade/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/effects-attributes.md": {
+      "id": "suite/qualia/docs/effects-attributes.md",
+      "title": "Qualia Effects: File Format & Attribute Modifiers",
+      "summary": "Schema-validated JSON format for Qualia effect files and curve/formula attribute modifiers on entities and items.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 13441,
+      "kb": 13.1,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/effect.schema.json"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/qualia/docs/effects-status-and-particles.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/effects-status-and-particles.md": {
+      "id": "suite/qualia/docs/effects-status-and-particles.md",
+      "title": "Qualia Effects: Mob Effects, Particles & Reconciliation",
+      "summary": "Qualia-driven mob effects, server particles, entity reconciliation lifecycle, commands/scripts, and worked JSON examples.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7572,
+      "kb": 7.4,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/effect.schema.json",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/effect/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/effects-attributes.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/entities.md": {
+      "id": "suite/qualia/docs/entities.md",
+      "title": "Qualia on Entities",
+      "summary": "Entity carrier storage, sync, death/respawn on_death policies, conversion/dimension survival, and QualeChangedEvent.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 12633,
+      "kb": 12.3,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/life/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/qualia/docs/breeding.md",
+        "suite/qualia/docs/spawning.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/index.md": {
+      "id": "suite/qualia/docs/index.md",
+      "title": "Qualia Documentation",
+      "summary": "Canonical standalone technical documentation for Qualia (0.9.1), data-driven properties on items, fluids, gases, and entities.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3574,
+      "kb": 3.5,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/gradle.properties",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-qualia.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/look-overlays-and-items.md": {
+      "id": "suite/qualia/docs/look-overlays-and-items.md",
+      "title": "Qualia Client Looks: Overlays, Glow, Items & Config",
+      "summary": "Entity overlays, client glow colour, particles, name tags, item model overrides, EntityJS texture helpers, and qualia-client.toml.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10949,
+      "kb": 10.7,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/look.schema.json",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/client/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/look-tints.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/look-tints.md": {
+      "id": "suite/qualia/docs/look-tints.md",
+      "title": "Qualia Client Looks: File Format & Tint Modes",
+      "summary": "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift).",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11742,
+      "kb": 11.5,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/look.schema.json",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/client/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/qualia/docs/look-overlays-and-items.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/qualia-files.md": {
+      "id": "suite/qualia/docs/qualia-files.md",
+      "title": "Qualia Data Format: Quale Definitions",
+      "summary": "Schema-validated JSON format for data/<ns>/qualia/quale/ files: shapes, defaults, carriers, combine rules, min_share, and bands.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 13096,
+      "kb": 12.8,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/quale.schema.json"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/recipes.md": {
+      "id": "suite/qualia/docs/recipes.md",
+      "title": "Qualia Recipe Ingredients & EMI Integration",
+      "summary": "Schema-validated qualia:quale and qualia:fluid_quale ingredients, demand markers, and optional EMI decorators/info pages.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 12392,
+      "kb": 12.1,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/recipe/**",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/compat/emi/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/rules.md": {
+      "id": "suite/qualia/docs/rules.md",
+      "title": "Qualia Heddle Rule Types",
+      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Qualia for reading, testing, and setting qualia.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 13937,
+      "kb": 13.6,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/rules.schema.json"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/schemas.md": {
+      "id": "suite/qualia/docs/schemas.md",
+      "title": "Qualia JSON Schemas & Validation",
+      "summary": "Using META-INF/qualia/schemas/ for editor validation and automated Draft 2020-12 schema checks.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5938,
+      "kb": 5.8,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/scripts.md": {
+      "id": "suite/qualia/docs/scripts.md",
+      "title": "Qualia KubeJS Scripting",
+      "summary": "Using the Qualia global, recipe ingredient helpers, Qualia.carry, read-only client Qualia, and QualiaEvents in KubeJS scripts.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 14223,
+      "kb": 13.9,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/compat/kubejs/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/qualia/docs/typings.md"
+      ],
+      "related_by": []
+    },
+    "suite/qualia/docs/shapes.md": {
+      "id": "suite/qualia/docs/shapes.md",
+      "title": "Qualia Built-In Shapes & Custom Shape Registry",
+      "summary": "Built-in shapes (levels, percentage, number, labels with strength groups) and registering custom shapes via RegisterShapesEvent.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6261,
+      "kb": 6.1,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/shape/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/spawning.md": {
+      "id": "suite/qualia/docs/spawning.md",
+      "title": "Qualia Spawning Rules",
+      "summary": "Schema-validated JSON format for Qualia spawn rules, nearest-player scaling, manual script invocation, and load refusals.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9069,
+      "kb": 8.9,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/schemas/spawn.schema.json"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/entities.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/testing.md": {
+      "id": "suite/qualia/docs/testing.md",
+      "title": "Qualia Testing & Verification",
+      "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2967,
+      "kb": 2.9,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/test/java/**",
+        "suite/qualia/schemas/**",
+        "suite/qualia/typings/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/qualia/docs/typings.md": {
+      "id": "suite/qualia/docs/typings.md",
+      "title": "Qualia KubeJS TypeScript Typings",
+      "summary": "Using META-INF/qualia/typings/qualia.d.ts for KubeJS editor autocomplete and automated signature verification.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8228,
+      "kb": 8,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/typings/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/scripts.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/architecture.md": {
+      "id": "suite/stint/docs/architecture.md",
+      "title": "Stint Architecture & Public Library API",
+      "summary": "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11299,
+      "kb": 11,
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/stint/docs/carving-and-tracing.md",
+        "suite/stint/docs/data-formats-targets-and-sequences.md",
+        "suite/stint/docs/testing.md",
+        "suite/stint/docs/typings.md",
+        "suite/stint/docs/veins.md",
+        "suite/stint/docs/woodcutting-and-roadmap.md"
+      ],
+      "related_by": []
+    },
+    "suite/stint/docs/carving-and-tracing.md": {
+      "id": "suite/stint/docs/carving-and-tracing.md",
+      "title": "Stint Carving, Patterns & Tracing",
+      "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8445,
+      "kb": 8.2,
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/work/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/pattern/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-carving-and-patterns.md",
+        "suite/stint/docs/pattern-editor.md"
+      ],
+      "related_by": []
+    },
+    "suite/stint/docs/data-formats-carving-and-patterns.md": {
+      "id": "suite/stint/docs/data-formats-carving-and-patterns.md",
+      "title": "Stint Data Formats: Carving, Tracing & Patterns",
+      "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 14039,
+      "kb": 13.7,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/pattern.schema.json",
+        "suite/stint/schemas/sequence.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/data-formats-targets-and-sequences.md": {
+      "id": "suite/stint/docs/data-formats-targets-and-sequences.md",
+      "title": "Stint Data Formats: Targets & Sequences",
+      "summary": "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 15690,
+      "kb": 15.3,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/target.schema.json",
+        "suite/stint/schemas/sequence.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/data-formats-veins-core.md": {
+      "id": "suite/stint/docs/data-formats-veins-core.md",
+      "title": "Stint Data Formats: Core Vein Step Types",
+      "summary": "Schema-validated JSON settings for Stint vein steps: stint:set_props, stint:beat, stint:drive, and stint:recall.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 15348,
+      "kb": 15,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/src/main/java/dev/acemagex/stint/step/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/veins.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/data-formats-veins-order.md": {
+      "id": "suite/stint/docs/data-formats-veins-order.md",
+      "title": "Stint Data Formats: Vein Order, Chisel & Finish",
+      "summary": "Schema-validated JSON settings for Stint 0.8–0.13 vein order: wrapped webs, manual hammering, clocks, stint:chisel, and lit-web finish.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9296,
+      "kb": 9.1,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/src/main/java/dev/acemagex/stint/step/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/veins.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/index.md": {
+      "id": "suite/stint/docs/index.md",
+      "title": "Stint Documentation",
+      "summary": "Canonical standalone technical documentation for Stint (0.13.0), the library for in-world physical crafting and gathering stints.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2414,
+      "kb": 2.4,
+      "depth": 3,
+      "covers": [
+        "suite/stint/gradle.properties",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-stint.md"
+      ],
+      "related_by": []
+    },
+    "suite/stint/docs/pattern-editor.md": {
+      "id": "suite/stint/docs/pattern-editor.md",
+      "title": "Stint In-Game Pattern Editor",
+      "summary": "Controls and /stint pattern commands for sculpting, selecting, transforming, and saving 16x32x16 stave patterns in stint:pattern_editor.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3587,
+      "kb": 3.5,
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/pattern/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/testing.md": {
+      "id": "suite/stint/docs/testing.md",
+      "title": "Stint Testing & Verification",
+      "summary": "Plain JUnit tests, stint mutants, Rule 8 world-fault rows, schema and typing checks, bare-server runs, and /stint test.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2830,
+      "kb": 2.8,
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/test/java/**",
+        "suite/stint/testing/**",
+        "tools/stint-mutants.js"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/typings.md": {
+      "id": "suite/stint/docs/typings.md",
+      "title": "Stint KubeJS TypeScript Typings",
+      "summary": "Using META-INF/stint/typings/stint.d.ts for KubeJS Stint/StintEvents autocomplete and automated signature verification.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1741,
+      "kb": 1.7,
+      "depth": 3,
+      "covers": [
+        "suite/stint/typings/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/stint/docs/veins.md": {
+      "id": "suite/stint/docs/veins.md",
+      "title": "Stint Tiered Ore Vein Mechanics",
+      "summary": "Outer-shell recall, wireframe reveal outlines, sphere spikes, stint:chisel spread/grain, manual hammering, clocks, and lit-web finish.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7453,
+      "kb": 7.3,
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/step/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-veins-core.md",
+        "suite/stint/docs/data-formats-veins-order.md"
+      ],
+      "related_by": []
+    },
+    "suite/stint/docs/woodcutting-and-roadmap.md": {
+      "id": "suite/stint/docs/woodcutting-and-roadmap.md",
+      "title": "Stint Woodcutting Design, Companion Systems & Open Items",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5906,
+      "kb": 5.8,
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/api/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/tendon/docs/architecture.md": {
       "id": "suite/tendon/docs/architecture.md",
       "title": "Tendon: Architecture, Commands & Performance",
@@ -1285,8 +3430,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3931,
-      "kb": 3.8,
+      "bytes": 3809,
+      "kb": 3.7,
       "depth": 3,
       "covers": [
         "suite/tendon/src/main/java/dev/acemagex/tendon/**"
@@ -1347,6 +3492,133 @@
         "knowledge/world/creatures/custom-mob-engineering.md",
         "knowledge/world/index.md"
       ]
+    },
+    "suite/trellis/docs/architecture.md": {
+      "id": "suite/trellis/docs/architecture.md",
+      "title": "Trellis Architecture & Stint Wiring",
+      "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6447,
+      "kb": 6.3,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/src/main/java/dev/acemagex/trellis/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "suite/trellis/docs/data-formats.md",
+        "suite/trellis/docs/gameplay.md",
+        "suite/trellis/docs/testing.md"
+      ],
+      "related_by": []
+    },
+    "suite/trellis/docs/data-formats.md": {
+      "id": "suite/trellis/docs/data-formats.md",
+      "title": "Trellis Data Formats",
+      "summary": "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5413,
+      "kb": 5.3,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/schemas/**"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/trellis/docs/gameplay.md": {
+      "id": "suite/trellis/docs/gameplay.md",
+      "title": "Trellis Gardening Gameplay Rules",
+      "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10467,
+      "kb": 10.2,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/trellis/docs/tiers-and-balance.md"
+      ],
+      "related_by": []
+    },
+    "suite/trellis/docs/index.md": {
+      "id": "suite/trellis/docs/index.md",
+      "title": "Trellis Documentation",
+      "summary": "Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1429,
+      "kb": 1.4,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/gradle.properties",
+        "suite/trellis/src/main/java/dev/acemagex/trellis/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/apis/suite-trellis.md"
+      ],
+      "related_by": []
+    },
+    "suite/trellis/docs/testing.md": {
+      "id": "suite/trellis/docs/testing.md",
+      "title": "Trellis Testing & Verification",
+      "summary": "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2730,
+      "kb": 2.7,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/src/test/java/**",
+        "suite/trellis/testing/**",
+        "tools/trellis-mutants.js"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/trellis/docs/tiers-and-balance.md": {
+      "id": "suite/trellis/docs/tiers-and-balance.md",
+      "title": "Trellis Tiers & Balance Baselines",
+      "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7500,
+      "kb": 7.3,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/src/main/resources/data/trellis_test/**"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
     }
   }
 }

@@ -1,6 +1,17 @@
+---
+title: "Heddle Target Kinds & Anchors"
+summary: "Pluggable target kinds (block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/target/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Kinds of target and anchors (0.9.0)
 
-A **target** is what a sequence of physical actions works on: a blob of blocks (a vein), a zone (a plot), or an entity (a felled log). Heddle owns the **kinds of target**, so a mod such as the Dynamic Trees compatibility mod can add a tree or a log kind without naming the mod that runs stints on it. The design record is [api-sketch-0.9.md](api-sketch-0.9.md), section 3.
+A **target** is what a sequence of physical actions works on: a blob of blocks (a vein), a zone (a plot), or an entity (a felled log). Heddle owns the **kinds of target**, so a mod such as the Dynamic Trees compatibility mod can add a tree or a log kind without naming the mod that runs stints on it.
 
 ## Reading a target file
 
@@ -30,13 +41,13 @@ DataResult<TargetSpec> spec = HeddleApi.targets().read(json, Set.of("format", "n
 | `anchors(query)` | Points props and drawings may use, worked out now: a blob's exposed faces |
 | `harvest(new HarvestContext(player, target, cause))` | Takes the target: breaks, gives or hands off new targets. Refused whole when the player is not in the target's dimension |
 
-**Drawn numbers** (a vein's Richness, drawn once) are not the kind's: the calling mod evaluates its own quantities with the context's `target` set (`RuleContext.Builder.target`), so a drawn number may read `{ "type": "target_number", "name": "size" }` ([rules](rules.md)).
+**Drawn numbers** (a vein's Richness, drawn once) are not the kind's: the calling mod evaluates its own quantities with the context's `target` set (`RuleContext.Builder.target`), so a drawn number may read `{ "type": "target_number", "name": "size" }` ([rules](rules-writing.md)).
 
 ## Heddle's three kinds
 
 | Kind | Settings | Finds | Identity | Numbers | Harvest |
 |---|---|---|---|---|---|
-| `heddle:block_blob` | `blocks` (an ID, `#tag` or list), `max_size` (1 to 4,096, default 64), `reach` (`faces`, `edges`, `corners`; default `faces`), `unbreakable` (default false) | the blob a touched block belongs to, by a flood fill that never loads a chunk; refused when larger than `max_size` or when part of it is not loaded | its lowest member (by y, then x, then z) | `size` | breaks every block that is still a member, with no tool, at any distance, drops collected; a member of destroy speed -1 only with `unbreakable: true`. Blocks harvested so must not set `requiresCorrectToolForDrops`, or they drop nothing ([acting as a player](actions.md)) |
+| `heddle:block_blob` | `blocks` (an ID, `#tag` or list), `max_size` (1 to 4,096, default 64), `reach` (`faces`, `edges`, `corners`; default `faces`), `unbreakable` (default false) | the blob a touched block belongs to, by a flood fill that never loads a chunk; refused when larger than `max_size` or when part of it is not loaded | its lowest member (by y, then x, then z) | `size` | breaks every block that is still a member, with no tool, at any distance, drops collected; a member of destroy speed -1 only with `unbreakable: true`. Blocks harvested so must not set `requiresCorrectToolForDrops`, or they drop nothing ([acting as a player](actions-and-guards.md)) |
 | `heddle:zone` | `max_size` (`[x, y, z]`, each 1 to 64, default `[16, 8, 16]`), `ground` (an optional condition, asked at every position of the bottom layer) | a staked box within the size whose ground holds | its corner and size | `area`, `volume` | nothing (giving items and lifting a guard are the calling mod's) |
 | `heddle:entity` | `entities` (an ID, `#tag` or list of entity types) | a touched entity of those types, never a player | its UUID, with no dimension | none | nothing |
 

@@ -1,3 +1,14 @@
+---
+title: "Qualia Data Format: Quale Definitions"
+summary: "Schema-validated JSON format for data/<ns>/qualia/quale/ files: shapes, defaults, carriers, combine rules, min_share, and bands."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/schemas/quale.schema.json
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Declaring a quale
 
 For a pack maker. A **quale** is one named property a thing can carry (purity, grit, cut); several are **qualia**. Qualia supplies the machinery; your pack declares the qualia, each in a data file.

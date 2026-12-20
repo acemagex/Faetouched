@@ -1,0 +1,73 @@
+---
+title: "Faetouched Fixes: Development, Building & Testing"
+summary: "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/."
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - fixes/build.gradle
+  - fixes/gradle.properties
+  - tools/fixes.js
+  - tools/test-fixes.js
+depends_on:
+  - fixes/docs/architecture.md
+relates_to:
+  - knowledge/playbooks/tester-pack.md
+---
+
+# Development, Building & Testing
+
+`fixes/` is a standalone Gradle 9.2.1 / ModDevGradle 2.0.149 project targeting **Java 21** and **NeoForge `21.1.265`** (Mojang names, no refmap). All compile-only target mod dependencies resolve from Modrinth Maven, so clean clones and Linux CI build without local Prism jars.
+
+## Adding a Fix
+
+1. Confirm no mod config, KubeJS script, or datapack solves the problem.
+2. Inspect the target class in its jar (`node tools/jar.js class <mod> <class>`) and record the exact method descriptor and hook point.
+3. If the fix needs target types at compile time, pin the immutable Modrinth version ID from `minecraft/mods/.index/<mod>.pw.toml` as `<mod>_modrinth_version` in `fixes/gradle.properties` and add `compileOnly "maven.modrinth:<slug>:${<mod>_modrinth_version}"` in `fixes/build.gradle`.
+   - **Shell jars (nested mods in `META-INF/jars/` or `META-INF/jarjar/`):** Put the shell in a non-transitive configuration and extract the nested jar with `zipTree` (see `c2meShell` in `fixes/build.gradle`).
+   - **No target types needed:** Reference `@Mixin(targets = "...")` as a string and skip adding a Gradle dependency.
+4. Add a `Fix` entry to `Fixes.java` (lower_snake_case ID, side, `Map.of("<modid>", List.of("<fml-version>"))`, mixin names relative to `net.faetouched.fixes.mixin`, one-line summary) and place code in `fix/<target>/` and `mixin/<target>/`.
+   - Prefer MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`, `@WrapWithCondition`) over `@Redirect`/`@Overwrite`.
+   - Prefix handler methods with `faetouched_fixes$`; keep lambdas out of mixin classes (delegate to static helpers in `fix/<target>/`).
+   - For mixin-free Mixin extensions, pass `List.of()`, register in `Fixes.WITHOUT_MIXINS`, and install from `FixesMixinPlugin.onLoad`.
+   - For exactness-critical speed fixes, add a verify mode (`FixSwitches.verify`, `VerifyCounter`, optional `*VerifyMixin` class) and bit-for-bit unit tests against a copy of the original logic.
+5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md) or [worldgen-and-c2me.md](worldgen-and-c2me.md) and update the status matrix in [index.md](index.md).
+
+## Building & Checking
+
+```bash
+node tools/fixes.js check     # Build + JUnit + verify jar metadata, mixin config/classes, source stamp, Modrinth pins
+node tools/fixes.js build     # Compile + JUnit only
+node tools/fixes.js stamp     # Print current fixes/ git tree hash
+node tools/test-fixes.js      # Unit tests for tools/fixes.js
+```
+
+- **JDK 21 toolchain:** `tools/fixes.js` requires an exact JDK 21 with `javac` (passing over Java 25 runtime installations). Override with `--java <jdk21-dir>`.
+- **Source stamp (`Faetouched-Source-Tree`):** Computed via a temporary git index seeded from `HEAD` (preserving `gradlew`'s `100755` mode on Windows; mark any new executable with `git update-index --chmod=+x`). `tools/testpack.js build` refuses to ship a jar whose stamp does not match `<ref>:fixes`.
+- **Gradle wrapper:** `gradle-wrapper.jar` is the official ModDevGradle MDK wrapper; verify any future `gradlew wrapper` update against Gradle's published distribution SHA-256.
+
+## Testing Patterns
+
+- **Headless server:** Run from a worktree against the main mods folder with `--drop-mod faetouched_fixes --extra-mod fixes/build/libs/faetouched_fixes-<ver>.jar` and inspect `logs/latest.log` for `Fix <id> armed` and `Applied <mixin> to <class>`. Toggle A/B runs with `-Dfaetouched.fixes.<id>=false` or `-Dfaetouched.fixes.<id>.verify=true`.
+- **Mixin bytecode export:** Pass `--jvm-prop mixin.debug.export=true` to inspect Mixin's transformed classes in `.mixin.out/class/` with `javap`.
+- **Unit tests vs. Minecraft bootstrap:** Plain helpers using `WorldgenRandom`/`Mth` unit-test cleanly, while loading density functions or registry-backed classes crashes without FML bootstrap (`LoadingModList.get() == null`). Test against standalone copies or generic interfaces (`IdentityMemo<K>`, `CellularCellsTest`, `CellularOpenClTest`).
+- **Thread races:** Prove via multi-threaded JUnit tests with a failing unlocked control and a manual mutant check (`PersistentDataLockTest`, `PacketQueueTest`). Keep raced `HashMap` sizes small (~200 keys/thread) so unlocked controls drop entries instead of spinning indefinitely in tree buckets.
+- **Java 25 & Rhino scripts:** C2ME OpenCL tests require `--java <java25>`. In KubeJS test scripts catching Java exceptions raised inside Rhino reflection, use `try`/`finally` with a completion flag and `return` in `finally` (Rhino's `catch` only sees JS/ECMA/evaluator errors).
+- **Client checks:** Confirm `Applied <mixin> to <class>` in `latest.log` with zero mixin warnings once the target loads.
+
+## Updating Target Mods & Installing
+
+When a target mod updates, `FixGate` logs `Fix <id> skipped (<mod> <ver> is not a tested version)` and disables the fix safely. Re-audit the new jar, update mixins if needed, add the version to `Fixes.java`, bump `mod_version` in `fixes/gradle.properties`, verify, and merge via PR.
+
+After merging to `main` (in the main instance folder, with the game closed):
+
+```bash
+node tools/fixes.js check
+node tools/fixes.js install
+```
+
+`install` recycles the previous jar, copies the stamped jar to `minecraft/mods/`, and reruns `tools/modlist.ps1` and `tools/mod-meta.ps1`. Commit the updated `reference/modlist.csv` and `reference/mod-meta.json` (and rebuild `tools/testpack.js` when publishing a tester release).
+
+## Sources
+
+- [tools/fixes.js](../../tools/fixes.js), [fixes/build.gradle](../build.gradle), archived playbook [faetouched-fixes-playbook.md](../../knowledge/archive/fixes-v1/faetouched-fixes-playbook.md).

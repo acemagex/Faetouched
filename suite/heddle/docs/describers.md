@@ -1,6 +1,17 @@
+---
+title: "Heddle Component Describers"
+summary: "Registering and querying per-DataComponentType describers so mods display another mod components without coupling."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/describe/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # A describer per data component type (0.9.0)
 
-A **describer** turns one data component type's value into lines a player reads. The mod that owns the type registers it, and any other mod can then show that value, in a tooltip or a Jade line, in the owner's own words and colours, with neither mod naming the other. The design record is [api-sketch-0.9.md](api-sketch-0.9.md), section 8.
+A **describer** turns one data component type's value into lines a player reads. The mod that owns the type registers it, and any other mod can then show that value, in a tooltip or a Jade line, in the owner's own words and colours, with neither mod naming the other.
 
 ## Registering one
 

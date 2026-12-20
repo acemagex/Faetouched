@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Mod catalog
-summary: Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes.
+summary: Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.
 status: stable
 ---
 
@@ -9,9 +9,9 @@ status: stable
 
 # Mod catalog
 
-Enabled mods: **280** | Disabled mods: **5** | Curated deep-dive notes: **66**
+Enabled mods: **280** | Disabled mods: **5** | Curated third-party notes: **58**
 
-Mods with bespoke pack configuration, KubeJS integration, or custom mechanics link to their curated notes in `knowledge/mods/`.
+Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/mods/`.
 
 ## Enabled mods
 
@@ -51,7 +51,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [Biomes O' Plenty](../mods/biomesoplenty.md) | `biomesoplenty` | 21.1.0.14 | modrinth |
 | Bookshelf | `bookshelf` | 21.1.81 | modrinth |
 | Caelus API | `caelus` | 7.0.1+1.21.1 | modrinth |
-| [Cantrip](../mods/cantrip.md) | `cantrip` | 0.5.0 | manual |
+| [Cantrip](../../suite/cantrip/docs/index.md) | `cantrip` | 0.5.0 | manual |
 | Chimes | `chimes` | 2.1.1 | curseforge |
 | Chunks Fade In | `chunksfadein` | 3.0.30-1.21 | modrinth |
 | Chunky | `chunky` | 1.4.23 | modrinth |
@@ -132,7 +132,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [EntityJS](../mods/entityjs.md) | `entityjs` | 1.5.3 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.0.01 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../mods/faetouched_fixes.md) | `faetouched_fixes` | 1.16.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.16.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -158,7 +158,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../mods/heddle.md) | `heddle` | 0.20.0 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.20.0 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
 | [Icarus](../mods/icarus.md) | `icarus` | 4.8.1 | modrinth |
@@ -181,7 +181,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [Just Enough Structures](../mods/justenoughstructures.md) | `justenoughstructures` | 1.3.1 | modrinth |
 | [Keeper Wisps](../mods/keeper_wisps.md) | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth |
 | Kiwi Library | `kiwi` | 15.8.9+neoforge | modrinth |
-| [Knack](../mods/knack.md) | `knack` | 0.4.0 | manual |
+| [Knack](../../suite/knack/docs/index.md) | `knack` | 0.4.0 | manual |
 | Konkrete | `konkrete` | 1.9.9 | modrinth |
 | Kotlin for Forge |  |  | modrinth |
 | Ksyxis | `ksyxis` | 1.4.6 | modrinth |
@@ -195,7 +195,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [Lithium](../mods/lithium.md) | `lithium` | 0.15.4+mc1.21.1 | modrinth |
 | [Lithostitched](../mods/lithostitched.md) | `lithostitched` | 1.8.1 | modrinth |
 | Load My F***ing Tags | `lmft` | 1.1.1+1.21.9 | curseforge |
-| [Lode](../mods/lode.md) | `lode` | 0.2.3 | manual |
+| [Lode](../../suite/lode/docs/index.md) | `lode` | 0.2.3 | manual |
 | [Longwings](../mods/longwings.md) | `longwings` | 0.9.5 | modrinth |
 | [LowDragLib2](../mods/ldlib2.md) | `ldlib2` | 2.2.51 | modrinth |
 | Macaw's Bridges | `mcwbridges` | 3.1.2 | modrinth |
@@ -236,7 +236,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | Prickle | `prickle` | 21.1.11 | modrinth |
 | Puzzles Lib | `puzzleslib` | 21.1.66 | modrinth |
 | Quad | `quad` | 1.2.9 | modrinth |
-| [Qualia](../mods/qualia.md) | `qualia` | 0.9.1 | manual |
+| [Qualia](../../suite/qualia/docs/index.md) | `qualia` | 0.9.1 | manual |
 | [Regions Unexplored](../mods/regions_unexplored.md) | `regions_unexplored` | 0.6.3 | modrinth |
 | Reliable Recipes | `reliable_recipes` | 3.9.1+1.21.1 | modrinth |
 | Reliable Recount | `reliable_recount` | 2.0.3 | modrinth |
@@ -260,7 +260,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | Sparkweave Engine | `sparkweave` | 0.510.0 | modrinth |
 | Spice of Life Onion | `solonion` | 1.5.7 | modrinth |
 | Steppy | `steppy` | 1.21.1-1.3.1 | modrinth |
-| [Stint](../mods/stint.md) | `stint` | 0.13.0 | manual |
+| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.13.0 | manual |
 | Stony Cliffs Are Cool | `stonycliffs` | 1.1.2 | modrinth |
 | [StreamsReflowing](../mods/streamsreflowing.md) | `streamsreflowing` | 2.17.5 | modrinth |
 | [Structure Generation Improver](../mods/structure_generation_improver.md) | `structure_generation_improver` | 2.1.3 | curseforge |
@@ -270,7 +270,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [Supplementaries](../mods/supplementaries.md) | `supplementaries` | 1.21.1-4.1.7 | modrinth |
 | Supplementaries Squared | `suppsquared` | 1.21-1.2.18 | modrinth |
 | Surveyor Map Framework | `surveyor` | 1.2.4+1.21 | modrinth |
-| Tendon | `tendon` | 0.3.1 | manual |
+| [Tendon](../../suite/tendon/docs/index.md) | `tendon` | 0.3.1 | manual |
 | [TerraBlender](../mods/terrablender.md) | `terrablender` | 4.1.0.8 | modrinth |
 | [Terralith](../mods/terralith.md) | `terralith` | 2.6.2 | modrinth |
 | Terralith: No Structures | `terralith_no_structures` | 1.1 | modrinth |
@@ -278,7 +278,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [The Twilight Forest](../mods/twilightforest.md) | `twilightforest` | 4.8.3345 | curseforge |
 | Tooltip overhaul | `tooltipoverhaul` | 2.2.0 | modrinth |
 | TrashSlot | `trashslot` | 21.1.11 | modrinth |
-| [Trellis](../mods/trellis.md) | `trellis` | 0.2.0 | manual |
+| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.2.0 | manual |
 | Underground Rivers | `underground_rivers` | 1.0.3 | modrinth |
 | [Unium](../mods/unium.md) | `unium` | 2.1 | curseforge |
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |

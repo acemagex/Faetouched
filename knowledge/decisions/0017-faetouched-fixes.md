@@ -10,8 +10,8 @@ covers:
   - fixes/src/main/resources/faetouched_fixes.mixins.json
   - tools/fixes.js
 relates_to:
-  - knowledge/playbooks/faetouched-fixes.md
-  - knowledge/mods/faetouched_fixes.md
+  - fixes/docs/index.md
+  - fixes/docs/development.md
   - knowledge/decisions/0014-tester-pack-on-packwiz.md
 ---
 
@@ -42,4 +42,4 @@ Maintain one pack-owned compatibility mod (`faetouched_fixes` under `fixes/`, Mo
 
 ## Sources
 
-- Archived v1 ADR: [0017-faetouched-fixes.md](../archive/decisions-v1/0017-faetouched-fixes.md); [Faetouched Fixes playbook](../playbooks/faetouched-fixes.md).
+- Archived v1 ADR: [0017-faetouched-fixes.md](../archive/decisions-v1/0017-faetouched-fixes.md); [Faetouched Fixes docs](../../fixes/docs/index.md) and [development guide](../../fixes/docs/development.md).

@@ -41,7 +41,7 @@ Typing quickly into EMI's search can leave the whole index showing (the author: 
 - EMI runs every keystroke's search on its own thread; `EmiSearch.apply` publishes a result only from the newest worker, under a lock.
 - EMI++'s `SearchWorkerMixin.afterSearch` is injected at `@At("TAIL")` of `SearchWorker.run()`, so it runs after every worker that finishes its loop, stale ones included. It reads the shared `EmiSearch.stacks`, regroups it (filtering with `List.contains` on the whole search source, slow for a big list) and writes `EmiSearch.stacks` back, with no lock and no check that its worker is still the newest.
 - So an early keystroke's regrouping (a one-letter query matches nearly everything and takes longest) can finish after the last keystroke's and overwrite the right result. No search error is logged.
-- EMI++ 2.1.0 (2026-07-19) is the newest release on Modrinth (checked 2026-11-29); no fix upstream. Fixed in the pack by [Faetouched Fixes](/mods/faetouched_fixes.md) 1.3.0's `emi_search_order` (B-083, 2026-11-29; not yet tested in game).
+- EMI++ 2.1.0 (2026-07-19) is the newest release on Modrinth (checked 2026-11-29); no fix upstream. Fixed in the pack by [Faetouched Fixes](../../fixes/docs/index.md) 1.3.0's `emi_search_order` (B-083, 2026-11-29; not yet tested in game).
 
 # Dependencies
 

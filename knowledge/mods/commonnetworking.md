@@ -39,7 +39,7 @@ No config files found under `minecraft/config/` for this mod.
 
 # Integration points
 
-- [Faetouched Fixes](/mods/faetouched_fixes.md) `commonnetworking_packet_queue` makes its queue of early registrations safe for mods that load at the same time (B-205). 1.0.21 can lose one, and the player then can't enter a world.
+- [Faetouched Fixes](../../fixes/docs/index.md) `commonnetworking_packet_queue` makes its queue of early registrations safe for mods that load at the same time (B-205). 1.0.21 can lose one, and the player then can't enter a world.
 
 # Test pack
 

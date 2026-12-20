@@ -1,3 +1,15 @@
+---
+title: "Cantrip Playable Core, Workstation & Client UX"
+summary: "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/client/**
+depends_on:
+  - suite/cantrip/docs/architecture.md
+---
 # Cantrip Playable Core & Client UX
 
 The playable core (`0.4.0`–`0.5.0`) bridges the pure rules engine to Minecraft levels, items, input handling, client prediction, entities, HUD rendering, and LDLib2 workstation screens.

@@ -1,6 +1,18 @@
+---
+title: "Qualia Recipe Ingredients & EMI Integration"
+summary: "Schema-validated qualia:quale and qualia:fluid_quale ingredients, demand markers, and optional EMI decorators/info pages."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/main/java/dev/acemagex/qualia/recipe/**
+  - suite/qualia/src/main/java/dev/acemagex/qualia/compat/emi/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Qualia in recipes
 
-Since Qualia 0.8.0, a recipe can demand a grade: an ingot of purity 90 or more, water of purity 80 or more, ore of grit "fine". Qualia adds two kinds of recipe ingredient that any recipe type may use. A recipe viewer (EMI) then shows what a recipe demands, and what it keeps through a [carry rule](carry-rules.md). The design record is [api-sketch-0.8.md](api-sketch-0.8.md).
+Since Qualia 0.8.0, a recipe can demand a grade: an ingot of purity 90 or more, water of purity 80 or more, ore of grit "fine". Qualia adds two kinds of recipe ingredient that any recipe type may use. A recipe viewer (EMI) then shows what a recipe demands, and what it keeps through a [carry rule](carry-rules.md).
 
 A recipe that demands a grade still gives its ordinary result: its output has no qualia unless a carry rule keeps them. A recipe that demands nothing still takes a graded input, as before.
 
@@ -140,12 +152,12 @@ With EMI installed, Qualia's plugin does two things:
 
 Two settings decide whether any of this shows:
 
-- **EMI draws recipe marks only with its `show-recipe-decorators` setting on.** That is a developer setting in EMI's `config/emi.css`. Faetouched ships it on; another pack must turn it on.
+- **EMI draws recipe marks only with its `show-recipe-decorators` setting on.** That is a developer setting in EMI's `config/emi.css`. Packs must enable it in `config/emi.css`.
 - **`recipe_viewer = false` in `config/qualia-client.toml`** turns the plugin off at EMI's next reload. The tooltip lines stay, since they are not EMI's.
 
 **Limits:**
 
 - **The recipe book and EMI's fill button (+) place by item.** They move plain ingots into the grid for a graded recipe; the grid then makes the twin's result, or nothing. Seen in game on 2026-12-03: with both H12 block recipes, EMI's + moved plain ingots in, and they crafted the plain block. Nothing wrong is ever made: the server's match is the ingredient's own test.
 - **JEI** (without EMI) shows the example stacks and their tooltip line, but no mark and no info page.
-- **A recipe EMI borrows from a JEI plugin** (Create's, through EMI's JEMI) shows under the ID `jei:/<namespace>/<path>`, not its own: `faetouched:h12_mix` is `jei:/faetouched/h12_mix`. Find it through its items' recipes and uses, or with `/qualia look recipe <id>`, whose "EMI:" line prints the ID it shows under. The mark finds it by its own ID all the same. (Seen in game on 2026-12-03: both of H12's Create recipes were there with their marks; the first look missed them.)
+- **A recipe EMI borrows from a JEI plugin** (Create's, through EMI's JEMI) shows under the ID `jei:/<namespace>/<path>`, not its own: `mypack:example_mix` is `jei:/mypack/example_mix`. Find it through its items' recipes and uses, or with `/qualia look recipe <id>`, whose "EMI:" line prints the ID it shows under. The mark finds it by its own ID all the same. (Seen in game on 2026-12-03: both of H12's Create recipes were there with their marks; the first look missed them.)
 - **No "keeps" line on an output slot, and no demand line on a fluid slot:** the mark carries both. Example item stacks carry the demand marker; fluids carry none, since no viewer draws a fluid's components.

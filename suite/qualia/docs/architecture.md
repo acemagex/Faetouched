@@ -1,6 +1,15 @@
+---
+title: "Qualia Architecture & Settled Invariants"
+summary: "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
+---
 # Qualia Architecture & Settled Invariants
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.9.0`, network version `"5"`) gives items, fluids, gases (by context mark), and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
+Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.9.1`, network version `"5"`) gives items, fluids, gases (by context mark), and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
 
 ## Core Principles & Terms
 
@@ -53,7 +62,7 @@ See [display.md](display.md), [carry-rules.md](carry-rules.md), and [recipes.md]
 - **Effects (`effect/`):** Transient attribute modifiers (via curve or Heddle `number` formula, sampled on reconcile), infinite non-milkable mob effects (`qualia:effects`, `{format: 1}`), and server particles. Max-health modifiers preserve health share and save true health in `qualia:health` (`{format: 1}`). Client tooltips compute item `number` formulas only when `answersOnClient()` is true (otherwise omitting bonus and logging once per file).
 - **Client looks (`assets/<ns>/qualia/look/`):** Three tint modes — **`multiply`**, **`colourise`**, and **`hue_shift`** — all drawn via cached recoloured texture copies (`0.7.0` removed the z-fighting colour wash and `by: vertex`, falling back to passed model colour only when texture copying is unavailable), plus cutout/translucent/emissive overlays, client glow colour (winning over team colour), particles, and name tags. Items use per-quale/per-value item model properties (no item tint). Client switches live in `config/qualia-client.toml` (`mixins = false` hard off-switch).
 
-See [entities.md](entities.md), [breeding-spawning.md](breeding-spawning.md), [effects.md](effects.md), and [look.md](look.md).
+See [entities.md](entities.md), [breeding-spawning.md](breeding.md), [effects.md](effects-attributes.md), and [look.md](look-tints.md).
 
 ## Open / Deferred Items
 

@@ -1,3 +1,15 @@
+---
+title: "Knack Built-In Behaviour: knack:burst"
+summary: "Schema-validated JSON settings, activation-only cost rule, cooldowns, and HUD timer for the knack:burst behaviour."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/schemas/settings/burst.schema.json
+  - suite/knack/src/main/java/dev/acemagex/knack/behaviour/burst/**
+depends_on:
+  - suite/knack/docs/behaviours.md
+---
 # The burst (`knack:burst`)
 
 A burst: activation (Knack's right-click, [behaviours](behaviours.md)) starts a flat multiplier on break speed for a duration, then a cooldown. Activating during the cooldown does nothing but show it on the action bar (Knack's own message). A pack declares it as a knack file ([knack files](knack-files.md)); the pack's own is Surge.

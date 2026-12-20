@@ -1,3 +1,14 @@
+---
+title: "Stint KubeJS TypeScript Typings"
+summary: "Using META-INF/stint/typings/stint.d.ts for KubeJS Stint/StintEvents autocomplete and automated signature verification."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/typings/**
+depends_on:
+  - suite/stint/docs/architecture.md
+---
 # Stint's script typings (0.3.0: unchanged from 0.1.0)
 
 `suite/stint/typings/stint.d.ts` declares what Stint's KubeJS plugin gives **server scripts**: the read-only global `Stint` (`recordAt(level, pos)`, `recordOf(entity)`, `byKey(level, identityKey)`, `count(level)`, each answering a `StintRecord` or null) and the event group `StintEvents` (`begun`, `stepResolved`, `completed`, `failed`, `ended`, each handed a `StintEvent`). It is a standalone file (no ProbeJS), also in the jar, byte for byte, at `META-INF/stint/typings/stint.d.ts` (B-161): reference it from the pack's `jsconfig.json` beside Heddle's, Qualia's and Knack's.

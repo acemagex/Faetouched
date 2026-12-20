@@ -1,0 +1,62 @@
+---
+title: "Faetouched Fixes: Worldgen, Unium & C2ME Patches"
+summary: "Worldgen performance, Unium Dynamic Trees distant previews, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - fixes/src/main/java/net/faetouched/fixes/fix/c2me/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/unium/**
+depends_on:
+  - fixes/docs/architecture.md
+---
+
+# Worldgen, Unium & C2ME Fixes
+
+Covers the 2 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked fixes kept in `fixes/src/` outside `Fixes.ALL`.
+
+## Active Fixes
+
+### `litho_parameter_order` (both sides)
+
+- **Targets:** `lithostitched 1.8.1`.
+- **Problem:** `ParameterMap` stores climate parameters and density functions in a `HashMap` keyed by DFU `Either`s whose hash codes rely on per-launch identity hashes. When a density function hashes ahead of climate parameters, all 104 pool injectors evaluate expensive density functions before cheap climate rejections — causing per-launch chunkgen variance from `3.0` to `5.5` chunks/CPU-s.
+- **Fix:** Constructor and `mapAll` mixins build a deterministic entry order: climate parameters first (`CONTINENTALNESS`, `EROSION`, `WEIRDNESS`, `HUMIDITY`, `TEMPERATURE`, `DEPTH`), then density functions in JSON insertion order. `@WrapOperation` supplies this order to `matches()`. Because `matches()` is a pure short-circuit AND over memoized values, outputs are mathematically identical.
+- **Verification & gain:** `ParameterOrderTest` (20,000 random injectors), `731,220,896` headless verify checks with `0` mismatches (`-Dfaetouched.fixes.litho_parameter_order.verify=true` loads `ParameterMapVerifyMixin`). Headless benchmarks: **+41.7%** chunks/CPU-s without Unium (`5.05` vs `3.56`), **+72%** alongside Unium (`5.48` vs `3.19`, `61` vs `35` chunks/s wall clock), identical biomes.
+- **Remove when:** Upstream Lithostitched orders `ParameterMap` deterministically.
+
+### `unium_dt_preview` (both sides)
+
+- **Targets:** `unium 2.1` and `2.0.1` + `dynamictrees 1.7.2` (both sides because single-player's integrated server builds distant previews).
+- **Problem:** Unium's distant preview paints canopies from vanilla tree features (removed by Dynamic Trees) or 3 stock blobs on its own hash grid — placing trees in the wrong spots and `0.8`–`6.3` blocks short.
+- **Fix (`BiomePreviewCanopyMixin` → `DtPreviewTrees` + `DiscSource` + `TreeShape`):**
+  - **Spots (`DiscSource`):** Reads existing Dynamic Trees Poisson-disc layouts or lays out new chunks via Dynamic Trees' shared provider (below a `60,000`-chunk cap, never mutating saved/loaded chunks; saved/border chunks use a private copy). `-Dfaetouched.fixes.unium_dt_preview.share=false` forces private layouts everywhere.
+  - **Whole crowns (`1.16.0`):** Computes all 9 chunks (`3×3`) uniformly and caches each tree's ground height and shape once (`DtPreviewTrees.Decided`) so crowns crossing chunk borders are never sliced in half (`0` cut trees vs `51–60` cut in `1.15.0`); trees overlapping loaded/decorated real chunks are omitted whole. `-Dfaetouched.fixes.unium_dt_preview.whole=false` reverts to `1.15.0` painting.
+  - **Species & shapes (`TreeShape`):** Samples Dynamic Trees' biome selector (including pack-hosted trees) using deterministic `(worldSeed, spot)` randomness, traces the stored `JoCode`, applies branch-end rot, and paints plain logs + leaves. Fails back cleanly to Unium on unsupported dimensions or `-Dunium.previewTrees=false`.
+- **Commands & probes:** `/fttrees` prints live preview stats; `-Dfaetouched.fixes.unium_dt_preview.probe=true` enables `/fttrees parity <label> <biome> <x> <z> [inner]` (with `paint=unium` baseline switch).
+- **Cost note:** Headless whole-crown painting averaged `8.4 ms`/preview chunk (`1.4 ms` with `whole=false`) on Unium's preview worker threads; in-game `1.15.0` ran `10.5–24.2 ms`/chunk near explored land (disk queue wait). Watch `/fttrees` timing in game on `1.16.0+`.
+- **Remove when:** Unium supports Dynamic Trees natively.
+
+## Dormant Fix (In `Fixes.ALL`, Target Disabled)
+
+### `c2me_opencl_lithostitched` (both sides)
+
+- **Targets:** `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl` (`0.4.0-alpha.0.124+1.21.1`) + `lithostitched 1.8.1`. Arms **only** when the pack's disabled C2ME OpenCL add-on is re-enabled (requires Java 25 and `openclAccel.allowIncompatibilityFallback = true` in `config/c2me.toml`).
+- **Fix:** Registers OpenCL C translators for C2ME's reposition node (`shift`) and Lithostitched's `cellular` function into C2ME's MIT compiler (`OpenCLCGenData.REGISTRY` + `McToAstMixin`/`CellularFrontend` — never modifying the ARR add-on), plus a `ChunkMap` pre-world coverage check listing all untranslatable nodes in one report.
+- **Exactness & why OpenCL stays disabled:** The cellular translator matched Lithostitched bit-for-bit over `18,350,080` samples on RTX 3060 (`CellularOpenClTest` + `prototypes/c2me-opencl/`). However, full-world verify runs (`-Dfaetouched.fixes.c2me_opencl_lithostitched.verify=true`) showed `795–1,064` chunks with differing aquifer contents even with Lithostitched cells removed — traced to the OpenCL add-on's own aquifer implementation missing YUNG's Better Caves liquid regions and flat-cache sampling. CPU gain was ~`+10%` chunks/server-CPU-s.
+
+## Parked Fixes (Kept in `fixes/src/`, Excluded from `Fixes.ALL`)
+
+None of the three parked fixes is listed in `Fixes.ALL` or applied at runtime. Re-enabling any of them requires adding it back to `Fixes.ALL` and verifying against current target versions.
+
+| Fix ID | Targets | Reason Parked |
+|---|---|---|
+| `litho_density_memo` | `lithostitched 1.8.1` | Replaces per-lookup `HashMap<DensityFunction, Double>` with identity-lookup `IdentityMemo`. Exact (`762.5M` verify checks, `0` mismatches), but gave no measurable gain on top of `litho_parameter_order` (author call, 2026-12-16). |
+| `litho_cellular_cells` | `lithostitched 1.8.1` | Lock-free 4,096-entry cache of `CellularDensityFunction` cell points. Exact (`55.2M` verify checks, `1.4M` unit samples, `0` mismatches), but gave no measurable gain on top of `litho_parameter_order` (author call, 2026-12-16). |
+| `surface_stored_biomes` | `minecraft 1.21.1`, `lithostitched 1.8.1`, `biomeswevegone 2.6.3` (pack now on `2.6.4`) | Answers surface-step biome lookups from stored chunk biomes. **Not exact** in verify mode (`14` mismatches in `144,097` lookups: stored biome can differ from biome source). Status note in `prototypes/unium-bench/B-111-RESUME.md`. |
+
+## Sources
+
+- [Fixes.java](../src/main/java/net/faetouched/fixes/core/Fixes.java), archived v1 audit [faetouched_fixes.md](../../knowledge/archive/fixes-v1/faetouched_fixes.md).

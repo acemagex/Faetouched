@@ -1,3 +1,14 @@
+---
+title: "Heddle Per-Player Data"
+summary: "Persistent per-player data slots with death survival rules and private server-to-player synchronization."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/api/PlayerData.java
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # State sent to one player: `PlayerData` (0.7.0)
 
 For mod authors. A `PlayerData<T>` is a value kept on each player: saved with the player under a whole-number format with its migrations, optionally kept through death, sent to that player only, and replaced whole. It is a thin definition over NeoForge's data attachments, which already save a value, copy it on death when asked and send it to one player; `PlayerData` adds the format number and migrations, the rule that a value is replaced whole, and listeners on the client. Heddle's own running set of activities is one; Knack keeps its cooldowns and running state in one. The design record is `api-sketch-0.7.md`, section 9.

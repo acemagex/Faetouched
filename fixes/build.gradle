@@ -1,5 +1,5 @@
-// Faetouched Fixes: the pack's own compat patches (decision 0017, playbook
-// knowledge/playbooks/faetouched-fixes.md). Build through `node tools/fixes.js build`,
+// Faetouched Fixes: the pack's own compat patches (decision 0017, docs in
+// fixes/docs/development.md). Build through `node tools/fixes.js build`,
 // which finds the JDK and stamps the source tree; a plain `gradlew build` also works.
 plugins {
     id 'java-library'
@@ -41,10 +41,8 @@ neoForge {
     addModdingDependenciesTo(sourceSets.test)
 }
 
-// Sodium's NeoForge jar is a shell: the mod (with its API) is nested in META-INF/jarjar/.
-// Download the shell, and compile against the nested mod jar extracted from it.
+// C2ME's NeoForge jar is a shell: its modules sit nested in META-INF/jars/.
 configurations {
-    sodiumShell { transitive = false }
     c2meShell { transitive = false }
 }
 
@@ -56,11 +54,7 @@ dependencies {
     testImplementation "maven.modrinth:lithostitched:${lithostitched_modrinth_version}"
     compileOnly "maven.modrinth:citadel:${citadel_modrinth_version}"
     compileOnly "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
-    sodiumShell "maven.modrinth:sodium:${sodium_modrinth_version}"
-    compileOnly files(provider {
-        zipTree(configurations.sodiumShell.singleFile).matching { include 'META-INF/jarjar/net.caffeinemc.sodium-neoforge-*-mod.jar' }.files
-    })
-    // C2ME is a shell too (its modules nested in META-INF/jars/): compile against its density function
+    // C2ME is a shell (its modules nested in META-INF/jars/): compile against its density function
     // compiler (c2me_opts_dfc, MIT) and base module. The OpenCL add-on (All Rights Reserved) is never on the
     // classpath: the fix only uses the compiler's own registry and interfaces (B-231).
     c2meShell "maven.modrinth:c2me-neoforge:${project.property('c2me-neoforge_modrinth_version')}"

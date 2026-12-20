@@ -6,7 +6,7 @@ import java.util.Map;
 /**
  * Every fix in the mod: the single list the mixin plugin, the log and the tests read.
  * Adding a fix: one entry here, one package under {@code fix/} and {@code mixin/}, and its
- * section in the playbook (knowledge/playbooks/faetouched-fixes.md).
+ * entry in {@code fixes/docs/}.
  */
 public final class Fixes {
 
@@ -18,14 +18,6 @@ public final class Fixes {
             "Caelus flight (Icarus wings) starts through Player.tryToStartFallFlying, so Do a Barrel Roll's "
                     + "activation modes and Fabric's elytra events apply to it");
 
-    public static final Fix CREATEBETTERFPS_SODIUM_PUSH = new Fix(
-            "createbetterfps_sodium_push",
-            Fix.Side.CLIENT,
-            Map.of("createbetterfps", List.of("1.1.5"), "sodium", List.of("0.8.14-beta.3+mc1.21.1")),
-            List.of("createbetterfps.SodiumByteBufferPushMixin"),
-            "CreateBetterFps calls Sodium 0.8.14's renamed VertexBufferWriter.sodium$push instead of the removed push "
-                    + "(a NoSuchMethodError in Ponder and on Create parts drawn through it)");
-
     public static final Fix REGISTRATE_LISTENER_DEDUPE = new Fix(
             "registrate_listener_dedupe",
             Fix.Side.BOTH,
@@ -33,14 +25,6 @@ public final class Fixes {
             List.of("registrate.OneTimeEventReceiverMixin"),
             "Registrate (in Create) drops a mod listener it is asked to add twice, as Azimuth's per-registrate flush "
                     + "can do (the intermittent duplicate client extensions launch crash on create:cardboard_helmet)");
-
-    public static final Fix EMI_ACCELERATOR_REGISTRY_KEY = new Fix(
-            "emi_accelerator_registry_key",
-            Fix.Side.CLIENT,
-            Map.of("emi_accelerator", List.of("1.1.4")),
-            List.of("emiaccelerator.EmiStackCacheMixin"),
-            "EMI Accelerator's cache key includes every item and block id, so KubeJS and MBD2 registrations show in "
-                    + "EMI without /emiacc reload");
 
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
@@ -174,8 +158,8 @@ public final class Fixes {
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
-    public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, CREATEBETTERFPS_SODIUM_PUSH, REGISTRATE_LISTENER_DEDUPE,
-            EMI_ACCELERATOR_REGISTRY_KEY, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+    public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
+            EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR);
 

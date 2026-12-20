@@ -1,3 +1,14 @@
+---
+title: "Heddle JSON Schemas & Validation"
+summary: "Using Heddle JSON Schemas for editor validation, embedded jar schemas under META-INF/heddle/schemas/, and doc markers."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/schemas/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Editor schemas
 
 Heddle's source holds JSON Schemas (Draft 2020-12) in its `schemas/` folder: one for rules written in data, so an editor can give completion, hover descriptions and red underlines before the game loads the file, and since 0.7.0 two for the saved forms Heddle keeps on a player, for anyone reading a player's data file. The jar also carries them, byte for byte, at `META-INF/heddle/schemas/` (the same paths as `schemas/`; B-161): take them from the jar you run, or from the source. They carry no web address (`$id`) yet, so point your editor at the file on disk.

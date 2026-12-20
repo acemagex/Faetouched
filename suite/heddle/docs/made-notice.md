@@ -1,3 +1,14 @@
+---
+title: "Heddle MadeEvent Notice"
+summary: "Firing and handling MadeEvent so mods and scripts transform crafted, processed, or harvested outputs before delivery."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/api/MadeEvent.java
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # The made notice
 
 A mod that turns inputs into outputs (a process step, a stint's harvest, a recipe run by a mod's plugin) posts a **made notice** before it hands the outputs over. Other mods listen and may change the outputs. That lets, for example, Qualia's carry rules live with Qualia's own data while the process's data never mentions Qualia.

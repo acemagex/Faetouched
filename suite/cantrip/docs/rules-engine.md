@@ -1,3 +1,14 @@
+---
+title: "Cantrip Rules Engine"
+summary: "Eight elements, unified tags, 19 stats and additive pipeline, 9-step damage function, charges/recharge, events/budgets, curios, and CC clarity."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
+depends_on:
+  - suite/cantrip/docs/architecture.md
+---
 # Cantrip Rules Engine
 
 Cantrip's rules engine is pure, deterministic logic tested standalone via JUnit (`0.1.0`–`0.3.0`) behind an `Arena` / `Combatant` interface that the playable world layer implements.

@@ -1,3 +1,15 @@
+---
+title: "Knack Built-In Behaviour: knack:ramp"
+summary: "Schema-validated JSON settings for knack:ramp: active-mining buildup, grace window, block bonus ticks, worn cap, and server HUD bar."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/schemas/settings/ramp.schema.json
+  - suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/**
+depends_on:
+  - suite/knack/docs/behaviours.md
+---
 # The ramp (`knack:ramp`)
 
 Speed that builds: a multiplier on break speed that rises in steps with the time the player spends mining a block with a tool that carries the knack, holds while they are not mining, and falls back to 1 after a grace window in which they have not mined with it, whatever the reason (the button released, the aim off any block, the tool out of the hand). It is never activated, so it may sit in an active or a passive slot, and the right-click is left to others. A pack declares it as a knack file ([knack files](knack-files.md)); the pack's own is Momentum.

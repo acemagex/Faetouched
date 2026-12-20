@@ -1,3 +1,14 @@
+---
+title: "Knack KubeJS Scripting"
+summary: "Using Knack read-only helpers and KnackEvents activation/end hooks in KubeJS server scripts."
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/src/main/java/dev/acemagex/knack/compat/kubejs/**
+depends_on:
+  - suite/knack/docs/behaviours.md
+---
 # Knacks in scripts
 
 With KubeJS installed, Knack adds two globals to **server scripts**: the events `KnackEvents` and a read-only `Knack` object. KubeJS is optional: without it Knack loads all the same. Scripts never hook into a behaviour ("a behaviour is never a script"): they read, listen, and change a stack's knacks through Heddle's binding running Knack's outcomes ([rules](rules.md)).

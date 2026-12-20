@@ -1,3 +1,14 @@
+---
+title: "Qualia JSON Schemas & Validation"
+summary: "Using META-INF/qualia/schemas/ for editor validation and automated Draft 2020-12 schema checks."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/schemas/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Editor schemas
 
 Qualia's source holds, in its `schemas/` folder, JSON Schemas (Draft 2020-12) for every data and resource file it loads, so an editor can give completion, hover descriptions and red underlines before the game loads the file. The jar also carries them, byte for byte, at `META-INF/qualia/schemas/` (the same paths as `schemas/`; B-161): take them from the jar you run, or from the source. They carry no web address (`$id`) yet, so point your editor at the files on disk.
@@ -66,6 +77,6 @@ Use VS Code's `json.schemas` mapping (or your editor's equivalent, such as JetBr
 node tools/suite-schemas.js
 ```
 
-This audits every schema against the validator's 41 supported Draft 2020-12 keywords (explicitly refusing `$id` and wrong keyword value types), validates every pack file under `minecraft/kubejs/{data,assets}/faetouched/qualia/` and every marked fenced `json` example in Heddle's and Qualia's docs — both whole files and marked pieces, with the `api-sketch*.md` pages left out — and proves every negative fixture in `tools/suite-schema-fixtures/` is refused at its stated path and keyword.
+This audits every schema against the validator's 41 supported Draft 2020-12 keywords (explicitly refusing `$id` and wrong keyword value types), validates every pack file under `<pack>/data/<ns>/qualia/` and `<pack>/assets/<ns>/qualia/` and every marked fenced `json` example in Heddle's and Qualia's docs — both whole files and marked pieces, with the `api-sketch*.md` pages left out — and proves every negative fixture in `tools/suite-schema-fixtures/` is refused at its stated path and keyword.
 
 Every fenced `json` block in `suite/heddle/docs/*.md` and `suite/qualia/docs/*.md` (outside `api-sketch*.md`) carries an HTML comment marker on the line directly above it (`<!-- schema: quale -->`, `<!-- schema: effect#/$defs/attributeEntry -->`, `<!-- schema: rule#/$defs/outcome at /outcome -->`, or `<!-- schema: none: <why> -->`) so the check knows what to validate and never skips a broken example silently. Add one whenever you add a `json` block to these pages.
