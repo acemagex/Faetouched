@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff workstation: layout</title>
+<!-- A picture of the layout for B-220, in the game's GUI pixels (384 x 236). Not the art: every colour and box is a stand-in. -->
+<style>
+  body { margin: 0; padding: 16px; background: #22252b; color: #d9dde3; font: 15px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 6px; }
+  p { margin: 4px 0 10px; max-width: 62em; }
+  .wide { overflow-x: auto; }
+  svg { width: 100%; min-width: 760px; max-width: 1152px; height: auto; display: block; background: #11141a; }
+  ol { max-width: 60em; padding-left: 22px; }
+  li { margin: 4px 0; }
+  svg text { font-family: ui-monospace, Consolas, monospace; font-size: 6.6px; fill: #e6e6e6; }
+  svg .dim { fill: #8d939c; } svg .good { fill: #7fe0d8; } svg .warn { fill: #f0c060; } svg .bad { fill: #f08080; } svg .up { fill: #8fe08f; } svg .down { fill: #f09a8a; }
+  svg .head { font-size: 7.4px; fill: #fff; }
+  svg .num { font-size: 9px; font-weight: bold; fill: #ffd76a; }
+</style>
+</head>
+<body>
+<h1>The staff workstation</h1>
+<p>One screen, at the size it has in the game. The text is at two thirds of the usual size, so that all of it fits: on your screen, as large as text is at GUI scale 2. Colours and boxes are stand-ins. The yellow numbers are explained below. Example: staff 1 on the bench, staff 2 beside it, a raw red gem being cut.</p>
+<div class="wide">
+<svg viewBox="0 0 384 236" role="img" aria-label="Layout of the staff workstation screen">
+  <defs>
+    <g id="slot"><rect width="18" height="18" fill="#555b66" stroke="#2b2f36"/><rect x="1" y="1" width="16" height="16" fill="#3a3f48"/></g>
+  </defs>
+  <rect x="0.5" y="0.5" width="383" height="235" rx="3" fill="#2b3038" stroke="#6b7380"/>
+
+  <!-- left: staves and cutting -->
+  <rect x="5" y="5" width="96" height="142" fill="#23272e"/>
+  <text class="head" x="9" y="14">Staves</text>
+  <use href="#slot" x="9" y="18"/><rect x="16" y="20" width="3" height="14" fill="#b98a55"/>
+  <text x="30" y="25">Bench</text><text class="good" x="30" y="33">Yours</text>
+  <use href="#slot" x="9" y="39"/><rect x="16" y="41" width="3" height="14" fill="#8aa0b9"/>
+  <text x="30" y="46">Compare</text>
+  <rect x="64" y="40" width="33" height="14" fill="#454c58" stroke="#6b7380"/><text x="68" y="49">Trade</text>
+  <text class="num" x="90" y="14">1</text>
+  <line x1="9" y1="62" x2="97" y2="62" stroke="#454c58"/>
+  <text class="head" x="9" y="71">Cut a gem</text><text class="num" x="90" y="71">2</text>
+  <use href="#slot" x="9" y="75"/><polygon points="18,78 24,84 18,90 12,84" fill="#a04838"/>
+  <text x="30" y="86">-></text>
+  <use href="#slot" x="79" y="75"/><polygon points="88,77 95,84 88,91 81,84" fill="#e8743a"/>
+  <text class="dim" x="41" y="86">take it:</text>
+  <rect x="9" y="96" width="88" height="48" fill="#1a1d23"/>
+  <rect x="10" y="97" width="82" height="11" fill="#4a5568" stroke="#8fa0bb"/><text x="13" y="105">Fire Bolt</text>
+  <rect x="10" y="109" width="82" height="11" fill="#333944"/><text x="13" y="117">Flare (hold)</text>
+  <text class="dim" x="13" y="129">1 cut not found yet</text>
+  <rect x="93" y="97" width="3" height="20" fill="#6b7380"/>
+
+  <!-- middle: four faces -->
+  <rect x="104" y="5" width="158" height="142" fill="#23272e"/>
+  <text class="head" x="108" y="14">Faces</text>
+  <text class="dim" x="150" y="14">Frame 1, Wood 1, Ench. 1</text>
+  <g transform="translate(106,18)">
+    <rect width="154" height="31" fill="#353c48" stroke="#8fa0bb"/><text class="dim" x="2" y="18">1</text>
+    <use href="#slot" x="8" y="6"/><polygon points="17,8 24,15 17,22 10,15" fill="#e8743a"/>
+    <rect x="28" y="10" width="9" height="9" fill="#55c8c8"/>
+    <text x="41" y="10">Fire Bolt</text><text class="good" x="41" y="19">Glyph 1 works</text>
+    <text x="41" y="28">dmg 9 x3  chg 12</text><text class="up" x="108" y="28">(+4)</text><text class="dim" x="128" y="28">vs 5</text>
+  </g>
+  <g transform="translate(106,50)">
+    <rect width="154" height="31" fill="#2c323c"/><text class="dim" x="2" y="18">2</text>
+    <use href="#slot" x="8" y="6"/><polygon points="17,8 24,15 17,22 10,15" fill="#5ab0e0"/>
+    <rect x="28" y="10" width="9" height="9" fill="#55c8c8"/>
+    <text x="41" y="10">Frost Burst</text><text class="good" x="41" y="19">Glyph 4 works</text>
+    <text x="41" y="28">dmg 5  chg 8</text><text class="dim" x="108" y="28">(=)</text>
+  </g>
+  <g transform="translate(106,82)">
+    <rect width="154" height="31" fill="#2c323c"/><text class="dim" x="2" y="18">3</text>
+    <use href="#slot" x="8" y="6"/><polygon points="17,8 24,15 17,22 10,15" fill="#e0d25a"/>
+    <rect x="28" y="10" width="9" height="9" fill="#444"/>
+    <text x="41" y="10">Lightning Line</text><text class="warn" x="41" y="19">Glyph 3 sleeps: casts plain</text>
+    <text x="41" y="28">dmg 7  chg 6</text><text class="down" x="108" y="28">(-2)</text><text class="dim" x="128" y="28">vs 9</text>
+  </g>
+  <g transform="translate(106,114)">
+    <rect width="154" height="31" fill="#2c323c"/><text class="dim" x="2" y="18">4</text>
+    <use href="#slot" x="8" y="6"/>
+    <rect x="28" y="10" width="9" height="9" fill="#55c8c8"/>
+    <text class="dim" x="41" y="10">no gem</text><text x="41" y="19">Glyph 6</text>
+    <text class="warn" x="41" y="28">Fire Bolt is on face 1</text>
+  </g>
+  <text class="num" x="252" y="30">3</text>
+
+  <!-- right: detail of the face pointed at -->
+  <rect x="265" y="5" width="114" height="142" fill="#23272e"/>
+  <text class="head" x="269" y="14">Face 1: Fire Bolt</text><text class="num" x="370" y="14">4</text>
+  <text class="dim" x="269" y="23">Fire, Sorcery, Projectile</text>
+  <text class="dim" x="322" y="33">bench</text><text class="dim" x="350" y="33">other</text>
+  <text x="269" y="42">Damage</text><text class="up" x="327" y="42">9</text><text x="355" y="42">5</text>
+  <text x="269" y="50">Projectiles</text><text class="up" x="327" y="50">3</text><text x="355" y="50">1</text>
+  <text x="269" y="58">Range</text><text x="327" y="58">40</text><text class="up" x="355" y="58">44</text>
+  <text x="269" y="66">Charges</text><text x="327" y="66">12</text><text x="355" y="66">12</text>
+  <line x1="269" y1="71" x2="375" y2="71" stroke="#454c58"/>
+  <text x="269" y="80">Glyph 1 works with</text><text class="num" x="370" y="81">5</text>
+  <text class="good" x="269" y="89">Red gem    2 of 3 cuts</text>
+  <text x="274" y="97">Fire Bolt: +2 projectiles,</text><text x="274" y="105">-2 damage</text>
+  <text class="dim" x="274" y="113">a cut not found yet</text>
+  <text class="good" x="269" y="122">Yellow gem 1 of 2 cuts</text>
+  <text x="274" y="130">Lightning Line: +10 range</text>
+  <text class="dim" x="269" y="141">Faces: 1, 3 work, 2 sleeps</text>
+
+  <!-- bottom: warnings, worn, inventory -->
+  <rect x="5" y="150" width="202" height="81" fill="#23272e"/>
+  <text class="head" x="9" y="159">This staff</text><text class="num" x="196" y="159">6</text>
+  <text x="9" y="168">Sorcery damage +50%</text><text x="140" y="168">2 of 4 faces</text>
+  <text x="9" y="176">Fire damage +25%</text><text x="140" y="176">1 of 4 faces</text>
+  <text class="bad" x="9" y="184">Summons +1</text><text class="bad" x="140" y="184">no face</text>
+  <line x1="9" y1="189" x2="203" y2="189" stroke="#454c58"/>
+  <text class="head" x="9" y="198">What you wear</text><text class="num" x="196" y="198">7</text>
+  <text class="good" x="9" y="207">Chain: Band 1 starts it, Charm 1 adds to it</text>
+  <text class="warn" x="9" y="215">Linger: nothing worn adds to it</text>
+  <rect x="164" y="217" width="39" height="12" fill="#454c58" stroke="#6b7380"/><text x="170" y="225">Codex</text><text class="num" x="154" y="226">8</text>
+
+  <g transform="translate(212,151)">
+    <rect x="-2" y="-1" width="169" height="81" fill="#23272e"/>
+    <g id="row">
+      <use href="#slot" x="2" y="1"/><use href="#slot" x="20" y="1"/><use href="#slot" x="38" y="1"/><use href="#slot" x="56" y="1"/><use href="#slot" x="74" y="1"/><use href="#slot" x="92" y="1"/><use href="#slot" x="110" y="1"/><use href="#slot" x="128" y="1"/><use href="#slot" x="146" y="1"/>
+    </g>
+    <use href="#row" y="18"/><use href="#row" y="36"/><use href="#row" y="59"/>
+  </g>
+</svg>
+</div>
+<ol>
+  <li><b>Two staves.</b> The one on the bench is worked on. The second is there to compare; Trade swaps them. A staff that is not yours has a button here to make it yours.</li>
+  <li><b>Cutting.</b> Put a raw gem in, pick one of the spells you know for it, take the cut gem out. The raw gem is used up only when you take it.</li>
+  <li><b>Four faces.</b> Gems go in and out of these four slots by hand. Each row says whether the glyph works with the gem, the main numbers, and the difference from the other staff.</li>
+  <li><b>The face you point at,</b> with every number of both staves side by side.</li>
+  <li><b>What its glyph works with:</b> every kind of gem and how many of its cuts. Cuts you have not found are counted but not named.</li>
+  <li><b>What the frame and the wood give,</b> and how many faces each reaches. Red: it does nothing on this staff.</li>
+  <li><b>Curios worn:</b> which effects are whole, and which lack their other half.</li>
+  <li><b>The codex</b> opens over the middle: every cut you know, and what each glyph does with it. The spellbook opens the same pages anywhere.</li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "type": "compare",
+  "left": 1,
+  "op": "==",
+  "right": 1
+}

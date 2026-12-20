@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "quale": "mypack:coat",
+  "on": { "entities": ["minecraft:cow"] },
+  "tint": [
+    { "when": { "has": "silver" }, "mode": "multiply", "colour": "#3A7BD5", "degrees": 90 }
+  ]
+}

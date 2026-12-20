@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s1",
+  "glyph": "cantrip_test:l5",
+  "add_children": {
+    "on_hit": [
+      {
+        "piece": "cantrip:status",
+        "status": "cantrip_test:burning"
+      }
+    ]
+  }
+}

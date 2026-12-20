@@ -1,0 +1,109 @@
+{
+  "id": "faetouched:leshy",
+  "model": "leshy_v2.bbmodel",
+  "feet": ["left_foot", "right_foot"],
+  "palms": {
+    "left_hand": { "cube": "left_palm", "side": "+x" },
+    "right_hand": { "cube": "right_palm", "side": "-x" }
+  },
+  "hold": { "bone": "right_hand", "at": [-5, -8, 0] },
+  "glow": true,
+  "clips": {
+    "animation.leshy.walk": {
+      "pace": "walk",
+      "gait": true,
+      "starts": 8,
+      "from": [
+        { "gltf": "leshy_v2_walk.glb", "startFrame": 72, "endFrame": 144, "stripRootZ": true }
+      ]
+    },
+    "animation.leshy.jog": {
+      "pace": "jog",
+      "gait": true,
+      "starts": 8,
+      "from": [
+        { "gltf": "leshy_v2_jog.glb", "startFrame": 32, "endFrame": 64, "stripRootZ": true }
+      ]
+    },
+    "animation.leshy.sprint": {
+      "pace": "sprint",
+      "gait": "travel",
+      "starts": 8,
+      "from": [
+        { "gltf": "leshy_v2_sprint.glb", "startFrame": 48, "endFrame": 72, "stripRootZ": true }
+      ]
+    },
+    "animation.leshy.jump": {
+      "move": "jump",
+      "from": [{ "gltf": "leshy_v2_jump_level.glb", "path": "leshy_v2_jump_level.path.json", "clip": "jump" }]
+    },
+    "animation.leshy.jump_stand": {
+      "move": "jump_stand",
+      "from": [{ "gltf": "leshy_v2_jump_stand.glb", "path": "leshy_v2_jump_stand.path.json", "clip": "jump.stand" }]
+    },
+    "animation.leshy.land": {
+      "move": "land",
+      "from": [{ "gltf": "leshy_v2_jump_level.glb", "path": "leshy_v2_jump_level.path.json", "clip": "land" }]
+    },
+    "animation.leshy.land_feet": {
+      "move": "land_feet",
+      "from": [{ "gltf": "leshy_v2_land_feet.glb", "path": "leshy_v2_land_feet.path.json", "clip": "land.feet" }]
+    },
+    "animation.leshy.gore": {
+      "move": "gore",
+      "over": {
+        "loop": "animation.leshy.sprint",
+        "starts": 8,
+        "trunk": ["stomach", "upper_body"],
+        "neck": ["neck", "head"],
+        "arms": [
+          { "upper": "left_arm", "bend": "left_forearm", "end": "left_hand" },
+          { "upper": "right_arm", "bend": "right_forearm", "end": "right_hand" }
+        ],
+        "most": 0.8,
+        "ride": [0.8, 0.9, 0.9, 0.6, 0, 0, 0, 0.5]
+      },
+      "from": [{ "gltf": "leshy_v2_gore.glb", "path": "leshy_v2_gore.path.json", "clip": "gore" }]
+    },
+    "animation.leshy.grab": {
+      "move": "grab",
+      "holds": true,
+      "from": [{ "gltf": "leshy_v2_grab.glb", "path": "leshy_v2_grab.path.json", "clip": "grab" }]
+    },
+    "animation.leshy.grab_miss": {
+      "move": "grab_miss",
+      "from": [{ "gltf": "leshy_v2_grab.glb", "path": "leshy_v2_grab.path.json", "clip": "grab.miss" }]
+    },
+    "animation.leshy.throw": {
+      "move": "throw",
+      "holds": true,
+      "from": [{ "gltf": "leshy_v2_grab.glb", "path": "leshy_v2_grab.path.json", "clip": "throw" }]
+    },
+    "animation.leshy.carry": {
+      "move": "carry",
+      "holds": true,
+      "over": {
+        "loop": "animation.leshy.walk",
+        "loops": true,
+        "starts": 8,
+        "trunk": ["stomach", "upper_body"],
+        "neck": ["neck", "head"],
+        "arms": [{ "upper": "left_arm", "bend": "left_forearm", "end": "left_hand" }],
+        "taken": ["right_arm", "right_forearm", "right_hand", "right_thumb", "right_claw_front", "right_claw_back"]
+      },
+      "from": [{ "gltf": "leshy_v2_carry.glb", "path": "leshy_v2_carry.path.json", "clip": "carry" }]
+    },
+    "animation.leshy.climb_2": {
+      "move": "climb_2",
+      "from": [{ "gltf": "leshy_v2_climb_2.glb", "path": "leshy_v2_climb_2.path.json", "clip": "climb.2" }]
+    },
+    "animation.leshy.climb_3": {
+      "move": "climb_3",
+      "from": [{ "gltf": "leshy_v2_climb_3.glb", "path": "leshy_v2_climb_3.path.json", "clip": "climb.3" }]
+    },
+    "animation.leshy.idle": {
+      "pace": "idle",
+      "from": [{ "json": "leshy_idle.placeholder.animation.json" }]
+    }
+  }
+}

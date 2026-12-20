@@ -1,0 +1,5 @@
+{
+  "$comment": "Read by tools/suite-typings.js (B-144): the KubeJS globals this mod binds, each with the interface of typings/knack.d.ts it is checked against; both server-only (B-124 step 10), their calls checked and counted.",
+  "server": { "Knack": "KnackServerBinding", "KnackEvents": "KnackEventsGroup" },
+  "callsChecked": ["Knack", "KnackEvents"]
+}

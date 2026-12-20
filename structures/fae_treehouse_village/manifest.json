@@ -1,0 +1,142 @@
+{
+  "_about": "Written by tools/structure-dev.js: where each piece in the pack came from (placeholder or the author's export).",
+  "structure": "fae_treehouse_village",
+  "pieces": {
+    "bridge/long": {
+      "source": "placeholder",
+      "size": [
+        15,
+        3,
+        3
+      ]
+    },
+    "bridge/short": {
+      "source": "placeholder",
+      "size": [
+        9,
+        3,
+        3
+      ]
+    },
+    "crown/round": {
+      "source": "placeholder",
+      "size": [
+        17,
+        12,
+        17
+      ]
+    },
+    "crown/tall": {
+      "source": "placeholder",
+      "size": [
+        13,
+        16,
+        13
+      ]
+    },
+    "deck/small": {
+      "source": "placeholder",
+      "size": [
+        9,
+        9,
+        8
+      ]
+    },
+    "deck/wide": {
+      "source": "placeholder",
+      "size": [
+        11,
+        9,
+        13
+      ]
+    },
+    "ground_house/hut": {
+      "source": "placeholder",
+      "size": [
+        7,
+        6,
+        7
+      ]
+    },
+    "house/cottage": {
+      "source": "placeholder",
+      "size": [
+        5,
+        6,
+        5
+      ]
+    },
+    "house/hall": {
+      "source": "placeholder",
+      "size": [
+        9,
+        8,
+        9
+      ]
+    },
+    "ladder/l1": {
+      "source": "placeholder",
+      "size": [
+        3,
+        13,
+        3
+      ]
+    },
+    "ladder/l2": {
+      "source": "placeholder",
+      "size": [
+        3,
+        23,
+        3
+      ]
+    },
+    "landing/l1": {
+      "source": "placeholder",
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "landing/l2": {
+      "source": "placeholder",
+      "size": [
+        9,
+        26,
+        9
+      ]
+    },
+    "path/cross": {
+      "source": "placeholder",
+      "size": [
+        9,
+        2,
+        9
+      ]
+    },
+    "path/straight": {
+      "source": "placeholder",
+      "size": [
+        3,
+        2,
+        9
+      ]
+    },
+    "tree_base/a": {
+      "source": "placeholder",
+      "size": [
+        13,
+        12,
+        13
+      ]
+    },
+    "trunk/a": {
+      "source": "placeholder",
+      "size": [
+        13,
+        10,
+        13
+      ]
+    }
+  }
+}

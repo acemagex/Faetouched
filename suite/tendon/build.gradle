@@ -1,0 +1,24 @@
+// Tendon: a standalone mod (B-214): it requires NeoForge and Minecraft alone and names no other suite mod, Heddle
+// included (tools/suite.js, the standalone mark). Shared settings are in suite/build.gradle.
+
+// GeckoLib, an optional dependency: resolved via Modrinth Maven (pinned in suite/gradle.properties) or local jar via -PgeckolibJar.
+// Plain Java tests, run by every build.
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+dependencies {
+    compileOnly modDep('geckolibJar', geckolib_modrinth_coord)
+    testImplementation modDep('geckolibJar', geckolib_modrinth_coord)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

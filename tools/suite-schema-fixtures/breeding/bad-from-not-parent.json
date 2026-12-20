@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "entities": ["minecraft:cow"],
+  "carry": [
+    { "quale": "mypack:coat", "from": ["minecraft:cow"], "aggregate": "pick_each" }
+  ]
+}

@@ -1,0 +1,31 @@
+// Trellis: requires Heddle and Stint, and may name only their api packages (tools/suite.js check enforces it on the
+// built classes). Only its wiring package names Stint: its own ArchitectureTest holds that, since the build's rule 2
+// has no rule per package (knowledge/apis/suite-garden.md, "The boundary, as an interface"). Shared settings are in
+// suite/build.gradle; this file holds only what is Trellis's own.
+
+// Plain Java tests of the rules and the data's load checks (no game): run by every build, so
+// `node tools/suite.js check` runs them. They get the same classpath as the mod's own code (suite/README.md, the pitfalls).
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+dependencies {
+    implementation project(':heddle')
+    implementation project(':stint')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    // tools/trellis-mutants.js passes -PtrellisQuick to leave out the scripted sessions (about 15 s each run)
+    useJUnitPlatform {
+        if (project.hasProperty('trellisQuick')) excludeTags 'scripted'
+    }
+    // The architecture test reads the compiled classes from here.
+    systemProperty 'trellis.classes', sourceSets.main.output.classesDirs.asPath
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

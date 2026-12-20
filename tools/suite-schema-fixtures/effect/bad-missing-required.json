@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "quale": "mypack:toughness",
+  "attributes": [
+    { "attribute": "minecraft:generic.max_health", "operation": "add_value" }
+  ]
+}

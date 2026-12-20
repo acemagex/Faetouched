@@ -1,0 +1,9 @@
+{
+  "type": "all",
+  "conditions": [
+    {
+      "type": "knack:has",
+      "slot": "active"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+// No foojay toolchain resolver: tools/fixes.js hands Gradle the JDK 21 it found
+// (Prism's), so a build never downloads a JDK on its own.
+
+rootProject.name = 'faetouched_fixes'

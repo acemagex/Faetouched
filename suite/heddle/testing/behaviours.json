@@ -1,0 +1,10 @@
+{
+  "behaviours": [
+    { "name": "chip-replay", "says": "a chip's cube of cells is taken from the server's grid as one change", "file": "heddle/src/main/java/dev/acemagex/heddle/scene/CarveCube.java" },
+    { "name": "plane-replay", "says": "a plane takes the whole layer behind the aimed face from the server's grid as one change", "file": "heddle/src/main/java/dev/acemagex/heddle/scene/CarveCube.java" },
+    { "name": "forged-chip-refused", "says": "a chip a player could not have made (at a covered face, outside the grid, out of reach) is refused and the server's grid is left as it was", "file": "heddle/src/main/java/dev/acemagex/heddle/api/CellReplay.java" },
+    { "name": "carved-collision", "says": "a carved block's collision shape is its cells, so an entity falls through a carved column and stands on a solid half", "file": "heddle/src/main/java/dev/acemagex/heddle/scene/TestWorkpiece.java" },
+    { "name": "watch-unloads", "says": "a watched zone's chunks unload once nothing else holds them, and the watch does not bring them back", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" },
+    { "name": "watch-catches-up", "says": "a change made in a watched zone while it was unloaded is told to the holder once it loads again", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" }
+  ]
+}

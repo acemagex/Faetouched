@@ -1,0 +1,21 @@
+[
+  { "cmd": "lode test run", "waitFor": "\\[lode-test\\] placed [0-9]+ veins", "timeoutMin": 3 },
+  { "id": "lode-spacing", "watches": ["lode_vein.spacing"], "cmd": "lode test check spacing", "waitFor": "\\[lode-test\\] spacing ok", "failOn": "\\[lode-test\\] spacing FAIL", "timeoutMin": 2 },
+  { "id": "lode-size", "watches": ["lode_vein.size"], "cmd": "lode test check size", "waitFor": "\\[lode-test\\] size ok", "failOn": "\\[lode-test\\] size FAIL", "timeoutMin": 2 },
+  { "id": "lode-cover", "watches": ["lode_vein.cover"], "cmd": "lode test check cover", "waitFor": "\\[lode-test\\] cover ok", "failOn": "\\[lode-test\\] cover FAIL", "timeoutMin": 2 },
+  { "id": "lode-hosts", "watches": ["lode_vein.hosts"], "cmd": "lode test check hosts", "waitFor": "\\[lode-test\\] hosts ok", "failOn": "\\[lode-test\\] hosts FAIL", "timeoutMin": 2 },
+  { "id": "lode-height", "watches": ["lode_vein.height"], "cmd": "lode test check height", "waitFor": "\\[lode-test\\] height ok", "failOn": "\\[lode-test\\] height FAIL", "timeoutMin": 2 },
+  { "id": "lode-biomes", "watches": ["lode_vein.biomes"], "cmd": "lode test check biomes", "waitFor": "\\[lode-test\\] biomes ok", "failOn": "\\[lode-test\\] biomes FAIL", "timeoutMin": 2 },
+  { "id": "lode-chance", "watches": ["lode_vein.chance"], "cmd": "lode test check chance", "waitFor": "\\[lode-test\\] chance ok", "failOn": "\\[lode-test\\] chance FAIL", "timeoutMin": 2 },
+  { "id": "lode-count", "watches": ["lode_vein.count"], "cmd": "lode test check count", "waitFor": "\\[lode-test\\] count ok", "failOn": "\\[lode-test\\] count FAIL", "timeoutMin": 2 },
+  { "id": "lode-shape", "watches": ["lode_vein.shape"], "cmd": "lode test check shape", "waitFor": "\\[lode-test\\] shape ok", "failOn": "\\[lode-test\\] shape FAIL", "timeoutMin": 2 },
+  { "id": "lode-tries", "watches": ["lode_vein.tries"], "cmd": "lode test check tries", "waitFor": "\\[lode-test\\] tries ok", "failOn": "\\[lode-test\\] tries FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-veins", "watches": ["lode_rod.veins"], "cmd": "lode test rod veins", "waitFor": "\\[lode-test\\] rod veins ok", "failOn": "\\[lode-test\\] rod veins FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-range", "watches": ["lode_rod.range"], "cmd": "lode test rod range", "waitFor": "\\[lode-test\\] rod range ok", "failOn": "\\[lode-test\\] rod range FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-over", "watches": ["lode_rod.over"], "cmd": "lode test rod over", "waitFor": "\\[lode-test\\] rod over ok", "failOn": "\\[lode-test\\] rod over FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-worked", "watches": ["lode_rod.worked"], "cmd": "lode test rod worked", "waitFor": "\\[lode-test\\] rod worked ok", "failOn": "\\[lode-test\\] rod worked FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-cost", "cmd": "lode test rod cost", "waitFor": "\\[lode-test\\] rod cost ok", "failOn": "\\[lode-test\\] rod cost FAIL", "timeoutMin": 5 },
+  { "id": "lode-rod-flow", "cmd": "lode test rod flow", "waitFor": "\\[lode-test\\] rod flow ok", "failOn": "\\[lode-test\\] rod flow FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-close", "watches": ["lode_rod.close"], "cmd": "lode test rod close", "waitFor": "\\[lode-test\\] rod close ok", "failOn": "\\[lode-test\\] rod close FAIL", "timeoutMin": 2 },
+  { "id": "lode-rod-blend", "watches": ["lode_rod.blend"], "cmd": "lode test rod blend", "waitFor": "\\[lode-test\\] rod blend ok", "failOn": "\\[lode-test\\] rod blend FAIL", "timeoutMin": 2 }
+]

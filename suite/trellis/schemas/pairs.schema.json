@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trellis pair table",
+  "description": "Pairs of species and the child each gives: data/<namespace>/trellis/pairs/<path>.json. Every file's pairs are merged into one table; a pair is unordered (suite/trellis/docs/data-formats.md).",
+  "type": "object",
+  "required": ["format", "pairs"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "pairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["parents", "child"],
+        "additionalProperties": false,
+        "properties": {
+          "parents": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/id" }, "description": "Two different species." },
+          "child": { "$ref": "#/$defs/id", "description": "The species their pollination gives." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" }
+  }
+}

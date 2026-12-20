@@ -1,0 +1,215 @@
+{
+ "_note": "over biome -> [[recipient, equal-share units carved from it]]; exempt (stay rare): skylands x3, mirage_isles, mushroom_fields",
+ "twilightforest:firefly_forest": [
+  [
+   "twilightforest:dense_mushroom_forest",
+   0.75
+  ],
+  [
+   "twilightforest:mushroom_forest",
+   0.45
+  ],
+  [
+   "biomeswevegone:ebony_woods",
+   0.75
+  ],
+  [
+   "terralith:sakura_grove",
+   0.9
+  ]
+ ],
+ "twilightforest:forest": [
+  [
+   "biomeswevegone:sakura_grove",
+   0.82
+  ],
+  [
+   "twilightforest:enchanted_forest",
+   0.3
+  ],
+  [
+   "regions_unexplored:bamboo_forest",
+   0.3
+  ]
+ ],
+ "regions_unexplored:silver_birch_forest": [
+  [
+   "terralith:sakura_grove",
+   0.5
+  ],
+  [
+   "biomesoplenty:mystic_grove",
+   0.23
+  ],
+  [
+   "regions_unexplored:bamboo_forest",
+   0.31
+  ]
+ ],
+ "twilightforest:spooky_forest": [
+  [
+   "twilightforest:dark_forest",
+   0.45
+  ]
+ ],
+ "biomeswevegone:allium_shrubland": [
+  [
+   "biomeswevegone:rose_fields",
+   0.53
+  ],
+  [
+   "terralith:moonlight_valley",
+   0.48
+  ],
+  [
+   "regions_unexplored:poppy_fields",
+   0.32
+  ],
+  [
+   "terralith:amethyst_canyon",
+   0.5
+  ]
+ ],
+ "biomesoplenty:shrubland": [
+  [
+   "twilightforest:stream",
+   0.7
+  ],
+  [
+   "terralith:white_cliffs",
+   0.35
+  ],
+  [
+   "biomesoplenty:volcanic_plains",
+   0.25
+  ]
+ ],
+ "biomeswevegone:prairie": [
+  [
+   "terralith:warped_mesa",
+   0.35
+  ],
+  [
+   "terralith:red_oasis",
+   0.35
+  ]
+ ],
+ "biomesoplenty:rainforest": [
+  [
+   "biomesoplenty:tropics",
+   0.55
+  ],
+  [
+   "terralith:amethyst_rainforest",
+   0.25
+  ],
+  [
+   "regions_unexplored:fungal_fen",
+   0.35
+  ]
+ ],
+ "biomeswevegone:weeping_witch_forest": [
+  [
+   "biomeswevegone:fragment_jungle",
+   0.4
+  ],
+  [
+   "biomeswevegone:pale_bog",
+   0.4
+  ],
+  [
+   "terralith:orchid_swamp",
+   0.25
+  ]
+ ],
+ "biomeswevegone:araucaria_savanna": [
+  [
+   "terralith:warped_mesa",
+   0.3
+  ],
+  [
+   "terralith:sandstone_valley",
+   0.3
+  ],
+  [
+   "terralith:desert_spires",
+   0.35
+  ]
+ ],
+ "terralith:lavender_valley": [
+  [
+   "terralith:amethyst_canyon",
+   0.3
+  ],
+  [
+   "terralith:orchid_swamp",
+   0.26
+  ]
+ ],
+ "terralith:blooming_valley": [
+  [
+   "regions_unexplored:wisteria_grove",
+   0.34
+  ]
+ ],
+ "terralith:blooming_plateau": [
+  [
+   "regions_unexplored:towering_cliffs",
+   0.32
+  ],
+  [
+   "regions_unexplored:eucalyptus_forest",
+   0.18
+  ]
+ ],
+ "biomeswevegone:skyris_vale": [
+  [
+   "biomeswevegone:fragment_jungle",
+   0.23
+  ],
+  [
+   "minecraft:snowy_slopes",
+   0.2
+  ]
+ ],
+ "biomesoplenty:snowblossom_grove": [
+  [
+   "terralith:glacial_chasm",
+   0.47
+  ]
+ ],
+ "biomesoplenty:crag": [
+  [
+   "biomeswevegone:howling_peaks",
+   0.3
+  ],
+  [
+   "terralith:white_cliffs",
+   0.25
+  ]
+ ],
+ "regions_unexplored:highland_fields": [
+  [
+   "regions_unexplored:towering_cliffs",
+   0.1
+  ]
+ ],
+ "biomesoplenty:field": [
+  [
+   "twilightforest:stream",
+   0.3
+  ]
+ ],
+ "biomeswevegone:enchanted_tangle": [
+  [
+   "terralith:sakura_grove",
+   0.4
+  ]
+ ],
+ "terralith:tropical_jungle": [
+  [
+   "biomesoplenty:fungal_jungle",
+   0.4
+  ]
+ ]
+}

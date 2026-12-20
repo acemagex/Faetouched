@@ -1,0 +1,130 @@
+// Faetouched Fixes: the pack's own compat patches (decision 0017, playbook
+// knowledge/playbooks/faetouched-fixes.md). Build through `node tools/fixes.js build`,
+// which finds the JDK and stamps the source tree; a plain `gradlew build` also works.
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    // Tests of fixes whose plain classes use Minecraft's own (CellularCells: the random source) need
+    // Minecraft on the test classpath; no game is started for them.
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+// Sodium's NeoForge jar is a shell: the mod (with its API) is nested in META-INF/jarjar/.
+// Download the shell, and compile against the nested mod jar extracted from it.
+configurations {
+    sodiumShell { transitive = false }
+    c2meShell { transitive = false }
+}
+
+dependencies {
+    // Target mods: compile only, never bundled or required at runtime.
+    compileOnly "maven.modrinth:caelus:${caelus_modrinth_version}"
+    compileOnly "maven.modrinth:lithostitched:${lithostitched_modrinth_version}"
+    // B-231's cellular translator is tested against Lithostitched's own function.
+    testImplementation "maven.modrinth:lithostitched:${lithostitched_modrinth_version}"
+    compileOnly "maven.modrinth:citadel:${citadel_modrinth_version}"
+    compileOnly "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
+    sodiumShell "maven.modrinth:sodium:${sodium_modrinth_version}"
+    compileOnly files(provider {
+        zipTree(configurations.sodiumShell.singleFile).matching { include 'META-INF/jarjar/net.caffeinemc.sodium-neoforge-*-mod.jar' }.files
+    })
+    // C2ME is a shell too (its modules nested in META-INF/jars/): compile against its density function
+    // compiler (c2me_opts_dfc, MIT) and base module. The OpenCL add-on (All Rights Reserved) is never on the
+    // classpath: the fix only uses the compiler's own registry and interfaces (B-231).
+    c2meShell "maven.modrinth:c2me-neoforge:${project.property('c2me-neoforge_modrinth_version')}"
+    compileOnly files(provider {
+        zipTree(configurations.c2meShell.singleFile).matching {
+            include 'META-INF/jars/c2me-neoforge-opts-dfc-*.jar'
+            include 'META-INF/jars/c2me-neoforge-base-*-all.jar'
+        }.files
+    })
+    testImplementation files(provider {
+        zipTree(configurations.c2meShell.singleFile).matching {
+            include 'META-INF/jars/c2me-neoforge-opts-dfc-*.jar'
+            include 'META-INF/jars/c2me-neoforge-base-*-all.jar'
+        }.files
+    })
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Reproducible jars: no file timestamps, fixed order, no build date or JDK in the manifest.
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+// The git tree hash of fixes/ at build time (tools/fixes.js passes it); the tester pack
+// ships the jar only when this equals `git rev-parse <release ref>:fixes`.
+def sourceTree = providers.gradleProperty('sourceTree').orElse('unstamped')
+
+tasks.named('jar', Jar) {
+    inputs.property('sourceTree', sourceTree)
+    manifest {
+        attributes(
+                'Implementation-Title': mod_name,
+                'Implementation-Version': mod_version,
+                'Faetouched-Source-Tree': sourceTree.get(),
+        )
+    }
+}

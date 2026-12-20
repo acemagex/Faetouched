@@ -1,0 +1,291 @@
+{
+  "about": "The one source for the pack's command reference (B-201). COMMANDS.md and the visualizer's Commands tab are both made from this file; `node tools/commands.js --check` compares it with the code. Edit here, then run `node tools/commands.js` to rewrite COMMANDS.md.",
+  "op": { "0": "anyone", "2": "operator (cheats on)", "4": "owner / console" },
+  "switches": [
+    { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's `test` branch" },
+    { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
+    { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
+    { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
+    { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
+    { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
+  ],
+  "roots": {
+    "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java"] },
+    "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
+    "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java"] },
+    "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
+    "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
+    "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
+    "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
+    "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
+    "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
+    "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
+    "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
+    "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
+    "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
+    "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
+    "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
+  },
+  "aliases": {
+    "heddletest": "heddle test",
+    "heddlecue": "heddle cue",
+    "heddlelook": "heddle look",
+    "heddledescribe": "heddle describe",
+    "heddletiming": "heddle timing",
+    "heddlecalibrate": "heddle calibrate",
+    "heddledraw": "heddle test draw",
+    "heddlechip": "heddle test chip",
+    "heddlescene": "heddle test scene",
+    "heddlecarve": "heddle test carve",
+    "heddletimed": "heddle test timed",
+    "qualialook": "qualia look",
+    "test": "testworld",
+    "biomepatches": "biome patches",
+    "biomesize": "biome size",
+    "biomeshare": "biome share",
+    "biomeshots": "biome shots",
+    "unibench": "biome bench",
+    "tinvein": "vein"
+  },
+  "groups": [
+    {
+      "id": "everyday",
+      "title": "Everyday, while playing",
+      "blurb": "What you use in a normal session. No operator rights, no test switch.",
+      "commands": [
+        { "cmd": "/heddle calibrate", "does": "Shows your sound and sight leads and the judge centre.", "side": "client", "op": 0, "use": "play" },
+        { "cmd": "/heddle calibrate sound|sight", "does": "Runs a calibration round that sets `sound_lead_ms` or `cue_lead_ms`.", "side": "client", "op": 0, "use": "play", "example": "/heddle calibrate sound" },
+        { "cmd": "/heddle calibrate stop|reset", "does": "`stop` ends a round; `reset` puts both leads back to 0.", "side": "client", "op": 0, "use": "play" },
+        { "cmd": "/heddle timing [reset]", "does": "The timing readout's running figures and where its file is; `reset` starts them again.", "side": "client", "op": 0, "use": "play" },
+        { "cmd": "/heddle look", "does": "Shows the carving view settings.", "side": "client", "op": 0, "use": "play" },
+        { "cmd": "/heddle look outline|guide|layer|draw|wireframe|edges <word>", "does": "Sets one carving view setting (chip outline, guide mode, x-ray layer, body draw, guide wireframe on/off, wireframe edges); the chat box suggests the words.", "side": "client", "op": 0, "use": "play", "example": "/heddle look wireframe on" },
+        { "cmd": "/heddle look alpha <0.1-1>", "does": "How see-through the x-ray guide is.", "side": "client", "op": 0, "use": "play", "example": "/heddle look alpha 0.5" },
+        { "cmd": "/knack list", "does": "The loaded knacks and tool types, refused files and warnings.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/knack held [<player>]", "does": "The tool type and knacks on your main-hand stack (another player: operator).", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/knack state [<player>]", "does": "Your running knacks, cooldowns and data (another player: operator).", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/knack end <knack>", "does": "Ends your own run of a knack, as a right-click on its tool would; works when the tool is gone.", "side": "server", "op": 0, "use": "play" }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "Turn the test tools on",
+      "blurb": "Most `test` commands exist only when a mod's test switch is on at launch. Heddle's can be set from the game; the others are Java arguments in Prism. The switches are listed above.",
+      "commands": [
+        { "cmd": "/heddle test", "does": "Says whether Heddle's test switch is on in this launch and at the next.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle test on|off", "does": "Writes the switch for the next launch (`local/heddle-test.json`); restart the game for it to take effect.", "side": "server", "op": 4, "use": "check", "example": "/heddle test on" }
+      ]
+    },
+    {
+      "id": "heddle",
+      "title": "Check Heddle",
+      "blurb": "The `/heddle` probes answer in chat, log the same line, and return a number a script can read. Full tables: suite/heddle/docs/commands.md.",
+      "commands": [
+        { "cmd": "/heddle eval condition|quantity|outcome [with <item>] [score <0-1>] [seed <n>] [subject <name> item|fluid|entity|block ...] <json>", "does": "Runs one rule from JSON and says the answer (yes/no, the number, or the outputs).", "side": "server", "op": 2, "use": "check", "example": "/heddle eval condition {\"type\":\"chance\",\"probability\":0.5}" },
+        { "cmd": "/heddle types [condition|quantity|outcome]", "does": "Every registered rule type, with its source.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle merge <item a> <item b>", "does": "Joins two stacks' components through Heddle's mergers: joined or refused.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle made <process> with <item>", "does": "Posts a made notice with the item as its one output, and shows the outputs after the listeners.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle sync", "does": "The sync channels and the last round sent.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle medium emit <fluid> <amount> [simulate]", "does": "Offers a fluid to the medium at the command's position.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle medium read|simulating|engine", "does": "The stacks at the position, whether it simulates, and which engine answers.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle describe", "does": "Prints the described lines of the item in your main hand.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/heddle cue test [all] [<AARRGGBB>]", "does": "Shows a test beat cue on the face you look at (`all`: every face).", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/heddle cue miss|clear", "does": "`miss` flashes the cue red; `clear` removes it.", "side": "client", "op": 0, "use": "check" }
+      ]
+    },
+    {
+      "id": "draw",
+      "title": "Draw, carve and timing tests (Heddle test switch on)",
+      "blurb": "The author's in-game checks of Heddle's drawing, carving and timed input. They exist only with the Heddle test switch on. Steps: suite/heddle/docs/testing.md.",
+      "commands": [
+        { "cmd": "/heddle test draw here|trace|entity|geo|effect", "does": "Places a test scene on this client only (a drive, a trace, an entity, geometry, an effect).", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw point [colour|photon]", "does": "Draws a point (or a coloured or photon one) where you look.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw beam", "does": "Draws a beam.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw line [colour]", "does": "Draws a line.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw timed [colour|stop]", "does": "Starts or stops the timed test drawing.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw hooks [on|off]", "does": "Shows or sets the draw hooks.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw pick", "does": "Turns pick reports in chat on or off.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw hud [on|off]", "does": "The HUD row's test bar (off until asked for).", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw dark", "does": "Strips that darken the block face you look at, beside a plain tint.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw faces [near|facing|all]", "does": "Outlines the faces of the blocks like the one you look at; the word picks which edges.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw faces grid [near|facing|all]", "does": "The same outline drawn as a grid.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw faces over", "does": "The same outline with a test spike, ribbon and block outline on it, which must lie over its lines.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw faces off", "does": "Takes the face outline away.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw clear", "does": "Clears every test scene.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test chip [<1-3>|plane]", "does": "Shows or sets the carving test chip size.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test scene here|trace|entity|effect|clear", "does": "The same test scenes sent to every player watching, so two players can compare.", "side": "server", "op": 2, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test carve here|ride [block|log [rough]]", "does": "Places the carving test workpiece here (or one you can ride) as a block or a log, rough or smooth.", "side": "server", "op": 2, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test carve block|reset|clear|status", "does": "Places the walkable carved test block; resets, clears, or reports the carving round.", "side": "server", "op": 2, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test timed start [<beats>]", "does": "Starts the test timed input.", "side": "server", "op": 2, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test timed stop", "does": "Stops it.", "side": "server", "op": 2, "use": "check", "switch": "heddle" }
+      ]
+    },
+    {
+      "id": "qualia",
+      "title": "Check Qualia",
+      "blurb": "Every `/qualia` command answers in chat, logs, and returns a number. A carrier is `item <item> <count>`, `fluid <fluid> <amount> <values>` or `entity <target>`. Full tables: suite/qualia/docs/commands.md.",
+      "commands": [
+        { "cmd": "/qualia list", "does": "Every declared quale: shape, default, carriers.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia refused", "does": "Quale files refused at the last load, with the reason.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia check <name> <json>", "does": "Runs the loader's checks on a definition given as text; declares nothing.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia get <carrier> <quale>", "does": "The value, and whether it is stored or the default.", "side": "server", "op": 2, "use": "check", "example": "/qualia get item minecraft:raw_iron 1 mypack:purity" },
+        { "cmd": "/qualia set <carrier> <quale> <value> [<mode>]", "does": "Writes a value on a carrier and shows the result.", "side": "server", "op": 2, "use": "check", "example": "/qualia set item minecraft:raw_iron 1 mypack:purity 70" },
+        { "cmd": "/qualia set <carrier> <quale> from_number <n>", "does": "Writes any number, landed by the quale's shape.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia probe <carrier> <quale> <test> <value>", "does": "Asks a quale test (`at_least`, `at_most`, `exactly`, `has`, `lacks`): yes or no with the reason.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia merge <carrier a> <carrier b> [read <quale>]", "does": "Joins two carriers through Heddle's mergers; `read` gives the stored number after.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia rule quantity|condition <carrier> [score <0-1>] <json>", "does": "Runs a Heddle quantity or condition with the carrier in the context.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia rule outcome <carrier> [score <0-1>] read <quale> <json>", "does": "Runs a Heddle outcome with the carrier as its one output and reads the quale after.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia breed <parent a> <parent b> <child> [seed <n>]", "does": "Runs the breeding rules for the child's type by hand.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia spawned <entity> [type <spawn type>] [seed <n>]", "does": "Runs the spawn rules for the entity by hand.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia breeding|spawn list|refused|check [<name> <json>]", "does": "Lists the loaded breeding or spawn rules, the refused files, or checks a file given as text.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia effect list|refused|check [<name> <json>]", "does": "The same three for effect files.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia effects <target> [modifiers|effects|particles]", "does": "What Qualia holds on an entity.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia effects refresh <targets>", "does": "Brings each entity up to date now.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia effects reload", "does": "Runs the reload pass by hand over every loaded living entity.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia carry list|refused|check [<name> <json>]", "does": "The same three for carry rules.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia carry run <target> <carrier> to <carrier> read <quale>", "does": "Posts Heddle's made notice and shows the output carrier after the listeners.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia carry channel", "does": "How many carry files would be sent to clients now.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia ingredient check <item> <json>", "does": "Tests a `qualia:quale` ingredient given as text on an item.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia recipe index [network]", "does": "Builds the recipe viewer's index and gives its summary.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia recipe demands <recipe> [network]", "does": "One recipe's demands as the index finds them.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia lines <carrier>", "does": "The lines Qualia draws for a carrier, as text.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia lines item|fluid|entity|block ...", "does": "The same for an item, fluid, entity or a block's tanks.", "side": "server", "op": 2, "use": "check", "also": ["item", "fluid", "entity", "block"] },
+        { "cmd": "/qualia sync [client]", "does": "The definitions sent to clients; `client`: how many this game received.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia look list|refused|status|at", "does": "On the client: the definitions it holds, the refused ones, a status line, and the values at what you look at.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/qualia look recipe <recipe>", "does": "The Qualia demands the client sees for a recipe.", "side": "client", "op": 0, "use": "check" }
+      ]
+    },
+    {
+      "id": "knack",
+      "title": "Run knacks (operator)",
+      "blurb": "Confer, remove and end knacks on a player. The open ones (list, held, state, end) are above.",
+      "commands": [
+        { "cmd": "/knack grant <player> <knack> [<slot>]", "does": "Puts the knack on the player's main-hand stack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/knack remove <player> <slot>", "does": "Takes the slot's conferred knack off the main-hand stack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/knack stop <player> <knack>", "does": "Ends the player's run of that knack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/knack cooldown <player> <knack> clear", "does": "Clears the player's cooldown of that knack.", "side": "server", "op": 2, "use": "check" }
+      ]
+    },
+    {
+      "id": "cantrip",
+      "title": "Cantrip: staves and spells",
+      "blurb": "A staff set up and looked at by command, until the workstation.",
+      "commands": [
+        { "cmd": "/cantrip staff [<player>]", "does": "Your staff face by face: its parts, what each gem and glyph is, every number of each spell, and the charges spent (another player: operator).", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/cantrip target", "does": "The creature you look at: its Kind, Types and Species, its resistances now, its break meter and its statuses.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/cantrip last", "does": "What your last press came to on the server: cast, kept or why not, its hits and the time it took.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/cantrip timing [reset]", "does": "How long your last 50 casts took to show, to be answered and to hurt, in milliseconds.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/cantrip budget [reset]", "does": "What the magic engine's guards dropped in this level, and its largest hit; reset counts from nothing again.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip attune", "does": "The staff in your main hand becomes yours: only it casts.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip set frame|wood|enchantment <id>|none", "does": "Changes that part of the staff in your main hand.", "side": "server", "op": 2, "use": "check", "example": "/cantrip set frame none" },
+        { "cmd": "/cantrip set glyph|gem <face 1-4> <id>|none", "does": "Sets a glyph, or the cut gem of a spell, on a face of the held staff.", "side": "server", "op": 2, "use": "check", "example": "/cantrip set gem 4 none" },
+        { "cmd": "/cantrip charges full|empty", "does": "Fills or empties your attuned staff.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip gem <spell>", "does": "Gives you a gem cut into that spell.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip learn <spell>|all", "does": "You know that cut, or every cut: a raw gem can then be cut into it at a workstation.", "side": "server", "op": 2, "use": "check", "example": "/cantrip learn all" },
+        { "cmd": "/cantrip forget <spell>|all", "does": "You no longer know that cut, or any.", "side": "server", "op": 2, "use": "check", "example": "/cantrip forget all" },
+        { "cmd": "/cantrip test pens", "does": "In the test world: four pens of test creatures and you on the lane above them, in survival.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip test pens again|clear", "does": "Fills the pens anew, or empties them and gives your game mode back.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test pens clear" },
+        { "cmd": "/cantrip test staff <1-2>", "does": "In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test staff 1" },
+        { "cmd": "/cantrip test station", "does": "In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip test row <name>", "does": "Runs one of Cantrip's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "cantrip" }
+      ]
+    },
+    {
+      "id": "patterns",
+      "title": "Make a stave pattern",
+      "blurb": "The pattern editor: a block you shape a stave in. Save, load and remove work on the editor nearest you. Its keys are under Controls, \"Stint: pattern editor\".",
+      "commands": [
+        { "cmd": "/stint pattern place [log]", "does": "An editor two blocks in front of you, empty, or a whole log to carve from.", "side": "server", "op": 4, "use": "check" },
+        { "cmd": "/stint pattern save [<name>] [overwrite]", "does": "Saves the pattern as a file of the pack, known at once. With no name, under the one it has; `overwrite` replaces another pattern.", "side": "server", "op": 4, "use": "check", "example": "/stint pattern save ember" },
+        { "cmd": "/stint pattern load <name>", "does": "Opens a saved pattern in the editor; undo takes it back.", "side": "server", "op": 4, "use": "check", "example": "/stint pattern load ember" },
+        { "cmd": "/stint pattern list", "does": "The patterns there are.", "side": "server", "op": 4, "use": "check" },
+        { "cmd": "/stint pattern remove [discard]", "does": "Takes the editor away; `discard` throws away unsaved changes.", "side": "server", "op": 4, "use": "check" }
+      ]
+    },
+    {
+      "id": "stint",
+      "title": "Check Stint and Lode",
+      "blurb": "Stint's records and Lode's veins. The `test` branches need their test switch.",
+      "commands": [
+        { "cmd": "/stint inspect|reset|complete|prune <pos>", "does": "Shows, releases, completes or removes the stint record at a block.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/stint inspect|reset|complete|prune entity <entity>", "does": "The same for an entity's record.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/stint prune unloadable", "does": "Removes every record whose target can no longer load.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/stint client", "does": "What this client holds: each record, its holders and steps, and what a pattern editor near you is doing.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/stint test bulk <n>", "does": "Makes `n` records for the load test.", "side": "server", "op": 2, "use": "check", "switch": "stint" },
+        { "cmd": "/stint test save|clear_bulk|reload|restart", "does": "Saves, clears the bulk records, reads the data again, or restarts the engine on its saved records.", "side": "server", "op": 2, "use": "check", "switch": "stint" },
+        { "cmd": "/stint test row <name>", "does": "Runs one carving or tracing test row.", "side": "server", "op": 2, "use": "check", "switch": "stint" },
+        { "cmd": "/stint test carve", "does": "Sets up the author's carving check.", "side": "server", "op": 2, "use": "check", "switch": "stint" },
+        { "cmd": "/stint test pattern <id>", "does": "A whole log two blocks tall in front of you, to carve a saved pattern out of. In survival only.", "side": "server", "op": 2, "use": "check", "switch": "stint" },
+        { "cmd": "/lode stats", "does": "What Lode's generator has done: chunks, veins, failed searches, timings.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/lode rod [<file>]", "does": "Lode's rod report for a vein file.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/lode here", "does": "The veins in the chunk you stand in.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/lode test run|check <key>|rod <key>", "does": "Runs Lode's server test rows on its test ores.", "side": "server", "op": 2, "use": "check", "switch": "lode" }
+      ]
+    },
+    {
+      "id": "tendon",
+      "title": "Check how creatures stand",
+      "blurb": "Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).",
+      "commands": [
+        { "cmd": "/tendon on|off", "does": "Fits creatures' legs to the ground, or leaves them as they are animated until you restart the game: to compare the two.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/tendon show on|off", "does": "Draws each fitted leg's bones and footholds (green planted, yellow in the swing, red where the leg is too short), and the arms, blue where one gives way.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/tendon record start|stop", "does": "Counts how the fitted creatures' feet stand, and writes it to `tendon-records/` in the game folder.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/tendon cost", "does": "The time Tendon takes in a frame, and for how many creatures.", "side": "client", "op": 0, "use": "check" }
+      ]
+    },
+    {
+      "id": "pack",
+      "title": "Pack tools",
+      "blurb": "Scripts of the pack itself (KubeJS).",
+      "commands": [
+        { "cmd": "/gas <layers> [<gas>]", "does": "Places a gas cloud of that many layers (steam when no gas is named) at your feet.", "side": "server", "op": 2, "use": "check", "example": "/gas 8 steam" },
+        { "cmd": "/gas debug [<section>]", "does": "Prints the gas engine's state, a section at a time.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/gas debug gas|rule [<key>]", "does": "Focuses the debug print on one gas or one rule.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/gas debug clear [force]", "does": "Clears the gas test rig recorded in this dimension.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/vein [tin|deepslate] [<size>]", "does": "Places a test vein directly above you.", "side": "server", "op": 2, "use": "check", "example": "/vein deepslate 40" },
+        { "cmd": "/leshy spawn", "does": "Puts a Leshy eight blocks in front of you, facing you. It wanders.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy come|stay", "does": "The nearest Leshy within 64 blocks comes to you and follows, sprinting from far, jogging nearer and walking the last of it; or goes back to wandering.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy walk|jog|sprint", "does": "The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy jump", "does": "The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy gore|grab|miss", "does": "Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy auto", "does": "It chooses its own pace again, and wanders or follows.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy info", "does": "Prints the nearest Leshy's pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy remove", "does": "Removes every Leshy within 64 blocks.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/fttrees", "does": "Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/structuredev save|list <structure>", "does": "Saves a Structure Dev structure's pieces to disk, or lists them.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/testworld start [<tests>]", "does": "Runs the test world's tests (`all`, one id, or several joined by commas).", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/testworld watch start [<tests>]", "does": "The same, and the runner follows the author's view.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/testworld status|showcase", "does": "The runner's progress; builds the showcase.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/testworld goto <test>", "does": "Teleports to a test's place.", "side": "server", "op": 2, "use": "check" }
+      ]
+    },
+    {
+      "id": "world",
+      "title": "Worldgen measuring and screenshots",
+      "blurb": "Measure the biome layout and chunk generation. `/biome patches` and `/biome share` are marked temporary in their own scripts.",
+      "commands": [
+        { "cmd": "/biome shots start [<filter>]", "does": "Starts the biome shot run (all biomes, or the filter), for the visualizer's biome bubbles.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome shots restart|stop|status", "does": "Starts over, stops, or reports the run.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome shots redo <biome>", "does": "Shoots one biome again.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome shots far|surface [<filter>]", "does": "A far-view or surface-only run.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome shots reshoot <biomes>", "does": "Shoots the named biomes again.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome patches [<half>] [<step>]", "does": "Samples the biome layout on a grid around you and writes it for `tools/biome-patches.js`.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome size [<half>] [<step>]", "does": "The same survey at a wider scale, for biome sizes.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome share [<radius>]", "does": "Each biome's share of the overworld over a radius around 0,0.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/biome bench [<radius>|profile|stop]", "does": "The chunk-generation benchmark in fresh land (driven headless by `prototypes/unium-bench/`); `profile` adds a spark profile; `stop` ends it.", "side": "server", "op": 2, "use": "check" }
+      ]
+    },
+    {
+      "id": "harness",
+      "title": "Only for the headless tests",
+      "blurb": "The author never types these; the test scripts do.",
+      "commands": [
+        { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
+        { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellis test stake|act|plant|buy|hit|tick|view|expire|restart|end|seeds|pest|put|lure|probe|watch ...", "does": "The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value.", "side": "server", "op": 2, "use": "harness", "switch": "trellis", "also": ["clear"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "behaviour": "knack:timed_strike",
+  "settings": { "period_ticks": 8, "window_ticks": 2, "max_hardness": 5, "miss_flash_ticks": 4, "tool_gone_seconds": 10 },
+  "cost": { "when": "strike", "amount": 1 },
+  "sounds": {
+    "beat": { "sound": "minecraft:block.note_block.hat", "volume": 0.5 },
+    "on": "minecraft:block.beacon.activate",
+    "off": "minecraft:block.beacon.deactivate",
+    "strike": "minecraft:entity.player.attack.strong",
+    "miss": "minecraft:entity.player.attack.nodamage"
+  },
+  "cues": { "fade_to": "#FF2050FF", "window": "#FFFFC000", "miss": "#FFFF2020" }
+}

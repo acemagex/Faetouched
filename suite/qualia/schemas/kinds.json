@@ -1,0 +1,13 @@
+{
+  "$comment": "Read by tools/suite-schemas.js (B-144): this mod's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it; packLater: the folder may not exist yet. rules: the schema rule blocks are checked against, named in doc markers as ruleMarker. Every *.schema.json in this folder is audited.",
+  "kinds": {
+    "quale": { "schema": "quale.schema.json", "pack": "minecraft/kubejs/data/faetouched/qualia/quale" },
+    "carry": { "schema": "carry.schema.json", "pack": "minecraft/kubejs/data/faetouched/qualia/carry" },
+    "effect": { "schema": "effect.schema.json", "pack": "minecraft/kubejs/data/faetouched/qualia/effect" },
+    "look": { "schema": "look.schema.json", "pack": "minecraft/kubejs/assets/faetouched/qualia/look" },
+    "breeding": { "schema": "breeding.schema.json", "pack": "minecraft/kubejs/data/faetouched/qualia/breeding" },
+    "spawn": { "schema": "spawn.schema.json", "pack": "minecraft/kubejs/data/faetouched/qualia/spawn" }
+  },
+  "rules": "rules.schema.json",
+  "ruleMarker": "rule"
+}

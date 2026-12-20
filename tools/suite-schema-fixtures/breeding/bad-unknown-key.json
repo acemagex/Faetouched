@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "entities": ["minecraft:cow"],
+  "inherit": ["mypack:coat"],
+  "spawn_types": ["natural"]
+}

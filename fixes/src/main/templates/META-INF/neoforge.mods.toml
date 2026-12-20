@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="acemagex"
+description='''The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.'''
+
+# One mixin config; its plugin (FixesMixinPlugin) decides which fixes apply.
+# No dependency entries: a fix whose target is missing is skipped, never an error.
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"

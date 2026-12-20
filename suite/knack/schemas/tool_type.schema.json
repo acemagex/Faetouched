@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knack tool type",
+  "description": "A tool type: data/<namespace>/knack/tool_type/<path>.json. Which stacks belong (a Heddle condition that answers on a client, asked of the stack alone), an order between tool types, and slots, at most one active (suite/knack/docs/knack-files.md).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "stacks": {
+      "$ref": "rules.schema.json#/$defs/condition"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0,
+      "description": "Lowest first; ties fall to the ID."
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/slot"
+      },
+      "contains": {
+        "properties": {
+          "kind": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1
+    }
+  },
+  "required": [
+    "format",
+    "stacks",
+    "slots"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,32}$"
+        },
+        "kind": {
+          "enum": [
+            "active",
+            "passive"
+          ]
+        },
+        "source": {
+          "enum": [
+            "conferred",
+            "innate",
+            "derived"
+          ]
+        },
+        "knacks": {
+          "type": "array",
+          "items": {
+            "$ref": "knack.schema.json#/$defs/id"
+          },
+          "description": "Conferred only: the knacks this slot may hold, in the order knack:swap cycles."
+        },
+        "pick": {
+          "type": "array",
+          "description": "Innate and derived only: the first pick whose condition holds on the stack is the knack.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "$ref": "rules.schema.json#/$defs/condition"
+              },
+              "knack": {
+                "$ref": "knack.schema.json#/$defs/id"
+              }
+            },
+            "required": [
+              "when",
+              "knack"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "source"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "conferred"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "knacks"
+            ],
+            "not": {
+              "required": [
+                "pick"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "enum": [
+                  "innate",
+                  "derived"
+                ]
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "pick"
+            ],
+            "not": {
+              "required": [
+                "knacks"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

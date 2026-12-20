@@ -1,0 +1,9 @@
+# Maintainer ownership for high-impact workflows, agent guardrails, and public mod APIs.
+/.github/                           @acemagex
+/AGENTS.md                          @acemagex
+/**/AGENTS.md                       @acemagex
+/LICENSE                            @acemagex
+/LICENSE-ASSETS                     @acemagex
+/tools/                             @acemagex
+/knowledge/decisions/               @acemagex
+/suite/*/src/main/java/**/api/      @acemagex

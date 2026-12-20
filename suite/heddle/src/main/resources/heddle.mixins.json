@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.acemagex.heddle.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftUseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

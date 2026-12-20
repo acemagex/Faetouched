@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "creature": "moor hound (ID not given by the designer; unconfirmed)",
+  "says": "A moor hound that guards a cairn: prowls near it, howls at a player it senses, runs at them and pounces; seizes and shakes them or skids and tries again; runs home when hurt.",
+  "body": "hound.body.json",
+  "start": "prowl",
+  "numbers": {
+    "leash_home": { "value": 20, "says": "blocks it never strays from the cairn while prowling" },
+    "sense_range": { "value": 24, "says": "blocks at which it senses a player on their feet" },
+    "sneak_range": { "value": 12, "says": "the same for a crouching player" },
+    "sneak_behind": { "value": 12, "says": "the same for one crouching behind it (no separate figure given; taken as the crouch range, unconfirmed)" },
+    "give_up_range": { "value": 40, "says": "blocks off at which it lets a player go" },
+    "pounce_range": { "value": 6, "says": "blocks off at which it pounces" },
+    "pounce_rest": { "value": 60, "says": "ticks (3 seconds) it may not pounce again" },
+    "stall_limit": { "value": 160, "says": "ticks (8 seconds) without getting at them before it goes home" },
+    "retreat_below": { "value": 0.25, "says": "share of its health under which it whimpers and runs home" },
+    "back_above": { "value": 0.5, "says": "share of its health it must be above before it comes out again" }
+  },
+  "facts": {
+    "prey": { "type": "player_near", "stands": "sense_range", "crouches": "sneak_range", "behind": "sneak_behind", "keeps_within": "give_up_range" },
+    "gap": { "type": "distance", "to": "prey" },
+    "home": { "type": "home" },
+    "home_gap": { "type": "distance", "to": "home" },
+    "held": { "type": "in_hand" },
+    "health": { "type": "health_share" },
+    "going": { "type": "going" },
+    "crossing": { "type": "crossing" },
+    "broken": { "type": "rule", "condition": { "type": "cantrip:is_broken" } }
+  },
+  "memory": {},
+  "anytime": [
+    { "to": "broken", "when": "broken" }
+  ],
+  "states": {
+    "prowl": {
+      "says": "Prowls round its cairn, never more than 20 blocks from it.",
+      "while": { "pace": "prowl", "box": "standing", "ways": ["walk"] },
+      "do": [{ "type": "wander", "within": 12 }],
+      "stays": true,
+      "go": [
+        { "to": "home_run", "when": "health < retreat_below" },
+        { "to": "howl", "when": "has(prey)" },
+        { "to": "return", "when": "home_gap > leash_home and time_here >= 2" }
+      ]
+    },
+    "return": {
+      "says": "Goes back toward the cairn.",
+      "while": { "pace": "prowl", "box": "standing", "ways": ["walk"] },
+      "do": [{ "type": "go_to", "to": "home", "within": 4 }],
+      "stays": true,
+      "go": [
+        { "to": "home_run", "when": "health < retreat_below" },
+        { "to": "prowl", "when": "home_gap < 14" },
+        { "to": "stranded", "when": "going == 'arrived' or going == 'no_way'" }
+      ]
+    },
+    "stranded": {
+      "says": "Cannot find a way home: stands and waits for a while.",
+      "while": { "pace": "still", "box": "standing" },
+      "most": 200,
+      "go": [
+        { "to": "prowl", "when": "home_gap < 14" }
+      ],
+      "otherwise": "prowl"
+    },
+    "howl": {
+      "says": "Howls once, standing still, and then runs at them.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [{ "type": "play", "clip": "howl" }],
+      "then": [
+        { "to": "home_run", "when": "health < retreat_below" },
+        { "to": "prowl", "when": "not has(prey)" },
+        { "to": "charge" }
+      ]
+    },
+    "charge": {
+      "says": "Runs at them; pounces within 6 blocks, leaps gaps on the way, and gives up after 8 seconds without reaching them.",
+      "while": { "pace": "run", "box": "standing", "ways": ["walk", "leap"] },
+      "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
+      "most": "stall_limit",
+      "go": [
+        { "to": "home_run", "when": "health < retreat_below" },
+        { "to": "prowl", "when": "not has(prey)" },
+        { "to": "leap", "when": "crossing == 'leap' and not has(held)" },
+        { "to": "pounce", "when": "gap <= pounce_range" },
+        { "to": "return", "when": "going == 'no_way' or going == 'arrived'" }
+      ],
+      "otherwise": "return"
+    },
+    "leap": {
+      "says": "Leaps a gap or ledge on its way.",
+      "commits": true,
+      "do": [{ "type": "cross" }],
+      "then": "charge",
+      "otherwise": "charge"
+    },
+    "pounce": {
+      "says": "Pounces; once begun nothing stops it but being broken.",
+      "commits": true,
+      "rest": "pounce_rest",
+      "do": [
+        { "type": "play", "clip": "pounce" },
+        { "type": "reach_for", "who": "prey", "within": 2.5, "at": "down" }
+      ],
+      "then": "seize",
+      "otherwise": "skid"
+    },
+    "seize": {
+      "says": "Has them in its jaws, shakes them for two seconds and drops them.",
+      "while": { "pace": "still", "box": "standing", "grip": { "is": "prey", "until": "drop" } },
+      "do": [{ "type": "play", "clip": "shake" }],
+      "then": [
+        { "to": "charge", "when": "has(prey)" },
+        { "to": "prowl" }
+      ],
+      "otherwise": "prowl"
+    },
+    "skid": {
+      "says": "Missed: skids and comes round again.",
+      "while": { "pace": "run", "box": "low" },
+      "most": 20,
+      "otherwise": "charge"
+    },
+    "home_run": {
+      "says": "Whimpers and runs home to the cairn.",
+      "while": { "pace": "run", "box": "standing", "ways": ["walk"] },
+      "do": [
+        { "type": "play", "clip": "whimper" },
+        { "type": "go_to", "to": "home", "within": 3 }
+      ],
+      "stays": true,
+      "go": [
+        { "to": "shaken", "when": "going == 'arrived' or going == 'no_way'" }
+      ]
+    },
+    "shaken": {
+      "says": "Lies at the cairn whimpering until it is above half health.",
+      "while": { "pace": "still", "box": "low", "pose": "whimper" },
+      "stays": true,
+      "go": [
+        { "to": "prowl", "when": "health > back_above" }
+      ]
+    },
+    "broken": {
+      "says": "Broken by Cantrip: lies whimpering until that ends.",
+      "while": { "pace": "still", "box": "low", "pose": "whimper" },
+      "stays": true,
+      "go": [
+        { "to": "prowl", "when": "not broken" }
+      ]
+    }
+  }
+}

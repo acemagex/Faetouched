@@ -1,0 +1,180 @@
+package dev.acemagex.trellis.core.world;
+
+import dev.acemagex.trellis.Trellis;
+import dev.acemagex.trellis.core.rules.GardenAct;
+import dev.acemagex.trellis.core.rules.GardenSession;
+import dev.acemagex.trellis.core.rules.Kinds.Mode;
+import dev.acemagex.trellis.core.rules.Staking;
+import dev.acemagex.trellis.core.rules.Tile;
+import dev.acemagex.trellis.core.rules.TileState;
+import dev.acemagex.trellis.core.rules.TileState.Top;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * {@code trellis:gardening_tool}: one item, its mode a data component ("the tools are all modes of one gardening tool").
+ * 0.1.0's server half: a right-click on a board's tile is an act in the tool's mode; on ground outside a board it stakes
+ * a corner; sneaking and using it in the air cycles the mode (sneak and scroll, the hold-for-menu and the pickers are
+ * segment 10's client input). The click is used up on both sides (the suite's in-play rule 1).
+ */
+public final class GardeningTool extends Item {
+
+    /** What a plot may be staked on: dirt, and the soil an old garden left (the author, 2026-12-16). */
+    public static final TagKey<Block> PLOT_GROUND = TagKey.create(Registries.BLOCK, Trellis.id("plot_ground"));
+
+    /** A first click waiting for its second: a staking corner, the brush's first plant, the trowel's plant. */
+    private record Pending(BlockPos pos, long at) {
+    }
+
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+    private static final long PENDING_TICKS = 60 * 20;
+
+    public GardeningTool(final Properties p) {
+        super(p);
+    }
+
+    public static Mode mode(final ItemStack s) {
+        final Mode m = s.get(TrellisRegistry.MODE.get());
+        return m == null ? Mode.MATTOCK : m;
+    }
+
+    @Override
+    public Component getName(final ItemStack stack) {
+        return Component.translatable("item.trellis.gardening_tool.in", Component.translatable("trellis.mode." + mode(stack).key()));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
+        final ItemStack s = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) return InteractionResultHolder.pass(s);
+        if (!level.isClientSide) {
+            final Mode next = Mode.values()[(mode(s).ordinal() + 1) % Mode.values().length];
+            s.set(TrellisRegistry.MODE.get(), next);
+            player.displayClientMessage(Component.translatable("trellis.mode.now", Component.translatable("trellis.mode." + next.key())), true);
+        }
+        return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
+    }
+
+    @Override
+    public InteractionResult useOn(final UseOnContext ctx) {
+        final Level level = ctx.getLevel();
+        if (level.isClientSide || !(ctx.getPlayer() instanceof ServerPlayer player)) return InteractionResult.SUCCESS;
+        final ServerLevel sl = (ServerLevel) level;
+        final BlockPos pos = ctx.getClickedPos();
+        final var board = Boards.at(sl, pos);
+        if (board.isPresent()) {
+            final Board h = board.get();
+            final Optional<Component> why = h.join(player);
+            if (why.isPresent()) {
+                player.displayClientMessage(why.get(), true);
+                return InteractionResult.SUCCESS;
+            }
+            // taking a garden up may end it: its timer had run out, or it was won and waited for a holder
+            final Optional<GardenSession> s = h.play();
+            if (s.isEmpty()) {
+                if (!h.gone()) player.displayClientMessage(Component.translatable("trellis.refuse.data"), true);
+                return InteractionResult.SUCCESS;
+            }
+            final GardenAct act = act(h.world(), s.get(), player, mode(ctx.getItemInHand()), h.world().tile(pos));
+            if (act != null) h.act(player, act);
+            return InteractionResult.SUCCESS;
+        }
+        stake(sl, player, pos);
+        return InteractionResult.SUCCESS;
+    }
+
+    /** The act a click makes; null while a two-click act waits for its second. */
+    static GardenAct act(final BoardWorld w, final GardenSession s, final ServerPlayer player, final Mode mode, final Tile t) {
+        final TileState st = s.tile(t);
+        // any mode on an empty tilled tile plants: in 0.1.0 the first seed in the hand, bred ones first (the picker is segment 10's)
+        if (st.tilled() && st.top() instanceof Top.None && mode != Mode.TROWEL) {
+            final var seed = s.view().hand().stream().sorted((a, b) -> Boolean.compare(b.bred(), a.bred())).findFirst();
+            if (seed.isPresent()) return new GardenAct.Plant(t, seed.get().species(), seed.get().bred());
+        }
+        if (mode == Mode.BRUSH || mode == Mode.TROWEL) {
+            final Pending first = PENDING.remove(player.getUUID());
+            if (first == null || w.level().getGameTime() - first.at > PENDING_TICKS || !w.contains(first.pos)) {
+                PENDING.put(player.getUUID(), new Pending(w.ground(t), w.level().getGameTime()));
+                player.displayClientMessage(Component.translatable("trellis.pick.second"), true);
+                return null;
+            }
+            final Tile a = w.tile(first.pos);
+            return mode == Mode.BRUSH ? new GardenAct.Brush(a, t) : new GardenAct.Trowel(a, t);
+        }
+        return new GardenAct.Use(mode, t);
+    }
+
+    /** Staking: two corners of the ground, then the rule (the contract's "Where a plot may be staked"). */
+    static void stake(final ServerLevel level, final ServerPlayer player, final BlockPos pos) {
+        final Pending first = PENDING.remove(player.getUUID());
+        if (first == null || level.getGameTime() - first.at > PENDING_TICKS) {
+            PENDING.put(player.getUUID(), new Pending(pos, level.getGameTime()));
+            player.displayClientMessage(Component.translatable("trellis.stake.first", pos.getX(), pos.getY(), pos.getZ()), false);
+            return;
+        }
+        final String why = stakeProblem(level, first.pos, pos);
+        player.displayClientMessage(why == null
+                ? Component.translatable("trellis.stake.ok", Math.abs(pos.getX() - first.pos.getX()) + 1, Math.abs(pos.getZ() - first.pos.getZ()) + 1)
+                : Component.translatable(why), false);
+    }
+
+    /** Null when the rectangle between two ground corners may be staked; otherwise the reason key. */
+    public static String stakeProblem(final ServerLevel level, final BlockPos a, final BlockPos b) {
+        final BlockPos o = new BlockPos(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()));
+        final int w = Math.abs(a.getX() - b.getX()) + 1;
+        final int d = Math.abs(a.getZ() - b.getZ()) + 1;
+        if (w - 2 > 24 || d - 2 > 24 || w - 2 < 4 || d - 2 < 4) return Staking.check(w, d, new Staking.Column[0], a.getY(), b.getY());
+        final Staking.Column[] cols = new Staking.Column[w * d];
+        for (int z = 0; z < d; z++) {
+            for (int x = 0; x < w; x++) {
+                // the column's ground: its highest solid block from two above the corners' level to two below
+                BlockPos g = o.offset(x, 2, z);
+                while (g.getY() > o.getY() - 2 && passable(level, g)) g = g.below();
+                final BlockState ground = level.getBlockState(g);
+                final boolean clear = clear(level, g.above()) && clear(level, g.above(2));
+                cols[z * w + x] = new Staking.Column(ground.is(PLOT_GROUND), g.getY(), clear);
+            }
+        }
+        return Staking.check(w, d, cols, a.getY(), b.getY());
+    }
+
+    /** Air or replaceable, a fluid included: above the ground, whatever stands there. */
+    private static boolean passable(final ServerLevel level, final BlockPos p) {
+        final BlockState s = level.getBlockState(p);
+        return s.isAir() || s.canBeReplaced();
+    }
+
+    /** What may stand above a plot's ground: air or replaceable, never a fluid (a watery rectangle is refused). */
+    private static boolean clear(final ServerLevel level, final BlockPos p) {
+        return passable(level, p) && level.getBlockState(p).getFluidState().isEmpty();
+    }
+
+    @Override
+    public void appendHoverText(final ItemStack stack, final TooltipContext ctx, final java.util.List<Component> lines, final TooltipFlag flag) {
+        lines.add(Component.translatable("item.trellis.gardening_tool.tip"));
+    }
+
+    static String lower(final Mode m) {
+        return m.name().toLowerCase(Locale.ROOT);
+    }
+}

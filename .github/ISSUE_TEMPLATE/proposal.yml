@@ -1,0 +1,24 @@
+name: Design Proposal / Mod Change
+description: Propose a new mechanic, architecture change, or mod addition/removal
+title: "[Proposal]: "
+labels: ["type:proposal", "status:needs-design"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Opportunity
+      description: What player experience or engineering need does this serve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Approach & Alternatives
+      description: Outline the options, trade-offs, and your recommendation.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Pack & Pillar Impact
+      description: How does this serve Faetouched's vision and pillars? What mods, performance budgets, or progression stages are affected?

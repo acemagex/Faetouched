@@ -1,0 +1,9 @@
+{
+  "comment": "A made-up demand pool for `node tools/market-sim.js rotation --pool tools/market-pool.example.json`. The goods are the prototype's vanilla test goods, not candidates. price: thousandths of a spur per item at step 1; rate: items per second at step 1; stage: the stage that unlocks the good (not used yet).",
+  "goods": [
+    { "id": "bread", "item": "minecraft:bread", "weight": 3, "price": 2000, "rate": 0.2, "stage": "" },
+    { "id": "iron", "item": "minecraft:iron_ingot", "weight": 2, "price": 4000, "rate": 0.2, "stage": "" },
+    { "id": "paper", "item": "minecraft:paper", "weight": 3, "price": 500, "rate": 0.5, "stage": "" },
+    { "id": "glass", "item": "minecraft:glass", "weight": 2, "price": 250, "rate": 1, "stage": "" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s3",
+  "glyph": "cantrip_test:l2",
+  "add_tags": [
+    "cantrip:lightning"
+  ],
+  "add_damage_types": [
+    "cantrip:lightning"
+  ],
+  "stats": {
+    "damage": {
+      "flat": -2
+    }
+  }
+}

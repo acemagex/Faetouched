@@ -1,0 +1,3 @@
+[
+  {"cmd": "cavechunks", "waitFor": "\\[cavechunks\\]", "timeoutMin": 45, "failOn": "An unexpected error occurred trying to execute that command|Unknown or incomplete command|Unknown command|Incorrect argument for command"}
+]

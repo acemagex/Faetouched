@@ -1,0 +1,1467 @@
+# IDs confirmed by hand that the dumps don't contain (e.g. recipe types registered late).
+# One per line, with a comment naming where it was confirmed:
+# examplemod:widget  # from examplemod jar, data/examplemod/recipe/widget.json
+
+# B-017: worldgen features, textures and models defined in minecraft/kubejs/data/faetouched/ and assets/faetouched/
+faetouched:block/bog_ore_overlay
+faetouched:block/cinnabar_ore_overlay
+faetouched:block/cobalt_ore_overlay
+faetouched:block/galena_ore_overlay
+faetouched:block/nickel_ore_overlay
+faetouched:block/stibnite_ore_overlay
+faetouched:block/tin_ore_overlay
+faetouched:ore_bog_iron
+faetouched:ore_bog_iron_river
+faetouched:ore_bog_iron_swamp
+faetouched:ore_cinnabar
+faetouched:ore_cobalt
+faetouched:ore_galena
+faetouched:ore_nickel
+faetouched:ore_nickel_deep
+faetouched:ore_nickel_mountain
+faetouched:ore_stibnite
+faetouched:ore_tin
+
+# B-017: vanilla 1.21.1 registry entries and textures, from minecraft-1.21.1-client.jar (worldgen types, placed features, loot types, biome tags, block textures and models)
+minecraft:alternatives
+minecraft:apply_bonus
+minecraft:biome
+minecraft:block
+minecraft:block/block
+minecraft:block/deepslate
+minecraft:block/mud
+minecraft:block/stone
+minecraft:block_match
+minecraft:count
+minecraft:cutout
+minecraft:enchantments
+minecraft:explosion_decay
+minecraft:fortune
+minecraft:height_range
+minecraft:in_square
+minecraft:is_overworld
+minecraft:is_river
+minecraft:match_tool
+minecraft:ore
+minecraft:ore_coal_lower
+minecraft:ore_coal_upper
+minecraft:ore_drops
+minecraft:ore_iron_middle
+minecraft:ore_iron_small
+minecraft:ore_iron_upper
+minecraft:silk_touch
+minecraft:tag_match
+minecraft:uniform
+
+# B-017: NeoForge 21.1.265 biome modifier types (NeoForgeMod, neoforge jar)
+neoforge:add_features
+neoforge:remove_features
+
+# B-017: biome tags from the game export minecraft/local/visualizer/biomes/ (2026-10-27)
+c:is_badlands
+c:is_mountain
+c:is_swamp
+
+# Decision 0012: biome IDs in the injector files; the dumps hold no biomes.
+lithostitched:replace_fully  # from lithostitched-1.8.1-neoforge-21.1.jar, LithostitchedBuiltInRegistries
+minecraft:overworld  # the dimension, from dims in visualizer/public/data/biomes.json
+biomesoplenty:cold_desert  # from visualizer/public/data/biomes.json, the game's biome registry
+biomesoplenty:crag  # from visualizer/public/data/biomes.json, the game's biome registry
+biomesoplenty:lush_savanna  # from visualizer/public/data/biomes.json, the game's biome registry
+biomesoplenty:snowblossom_grove  # from visualizer/public/data/biomes.json, the game's biome registry
+biomesoplenty:snowy_maple_woods  # from visualizer/public/data/biomes.json, the game's biome registry
+biomesoplenty:tundra  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:atacama_outback  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:eroded_borealis  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:frosted_coniferous_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:frosted_taiga  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:jacaranda_jungle  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:shattered_glacier  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:skyris_vale  # from visualizer/public/data/biomes.json, the game's biome registry
+biomeswevegone:white_mangrove_marshes  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:badlands  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:bamboo_jungle  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:birch_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:desert  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:eroded_badlands  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:forest  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:frozen_peaks  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:grove  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:ice_spikes  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:jagged_peaks  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:jungle  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:mangrove_swamp  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:meadow  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:old_growth_birch_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:old_growth_pine_taiga  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:old_growth_spruce_taiga  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:plains  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:savanna  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:snowy_plains  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:snowy_slopes  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:snowy_taiga  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:sparse_jungle  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:stony_peaks  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:swamp  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:taiga  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:windswept_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:windswept_gravelly_hills  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:windswept_hills  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:windswept_savanna  # from visualizer/public/data/biomes.json, the game's biome registry
+minecraft:wooded_badlands  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:bamboo_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:baobab_savanna  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:bayou  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:eucalyptus_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:frozen_pine_taiga  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:grassland  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:joshua_desert  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:redwoods  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:silver_birch_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:sparse_redwoods  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:towering_cliffs  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:willow_forest  # from visualizer/public/data/biomes.json, the game's biome registry
+regions_unexplored:wisteria_grove  # from visualizer/public/data/biomes.json, the game's biome registry
+
+# B-034: gases. The fluid tag, models and textures are defined by the pack: the tag in minecraft/kubejs/server_scripts/faetouched_gases.js, the rest in minecraft/kubejs/assets/faetouched/
+faetouched:gases
+faetouched:block/gas
+faetouched:block/gas_collector
+faetouched:block/gas_layer_up_1
+faetouched:block/gas_layer_up_2
+faetouched:block/gas_layer_up_3
+faetouched:block/gas_layer_up_4
+faetouched:block/gas_layer_up_5
+faetouched:block/gas_layer_up_6
+faetouched:block/gas_layer_up_7
+faetouched:block/gas_layer_up_8
+faetouched:block/gas_vent
+minecraft:the_nether  # dimension key, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/world_preset/normal.json (its "dimensions" key)
+
+# B-034 second slice: gases. The block tag and the eight down models are defined by the pack: the tag in minecraft/kubejs/server_scripts/faetouched_gases.js, the models in minecraft/kubejs/assets/faetouched/models/block/
+faetouched:gas_permeable
+faetouched:block/gas_layer_down_1
+faetouched:block/gas_layer_down_2
+faetouched:block/gas_layer_down_3
+faetouched:block/gas_layer_down_4
+faetouched:block/gas_layer_down_5
+faetouched:block/gas_layer_down_6
+faetouched:block/gas_layer_down_7
+faetouched:block/gas_layer_down_8
+minecraft:smoke  # particle, from minecraft-1.21.1-client.jar: assets/minecraft/particles/smoke.json
+minecraft:glowing  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.glowing)
+
+# B-034 spec 4: condensate. Its eight layer models are defined by the pack in minecraft/kubejs/assets/faetouched/models/block/ (children of gas_layer_down_1..8); its texture is vanilla's.
+minecraft:block/water_still  # texture, from minecraft-1.21.1-client.jar: assets/minecraft/textures/block/water_still.png (and .png.mcmeta)
+faetouched:block/condensate_layer_down_1
+faetouched:block/condensate_layer_down_2
+faetouched:block/condensate_layer_down_3
+faetouched:block/condensate_layer_down_4
+faetouched:block/condensate_layer_down_5
+faetouched:block/condensate_layer_down_6
+faetouched:block/condensate_layer_down_7
+faetouched:block/condensate_layer_down_8
+minecraft:nausea  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.nausea)
+minecraft:poison  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.poison)
+minecraft:slowness  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.slowness)
+minecraft:weakness  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.weakness)
+minecraft:mob_effect  # registry key, from client-1.21.1-20240808.144430-srg.jar: net/minecraft/core/registries/Registries (MOB_EFFECT = "mob_effect")
+
+# B-034 quest gases, slice 2 (2026-11-19). Vanilla IDs read in minecraft-1.21.1-client.jar; the faetouched IDs are made by minecraft/kubejs/startup_scripts/faetouched_gases.js (gas table and fluids; the dumps predate them) and its blockstates in minecraft/kubejs/assets/faetouched/blockstates/.
+minecraft:slow_falling  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.slow_falling)
+minecraft:blindness  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.blindness)
+minecraft:hunger  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.hunger)
+minecraft:mining_fatigue  # mob effect, from minecraft-1.21.1-client.jar: assets/minecraft/lang/en_us.json (effect.minecraft.mining_fatigue)
+minecraft:hot_floor  # damage type, from minecraft-1.21.1-client.jar: data/minecraft/damage_type/hot_floor.json (listed in data/minecraft/tags/damage_type/is_fire.json)
+minecraft:flame  # particle, from minecraft-1.21.1-client.jar: assets/minecraft/particles/flame.json
+faetouched:zephyr  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_zephyr  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:zephyr_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:firedamp  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_firedamp  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:firedamp_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:scalding_steam  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_scalding_steam  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:scalding_steam_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:reek  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_reek  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:reek_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:rime  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_rime  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:rime_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:argent  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_argent  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:argent_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:vitriol  # fluid, its block and bucket item, startup_scripts/faetouched_gases.js (KubeJS 'thin' fluid with block and bucket)
+faetouched:flowing_vitriol  # fluid, startup_scripts/faetouched_gases.js
+faetouched:vitriol_bucket  # item, startup_scripts/faetouched_gases.js (KubeJS makes <fluid>_bucket, as for faetouched:quicksilver_bucket in the dumps)
+faetouched:moonwater  # fluid, its block and bucket item, startup_scripts/faetouched_gases.js
+faetouched:flowing_moonwater  # fluid, startup_scripts/faetouched_gases.js
+faetouched:moonwater_bucket  # item, startup_scripts/faetouched_gases.js
+faetouched:vermilion  # fluid, its block and bucket item, startup_scripts/faetouched_gases.js (KubeJS 'thick' fluid)
+faetouched:flowing_vermilion  # fluid, startup_scripts/faetouched_gases.js
+faetouched:vermilion_bucket  # item, startup_scripts/faetouched_gases.js
+faetouched:gases/vermilion_compacting  # recipe ID, server_scripts/faetouched_gases.js (Create compacting, vermilion to cinnabar)
+
+# Decision 0012 Round 2 (2026-11-18): biome IDs in tools/biome-replacements.json and the injector files it writes; the dumps hold no biomes.
+biomesoplenty:gravel_beach  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomesoplenty:hot_springs  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomesoplenty:mediterranean_forest  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomesoplenty:mystic_grove  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomesoplenty:shrubland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomesoplenty:volcanic_plains  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomesoplenty:volcano  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomeswevegone:allium_shrubland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomeswevegone:araucaria_savanna  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomeswevegone:howling_peaks  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomeswevegone:ironwood_gour  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomeswevegone:pale_bog  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+biomeswevegone:prairie  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+minecraft:cherry_grove  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+minecraft:savanna_plateau  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+regions_unexplored:clover_plains  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+regions_unexplored:highland_fields  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:alpha_islands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:alpha_islands_winter  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:alpine_grove  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:alpine_highlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:amethyst_rainforest  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:ancient_sands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:arid_highlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:ashen_savanna  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:basalt_cliffs  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:birch_taiga  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:blooming_plateau  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:blooming_valley  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:brushland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:bryce_canyon  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:cloud_forest  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:cold_shrubland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:desert_canyon  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:desert_spires  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:emerald_peaks  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:forested_highlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:fractured_savanna  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:frozen_cliffs  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:glacial_chasm  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:granite_cliffs  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:gravel_beach  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:gravel_desert  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:haze_mountain  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:highlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:hot_shrubland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:ice_marsh  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:jungle_mountains  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:lavender_valley  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:lush_desert  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:lush_valley  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:moonlight_grove  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:rocky_jungle  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:rocky_mountains  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:rocky_shrubland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:savanna_badlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:savanna_slopes  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:scarlet_mountains  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:shield  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:shield_clearing  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:shrubland  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:siberian_grove  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:siberian_taiga  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:skylands_autumn  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:skylands_summer  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:snowy_badlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:snowy_cherry_grove  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:snowy_maple_forest  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:snowy_shield  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:steppe  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:stony_spires  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:temperate_highlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:tropical_jungle  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:valley_clearing  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:volcanic_crater  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:volcanic_peaks  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:white_cliffs  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:white_mesa  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:windswept_spires  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:wintry_forest  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:wintry_lowlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:yellowstone  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:yosemite_cliffs  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+terralith:yosemite_lowlands  # from visualizer/public/data/biomes.json, the game's biome registry (export of 2026-11-18)
+
+# B-035 (2026-11-18): IDs in the remade Twilight biome files, the Twilight injectors and the is_overworld tag.
+minecraft:ambient.cave  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:amethyst_geode  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:canyon  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:cave  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:cave_extra_underground  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:disk_clay  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:disk_gravel  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:disk_sand  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:freeze_top_layer  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:lake_lava_surface  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:lake_lava_underground  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:monster_room  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:monster_room_deep  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_andesite_lower  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_andesite_upper  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_copper  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_diamond  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_diamond_buried  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_diamond_large  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_diamond_medium  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_diorite_lower  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_diorite_upper  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_dirt  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_gold  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_gold_lower  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_granite_lower  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_granite_upper  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_gravel  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_lapis  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_lapis_buried  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_redstone  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_redstone_lower  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:ore_tuff  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:patch_dead_bush  # placed feature, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_dead_bush.json; named in Twilight's spooky_forest.json or enchanted_forest.json
+minecraft:patch_grass_badlands  # placed feature, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_grass_badlands.json; named in Twilight's spooky_forest.json or enchanted_forest.json
+minecraft:patch_pumpkin  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:patch_sugar_cane  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:patch_tall_grass  # placed feature, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_tall_grass.json; named in Twilight's spooky_forest.json or enchanted_forest.json
+minecraft:spring_lava  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:spring_water  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+minecraft:underwater_magma  # from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json and forest.json (carvers, features, mood sound)
+twilightforest:canopy_fallen_log  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:copper_oreberries_enchanted_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:default_fallen_logs  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:dense_ferns  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:dense_large_ferns  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:enchanted_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:enchanted_forest_vines  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:essence_oreberries_enchanted_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:flower_placer  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:gold_oreberries_enchanted_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:hollow_log  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:hollow_stump  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:iron_oreberries_enchanted_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:music.twilightforest.twilight_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:outside_stalagmite  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:patch_grass_badlands  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:patch_grass_jungle  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:patch_grass_savanna  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:plant_roots  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:spooky_forest  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:tf_oak_fallen_log  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:torch_berries  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:wandering_firefly  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+twilightforest:webs  # from twilightforest-1.21.1-4.8.3345-universal.jar: worldgen/biome/spooky_forest.json and enchanted_forest.json (its own IDs, features, particle, music)
+minecraft:dark_forest  # biome, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/dark_forest.json
+lithostitched:replace_partially  # from lithostitched-1.8.1-neoforge-21.1.jar, impl/worldgen/biomeinjector/ReplacePartially
+# B-035: Twilight biomes the six rewritten structure tags keep (minecraft/kubejs/data/twilightforest/tags/worldgen/biome/valid_*.json)
+twilightforest:clearing  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/clearing.json and its valid_*_biomes tags
+twilightforest:dense_forest  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/dense_forest.json and its valid_*_biomes tags
+twilightforest:dense_mushroom_forest  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/dense_mushroom_forest.json and its valid_*_biomes tags
+twilightforest:firefly_forest  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/firefly_forest.json and its valid_*_biomes tags
+twilightforest:forest  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/forest.json and its valid_*_biomes tags
+twilightforest:mushroom_forest  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/mushroom_forest.json and its valid_*_biomes tags
+twilightforest:oak_savannah  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/oak_savannah.json and its valid_*_biomes tags
+twilightforest:fire_swamp  # biome, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/fire_swamp.json and its valid_*_biomes tags
+twilightforest:twilight_forest  # dimension, from twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/dimension/twilight_forest.json (B-035 fog script skips it)
+# B-035 slice 2 (2026-11-18): IDs in the ten remade Twilight biomes, their structure tags, lock drops and swamp_hollow_tree.json
+minecraft:brown_mushroom_normal  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/brown_mushroom_normal.json
+minecraft:brown_mushroom_swamp  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/brown_mushroom_swamp.json
+minecraft:brown_mushroom_taiga  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/brown_mushroom_taiga.json
+minecraft:flower_forest_flowers  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/flower_forest_flowers.json
+minecraft:fossil_lower  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/fossil_lower.json
+minecraft:fossil_upper  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/fossil_upper.json
+minecraft:patch_grass_normal  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_grass_normal.json
+minecraft:patch_grass_taiga_2  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_grass_taiga_2.json
+minecraft:patch_large_fern  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_large_fern.json
+minecraft:patch_sugar_cane_swamp  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_sugar_cane_swamp.json
+minecraft:patch_waterlily  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/patch_waterlily.json
+minecraft:red_mushroom_normal  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/red_mushroom_normal.json
+minecraft:red_mushroom_taiga  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/red_mushroom_taiga.json
+minecraft:river  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/biome/river.json
+minecraft:seagrass_normal  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/seagrass_normal.json
+minecraft:seagrass_simple  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/seagrass_simple.json
+minecraft:simple_state_provider  # client-1.21.1-20240808.144430-srg.jar: net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProviderType (registered name), used verbatim in Twilight's swamp_hollow_tree.json
+minecraft:vines  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/placed_feature/vines.json
+minecraft:weighted_state_provider  # client-1.21.1-20240808.144430-srg.jar: net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProviderType (registered name), used verbatim in Twilight's swamp_hollow_tree.json
+minecraft:white_ash  # minecraft-1.21.1-client.jar: assets/minecraft/particles/white_ash.json (particle, in Twilight's fire_swamp effects)
+neoforge:false  # neoforge-21.1.265-universal.jar: net/neoforged/neoforge/common/conditions/FalseCondition (condition type neoforge:false)
+twilightforest:blackberry_bushes  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/blackberry_bushes.json
+twilightforest:blueberry_bushes  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/blueberry_bushes.json
+twilightforest:copper_oreberries  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/copper_oreberries.json
+twilightforest:dark_brown_mushrooms  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/dark_brown_mushrooms.json
+twilightforest:dark_dead_bushes  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/dark_dead_bushes.json
+twilightforest:dark_forest  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/dark_forest.json
+twilightforest:dark_grass  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/dark_grass.json
+twilightforest:dark_mushglooms  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/dark_mushglooms.json
+twilightforest:dark_pumpkins  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/dark_pumpkins.json
+twilightforest:dark_red_mushrooms  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/dark_red_mushrooms.json
+twilightforest:flower_placer_alt  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/flower_placer_alt.json
+twilightforest:gold_oreberries  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/gold_oreberries.json
+twilightforest:hollow_tree  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/structure/hollow_tree.json
+twilightforest:iron_oreberries  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/iron_oreberries.json
+twilightforest:mangrove_fallen_log  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/mangrove_fallen_log.json
+twilightforest:mushgloom_cluster  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/mushgloom_cluster.json
+twilightforest:mycelium_blob  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/mycelium_blob.json
+twilightforest:patch_grass_forest  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/patch_grass_forest.json
+twilightforest:raspberry_bushes  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/raspberry_bushes.json
+twilightforest:stream  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/stream.json
+twilightforest:swamp  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/biome/swamp.json
+twilightforest:swamp_blackberry_bushes  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/swamp_blackberry_bushes.json
+twilightforest:swamp_raspberry_bushes  # twilightforest-1.21.1-4.8.3345-universal.jar: data/twilightforest/worldgen/placed_feature/swamp_raspberry_bushes.json
+twilightforest:tree_cache  # twilightforest-1.21.1-4.8.3345-universal.jar: registered in twilightforest/loot/TFLootTables.class (used verbatim in swamp_hollow_tree.json)
+neoforge:conditions  # datapack condition key, from neoforge-21.1.265-universal.jar: net/neoforged/neoforge/common/conditions/ConditionalOps (DEFAULT_CONDITIONS_KEY); B-035's restriction drops
+# B-031 step 2: the size-field test noise, written into minecraft/kubejs/data/faetouched/worldgen/noise/ by prototypes/biome-size/build.js --install (git-ignored, present only while a test variant is installed); read by minecraft/kubejs/server_scripts/zz_biome_patches.js
+faetouched:size_test_field
+# B-034 quest-gas slice 3 (R31): the registry dumps predate AgriCraft
+agricraft:crop  # AgriCraft-neoforge-1.21.1-4.0.29.jar: registered as "crop" in com/agricraft/agricraft/common/registry/ModBlocks.class (namespace agricraft); assets/agricraft/blockstates/crop.json; class com/agricraft/agricraft/common/block/CropBlock
+
+# B-034 quest-gas slice 4 (R35): the block tag is defined by the pack, built in the block tag event of minecraft/kubejs/server_scripts/faetouched_gases.js from #c:glass_blocks, #c:glass_panes, #c:glass, #c:dyed, #minecraft:impermeable and the tags named *stained_glass*, keeping blocks whose ID contains stained_glass
+faetouched:sky_shade
+
+# B-034 quest gases, slice 5 (2026-11-19). The mask and the lamp are items made by minecraft/kubejs/startup_scripts/faetouched_gases.js (listed here before the dumps had them; the refresh of 2026-11-20 has the items); their models and placeholder textures are in minecraft/kubejs/assets/faetouched/ (textures from tools/placeholder-art.mjs). minecraft:blue_ice, minecraft:packed_ice and the item tag curios:head are in the dumps; the K3 intake table and the K5 tables use them.
+faetouched:beaked_mask  # item, startup_scripts/faetouched_gases.js (item registry)
+faetouched:safety_lamp  # item, startup_scripts/faetouched_gases.js (item registry)
+faetouched:item/beaked_mask  # texture only (minecraft/kubejs/assets/faetouched/textures/item/beaked_mask.png, a placeholder); KubeJS generates the item's model, none is in assets
+faetouched:item/safety_lamp  # texture and model, minecraft/kubejs/assets/faetouched/ (placeholder texture)
+faetouched:item/safety_lamp_blue  # texture and model, minecraft/kubejs/assets/faetouched/ (placeholder texture)
+minecraft:item/generated  # model, from minecraft-1.21.1-client.jar: assets/minecraft/models/item/generated.json (the parent of the mask and lamp models)
+
+# B-034 condensates (2026-11-20): four gases made by minecraft/kubejs/startup_scripts/faetouched_gases.js (gas table; listed here before the dumps had them, and the refresh of 2026-11-20 has the fluids and cloud blocks), one per gas-to-fluid reaction. Their blockstates and layer models are in minecraft/kubejs/assets/faetouched/ (children of gas_layer_down_1..8). The textures are KubeJS's own fluid textures, read in kubejs-neoforge-2101.7.2-build.377.jar.
+kubejs:block/thin_fluid_still  # texture, kubejs-neoforge-2101.7.2-build.377.jar: assets/kubejs/textures/block/thin_fluid_still.png (ThinFluidBuilder's still texture; the fluid faetouched:moonwater and faetouched:vitriol use it)
+kubejs:block/thick_fluid_still  # texture, kubejs-neoforge-2101.7.2-build.377.jar: assets/kubejs/textures/block/thick_fluid_still.png (ThickFluidBuilder's still texture; the fluids faetouched:vermilion and faetouched:quicksilver use it)
+faetouched:moonwater_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_moonwater_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:moonwater_condensate_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:block/moonwater_condensate_layer_down_1  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_2  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_3  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_4  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_5  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/moonwater_condensate_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:vitriol_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_vitriol_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:vitriol_condensate_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:block/vitriol_condensate_layer_down_1  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_2  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_3  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_4  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_5  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vitriol_condensate_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:vermilion_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_vermilion_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:vermilion_condensate_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:block/vermilion_condensate_layer_down_1  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_2  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_3  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_4  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_5  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/vermilion_condensate_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:quicksilver_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:flowing_quicksilver_condensate  # gas fluid, startup_scripts/faetouched_gases.js (gas table)
+faetouched:quicksilver_condensate_cloud  # cloud block, startup_scripts/faetouched_gases.js (gas table)
+faetouched:block/quicksilver_condensate_layer_down_1  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_2  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_3  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_4  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_5  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_6  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_7  # model, minecraft/kubejs/assets/faetouched/models/block/
+faetouched:block/quicksilver_condensate_layer_down_8  # model, minecraft/kubejs/assets/faetouched/models/block/
+# B-031 step 2, kept: the permanent size-field noise (variant PC), written into minecraft/kubejs/data/faetouched/worldgen/noise/size_field.json by prototypes/biome-size/build.js PC --permanent (tracked pack content); read by minecraft/kubejs/server_scripts/zz_biome_patches.js
+faetouched:size_field
+# B-031 step 2, kept: density function types and noise router inputs the size field's files use; vanilla ones read in minecraft-1.21.1-client.jar (data/minecraft/worldgen/noise/*.json, density_function/{shift_x,shift_z,overworld/continents}.json, the types used in noise_settings/overworld.json; cache_once and spline in density_function/overworld/offset.json), by the reviewer 2026-11-20
+minecraft:add
+minecraft:cache_once
+minecraft:clamp
+minecraft:flat_cache
+minecraft:max
+minecraft:mul
+minecraft:range_choice
+minecraft:shifted_noise
+minecraft:spline
+minecraft:continentalness
+minecraft:erosion
+minecraft:ridge
+minecraft:temperature
+minecraft:vegetation
+minecraft:shift_x
+minecraft:shift_z
+minecraft:overworld/continents
+# Lithostitched 1.8.1 (lithostitched-1.8.1-neoforge-21.1.jar: dev/worldgen/lithostitched/api/registry/LithostitchedBuiltInRegistries.class and its debug_suite wrap_noise_router.json example), by the reviewer 2026-11-20
+lithostitched:wrap_noise_router
+lithostitched:wrapped_marker
+# B-031 step 2: the size field's density functions, defined in minecraft/kubejs/data/faetouched/worldgen/density_function/size/ by prototypes/biome-size/build.js PC --permanent
+faetouched:size/s
+faetouched:size/t_big
+faetouched:size/comp
+faetouched:size/temperature_broad
+faetouched:size/vegetation_broad
+faetouched:size/ridges_broad
+faetouched:size/base_erosion_broad
+faetouched:size/erosion_broad
+faetouched:size/base_continents_broad
+faetouched:size/continents_broad
+# B-031 step 3: biome IDs the retargeted 0012 injectors add, from the game export minecraft/local/visualizer/biomes/ and the headless /biomeshare runs (2026-11-20)
+regions_unexplored:ashen_woodland
+minecraft:sunflower_plains
+regions_unexplored:flower_fields
+biomeswevegone:rose_fields
+regions_unexplored:chalk_cliffs
+terralith:caldera
+terralith:painted_mountains
+terralith:desert_oasis
+biomeswevegone:enchanted_tangle
+regions_unexplored:magnolia_woodland
+biomesoplenty:pumpkin_patch
+biomesoplenty:ominous_woods
+terralith:lavender_forest
+terralith:sakura_valley
+# B-031 step 4: biome IDs the balancer rules add (targets and replacements), from the game export minecraft/local/visualizer/biomes/ and the headless /biomeshare runs (2026-11-20)
+biomeswevegone:ebony_woods
+terralith:sakura_grove
+biomeswevegone:sakura_grove
+terralith:moonlight_valley
+regions_unexplored:poppy_fields
+terralith:amethyst_canyon
+terralith:warped_mesa
+terralith:red_oasis
+biomesoplenty:rainforest
+biomesoplenty:tropics
+regions_unexplored:fungal_fen
+biomeswevegone:weeping_witch_forest
+biomeswevegone:fragment_jungle
+terralith:orchid_swamp
+terralith:sandstone_valley
+biomesoplenty:field
+biomesoplenty:fungal_jungle
+# B-034 fans, nozzles and gas filters (2026-11-20, prototypes/gases/specs/spec-fans-pumps.md): the two filter items are made by minecraft/kubejs/startup_scripts/faetouched_gases.js, their two recipes (explicit IDs) by minecraft/kubejs/server_scripts/faetouched_gases.js, and their placeholder textures by tools/placeholder-art.mjs into minecraft/kubejs/assets/faetouched/textures/item/
+faetouched:gas_filter
+faetouched:gas_filter_imprinted
+faetouched:gases/gas_filter
+faetouched:gases/gas_filter_clear
+faetouched:item/gas_filter
+faetouched:item/gas_filter_imprinted
+# B-031 step 5: Lithostitched 1.8.1 injector and density function types (lithostitched-1.8.1-neoforge-21.1.jar: LithostitchedBuiltInRegistries strings; codecs in impl/worldgen/biomeinjector/ForcePlacement, impl/worldgen/densityfunction/CellularDensityFunction and FloorDensityFunction), 2026-11-21
+lithostitched:force_placement
+lithostitched:cellular
+lithostitched:floor
+# B-031 step 5: the pool density functions, defined in minecraft/kubejs/data/faetouched/worldgen/density_function/pool/ by prototypes/biome-pools/build.js
+faetouched:pool/cell
+faetouched:pool/pick
+faetouched:pool/dist
+# B-031 step 5: pool biomes not listed before, from the game export minecraft/local/visualizer/biomes/ and the headless /biomeshare run pack-s5 (2026-11-21)
+biomesoplenty:floodplain
+biomesoplenty:highland
+biomeswevegone:amaranth_grassland
+biomeswevegone:crag_gardens
+biomeswevegone:forgotten_forest
+minecraft:flower_forest
+# B-031 step 5: the pool edge noise, defined in minecraft/kubejs/data/faetouched/worldgen/noise/pool_edge.json by prototypes/biome-pools/build.js --shape blob
+faetouched:pool_edge
+# Caves (option A, 2026-11-21): the cave biomes placed by minecraft/kubejs/data/faetouched/lithostitched/biome_injector/cave_zone/ (prototypes/caves/build.js --pack), as the game reported them in the headless runs minecraft/local/cave-tests/baseline and optionA (2026-11-21)
+alexscaves:abyssal_chasm
+alexscaves:forlorn_hollows
+alexscaves:primordial_caves
+biomesoplenty:glowing_grotto
+biomesoplenty:spider_nest
+minecraft:deep_dark
+minecraft:dripstone_caves
+minecraft:lush_caves
+regions_unexplored:ancient_delta
+regions_unexplored:bioshroom_caves
+regions_unexplored:inferno
+regions_unexplored:prismachasm
+regions_unexplored:redstone_caves
+terralith:cave/andesite_caves
+terralith:cave/deep_caves
+terralith:cave/diorite_caves
+terralith:cave/frostfire_caves
+terralith:cave/fungal_caves
+terralith:cave/granite_caves
+terralith:cave/infested_caves
+terralith:cave/mantle_caves
+terralith:cave/thermal_caves
+terralith:cave/tuff_caves
+terralith:cave/underground_jungle
+yungscavebiomes:frosted_caves
+yungscavebiomes:lost_caves
+# Caves: the zone density functions, defined in minecraft/kubejs/data/faetouched/worldgen/density_function/cave_zone/ by prototypes/caves/build.js
+faetouched:cave_zone/dist
+# (cave_zone/dist: written only for zones with a radius; not in the pack since whole cells, 2026-11-22)
+faetouched:cave_zone/pick
+# Caves: Better Caves carver type, from YungsBetterCaves-1.21.1-NeoForge-3.1.6.jar data/bettercaves/worldgen/configured_carver/better_cave.json
+bettercaves:better_cave
+# MBD2 editor test machine: data.definition.id in minecraft/ldlib2/assets/mbd2/machine/new.sm (local, not in git); the author saw /give work and the item in the Redstone Blocks tab (2026-11-21, relayed by the gas session); missing from EMI only through EmiAccelerator's stale cache
+mbd2:new_machine
+# Caves (gt2, 2026-11-21): the wide tunnel carver; taken out of the pack the same day for sp (in commit 3e075eb), now defined only by prototypes/caves/build.js --tunnel overlays
+faetouched:great_tunnel
+# NeoForge biome modifier type, used by YungsBetterCaves-1.21.1-NeoForge-3.1.6.jar data/bettercaves/neoforge/biome_modifier/add_carvers.json
+neoforge:add_carvers
+# Create 6.0.10 textures and model, in create-1.21.1-6.0.10.jar assets/create/textures/block/ and models/block/ (the kinetic gas vent model, 2026-11-21)
+create:block/funnel/andesite_funnel_frame
+create:block/gearbox
+create:block/shaft
+# The kinetic gas vent's static model, minecraft/kubejs/assets/faetouched/models/block/gas_vent_kinetic.json (B-034, 2026-11-21)
+faetouched:block/gas_vent_kinetic
+# Caves (sp, 2026-11-21): density function wraps in minecraft/kubejs/data/faetouched/lithostitched/worldgen_modifier/cave_*.json. Modifier type registered in lithostitched-1.8.1-neoforge-21.1.jar LithostitchedBuiltInRegistries
+lithostitched:wrap_density_function
+# Terralith_1.21.1_v2.6.2_Neoforge.jar data/terralith/worldgen/density_function/overworld/reference/cave_cheese.json
+terralith:overworld/reference/cave_cheese
+# vanilla 1.21.1 (client -extra.jar) data/minecraft/worldgen/density_function/overworld/caves/
+minecraft:overworld/caves/noodle
+minecraft:overworld/caves/spaghetti_2d
+# Vanilla 1.21.1 sound events (SoundEvents, avp.class) and creative tab (CreativeModeTabs, ctb.class), string constants in libraries/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar; used by mbd2/machines/gas_vent.json (B-034, 2026-11-22)
+minecraft:block.copper.break
+minecraft:block.copper.step
+minecraft:block.copper.place
+minecraft:block.copper.hit
+minecraft:block.copper.fall
+minecraft:redstone_blocks
+# Caves (thicker pillars, 2026-11-22): minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json is Terralith 2.6.2's file (Terralith_1.21.1_v2.6.2_Neoforge.jar, same path) with one xz_scale changed. Noises from vanilla 1.21.1 (client -extra.jar data/minecraft/worldgen/noise/); density function types as Terralith's file uses them
+minecraft:pillar
+minecraft:pillar_rareness
+minecraft:pillar_thickness
+minecraft:noise
+minecraft:cube
+# Caves (deep dark removed, 2026-11-22): the biome tag emptied by minecraft/kubejs/data/minecraft/tags/worldgen/biome/has_structure/ancient_city.json; vanilla 1.21.1 client jar data/minecraft/tags/worldgen/biome/has_structure/ancient_city.json
+minecraft:has_structure/ancient_city
+# B-045 Structure Dev wiring: YUNG's API 5.1.9 types, as used by YUNG's Better Nether Fortresses 3.1.5 data/betterfortresses/worldgen/structure/fortress.json and template_pool/keep.json
+yungsapi:yung_jigsaw
+yungsapi:yung_single_element
+# B-045: vanilla 1.21.1 client jar, data/minecraft/tags/worldgen/biome/is_forest.json and data/minecraft/worldgen/processor_list/empty.json
+minecraft:is_forest
+minecraft:empty
+# StructBlend concept: vanilla 1.21.1 client jar, data/minecraft/tags/worldgen/structure/village.json (StructBlend's VillageUnderpinning.isVillage reads StructureTags.VILLAGE)
+minecraft:village
+# B-073: entity types (and their spawn eggs, same IDs in the item registry) registered by minecraft/kubejs/startup_scripts/smoke_entities.js; seen in the in-game registry dumps of the Faetouched EntityJS Test instance (minecraft/local/dumps/entity_type.json and item.json, 2026-11-23). Redundant after the next import-dumps.ps1 from a client world.
+kubejs:smoke_flyer
+kubejs:raccoon_copy
+# B-025 (2026-11-28): structures, structure sets, placed features and tags named by the structure keep list (decision 0016), each found in its jar
+minecraft:bastion_remnant  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/bastion_remnant.json
+minecraft:buried_treasure  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/buried_treasure.json
+minecraft:desert_pyramid  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/desert_pyramid.json
+minecraft:igloo  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/igloo.json
+minecraft:jungle_pyramid  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/jungle_pyramid.json
+minecraft:monument  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/monument.json
+minecraft:pillager_outpost  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/pillager_outpost.json
+minecraft:swamp_hut  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/swamp_hut.json
+minecraft:trail_ruins  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/trail_ruins.json
+minecraft:mansion  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/mansion.json
+minecraft:mineshaft  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/mineshaft.json
+minecraft:mineshaft_mesa  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/mineshaft_mesa.json
+minecraft:ocean_ruin_cold  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/ocean_ruin_cold.json
+minecraft:ocean_ruin_warm  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/ocean_ruin_warm.json
+minecraft:shipwreck  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/shipwreck.json
+minecraft:shipwreck_beached  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/shipwreck_beached.json
+minecraft:trial_chambers  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/trial_chambers.json
+minecraft:end_city  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/end_city.json
+minecraft:ancient_city  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/ancient_city.json
+minecraft:fortress  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/fortress.json
+minecraft:stronghold  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/stronghold.json
+minecraft:nether_fossil  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/nether_fossil.json
+betterend:blossoming_spires_house  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/blossoming_spires_house.json
+betterend:chorus_forest_ruins  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/chorus_forest_ruins.json
+betterend:crashed_ship  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/crashed_ship.json
+betterend:foggy_mushroomland_tree_house  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/foggy_mushroomland_tree_house.json
+betterend:lantern_woods_cabin  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/lantern_woods_cabin.json
+betterend:shadow_forest_small_mansion  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/shadow_forest_small_mansion.json
+betterend:umbrella_jungle_house_1  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/umbrella_jungle_house_1.json
+betterend:umbrella_jungle_house_2  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/umbrella_jungle_house_2.json
+betterend:umbrella_jungle_ruins  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/umbrella_jungle_ruins.json
+betterend:end_bridge  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/end_bridge.json
+betterend:eternal_portal  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/eternal_portal.json
+betterend:end_village  # BetterEnd-21.0.40.jar: data/betterend/worldgen/structure/end_village.json
+hearths:crimson_tower  # Hearths v1.0.5.mod.jar: data/hearths/worldgen/structure/crimson_tower.json
+hearths:warped_tower  # Hearths v1.0.5.mod.jar: data/hearths/worldgen/structure/warped_tower.json
+hearths:netherrack_spiral  # Hearths v1.0.5.mod.jar: data/hearths/worldgen/structure/netherrack_spiral.json
+alexscaves:abyssal_ruins  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/abyssal_ruins.json
+alexscaves:forlorn_bridge  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/forlorn_bridge.json
+alexscaves:volcano  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/volcano.json
+alexscaves:underground_cabin  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/underground_cabin.json
+alexscaves:acid_pit  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/acid_pit.json
+alexscaves:cake_cave  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/cake_cave.json
+alexscaves:donut_arch  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/donut_arch.json
+alexscaves:ferrocave  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/ferrocave.json
+alexscaves:gingerbread_town  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/gingerbread_town.json
+alexscaves:licowitch_tower  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/licowitch_tower.json
+alexscaves:soda_bottle  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/soda_bottle.json
+alexscaves:dino_bowl  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/dino_bowl.json
+alexscaves:forlorn_canyon  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/forlorn_canyon.json
+alexscaves:ocean_trench  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/structure/ocean_trench.json
+biomeswevegone:village/pumpkin_patch  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure/village/pumpkin_patch.json
+biomeswevegone:aspen_manor_1  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure/aspen_manor_1.json
+biomeswevegone:aspen_manor_2  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure/aspen_manor_2.json
+biomeswevegone:prairie_house  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure/prairie_house.json
+biomeswevegone:abandoned_prairie_house  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure/abandoned_prairie_house.json
+biomeswevegone:bog_trial  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure/bog_trial.json
+mowziesmobs:frostmaw_spawn  # mowziesmobs-1.21.1-1.8.2.jar: data/mowziesmobs/worldgen/structure/frostmaw_spawn.json
+mowziesmobs:monastery  # mowziesmobs-1.21.1-1.8.2.jar: data/mowziesmobs/worldgen/structure/monastery.json
+mowziesmobs:umvuthana_grove  # mowziesmobs-1.21.1-1.8.2.jar: data/mowziesmobs/worldgen/structure/umvuthana_grove.json
+mowziesmobs:wrought_chamber  # mowziesmobs-1.21.1-1.8.2.jar: data/mowziesmobs/worldgen/structure/wrought_chamber.json
+supplementaries:galleon  # supplementaries-1.21.1-4.1.4-neoforge.jar: data/supplementaries/worldgen/structure/galleon.json
+betterfortresses:fortress  # YungsBetterNetherFortresses-1.21.1-NeoForge-3.1.5.jar: data/betterfortresses/worldgen/structure/fortress.json
+minecraft:ruined_portals  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure_set/ruined_portals.json
+minecraft:strongholds  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure_set/strongholds.json
+biomeswevegone:villages  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure_set/villages.json
+biomeswevegone:aspen_manors  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure_set/aspen_manors.json
+biomeswevegone:prairie_houses  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar: data/biomeswevegone/worldgen/structure_set/prairie_houses.json
+minecraft:desert_well  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/placed_feature/desert_well.json
+alexscaves:deep_one_ruins  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/placed_feature/deep_one_ruins.json
+alexscaves:forlorn_posts  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/placed_feature/forlorn_posts.json
+alexscaves:forlorn_ruins  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/placed_feature/forlorn_ruins.json
+alexscaves:caveman_house  # alexscaves-2.0.4.jar: data/alexscaves/worldgen/placed_feature/caveman_house.json
+supplementaries:cave_urns  # supplementaries-1.21.1-4.1.4-neoforge.jar: data/supplementaries/worldgen/placed_feature/cave_urns.json
+yungsbridges:bridge_list  # YungsBridges-1.21.1-NeoForge-5.1.1.jar: data/yungsbridges/worldgen/placed_feature/bridge_list.json
+artifacts:underground_campsite  # artifacts-neoforge-13.2.5.jar: data/artifacts/worldgen/placed_feature/underground_campsite.json
+artifacts:underground_minimalist_campsite  # artifacts-neoforge-13.2.5.jar: data/artifacts/worldgen/placed_feature/underground_minimalist_campsite.json
+minecraft:eye_of_ender_located  # vanilla 1.21.1 client extra jar: data/minecraft/tags/worldgen/structure/eye_of_ender_located.json
+minecraft:is_end  # vanilla 1.21.1 client extra jar: data/minecraft/tags/worldgen/biome/is_end.json
+minecraft:concentric_rings  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure_set/strongholds.json (placement type)
+minecraft:stronghold_biased_to  # vanilla 1.21.1 client extra jar: data/minecraft/tags/worldgen/biome/stronghold_biased_to.json
+
+# B-090 test world (added on main first: the ID guard reads main's dumps even in a task folder). The two faetouched: IDs
+# are defined by the pack on task/B-090: the world preset in
+# minecraft/config/paxi/datapacks/faetouched_test_world/data/faetouched/worldgen/world_preset/test_world.json,
+# and the dimension (level stem) written inline in that preset's "dimensions" map.
+faetouched:test_world
+faetouched:testlab
+# Vanilla worldgen IDs the preset uses, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/world_preset/normal.json
+# and flat.json (generator and biome source types, noise settings), worldgen/biome/the_void.json, worldgen/noise_settings/end.json
+minecraft:flat
+minecraft:multi_noise
+minecraft:nether
+minecraft:the_end
+minecraft:end
+minecraft:the_void
+# Potions and data components the tests use, from the 1.21.1 client classes (Mojang names):
+# net.minecraft.world.item.alchemy.Potions and net.minecraft.core.component.DataComponents registration strings
+minecraft:swiftness
+minecraft:night_vision
+minecraft:custom_data
+minecraft:potion_contents
+# Spike tier B (B-089), throwaway IDs the pack itself registers behind the gate file minecraft/local/spike.json;
+# remove with the spike (prototypes/suite-spike/tier-b.md). faetouched:spike_machine is the Multiblocked2 test machine
+# (mbd2/machines/spike_machine.json), faetouched:spike_run its recipe type (startup_scripts/spike_tier_b.js),
+# faetouched:spike_b2 its recipe, faetouched:spike_b1 the crafting recipe and its modifyResult label.
+faetouched:spike_machine
+faetouched:spike_run
+faetouched:spike_b1
+faetouched:spike_b2
+# Create's data component for a package's contents, from create-1.21.1-6.0.10.jar: com/simibubi/create/AllDataComponents
+# (registration string "package_contents" in Create's own namespace), read by the B4 test (B-089).
+create:package_contents
+# B-096: Heddle rule type IDs (Heddle's own lookups, not game registries). heddle:all is Heddle's built-in joining
+# condition (suite/heddle/src/main/java/dev/acemagex/heddle/rule/Builtins.java). The others are script types the test
+# world's H2 registers itself (minecraft/kubejs/server_scripts/test_world/tests/h2_heddle_scripts.js);
+# minecraft:h2_refused is there to be refused by Heddle's namespace rule. faetouched:gases is the pack's gas engine's
+# ID on Heddle's medium interface (server_scripts/faetouched_gases.js).
+heddle:all
+faetouched:h2_ok
+faetouched:h2_answer
+faetouched:h2_throws
+faetouched:h2_text
+faetouched:h2_number
+minecraft:h2_refused
+faetouched:h3_stamp
+faetouched:gases
+# Qualia 0.2.0 (B-097): its four Heddle rule types, registered in Java in RegisterHeddleEvent
+# (suite/qualia/src/main/java/dev/acemagex/qualia/rule/: QualeQuantity.ID, QualeIs.ID, SetQuale.FROM_SCORE, SetQuale.TO_VALUE),
+# and the test world H3's test quales, declared in minecraft/kubejs/data/faetouched/qualia/quale/h3_purity.json and
+# h3_cut.json; faetouched:h3_bad is declared nowhere: it is the name H3 hands /qualia check for a definition the loader
+# refuses (server_scripts/test_world/tests/h3_qualia_core.js). Rule types and quales are held by no game registry.
+qualia:quale
+qualia:quale_is
+qualia:set_quale_from_score
+qualia:set_quale
+faetouched:h3_purity
+faetouched:h3_cut
+faetouched:h3_bad
+# The test world H3's third test quale, declared from its script through KubeJS's ServerEvents.generateData
+# (minecraft/kubejs/server_scripts/test_world/tests/h3_qualia_core.js), B-097.
+faetouched:h3_generated
+# Not a registry ID: the path of the quale file H3 generates through ServerEvents.generateData (data/faetouched/qualia/quale/h3_generated.json), B-097.
+faetouched:qualia/quale/h3_generated
+# The test world H3's labels test quale, declared in kubejs/data/faetouched/qualia/quale/h3_marks.json (B-097).
+faetouched:h3_marks
+# Qualia 0.3.0's test world H4 and H5 (B-098), test IDs the pack itself defines: faetouched:h4_grit, a test quale
+# (kubejs/data/faetouched/qualia/quale/h4_grit.json); faetouched:h4_refine, the crafting recipe, its modifyResult label
+# and its carry rule's target, and faetouched:h4_machine, the Multiblocked2 test machine (mbd2/machines/h4_machine.json),
+# whose recipe type is faetouched:h4_run (startup_scripts/suite_test.js) and recipe faetouched:h4_run_ore, all behind the
+# gate file minecraft/local/suite-test.json (server_scripts/test_world/h4_suite_test.js); h4_refine and h4_machine are
+# also the carry files' IDs (kubejs/data/faetouched/qualia/carry/). faetouched:h4_gone is a quale declared nowhere, written
+# raw on a test stack to show an undeclared value; faetouched:h4_bad the name H4 hands /qualia carry check. Remove with the
+# test files before a release.
+faetouched:h4_grit
+faetouched:h4_refine
+faetouched:h4_machine
+faetouched:h4_run
+faetouched:h4_run_ore
+faetouched:h4_gone
+faetouched:h4_bad
+# Qualia's own IDs (B-097, B-098): qualia:values is its data component, registered in suite/qualia/src/main/java/
+# dev/acemagex/qualia/Qualia.java (COMPONENTS.registerComponentType("values")); qualia:carry and qualia:quale are its data
+# formats (DataFormat IDs in carry/CarryReader.java and quale/QualeReader.java); qualia:tank_qualia its Jade provider's uid
+# (compat/jade/TankQualia.java).
+qualia:values
+qualia:carry
+qualia:tank_qualia
+# B-099: Heddle 0.4.0's test world H6 registers four script rule types itself
+# (minecraft/kubejs/server_scripts/test_world/tests/h6_heddle_subjects.js). Rule types are held by no game registry.
+faetouched:h6_holds
+faetouched:h6_fluid_amount
+faetouched:h6_entity_is
+faetouched:h6_double
+# B-123: Heddle 0.7.0's test world H14 names its condition type heddle:tool_can, its claim heddle:attack and the two
+# activity kinds heddle:test_low and heddle:test_high, which Heddle registers only under -Dheddle.test=true
+# (suite/heddle/src/main/java/dev/acemagex/heddle/Heddle.java, api/Claims.java). Rule types, claims and activity kinds
+# are held by no game registry.
+heddle:tool_can
+heddle:attack
+heddle:test_low
+heddle:test_high
+# B-123: H16 names the claim heddle:beat (api/Claims.java), the activity kind heddle:test_timed and the timed input
+# handler heddle:test_beat, which Heddle registers only under -Dheddle.test=true (Heddle.java, postRegistration). Claims,
+# activity kinds and timed input handlers are held by no game registry.
+heddle:beat
+heddle:test_timed
+heddle:test_beat
+# B-123: H14 names the touch guard heddle:test_guard (registered only under -Dheddle.test=true: Heddle.java,
+# action/TestTouchGuard.java) and the asker heddle:h14_guarded it refuses (a cause ID the row makes up). Neither is held
+# by a game registry.
+heddle:test_guard
+heddle:h14_guarded
+# B-123: H17 names the PlayerData heddle:test_data (registered only under -Dheddle.test=true:
+# script/TestPlayerData.java, an attachment type), the break cause heddle:h17 and the unregistered ID heddle:h17_nothing
+# it checks Heddle.playerData refuses (both made up by the row).
+heddle:test_data
+heddle:h17
+heddle:h17_nothing
+# B-100: vanilla's loot condition types (LootItemConditions.register's names, read with javap -c -constants from the
+# 1.21.1 client jar), its number provider types (NumberProviders) and the loot parameter sets (LootContextParamSets) that
+# Heddle 0.5.0's docs and the test world H7 name; vanilla registers them, but the dumps hold no loot registries.
+minecraft:all_of
+minecraft:any_of
+minecraft:block_state_property
+minecraft:damage_source_properties
+minecraft:entity_properties
+minecraft:entity_scores
+minecraft:inverted
+minecraft:killed_by_player
+minecraft:location_check
+minecraft:match_tool
+minecraft:random_chance
+minecraft:reference
+minecraft:survives_explosion
+minecraft:time_check
+minecraft:value_check
+minecraft:weather_check
+minecraft:uniform
+minecraft:binomial
+minecraft:score
+minecraft:storage
+minecraft:entity
+minecraft:chest
+minecraft:block
+# Heddle 0.5.0's loot condition and function types (suite/heddle/src/main/java/dev/acemagex/heddle/vanilla/HeddleLoot.java,
+# CONDITIONS.register("rule"), FUNCTIONS.register("outcome")) and its two rule types over vanilla (vanilla/PredicateRules.java)
+heddle:rule
+heddle:outcome
+heddle:predicate
+heddle:loot_number
+# The test world H7's data (minecraft/kubejs/data/faetouched/predicate/h7_clear.json, loot_table/h7_gated.json,
+# loot_table/h7_graded.json); faetouched:h7_missing is a predicate ID H7 names so that it is found missing
+faetouched:h7_clear
+faetouched:h7_gated
+faetouched:h7_graded
+faetouched:h7_missing
+faetouched:h7_loop
+# The test world H8 and H9's data (B-101, Qualia 0.4.0; minecraft/kubejs/data/faetouched/qualia/): three test quales on
+# entities (quale/h8_vigour.json, h8_coat.json, h8_toughness.json), a breeding rule (breeding/h8_cow.json), two spawn rules
+# (spawn/h8_endermite.json, h8_witch.json) and two carry rules whose targets are h8_alembic and h8_pick (carry/), plus
+# faetouched:h8_progress, a Heddle quantity type H8's script registers (server_scripts/test_world/tests/h8_qualia_entities.js).
+# Quales, rules and rule types are held by no game registry.
+faetouched:h8_vigour
+faetouched:h8_coat
+faetouched:h8_toughness
+faetouched:h8_cow
+faetouched:h8_endermite
+faetouched:h8_witch
+faetouched:h8_alembic
+faetouched:h8_pick
+faetouched:h8_progress
+# The test world H10's data (B-102, Qualia 0.5.0; minecraft/kubejs/data/faetouched/qualia/): six test quales
+# (quale/h10_*.json) and eight effect files (effect/h10_*.json, IDs by file name), plus faetouched:h10_bad, the name H10
+# hands /qualia effect check for a file the reader refuses. Quales and effect files are data Qualia loads, held by no registry.
+faetouched:h10_toughness
+faetouched:h10_vigour
+faetouched:h10_frail
+faetouched:h10_edge
+faetouched:h10_temper
+faetouched:h10_plating
+faetouched:h10_zombie
+faetouched:h10_witch
+faetouched:h10_husk
+faetouched:h10_skeleton
+faetouched:h10_sword
+faetouched:h10_sword_formula
+faetouched:h10_armour
+faetouched:h10_cow
+faetouched:h10_bad
+# Vanilla 1.21.1 registry IDs H10's effect files name, read in client-1.21.1-20240808.144430-srg.jar with javap
+# (Attributes, MobEffects and ParticleTypes register them by these names; B-102); the dumps hold no attribute, mob effect
+# or particle registry
+minecraft:generic.max_health
+minecraft:generic.attack_damage
+minecraft:generic.armor
+minecraft:regeneration
+minecraft:happy_villager
+# NeoForge 21.1.265's key for a mob effect's cures in its saved form (the String constant in
+# MobEffectInstance$Details's codec, neoforge-21.1.265-universal.jar, read with javap; B-102); H10 checks a cow's
+# regeneration is saved without it. A codec field name, held by no registry
+neoforge:cures
+# Qualia 0.5.0's entity attachments (suite/qualia/src/main/java/dev/acemagex/qualia/Qualia.java, KEPT_HEALTH and
+# APPLIED_EFFECTS) and the modifier id Qualia makes for entry 0 of the effect file faetouched:h10_zombie
+# (effect/EffectPlan.modifierId), which H10 plants as a stray; attachment types and modifier ids are named by no dump
+qualia:health
+qualia:effects
+qualia:effect/faetouched/h10_zombie/0/entity
+# Qualia 0.4.0's new Heddle outcome type, registered in Java (suite/qualia/src/main/java/dev/acemagex/qualia/rule/SetQuale.java,
+# FROM_NUMBER; B-101); no registry holds a rule type
+qualia:set_quale_from_number
+# The test world H11's data (B-102, Qualia 0.6.0, the look's play stop; suite/qualia/docs/api-sketch-0.6.md section 15):
+# six test quales (minecraft/kubejs/data/faetouched/qualia/quale/h11_*.json), three effect files (effect/h11_*.json) and
+# five look files (minecraft/kubejs/assets/faetouched/qualia/look/h11_*.json), IDs by file name; quales, effect and look
+# files are files Qualia loads, held by no registry. And the placeholder fine ingot's item model and texture
+# (assets/faetouched/models/item/h11_fine_iron_ingot.json, textures/item/h11_fine_iron_ingot.png) and the two overlay
+# sheets the look files name (textures/entity/h11_cow_moonlit.png, h11_bison_moonlit.png; on hold until the author answers)
+faetouched:h11_coat
+faetouched:h11_vigour
+faetouched:h11_shine
+faetouched:h11_purity
+faetouched:h11_life
+faetouched:h11_life_clear
+faetouched:h11_cow_coat
+faetouched:h11_bison
+faetouched:h11_vertex
+faetouched:h11_lantern
+faetouched:item/h11_fine_iron_ingot
+faetouched:textures/entity/h11_cow_moonlit.png
+faetouched:textures/entity/h11_bison_moonlit.png
+# Model and texture IDs H11 names (B-102): vanilla's iron ingot item model and its texture, which H11's override copy of
+# models/item/iron_ingot.json keeps (assets/minecraft/models/item/iron_ingot.json and textures/item/iron_ingot.png in
+# minecraft-1.21.1-client.jar, read with unzip); vanilla's iron block texture (textures/block/iron_block.png, same jar) and
+# the smoke flyer's own placeholder (minecraft/kubejs/assets/kubejs/textures/entity/smoke_flyer.png), the two textures
+# H11's textureResource call in startup_scripts/smoke_entities.js chooses between. No dump lists models or textures
+minecraft:item/iron_ingot
+minecraft:textures/block/iron_block.png
+kubejs:textures/entity/smoke_flyer.png
+# H11's look file for its GeckoLib row (B-102): faetouched:h11_bluff (assets/faetouched/qualia/look/h11_bluff.json), for
+# mowziesmobs:bluff, which Mowzie's Mobs 1.8.2 draws with RenderBluff, a MowzieGeoEntityRenderer (GeckoLib's
+# GeoEntityRenderer), read with node tools/jar.js class. It replaces the sketch's faetouched:h11_lantern above: the lantern is
+# drawn by RenderLantern, a vanilla MobRenderer, so the tint reaches it and it cannot show the unreached case
+faetouched:h11_bluff
+# H11's look files after its review (B-102), IDs by file name in assets/faetouched/qualia/look/: h11_sculptor.json (coat
+# on mowziesmobs:sculptor), h11_vigour_sculptor.json and h11_vigour_flyer.json (vigour on the sculptor and on
+# kubejs:smoke_flyer, each in its own file so a missing mod leaves the cows' h11_vigour.json whole). The sculptor replaces
+# faetouched:h11_bluff above: EntityBluff.tick() discards the bluff in Peaceful, the test world's difficulty, while
+# EntitySculptor (a MowzieGeckoEntity, drawn by RenderSculptor, a MowzieGeoEntityRenderer) has no Peaceful check and no
+# discard (mowziesmobs-1.21.1-1.8.2.jar, read with node tools/jar.js class). faetouched:h11_lantern and h11_bluff stay
+# above as history; no file uses them
+faetouched:h11_sculptor
+faetouched:h11_vigour_sculptor
+faetouched:h11_vigour_flyer
+# H11's tint-mode rows (B-102, Qualia 0.6.0's texture modes, api-sketch-0.6.md section 18 g), IDs by file name: the
+# test quale faetouched:h11_mode (minecraft/kubejs/data/faetouched/qualia/quale/h11_mode.json; labels multiply,
+# colourise, hue_shift) and the look files faetouched:h11_modes (cows) and faetouched:h11_modes_am (Alex's Mobs'
+# kangaroo and tiger, a file of its own so a missing Alex's Mobs refuses only it), in assets/faetouched/qualia/look/
+faetouched:h11_mode
+faetouched:h11_modes
+faetouched:h11_modes_am
+# H11's look file for the coat on Alex's Mobs' kangaroo and tiger after Qualia 0.7.0 (B-102, api-sketch-0.7.md section 7):
+# faetouched:h11_am_coat (minecraft/kubejs/assets/faetouched/qualia/look/h11_am_coat.json), the old h11_vertex.json
+# without its by key, which 0.7.0 refuses; faetouched:h11_vertex above stays as history, no file uses it
+faetouched:h11_am_coat
+# The test world H12's data (B-108, Qualia 0.8.0; minecraft/kubejs/data/faetouched/): three test quales
+# (qualia/quale/h12_*.json), the carry rule qualia/carry/h12_block.json, the empty
+# item tag tags/item/h12_empty.json, the JSON recipe recipe/h12_json_smelt.json and recipe/h12_json_tag.json, and the
+# recipes, the Multiblocked2 test machine faetouched:h12_machine (mbd2/machines/h12_machine.json) and its recipe type
+# faetouched:h12_run, which server_scripts/test_world/h12_recipes.js and startup_scripts/suite_test.js write only with the
+# suite test gate open. Quales, carry rules and gated recipes are held by no registry.
+faetouched:h12_purity
+faetouched:h12_grit
+faetouched:h12_marks
+faetouched:h12_empty
+faetouched:h12_block
+faetouched:h12_block_plain
+faetouched:h12_nuggets
+faetouched:h12_smelt
+faetouched:h12_smith
+faetouched:h12_cut
+faetouched:h12_marked
+faetouched:h12_unmarked
+faetouched:h12_any
+faetouched:h12_none
+faetouched:h12_press
+faetouched:h12_mix
+faetouched:h12_fill
+faetouched:h12_machine
+faetouched:h12_machine_run
+faetouched:h12_run
+faetouched:h12_json_smelt
+faetouched:h12_json_tag
+faetouched:h12_script_tag
+# H12 (B-108) also names: qualia:demand, Qualia 0.8.0's own data component (suite/qualia Qualia.java, registered as
+# "demand" in Qualia's DataComponentType register; in the dumps once 0.8.0 is installed and the dumps refreshed), and two IDs
+# no registry holds, on purpose: faetouched:h12_nothing (an undeclared quale, which a requirement must fail on) and
+# minecraft:not_an_item_h12 (an unknown item, which Qualia.ingredient must refuse).
+qualia:demand
+faetouched:h12_nothing
+minecraft:not_an_item_h12
+faetouched:h12_d
+
+# The test world H13's data (B-114, Heddle 0.6.0 and Qualia 0.9.0, their play stop; suite/qualia/docs/testing.md "H13"):
+# two test quales (minecraft/kubejs/data/faetouched/qualia/quale/h13_edge.json, h13_finish.json), six effect files
+# (effect/h13_*.json) and two carry rules (carry/h13_star.json, h13_tag.json), IDs by file name; quales, effect files
+# and carry rules are data Qualia loads, held by no registry. The two gated recipes the carry rules target
+# (server_scripts/test_world/h13_recipes.js, behind minecraft/local/suite-test.json), the polished gold ingot model
+# (assets/faetouched/models/item/h13_polished_gold_ingot.json) and the item property its override names
+# (look/ItemPropertyValues.java: a labels quale gives <quale>/<label>). Remove with the test files before a release.
+faetouched:h13_edge
+faetouched:h13_finish
+faetouched:h13_plain
+faetouched:h13_loot
+faetouched:h13_light_default
+faetouched:h13_light_sky
+faetouched:h13_clock
+faetouched:h13_zero
+faetouched:h13_star
+faetouched:h13_tag
+faetouched:item/h13_polished_gold_ingot
+# The vanilla textures the H13 models name (assets/minecraft/textures/item/gold_ingot.png and gold_nugget.png in
+# minecraft-1.21.1-client.jar, listed with unzip -l; B-114): gold_ingot.json's copy of the vanilla model and the
+# polished model. At H13's removal keep them only if something else names them.
+minecraft:item/gold_ingot
+minecraft:item/gold_nugget
+faetouched:h13_finish/polished
+# B-119 (tier A's rerun against real qualia, 2026-12-05): the test quale of tests A2 to A6,
+# minecraft/kubejs/data/faetouched/qualia/quale/a_purity.json, ID by file name; quales are data Qualia loads,
+# held by no registry. At the rerun's removal keep it only if something else names it.
+faetouched:a_purity
+
+# B-107 (2026-12-05): The Veilwright's Court showcase (prototypes/test-world/showcase.md):
+# five showcase quales (minecraft/kubejs/data/faetouched/qualia/quale/showcase_*.json),
+# thirteen carry rules (qualia/carry/showcase_*.json), nine effect files (qualia/effect/showcase_*.json),
+# five look files (assets/faetouched/qualia/look/showcase_*.json), two breeding files (qualia/breeding/showcase_*.json),
+# two spawn files (qualia/spawn/showcase_*.json), two item tags (tags/item/showcase_*.json),
+# one predicate (predicate/showcase_night.json), two loot tables (loot_table/showcase_*.json),
+# two script-registered Heddle rule types (server_scripts/test_world/showcase.js),
+# eighteen gated recipes (server_scripts/test_world/showcase_recipes.js, behind minecraft/local/suite-test.json),
+# five showcase item models and one label item property (assets/faetouched/models/item/showcase_*.json,
+# assets/minecraft/models/item/iron_sword.json, assets/faetouched/models/item/silver_ingot.json).
+faetouched:showcase_purity
+faetouched:showcase_temper
+faetouched:showcase_cut
+faetouched:showcase_marks
+faetouched:showcase_vigour
+faetouched:showcase_silver_ores
+faetouched:showcase_linings
+faetouched:showcase_night
+faetouched:showcase_quarry_loot
+faetouched:showcase_sentinel_loot
+faetouched:showcase_refine_silver
+faetouched:showcase_trim_silver
+faetouched:showcase_wash_silver
+faetouched:showcase_moon_phial
+faetouched:showcase_alembic
+faetouched:showcase_forge_blade
+faetouched:showcase_quench
+faetouched:showcase_seal_pure
+faetouched:showcase_seal_dross
+faetouched:showcase_attune_moon
+faetouched:showcase_attune_plain
+faetouched:showcase_assay_graded
+faetouched:showcase_assay_plain
+faetouched:showcase_fae_lot
+faetouched:showcase_bind_ward
+faetouched:showcase_smith_talisman
+faetouched:showcase_charge_talisman
+faetouched:showcase_weave_lining
+faetouched:showcase_line_helmet
+faetouched:showcase_line_chestplate
+faetouched:showcase_player
+faetouched:showcase_player_marks
+faetouched:showcase_livestock
+faetouched:showcase_blade
+faetouched:showcase_talisman
+faetouched:showcase_armour
+faetouched:showcase_armour_marks
+faetouched:showcase_quarry
+faetouched:showcase_sentinel
+faetouched:showcase_cow
+faetouched:showcase_sheep
+faetouched:showcase_bison
+faetouched:showcase_conversion
+faetouched:showcase_iron_shadow
+faetouched:showcase_rank
+faetouched:item/showcase_gleaming_silver
+faetouched:item/showcase_brittle_blade
+faetouched:item/showcase_annealed_blade
+faetouched:item/showcase_keen_blade
+faetouched:item/showcase_wightbane_blade
+faetouched:showcase_marks/wightbane
+# Existing pack and vanilla textures, parent model, attributes and particle named by the B-107 showcase files:
+# faetouched:item/silver_ingot and sidhe_silver_ingot (assets/faetouched/textures/item/*.png);
+# minecraft:item/handheld (confirmed in reference/source/twilightforest/ models);
+# minecraft:item/*_sword (vanilla item textures matching confirmed sword items in reference/dumps/item.txt);
+# vanilla attributes confirmed in minecraft/config/attributefix/minecraft/*.json and reference/research/2026-12-02-phase1-quale-effects-and-look.md;
+# minecraft:dust particle confirmed in suite/qualia/docs/effects.md and look.md.
+faetouched:item/silver_ingot
+faetouched:item/sidhe_silver_ingot
+minecraft:item/handheld
+minecraft:item/iron_sword
+minecraft:item/stone_sword
+minecraft:item/golden_sword
+minecraft:item/diamond_sword
+minecraft:generic.scale
+minecraft:generic.movement_speed
+minecraft:generic.armor_toughness
+minecraft:generic.knockback_resistance
+minecraft:generic.attack_speed
+minecraft:dust
+
+# B-124: Knack 0.1.0's rule types, named by module K (K2, K3) and Knack's pages: suite/knack/src/main/java/dev/acemagex/knack/rule/KnackRules.java (HAS, RUNNING, CHARGE, GRANT, REMOVE, SWAP).
+knack:has
+knack:running
+knack:charge
+knack:grant
+knack:remove
+knack:swap
+# B-124: Knack's note on Heddle's unused right-click (act/Activation.java, NOTE), its definitions sync channel (Knack.java, id("definitions")) and its two activity kinds (run/Kinds.java, RUN and MODE).
+knack:activate
+knack:definitions
+knack:run
+knack:mode
+# B-124: Knack's test behaviours, registered only under -Dknack.test=true (Knack.java: TestFlat and TestMode as knack:test_flat and knack:test_mode).
+knack:test_flat
+knack:test_mode
+# B-124: module K's test knacks and tool types, generated only under -Dknack.test=true by minecraft/kubejs/server_scripts/test_world/tests/k1_knack_files.js (ServerEvents.generateData); faetouched:k_broken is refused on purpose (two active slots), faetouched:k_unknown is never declared (K2 reads it as not loaded), faetouched:k3_break is K3's break cause, not a registry ID.
+faetouched:k_flat
+faetouched:k_flat_block
+faetouched:k_flat_both
+faetouched:k_mode
+faetouched:k_mode_b
+faetouched:k_shovel
+faetouched:k_broken
+faetouched:k_unknown
+faetouched:k3_break
+# Not registry IDs: the paths of the files K1 generates (data/faetouched/knack/knack/*.json and data/faetouched/knack/tool_type/*.json), B-124.
+faetouched:knack/knack/k_flat
+faetouched:knack/knack/k_flat_block
+faetouched:knack/knack/k_flat_both
+faetouched:knack/knack/k_mode
+faetouched:knack/knack/k_mode_b
+faetouched:knack/tool_type/k_shovel
+faetouched:knack/tool_type/k_broken
+# B-125 and B-126: Knack's own behaviours, registered by suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/Ramp.java (knack:ramp), behaviour/burst/Burst.java (knack:burst) and named in suite/knack/schemas/knack.schema.json.
+knack:ramp
+knack:burst
+# B-125 and B-126: module K's test knacks and tool type for the behaviours, generated only under -Dknack.test=true by minecraft/kubejs/server_scripts/test_world/tests/k4_knack_ramp_burst.js (k_ramp, k_burst, k_pick) with ServerEvents.generateData; faetouched:k4_break is K4's break cause, not a registry ID.
+faetouched:k_ramp
+faetouched:k_burst
+faetouched:k_pick
+faetouched:k4_break
+# Not registry IDs: the paths of the files K4 generates (data/faetouched/knack/knack/*.json and data/faetouched/knack/tool_type/k_pick.json), B-125 and B-126.
+faetouched:knack/knack/k_ramp
+faetouched:knack/knack/k_burst
+faetouched:knack/tool_type/k_pick
+# B-127: the pack's knacks and its pickaxe tool type, defined by minecraft/kubejs/data/faetouched/knack/knack/{momentum,surge}.json and minecraft/kubejs/data/faetouched/knack/tool_type/pickaxe.json.
+faetouched:momentum
+faetouched:surge
+faetouched:pickaxe
+# B-127: the knack swap item, registered by minecraft/kubejs/startup_scripts/faetouched_knack.js.
+faetouched:knack_swapper
+# B-127: heddle:not, one of Heddle's rule types (suite/heddle/docs/rules.md), used by K4's test tool type.
+heddle:not
+# B-127: vanilla sound events named by the pack's knack files, confirmed present in the 1.21.1 sounds.json of Prism's asset index 17 (object 09eab141cce7550f9a74c65db0e9abbb342cf50f).
+minecraft:block.note_block.chime
+minecraft:block.note_block.bell
+minecraft:block.note_block.hat
+minecraft:block.beacon.activate
+minecraft:block.beacon.deactivate
+minecraft:block.beacon.power_select
+# B-127: K6's break cause for Heddle's acting as a player (minecraft/kubejs/server_scripts/test_world/tests/k6_pack_knacks.js); a cause, not a registry ID.
+faetouched:k6_break
+
+# B-132 (2026-12-10): Create 6.0.10 block tag its drills, saws, harvesters and rollers refuse; empty by default, so never dumped. Create jar: com/simibubi/create/AllTags$AllBlockTags (NON_BREAKABLE), BlockBreakingKineticBlockEntity, assets/create/lang/en_us.json key tag.block.create.non_breakable.
+create:non_breakable
+
+# B-142: Heddle 0.9.0's three kinds of target, registered by Heddle (suite/heddle/src/main/java/dev/acemagex/heddle/target/Kinds.java; suite/heddle/docs/targets.md), named by Stint's target files and module T.
+heddle:block_blob
+heddle:zone
+heddle:entity
+# B-142: Stint 0.1.0's own IDs: step types stint:mark (step/Mark.java) and stint:live_session (step/LiveSession.java); under -Dstint.test=true stint:test_open (test/TestOpen.java) and stint:test_mechanic (test/TestMechanic.java); the session activity kind stint:session and touch guard stint:records (run/Sessions.java); the harvest cause stint:harvest (run/Engine.java); the zone watch owner stint:held_zone (run/Zones.java); the note stint:mark (Stint.java NOTE); the test bulk records' kind and file stint:test_bulk (command/StintCommands.java). None is a registry ID.
+stint:mark
+stint:live_session
+stint:test_open
+stint:test_mechanic
+stint:session
+stint:records
+stint:harvest
+stint:held_zone
+stint:test_bulk
+# B-142: module T's test target and sequence files, generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/t0_stint_data.js with ServerEvents.generateData (data/faetouched/stint/target/*.json and data/faetouched/stint/sequence/*.json); file IDs, not registry IDs.
+faetouched:t_clay
+faetouched:t_hay
+faetouched:t_pumpkin
+faetouched:t_target
+faetouched:t_sponge
+faetouched:t_bedrock
+faetouched:t_zone
+faetouched:t_cow
+faetouched:t_no_floor
+faetouched:t_ore_fails
+faetouched:t_plain
+faetouched:t_inputs
+faetouched:t_yield
+faetouched:t_timed
+faetouched:t_live
+faetouched:t_fails
+# Not registry IDs: the paths of those files, and the folders they are written under.
+faetouched:stint/target/
+faetouched:stint/sequence/
+faetouched:stint/target/t_clay
+faetouched:stint/target/t_hay
+faetouched:stint/target/t_pumpkin
+faetouched:stint/target/t_target
+faetouched:stint/target/t_sponge
+faetouched:stint/target/t_bedrock
+faetouched:stint/target/t_zone
+faetouched:stint/target/t_cow
+faetouched:stint/target/t_no_floor
+faetouched:stint/target/t_ore_fails
+faetouched:stint/sequence/t_plain
+faetouched:stint/sequence/t_inputs
+faetouched:stint/sequence/t_yield
+faetouched:stint/sequence/t_timed
+faetouched:stint/sequence/t_live
+faetouched:stint/sequence/t_zone
+faetouched:stint/sequence/t_fails
+
+# B-149: Stint 0.2.0's step types, defined in suite/stint/src/main/java/dev/acemagex/stint/step/ (SetProps.ID, BeatStep.ID and KIND, Drive.ID and CHOREOGRAPHY) and its scene IDs (SetPropsPicks.SCENE, client/PropScene.ID, client/BeatClient.SCENE); held by no registry.
+stint:set_props
+stint:beat
+stint:drive
+stint:props
+# B-149: module V's test target and sequence files, generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/v0_stint_vein_data.js (data/faetouched/stint/target/*.json and data/faetouched/stint/sequence/*.json), and the test effect ID their drive names (sent only, never played on a headless server); file IDs, not registry IDs.
+faetouched:t_v1
+faetouched:t_v2
+faetouched:t_v3
+faetouched:t_vein1
+faetouched:t_vein2
+faetouched:t_vein3
+faetouched:t_split
+faetouched:stint/target/t_v1
+faetouched:stint/target/t_v2
+faetouched:stint/target/t_v3
+faetouched:stint/sequence/t_vein1
+faetouched:stint/sequence/t_vein2
+faetouched:stint/sequence/t_vein3
+
+# B-146: the tin veins, registered by minecraft/kubejs/startup_scripts/faetouched_veins.js (blocks and the spike item) and
+# defined by the files under kubejs/data/faetouched/ and kubejs/assets/faetouched/; dumps made before them do not hold them
+faetouched:tin_vein
+faetouched:deepslate_tin_vein
+faetouched:spike
+faetouched:veins/tin
+faetouched:veins/deepslate_tin
+faetouched:vein_tin
+faetouched:vein_deepslate_tin
+faetouched:cut
+faetouched:richness
+faetouched:block/tin_vein
+faetouched:block/deepslate_tin_vein
+faetouched:block/tin_vein_overlay
+faetouched:item/spike
+faetouched:heddle_prop/spike
+# B-146: a vanilla biome, data/minecraft/worldgen/biome/nether_wastes.json in the 1.21.1 client jar (no biome dump holds it)
+minecraft:nether_wastes
+
+# B-150: the tin veins on Stint 0.2.0. File IDs the pack's own new files define, none a registry ID: the sequences
+# kubejs/data/faetouched/stint/sequence/vein/tier1.json and tier2.json, the targets kubejs/data/faetouched/stint/target/vein/
+# tin.json and deepslate_tin.json, the effect kubejs/assets/faetouched/heddle_effects/vein_split.json, and the test's
+# broken-sequence control generated only under -Dstint.test=true. Added on main by the plan session before the files exist,
+# at the build session's request (the ID guard reads only the main folder's dumps); remove any the build does not create.
+faetouched:vein/tier1
+faetouched:vein/tier2
+faetouched:stint/sequence/vein/tier1
+faetouched:stint/sequence/vein/tier2
+faetouched:vein/tin
+faetouched:vein/deepslate_tin
+faetouched:stint/target/vein/tin
+faetouched:stint/target/vein/deepslate_tin
+faetouched:vein_split
+faetouched:t_broken_vein
+faetouched:stint/sequence/t_broken_vein
+
+# B-151: Stint 0.3.0's memory step type and its scene and pick handler ID, defined in suite/stint/src/main/java/dev/acemagex/stint/step/RecallStep.java (RecallStep.ID) on task/B-151; held by no registry. Added on main by the plan session before the class is merged, at the build session's request (the ID guard reads only the main folder's dumps); remove it if the build renames the step.
+stint:recall
+
+# B-151: module V's memory-step test files, generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/v0_stint_vein_data.js on task/B-151. File IDs, held by no registry: two target files and two sequences, with their paths.
+# Added on main by the plan session at the build session's request (the ID guard reads only the main folder's dumps); remove any the build does not create.
+faetouched:t_v4
+faetouched:t_v5
+faetouched:t_vein4
+faetouched:t_vein5
+faetouched:stint/target/t_v4
+faetouched:stint/target/t_v5
+faetouched:stint/sequence/t_vein4
+faetouched:stint/sequence/t_vein5
+
+# B-152 (Heddle 0.11.0): names that are not registry IDs. heddle:test_h23 is the owner name of a test zone watch and the key a test notes as a mod's own cause (ZoneWatches.noteCause), in minecraft/kubejs/server_scripts/test_world/tests/h23_heddle_011.js on task/B-152, as H22 uses heddle:test_h22. heddle:use is the input claim constant Claims.USE, from suite/heddle/docs/api-sketch-0.11.md on the same branch.
+# Added on main by the plan session at the build session's request (the ID guard reads only the main folder's dumps); remove any the build does not create.
+heddle:test_h23
+heddle:use
+
+# B-157: the archived Tempo's placeholder sounds (suite/archive/tempo/); vanilla sound events confirmed in the 1.21.1 sounds.json of Prism's asset index.
+minecraft:entity.player.attack.strong
+minecraft:entity.player.attack.nodamage
+
+# B-156 (the pack's veins on the memory step). minecraft:block.amethyst_block.chime is a vanilla sound event, the placeholder flash sound for the author to change: confirmed by the plan session in the game's sounds.json from Prism's assets (index 17, object 09eab141cce7550f9a74c65db0e9abbb342cf50f), and named in net/minecraft/sounds/SoundEvents of the 1.21.1 client jar. faetouched:vein_memory is new: a percentage quale the memory step feeds, registered by minecraft/kubejs/data/faetouched/qualia/quale/vein_memory.json on task/B-156 (a working name, the author's to change).
+# Added on main by the plan session at the build session's request (that session still runs the older ID guard, which reads only the main folder's dumps); remove any the build does not create.
+minecraft:block.amethyst_block.chime
+faetouched:vein_memory
+# B-166 (Lode 0.1.0, task/B-166). lode:vein is the datapack registry Lode defines (suite/lode/src/main/java/dev/acemagex/lode/data/VeinSpec.java, REGISTRY); lode is the mod ID of suite/lode (gradle.properties), not in reference/modlist.csv until the plan session installs it. faetouched:tin and faetouched:deepslate_tin are entries of that registry, the pack's two ore files minecraft/kubejs/data/faetouched/lode/vein/tin.json and deepslate_tin.json on this branch.
+lode:vein
+faetouched:tin
+faetouched:deepslate_tin
+# B-166: lode:not_cover is Lode's block tag, suite/lode/src/main/resources/data/lode/tags/block/not_cover.json (Generator.NOT_COVER).
+lode:not_cover
+# B-173 (Lode 0.2.0, task/B-173): lode:dowsing_rod is the item Lode registers (suite/lode/src/main/java/dev/acemagex/lode/Lode.java, ITEMS.registerItem("dowsing_rod")); lode:attunement is its data component type (same file, COMPONENTS.registerComponentType("attunement")); lode:rod is the datapack registry of rod files (suite/lode/src/main/java/dev/acemagex/lode/data/RodSpec.java, REGISTRY), whose entry faetouched:tin is the pack's file minecraft/kubejs/data/faetouched/lode/rod/tin.json on this branch.
+lode:dowsing_rod
+lode:attunement
+lode:rod
+faetouched:lode/dowsing_rod_tin  # recipe ID, server_scripts/faetouched_dowsing.js (B-173: the tin dowsing rod, shapeless, two sticks and a tin ingot)
+# B-172: vanilla note block sound events for the vein's flash and answer sounds, each confirmed by the plan session as a key of the 1.21.1 sounds.json of Prism's asset index 17 (object 09eab141cce7550f9a74c65db0e9abbb342cf50f).
+minecraft:block.note_block.pling
+minecraft:block.note_block.bit
+minecraft:block.note_block.harp
+minecraft:block.note_block.xylophone
+minecraft:block.note_block.iron_xylophone
+minecraft:block.note_block.flute
+minecraft:block.note_block.guitar
+minecraft:block.note_block.banjo
+minecraft:block.note_block.basedrum
+minecraft:block.note_block.bass
+minecraft:block.note_block.cow_bell
+minecraft:block.note_block.didgeridoo
+minecraft:block.note_block.snare
+# B-184 (Stint 0.7.0, task/B-184): stint:workpiece is the block and block entity type Stint registers always (suite/stint/src/main/java/dev/acemagex/stint/work/Workpiece.java, NAME); stint:test_remains is the item it registers only under -Dstint.test=true (suite/stint/src/main/java/dev/acemagex/stint/test/TestRemains.java), named only by Stint's own test files in its jar (suite/stint/src/main/resources/data/stint/stint/). Neither is in a dump until the plan session installs Stint 0.7.0 and regenerates them.
+stint:workpiece
+stint:test_remains
+# B-182 (Stint 0.8.0, task/B-182): the path source and step type Stint registers (suite/stint/src/main/java/dev/acemagex/stint/step/WebSource.java and HammerStep.java, ID), and the deepslate vein's sequence file (minecraft/kubejs/data/faetouched/stint/sequence/vein/tier2_traced.json). None is a registry ID, so none is in a dump.
+stint:web
+stint:hammer
+# B-206 (Stint 0.11.0, task/B-206): the step type Stint registers (suite/stint/src/main/java/dev/acemagex/stint/step/ChiselStep.java),
+# and the deepslate vein's sequence file, minecraft/kubejs/data/faetouched/stint/sequence/vein/tier2_chiselled.json
+stint:chisel
+faetouched:vein/tier2_chiselled
+faetouched:stint/sequence/vein/tier2_chiselled
+faetouched:vein/tier2_traced
+# Sounds of the hammer step (B-182): string constants of net/minecraft/sounds/SoundEvents.class in minecraft-1.21.1 (client-1.21.1-20240808.144430-srg.jar), read 2026-12-15
+minecraft:block.heavy_core.place
+minecraft:item.mace.smash_ground
+# The chisel's spread (B-223): the same class of the same jar (LANTERN_HIT), read 2026-12-17
+minecraft:block.lantern.hit
+# B-212 (Cantrip 0.4.0's first playable staff): the items and entity types minecraft/kubejs/startup_scripts/faetouched_cantrip.js registers itself, the attributes it writes (string constants of net/minecraft/world/entity/ai/attributes/Attributes.java, 1.21.1, read 2026-12-16), and what prototypes/magic/pack-slice.js names: the pack's own parts, quales and tag, files it writes under minecraft/kubejs/data/faetouched/. The items and entity types are in no dump until the plan session installs Cantrip 0.4.0 and regenerates them.
+faetouched:cantrip_staff
+faetouched:cantrip_gem_j1
+faetouched:cantrip_gem_j2
+faetouched:cantrip_gem_j3
+faetouched:cantrip_gem_j4
+faetouched:cantrip_gem_j5
+faetouched:cantrip_gem_
+faetouched:cantrip_e1
+faetouched:cantrip_e2
+faetouched:cantrip_e3
+faetouched:cantrip_e4
+faetouched:cantrip_minion
+faetouched:cantrip_status
+faetouched:cantrip_break
+faetouched:cantrip_test_creatures
+faetouched:f1
+faetouched:f2
+faetouched:w1
+faetouched:w2
+faetouched:n1
+faetouched:s1
+faetouched:s2
+faetouched:s3
+faetouched:s4
+faetouched:s5
+faetouched:s6
+faetouched:l1
+faetouched:l2
+faetouched:l3
+faetouched:l4
+faetouched:l5
+faetouched:l6
+faetouched:rooted
+faetouched:chill
+faetouched:burning
+minecraft:generic.follow_range
+minecraft:generic.step_height
+# The chisel's click (B-206): a string constant of the same class in the same jar, read 2026-12-16
+minecraft:block.deepslate.hit
+# B-213 (the Leshy): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_leshy.js, with no spawn egg; its drawn glow, written by tools/mob-export.js (minecraft/kubejs/assets/faetouched/textures/entity/leshy_glow.png; no dump lists textures); and two attributes, string constants of net/minecraft/world/entity/ai/attributes/Attributes.class in client-1.21.1-20240808.144430-srg.jar, read 2026-12-16
+faetouched:leshy
+faetouched:textures/entity/leshy_glow.png
+# EntityJS 1.5.2's builder type for a script mob (B-213): EntityJSPlugin.java registers it ("entityjs:mob", MobEntityJSBuilder), and smoke_entities.js uses it
+entityjs:mob
+
+# B-220 (Cantrip 0.5.0, the workstation): the block and items minecraft/kubejs/startup_scripts/faetouched_cantrip.js registers itself: the workstation, a raw gem of each of the five types, the spellbook, and the seven test curios (three that start an effect, four that add to one). In no dump until the plan session installs Cantrip 0.5.0 and regenerates them.
+faetouched:cantrip_workstation
+faetouched:cantrip_raw_j1
+faetouched:cantrip_raw_j2
+faetouched:cantrip_raw_j3
+faetouched:cantrip_raw_j4
+faetouched:cantrip_raw_j5
+faetouched:cantrip_spellbook
+faetouched:cantrip_o1
+faetouched:cantrip_o2
+faetouched:cantrip_o3
+faetouched:cantrip_r1
+faetouched:cantrip_r2
+faetouched:cantrip_r3
+faetouched:cantrip_r4
+# The beginnings of those, as prototypes/magic/pack-slice.js puts them together.
+faetouched:cantrip_raw_
+faetouched:cantrip_
+# B-220: the pack's own magic parts prototypes/magic/pack-slice.js writes under minecraft/kubejs/data/faetouched/cantrip/: two held spells, the curios, their two effects and the statuses those lay.
+faetouched:s7
+faetouched:s8
+faetouched:o1
+faetouched:o2
+faetouched:o3
+faetouched:r1
+faetouched:r2
+faetouched:r3
+faetouched:r4
+faetouched:chain
+faetouched:linger
+faetouched:cut_f
+faetouched:cut_l
+# The Leshy's speed modifier (B-221): named by minecraft/kubejs/server_scripts/faetouched_leshy.js itself, which puts it on movement_speed; modifier ids are in no dump
+faetouched:leshy_pace
+# B-220: the pack's own curio slot faetouched/curios/slots/feet.json (Curios 9.6.1 defines none for feet; Artifacts, now off, did). Both from curios-neoforge-9.6.1+1.21.1.jar: the icon is its texture assets/curios/textures/slot/empty_curio_slot.png, named as its own slot files name theirs (data/curios/curios/slots/belt.json: "curios:slot/empty_belt_slot"), and curios:tag is the validator that same file uses.
+curios:slot/empty_curio_slot
+curios:tag

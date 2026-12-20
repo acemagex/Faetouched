@@ -1,0 +1,12 @@
+{
+  "tendon.command.on": "Tendon is on: creatures' legs are fitted to the ground.",
+  "tendon.command.off": "Tendon is off until you turn it on or restart: creatures walk as they are animated.",
+  "tendon.command.off_in_file": "Tendon is switched off in config/%s, so it stays off.",
+  "tendon.command.show_on": "Leg and arm bones and footholds are drawn: green where a foot is planted, yellow in the swing, red where a leg is too short, blue where an arm gives way.",
+  "tendon.command.show_off": "Leg bones and footholds are no longer drawn.",
+  "tendon.command.cost": "Tendon takes %s ms a frame on average, %s ms at worst, for %s creatures in %s drawings (last %s frames; %s creature files).",
+  "tendon.command.record_start": "Counting how creatures' feet stand. Stop with /tendon record stop.",
+  "tendon.command.record_stop": "Written to tendon-records/%s.",
+  "tendon.command.record_none": "Nothing is being counted.",
+  "tendon.command.record_failed": "The record could not be written; the log says why."
+}

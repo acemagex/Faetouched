@@ -1,0 +1,21 @@
+{
+  "knack.running_elsewhere": "%s is still on, but acts only on a tool that carries it (/knack end %s ends it)",
+  "knack.ended": "%s ended",
+  "knack.cost.would_break": "This would break your tool",
+
+  "knack.behaviour.ramp": "Speed that builds",
+
+  "knack.cooldown": "%s is ready in %s s",
+
+  "knack.behaviour.burst": "A burst",
+  "knack.burst.seconds": "%ss",
+
+  "knack.tooltip.active": "Knack: %s",
+
+  "knack.tooltip.inactive": "%s (inactive)",
+  "knack.stored.not_loaded": "its knack file is not loaded",
+  "knack.stored.not_allowed": "its slot no longer allows it",
+  "knack.stored.slot_gone": "its slot is gone",
+  "knack.rule.lacks": "Needs the knack %s",
+  "knack.rule.not_running": "%s is not running"
+}

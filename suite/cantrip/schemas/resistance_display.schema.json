@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip resistance display file",
+  "description": "A resistance display: data/<namespace>/cantrip/resistance_display/<path>.json. How a creature's resistance to an element is shown (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": ["format", "element", "show"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "element": { "$ref": "common.schema.json#/$defs/id", "description": "The element file." },
+    "show": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome", "description": "A Heddle outcome run to show the resistance." }
+  }
+}

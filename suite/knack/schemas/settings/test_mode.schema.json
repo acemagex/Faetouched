@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "knack:test_mode settings",
+  "description": "The test mode, registered only under -Dknack.test=true: no settings.",
+  "type": "object",
+  "maxProperties": 0
+}

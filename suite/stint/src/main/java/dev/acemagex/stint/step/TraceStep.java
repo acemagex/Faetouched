@@ -1,0 +1,275 @@
+package dev.acemagex.stint.step;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.stint.api.StepAct;
+import dev.acemagex.stint.api.StepContext;
+import dev.acemagex.stint.api.StepFormat;
+import dev.acemagex.stint.api.StepSettings;
+import dev.acemagex.stint.api.StepType;
+import dev.acemagex.stint.api.TracePathSource;
+import dev.acemagex.stint.api.TracePoint;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+
+/**
+ * {@code stint:trace} (0.7.0, docs/api-sketch-0.7.md, section 5): follows paths with the use button held. A path source
+ * named in data gives the paths when the step begins (in world coordinates, kept in the state); the holder's client half
+ * draws them and the growing stroke and carries the samples in Heddle's held picks; {@link TracePicks} hands each
+ * sample's point here as a server-only act; the server judges it on or off within the tolerance and covers the paths'
+ * stations ({@link Tracing}). The step passes when coverage reaches {@code complete}, scoring coverage times accuracy.
+ * Never fails by itself; a {@code length} makes it time-gated, and its deadline fails it with the coverage so far.
+ *
+ * <p>0.11.0 (the author's seventh sitting): what was traced always stays, however many strokes it took and however short
+ * they were; 0.8.0's {@code legs}, which could ask for a whole path in one stroke, is gone.
+ */
+public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.State, TraceStep.Sample> {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "trace");
+    private static final Set<String> KEYS = Set.of("path", "tolerance", "complete", "look");
+    private static final Set<String> LOOK_KEYS = Set.of("guide_colour", "stroke_colour", "width", "area");
+
+    /** The looks: the guide's colour, the traced stretches' and the stroke's colour, the ribbons' width; whether the faces to trace are outlined (0.8.0). */
+    public record Look(int guide, int stroke, float width, boolean area) {
+        public static final Look DEFAULT = new Look(0x90E6D7B0, 0xE0FFC832, 0.04F);
+
+        public Look(final int guide, final int stroke, final float width) {
+            this(guide, stroke, width, true);
+        }
+    }
+
+    public record Settings(ResourceLocation source, Object sourceSettings, double tolerance, double complete, Look look) { }
+
+    /**
+     * The state: the paths as fixed when the step began (world points, flattened x, y, z; normals as a face byte each, 6
+     * for none), each path's point count, the covered stations, samples and on-samples, and the last on-sample (stroke,
+     * path, distance along it, point) for joining.
+     */
+    public record State(List<Double> points, List<Integer> counts, List<Byte> faces, long[] covered, int samples, int on,
+                        int lastStroke, int lastPath, double lastAlong, List<Double> lastAt, int countedStroke, List<Double> countedAt) implements HasPaths {
+        public static final State NONE = new State(List.of(), List.of(), List.of(), new long[0], 0, 0, -1, -1, 0, List.of(), -1, List.of());
+        static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.listOf().optionalFieldOf("points", List.of()).forGetter(State::points),
+                Codec.INT.listOf().optionalFieldOf("counts", List.of()).forGetter(State::counts),
+                Codec.BYTE.listOf().optionalFieldOf("faces", List.of()).forGetter(State::faces),
+                Codec.LONG_STREAM.xmap(s -> s.toArray(), java.util.Arrays::stream).optionalFieldOf("covered", new long[0]).forGetter(State::covered),
+                Codec.INT.optionalFieldOf("samples", 0).forGetter(State::samples),
+                Codec.INT.optionalFieldOf("on", 0).forGetter(State::on),
+                Codec.INT.optionalFieldOf("last_stroke", -1).forGetter(State::lastStroke),
+                Codec.INT.optionalFieldOf("last_path", -1).forGetter(State::lastPath),
+                Codec.DOUBLE.optionalFieldOf("last_along", 0.0).forGetter(State::lastAlong),
+                Codec.DOUBLE.listOf().optionalFieldOf("last_at", List.of()).forGetter(State::lastAt),
+                Codec.INT.optionalFieldOf("counted_stroke", -1).forGetter(State::countedStroke),
+                Codec.DOUBLE.listOf().optionalFieldOf("counted_at", List.of()).forGetter(State::countedAt)).apply(i, State::new));
+
+        @Override
+        public List<List<Vec3>> paths() {
+            return Line.paths(points, counts);
+        }
+    }
+
+    /** One sample's point on the paths' surface, from {@link TracePicks}: server-only, never read from a client. */
+    public record Sample(int stroke, Vec3 point) { }
+
+    private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> State.NONE);
+    private static final StreamCodec<RegistryFriendlyByteBuf, Sample> NO_WIRE = StreamCodec.of(
+            (buf, c) -> { throw new UnsupportedOperationException("stint:trace's samples are the server's own, never sent"); },
+            buf -> { throw new UnsupportedOperationException("stint:trace takes no act from a client"); });
+
+    private final Function<ResourceLocation, Optional<TracePathSource>> sources;
+
+    /** {@code sources}: the registered path sources (Stint's registry). */
+    public TraceStep(final Function<ResourceLocation, Optional<TracePathSource>> sources) {
+        this.sources = sources;
+    }
+
+    @Override
+    public DataResult<Settings> settings(final StepSettings in) {
+        try {
+            final Json j = new Json("stint:trace", in.json(), in.rules());
+            j.only(KEYS);
+            final JsonElement p = in.json().get("path");
+            if (p == null || !p.isJsonObject()) throw new IllegalArgumentException("stint:trace: \"path\" is required: { \"type\": <a path source>, ... }");
+            final JsonObject path = p.getAsJsonObject().deepCopy();
+            final ResourceLocation type = path.has("type") && path.get("type").isJsonPrimitive() ? ResourceLocation.tryParse(path.get("type").getAsString()) : null;
+            if (type == null) throw new IllegalArgumentException("stint:trace: \"path\" names its source's \"type\"");
+            final Optional<TracePathSource> src = sources.apply(type);
+            if (src.isEmpty()) throw new IllegalArgumentException("stint:trace: no path source " + type);
+            path.remove("type");
+            final DataResult<Object> ss = src.get().settings(path);
+            if (ss.error().isPresent()) throw new IllegalArgumentException("stint:trace: " + ss.error().get().message());
+            Look look = Look.DEFAULT;
+            if (in.json().has("look")) {
+                if (!in.json().get("look").isJsonObject()) throw new IllegalArgumentException("stint:trace: \"look\" is an object");
+                final Json l = new Json("stint:trace look", in.json().getAsJsonObject("look"), in.rules());
+                l.only(LOOK_KEYS);
+                look = new Look(l.argb("guide_colour", Look.DEFAULT.guide()), l.argb("stroke_colour", Look.DEFAULT.stroke()), (float) l.number("width", Look.DEFAULT.width(), 0.01, 0.5), l.bool("area", true));
+            }
+            return DataResult.success(new Settings(type, ss.result().orElseThrow(), j.number("tolerance", 0.06, 0.01, 1), j.number("complete", 0.95, 0.1, 1), look));
+        } catch (final IllegalArgumentException ex) {
+            return DataResult.error(ex::getMessage);
+        }
+    }
+
+    @Override
+    public StepFormat<State> state() {
+        return STATE;
+    }
+
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, Sample> acts() {
+        return NO_WIRE;
+    }
+
+    @Override
+    public Class<Sample> actType() {
+        return Sample.class;
+    }
+
+    /** The paths the source gives now, checked against the bounds; empty with a reason when they break one. */
+    private Optional<List<List<TracePoint>>> paths(final StepContext<Settings, State> ctx, final StringBuilder why) {
+        return Line.read(sources, ctx.settings().source(), ctx.settings().sourceSettings(), ctx, why);
+    }
+
+    @Override
+    public Optional<Component> ready(final StepContext<Settings, State> ctx) {
+        // paths are fixed in world coordinates when the step begins, so they would not follow an entity: none in 0.7.0
+        if (ctx.record().identity().id() instanceof dev.acemagex.heddle.api.TargetId.OfEntity) {
+            return Optional.of(Component.translatable("stint.trace.no_paths", "an entity target is not traced in this version"));
+        }
+        if (Line.onTallPiece(ctx)) return Optional.of(Component.translatable("stint.trace.no_paths", "a workpiece two blocks tall is not traced in this version"));
+        // 0.8.0: a source whose paths come from the world (a vein's web) never holds a stint up: begin passes it unscored
+        if (passesWithoutPaths(ctx)) return Optional.empty();
+        final StringBuilder why = new StringBuilder();
+        return paths(ctx, why).isPresent() ? Optional.empty() : Optional.of(Component.translatable("stint.trace.no_paths", why.toString()));
+    }
+
+    @Override
+    public void begin(final StepContext<Settings, State> ctx) {
+        final StringBuilder why = new StringBuilder();
+        final Optional<List<List<TracePoint>>> paths = paths(ctx, why);
+        if (paths.isEmpty()) {
+            if (!passesWithoutPaths(ctx)) return;
+            LOG.warn("Stint: step {} of {} has nothing to trace ({}): passed without a score", ctx.step(), ctx.record().identity().asKey(), why);
+            ctx.passUnscored();
+            return;
+        }
+        final Line.Flat f = Line.Flat.of(paths.get());
+        ctx.state(new State(f.points(), f.counts(), f.faces(), new long[0], 0, 0, -1, -1, 0, List.of(), -1, List.of()));
+        ctx.touch();
+    }
+
+    private boolean passesWithoutPaths(final StepContext<Settings, State> ctx) {
+        return Line.passesWithoutPaths(sources, ctx.settings().source(), ctx.settings().sourceSettings());
+    }
+
+    /** Ended from outside (the first blow of the hammer, or the sequence's clock): it passes with what it traced so far (0.8.0). */
+    @Override
+    public void endNow(final StepContext<Settings, State> ctx) {
+        final double score = soFar(ctx);
+        if (dev.acemagex.stint.Stint.TEST) TEST_SCORES.put(ctx.record().identity().asKey(), score);
+        ctx.pass(score);
+    }
+
+    /** Coverage times accuracy as it stands; 0 with no paths. */
+    private static double soFar(final StepContext<Settings, State> ctx) {
+        final State st = ctx.state();
+        if (st.counts().isEmpty()) return 0;
+        final Tracing.Layout layout = Tracing.layout(st.paths(), ctx.settings().tolerance());
+        return Tracing.score(Tracing.coverage(layout, BitSet.valueOf(st.covered())), st.on(), st.samples());
+    }
+
+    /** Test only: each passed trace's score, by record key (the rows read them once the record is gone). */
+    public static final java.util.Map<String, Double> TEST_SCORES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override
+    public void act(final StepAct<Settings, State, Sample> act) {
+        final StepContext<Settings, State> ctx = act.ctx();
+        final State st = ctx.state();
+        if (st.counts().isEmpty()) return;
+        final Settings s = ctx.settings();
+        final Tracing.Layout layout = Tracing.layout(st.paths(), s.tolerance());
+        final BitSet covered = BitSet.valueOf(st.covered());
+        final Sample sample = act.act();
+        // a sample that has not moved half a tolerance from the last one counted in its stroke is not counted at all, so
+        // holding still on the path does not raise the accuracy (the analyst's check, 9)
+        if (st.countedStroke() == sample.stroke() && st.countedAt().size() == 3
+                && sample.point().distanceTo(new Vec3(st.countedAt().get(0), st.countedAt().get(1), st.countedAt().get(2))) < s.tolerance() / 2) {
+            ctx.touch();
+            return;
+        }
+        final Tracing.Last last = st.lastStroke() == sample.stroke() && st.lastPath() >= 0 && st.lastAt().size() == 3
+                ? new Tracing.Last(st.lastPath(), st.lastAlong(), new Vec3(st.lastAt().get(0), st.lastAt().get(1), st.lastAt().get(2))) : null;
+        final Tracing.Judged j = Tracing.judge(layout, s.tolerance(), last, sample.point(), covered);
+        final int samples = st.samples() + 1;
+        final int on = st.on() + (j.on() ? 1 : 0);
+        final Tracing.Last nl = j.last();
+        ctx.state(new State(st.points(), st.counts(), st.faces(), covered.toLongArray(), samples, on,
+                nl == null ? -1 : sample.stroke(), nl == null ? -1 : nl.path(), nl == null ? 0 : nl.along(),
+                nl == null ? List.of() : List.of(nl.at().x, nl.at().y, nl.at().z),
+                sample.stroke(), List.of(sample.point().x, sample.point().y, sample.point().z)));
+        ctx.touch();
+        final double coverage = Tracing.coverage(layout, covered);
+        if (coverage >= s.complete() - 1e-9) {
+            final double score = Tracing.score(coverage, on, samples);
+            if (dev.acemagex.stint.Stint.TEST) TEST_SCORES.put(ctx.record().identity().asKey(), score);
+            ctx.pass(score);
+        }
+    }
+
+    /** The deadline of a time-gated trace: it fails with what it scored so far. */
+    @Override
+    public void deadline(final StepContext<Settings, State> ctx) {
+        ctx.fail(soFar(ctx));
+    }
+
+    /**
+     * What clients draw: the paths quantised (each a byte array of big-endian shorts, x, y, z, in 1/512 of a block from
+     * the record's origin), their faces, the covered stations, the tolerance, the counts and the looks.
+     */
+    @Override
+    public Optional<CompoundTag> shown(final StepContext<Settings, State> ctx) {
+        final State st = ctx.state();
+        final Vec3 o = PointsSource.origin(ctx);
+        final CompoundTag t = new CompoundTag();
+        t.putDouble("tolerance", ctx.settings().tolerance());
+        t.putDouble("complete", ctx.settings().complete());
+        t.putInt("samples", st.samples());
+        t.putInt("on", st.on());
+        if (o != null && !st.counts().isEmpty()) {
+            Line.show(t, o, st.paths(), st.faces());
+            t.put("covered", new LongArrayTag(st.covered()));
+        }
+        final CompoundTag look = new CompoundTag();
+        look.putInt("guide", ctx.settings().look().guide());
+        look.putInt("stroke", ctx.settings().look().stroke());
+        look.putFloat("width", ctx.settings().look().width());
+        look.putBoolean("area", ctx.settings().look().area());
+        t.put("look", look);
+        return Optional.of(t);
+    }
+
+    /** Reads a shown path's quantised bytes back (the client's half). */
+    public static List<Vec3> unpack(final byte[] b, final Vec3 origin) {
+        final short[] q = new short[b.length / 2];
+        for (int i = 0; i < q.length; i++) q[i] = (short) (((b[2 * i] & 0xFF) << 8) | (b[2 * i + 1] & 0xFF));
+        return Tracing.unquantise(q, origin);
+    }
+}

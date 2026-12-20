@@ -1,0 +1,17 @@
+check 1: 10 wrong, 0 to look at
+  wrong  stone.turning: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  stone.still: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  stone.still: does nothing and waits for nothing
+  wrong  wait.watch: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  wait.paid: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  attack.ranged: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  attack.throw: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  attack.close: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  attack.club: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  wait.paid.go[1]: "time_here >= ask_again" can never hold
+check 2: 2 wrong, 0 to look at
+  wrong  stone: its play will end, and there is no "then" to say what follows
+  wrong  wait.paid.go[1]: "time_here >= ask_again" can never hold
+check 3: 0 wrong, 0 to look at
+check 4: 0 wrong, 0 to look at
+

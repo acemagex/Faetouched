@@ -1,0 +1,327 @@
+package dev.acemagex.cantrip.test;
+
+import static dev.acemagex.cantrip.test.StaffRows.data;
+import static dev.acemagex.cantrip.test.StaffRows.give;
+import static dev.acemagex.cantrip.test.StaffRows.slice;
+import static dev.acemagex.cantrip.test.WorldRows.cast;
+import static dev.acemagex.cantrip.test.WorldRows.heard;
+import static dev.acemagex.cantrip.test.WorldRows.look;
+import static dev.acemagex.cantrip.test.WorldRows.lookAt;
+import static dev.acemagex.cantrip.test.WorldRows.mob;
+import static dev.acemagex.cantrip.test.WorldRows.world;
+
+import dev.acemagex.cantrip.engine.Arena;
+import dev.acemagex.cantrip.engine.CastRecord;
+import dev.acemagex.cantrip.engine.Event;
+import dev.acemagex.cantrip.engine.Model;
+import dev.acemagex.cantrip.test.Rows.Row;
+import dev.acemagex.cantrip.world.CantripEntities;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** What flies, stays and fights (the sketch of 0.4.0, slice 5): the bolt, the zone, the summon and the blink. */
+final class SpellRows {
+
+    private SpellRows() {
+    }
+
+    static void add(final Map<String, Consumer<Row>> rows) {
+        rows.put("bolt", SpellRows::bolt);
+        rows.put("bolt-wall", SpellRows::boltWall);
+        rows.put("bolt-three", SpellRows::boltThree);
+        rows.put("bolt-pierce", SpellRows::boltPierce);
+        rows.put("bolt-dodged", SpellRows::boltDodged);
+        rows.put("zone-pulses", SpellRows::zone);
+        rows.put("blink-fits", SpellRows::blink);
+        rows.put("summon-fights", SpellRows::summonFights);
+        rows.put("summon-cap", SpellRows::summonCap);
+        rows.put("summon-owner-gone", SpellRows::summonOwnerGone);
+        rows.put("summon-from-save", SpellRows::summonFromSave);
+        rows.put("bearer-away", SpellRows::bearerAway);
+    }
+
+    private static float lost(final LivingEntity e) {
+        return e.getMaxHealth() - e.getHealth();
+    }
+
+    private static List<? extends Entity> near(final Row r, final EntityType<?> type) {
+        return r.level.getEntities(type, new AABB(r.floor).inflate(40), e -> e.isAlive());
+    }
+
+    private static void wall(final Row r, final int z, final boolean there) {
+        for (int x = -3; x <= 3; x++) for (int y = 1; y <= 4; y++) r.level.setBlockAndUpdate(r.floor.offset(x, y, z), (there ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+    }
+
+    /** It takes its first step in the tick of the cast, arrives by its speed, and hits once. */
+    private static void bolt(final Row r) {
+        final ServerPlayer p = r.player("bolt").player;
+        final Mob[] m = new Mob[1];
+        r.then(5, () -> {
+            give(r, p, data("s1"));
+            m[0] = mob(r, EntityType.RAVAGER, 0, 10);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+            final List<? extends Entity> b = near(r, CantripEntities.BOLT.get());
+            r.equal(1, b.size(), "bolts");
+            final double gone = b.get(0).position().distanceTo(p.getEyePosition());
+            r.check(Math.abs(gone - 1.5) < 0.01, "its first step, of 1.5 blocks, went " + gone);
+            r.equal(0F, lost(m[0]), "before it arrives");
+        }).then(10, () -> {
+            r.equal(6F, lost(m[0]), "6 Fire on the ravager");
+            r.equal(0, near(r, CantripEntities.BOLT.get()).size(), "bolts after the hit");
+        });
+    }
+
+    private static void boltWall(final Row r) {
+        final ServerPlayer p = r.player("boltwall").player;
+        final Mob[] m = new Mob[1];
+        r.then(5, () -> {
+            give(r, p, data("s1"));
+            m[0] = mob(r, EntityType.RAVAGER, 0, 8);
+            wall(r, 4, true);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+        }).then(15, () -> {
+            r.equal(0F, lost(m[0]), "through a wall");
+            r.equal(0, near(r, CantripEntities.BOLT.get()).size(), "bolts after the wall");
+            wall(r, 4, false);
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+        }).then(15, () -> r.equal(6F, lost(m[0]), "the same shot with the wall gone"));
+    }
+
+    private static Arena.Delivery delivery(final Entity by, final int count, final double spread, final double range, final int pierce) {
+        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()));
+    }
+
+    /** Three in a level fan: each its own instance, the middle one straight ahead; one that meets nothing lands at its range. */
+    private static void boltThree(final Row r) {
+        final ServerPlayer p = r.player("boltthree").player;
+        final List<Arena.Landing> l = new ArrayList<>();
+        r.then(5, () -> {
+            look(p, p.getEyePosition().add(0, 0, 10));
+            world(r).arena().deliver(delivery(p, 3, 20, 9, 0), l::add);
+            r.equal(3, near(r, CantripEntities.BOLT.get()).size(), "bolts");
+        }).then(15, () -> {
+            r.equal(List.of(0, 1, 2), l.stream().map(Arena.Landing::instance).sorted().toList(), "instances landed, each once");
+            for (final Arena.Landing x : l) {
+                r.check(x.targets().isEmpty(), "met " + x.targets());
+                final Vec3 way = x.point().subtract(p.getEyePosition());
+                r.check(Math.abs(way.length() - 9) < 0.01 && Math.abs(way.y) < 0.01, "bolt " + x.instance() + " ended " + way + " away");
+                final double turn = Math.toDegrees(Math.atan2(-way.x, way.z));
+                r.check(Math.abs(Math.abs(turn) - 20 * Math.abs(x.instance() - 1)) < 0.5, "bolt " + x.instance() + " went off by " + turn + " degrees");
+            }
+            r.check(l.stream().map(x -> Math.round(x.point().x)).distinct().count() == 3, "two went the same way");
+        });
+    }
+
+    private static void boltPierce(final Row r) {
+        final ServerPlayer p = r.player("boltpierce").player;
+        final Mob[] m = new Mob[3];
+        final List<Arena.Landing> l = new ArrayList<>();
+        r.then(5, () -> {
+            for (int i = 0; i < 3; i++) m[i] = mob(r, EntityType.IRON_GOLEM, 0, 4 + 3 * i);
+        }).then(2, () -> {
+            look(p, p.getEyePosition().add(0, 0, 10));
+            world(r).arena().deliver(delivery(p, 1, 0, 30, 1), l::add);
+        }).then(20, () -> r.equal(List.of(List.of(m[0].getUUID()), List.of(m[1].getUUID())), l.stream().map(Arena.Landing::targets).toList(), "through one, into the next, and no further"));
+    }
+
+    /** Another mod's word on the impact (a dodge) stands: the bolt flies on and meets the next. */
+    private static void boltDodged(final Row r) {
+        final ServerPlayer p = r.player("boltdodged").player;
+        final Mob[] m = new Mob[2];
+        final Consumer<net.neoforged.neoforge.event.entity.ProjectileImpactEvent> dodge = e -> {
+            if (e.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult h && h.getEntity() == m[0]) e.setCanceled(true);
+        };
+        r.then(5, () -> {
+            give(r, p, data("s1"));
+            m[0] = mob(r, EntityType.IRON_GOLEM, 0, 4);
+            m[1] = mob(r, EntityType.RAVAGER, 0, 9);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.ProjectileImpactEvent.class, dodge);
+        }).then(2, () -> {
+            look(p, p.getEyePosition().add(0, 0, 10));
+            cast(r, p, 0);
+        }).then(12, () -> {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(dodge);
+            r.equal(0F, lost(m[0]), "one that dodged");
+            r.equal(6F, lost(m[1]), "the one behind it");
+        });
+    }
+
+    /** 160 ticks of 20: eight pulses of 3 Poison, on who stands inside and nobody else; the ring goes with it. */
+    private static void zone(final Row r) {
+        final ServerPlayer p = r.player("zone").player;
+        final Mob[] m = new Mob[2];
+        r.then(5, () -> {
+            give(r, p, data("s4"));
+            m[0] = mob(r, EntityType.PIG, 0, 6);
+            m[1] = mob(r, EntityType.PIG, 5, 6);
+            for (final Mob x : m) {
+                x.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+                x.setHealth(100);
+            }
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+            final List<? extends Entity> z = near(r, CantripEntities.ZONE.get());
+            r.equal(1, z.size(), "rings");
+            r.check(z.get(0).position().distanceTo(m[0].position()) < 0.2, "the ring lies " + z.get(0).position().distanceTo(m[0].position()) + " from who was aimed at");
+            r.equal(0F, lost(m[0]), "before its first pulse");
+        }).then(30, () -> r.equal(3F, lost(m[0]), "one pulse"))
+                .then(140, () -> {
+                    r.equal(24F, lost(m[0]), "eight pulses");
+                    r.equal(0F, lost(m[1]), "one outside");
+                    r.equal(0, near(r, CantripEntities.ZONE.get()).size(), "rings after its end");
+                });
+    }
+
+    /** To the ground before a wall, never into it; and nowhere at all where there is no ground. */
+    private static void blink(final Row r) {
+        final ServerPlayer p = r.player("blink").player;
+        final Vec3[] was = new Vec3[1];
+        r.then(5, () -> {
+            give(r, p, data("s6"));
+            wall(r, 6, true);
+        }).then(2, () -> {
+            look(p, p.getEyePosition().add(0, 0, 10));
+            cast(r, p, 0);
+            r.check(p.getZ() > r.floor.getZ() + 4.5 && p.getZ() < r.floor.getZ() + 5.75, "before a wall at 6 they stand at " + (p.getZ() - r.floor.getZ()));
+            r.equal((double) r.floor.getY() + 1, p.getY(), "their feet");
+            r.check(r.level.noCollision(p), "they stand in something");
+            was[0] = p.position();
+            look(p, p.getEyePosition().add(0, 20, 0.1));
+            r.equal(Optional.empty(), world(r).arena().move(p.getUUID(), 12), "up into the air, more than 4 above the ground");
+            r.equal(was[0], p.position(), "and they stay");
+        });
+    }
+
+    private static List<LivingEntity> summons(final Row r) {
+        final List<LivingEntity> out = new ArrayList<>();
+        for (final Entity e : r.level.getEntities((Entity) null, new AABB(r.floor).inflate(40), e -> e instanceof LivingEntity l && l.isAlive())) {
+            if (world(r).battle().summoned(e.getUUID()).isPresent()) out.add((LivingEntity) e);
+        }
+        return out;
+    }
+
+    /** It goes for whom its owner struck; its blow is the spell's hit, of the spell's amount, and not the creature's own. */
+    private static void summonFights(final Row r) {
+        final ServerPlayer p = r.player("summon").player;
+        final Mob[] m = new Mob[1];
+        final List<Event> hits = heard(r, Model.EventKind.HIT);
+        r.then(5, () -> {
+            give(r, p, data("s5"));
+            m[0] = mob(r, EntityType.RAVAGER, 0, 7);
+        }).then(2, () -> {
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(3, 1, 3)));
+            cast(r, p, 0);
+            r.equal(1, summons(r).size(), "summons");
+            r.equal(20F, summons(r).get(0).getMaxHealth(), "its health is the spell's");
+            m[0].hurt(r.level.damageSources().playerAttack(p), 1);
+        }).then(100, () -> {
+            final List<Event> of = hits.stream().filter(e -> e.record().minion() && e.target().filter(m[0].getUUID()::equals).isPresent()).toList();
+            r.check(!of.isEmpty(), "it never struck; it stands " + (summons(r).isEmpty() ? "nowhere" : "" + summons(r).get(0).distanceTo(m[0])) + " away");
+            r.check(of.stream().allMatch(e -> e.fields().raw() == 4), "its blows were " + of.stream().map(e -> e.fields().raw()).toList());
+            r.check(lost(m[0]) > 1, "nothing was lost of them");
+            r.equal(20F, p.getHealth(), "its owner's health");
+            final LivingEntity s = summons(r).get(0);
+            final int[] items = {near(r, EntityType.ITEM).size()};
+            s.hurt(r.level.damageSources().genericKill(), 1_000);
+            r.equal(items[0], near(r, EntityType.ITEM).size(), "things it dropped");
+            r.equal(0, summons(r).size(), "summons after its death");
+        });
+    }
+
+    /** The setting's most for a player: the ninth is not made. */
+    private static void summonCap(final Row r) {
+        final ServerPlayer p = r.player("summoncap").player;
+        r.then(5, () -> {
+            give(r, p, data("s5"));
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 5)));
+        });
+        for (int i = 0; i < 8; i++) r.then(12, () -> {
+            r.staves.of(p.getUUID()).restore(slice("s5"), 3, true, 0);
+            cast(r, p, 0);
+        });
+        r.then(12, () -> {
+            final StandIn s = r.players().get(0);
+            r.staves.of(p.getUUID()).restore(slice("s5"), 3, true, 0);
+            r.equal("TOO_MANY", s.press(1), "the ninth");
+            r.equal(0, r.staves.of(p.getUUID()).state(slice("s5")).spent(), "charges it cost");
+            r.equal(8, summons(r).size(), "summons after eight casts");
+            r.check(!world(r).battle().mayStand(p.getUUID(), net.minecraft.resources.ResourceLocation.withDefaultNamespace("wolf"), java.util.OptionalInt.empty()), "a ninth may stand");
+        });
+    }
+
+    private static void summonOwnerGone(final Row r) {
+        final ServerPlayer p = r.player("owner").player;
+        final List<Event> lost = heard(r, Model.EventKind.SUMMON_LOST);
+        r.then(5, () -> {
+            give(r, p, data("s5"));
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 5)));
+            cast(r, p, 0);
+            r.equal(1, summons(r).size(), "summons");
+        }).then(3, () -> r.players().get(0).leave()).then(3, () -> {
+            r.equal(0, summons(r).size(), "summons of one who left");
+            r.equal(1L, lost.stream().filter(e -> e.record().caster().equals(p.getUUID())).count(), "told lost");
+        });
+    }
+
+    /** One that comes back from a save is known by no battle, and goes. */
+    private static void summonFromSave(final Row r) {
+        final ServerPlayer p = r.player("saved").player;
+        final Entity[] e = new Entity[1];
+        r.then(5, () -> {
+            give(r, p, data("s5"));
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 5)));
+            cast(r, p, 0);
+            final CompoundTag saved = new CompoundTag();
+            r.check(summons(r).get(0).saveAsPassenger(saved), "it would not be saved");
+            saved.putUUID("UUID", new java.util.UUID(5, r.floor.getX()));
+            e[0] = r.keep(EntityType.create(saved, r.level).orElseThrow());
+            r.level.addFreshEntity(e[0]);
+        }).then(3, () -> {
+            r.check(e[0].isRemoved(), "the one from a save is still there");
+            r.equal(1, summons(r).size(), "and the real one");
+        });
+    }
+
+    /** A caster who has left their zone behind in another level: it goes on, and the tick with it. */
+    private static void bearerAway(final Row r) {
+        final ServerPlayer p = r.player("away").player;
+        final Mob[] m = new Mob[1];
+        r.then(5, () -> {
+            give(r, p, data("s4+l6"));
+            m[0] = mob(r, EntityType.RAVAGER, 0, 6);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+        }).then(5, () -> {
+            final var nether = r.level.getServer().getLevel(Level.NETHER);
+            final BlockPos there = r.floor;
+            nether.setBlockAndUpdate(there, Blocks.STONE.defaultBlockState());
+            p.teleportTo(nether, there.getX() + 0.5, there.getY() + 1, there.getZ() + 0.5, 0, 0);
+            r.check(p.serverLevel() == nether, "they did not go");
+        }).then(60, () -> {
+            r.check(lost(m[0]) >= 6, "the zone left behind did " + lost(m[0]));
+            r.check(world(r).battle().instruments().nonFiniteCount() == 0, "a number went wrong");
+        });
+    }
+}

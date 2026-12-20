@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "pattern": "a:p",
+  "bonuses": [
+    {
+      "scope": "spell",
+      "spell": "a:s",
+      "stat": "damage",
+      "flat": 1
+    }
+  ]
+}

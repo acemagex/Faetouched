@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "stacking": "stack",
+  "max_stacks": 5,
+  "duration": 60,
+  "pulse": {
+    "every": 20,
+    "per_stack": true,
+    "do": [
+      {
+        "piece": "cantrip:damage",
+        "element": "cantrip:fire",
+        "amount": 1
+      }
+    ]
+  }
+}

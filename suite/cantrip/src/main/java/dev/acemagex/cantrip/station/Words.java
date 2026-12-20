@@ -1,0 +1,79 @@
+package dev.acemagex.cantrip.station;
+
+import dev.acemagex.cantrip.engine.Bonus;
+import dev.acemagex.cantrip.engine.Curios;
+import dev.acemagex.cantrip.staff.PairWords;
+import dev.acemagex.cantrip.staff.StaffLines;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+
+/** The workstation's and the codex's sentences. What a pack has written a line for says that line; the rest is made from the
+ *  files, so it is never wrong, if plain. */
+public final class Words {
+
+    private Words() {
+    }
+
+    public static MutableComponent name(final String kind, final ResourceLocation id) {
+        return StaffLines.name(kind, id);
+    }
+
+    public static MutableComponent stat(final ResourceLocation id) {
+        return Component.translatableWithFallback("cantrip.stat." + id.getNamespace() + "." + id.getPath(), id.getPath().replace('_', ' '));
+    }
+
+    /** A number as a player writes it: no needless zeros, and its sign. */
+    static String signed(final double n) {
+        final String s = new BigDecimal(Double.toString(n)).stripTrailingZeros().toPlainString();
+        return n > 0 ? "+" + s : s;
+    }
+
+    /** "+2 projectiles", "-25% damage", both, or that it depends. */
+    private static MutableComponent change(final ResourceLocation stat, final double percent, final double flat, final boolean varies) {
+        final StringBuilder b = new StringBuilder();
+        if (percent != 0) b.append(signed(percent)).append('%');
+        if (flat != 0) b.append(b.isEmpty() ? "" : " ").append(signed(flat));
+        return b.isEmpty() || varies ? Component.translatable("cantrip.words.varies", stat(stat)) : Component.translatable("cantrip.words.change", b.toString(), stat(stat));
+    }
+
+    /** What a pair does, in one or more phrases: the pack's own line for it, else its file's. */
+    public static List<Component> pair(final PairWords.Pair p) {
+        final String own = "cantrip.pair." + p.id().getNamespace() + "." + p.id().getPath().replace('/', '.');
+        if (Language.getInstance().has(own)) return List.of(Component.translatable(own));
+        final List<Component> out = new ArrayList<>();
+        p.changes().forEach(c -> out.add(change(c.stat(), c.percent(), c.flat(), c.varies())));
+        p.elements().forEach(e -> out.add(Component.translatable("cantrip.words.adds_hit", name("tag", e))));
+        p.tags().forEach(t -> out.add(Component.translatable("cantrip.words.counts_as", name("tag", t))));
+        p.statuses().forEach(s -> out.add(Component.translatable("cantrip.words.leaves", name("status", s))));
+        p.pieces().forEach(x -> out.add(Component.translatable("cantrip.words.adds", name("piece", x))));
+        if (p.triggers()) out.add(Component.translatable("cantrip.words.answers"));
+        p.settings().forEach(s -> out.add(Component.translatable("cantrip.words.setting", Component.translatableWithFallback("cantrip.setting." + s.key(), s.key().replace('_', ' ')), s.value())));
+        return out;
+    }
+
+    /** "Fire damage +25%". */
+    public static MutableComponent bonus(final StationView.Reached r) {
+        final MutableComponent of = r.scope() == Bonus.Scope.GLOBAL ? Component.translatable("cantrip.words.every_spell")
+                : name(r.scope() == Bonus.Scope.TAG ? "tag" : "spell", r.of().orElse(r.stat()));
+        return Component.translatable("cantrip.words.bonus", of, change(r.stat(), r.percent(), r.flat(), r.varies()));
+    }
+
+    /** What is worn of one effect, and which half is missing [contract 3.8, the third warning]. */
+    public static MutableComponent worn(final Curios.Worn w) {
+        final MutableComponent effect = name("effect", w.effect());
+        if (w.results().isEmpty()) return Component.translatable("cantrip.words.nothing_adds", effect, all("curio_source", w.sources()));
+        if (w.sources().isEmpty()) return Component.translatable("cantrip.words.nothing_starts", effect, all("curio_result", w.results()));
+        return Component.translatable("cantrip.words.whole", effect, all("curio_source", w.sources()), all("curio_result", w.results()));
+    }
+
+    public static MutableComponent all(final String kind, final List<ResourceLocation> ids) {
+        final MutableComponent out = Component.empty();
+        for (int i = 0; i < ids.size(); i++) out.append(i == 0 ? "" : ", ").append(name(kind, ids.get(i)));
+        return out;
+    }
+}

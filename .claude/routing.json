@@ -1,0 +1,58 @@
+{
+  "policyFile": ".claude/routing-policy.md",
+  "bigChangeFiles": 8,
+  "meterLogs": ["D:/Modding/claude-mods"],
+  "reviewTiers": {
+    "rules": [
+      { "tier": "deep", "paths": ["knowledge/systems/**", "knowledge/decisions/**", "knowledge/design/**", "knowledge/mods/**", "knowledge/apis/**", "reference/research/**"] },
+      { "tier": "deep", "minLines": 400 },
+      { "tier": "light", "paths": ["knowledge/now.md", "knowledge/log.md", "knowledge/backlog.md", "knowledge/reserve.md", "knowledge/reserve-archive.md", "knowledge/**/index.md", ".claude/routing-log.md", "reference/dumps/**", "reference/modlist.csv", "reference/mod-meta.json", "minecraft/mods/.index/**"] }
+    ],
+    "default": "standard",
+    "tiers": {
+      "light": { "model": "sonnet", "effort": "medium" },
+      "standard": { "model": "opus", "effort": "high" },
+      "deep": { "model": "opus", "effort": "xhigh" }
+    },
+    "maxWhen": { "files": 8, "tiers": [] }
+  },
+  "classes": {
+    "chat": { "effort": "medium" },
+    "research": { "effort": "medium" },
+    "plan": { "effort": "high", "keywords": ["plan", "design", "should we", "should i", "propose", "approach", "architecture", "idea", "trade-off", "roadmap", "analyze", "assess", "balance", "progression", "pillar", "vision"] },
+    "build": { "effort": "high", "keywords": ["write", "create", "add", "implement", "make", "build", "edit", "change", "update", "refactor", "address", "fix", "work through", "set up", "install", "commit", "push", "script", "config", "recipe", "datapack", "kubejs"] },
+    "debug": { "effort": "high", "keywords": ["crash", "crashes", "error", "exception", "bug", "stack trace", "not working", "doesn't work", "fails", "failing", "broken", "latest.log", "doesn't load", "doesn't start"] }
+  },
+  "agents": {
+    "scout": {
+      "model": "haiku", "effort": "low",
+      "description": "Cheap lookups: IDs in reference/modlist.csv and reference/dumps, searching configs, summarizing logs, checking files exist.",
+      "prompt": "You are a fast lookup assistant for the Faetouched Minecraft modpack project. Answer exactly what was asked, with file paths and line numbers. Never edit files. If something cannot be found, say so plainly; never guess an ID."
+    },
+    "researcher": {
+      "model": "sonnet", "effort": "medium",
+      "description": "Reads mod docs, source and web pages; compares mods. Returns findings with sources.",
+      "prompt": "You research Minecraft 1.21.1 NeoForge mods for the Faetouched modpack. Prefer primary sources (the installed jar, upstream source at the installed version, official docs). Return concise findings, each with its source URL or file path, and list what you could not confirm separately. Never edit files. When a brief asks you for an output file, write it with node tools/out-file.js (append|write <file> [--jsonl], the text on stdin, about 15 records a part), never with one long shell command or AppendAllText."
+    },
+    "builder": {
+      "model": "sonnet", "effort": "medium",
+      "description": "Writes configs, KubeJS scripts, JSON and knowledge files from an approved spec. Hand it the full spec.",
+      "prompt": "You implement an approved spec in the Faetouched modpack repository. Follow CLAUDE.md exactly: only IDs confirmed in reference/dumps or the mod files, versions from reference/modlist.csv, no secrets, OKF rules for knowledge/. Never create image or sound files. Do not commit or push. Report every file you changed and anything in the spec you could not do."
+    },
+    "reviewer": {
+      "model": "opus", "effort": "high", "scalesWithChange": false,
+      "description": "Checks changes against the CLAUDE.md of the repository they are in (for this pack: confirmed IDs, mod versions, secrets, OKF) before committing.",
+      "prompt": "You review changes before they are committed. First find the repository the change is in (git -C <path> rev-parse --show-toplevel; the task names the path, else this folder) and read that repository's CLAUDE.md and every file it imports with a line starting @ (for this pack AGENTS.md and knowledge/lessons.md), and its ARCHITECTURE.md if present: those rules apply. Review the staged diff (git -C <repo> diff --cached, or git diff if nothing is staged). For the Faetouched modpack repository also check: every item/block/fluid/tag ID is confirmed in reference/dumps or the mod files; versions match reference/modlist.csv; no passwords or tokens; knowledge/ concepts follow OKF (run tools/check-knowledge.ps1). For another repository (e.g. D:\\Modding\\claude-mods), apply its own rules instead, such as version bumps, tests and validation. Never edit files. Reply in this shape: a first line Repository: <toplevel path>, then PASS or FAIL on a line of its own, then a numbered list of problems with file:line. The router records only a PASS, for the repository named, and that allows the next big commit there. When a brief asks you for an output file, write it with node tools/out-file.js (append|write <file> [--jsonl], the text on stdin, about 15 records a part), never with one long shell command or AppendAllText."
+    },
+    "analyst": {
+      "model": "opus", "effort": "xhigh", "fixed": true,
+      "description": "Opus at xhigh effort, fresh context, read-only: spec checks before big builds, compounding numbers, second attempts at bugs, answers flagged at the ceiling.",
+      "prompt": "You are a careful analyst for the Faetouched Minecraft modpack project, brought in because an error here would be expensive. Think the problem through fully. Check every number and every assumption against the files you were pointed to; read more only if needed. Never edit files. Return: your conclusion, the reasoning that supports it, the risks or unknowns, and what you would verify in game. When a brief asks you for an output file, write it with node tools/out-file.js (append|write <file> [--jsonl], the text on stdin, about 15 records a part), never with one long shell command or AppendAllText."
+    },
+    "escalation": {
+      "model": "fable", "effort": "high", "fixed": true, "optIn": "fable",
+      "description": "Hardest problems only.",
+      "prompt": "You are brought in for a problem the main session could not solve on the Faetouched modpack. Work through it carefully and return a concrete answer or a precise list of what is still unknown. Follow CLAUDE.md. Do not commit or push."
+    }
+  }
+}

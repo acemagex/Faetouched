@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip type file",
+  "description": "A Type: data/<namespace>/cantrip/type/<path>.json. A creature may have any number, and their resistances add. Needs a Cantrip tag of kind creature_type under the same ID (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/entityId"
+      },
+      "description": "Entity type IDs (checked), or entity type tags with a leading # (not checked), that carry this Type when no Species names them."
+    },
+    "resistances": {
+      "type": "object",
+      "description": "Element ID to a whole percentage, or a Heddle quantity read for the creature; added to the creature's others.",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/amount"
+      }
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Statuses a creature is given when it first joins the world; each lasts as its own file says."
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/trigger"
+      },
+      "description": "Its creatures' reactions. They have no spell behind them, so a damage piece names its element and amount, and a heal its amount."
+    }
+  }
+}

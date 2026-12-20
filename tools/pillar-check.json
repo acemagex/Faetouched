@@ -1,0 +1,87 @@
+{
+  "//": "Settings and allowed exceptions for tools/pillar-check.js. hand_types: the recipe types that count as made by hand; every other type is a machine. tools: the tags (and single items) that are survival tools and armour. building: the tags, namespaces and single items that are building blocks; with blocks_only, only items that are also blocks. ids: the pack's recipe namespace, the path KubeJS 2101.7.2 gives a recipe with no .id() (KubeRecipe.getOrCreateId: '<type namespace>:kjs/<unique>'), and the serializer namespaces only a script writes. exceptions: { match, check, reason }: match is an item ID (checks 'tools', 'building') or a recipe ID (check 'ids'), with * for any run of characters; reason is required. An exception that matches nothing is reported. Every tag and namespace here was read from the export of 2026-11-10; a missing one is a warning on each run.",
+  "hand_types": [
+    "minecraft:crafting",
+    "minecraft:smelting",
+    "minecraft:blasting",
+    "minecraft:smoking",
+    "minecraft:campfire_cooking",
+    "minecraft:stonecutting",
+    "minecraft:smithing",
+    "chipped:workbench",
+    "create:item_application"
+  ],
+  "tools": {
+    "tags": [
+      "c:tools",
+      "minecraft:pickaxes",
+      "minecraft:axes",
+      "minecraft:shovels",
+      "minecraft:hoes",
+      "minecraft:swords",
+      "c:armors",
+      "minecraft:head_armor",
+      "minecraft:chest_armor",
+      "minecraft:leg_armor",
+      "minecraft:foot_armor"
+    ],
+    "items": []
+  },
+  "building": {
+    "blocks_only": true,
+    "tags": [
+      "minecraft:planks",
+      "minecraft:slabs",
+      "minecraft:stairs",
+      "minecraft:walls",
+      "minecraft:fences",
+      "minecraft:fence_gates",
+      "minecraft:doors",
+      "minecraft:trapdoors",
+      "minecraft:wool",
+      "minecraft:wool_carpets",
+      "minecraft:terracotta",
+      "minecraft:stone_bricks",
+      "minecraft:beds",
+      "minecraft:banners",
+      "minecraft:candles",
+      "minecraft:signs",
+      "minecraft:hanging_signs",
+      "minecraft:buttons",
+      "minecraft:wooden_pressure_plates",
+      "c:glass_blocks",
+      "c:glass_panes",
+      "c:glazed_terracottas",
+      "c:concretes",
+      "c:bookshelves"
+    ],
+    "namespaces": [
+      "everycomp",
+      "stonezone",
+      "chipped",
+      "mcwroofs",
+      "mcwwindows",
+      "mcwdoors",
+      "mcwstairs",
+      "mcwfences",
+      "mcwbridges",
+      "mcwlights",
+      "handcrafted",
+      "createdeco",
+      "dramaticdoors",
+      "beautify",
+      "multibeds",
+      "fairylights"
+    ],
+    "items": []
+  },
+  "ids": {
+    "namespace": "faetouched",
+    "generated_path": "kjs/",
+    "script_serializers": ["kubejs"]
+  },
+  "exceptions": [
+    { "match": "create:wrench", "check": "tools", "reason": "an engineer's tool, not a survival tool (proposed by Claude 2026-11-13, for the author to confirm)" },
+    { "match": "create_jetpack:*", "check": "tools", "reason": "an engineer's tool, not a survival tool (proposed by Claude 2026-11-13, for the author to confirm)" }
+  ]
+}

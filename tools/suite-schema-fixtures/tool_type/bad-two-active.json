@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "stacks": {
+    "type": "heddle:tool_can",
+    "ability": "pickaxe_dig"
+  },
+  "slots": [
+    {
+      "id": "active",
+      "kind": "active",
+      "source": "conferred",
+      "knacks": [
+        "mypack:surge"
+      ]
+    },
+    {
+      "id": "second",
+      "kind": "active",
+      "source": "conferred",
+      "knacks": [
+        "mypack:surge"
+      ]
+    }
+  ]
+}

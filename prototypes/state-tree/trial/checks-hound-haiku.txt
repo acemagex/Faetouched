@@ -1,0 +1,13 @@
+check 1: refused
+  wrong  return: goes somewhere, and no door here or around it says what to do when there is no way: add { "to": ..., "when": "going == 'no_way'" } to "go"
+  wrong  return: goes somewhere, and no door here or around it says what to do when it has arrived: going == 'arrived'
+  wrong  charge: goes somewhere, and no door here or around it says what to do when there is no way: add { "to": ..., "when": "going == 'no_way'" } to "go"
+  wrong  charge: goes somewhere, and no door here or around it says what to do when it has arrived: going == 'arrived'
+  wrong  home_run: allows way-finding to offer a leap, and no door here or around it asks crossing == 'leap': the offer would lapse every time, and the way round it be taken, or none
+check 2: refused
+  wrong  the file: not JSON: Bad control character in string literal in JSON at position 2805 (line 54 column 44)
+check 3: good
+  look   prowl.go[3]: and return.go[3] can both be open at once: it would go to and fro every tick. Leave a gap between the two numbers, or ask for time_here in one
+check 4: good
+check 5: good
+check 6: good

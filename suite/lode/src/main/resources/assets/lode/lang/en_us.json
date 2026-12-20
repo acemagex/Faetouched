@@ -1,0 +1,7 @@
+{
+  "item.lode.dowsing_rod": "Dowsing Rod",
+  "lode.rod.attuned": "Attuned: %s",
+  "lode.rod.unattuned": "Not attuned: finds nothing",
+  "lode.rod.held_unattuned": "This dowsing rod is not attuned to any ore, so it finds nothing",
+  "lode.rod.held_missing": "This dowsing rod is attuned to %s, which this world has no rod file for, so it finds nothing"
+}

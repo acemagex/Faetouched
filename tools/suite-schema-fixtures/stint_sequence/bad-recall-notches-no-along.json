@@ -1,0 +1,1 @@
+{ "format": 1, "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "memory", "type": "stint:recall", "settings": { "from": "notches", "length": 4 } } ] }

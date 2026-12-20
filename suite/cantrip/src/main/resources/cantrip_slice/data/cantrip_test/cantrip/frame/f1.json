@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "pattern": "cantrip_test:stave_1",
+  "bonuses": [
+    {
+      "scope": "tag",
+      "tag": "cantrip_test:sorcery",
+      "stat": "cantrip:damage",
+      "percent": 50
+    },
+    {
+      "scope": "tag",
+      "tag": "cantrip_test:sorcery",
+      "stat": "cantrip:range",
+      "percent": 25
+    }
+  ]
+}

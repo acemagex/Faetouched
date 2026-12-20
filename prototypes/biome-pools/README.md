@@ -1,0 +1,29 @@
+# Biome pools prototype (B-031 step 5, 2026-11-20)
+
+**In the pack since 2026-11-21:** the default build (this folder's tested setup) was copied into `minecraft/kubejs/data/faetouched/` with every pack injector at `priority: 900` ([the proposal](../../knowledge/proposals/biome-distribution.md), Step 5). **Blob shape since 2026-11-21 (the author chose the strong blobs):** `--shape blob` adds a smooth noise (`faetouched:pool_edge`, first octave -6) to the cell distance, so edges wander in lobes and bays; the defaults are now that setup (cells 720, jitter 0.4, radius 85, edge push 85, share 1). `render.js <with> <without> <out.png>` draws pools from two `/biome patches` grids. To change the pools, rebuild here, test headless, then replace the pack's `biome_injector/pool/`, `density_function/pool/` and `worldgen/noise/pool_edge.json` with the new set (recycle `pool_edge.json` if the new set has no blob shape).
+
+Small patches of a random biome scattered inside larger ones ([Biome distribution](../../knowledge/proposals/biome-distribution.md), "Step 5"). Prototype only: `build.js` writes a data overlay for the headless server (`tools/headless-test.js --overlay`) and refuses to write under `minecraft/`. The game never loads this folder.
+
+## How it works
+
+Lithostitched 1.8.1 lets an injector's `parameters` use a density function as a key (`ParameterMap`: `Either<ClimateParameter, DensityFunction>`, evaluated with `compute()` at the block position, outside C2ME's density function compiler). So a pool needs no router wrap:
+
+- `faetouched:pool/cell`: `lithostitched:cellular`, `return_type: cell_value`, 2D cells (`grid_dimensions: {horizontal: 720}`, jitter 0.4), one value per cell.
+- `faetouched:pool/pick`: `frac(cell x 997)`, a precaution: `cell_value` is the first `nextFloat()` of a Java LCG seeded from the cell's coordinates. The first runs' skew (willow forest in 20 of 119 "pools") turned out not to be this but injector tie order (below).
+- `faetouched:pool/dist`: the same cells, `return_type: distance_1`: blocks to the cell's point, plus (blob shape) 85 x the noise `faetouched:pool_edge` (octaves -6 to -4), so `dist <= radius` is a blob whose edge wanders up to about 85 blocks in or out (with `--shape round`, a disc).
+- `faetouched:pool/valley` (off by default, `--valley`): `abs(minecraft:overworld/ridges)` above 0.06 keeps pools off river valleys, but it also slices pools along every weirdness zero line (median inscribed radius 24 against 56 without it), so the tested setup leaves it off and pools rename the river stretches they cover.
+- One `lithostitched:force_placement` per pool biome (104: the 109 surface land biomes less the five the author keeps rare), each matching its slice of `pick` in `[0, share)`, `dist <= radius`, `continentalness >= 0.03` (inland) and `depth <= 0.15` (the surface). `force_placement` is tried before every other injector and ignores the biome underneath.
+- The defaults are the pack's setup: grid 720, jitter 0.4 (cell points at least 432 blocks apart), radius 85, edge push 85 (radius + push stays under half that spacing, so blobs never meet a cell border in a straight line), share 1 (every cell has a pool). The round pools first applied were `--shape round --grid 480 --jitter 0.5 --radius 100 --share 0.5`.
+
+## Injector tie order (found 2026-11-20)
+
+Lithostitched sorts each injector type by `priority` (default 1000) and breaks ties by the iteration order of a HashMap of injector ids. Every pack injector sat at 1000, so where our partial slices and Regions Unexplored's own placements (`joshua_desert` over `minecraft:desert`, `willow_forest` over `minecraft:forest`, `clover_plains` over `minecraft:plains`) match the same spot, the winner was an accident of hash order, and adding the 104 pool files reshuffled it: about 1,200 samples outside any pool changed. With our injectors at an explicit priority (1100: RU's own placements win ties) the pools change only the pools, and the priority alone moves 1.0% of the test square's land (RU's willow forest and clover plains come back). `priority-overlay.js` writes that test overlay.
+
+## Tools
+
+- `build.js --out <dir> [--grid 720] [--radius 85] [--share 1] [--jitter 0.4] [--salt 7731] [--valley] [--no-depth] [--shape blob|round|splotch] [--edge-amp 85] [--edge-octave -6] [--never] [--mode keys|wrap|probe] [--run share-s4c] [--only <biome>]`. `--only` sets every pool to one biome and `--never` makes no pool match (diagnostics). Both scripts refuse an `--out` inside `minecraft/`, case-insensitively. `keys` is the design; `wrap` (a ridges wrap marking pools with weirdness 2.5+, climate keys only) leaked disabled biomes where no pool rule fired and is not used; `probe` writes one never-matching injector with a density-function key (it changed nothing: a key alone doesn't disturb the world).
+- `pool-diff.js <with> <without>`: two `/biome patches` grids of the same square, with and without pools; the samples that differ are pool ground: count, share, widths, inscribed radius against the 50-block floor.
+- `share-diff.js <with> <without>`: two `/biome share` reports: what moved, and how evenly the gainers gained.
+- `render.js <with> <without> <out.png> [--crop blocks] [--scale px]`: the pools of two `/biome patches` grids as a picture (pools coloured by biome, land grey, water blue).
+
+Runs are in `minecraft/local/size-tests/pools-*`, `prio*` and `blob-*` (git-ignored; `blob-blob2` against `blob-none` is the strong blob test, `blob-blob` the soft one, `blob-round` the round pools, each with a 4,000-block close-up at 9000,13000): `pools-control` is the test square (8000, 12000) without pools, `prio1100-pools-r5` against `prio1100-none` the final pool test, `prio900-share` and `prio1100-share` the two priority policies. `pool-diff.js` measures the inscribed radius on a square grid (Chebyshev), so a whole radius-100 disc reads 56-72: its under-floor counts lean pessimistic.

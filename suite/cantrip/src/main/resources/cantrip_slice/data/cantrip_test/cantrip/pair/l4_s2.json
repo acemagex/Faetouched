@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s2",
+  "glyph": "cantrip_test:l4",
+  "stats": {
+    "cooldown": {
+      "flat": -10
+    }
+  }
+}

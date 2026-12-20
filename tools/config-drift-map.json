@@ -1,0 +1,12 @@
+{
+  "//": "Config files whose name does not give their mod: the start of the path under the config folder, then the mod ID from reference/modlist.csv. An empty ID means: name no mod. Read by tools/config-drift.js.",
+  "flywheel": "create",
+  "ponder": "create",
+  "serilum/collective.json": "collective",
+  "serilum/doubledoors.json": "doubledoors",
+  "crepperoverhaul": "creeperoverhaul",
+  "effortless": "effortlessbuilding",
+  "yacl": "yet_another_config_lib_v3",
+  "exmi": "extra_mod_integrations",
+  "mezz_config": "jei"
+}

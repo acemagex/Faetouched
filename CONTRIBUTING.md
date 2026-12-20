@@ -1,0 +1,70 @@
+# Contributing to Faetouched
+
+Thanks for helping build Faetouched! Whether you're writing Java for the `suite/` mods, scripting KubeJS 7 mechanics, tuning worldgen/configs, improving documentation, or pairing with an AI coding agent, this guide explains how to jump in smoothly.
+
+---
+
+## 1. Finding Work
+
+- Browse the **GitHub Project Board** and **Issues** tab.
+- Good starting labels:
+  - `good first issue` / `help wanted` — well-scoped tasks open for community contributors.
+  - `agent-ready` — maintainer-verified tasks with clear specs and acceptance criteria suitable for AI-assisted implementation.
+  - `area:suite/*`, `area:kubejs`, `area:worldgen`, `area:knowledge`, `area:art` — filter by what you enjoy working on.
+  - `status:needs-design` / `author-only` — waiting on a design decision or in-game playtest; discuss in **GitHub Discussions** or issue comments before writing code.
+- Before starting an unassigned issue, leave a quick comment claiming it so nobody duplicates your effort.
+
+---
+
+## 2. Contribution Paths
+
+### Path A: Custom NeoForge Mods (`suite/` & `fixes/`)
+No Minecraft launcher or modpack install is required to build and test:
+1. Install **JDK 21** and **Node.js 24+**.
+2. Clone your fork and run:
+   ```bash
+   ./suite/gradlew -p suite build
+   ./fixes/gradlew -p fixes build
+   node tools/verify.js
+   ```
+3. Read [suite/AGENTS.md](suite/AGENTS.md) and `suite/<mod>/README.md` for architecture boundaries (public `api` packages, zero `faetouched:` pack references, server safety, schemas & typings).
+
+### Path B: Pack Scripts, Recipes, Configs & Worldgen (`minecraft/`)
+1. Sync the pack's mods into a Prism Launcher test instance via [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack).
+2. Read [minecraft/kubejs/AGENTS.md](minecraft/kubejs/AGENTS.md).
+3. Remember:
+   - KubeJS here is **KubeJS 7 (2101.7)** on NeoForge 1.21.1.
+   - Every added or replaced recipe needs an explicit `.id('faetouched:...')`.
+   - Every referenced registry ID must exist in `reference/modlist.csv` and `reference/dumps/` (checked by `node tools/id-check.js`).
+   - Preserve CRLF line endings on `minecraft/config/` files.
+
+### Path C: Knowledge, Docs & Design Proposals (`knowledge/`)
+- Read [knowledge/AGENTS.md](knowledge/AGENTS.md).
+- Keep live docs **present-tense**, concise (≤ 12 KB target, 20 KB cap; ADRs ≤ 10 KB; `summary` ≤ 160 chars), and single-home.
+- Run `node tools/gen-docs-index.js --write` and `node tools/check-docs.js --changed` before committing.
+
+### Path D: Art, Models & Structures (`art/`, `structures/`)
+- Discuss style and direction on the linked Issue first; custom art assets are covered by [LICENSE-ASSETS](LICENSE-ASSETS).
+- Never commit third-party mod textures, ripped assets, or unattributed work.
+
+---
+
+## 3. Using AI Coding Agents (Policy & Quality Bar)
+
+AI-assisted PRs are **welcome**, provided they meet the same engineering bar as human PRs:
+
+1. **Read the agent guides first:** Point your agent at [AGENTS.md](AGENTS.md), the relevant nested `AGENTS.md`, and the linked GitHub Issue.
+2. **Disclose AI assistance:** Check the disclosure box in the PR template and name the tool/model used.
+3. **Run verification locally:** Every PR must pass `node tools/verify.js` (and Gradle builds if touching `suite/` or `fixes/`) *before* requesting review.
+4. **Keep PRs focused:** One issue, one logical change. Do not submit sweeping repo-wide reformatting, unsolicited rewrites of unrelated docs, or speculative abstractions.
+5. **You own what you open:** Review every line of your diff and be able to explain why it works. Low-effort, unverified drive-by AI PRs will be closed.
+
+---
+
+## 4. Pull Request Workflow
+
+1. Create a focused branch from `main` (e.g., `fix/142-gas-collector-filter` or `feat/180-qualia-tooltip`).
+2. Commit with clear messages explaining *what* changed and *why*.
+3. Run `node tools/verify.js` (and Gradle builds for Java changes).
+4. Open a Pull Request linking `Closes #<issue>` and fill out the PR template checklist.
+5. Wait for GitHub Actions CI (`verify` + `gradle`) to turn green and address review feedback cleanly.

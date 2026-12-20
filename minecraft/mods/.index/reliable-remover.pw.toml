@@ -1,0 +1,37 @@
+filename = 'reliable_remover-3.10.1+1.21.1-neoforge.jar'
+name = 'Reliable Remover'
+side = ''
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21', '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '3.10.1+1.21.1-neoforge'
+
+[download]
+hash = '26cd6f776766e00a3d1b8140e8cacd7187bd9c5ef2fea990338ad376af9a8e84fac7fc159c612c2acf5a263dd86746c2fb7d2b6c596d8be9d35e3726da273b90'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/pLxsKvNt/versions/yZjD469w/reliable_remover-3.10.1%2B1.21.1-neoforge.jar'
+
+[update.modrinth]
+mod-id = 'pLxsKvNt'
+version = 'yZjD469w'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1eAoo2KR'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'Hl4ARA1z'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '5VolwT6c'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'fRiHVvU7'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'u6dRKJwZ'
+type = 'OPTIONAL'

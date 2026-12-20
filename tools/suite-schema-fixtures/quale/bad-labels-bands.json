@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "shape": { "type": "labels", "labels": ["silver", "gold"] },
+  "carriers": ["item"],
+  "bands": [ { "to": "silver", "band": "good" } ]
+}

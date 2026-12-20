@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip control group file",
+  "description": "A group of crowd control: data/<namespace>/cantrip/control_group/<path>.json. Every status in it leaves one clarity behind when it ends (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "clarity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "clarity": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The status that keeps a target clear of the group: timed, in no group itself, with { \"blocks\": <this group> } among its controls."
+    }
+  }
+}

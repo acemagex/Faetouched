@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:diamond"
+  ],
+  "do": [
+    {
+      "piece": "cantrip:damage",
+      "element": "cantrip:fire",
+      "amount": 1
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Qualia Shared Definitions",
+  "description": "Shared JSON Schema definitions referenced by Qualia's data and resource file schemas.",
+  "$defs": {
+    "namespacedId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "A namespaced Minecraft resource ID (namespace:path, in lowercase)."
+    },
+    "namespacedIdOrTag": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "A namespaced ID (namespace:path) or tag (#namespace:path)."
+    },
+    "resourceLocation": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A Minecraft resource ID (namespace:path, or a bare path in minecraft:)."
+    },
+    "subjectName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,64}$",
+      "description": "A subject or slot name: 1 to 64 characters of a-z, 0-9 and _."
+    },
+    "stepOrLabelName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "A step or label name: lowercase letters, digits and underscores."
+    },
+    "hexColour": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "A 6-digit hexadecimal RGB colour, written \"#RRGGBB\". Six hex digits are required because the game reads fewer (such as \"#FFF\") as a small number (0x000FFF), not as a short form, in quale files, and refuses fewer in look files."
+    },
+    "namedOrHexColour": {
+      "description": "A colour as \"#RRGGBB\" (six hex digits are required because the game reads fewer, such as \"#FFF\", as a small number, not as a short form) or one of Minecraft's 16 named colours (such as \"gold\" or \"gray\").",
+      "anyOf": [
+        { "$ref": "#/$defs/hexColour" },
+        {
+          "type": "string",
+          "enum": [
+            "black", "dark_blue", "dark_green", "dark_aqua",
+            "dark_red", "dark_purple", "gold", "gray",
+            "dark_gray", "blue", "green", "aqua",
+            "red", "light_purple", "yellow", "white"
+          ]
+        }
+      ]
+    },
+    "qualeText": {
+      "description": "A translation key (string) or a Minecraft JSON text component object (such as {\"text\": \"Purity\"}).",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "A translation key, translated on each player's client."
+        },
+        {
+          "type": "object",
+          "description": "A Minecraft JSON text component object."
+        }
+      ]
+    },
+    "textComponent": {
+      "description": "A Minecraft JSON text component (an object such as {\"translate\": \"...\"} or {\"text\": \"...\"}, a literal string, or a non-empty list of components).",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Literal text (use {\"translate\": \"...\"} for a translation key)."
+        },
+        {
+          "type": "object",
+          "description": "A Minecraft JSON text component object."
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "description": "A non-empty list of Minecraft JSON text components."
+        }
+      ]
+    },
+    "through": {
+      "title": "Through Transform",
+      "description": "A change to a reading as a number: either {\"offset\": n} or {\"points\": [[x, y], ...]} with at least two points (x strictly rising, flat beyond the ends).",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["offset"],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "number",
+              "description": "A number added to the reading."
+            }
+          }
+        },
+        {
+          "required": ["points"],
+          "additionalProperties": false,
+          "properties": {
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Two or more [x, y] points (x strictly rising) defining straight-line segments, flat before the first and after the last.",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "when": {
+      "title": "Quale Test (when)",
+      "description": "Exactly one test offered by the quale's shape: at_least, at_most or exactly on ordered shapes; exactly, has or lacks on labels; or a custom shape's own test name.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "propertyNames": {
+        "not": {
+          "anyOf": [
+            {
+              "enum": [
+                "type", "reason", "subject",
+                "quale", "carrier", "mode", "value", "score", "outputs", "stored"
+              ]
+            },
+            {
+              "pattern": "^heddle_"
+            }
+          ]
+        }
+      },
+      "properties": {
+        "at_least": {
+          "description": "Ordered shapes (levels, percentage, number): holds when the stored value is at least this value."
+        },
+        "at_most": {
+          "description": "Ordered shapes (levels, percentage, number): holds when the stored value is at most this value."
+        },
+        "exactly": {
+          "description": "Any shape: holds when the stored value equals this value exactly."
+        },
+        "has": {
+          "description": "Labels shape: one label name, or a list of label names that must all be present."
+        },
+        "lacks": {
+          "type": "string",
+          "description": "Labels shape: one label name (never a list) that must not be present."
+        }
+      }
+    },
+    "aggregateRuleName": {
+      "description": "An aggregate rule name: weighted, lowest, highest, union, shared, mean, pick, pick_each, or a custom shape's combine rule.",
+      "anyOf": [
+        {
+          "enum": ["weighted", "lowest", "highest", "union", "shared", "mean", "pick", "pick_each"]
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "aggregate": {
+      "title": "Aggregate",
+      "description": "How multiple inputs become one reading: a rule name (weighted, lowest, highest, union, shared, mean, pick, pick_each, or a custom shape's rule) or {\"rule\": ..., \"min_share\": 1..50}.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/aggregateRuleName"
+        },
+        {
+          "type": "object",
+          "required": ["rule"],
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "$ref": "#/$defs/aggregateRuleName",
+              "description": "The combine or aggregate rule name."
+            },
+            "min_share": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Optional minimum share as a whole percent from 1 to 50. Not allowed on weighted, mean, pick or pick_each."
+            }
+          },
+          "if": {
+            "properties": {
+              "rule": {
+                "enum": ["weighted", "mean", "pick", "pick_each"]
+              }
+            },
+            "required": ["rule"]
+          },
+          "then": {
+            "not": {
+              "required": ["min_share"]
+            }
+          }
+        }
+      ]
+    },
+    "particleValue": {
+      "description": "A Minecraft particle: either a particle type ID (for a particle with no options, such as \"minecraft:flame\") or an object with \"type\" and its options (such as {\"type\": \"minecraft:dust\", \"color\": [0.6, 0.1, 0.1], \"scale\": 1.0}).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/resourceLocation",
+          "description": "A particle type ID taking no options."
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "$ref": "#/$defs/resourceLocation",
+              "description": "The particle type's ID."
+            }
+          },
+          "description": "A particle object with its type and vanilla/modded options."
+        }
+      ]
+    },
+    "particleEntryEffect": {
+      "title": "Effect File Particle Entry",
+      "description": "One server-sent particle burst rule on a matching entity.",
+      "type": "object",
+      "required": ["particle", "every"],
+      "additionalProperties": false,
+      "properties": {
+        "particle": {
+          "$ref": "#/$defs/particleValue",
+          "description": "The particle to emit: a particle type ID or an object with \"type\" and options."
+        },
+        "when": {
+          "$ref": "#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the entity stores a non-default value."
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Ticks between particle bursts while the entry applies (1 or more; 20 is once a second)."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "default": 1,
+          "description": "Optional number of particles per burst (1 or more; default 1)."
+        },
+        "spread": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "default": [0.3, 0.5, 0.3],
+          "description": "Optional [x, y, z] scatter box around the mob's middle as non-negative fractions of its width and height (default [0.3, 0.5, 0.3])."
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Optional particle speed, 0 or more (default 0)."
+        },
+        "on_gain": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, also emit one burst the moment a write makes this entry start to apply (default false)."
+        }
+      }
+    },
+    "particleEntryLook": {
+      "title": "Look File Particle Entry",
+      "description": "One client-side particle burst rule on a matching entity (like an effect file's particle entry without on_gain).",
+      "type": "object",
+      "required": ["particle", "every"],
+      "additionalProperties": false,
+      "properties": {
+        "particle": {
+          "$ref": "#/$defs/particleValue",
+          "description": "The particle to spawn on the client: a particle type ID or an object with \"type\" and options."
+        },
+        "when": {
+          "$ref": "#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the entity stores a non-default value."
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Ticks between particle bursts while the entry applies (1 or more; 20 is once a second)."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "default": 1,
+          "description": "Optional number of particles per burst (1 or more; default 1)."
+        },
+        "spread": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "default": [0.3, 0.5, 0.3],
+          "description": "Optional [x, y, z] scatter box around the mob's middle as non-negative fractions of its width and height (default [0.3, 0.5, 0.3])."
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Optional particle speed, 0 or more (default 0)."
+        }
+      }
+    }
+  }
+}

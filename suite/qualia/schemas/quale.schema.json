@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Qualia Quale Definition",
+  "description": "Declares one quale (data/<namespace>/qualia/quale/<path>.json). The file's namespace may not be minecraft or qualia.",
+  "type": "object",
+  "required": ["format", "shape", "carriers"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "The file format version (1)."
+    },
+    "shape": {
+      "description": "The kind of value this quale holds: \"percentage\" (or an object with \"type\" and settings: levels, percentage, number, labels, or a mod's custom shape namespace:name).",
+      "anyOf": [
+        {
+          "enum": ["percentage", "qualia:percentage"],
+          "description": "Percentage shape: a whole number from 0 to 100."
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "not": { "pattern": "^qualia:" },
+          "description": "A mod's custom shape type that takes no required settings (namespace:name)."
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "description": "Percentage shape (object form; takes no settings).",
+          "properties": {
+            "type": {
+              "enum": ["percentage", "qualia:percentage"],
+              "description": "The percentage shape type."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "steps"],
+          "additionalProperties": false,
+          "description": "Levels shape: an ordered list of at least two named steps.",
+          "properties": {
+            "type": {
+              "enum": ["levels", "qualia:levels"],
+              "description": "The levels shape type."
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "description": "Two or more unique step names (a-z, 0-9, _), ordered lowest to highest. Add new steps only at the end.",
+              "items": { "$ref": "common.schema.json#/$defs/stepOrLabelName" }
+            },
+            "thresholds": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Optional list of score thresholds from 0 to 1, one per step, starting at 0 and rising strictly (even by default).",
+              "prefixItems": [
+                { "const": 0 }
+              ],
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "min", "max"],
+          "additionalProperties": false,
+          "description": "Number shape: a fixed-decimal number between min and max (min must be below max).",
+          "properties": {
+            "type": {
+              "enum": ["number", "qualia:number"],
+              "description": "The number shape type."
+            },
+            "min": {
+              "type": "number",
+              "description": "Lowest allowed value (must be below max and fit in a Java int in smallest units)."
+            },
+            "max": {
+              "type": "number",
+              "description": "Highest allowed value (must be above min and fit in a Java int in smallest units)."
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "default": 0,
+              "description": "Optional decimal places stored and shown, from 0 to 4 (default 0)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "labels"],
+          "additionalProperties": false,
+          "description": "Labels shape: an unordered set of 1 to 30 named labels, with optional mutually exclusive groups.",
+          "properties": {
+            "type": {
+              "enum": ["labels", "qualia:labels"],
+              "description": "The labels shape type."
+            },
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 30,
+              "uniqueItems": true,
+              "description": "1 to 30 unique label names (a-z, 0-9, _). Add new labels only at the end.",
+              "items": { "$ref": "common.schema.json#/$defs/stepOrLabelName" }
+            },
+            "groups": {
+              "type": "array",
+              "description": "Optional list of mutually exclusive label groups, each of 2 or more labels from weakest to strongest (each label in at most one group).",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": { "$ref": "common.schema.json#/$defs/stepOrLabelName" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "description": "A mod's custom shape type with its own settings.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+              "not": { "pattern": "^qualia:" },
+              "description": "The custom shape type ID registered through RegisterShapesEvent (namespace:name)."
+            }
+          }
+        }
+      ]
+    },
+    "default": {
+      "description": "Optional value assumed when a carrier stores none, written as the shape writes values. Left out: the shape's lowest value (empty set for labels)."
+    },
+    "carriers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "What kinds of carrier can hold this quale: at least one of \"item\", \"fluid\", \"gas\", \"entity\" (no duplicates).",
+      "items": {
+        "type": "string",
+        "enum": ["item", "fluid", "gas", "entity"]
+      }
+    },
+    "combine": {
+      "description": "How amounts with different values become one when merged (required for fluid and gas): a rule name or {\"rule\": ..., \"min_share\": 1..50}. Never \"pick\" or \"pick_each\".",
+      "$ref": "#/$defs/combineAny"
+    },
+    "on_death": {
+      "description": "Only on a quale whose carriers include \"entity\": what a player's death does to its value (\"clear\" by default, \"keep\", or {\"keep\": true|false, \"then\": <Heddle outcome>}).",
+      "anyOf": [
+        {
+          "enum": ["clear", "keep"],
+          "description": "\"clear\" drops the value on death; \"keep\" copies it onto the respawned player."
+        },
+        {
+          "type": "object",
+          "required": ["keep", "then"],
+          "additionalProperties": false,
+          "description": "Copy or clear the value, then run a Heddle outcome once on the respawned player.",
+          "properties": {
+            "keep": {
+              "type": "boolean",
+              "description": "Whether to copy the old value onto the respawned player before running \"then\"."
+            },
+            "then": {
+              "$ref": "rules.schema.json#/$defs/outcome",
+              "description": "A Heddle outcome run once on the respawned player (subject \"player\", entity and actor)."
+            }
+          }
+        }
+      ]
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/qualeText",
+      "description": "Optional display name: a translation key or a text component object. Left out: quale.<namespace>.<path>."
+    },
+    "colour": {
+      "$ref": "common.schema.json#/$defs/namedOrHexColour",
+      "description": "Optional colour for the quale's name (\"#RRGGBB\" or a named colour such as \"gold\"). Left out: plain grey."
+    },
+    "bands": {
+      "type": "array",
+      "description": "Optional non-overlapping value ranges coloured bad (red), middle (yellow) or good (green). Only on ordered shapes (refused on labels).",
+      "items": {
+        "type": "object",
+        "required": ["band"],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "Optional inclusive lower bound written as the shape writes values (lowest value if omitted)."
+          },
+          "to": {
+            "description": "Optional inclusive upper bound written as the shape writes values (highest value if omitted)."
+          },
+          "band": {
+            "type": "string",
+            "enum": ["bad", "middle", "good"],
+            "description": "The band colour and marker: \"bad\" (red), \"middle\" (yellow) or \"good\" (green)."
+          }
+        }
+      }
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/qualeText",
+      "description": "Optional description shown on the quale's EMI info page: a translation key or a text component object."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "carriers": {
+            "type": "array",
+            "contains": { "enum": ["fluid", "gas"] }
+          }
+        },
+        "required": ["carriers"]
+      },
+      "then": {
+        "required": ["combine"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "carriers": {
+            "type": "array",
+            "contains": { "const": "gas" }
+          }
+        },
+        "required": ["carriers"]
+      },
+      "then": {
+        "properties": {
+          "combine": {
+            "anyOf": [
+              { "const": "weighted" },
+              {
+                "type": "object",
+                "properties": { "rule": { "const": "weighted" } },
+                "required": ["rule"]
+              },
+              {
+                "type": "object",
+                "required": ["min_share"]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "carriers": {
+            "type": "array",
+            "not": {
+              "contains": { "const": "entity" }
+            }
+          }
+        },
+        "required": ["carriers"]
+      },
+      "then": {
+        "not": { "required": ["on_death"] }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "shape": {
+            "type": "object",
+            "properties": { "type": { "enum": ["labels", "qualia:labels"] } },
+            "required": ["type"]
+          }
+        },
+        "required": ["shape"]
+      },
+      "then": {
+        "not": { "required": ["bands"] },
+        "properties": {
+          "combine": { "$ref": "#/$defs/combineLabels" },
+          "default": { "$ref": "#/$defs/labelsValue" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "shape": {
+            "type": "object",
+            "properties": { "type": { "enum": ["levels", "qualia:levels"] } },
+            "required": ["type"]
+          }
+        },
+        "required": ["shape"]
+      },
+      "then": {
+        "properties": {
+          "combine": { "$ref": "#/$defs/combineOrdered" },
+          "default": { "$ref": "common.schema.json#/$defs/stepOrLabelName" },
+          "bands": {
+            "items": {
+              "properties": {
+                "from": { "$ref": "common.schema.json#/$defs/stepOrLabelName" },
+                "to": { "$ref": "common.schema.json#/$defs/stepOrLabelName" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "shape": {
+            "anyOf": [
+              { "enum": ["percentage", "qualia:percentage"] },
+              {
+                "type": "object",
+                "properties": { "type": { "enum": ["percentage", "qualia:percentage"] } },
+                "required": ["type"]
+              }
+            ]
+          }
+        },
+        "required": ["shape"]
+      },
+      "then": {
+        "properties": {
+          "combine": { "$ref": "#/$defs/combineOrdered" },
+          "default": { "$ref": "#/$defs/percentageValue" },
+          "bands": {
+            "items": {
+              "properties": {
+                "from": { "$ref": "#/$defs/percentageValue" },
+                "to": { "$ref": "#/$defs/percentageValue" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "shape": {
+            "type": "object",
+            "properties": { "type": { "enum": ["number", "qualia:number"] } },
+            "required": ["type"]
+          }
+        },
+        "required": ["shape"]
+      },
+      "then": {
+        "properties": {
+          "combine": { "$ref": "#/$defs/combineOrdered" },
+          "default": { "$ref": "#/$defs/numberValue" },
+          "bands": {
+            "items": {
+              "properties": {
+                "from": { "$ref": "#/$defs/numberValue" },
+                "to": { "$ref": "#/$defs/numberValue" }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "combineRuleName": {
+      "type": "string",
+      "minLength": 1,
+      "not": { "enum": ["pick", "pick_each"] },
+      "description": "A combine rule name allowed by the shape (never \"pick\" or \"pick_each\")."
+    },
+    "combineAny": {
+      "anyOf": [
+        { "$ref": "#/$defs/combineRuleName" },
+        {
+          "type": "object",
+          "required": ["rule"],
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "$ref": "#/$defs/combineRuleName",
+              "description": "The combine rule name."
+            },
+            "min_share": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Optional minimum share as a whole percent from 1 to 50 (not allowed on \"weighted\")."
+            }
+          },
+          "if": {
+            "properties": { "rule": { "const": "weighted" } },
+            "required": ["rule"]
+          },
+          "then": {
+            "not": { "required": ["min_share"] }
+          }
+        }
+      ]
+    },
+    "combineOrdered": {
+      "anyOf": [
+        { "enum": ["weighted", "lowest", "highest"] },
+        {
+          "type": "object",
+          "properties": {
+            "rule": { "enum": ["weighted", "lowest", "highest"] }
+          }
+        }
+      ]
+    },
+    "combineLabels": {
+      "anyOf": [
+        { "enum": ["union", "shared"] },
+        {
+          "type": "object",
+          "properties": {
+            "rule": { "enum": ["union", "shared"] }
+          }
+        }
+      ]
+    },
+    "percentageValue": {
+      "description": "A whole percentage from 0 to 100, written as 70, \"70\", \"70%\" or \"70 %\" (optional leading + and trailing .0 allowed; write plain digits rather than scientific notation such as \"7e1\").",
+      "anyOf": [
+        { "type": "integer", "minimum": 0, "maximum": 100 },
+        { "type": "string", "pattern": "^[\\x00-\\x20]*(?:\\+?(?:0*100|0*[0-9]{1,2})|-0+)(?:\\.0+)?(?:[\\x00-\\x20]*%)?[\\x00-\\x20]*$" }
+      ]
+    },
+    "numberValue": {
+      "description": "A number written as a JSON number or numeric string (must match the shape's decimals and bounds).",
+      "anyOf": [
+        { "type": "number" },
+        { "type": "string", "pattern": "^\\s*[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\s*$" }
+      ]
+    },
+    "labelsValue": {
+      "description": "One label name, a list of label names, or [].",
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/stepOrLabelName" },
+        {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/stepOrLabelName" }
+        }
+      ]
+    }
+  }
+}

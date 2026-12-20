@@ -1,0 +1,2 @@
+# Read by KubeJS only, and only when KubeJS is loaded: the class and the mods it needs.
+dev.acemagex.heddle.compat.kubejs.HeddleKubePlugin kubejs

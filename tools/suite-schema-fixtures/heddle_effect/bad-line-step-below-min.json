@@ -1,0 +1,1 @@
+{ "particles": [ { "particle": { "type": "minecraft:crit" } } ], "line": { "step": 0.05 } }

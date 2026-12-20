@@ -1,0 +1,91 @@
+{
+  "$comment": "Read by tools/suite-schemas.js (B-144): Cantrip's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it. The eight shipped elements and the two control groups are checked where the mod keeps them; the other kinds are checked against the vertical slice's files (suite/cantrip/src/main/resources/cantrip_slice/), and against the pack's own data once there is some. common.schema.json holds what the kinds share and is not a kind.",
+  "kinds": {
+    "cantrip_element": {
+      "schema": "element.schema.json",
+      "pack": "suite/cantrip/src/main/resources/data/cantrip/cantrip/element"
+    },
+    "cantrip_tag": {
+      "schema": "tag.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/tag"
+    },
+    "cantrip_gem": {
+      "schema": "gem.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/gem",
+      "world": ["raw", "cut"]
+    },
+    "cantrip_spell": {
+      "schema": "spell.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/spell",
+      "world": ["cast", "channel"]
+    },
+    "cantrip_glyph": {
+      "schema": "glyph.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/glyph"
+    },
+    "cantrip_pair": {
+      "schema": "pair.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/pair"
+    },
+    "cantrip_frame": {
+      "schema": "frame.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/frame"
+    },
+    "cantrip_wood": {
+      "schema": "wood.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/wood"
+    },
+    "cantrip_enchantment": {
+      "schema": "enchantment.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/enchantment"
+    },
+    "cantrip_named_effect": {
+      "schema": "named_effect.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/named_effect"
+    },
+    "cantrip_curio_source": {
+      "schema": "curio_source.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/curio_source"
+    },
+    "cantrip_curio_result": {
+      "schema": "curio_result.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/curio_result"
+    },
+    "cantrip_status": {
+      "schema": "status.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/status",
+      "world": ["mob_effects", "controls"]
+    },
+    "cantrip_control_group": {
+      "schema": "control_group.schema.json",
+      "pack": "suite/cantrip/src/main/resources/data/cantrip/cantrip/control_group"
+    },
+    "cantrip_recharge": {
+      "schema": "recharge.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/recharge",
+      "world": ["time", "rest", "site"]
+    },
+    "cantrip_kind": {
+      "schema": "kind.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/kind"
+    },
+    "cantrip_type": {
+      "schema": "type.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/type"
+    },
+    "cantrip_species": {
+      "schema": "species.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/species"
+    },
+    "cantrip_break_display": {
+      "schema": "break_display.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/break_display",
+      "packLater": true
+    },
+    "cantrip_resistance_display": {
+      "schema": "resistance_display.schema.json",
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/resistance_display",
+      "packLater": true
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s5",
+  "glyph": "cantrip_test:l1",
+  "stats": {
+    "num_summons": {
+      "flat": 1
+    }
+  }
+}

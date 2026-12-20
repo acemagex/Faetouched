@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s4",
+  "glyph": "cantrip_test:l6",
+  "add_children": {
+    "each_pulse": [
+      {
+        "piece": "cantrip:status",
+        "status": "cantrip_test:rooted"
+      }
+    ]
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "format": 1,
+  "creature": "faetouched:troll",
+  "says": "A bridge troll: a stone statue by day; at night it asks travellers for a toll, and stones or clubs those who will not pay.",
+  "body": "troll.body.json",
+  "start": "wait",
+
+  "numbers": {
+    "sense_range": { "value": 32, "says": "blocks at which it senses a player, on their feet or crouching; beyond leave_range, so it can tell they have gone" },
+    "forget_after": { "value": 40, "says": "ticks it goes on after it last sensed them, so a moment out of sight does not end a toll or a fight" },
+    "notice_after": { "value": 20, "says": "ticks it waits on the road before it asks a traveller it sees" },
+    "ask_range": { "value": 12, "says": "blocks off at which it steps out and asks the toll (the author)" },
+    "toll_close": { "value": 3, "says": "blocks off at which an unpaid traveller is attacked at once (the author)" },
+    "toll_patience": { "value": 200, "says": "ticks it holds out its palm before it attacks (the author: 10 seconds)" },
+    "ask_again": { "value": 1200, "says": "ticks after a toll is paid before it asks again (the author: a minute)" },
+    "leave_range": { "value": 24, "says": "blocks off at which it gives up and goes back to waiting (the author)" },
+    "throw_from": { "value": 6, "says": "blocks off beyond which it throws stones rather than walking up (the author)" },
+    "throw_pause": { "value": 10, "says": "ticks it stands between throws" },
+    "stone_damage": { "value": 4, "says": "half hearts a thrown stone takes" },
+    "club_reach": { "value": 3, "says": "blocks off at which it swings its club" },
+    "club_damage": { "value": 8, "says": "half hearts a club blow takes" },
+    "tire_after": { "value": 3, "says": "club blows after which it slumps, tired (the author)" },
+    "stone_light": { "value": 7, "says": "light above which it turns to stone (the author)" },
+    "wake_light": { "value": 4, "says": "light below which it wakes (the author)" }
+  },
+
+  "facts": {
+    "traveller": { "type": "player_near", "stands": "sense_range", "crouches": "sense_range", "behind": "sense_range", "forgets": "forget_after" },
+    "gap": { "type": "distance", "to": "traveller" },
+    "paid": { "type": "rule", "condition": { "type": "faetouched:toll_paid" } },
+    "light": { "type": "rule", "quantity": { "type": "light" }, "range": [0, 15] },
+    "going": { "type": "going" }
+  },
+
+  "memory": {
+    "blows": { "is": "number", "says": "club blows it has swung since the fight began" }
+  },
+
+  "anytime": [
+    { "to": "stone", "when": "light > stone_light" }
+  ],
+
+  "states": {
+    "stone": {
+      "says": "By day: turns to stone, whatever it was doing, and nothing can hurt it.",
+      "ignores": ["stone"],
+      "while": { "pace": "still", "box": "stone", "untouchable": true },
+      "start": "stone.turning"
+    },
+    "stone.turning": {
+      "says": "Stiffens into stone.",
+      "do": [{ "type": "play", "clip": "turn_to_stone" }],
+      "most": 50,
+      "then": "stone.still",
+      "otherwise": "stone.still"
+    },
+    "stone.still": {
+      "says": "Stands as a statue until night.",
+      "stays": true,
+      "go": [{ "to": "wait", "when": "light < wake_light" }]
+    },
+
+    "wait": {
+      "says": "Waits by its bridge.",
+      "while": { "pace": "still", "box": "standing" },
+      "start": "wait.watch",
+      "stays": true
+    },
+    "wait.watch": {
+      "says": "Watches the road for a traveller.",
+      "stays": true,
+      "go": [{ "to": "toll", "when": "gap < ask_range and time_here >= notice_after" }]
+    },
+    "wait.paid": {
+      "says": "Lets the one who paid be, and asks nobody for a minute.",
+      "do": [{ "type": "face", "to": "traveller" }],
+      "most": "ask_again",
+      "otherwise": "wait.watch"
+    },
+
+    "toll": {
+      "says": "Steps forward and holds out its palm for a toll.",
+      "while": { "pace": "still", "box": "standing" },
+      "start": "toll.ask",
+      "most": "toll_patience",
+      "go": [
+        { "to": "wait.paid", "when": "paid" },
+        { "to": "wait", "when": "gap > leave_range" },
+        { "to": "attack", "when": "gap < toll_close" }
+      ],
+      "otherwise": "attack"
+    },
+    "toll.ask": {
+      "says": "Holds out its palm.",
+      "do": [{ "type": "play", "clip": "demand" }, { "type": "face", "to": "traveller" }],
+      "then": "toll.hold"
+    },
+    "toll.hold": {
+      "says": "Keeps its palm out and its eyes on them.",
+      "do": [{ "type": "face", "to": "traveller" }]
+    },
+
+    "attack": {
+      "says": "Fights one who would not pay: stones from afar, the club from near.",
+      "set": { "blows": 0 },
+      "while": { "box": "standing", "labels": ["attacking"] },
+      "start": [{ "to": "attack.ranged", "when": "gap > throw_from" }, { "to": "attack.close" }],
+      "stays": true,
+      "go": [{ "to": "wait", "when": "gap > leave_range" }]
+    },
+    "attack.ranged": {
+      "says": "Stands off and faces them between throws.",
+      "stays": true,
+      "while": { "pace": "still" },
+      "do": [{ "type": "face", "to": "traveller" }],
+      "go": [
+        { "to": "attack.close", "when": "gap < throw_from - 1" },
+        { "to": "attack.throw", "when": "time_here >= throw_pause" }
+      ]
+    },
+    "attack.throw": {
+      "says": "Throws a stone at them.",
+      "most": 40,
+      "otherwise": "attack.ranged",
+      "while": { "pace": "still" },
+      "do": [
+        { "type": "play", "clip": "throw_stone" },
+        { "type": "face", "to": "traveller" },
+        { "type": "shoot", "who": "traveller", "at": "release", "what": "stone", "damage": "stone_damage" }
+      ],
+      "then": "attack.ranged"
+    },
+    "attack.close": {
+      "says": "Walks up to them; throws a stone instead if there is no way.",
+      "stays": true,
+      "while": { "pace": "walk", "ways": ["walk", "wade"] },
+      "do": [{ "type": "go_to", "to": "traveller", "within": 2 }],
+      "go": [
+        { "to": "attack.club", "when": "gap < club_reach" },
+        { "to": "attack.throw", "when": "going == 'no_way'" },
+        { "to": "attack.ranged", "when": "gap > throw_from + 1 and time_here >= 20" }
+      ]
+    },
+    "attack.club": {
+      "says": "Swings its club once.",
+      "most": 40,
+      "otherwise": "attack.close",
+      "set": { "blows": "blows + 1" },
+      "while": { "pace": "still" },
+      "do": [
+        { "type": "play", "clip": "club" },
+        { "type": "face", "to": "traveller" },
+        { "type": "hit", "who": "traveller", "within": "club_reach + 0.5", "at": "strike", "damage": "club_damage", "knockback": 0.8 }
+      ],
+      "then": [{ "to": "slump", "when": "blows >= tire_after" }, { "to": "attack.close" }]
+    },
+
+    "slump": {
+      "says": "Slumps, tired, for three seconds: the time to hit it.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [{ "type": "play", "clip": "slump" }],
+      "most": 80,
+      "then": [{ "to": "wait", "when": "gap > leave_range" }, { "to": "attack" }],
+      "otherwise": "attack"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip wood file",
+  "description": "A wood: data/<namespace>/cantrip/wood/<path>.json. What the log a staff is carved from gives: bonuses, global or on a tag, and resistances for its bearer (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "logs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "logs": {
+      "$ref": "common.schema.json#/$defs/things",
+      "description": "The logs: block IDs, or one block tag. One wood for a log."
+    },
+    "bonuses": {
+      "type": "array",
+      "description": "Each global, or on a tag (an element, a theme, a delivery; one on a school is reported, not refused).",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "common.schema.json#/$defs/bonus"
+          },
+          {
+            "properties": {
+              "scope": {
+                "enum": [
+                  "global",
+                  "tag"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "resistances": {
+      "$ref": "common.schema.json#/$defs/resistances"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s2",
+  "glyph": "cantrip_test:l3",
+  "triggers": [
+    {
+      "on": "cantrip:kill",
+      "as": "caster",
+      "include_free": false,
+      "do": [
+        {
+          "piece": "cantrip:cast",
+          "spell": "cantrip_test:s2",
+          "from": "target",
+          "aim": "nearest_enemy",
+          "range": 12
+        }
+      ]
+    }
+  ]
+}

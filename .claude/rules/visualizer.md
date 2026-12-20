@@ -1,0 +1,18 @@
+---
+paths:
+  - "visualizer/**"
+  - "minecraft/local/visualizer/**"
+---
+
+# Pack visualizer lessons
+
+Loaded when a visualizer file is opened. One line per lesson: the rule, why, and when it was learned. Remove a lesson only with the author's say-so.
+
+- elkjs: never run `elk.bundled.js` inside a web worker: it sees no document, becomes the worker end and `new ELK()` fails (`_Worker is not a constructor`). Load `elk-worker.min.js` by URL (Vite `?url`) through `elk-api`. (2026-10-28)
+- A worktree has no `visualizer/node_modules`: to type-check there, copy `visualizer/` to a scratch folder, junction its `node_modules` to the main folder's `visualizer/node_modules` (`New-Item -ItemType Junction`) and run `node node_modules/typescript/bin/tsc --noEmit` in it; never `npx tsc`. This lifts the earlier method's limit (`tsc --ignoreConfig` on named files could not check imports of `zod` or `@/` paths); build the app after the merge. (2026-11-12, 2026-11-13)
+- d3-zoom on an SVG sized by CSS (`size-full`): give `zoom().extent()` explicitly from `getBoundingClientRect()`; the default reads `width.baseVal`, which throws "Could not resolve relative length" and took the quest book down (B-040). (2026-11-20)
+- After code edits and data rebuilds, a long-open preview tab can log "calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot()", even after a reload; a fresh tab showed no errors (2026-11-18, probably hot-reload residue). Read the console in a new tab before treating an error as real. (2026-11-18)
+- React Flow has a built-in node type named `group` that it draws as a frame: the visualizer's mod-group nodes use the type `modGroup` (`tree.tsx`, `graph.ts`) to avoid a box inside a box; renaming it `group` would bring the frame back. (2026-11-25, B-063 audit)
+- Undoing a failed optimistic save by restoring the previous mark breaks when saves overlap: re-read the file once no save is in flight, since the file on disk is the only real record (the quest catalogue tab, on branch `claude/quest-catalogue-885577`, B-065, not yet merged). (2026-11-25, B-063 audit)
+- The visualizer's port 5178 may belong to another session's dev server, which the browser tools can't reach: `preview_start` then fails "Port 5178 is already in use". Add a temporary launch entry with `-- --port 5179 --strictPort` (the preview tool may still move it on), and remove it before committing. (2026-11-22; moved here from `lessons.md`, B-063)
+- A file the app saves inside `visualizer/` reloads the page at each save: Tailwind scans every file there, and a change to a scanned file that is no module triggers a full reload, which drops the author's focus and newest typing. Add it, with its temp file, to `server.watch.ignored` in `vite.config.ts`, as for `cast-and-places.json*` (B-198; `biome-picks.json` is not listed there, not checked). Test a tab that filters by what the author types with a filter on. (2026-12-14)

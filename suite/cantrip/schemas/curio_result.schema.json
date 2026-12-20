@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip curio result file",
+  "description": "A curio result: data/<namespace>/cantrip/curio_result/<path>.json. A worn item that adds to every one of a named effect (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "items",
+    "effect",
+    "do"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "items": {
+      "$ref": "common.schema.json#/$defs/things",
+      "description": "The items: IDs, or one item tag."
+    },
+    "effect": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The named effect it adds to."
+    },
+    "do": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/pieceCall"
+      },
+      "description": "The pieces run on each creature the effect reaches. A damage piece names its element and amount; in a pulsing effect nothing may stand that may not stand in a pulse."
+    }
+  }
+}

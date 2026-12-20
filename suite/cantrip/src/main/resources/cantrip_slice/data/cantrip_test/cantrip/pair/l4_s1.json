@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s1",
+  "glyph": "cantrip_test:l4",
+  "stats": {
+    "max_charges": {
+      "flat": 4
+    }
+  }
+}

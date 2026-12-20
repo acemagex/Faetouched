@@ -1,0 +1,1628 @@
+{
+ "about": "B-029: lost Dynamic Trees species and their host biomes. Edit here, then run node tools/apply-tree-hosts.js (knowledge/proposals/tree-hosts.md, \"Staying rerunnable\").",
+ "approved": {
+  "by": "human:acemagex",
+  "at": "2026-11-19",
+  "draft_export": "2026-11-18T21:21:36.607Z"
+ },
+ "settings": {
+  "biomesoplenty:field": {
+   "keep": 0.5
+  },
+  "biomesoplenty:floodplain": {
+   "keep": 0.15
+  },
+  "biomesoplenty:hot_springs": {
+   "keep": 0.5
+  },
+  "biomesoplenty:mediterranean_forest": {
+   "keep": 0.5
+  },
+  "biomesoplenty:pumpkin_patch": {
+   "keep": 0.5
+  },
+  "biomesoplenty:rainforest": {
+   "keep": 0.5
+  },
+  "biomesoplenty:shrubland": {
+   "keep": 0.5
+  },
+  "biomesoplenty:snowblossom_grove": {
+   "keep": 0.5
+  },
+  "biomesoplenty:snowy_maple_woods": {
+   "keep": 0.5
+  },
+  "biomesoplenty:volcanic_plains": {
+   "keep": 0.5
+  },
+  "biomeswevegone:allium_shrubland": {
+   "keep": 0.5
+  },
+  "biomeswevegone:amaranth_grassland": {
+   "keep": 0.5
+  },
+  "biomeswevegone:araucaria_savanna": {
+   "keep": 0.5
+  },
+  "biomeswevegone:atacama_outback": {
+   "keep": 0.5
+  },
+  "biomeswevegone:crag_gardens": {
+   "keep": 0.5
+  },
+  "biomeswevegone:ebony_woods": {
+   "keep": 0.5
+  },
+  "biomeswevegone:forgotten_forest": {
+   "keep": 0.5
+  },
+  "biomeswevegone:frosted_taiga": {
+   "keep": 0.5
+  },
+  "biomeswevegone:ironwood_gour": {
+   "keep": 0.5
+  },
+  "biomeswevegone:jacaranda_jungle": {
+   "keep": 0.5
+  },
+  "biomeswevegone:pale_bog": {
+   "keep": 0.15
+  },
+  "biomeswevegone:prairie": {
+   "keep": 0.5
+  },
+  "biomeswevegone:skyris_vale": {
+   "keep": 0.5
+  },
+  "biomeswevegone:weeping_witch_forest": {
+   "keep": 0.5
+  },
+  "biomeswevegone:white_mangrove_marshes": {
+   "keep": 0.15
+  },
+  "minecraft:flower_forest": {
+   "keep": 0.5
+  },
+  "minecraft:mushroom_fields": {
+   "keep": 0.5
+  },
+  "regions_unexplored:bayou": {
+   "keep": 0.15
+  },
+  "regions_unexplored:eucalyptus_forest": {
+   "keep": 0.5
+  },
+  "regions_unexplored:frozen_pine_taiga": {
+   "keep": 0.5
+  },
+  "regions_unexplored:grassland": {
+   "keep": 0.5,
+   "chance": 0.1,
+   "weights": {
+    "dtterralith:mega_orange_pine": 0.2
+   }
+  },
+  "regions_unexplored:joshua_desert": {
+   "keep": 0.5
+  },
+  "regions_unexplored:silver_birch_forest": {
+   "keep": 0.5
+  },
+  "regions_unexplored:sparse_redwoods": {
+   "keep": 0.5
+  },
+  "regions_unexplored:towering_cliffs": {
+   "keep": 0.5
+  },
+  "regions_unexplored:willow_forest": {
+   "keep": 0.5
+  },
+  "terralith:haze_mountain": {
+   "keep": 0.5
+  },
+  "terralith:moonlight_valley": {
+   "keep": 0.5
+  },
+  "terralith:savanna_slopes": {
+   "keep": 0.5
+  },
+  "terralith:snowy_badlands": {
+   "keep": 0.5
+  },
+  "twilightforest:dark_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:dense_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:dense_mushroom_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:enchanted_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:firefly_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:forest": {
+   "keep": 0.5
+  },
+  "twilightforest:mushroom_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:spooky_forest": {
+   "keep": 0.5
+  },
+  "twilightforest:swamp": {
+   "keep": 0.15
+  }
+ },
+ "skip": {
+  "regions_unexplored:alpha_log": "No Dynamic Trees species; the author's call (2026-11-05) leaves alpha oak out.",
+  "dtterralith:mega_mirage": "Mirage trees look unfinished; the author's call (2026-11-19) removes them.",
+  "dttwilightforest:mining": "Twilight's magic trees are to be disabled and hidden pack-wide (the author's call, 2026-11-19; backlog B-037), so they get no hosts.",
+  "dttwilightforest:sorting": "Twilight's magic trees are to be disabled and hidden pack-wide (the author's call, 2026-11-19; backlog B-037), so they get no hosts.",
+  "dttwilightforest:time": "Twilight's magic trees are to be disabled and hidden pack-wide (the author's call, 2026-11-19; backlog B-037), so they get no hosts.",
+  "dttwilightforest:transformation": "Twilight's magic trees are to be disabled and hidden pack-wide (the author's call, 2026-11-19; backlog B-037), so they get no hosts."
+ },
+ "rows": [
+  {
+   "family": "dtbop:acacia_twiglet",
+   "species": ["dtbop:acacia_twiglet"],
+   "soils": {
+    "dtbop:acacia_twiglet": ["dirt_like", "sand_like"]
+   },
+   "hosts": [
+    { "id": "terralith:savanna_slopes", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:acacia_undergrowth",
+   "species": ["dtbop:acacia_undergrowth"],
+   "soils": {
+    "dtbop:acacia_undergrowth": ["dirt_like", "sand_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:volcanic_plains", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:alps_spruce",
+   "species": ["dtbop:alps_spruce"],
+   "soils": {
+    "dtbop:alps_spruce": ["dirt_like", "gravel_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:field", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:aspen",
+   "species": ["dtbop:aspen"],
+   "soils": {
+    "dtbop:aspen": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:willow_forest", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:pumpkin_patch", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:cherry_twiglet",
+   "species": ["dtbop:cherry_twiglet"],
+   "soils": {
+    "dtbop:cherry_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:forgotten_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ebony_woods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:dead",
+   "species": ["dtbop:tall_dead", "dtbop:tall_dying", "dtbop:dead", "dtbop:dying", "dtbop:infested", "dtbop:silk"],
+   "soils": {
+    "dtbop:tall_dead": ["dirt_like"],
+    "dtbop:tall_dying": ["dirt_like"],
+    "dtbop:dead": ["dirt_like", "sand_like"],
+    "dtbop:dying": ["dirt_like", "sand_like"],
+    "dtbop:infested": ["dirt_like"],
+    "dtbop:silk": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:amaranth_grassland", "ground": ["dirt_like"] },
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:fir",
+   "species": ["dtbop:fir", "dtbop:mega_fir"],
+   "soils": {
+    "dtbop:fir": ["dirt_like"],
+    "dtbop:mega_fir": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] },
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:flowering_apple_oak",
+   "species": ["dtbop:flowering_apple_oak"],
+   "soils": {
+    "dtbop:flowering_apple_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:amaranth_grassland", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:infested_oak_undergrowth",
+   "species": ["dtbop:infested_oak_undergrowth"],
+   "soils": {
+    "dtbop:infested_oak_undergrowth": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] }
+   ],
+   "note": "Only in the spooky forest, beside the silk undergrowth (the author's call, 2026-11-20)."
+  },
+  {
+   "family": "dtbop:jacaranda",
+   "species": ["dtbop:jacaranda"],
+   "soils": {
+    "dtbop:jacaranda": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:forgotten_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ebony_woods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:mangrove_twiglet",
+   "species": ["dtbop:mangrove_twiglet"],
+   "soils": {
+    "dtbop:mangrove_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:maple",
+   "species": ["dtbop:maple_twiglet", "dtbop:yellow_maple"],
+   "soils": {
+    "dtbop:maple_twiglet": ["dirt_like"],
+    "dtbop:yellow_maple": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:mini_brown_mushroom",
+   "species": ["dtbop:mini_brown_mushroom"],
+   "soils": {
+    "dtbop:mini_brown_mushroom": ["fungus_like", "nether_soil_like", "nether_like", "dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:poplar",
+   "species": ["dtbop:poplar"],
+   "soils": {
+    "dtbop:poplar": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:rainbow_birch",
+   "species": ["dtbop:rainbow_birch"],
+   "soils": {
+    "dtbop:rainbow_birch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] },
+    { "id": "biomesoplenty:snowblossom_grove", "ground": ["dirt_like", "snow_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:redwood",
+   "species": ["dtbop:redwood", "dtbop:small_redwood"],
+   "soils": {
+    "dtbop:redwood": ["dirt_like"],
+    "dtbop:small_redwood": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:forgotten_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ebony_woods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:silk_undergrowth",
+   "species": ["dtbop:silk_undergrowth"],
+   "soils": {
+    "dtbop:silk_undergrowth": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] }
+   ],
+   "note": "Only in the spooky forest: the author's call, 2026-11-19."
+  },
+  {
+   "family": "dtbop:snowblossom_twiglet",
+   "species": ["dtbop:snowblossom_twiglet"],
+   "soils": {
+    "dtbop:snowblossom_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:sparse_acacia",
+   "species": ["dtbop:sparse_acacia"],
+   "soils": {
+    "dtbop:sparse_acacia": ["dirt_like", "sand_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:volcanic_plains", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:spruce_twiglet",
+   "species": ["dtbop:spruce_twiglet"],
+   "soils": {
+    "dtbop:spruce_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:ironwood_gour", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:araucaria_savanna", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:spruce_undergrowth",
+   "species": ["dtbop:spruce_undergrowth"],
+   "soils": {
+    "dtbop:spruce_undergrowth": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:towering_cliffs", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:crag_gardens", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbop:willow",
+   "species": ["dtbop:cypress_willow", "dtbop:willow"],
+   "soils": {
+    "dtbop:cypress_willow": ["water_like", "dirt_like", "mud_like"],
+    "dtbop:willow": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:ancient_birch",
+   "species": ["dtbwg:ancient_birch"],
+   "soils": {
+    "dtbwg:ancient_birch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:forgotten_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ebony_woods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:ancient_yellow_birch",
+   "species": ["dtbwg:ancient_yellow_birch"],
+   "soils": {
+    "dtbwg:ancient_yellow_birch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:aspen",
+   "species": ["dtbwg:aspen"],
+   "soils": {
+    "dtbwg:aspen": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:silver_birch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:baobab",
+   "species": ["dtbwg:baobab"],
+   "soils": {
+    "dtbwg:baobab": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:araucaria_savanna", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ironwood_gour", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:bushy_oak",
+   "species": ["dtbwg:bushy_oak"],
+   "soils": {
+    "dtbwg:bushy_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:jacaranda_jungle", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:allium_shrubland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:canopy_dark_oak",
+   "species": ["dtbwg:canopy_dark_oak"],
+   "soils": {
+    "dtbwg:canopy_dark_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:towering_cliffs", "ground": ["dirt_like"] },
+    { "id": "twilightforest:dense_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:canopy_oak",
+   "species": ["dtbwg:canopy_oak"],
+   "soils": {
+    "dtbwg:canopy_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] },
+    { "id": "terralith:moonlight_valley", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:cika",
+   "species": ["dtbwg:cika", "dtbwg:small_cika"],
+   "soils": {
+    "dtbwg:cika": ["dirt_like"],
+    "dtbwg:small_cika": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:willow_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:cypress",
+   "species": ["dtbwg:cypress", "dtbwg:mega_cypress"],
+   "soils": {
+    "dtbwg:cypress": ["water_like", "dirt_like"],
+    "dtbwg:mega_cypress": ["water_like", "dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:dark_oak_twiglet",
+   "species": ["dtbwg:dark_oak_twiglet"],
+   "soils": {
+    "dtbwg:dark_oak_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:firefly_forest", "ground": ["dirt_like"] },
+    { "id": "twilightforest:dark_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:fir",
+   "species": ["dtbwg:fir", "dtbwg:tall_fir", "dtbwg:mega_fir"],
+   "soils": {
+    "dtbwg:fir": ["dirt_like"],
+    "dtbwg:tall_fir": ["dirt_like"],
+    "dtbwg:mega_fir": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] },
+    { "id": "terralith:haze_mountain", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:firecracker",
+   "species": ["dtbwg:firecracker"],
+   "soils": {
+    "dtbwg:firecracker": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:grassland", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:volcanic_plains", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:firecracker_twiglet",
+   "species": ["dtbwg:firecracker_twiglet"],
+   "soils": {
+    "dtbwg:firecracker_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:eucalyptus_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ironwood_gour", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:giga_blue_spruce",
+   "species": ["dtbwg:giga_blue_spruce"],
+   "soils": {
+    "dtbwg:giga_blue_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:frosted_taiga", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:snowblossom_grove", "ground": ["dirt_like", "snow_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:giga_orange_spruce",
+   "species": ["dtbwg:giga_orange_spruce"],
+   "soils": {
+    "dtbwg:giga_orange_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:giga_red_spruce",
+   "species": ["dtbwg:giga_red_spruce"],
+   "soils": {
+    "dtbwg:giga_red_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:giga_spruce",
+   "species": ["dtbwg:giga_spruce"],
+   "soils": {
+    "dtbwg:giga_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:giga_yellow_spruce",
+   "species": ["dtbwg:giga_yellow_spruce"],
+   "soils": {
+    "dtbwg:giga_yellow_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:field", "ground": ["dirt_like"] },
+    { "id": "twilightforest:enchanted_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:holly",
+   "species": ["dtbwg:holly", "dtbwg:mega_holly"],
+   "soils": {
+    "dtbwg:holly": ["dirt_like"],
+    "dtbwg:mega_holly": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:pumpkin_patch", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:maple",
+   "species": ["dtbwg:maple", "dtbwg:red_maple", "dtbwg:silver_maple"],
+   "soils": {
+    "dtbwg:maple": ["dirt_like"],
+    "dtbwg:red_maple": ["dirt_like"],
+    "dtbwg:silver_maple": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:frosted_taiga", "ground": ["dirt_like"] },
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:mega_blue_spruce",
+   "species": ["dtbwg:mega_blue_spruce"],
+   "soils": {
+    "dtbwg:mega_blue_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:frosted_taiga", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:snowblossom_grove", "ground": ["dirt_like", "snow_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:mega_orange_spruce",
+   "species": ["dtbwg:mega_orange_spruce"],
+   "soils": {
+    "dtbwg:mega_orange_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:haze_mountain", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:crag_gardens", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:mega_orchard",
+   "species": ["dtbwg:mega_orchard"],
+   "soils": {
+    "dtbwg:mega_orchard": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] },
+    { "id": "terralith:moonlight_valley", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:mega_red_spruce",
+   "species": ["dtbwg:mega_red_spruce"],
+   "soils": {
+    "dtbwg:mega_red_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:silver_birch_forest", "ground": ["dirt_like"] },
+    { "id": "minecraft:mushroom_fields", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:mega_yellow_spruce",
+   "species": ["dtbwg:mega_yellow_spruce"],
+   "soils": {
+    "dtbwg:mega_yellow_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:field", "ground": ["dirt_like"] },
+    { "id": "twilightforest:forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:northern_spruce",
+   "species": ["dtbwg:northern_spruce"],
+   "soils": {
+    "dtbwg:northern_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] },
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:oak_twiglet",
+   "species": ["dtbwg:oak_twiglet"],
+   "soils": {
+    "dtbwg:oak_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:jacaranda_jungle", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:sparse_redwoods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:orange_spruce",
+   "species": ["dtbwg:orange_spruce"],
+   "soils": {
+    "dtbwg:orange_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:pumpkin_patch", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:orchard",
+   "species": ["dtbwg:orchard"],
+   "soils": {
+    "dtbwg:orchard": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:dense_forest", "ground": ["dirt_like"] },
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:palo_verde",
+   "species": ["dtbwg:palo_verde"],
+   "soils": {
+    "dtbwg:palo_verde": ["dirt_like", "sand_like", "terracotta_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:joshua_desert", "ground": ["sand_like"] },
+    { "id": "terralith:savanna_slopes", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:pine",
+   "species": ["dtbwg:pine", "dtbwg:mega_pine"],
+   "soils": {
+    "dtbwg:pine": ["dirt_like"],
+    "dtbwg:mega_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:willow_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:poplar",
+   "species": ["dtbwg:poplar"],
+   "soils": {
+    "dtbwg:poplar": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:towering_cliffs", "ground": ["dirt_like"] },
+    { "id": "twilightforest:dark_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:redwood",
+   "species": ["dtbwg:redwood", "dtbwg:small_redwood"],
+   "soils": {
+    "dtbwg:redwood": ["dirt_like"],
+    "dtbwg:small_redwood": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "minecraft:mushroom_fields", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:crag_gardens", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:tall_orange_spruce",
+   "species": ["dtbwg:tall_orange_spruce"],
+   "soils": {
+    "dtbwg:tall_orange_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:tall_orchard",
+   "species": ["dtbwg:tall_orchard"],
+   "soils": {
+    "dtbwg:tall_orchard": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:forgotten_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ebony_woods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:willow",
+   "species": ["dtbwg:willow", "dtbwg:mega_willow", "dtbwg:sparse_willow"],
+   "soils": {
+    "dtbwg:willow": ["dirt_like", "water_like"],
+    "dtbwg:mega_willow": ["dirt_like", "water_like"],
+    "dtbwg:sparse_willow": ["dirt_like", "water_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:yellow_poplar",
+   "species": ["dtbwg:yellow_poplar"],
+   "soils": {
+    "dtbwg:yellow_poplar": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:amaranth_grassland", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:pumpkin_patch", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:yellow_spruce",
+   "species": ["dtbwg:yellow_spruce"],
+   "soils": {
+    "dtbwg:yellow_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:enchanted_forest", "ground": ["dirt_like"] },
+    { "id": "twilightforest:firefly_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:yucca",
+   "species": ["dtbwg:yucca"],
+   "soils": {
+    "dtbwg:yucca": ["dirt_like", "sand_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:joshua_desert", "ground": ["sand_like"] },
+    { "id": "biomeswevegone:atacama_outback", "ground": ["sand_like"] }
+   ]
+  },
+  {
+   "family": "dtbwg:zelkova",
+   "species": ["dtbwg:zelkova", "dtbwg:brown_zelkova"],
+   "soils": {
+    "dtbwg:zelkova": ["dirt_like"],
+    "dtbwg:brown_zelkova": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:skyris_vale", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:acacia_twiglet",
+   "species": ["dtru:acacia_twiglet"],
+   "soils": {
+    "dtru:acacia_twiglet": ["dirt_like", "sand_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:joshua_desert", "ground": ["sand_like"] },
+    { "id": "biomeswevegone:atacama_outback", "ground": ["sand_like"] }
+   ]
+  },
+  {
+   "family": "dtru:bamboo",
+   "species": ["dtru:bamboo"],
+   "soils": {
+    "dtru:bamboo": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:forgotten_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ebony_woods", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:baobab",
+   "species": ["dtru:baobab"],
+   "soils": {
+    "dtru:baobab": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:araucaria_savanna", "ground": ["dirt_like"] },
+    { "id": "terralith:savanna_slopes", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:big_apple_oak",
+   "species": ["dtru:big_apple_oak"],
+   "soils": {
+    "dtru:big_apple_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:willow_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:blackwood",
+   "species": ["dtru:blackwood"],
+   "soils": {
+    "dtru:blackwood": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:sparse_redwoods", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:eucalyptus_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:cypress",
+   "species": ["dtru:mega_cypress", "dtru:cypress"],
+   "soils": {
+    "dtru:mega_cypress": ["water_like", "dirt_like"],
+    "dtru:cypress": ["water_like", "dirt_like", "mud_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] },
+    { "id": "twilightforest:swamp", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:dead",
+   "species": ["dtru:dead"],
+   "soils": {
+    "dtru:dead": ["dirt_like", "sand_like", "water_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] },
+    { "id": "twilightforest:swamp", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:flowering_undergrowth",
+   "species": ["dtru:flowering_undergrowth"],
+   "soils": {
+    "dtru:flowering_undergrowth": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:eucalyptus_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:crag_gardens", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:kapok",
+   "species": ["dtru:kapok"],
+   "soils": {
+    "dtru:kapok": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:eucalyptus_forest", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:rainforest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:larch",
+   "species": ["dtru:larch", "dtru:golden_larch"],
+   "soils": {
+    "dtru:larch": ["dirt_like"],
+    "dtru:golden_larch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] },
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:maple",
+   "species": ["dtru:maple", "dtru:orange_maple", "dtru:red_maple"],
+   "soils": {
+    "dtru:maple": ["dirt_like"],
+    "dtru:orange_maple": ["dirt_like"],
+    "dtru:red_maple": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowblossom_grove", "ground": ["dirt_like", "snow_like"] },
+    { "id": "regions_unexplored:silver_birch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:palm",
+   "species": ["dtru:short_palm"],
+   "soils": {
+    "dtru:short_palm": ["dirt_like", "sand_like"]
+   },
+   "hosts": [
+    { "id": "minecraft:mushroom_fields", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:crag_gardens", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:pine",
+   "species": ["dtru:dead_pine", "dtru:mega_pine"],
+   "soils": {
+    "dtru:dead_pine": ["dirt_like", "snow_like"],
+    "dtru:mega_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:field", "ground": ["dirt_like"] },
+    { "id": "terralith:haze_mountain", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:short_jungle",
+   "species": ["dtru:short_jungle"],
+   "soils": {
+    "dtru:short_jungle": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:eucalyptus_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:jacaranda_jungle", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:silver_birch",
+   "species": ["dtru:enchanted_birch"],
+   "soils": {
+    "dtru:enchanted_birch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:silver_birch_forest", "ground": ["dirt_like"] },
+    { "id": "twilightforest:forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:small_blue_bioshroom",
+   "species": ["dtru:small_blue_bioshroom"],
+   "soils": {
+    "dtru:small_blue_bioshroom": ["any"]
+   },
+   "hosts": [
+    { "id": "twilightforest:mushroom_forest", "ground": ["dirt_like"] }
+   ],
+   "note": "Only in Twilight's mushroom forest: the small bioshrooms looked out of place elsewhere (the author's call, 2026-11-20)."
+  },
+  {
+   "family": "dtru:small_pink_bioshroom",
+   "species": ["dtru:small_pink_bioshroom"],
+   "soils": {
+    "dtru:small_pink_bioshroom": ["any"]
+   },
+   "hosts": [
+    { "id": "twilightforest:mushroom_forest", "ground": ["dirt_like"] }
+   ],
+   "note": "Only in Twilight's mushroom forest: the small bioshrooms looked out of place elsewhere (the author's call, 2026-11-20)."
+  },
+  {
+   "family": "dtru:socotra",
+   "species": ["dtru:socotra"],
+   "soils": {
+    "dtru:socotra": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:araucaria_savanna", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ironwood_gour", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:spruce_twiglet",
+   "species": ["dtru:spruce_twiglet"],
+   "soils": {
+    "dtru:spruce_twiglet": ["dirt_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:frozen_pine_taiga", "ground": ["snow_like"] },
+    { "id": "regions_unexplored:grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtru:tall_spruce",
+   "species": ["dtru:tall_spruce"],
+   "soils": {
+    "dtru:tall_spruce": ["dirt_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:frozen_pine_taiga", "ground": ["snow_like"] },
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] }
+   ]
+  },
+  {
+   "family": "dtru:twisting_birch",
+   "species": ["dtru:twisting_birch"],
+   "soils": {
+    "dtru:twisting_birch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:enchanted_forest", "ground": ["dirt_like"] },
+    { "id": "twilightforest:forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:acacia_bush",
+   "species": ["dtterralith:acacia_bush"],
+   "soils": {
+    "dtterralith:acacia_bush": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:savanna_slopes", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ironwood_gour", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:acacia_twiglet",
+   "species": ["dtterralith:acacia_twiglet"],
+   "soils": {
+    "dtterralith:acacia_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:savanna_slopes", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:volcanic_plains", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:big_spruce",
+   "species": ["dtterralith:big_spruce"],
+   "soils": {
+    "dtterralith:big_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:frosted_taiga", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:birch_pine",
+   "species": ["dtterralith:birch_pine"],
+   "soils": {
+    "dtterralith:birch_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:haze_mountain", "ground": ["dirt_like"] },
+    { "id": "terralith:moonlight_valley", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:black_poplar",
+   "species": ["dtterralith:black_poplar"],
+   "soils": {
+    "dtterralith:black_poplar": ["dirt_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:frozen_pine_taiga", "ground": ["snow_like"] },
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:canopy_spruce",
+   "species": ["dtterralith:canopy_spruce"],
+   "soils": {
+    "dtterralith:canopy_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:moonlight_valley", "ground": ["dirt_like"] },
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:cedar",
+   "species": ["dtterralith:cedar"],
+   "soils": {
+    "dtterralith:cedar": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:pumpkin_patch", "ground": ["dirt_like"] },
+    { "id": "twilightforest:firefly_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:creeping_juniper",
+   "species": ["dtterralith:creeping_juniper"],
+   "soils": {
+    "dtterralith:creeping_juniper": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:amaranth_grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:dead_mangrove",
+   "species": ["dtterralith:dead_mangrove"],
+   "soils": {
+    "dtterralith:dead_mangrove": ["dirt_like", "mud_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:swamp", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:dead_oak",
+   "species": ["dtterralith:dead_oak"],
+   "soils": {
+    "dtterralith:dead_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:dwarf_pine",
+   "species": ["dtterralith:dwarf_pine"],
+   "soils": {
+    "dtterralith:dwarf_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:allium_shrubland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:dwarf_spruce",
+   "species": ["dtterralith:dwarf_spruce"],
+   "soils": {
+    "dtterralith:dwarf_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:enchanted_forest", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:giga_spruce",
+   "species": ["dtterralith:giga_spruce"],
+   "soils": {
+    "dtterralith:giga_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] },
+    { "id": "biomesoplenty:snowblossom_grove", "ground": ["dirt_like", "snow_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:larch",
+   "species": ["dtterralith:larch"],
+   "soils": {
+    "dtterralith:larch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:field", "ground": ["dirt_like"] },
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:large_swamp_oak",
+   "species": ["dtterralith:large_swamp_oak"],
+   "soils": {
+    "dtterralith:large_swamp_oak": ["dirt_like", "water_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:lush_mangrove",
+   "species": ["dtterralith:lush_mangrove"],
+   "soils": {
+    "dtterralith:lush_mangrove": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:forest", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:field", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:maple",
+   "species": ["dtterralith:maple"],
+   "soils": {
+    "dtterralith:maple": ["dirt_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:frozen_pine_taiga", "ground": ["snow_like"] },
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:mega_big_spruce",
+   "species": ["dtterralith:mega_big_spruce"],
+   "soils": {
+    "dtterralith:mega_big_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:willow_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:towering_cliffs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:mega_larch",
+   "species": ["dtterralith:mega_larch"],
+   "soils": {
+    "dtterralith:mega_larch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:haze_mountain", "ground": ["dirt_like"] },
+    { "id": "twilightforest:dense_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:mega_orange_pine",
+   "species": ["dtterralith:mega_orange_pine"],
+   "soils": {
+    "dtterralith:mega_orange_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:enchanted_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:mega_red_pine",
+   "species": ["dtterralith:mega_red_pine"],
+   "soils": {
+    "dtterralith:mega_red_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:dark_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:silver_birch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:northern_spruce",
+   "species": ["dtterralith:northern_spruce"],
+   "soils": {
+    "dtterralith:northern_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:pumpkin_patch", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:weeping_witch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:oak_twiglet",
+   "species": ["dtterralith:oak_twiglet"],
+   "soils": {
+    "dtterralith:oak_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:araucaria_savanna", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:volcanic_plains", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:orange_pine",
+   "species": ["dtterralith:orange_pine"],
+   "soils": {
+    "dtterralith:orange_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:spooky_forest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:frosted_taiga", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:red_pine",
+   "species": ["dtterralith:red_pine"],
+   "soils": {
+    "dtterralith:red_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:prairie", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:red_shrub",
+   "species": ["dtterralith:red_shrub"],
+   "soils": {
+    "dtterralith:red_shrub": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:willow_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:sakura_undergrowth",
+   "species": ["dtterralith:sakura_undergrowth"],
+   "soils": {
+    "dtterralith:sakura_undergrowth": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:moonlight_valley", "ground": ["dirt_like"] },
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:scruffy_pine",
+   "species": ["dtterralith:scruffy_pine"],
+   "soils": {
+    "dtterralith:scruffy_pine": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:jacaranda_jungle", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:amaranth_grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:scruffy_swamp_mangrove",
+   "species": ["dtterralith:scruffy_swamp_mangrove"],
+   "soils": {
+    "dtterralith:scruffy_swamp_mangrove": ["dirt_like", "water_like", "mud_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:swamp", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:floodplain", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:scruffy_swamp_oak",
+   "species": ["dtterralith:scruffy_swamp_oak"],
+   "soils": {
+    "dtterralith:scruffy_swamp_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:swamp", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:silverleaf_poplar",
+   "species": ["dtterralith:silverleaf_poplar"],
+   "soils": {
+    "dtterralith:silverleaf_poplar": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:amaranth_grassland", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:small_acacia",
+   "species": ["dtterralith:small_acacia"],
+   "soils": {
+    "dtterralith:small_acacia": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:savanna_slopes", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:ironwood_gour", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:sparse_acacia",
+   "species": ["dtterralith:sparse_acacia"],
+   "soils": {
+    "dtterralith:sparse_acacia": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:araucaria_savanna", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:volcanic_plains", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:sparse_spruce",
+   "species": ["dtterralith:sparse_spruce"],
+   "soils": {
+    "dtterralith:sparse_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:shrubland", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:snowblossom_grove", "ground": ["dirt_like", "snow_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:sparse_swamp_mangrove",
+   "species": ["dtterralith:sparse_swamp_mangrove"],
+   "soils": {
+    "dtterralith:sparse_swamp_mangrove": ["dirt_like", "water_like", "mud_like", "snow_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:floodplain", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:sparse_swamp_oak",
+   "species": ["dtterralith:sparse_swamp_oak"],
+   "soils": {
+    "dtterralith:sparse_swamp_oak": ["dirt_like", "water_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:bayou", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:spruce_twiglet",
+   "species": ["dtterralith:spruce_twiglet"],
+   "soils": {
+    "dtterralith:spruce_twiglet": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:snowy_maple_woods", "ground": ["dirt_like", "snow_like"] },
+    { "id": "biomesoplenty:hot_springs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:taiga_birch",
+   "species": ["dtterralith:taiga_birch"],
+   "soils": {
+    "dtterralith:taiga_birch": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:mediterranean_forest", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:silver_birch_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:windswept_jungle",
+   "species": ["dtterralith:windswept_jungle"],
+   "soils": {
+    "dtterralith:windswept_jungle": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "biomesoplenty:rainforest", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:crag_gardens", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dtterralith:windswept_spruce",
+   "species": ["dtterralith:windswept_spruce"],
+   "soils": {
+    "dtterralith:windswept_spruce": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "terralith:moonlight_valley", "ground": ["dirt_like"] },
+    { "id": "minecraft:flower_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dttwilightforest:mushgloom",
+   "species": ["dttwilightforest:mushgloom"],
+   "soils": {
+    "dttwilightforest:mushgloom": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "twilightforest:mushroom_forest", "ground": ["dirt_like"] },
+    { "id": "twilightforest:dense_mushroom_forest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dynamictrees:azalea",
+   "species": ["dynamictrees:azalea"],
+   "soils": {
+    "dynamictrees:azalea": ["dirt_like", "sand_like", "snow_like", "terracotta_like"]
+   },
+   "hosts": [
+    { "id": "terralith:snowy_badlands", "ground": ["sand_like"] },
+    { "id": "regions_unexplored:frozen_pine_taiga", "ground": ["snow_like"] }
+   ]
+  },
+  {
+   "family": "dynamictrees:dark_oak",
+   "species": ["dynamictrees:dark_oak"],
+   "soils": {
+    "dynamictrees:dark_oak": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:sparse_redwoods", "ground": ["dirt_like"] },
+    { "id": "regions_unexplored:towering_cliffs", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dynamictrees:mangrove",
+   "species": ["dynamictrees:mangrove"],
+   "soils": {
+    "dynamictrees:mangrove": ["dirt_like", "mud_like", "water_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:white_mangrove_marshes", "ground": ["dirt_like"] },
+    { "id": "biomeswevegone:pale_bog", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dynamictrees:mega_jungle",
+   "species": ["dynamictrees:mega_jungle"],
+   "soils": {
+    "dynamictrees:mega_jungle": ["dirt_like"]
+   },
+   "hosts": [
+    { "id": "regions_unexplored:eucalyptus_forest", "ground": ["dirt_like"] },
+    { "id": "biomesoplenty:rainforest", "ground": ["dirt_like"] }
+   ]
+  },
+  {
+   "family": "dynamictreesplus:cactus",
+   "species": ["dynamictreesplus:mega_cactus"],
+   "soils": {
+    "dynamictreesplus:mega_cactus": ["sand_like"]
+   },
+   "hosts": [
+    { "id": "biomeswevegone:atacama_outback", "ground": ["sand_like"] },
+    { "id": "regions_unexplored:joshua_desert", "ground": ["sand_like"] }
+   ]
+  }
+ ],
+ "drops": {
+  "terralith:mirage_isles": {
+   "species": ["dtterralith:mirage"],
+   "why": "Mirage trees look unfinished; the author's call (2026-11-19) removes them."
+  }
+ },
+ "pack_wide": {
+  "chance_scale": 0.5,
+  "scope": "hosts",
+  "except": ["regions_unexplored:grassland"],
+  "why": "Trees grew far too thick; the author's call (2026-11-19): half the chance, keeping each biome's mix, but RU's grassland. Claude first applied it to every overworld biome; the author narrowed it to the hosts, for now (2026-11-19)."
+ }
+}

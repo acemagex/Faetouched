@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All rights reserved"
+
+[[mods]]
+modId="faetouched_mobdump"
+version="1.0.0"
+displayName="Faetouched mob dump"
+description="A one-off tool for the Faetouched pack visualizer: /mobdump writes every mob's mesh, stats and baked idle and walk frames to local/visualizer/mobs/. Not part of the pack."
+
+[[dependencies.faetouched_mobdump]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.faetouched_mobdump]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="CLIENT"

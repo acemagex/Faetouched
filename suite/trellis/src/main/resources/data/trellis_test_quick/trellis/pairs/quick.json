@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "pairs": [
+    { "parents": ["trellis_test_quick:ash", "trellis_test_quick:bell"], "child": "trellis_test_quick:elder" }
+  ]
+}

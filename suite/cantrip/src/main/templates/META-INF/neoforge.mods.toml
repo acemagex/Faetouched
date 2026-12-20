@@ -1,0 +1,43 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+# A placeholder until the author chooses a licence (suite/README.md).
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+# No [[mixins]]: Cantrip has none.
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+# The one suite mod Cantrip depends on (tools/suite.js check: only Heddle). 0.11 is the first that says what a player wears.
+[[dependencies.${mod_id}]]
+modId="heddle"
+type="required"
+versionRange="[0.11,)"
+ordering="AFTER"
+side="BOTH"
+
+# The workstation's screen and menu are made of its parts (from 0.5.0; the author: "Cantrip's screens can rest on LDLib2.").
+[[dependencies.${mod_id}]]
+modId="ldlib2"
+type="required"
+versionRange="[2.2.49,)"
+ordering="AFTER"
+side="BOTH"

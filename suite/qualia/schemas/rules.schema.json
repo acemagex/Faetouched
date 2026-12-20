@@ -1,0 +1,596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle Rule (with Qualia Types)",
+  "description": "A Heddle rule (condition, quantity or outcome) extended with Qualia's five rule types: qualia:quale, qualia:quale_is, qualia:set_quale, qualia:set_quale_from_score and qualia:set_quale_from_number.",
+  "allOf": [
+    {
+      "$ref": "../../heddle/schemas/rule.schema.json"
+    },
+    {
+      "if": { "type": "array" },
+      "then": {
+        "items": { "$ref": "#/$defs/outcome" }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "type": { "const": "qualia:quale" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/qualiaQuale" }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "type": { "const": "qualia:quale_is" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/qualiaQualeIs" }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "type": { "const": "qualia:set_quale" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/qualiaSetQuale" }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "type": { "const": "qualia:set_quale_from_score" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/qualiaSetQualeFromScore" }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "type": { "const": "qualia:set_quale_from_number" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/qualiaSetQualeFromNumber" }
+    },
+    { "$ref": "#/$defs/recurseConditionContainers" },
+    { "$ref": "#/$defs/recurseQuantityContainers" },
+    { "$ref": "#/$defs/recurseOutcomeContainers" },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "type": { "enum": ["if", "heddle:if"] } },
+        "required": ["type"]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "condition": { "$ref": "#/$defs/condition" },
+              "then": { "$ref": "#/$defs/quantity" },
+              "else": { "$ref": "#/$defs/quantity" }
+            }
+          },
+          {
+            "properties": {
+              "condition": { "$ref": "#/$defs/condition" },
+              "then": { "$ref": "#/$defs/outcome" },
+              "else": { "$ref": "#/$defs/outcome" }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "ruleCarrier": {
+      "type": "string",
+      "enum": ["item", "fluid", "entity"],
+      "description": "Optional carrier to read or write: \"item\", \"fluid\" or \"entity\" (\"gas\" is not accepted here)."
+    },
+    "outputsList": {
+      "type": "array",
+      "description": "Optional list of 0-based stack output indices to write (for a quale on both items and fluids, carrier must also be named; refused with carrier \"entity\").",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      }
+    },
+    "qualiaQuale": {
+      "title": "qualia:quale (Quantity)",
+      "description": "Reads a quale's value as a number (default when not stored). Answers on a client.",
+      "required": ["quale"],
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The ID of the quale to read (namespace:path)."
+        },
+        "carrier": {
+          "$ref": "#/$defs/ruleCarrier"
+        }
+      }
+    },
+    "qualiaQualeIs": {
+      "title": "qualia:quale_is (Condition)",
+      "description": "Tests a quale against exactly one test offered by its shape (at_least, at_most, exactly, has, lacks, or a custom shape's test). Answers on a client.",
+      "required": ["quale"],
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The ID of the quale to test (namespace:path)."
+        },
+        "carrier": {
+          "$ref": "#/$defs/ruleCarrier"
+        },
+        "reason": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/reason",
+          "description": "Optional translation key or text component replacing this condition's own reason when it says no."
+        },
+        "at_least": {
+          "description": "Ordered shapes (levels, percentage, number): holds when the value is at least this value."
+        },
+        "at_most": {
+          "description": "Ordered shapes (levels, percentage, number): holds when the value is at most this value."
+        },
+        "exactly": {
+          "description": "Any shape: holds when the value equals this value exactly."
+        },
+        "has": {
+          "description": "Labels shape: one label name, or a list of label names that must all be present."
+        },
+        "lacks": {
+          "type": "string",
+          "description": "Labels shape: one label name (never a list) that must not be present."
+        },
+        "mode": false,
+        "value": false,
+        "score": false,
+        "outputs": false,
+        "stored": false
+      },
+      "allOf": [
+        {
+          "not": {
+            "type": "object",
+            "properties": {
+              "type": true,
+              "quale": true,
+              "carrier": true,
+              "subject": true,
+              "reason": true
+            },
+            "patternProperties": {
+              "^heddle_": true
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "not": {
+            "anyOf": [
+              { "required": ["at_least", "at_most"] },
+              { "required": ["at_least", "exactly"] },
+              { "required": ["at_least", "has"] },
+              { "required": ["at_least", "lacks"] },
+              { "required": ["at_most", "exactly"] },
+              { "required": ["at_most", "has"] },
+              { "required": ["at_most", "lacks"] },
+              { "required": ["exactly", "has"] },
+              { "required": ["exactly", "lacks"] },
+              { "required": ["has", "lacks"] }
+            ]
+          }
+        }
+      ]
+    },
+    "noOutputsOnEntity": {
+      "if": {
+        "type": "object",
+        "properties": { "carrier": { "const": "entity" } },
+        "required": ["carrier"]
+      },
+      "then": {
+        "not": { "required": ["outputs"] }
+      }
+    },
+    "qualiaSetQuale": {
+      "title": "qualia:set_quale (Outcome)",
+      "description": "Sets a quale on the outputs (or entity) to an exact written value, using a write mode the shape offers.",
+      "required": ["quale", "value"],
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The ID of the quale to write (namespace:path)."
+        },
+        "carrier": {
+          "$ref": "#/$defs/ruleCarrier"
+        },
+        "outputs": {
+          "$ref": "#/$defs/outputsList"
+        },
+        "mode": {
+          "description": "Optional write mode offered by the shape: \"replace\" (default), \"add\" or \"remove\" on labels, or a custom shape's write mode.",
+          "anyOf": [
+            { "enum": ["replace", "add", "remove"] },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "value": {
+          "description": "The value to write, formatted as the quale's shape writes values (writing the default clears the stored value)."
+        }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/noOutputsOnEntity" }
+      ]
+    },
+    "qualiaSetQualeFromScore": {
+      "title": "qualia:set_quale_from_score (Outcome)",
+      "description": "Sets a quale from the context's score (or a score quantity clamped to 0..1) landed through the shape.",
+      "required": ["quale"],
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The ID of the quale to write (namespace:path)."
+        },
+        "carrier": {
+          "$ref": "#/$defs/ruleCarrier"
+        },
+        "outputs": {
+          "$ref": "#/$defs/outputsList"
+        },
+        "score": {
+          "$ref": "#/$defs/quantity",
+          "description": "Optional Heddle quantity giving a score from 0 to 1 (defaults to the context's own score)."
+        }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/noOutputsOnEntity" }
+      ]
+    },
+    "qualiaSetQualeFromNumber": {
+      "title": "qualia:set_quale_from_number (Outcome)",
+      "description": "Sets a quale from any Heddle quantity, rounded down and clamped into the shape's bounds.",
+      "required": ["quale", "number"],
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The ID of the quale to write (namespace:path)."
+        },
+        "carrier": {
+          "$ref": "#/$defs/ruleCarrier"
+        },
+        "outputs": {
+          "$ref": "#/$defs/outputsList"
+        },
+        "number": {
+          "$ref": "#/$defs/quantity",
+          "description": "A Heddle quantity whose finite answer is landed onto the quale's shape."
+        }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/noOutputsOnEntity" }
+      ]
+    },
+    "recurseConditionContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["all", "heddle:all", "any", "heddle:any"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/condition" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["not", "heddle:not"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "condition": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["compare", "heddle:compare"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "left": { "$ref": "#/$defs/quantity" },
+              "right": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["chance", "heddle:chance"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "probability": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        }
+      ]
+    },
+    "recurseQuantityContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["sum", "heddle:sum"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/quantity" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["product", "heddle:product"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "factors": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/quantity" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["clamp", "heddle:clamp"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/quantity" },
+              "min": { "$ref": "#/$defs/quantity" },
+              "max": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["curve", "heddle:curve"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "input": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["min", "heddle:min", "max", "heddle:max"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "values": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/quantity" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["difference", "heddle:difference"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "left": { "$ref": "#/$defs/quantity" },
+              "right": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["quotient", "heddle:quotient"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "dividend": { "$ref": "#/$defs/quantity" },
+              "divisor": { "$ref": "#/$defs/quantity" },
+              "fallback": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["round", "heddle:round"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["random", "heddle:random"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "min": { "$ref": "#/$defs/quantity" },
+              "max": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        }
+      ]
+    },
+    "recurseOutcomeContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["sequence", "heddle:sequence"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "outcomes": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/outcome" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["pick", "heddle:pick"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "weight": { "$ref": "#/$defs/quantity" },
+                    "outcome": { "$ref": "#/$defs/outcome" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "condition": {
+      "title": "Heddle Condition (with Qualia)",
+      "description": "A Heddle condition, including qualia:quale_is.",
+      "allOf": [
+        { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "const": "qualia:quale_is" } },
+            "required": ["type"]
+          },
+          "then": { "$ref": "#/$defs/qualiaQualeIs" }
+        },
+        { "$ref": "#/$defs/recurseConditionContainers" }
+      ]
+    },
+    "quantity": {
+      "title": "Heddle Quantity (with Qualia)",
+      "description": "A Heddle quantity (or bare constant number), including qualia:quale.",
+      "allOf": [
+        { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity" },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "const": "qualia:quale" } },
+            "required": ["type"]
+          },
+          "then": { "$ref": "#/$defs/qualiaQuale" }
+        },
+        { "$ref": "#/$defs/recurseQuantityContainers" },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["if", "heddle:if"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "condition": { "$ref": "#/$defs/condition" },
+              "then": { "$ref": "#/$defs/quantity" },
+              "else": { "$ref": "#/$defs/quantity" }
+            }
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "title": "Heddle Outcome (with Qualia)",
+      "description": "A Heddle outcome (or bare list sequence), including qualia:set_quale, qualia:set_quale_from_score and qualia:set_quale_from_number.",
+      "allOf": [
+        { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome" },
+        {
+          "if": { "type": "array" },
+          "then": {
+            "items": { "$ref": "#/$defs/outcome" }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "const": "qualia:set_quale" } },
+            "required": ["type"]
+          },
+          "then": { "$ref": "#/$defs/qualiaSetQuale" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "const": "qualia:set_quale_from_score" } },
+            "required": ["type"]
+          },
+          "then": { "$ref": "#/$defs/qualiaSetQualeFromScore" }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "const": "qualia:set_quale_from_number" } },
+            "required": ["type"]
+          },
+          "then": { "$ref": "#/$defs/qualiaSetQualeFromNumber" }
+        },
+        { "$ref": "#/$defs/recurseOutcomeContainers" },
+        {
+          "if": {
+            "type": "object",
+            "properties": { "type": { "enum": ["if", "heddle:if"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "condition": { "$ref": "#/$defs/condition" },
+              "then": { "$ref": "#/$defs/outcome" },
+              "else": { "$ref": "#/$defs/outcome" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

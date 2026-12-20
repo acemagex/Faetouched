@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip gem file",
+  "description": "A gem type: data/<namespace>/cantrip/gem/<path>.json. The items that are it uncut, the one item a cut one is, and its colour; its cuts are the spells that name it (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "raw",
+    "cut",
+    "colour"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "raw": {
+      "$ref": "common.schema.json#/$defs/things",
+      "description": "The items that are this gem uncut: item IDs, or one item tag. Two gem types may not share one."
+    },
+    "cut": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The item a cut gem of this type is; no two gem types share it."
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "#RRGGBB."
+    }
+  }
+}

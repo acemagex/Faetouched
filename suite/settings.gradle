@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+// No foojay toolchain resolver: tools/suite.js hands Gradle the JDK 21 it found
+// (Prism's, through tools/fixes.js's findJdk), so a build never downloads a JDK on its own.
+
+rootProject.name = 'suite'
+
+// The suite's mods, one subproject each. To add a mod: add its ID here and to SUITE_MODS in
+// tools/suite.js, and give it a folder like heddle/ (suite/README.md, "Adding a mod").
+include 'heddle', 'qualia', 'knack', 'stint', 'cantrip', 'trellis', 'lode', 'tendon'

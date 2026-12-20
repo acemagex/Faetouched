@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trellis weed type",
+  "description": "A weed type: data/<namespace>/trellis/weed/<path>.json (suite/trellis/docs/data-formats.md). Times are seconds of the simulation's time.",
+  "type": "object",
+  "required": ["format", "grade", "fertility", "health", "damage"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "grade": { "enum": ["easy", "medium", "hard"], "description": "Shown; the tiers' mixes decide where it comes." },
+    "fertility": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between its spreads to an empty neighbour." },
+    "health": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Scythe uses to clear it." },
+    "damage": { "type": "integer", "minimum": 0, "maximum": 20, "description": "Extra seconds a second taken from each cardinally adjacent plant's water." },
+    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model (segment 10's)." }
+  }
+}

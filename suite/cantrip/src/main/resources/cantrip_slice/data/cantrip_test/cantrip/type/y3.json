@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:silverfish"
+  ],
+  "resistances": {
+    "cantrip:arcane": 50,
+    "cantrip:fire": -25
+  }
+}

@@ -1,0 +1,377 @@
+// Tests for tools/headless-slots.js (B-143): the slot lock, stale locks, the wait and its timeout, the queue, the cap,
+// the memory rule with faked figures, and a race between two processes started at the same moment, with a control
+// that turns the guards off and must see two holders. No server is started.
+//   node tools/test-headless-slots.js
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+const s = require('./headless-slots.js');
+
+let passed = 0;
+let failed = 0;
+const roots = [];
+const tmp = () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'slots-test-'));
+  roots.push(d);
+  return d;
+};
+async function test(name, fn) {
+  try {
+    await fn();
+    passed++;
+  } catch (e) {
+    failed++;
+    console.error(`FAIL ${name}\n  ${e.stack}`);
+  }
+}
+
+const TOOL = 'node C:/x/tools/headless-test.js run --flat';
+const SERVER = 'java -Xmx6G -Dfaetouched.slot=pack-1 @libraries/net/neoforged/neoforge/21.1.265/win_args.txt nogui';
+const me = { pid: process.pid, name: 'node.exe', cmd: TOOL };
+const quiet = () => {};
+// A clock that moves only when the code under test sleeps.
+function fakeClock(start = 1700000000000) {
+  const c = { t: start, sleeps: 0 };
+  c.now = () => c.t;
+  c.sleep = async (ms) => {
+    c.sleeps++;
+    c.t += ms;
+    if (c.onSleep) c.onSleep(c);
+  };
+  return c;
+}
+const roomy = { freemem: () => 20, totalmem: () => 31 };
+// Files dated a minute back, so the code judges them by the process list (a file newer than the list is kept).
+const backdate = (file, ms = 60000) => {
+  const t = new Date(Date.now() - ms);
+  fs.utimesSync(file, t, t);
+};
+function writeLock(scratch, slot, lock) {
+  fs.mkdirSync(path.join(scratch, 'slots'), { recursive: true });
+  fs.writeFileSync(s.lockFile(scratch, slot), JSON.stringify(Object.assign({ slot, command: 'run', toolPid: 999999991, serverPid: null, heapGb: 6, reserveGb: 7.5, started: '2026-12-13T01:00:00.000Z' }, lock)));
+  backdate(s.lockFile(scratch, slot));
+}
+
+(async () => {
+  await test('memory rule: budget and free memory, with faked figures (and controls that must refuse)', () => {
+    // A server that holds its whole reserve, and one that has just started (half a GB so far).
+    const grown = (slot) => ({ slot, reserveGb: 7.5, heldGb: 7.5 });
+    const young = (slot) => ({ slot, reserveGb: 7.5, heldGb: 0.5 });
+    // Nothing running, 19.2 free of 31.1 (the machine on 2026-12-12): a pack run fits.
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [], unmanaged: [], freeGb: 19.2, totalGb: 31.1 }).ok, true);
+    // 15 GB free: enough beside a first server that has grown to its reserve (already out of the 15), but not beside
+    // one that may still take 7 GB of those 15.
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [grown('pack-1')], unmanaged: [], freeGb: 15, totalGb: 31.1 }).ok, true);
+    const v = s.memoryVerdict({ reserveGb: 7.5, locks: [young('pack-1')], unmanaged: [], freeGb: 15, totalGb: 31.1 });
+    assert.strictEqual(v.ok, false);
+    assert.match(v.why, /15\.0 GB free, 7\.0 GB of it still to be taken by servers already running or starting/);
+    // The same holds for an older copy's server, by the memory its process holds.
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [], unmanaged: [{ pid: 5, reserveGb: 7.5, heldGb: 0.5 }], freeGb: 15, totalGb: 31.1 }).ok, false);
+    // Control: too little free memory.
+    assert.match(s.memoryVerdict({ reserveGb: 7.5, locks: [], unmanaged: [], freeGb: 11, totalGb: 31.1 }).why, /11\.0 GB free: a 7\.5 GB server wants 11\.5 GB/);
+    // The budget: three pack runs (22.5) fit 31.1 - 8; a fourth server (a bare one, 3.5) does not.
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [grown('pack-1'), grown('pack-2')], unmanaged: [], freeGb: 30, totalGb: 31.1 }).ok, true);
+    const b = s.memoryVerdict({ reserveGb: 3.5, locks: [grown('pack-1'), grown('pack-2'), grown('pack-3')], unmanaged: [], freeGb: 30, totalGb: 31.1 });
+    assert.strictEqual(b.ok, false);
+    assert.match(b.why, /over the budget of 23\.1 GB/);
+    // An older copy's server counts in the budget too.
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [grown('pack-1'), grown('pack-2')], unmanaged: [{ pid: 5, reserveGb: 7.5, heldGb: 7.5 }], freeGb: 30, totalGb: 31.1 }).ok, false);
+    // heldGb reads a lock's server from the process list.
+    assert.strictEqual(s.heldGb([{ pid: 7, memGb: 2.5 }], 7), 2.5);
+    assert.strictEqual(s.heldGb([{ pid: 7, memGb: 2.5 }], null), 0);
+  });
+
+  await test('servers of older copies are found by command line, with their heaps', () => {
+    assert.strictEqual(s.xmxGb('java -Xmx6G @x'), 6);
+    assert.strictEqual(s.xmxGb('java -Xmx3072m @x'), 3);
+    assert.strictEqual(s.xmxGb('java @x'), null);
+    const procs = [
+      { pid: 10, name: 'java.exe', cmd: 'java -Xmx4G @libraries/net/neoforged/neoforge/21.1.265/win_args.txt nogui' },
+      { pid: 11, name: 'java.exe', cmd: SERVER },
+      { pid: 12, name: 'java.exe', cmd: 'java -Xmx12G -cp x net.neoforged.fml.startup.Client --assetIndex 17' },
+      { pid: 13, name: 'java.exe', cmd: 'java -Xmx6G @libraries/net/neoforged/neoforge/21.1.265/win_args.txt nogui' },
+    ];
+    assert.deepStrictEqual(s.unmanagedServers(procs, [{ serverPid: 13 }]), [{ pid: 10, reserveGb: 4 + s.NONHEAP_GB, heldGb: 0 }]);
+  });
+
+  await test('stale locks are cleared; live ones and unreadable command lines are kept', () => {
+    const scratch = tmp();
+    const notes = [];
+    writeLock(scratch, 'pack-1', { toolPid: 999999991 }); // gone
+    writeLock(scratch, 'pack-2', { toolPid: process.pid }); // alive, but now another program (pid reuse)
+    writeLock(scratch, 'pack-3', { toolPid: 4242 }); // alive and this tool
+    writeLock(scratch, 'bare', { toolPid: 999999992, serverPid: 4343 }); // its tool is gone, its server is not
+    const procs = [
+      { pid: process.pid, name: 'node.exe', cmd: 'node some-other-script.js' },
+      { pid: 4242, name: 'node.exe', cmd: TOOL },
+      { pid: 4343, name: 'java.exe', cmd: SERVER },
+    ];
+    const live = s.liveLocks(scratch, procs, (x) => notes.push(x));
+    assert.deepStrictEqual(live.map((l) => l.slot).sort(), ['bare', 'pack-3']);
+    assert.strictEqual(fs.existsSync(s.lockFile(scratch, 'pack-1')), false);
+    assert.strictEqual(fs.existsSync(s.lockFile(scratch, 'pack-2')), false);
+    assert.strictEqual(notes.length, 2);
+    assert.match(notes.join('\n'), /removed a stale lock on slot pack-1/);
+    // A process whose command line can't be read counts as running: the safe side.
+    writeLock(scratch, 'pack-1', { toolPid: 5555 });
+    assert.ok(s.liveLocks(scratch, [{ pid: 5555, name: 'node.exe', cmd: null }], quiet).some((l) => l.slot === 'pack-1'));
+  });
+
+  await test('a held slot: --no-wait fails at once naming the holder; the wait gives up at its timeout', async () => {
+    const scratch = tmp();
+    writeLock(scratch, 'bare', { toolPid: 4242, what: 'run --bare heddle.jar' });
+    const procs = () => [me, { pid: 4242, name: 'node.exe', cmd: TOOL }];
+    const c = fakeClock();
+    const deps = Object.assign({ processes: procs, now: c.now, sleep: c.sleep, log: quiet }, roomy);
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps), /no bare slot now \(--no-wait\): every bare slot is taken \(bare: run by pid 4242 .*run --bare heddle\.jar/);
+    assert.strictEqual(c.sleeps, 0);
+    const said = [];
+    await assert.rejects(s.acquireSlot({ scratch, wait: 1 }, { kind: 'bare', command: 'run', heapGb: 2 }, Object.assign({}, deps, { log: (x) => said.push(x) })), /gave up waiting for a bare slot after 1 min/);
+    assert.strictEqual(c.sleeps, 12); // 60 s in 5 s polls
+    assert.match(said[0], /waiting for a bare slot \(up to 1 min, 0 s so far\): every bare slot is taken/);
+    assert.strictEqual(said.length, 1, 'says it once while nothing changes');
+    assert.deepStrictEqual(fs.readdirSync(path.join(scratch, 'slots', 'queue')), [], 'the waiter leaves the queue');
+  });
+
+  await test('a waiting run takes the slot once its holder is done, and releasing frees it', async () => {
+    const scratch = tmp();
+    writeLock(scratch, 'pack-1', { toolPid: 4242 });
+    let holderAlive = true;
+    const procs = () => [me, ...(holderAlive ? [{ pid: 4242, name: 'node.exe', cmd: TOOL }] : [])];
+    const c = fakeClock();
+    c.onSleep = (k) => {
+      if (k.sleeps === 3) holderAlive = false; // the holder ends (killed: its lock stays behind, stale)
+    };
+    fs.writeFileSync(path.join(scratch, 'settings.json'), JSON.stringify({ packSlots: 1 }));
+    const notes = [];
+    const h = await s.acquireSlot({ scratch }, { kind: 'pack', command: 'run', heapGb: 6, what: 'run --test-world C1' }, Object.assign({ processes: procs, now: c.now, sleep: c.sleep, log: (x) => notes.push(x) }, roomy));
+    assert.strictEqual(h.slot, 'pack-1');
+    assert.strictEqual(c.sleeps, 3);
+    assert.ok(notes.some((n) => /removed a stale lock on slot pack-1/.test(n)), notes.join('\n'));
+    assert.ok(notes.some((n) => /slot pack-1 taken after waiting 15 s/.test(n)), notes.join('\n'));
+    const lock = JSON.parse(fs.readFileSync(s.lockFile(scratch, 'pack-1'), 'utf8'));
+    assert.strictEqual(lock.toolPid, process.pid);
+    assert.strictEqual(lock.what, 'run --test-world C1');
+    h.update({ serverPid: 777 });
+    assert.strictEqual(JSON.parse(fs.readFileSync(s.lockFile(scratch, 'pack-1'), 'utf8')).serverPid, 777);
+    h.release();
+    assert.strictEqual(fs.existsSync(s.lockFile(scratch, 'pack-1')), false);
+    // A release never removes a lock someone else holds now.
+    writeLock(scratch, 'pack-1', { toolPid: 4242 });
+    h.release();
+    assert.strictEqual(fs.existsSync(s.lockFile(scratch, 'pack-1')), true);
+  });
+
+  await test('the cap, the next free slot, the queue order, and memory as a reason to wait', async () => {
+    const scratch = tmp();
+    const procs = () => [me, { pid: 4242, name: 'node.exe', cmd: TOOL }];
+    const deps = Object.assign({ processes: procs, log: quiet }, roomy);
+    writeLock(scratch, 'pack-1', { toolPid: 4242 });
+    // Three slots by default: the next free one.
+    const h = await s.acquireSlot({ scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, deps);
+    assert.strictEqual(h.slot, 'pack-2');
+    h.release();
+    // Capped at 1: pack-2 is no longer offered.
+    s.writeSettings(scratch, 1);
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, deps), /every pack slot is taken/);
+    assert.throws(() => s.writeSettings(scratch, 4), /from 1 to 3/);
+    fs.writeFileSync(path.join(scratch, 'settings.json'), '{"packSlots": 0}');
+    assert.throws(() => s.readSettings(scratch), /packSlots is a whole number from 1 to 3/);
+    s.writeSettings(scratch, 3);
+    // An older waiter (alive) goes first, even with a slot free.
+    fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
+    fs.writeFileSync(path.join(scratch, 'slots', 'queue', 'pack-000000000000001-4242-aaaaaa.json'), JSON.stringify({ toolPid: 4242, what: 'run C2' }));
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, deps), /1 run\(s\) ahead in the queue for a pack slot \(pid 4242, run C2\)/);
+    // A waiter that has gone is dropped from the queue.
+    fs.writeFileSync(path.join(scratch, 'slots', 'queue', 'pack-000000000000001-4242-aaaaaa.json'), JSON.stringify({ toolPid: 999999993 }));
+    backdate(path.join(scratch, 'slots', 'queue', 'pack-000000000000001-4242-aaaaaa.json'));
+    const h2 = await s.acquireSlot({ scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, deps);
+    assert.strictEqual(h2.slot, 'pack-2');
+    h2.release();
+    // Memory: a free slot, but not enough free memory.
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, Object.assign({}, deps, { freemem: () => 9 })), /memory: 9\.0 GB free, 7\.5 GB of it still to be taken.*: a 7\.5 GB server wants 11\.5 GB .*held: pack-1/);
+    // The bare slot is apart from the pack slots.
+    const hb = await s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps);
+    assert.strictEqual(hb.slot, 'bare');
+    hb.release();
+    // Processes that can't be listed: refused, never taken as "nothing runs".
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, Object.assign({}, deps, { processes: () => { throw new Error('Get-CimInstance failed'); } })), /Get-CimInstance failed/);
+  });
+
+  await test('a slot folder: libraries hard-linked (or copied) from the install, the EULA line carried, nothing redone', () => {
+    const scratch = tmp();
+    const lib = path.join(scratch, 'server', 'libraries', 'net', 'neoforged', 'neoforge', '21.1.265');
+    fs.mkdirSync(lib, { recursive: true });
+    fs.writeFileSync(path.join(lib, 'win_args.txt'), '-p libraries/a.jar');
+    fs.writeFileSync(path.join(scratch, 'server', 'libraries', 'a.jar'), 'jar');
+    fs.writeFileSync(path.join(scratch, 'server', 'eula.txt'), 'eula=true\n');
+    const a = s.prepareSlotFolder(scratch, 'pack-2');
+    assert.strictEqual(a.server, path.join(scratch, 'slots', 'pack-2', 'server'));
+    assert.strictEqual(a.linked + a.copied, 2);
+    assert.strictEqual(fs.readFileSync(path.join(a.server, 'libraries', 'net', 'neoforged', 'neoforge', '21.1.265', 'win_args.txt'), 'utf8'), '-p libraries/a.jar');
+    assert.strictEqual(fs.readFileSync(path.join(a.server, 'eula.txt'), 'utf8'), 'eula=true\n');
+    const b = s.prepareSlotFolder(scratch, 'pack-2');
+    assert.strictEqual(b.linked + b.copied, 0);
+  });
+
+  await test('the mutex: a leftover from a process that died is taken over', () => {
+    const scratch = tmp();
+    fs.mkdirSync(path.join(scratch, 'slots'), { recursive: true });
+    fs.writeFileSync(path.join(scratch, 'slots', '.mutex'), JSON.stringify({ pid: 999999994, mark: 'x', at: 0 }));
+    assert.strictEqual(s.withMutex(scratch, () => 'in'), 'in');
+    assert.strictEqual(fs.existsSync(path.join(scratch, 'slots', '.mutex')), false);
+  });
+
+  await test('the review of 3b221393: broken tickets and locks, files newer than the process list, a hold\'s own spare', async () => {
+    const scratch = tmp();
+    const q = path.join(scratch, 'slots', 'queue');
+    fs.mkdirSync(q, { recursive: true });
+    const procs = () => [me];
+    const deps = Object.assign({ processes: procs, log: quiet }, roomy);
+    // An empty ticket (a run killed while writing it): kept while young, then dropped instead of blocking for good.
+    fs.writeFileSync(path.join(q, 'bare-000000000000001-1-aaaaaa.json'), '');
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps), /1 run\(s\) ahead in the queue/);
+    backdate(path.join(q, 'bare-000000000000001-1-aaaaaa.json'), 60000);
+    const h = await s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps);
+    assert.strictEqual(h.slot, 'bare');
+    assert.deepStrictEqual(fs.readdirSync(q), []);
+    h.release();
+    // A lock written after the process list was taken is kept, though its pid is not in that list.
+    writeLock(scratch, 'pack-1', { toolPid: 4243 });
+    const listedAt = Date.now() - 120000; // a list taken before the lock was written
+    assert.deepStrictEqual(s.liveLocks(scratch, [], quiet, listedAt).map((l) => l.slot), ['pack-1']);
+    assert.deepStrictEqual(s.liveLocks(scratch, [], quiet, Date.now()).map((l) => l.slot), [], 'and judged by the list once it is older than the list');
+    // An unreadable lock: held while young, removed once old (it was read twice).
+    fs.writeFileSync(s.lockFile(scratch, 'pack-2'), '{"slot":');
+    assert.ok(s.liveLocks(scratch, [], quiet).some((l) => l.slot === 'pack-2' && l.unreadable));
+    backdate(s.lockFile(scratch, 'pack-2'));
+    const notes = [];
+    assert.deepStrictEqual(s.liveLocks(scratch, [], (x) => notes.push(x)), []);
+    assert.match(notes[0], /could not be read twice/);
+    // A hold's spare: 0.5 GB over its reserve instead of 4, so 8 GB free lets a 6 GB hold in and not a run.
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [], unmanaged: [], freeGb: 8, totalGb: 31.1, keepFreeGb: 0.5 }).ok, true);
+    assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [], unmanaged: [], freeGb: 8, totalGb: 31.1 }).ok, false);
+    // The mutex taken over from a dead holder leaves a live one that replaced it alone.
+    const mx = path.join(scratch, 'slots', '.mutex');
+    fs.writeFileSync(mx, JSON.stringify({ pid: process.pid, mark: 'live', at: 0 }));
+    s.takeOverMutex(mx, { pid: 999999994, mark: 'dead' }); // seen: the dead one; found: a live one
+    assert.strictEqual(JSON.parse(fs.readFileSync(mx, 'utf8')).mark, 'live');
+    // A new holder's mutex, made and not yet written (empty), is not the readable dead one that was seen: put back.
+    fs.writeFileSync(mx, '');
+    s.takeOverMutex(mx, { pid: 999999994, mark: 'dead' });
+    assert.strictEqual(fs.existsSync(mx), true, 'an empty mutex taken for the dead one must be put back');
+    fs.writeFileSync(mx, JSON.stringify({ pid: process.pid, mark: 'live', at: 0 }));
+    s.takeOverMutex(mx, { pid: process.pid, mark: 'live' });
+    assert.strictEqual(fs.existsSync(mx), false);
+    // B-144: a mutex seen unreadable and old is taken over only if it is the same file. The old one, judged from its
+    // identity, is removed; a new holder's, made after another waiter took the old one over and not yet written, is
+    // put back, though it reads (not at all) the same as the one seen.
+    fs.writeFileSync(mx, '');
+    const oldStat = fs.statSync(mx);
+    s.takeOverMutex(mx, null, oldStat);
+    assert.strictEqual(fs.existsSync(mx), false, 'the old unreadable one is removed');
+    fs.writeFileSync(mx, '');
+    const seenStat = fs.statSync(mx);
+    fs.rmSync(mx);
+    await new Promise((r) => setTimeout(r, 30));
+    fs.writeFileSync(mx, ''); // another file now, made after the one seen
+    s.takeOverMutex(mx, null, seenStat);
+    assert.strictEqual(fs.existsSync(mx), true, 'a new, unwritten mutex must be put back');
+    fs.rmSync(mx);
+    // the control: without the seen file's identity (as before B-144), the new one is taken for the old one
+    fs.writeFileSync(mx, '');
+    s.takeOverMutex(mx, null);
+    assert.strictEqual(fs.existsSync(mx), false);
+    // a review of a262b418: judged stale by the stat of an old file A, whose content was read only after another waiter
+    // took A over and wrote its own B in full, so what was seen is B's mark; B is put back, though it reads the same
+    fs.writeFileSync(mx, JSON.stringify({ pid: 999999994, mark: 'a', at: 0 }));
+    const statA = fs.statSync(mx);
+    fs.rmSync(mx);
+    await new Promise((r) => setTimeout(r, 30));
+    fs.writeFileSync(mx, JSON.stringify({ pid: process.pid, mark: 'b', at: 1 }));
+    s.takeOverMutex(mx, { pid: process.pid, mark: 'b' }, statA);
+    assert.strictEqual(fs.existsSync(mx), true, 'a new mutex read in full after the stale one was judged must be put back');
+    assert.strictEqual(JSON.parse(fs.readFileSync(mx, 'utf8')).mark, 'b');
+    // and the stale one itself, readable, judged by its own stat, is removed
+    const statB = fs.statSync(mx);
+    s.takeOverMutex(mx, { pid: process.pid, mark: 'b' }, statB);
+    assert.strictEqual(fs.existsSync(mx), false);
+    assert.deepStrictEqual(fs.readdirSync(path.join(scratch, 'slots')).filter((f) => f.startsWith('.mutex')), []);
+  });
+
+  // ---- the races: processes started at the same moment. Each child takes a slot of its kind (bare or pack) with
+  // --no-wait and holds it 1.5 s; "off" names the guards a control turns off (mutex, queue, exclusive).
+  const CHILD = `
+const s = require(process.argv[1]);
+const fs = require('fs');
+const path = require('path');
+const scratch = process.argv[2];
+const off = process.argv[3].split(',');
+const startAt = Number(process.argv[4]);
+const kind = process.argv[5];
+const totalGb = Number(process.argv[6]);
+// Every pid named in a lock or queue file counts as this tool while it is alive.
+const processes = () => {
+  const pids = new Set([process.pid]);
+  for (const dir of [path.join(scratch, 'slots'), path.join(scratch, 'slots', 'queue')]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+      try { pids.add(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).toolPid); } catch (e) {}
+    }
+  }
+  return [...pids].filter((p) => { try { process.kill(p, 0); return true; } catch (e) { return e.code === 'EPERM'; } }).map((pid) => ({ pid, name: 'node.exe', cmd: 'node headless-test.js run' }));
+};
+while (Date.now() < startAt) {}
+s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind === 'bare' ? 2 : 6 }, {
+  processes, freemem: () => 30, totalmem: () => totalGb, log: () => {}, gapMs: 300,
+  noMutex: off.includes('mutex'), noQueue: off.includes('queue'), noExclusive: off.includes('exclusive'),
+}).then((h) => {
+  setTimeout(() => { h.release(); console.log(JSON.stringify({ got: h.slot })); }, 1500);
+}, (e) => console.log(JSON.stringify({ err: e.message })));
+`;
+  const race = (scratch, off, kinds, totalGb = 31) => new Promise((resolve) => {
+    const startAt = Date.now() + 1500;
+    const results = [];
+    for (const kind of kinds) {
+      const c = spawn(process.execPath, ['-e', CHILD, path.join(__dirname, 'headless-slots.js'), scratch, off, String(startAt), kind, String(totalGb)], { stdio: ['ignore', 'pipe', 'inherit'] });
+      let out = '';
+      c.stdout.on('data', (d) => (out += d));
+      c.on('close', () => {
+        results.push(Object.assign({ kind }, out.trim() ? JSON.parse(out.trim()) : { err: 'no output' }));
+        if (results.length === kinds.length) resolve(results);
+      });
+    }
+  });
+  const holders = (r) => r.filter((x) => x.got).length;
+
+  await test('the race for one slot: of three processes started at the same moment, exactly one holds the bare slot (three rounds)', async () => {
+    for (let round = 0; round < 3; round++) {
+      const r = await race(tmp(), 'none', ['bare', 'bare', 'bare']);
+      assert.strictEqual(holders(r), 1, `round ${round}: ${JSON.stringify(r)}`);
+      for (const x of r.filter((y) => y.err)) assert.match(x.err, /no bare slot now \(--no-wait\)/, JSON.stringify(r));
+    }
+  });
+
+  await test('controls for one slot: with all three guards off it is double-booked; the exclusive create alone keeps it to one', async () => {
+    assert.ok(holders(await race(tmp(), 'mutex,queue,exclusive', ['bare', 'bare', 'bare'])) >= 2, 'with every guard off the slot should be double-booked');
+    assert.strictEqual(holders(await race(tmp(), 'mutex,queue', ['bare', 'bare', 'bare'])), 1, 'the lock file\'s exclusive create alone keeps one slot to one run');
+  });
+
+  // The mutex's own job: two runs taking different slots (a pack slot and the bare slot) when memory has room for one
+  // (a budget of 16.5 - 8 = 8.5 GB: a pack run's 7.5 or a bare run's 3.5, not both). Without the mutex both look at
+  // the slots before either writes its lock, so both pass the memory rule.
+  await test('the race for memory: a pack run and a bare run at the same moment, room for one: one starts (and its control, the mutex off: both do)', async () => {
+    for (let round = 0; round < 2; round++) {
+      const r = await race(tmp(), 'none', ['pack', 'bare'], 16.5);
+      assert.strictEqual(holders(r), 1, `round ${round}: ${JSON.stringify(r)}`);
+      assert.match(r.find((x) => x.err).err, /memory: the headless servers would reserve 11\.0 GB, over the budget of 8\.5 GB/);
+    }
+    assert.strictEqual(holders(await race(tmp(), 'mutex', ['pack', 'bare'], 16.5)), 2, 'with the mutex off both should pass the memory rule');
+  });
+
+  for (const d of roots) fs.rmSync(d, { recursive: true, force: true });
+  console.log(`${passed} tests passed${failed ? `, ${failed} FAILED` : ''}`);
+  process.exitCode = failed ? 1 : 0;
+})();

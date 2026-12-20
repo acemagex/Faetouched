@@ -1,0 +1,5 @@
+[
+  {"cmd": "caveshare", "waitFor": "\\[caveshare\\]", "timeoutMin": 45, "failOn": "An unexpected error occurred trying to execute that command|Unknown or incomplete command|Unknown command|Incorrect argument for command"},
+  {"cmd": "cavechunks", "waitFor": "\\[cavechunks\\]", "timeoutMin": 45, "failOn": "An unexpected error occurred trying to execute that command|Unknown or incomplete command|Unknown command|Incorrect argument for command"},
+  {"cmd": "biome share 20000", "waitFor": "\\[biomeshare\\]", "timeoutMin": 15, "failOn": "An unexpected error occurred trying to execute that command|Unknown or incomplete command|Unknown command|Incorrect argument for command"}
+]

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "stacking": "refresh",
+  "duration": 100,
+  "controls": [
+    {
+      "blocks": "cantrip:immobilize"
+    }
+  ]
+}

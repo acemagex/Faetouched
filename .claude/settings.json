@@ -1,0 +1,72 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\modlist.ps1*)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\import-dumps.ps1*)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\check-knowledge.ps1*)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\secret-scan.ps1*)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\recycle.ps1 *)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(git show*)",
+      "PowerShell(git ls-files*)",
+      "PowerShell(git ls-tree*)",
+      "PowerShell(git rev-parse*)"
+    ],
+    "deny": [
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push --force-with-lease*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git clean*)",
+      "PowerShell(git commit*--no-verify*)",
+      "PowerShell(git commit*-n *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push --force-with-lease*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git commit*--no-verify*)",
+      "Bash(git commit*-n *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/histogram.js\" auto --background", "timeout": 15 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/mods-guard.js\" --hook", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/kubejs-lint.js\" --hook", "timeout": 20 }
+        ]
+      }
+    ]
+  },
+  "workflowKeywordTriggerEnabled": false,
+  "enabledPlugins": {
+    "game-watch@acemagex-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "acemagex-mods": {
+      "source": {
+        "source": "github",
+        "repo": "acemagex/claude-mods"
+      },
+      "autoUpdate": true
+    }
+  },
+  "ultracode": false
+}

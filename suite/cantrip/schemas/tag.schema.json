@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip tag file",
+  "description": "A tag: data/<namespace>/cantrip/tag/<path>.json. One name a spell can carry, with the kind that says what it is for (suite/cantrip/docs/data-formats.md). Every element needs a tag of kind element under its own ID, and every Kind, Type and Species one of kind creature_kind, creature_type or species.",
+  "type": "object",
+  "required": ["format", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "kind": {
+      "enum": ["element", "school", "theme", "delivery", "creature_kind", "creature_type", "species", "other"],
+      "description": "What the tag is for. A frame's bonuses may use school tags only; a wood's any tag, one on a school being reported."
+    }
+  }
+}

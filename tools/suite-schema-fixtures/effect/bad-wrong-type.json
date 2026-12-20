@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "quale": "mypack:toughness",
+  "on": { "entities": ["minecraft:zombie"] },
+  "attributes": { "attribute": "minecraft:generic.max_health", "operation": "add_value" }
+}

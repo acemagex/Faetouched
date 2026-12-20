@@ -1,0 +1,28 @@
+{
+  "kind": "machine",
+  "name": "h12_machine",
+  "comment": "Qualia 0.8.0's test world H12 (B-108; suite/qualia/docs/testing.md): a throwaway test machine with one item input, one fluid input and one item output, for a recipe that demands a graded item and a graded fluid. Its recipe type faetouched:h12_run comes from minecraft/kubejs/startup_scripts/suite_test.js, its recipe faetouched:h12_machine_run from minecraft/kubejs/server_scripts/test_world/h12_recipes.js, all behind the gate file minecraft/local/suite-test.json, closed by default and opened only inside a headless run's --overlay. The generator skips this spec while the gate is shut, so the generated h12_machine.sm exists only with it open, and is git-ignored. Remove with the test files before a release. Model: vanilla's blast furnace, no art.",
+  "gate": "local/suite-test.json",
+  "definition": {
+    "id": "faetouched:h12_machine",
+    "blockProperties": { "rotationState": "NON_Y_AXIS" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "children": [],
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/blast_furnace" } } }
+      }
+    },
+    "machineSettings": {
+      "hasUI": true,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        { "type": "item_slot", "name": "in_item", "slotSize": 1, "recipeHandlerIO": "IN", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } },
+        { "type": "fluid_tank", "name": "in_fluid", "tankSize": 1, "capacity": 4000, "recipeHandlerIO": "IN", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } },
+        { "type": "item_slot", "name": "out_item", "slotSize": 1, "recipeHandlerIO": "OUT", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } }
+      ]
+    },
+    "recipeLogicSettings": { "_enable": true, "recipeType": "faetouched:h12_run" },
+    "partSettings": { "_enable": false }
+  }
+}

@@ -1,0 +1,1 @@
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "minecraft:waxed_cut_copper", "max_size": 64, "floor": "ore", "sequence": "stint:test/spread" }

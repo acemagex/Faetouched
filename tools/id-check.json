@@ -1,0 +1,15 @@
+{
+  "note": "Documented optional-mod namespaces referenced behind runtime ModList checks in test_world scripts.",
+  "optionalNamespaces": [
+    {
+      "namespace": "alexsmobs",
+      "pathPrefix": "minecraft/kubejs/server_scripts/test_world/",
+      "reason": "Guarded behind runtime ModList checks in Qualia look and showcase tests; Alex's Mobs is currently disabled."
+    },
+    {
+      "namespace": "mowziesmobs",
+      "pathPrefix": "minecraft/kubejs/server_scripts/test_world/",
+      "reason": "Guarded behind runtime ModList checks in h11_qualia_look.js for GeckoLib entity look verification."
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Unit tests that load Minecraft's classes (CellularCellsTest) start its logging, which writes logs/ here.
+/logs/

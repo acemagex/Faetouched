@@ -1,0 +1,1 @@
+{ "format": 1, "steps": [ { "id": "strike", "type": "mypack:strike", "on_fail": "abandon" } ] }

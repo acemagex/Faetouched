@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:gold_nugget"
+  ],
+  "effect": "cantrip_test:chain",
+  "on": "cantrip:break",
+  "as": "caster",
+  "include_free": true,
+  "cooldown": 30
+}

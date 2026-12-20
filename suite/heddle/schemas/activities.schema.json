@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle heddle:activities (saved form)",
+  "description": "A player's running activities as Heddle saves them on the player (Heddle 0.7.0, docs/activities.md and docs/timed-input.md), in PlayerData's wrapper: a format and the value. NBT, shown here as JSON (whole numbers are NBT int or long, a timed input's period and window NBT doubles, booleans NBT bytes; each field says which).",
+  "type": "object",
+  "required": ["format", "value"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The value's format (an NBT int). Heddle 0.7.0 writes and reads 1." },
+    "value": {
+      "type": "object",
+      "required": ["entries"],
+      "additionalProperties": false,
+      "properties": {
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" }, "description": "The activities, running and paused, in the order begun." }
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["kind", "key", "begun"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The activity kind's ID, as its mod registered it." },
+        "key": { "type": "string", "description": "The key that tells activities of one kind apart (a knack's ID, a stint's target)." },
+        "paused": { "type": "boolean", "default": false, "description": "Whether an outranking activity holds it paused. Absent when false." },
+        "begun": { "type": "integer", "description": "When it began, on the player's clock (an NBT long)." },
+        "ends": { "type": "integer", "description": "When it ends by itself (EXPIRED), on the player's clock (an NBT long). Absent when it has no end time." },
+        "anchor": {
+          "type": "object",
+          "required": ["dimension", "pos"],
+          "additionalProperties": false,
+          "description": "Where a session activity is anchored, for its distance rule.",
+          "properties": {
+            "dimension": { "type": "string", "description": "The dimension's ID, such as minecraft:overworld." },
+            "pos": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3, "description": "The block position (NBT int array [x, y, z])." },
+            "entity": { "type": "array", "items": { "type": "integer" }, "minItems": 4, "maxItems": 4, "description": "Since 0.9.0: the UUID (NBT int array) of an entity the activity follows; its distance is to that entity in the player's level." },
+            "area": {
+              "type": "object",
+              "required": ["min", "max"],
+              "additionalProperties": false,
+              "description": "Since 0.9.0: an area the activity covers, both corners included; its distance is to the box, 0 inside. Not with entity.",
+              "properties": {
+                "min": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 },
+                "max": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }
+              }
+            }
+          }
+        },
+        "timed": { "$ref": "#/$defs/timed" }
+      }
+    },
+    "timed": {
+      "type": "object",
+      "required": ["kind", "period", "window", "suppress", "data"],
+      "additionalProperties": false,
+      "description": "The timed input the activity holds, so it starts again with the activity (after a login, a respawn or travel). Absent when it holds none.",
+      "properties": {
+        "kind": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The timed input handler's ID." },
+        "period": { "type": "number", "minimum": 2, "description": "Ticks between beats (an NBT double; at least 2)." },
+        "window": { "type": "number", "minimum": 0, "description": "Ticks either side of a beat that count as a hit (an NBT double; below half the period)." },
+        "beats_left": { "type": "integer", "minimum": 1, "description": "The beats a counted input still has (an NBT int). Absent for one that runs until stopped." },
+        "suppress": { "type": "boolean", "description": "Whether it suppresses ordinary mining where it applies." },
+        "data": { "type": "object", "description": "The owning mod's own small settings (an NBT compound), sent to its client half." }
+      }
+    }
+  }
+}

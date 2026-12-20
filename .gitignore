@@ -1,0 +1,116 @@
+# What git tracks in Faetouched
+#
+# This folder is also the live game directory, so most of what's in it is game
+# output: worlds, logs, caches. minecraft/ is default-deny: everything in it is
+# ignored, then only the folders we author are re-included. A new mod that
+# creates a folder won't end up in git by accident.
+
+# --- Prism instance settings ---
+# instance.cfg changes on every launch (playtime, last launch time) and holds
+# machine-specific paths. Pack-relevant settings are recorded in knowledge/.
+/instance.cfg
+
+# --- Game directory: default deny ---
+/minecraft/*
+!/minecraft/config/
+!/minecraft/defaultconfigs/
+!/minecraft/kubejs/
+!/minecraft/datapacks/
+!/minecraft/resourcepacks/
+!/minecraft/moonlight-global-datapacks/
+!/minecraft/patchouli_books/
+!/minecraft/schematics/
+# Dynamic Trees' tree pack folder: the populator written by tools/apply-tree-hosts.js (B-029)
+!/minecraft/trees/
+!/minecraft/mods/
+!/minecraft/icon.png
+# Multiblocked2 machine files written by tools/mbd2-gen.js from mbd2/machines/ (create_machine/ only: the editor's
+# machine/ test file, its layouts and LDLib2's own assets stay out)
+!/minecraft/ldlib2/
+/minecraft/ldlib2/*
+!/minecraft/ldlib2/assets/
+/minecraft/ldlib2/assets/*
+!/minecraft/ldlib2/assets/mbd2/
+/minecraft/ldlib2/assets/mbd2/*
+!/minecraft/ldlib2/assets/mbd2/create_machine/
+
+# Mods: keep Prism's per-mod metadata, not the jars
+/minecraft/mods/*
+!/minecraft/mods/.index/
+
+# --- Exceptions inside tracked folders ---
+# SECRETS: credentials for local web editors
+/minecraft/kubejs/config/web_server.json
+/minecraft/config/resourceful-config-web.json
+# B-031 size-field test variants: written and removed by prototypes/biome-size/build.js, one test world at a time
+/minecraft/kubejs/data/faetouched/**/size_test*
+/minecraft/kubejs/data/lithostitched/lithostitched/fast_noise_config/region/overworld.json
+# Generated output
+/minecraft/kubejs/exported/
+/minecraft/kubejs/probe/
+# Mod caches rewritten on every launch (their settings files stay tracked)
+/minecraft/config/emi-accelerator/stack-cache.emic
+/minecraft/config/emi-accelerator/reload-timings.json
+/minecraft/config/wover/cached.json
+/minecraft/config/spark/tmp/
+/minecraft/config/spark/tmp-client/
+# Per-world state
+/minecraft/config/jei/world/
+# Copies of schematics uploaded to the server, not authored ones
+/minecraft/schematics/uploaded/
+# Third-party pack archives; packs we author live as folders
+/minecraft/resourcepacks/*.zip
+# Backups written by mods and NeoForge
+*.bak
+*.bak.*
+*.old
+
+# --- Reference material: large and regenerable ---
+/reference/source/
+/reference/vanilla/
+# Session digests written by tools/session-digest.js (B-063): they can hold text the author pasted
+/reference/sessions/
+
+# --- Prototypes: generated test output ---
+# Gas stub controls write one broken script copy per mutant here and leave them (about 500 files)
+/prototypes/gases/tests/mutants/
+
+# --- Pack visualizer: dependencies, build output and copied data ---
+/visualizer/node_modules/
+/visualizer/dist/
+/visualizer/public/data/
+
+# --- Claude Code personal settings and session worktrees ---
+/.claude/settings.local.json
+/.claude/worktrees/
+# The pack's own task folders (tools/task.js, B-103): one git worktree per task
+/.tasks/
+# The job board between the author, Claude and Antigravity (tools/board.js, B-215)
+/.board/
+# The Unium 2.0 port (B-110): a git repository of its own inside this folder (the author's call, 2026-12-03)
+/unium-port/
+/.claude/previews/
+/.claude/routing-decisions.jsonl
+/.claude/*.status.json
+/.claude/session-meter.html
+# Antigravity hand-offs (tools/agy.js, tools/ask-claude.js, B-051): briefs, results and the run log
+/.claude/handoffs/
+/.claude/agy-log.jsonl
+# The live feed of running Antigravity runs, for the session meter (tools/agy-live.js, B-113)
+/.claude/agy-live.js*
+# The meter's own window for that feed, written by model-router 0.17 beside the meter page
+/.claude/agy-live.html
+
+# Faetouched Fixes build output (B-079)
+fixes/build/
+fixes/.gradle/
+fixes/run/
+
+# Static GitHub Pages local build preview (tools/build-pages.js)
+/_site/
+
+# The systems suite's build output (B-094; the jars are never committed)
+suite/.gradle/
+suite/build/
+suite/*/build/
+suite/*/run/

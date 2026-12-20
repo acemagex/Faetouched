@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "pairs": [
+    {
+      "parents": [
+        "trellis_test:dewcap",
+        "trellis_test:glimmerbean"
+      ],
+      "child": "trellis_test:moonbell"
+    },
+    {
+      "parents": [
+        "trellis_test:thimbleroot",
+        "trellis_test:hushmoss"
+      ],
+      "child": "trellis_test:fernwhistle"
+    },
+    {
+      "parents": [
+        "trellis_test:glimmerbean",
+        "trellis_test:brindlewort"
+      ],
+      "child": "trellis_test:sunthistle"
+    },
+    {
+      "parents": [
+        "trellis_test:hushmoss",
+        "trellis_test:emberpod"
+      ],
+      "child": "trellis_test:ashblossom"
+    },
+    {
+      "parents": [
+        "trellis_test:moonbell",
+        "trellis_test:fernwhistle"
+      ],
+      "child": "trellis_test:starglass"
+    },
+    {
+      "parents": [
+        "trellis_test:sunthistle",
+        "trellis_test:ashblossom"
+      ],
+      "child": "trellis_test:wyrdrose"
+    },
+    {
+      "parents": [
+        "trellis_test:wyrdrose",
+        "trellis_test:starglass"
+      ],
+      "child": "trellis_test:faerune"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "note": "Measured from the clips.",
+  "paces": {
+    "still": 0,
+    "prowl": 0.06,
+    "run": 0.3
+  },
+  "boxes": {
+    "standing": [
+      1.2,
+      1.6
+    ],
+    "low": [
+      1.2,
+      1
+    ]
+  },
+  "clips": {
+    "howl": {
+      "ticks": 45,
+      "marks": {
+        "loud": 15
+      }
+    },
+    "pounce": {
+      "ticks": 26,
+      "marks": {
+        "off": 9,
+        "down": 18
+      }
+    },
+    "shake": {
+      "ticks": 40,
+      "marks": {
+        "drop": 36
+      }
+    },
+    "whimper": {
+      "ticks": 30,
+      "marks": {}
+    }
+  }
+}

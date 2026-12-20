@@ -1,0 +1,6 @@
+{
+  "$comment": "Read by tools/suite-typings.js (B-144): the KubeJS globals this mod binds, each with the interface of typings/qualia.d.ts it is checked against; startupClient: the globals startup and client scripts may call (any other tracked global there fails as server-only); callsChecked: the server globals whose calls are checked and counted.",
+  "server": { "Qualia": "QualiaServerBinding", "QualiaEvents": "QualiaEventsGroup" },
+  "startupClient": { "Qualia": "QualiaReadBinding" },
+  "callsChecked": ["Qualia", "QualiaEvents"]
+}

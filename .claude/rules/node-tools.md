@@ -1,0 +1,20 @@
+---
+paths:
+  - "tools/**/*.js"
+  - "tools/**/*.mjs"
+  - "prototypes/**/*.js"
+---
+
+# Node tool lessons
+
+Loaded when a Node script in `tools/` or `prototypes/` is opened. One line per lesson: the rule, why, and when it was learned. Remove a lesson only with the author's say-so.
+
+- Node: values from code run with `vm.runInNewContext` belong to another context, so `assert.deepStrictEqual` fails on arrays that print the same (`['up']` is not `['up']`). To load a shared script into a tool or test, use `vm.compileFunction` and pass it what it needs. (2026-11-13; moved here from `lessons.md` 2026-11-19, B-038)
+- A prototype test that reads `reference/dumps/` reads the live tree, which other sessions refresh: B-034's stub test required Chipped IDs and failed once a refresh ran with Chipped off, then expected every stained glass ID in block.txt and broke on Born in Chaos's untagged ones. Require only vanilla IDs or what the data under test reaches. (2026-11-20)
+- Before believing the recipe graph that an item "needs a machine", ask what a player does by hand that no recipe records: concrete (powder in water) and stripped logs (an axe) showed as machine-only, 623 false failures of 820 in the pillar check. Such gaps go in `worldRules` in `tools/recipe-graph.js`. (2026-11-13; moved here from `lessons.md` 2026-11-19, B-038)
+- A tool that writes into a folder others also write to keeps a list of what it wrote (a lock file, manifest or marker, as `tools/placeholder-art.lock.json` and `tools/headless-test.js`'s marker do) and refuses to overwrite or delete anything else there; a tool that reads a generated folder reads the producer's own list (`tools/export-files.js`), never a directory listing. Why: `apply-biome-picks.js` would have overwritten 56 hand-retargeted injectors, and the export readers counted 14,355 phantom recipes from removed mods (both B-063). Writers still without a list, and the smallest guard for each: `reference/research/2026-11-30-generated-writers.md` (R-037). (2026-11-25, B-068)
+- A test that runs a hook or tool which can start detached processes sets its "don't start anything" and state-folder variables on `process.env` at the top, so every child inherits them, never per call: one hook run in `test-mods-guard.js` lacked them and started a real spare watcher from the worktree, which held the folder and failed `task.js merge`'s cleanup ("Permission denied"). (2026-11-27, B-075)
+- A tool that must not act while the game runs checks for the game's Java process (`listJavaProcesses` and `findClientProcesses` in `tools/headless-test.js`), never `latest.log`'s age, and refuses when it can't tell: the spike tool's `remove` (retired by B-201; the check lives on in `tools/game-guard.js`) read an idle game (log quiet for over an hour) as closed and recycled a mod jar under it (B-092). `tools/fixes.js install` has no such check at all. (2026-12-01)
+- In Git Bash, `TZ=<zone> node ...` doesn't reach Node (`process.env.TZ` came through undefined, cause unknown, probably MSYS handling TZ itself), so a zone test silently ran in the local zone and passed. Set it inside Node (`process.env.TZ = '<zone>'` before any date use) and print a local hour to confirm it took; a test that depends on local days pins its zone the same way (`tools/test-histogram.js`). (2026-12-01, B-085 review)
+- Add entries to a hand-formatted JSON file (`tools/suite-schema-fixtures/manifest.json`, one object a line) as text, never by `JSON.parse` and `JSON.stringify`: re-serialising it rewrote all 468 lines of the manifest (B-142, put back from git before any commit). Parse the result afterwards to check it. (2026-12-11)
+- `tools/suite-typings.js`'s Java reader stops on a method named `record` (a contextual keyword: "expected type name after record") and reads only `get...` methods as bean properties (an `isX()` getter gives no `x`): name script-facing methods otherwise (Stint's `byKey`) and declare `isX()` as a method (B-142). (2026-12-11)

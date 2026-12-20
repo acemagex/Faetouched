@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "persistentSwimming": true,
+  "swapYawAndRoll": true,
+  "strafeRollStrength": 1.0,
+  "strafeYawStrength": 1.0,
+  "strafeDoStrafe": false,
+  "velocityEnable": true,
+  "velocityMin": 0.4,
+  "velocityMax": 2.0,
+  "velocityScale": 8.65,
+  "smoothing": {
+    "smoothingEnabled": true,
+    "strafeSmoothingEnabled": false,
+    "values": {
+      "pitch": 0.5,
+      "yaw": 0.5,
+      "roll": 0.5
+    }
+  }
+}

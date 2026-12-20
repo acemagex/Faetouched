@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lode rod file",
+  "description": "One attunement of the dowsing rod: data/<namespace>/lode/rod/<path>.json, a datapack registry entry read when the server starts (not on /reload). A rod whose lode:attunement component names this file turns toward the nearest vein, measured across (column to column, depth not counted), of the vein files it lists (suite/lode/docs/data-formats.md).",
+  "type": "object",
+  "required": ["veins"],
+  "additionalProperties": false,
+  "properties": {
+    "veins": { "$ref": "#/$defs/idsOrTag", "description": "The lode:vein files whose veins draw the rod: a vein file ID, a #tag of them, or a list of at least one ID; a file that does not exist, or an empty list, refuses the rod file at load." },
+    "range": { "type": "integer", "minimum": 8, "maximum": 128, "default": 64, "description": "How far a vein still draws the rod, in blocks, measured across: from the player's column to the middle of the column of the vein's centre block, depth not counted, so it works from the surface. Only chunks already loaded are read." },
+    "over": { "type": "integer", "minimum": 0, "maximum": 4, "default": 1, "description": "The rods are fully crossed when a drawing vein's centre block is below the player's feet and its column is within this many of the player's on both axes (outside that they close gradually: see close); 0: the very column." },
+    "worked": { "type": "integer", "minimum": 0, "maximum": 8, "default": 3, "description": "A vein with none of its own vein blocks left within this many blocks of its centre is worked out and no longer draws the rod; 0: every placed vein draws it, mined or not." },
+    "close": { "type": "integer", "minimum": 0, "maximum": 32, "default": 8, "description": "Over how many blocks the rods close as the player nears a vein below their feet: they point at it from farther, close smoothly over this many blocks measured across (the farther of the two axes, from the middle of the centre's column), and are fully crossed within the over columns; 0: they cross at once there." },
+    "blend": { "type": "integer", "minimum": 0, "maximum": 32, "default": 6, "description": "How close, in blocks measured across, the distances of the vein the rod is drawn to and the nearest other drawing vein must be for the rods to point between them: half and half at a tie, easing to the nearer alone once the other is this much farther, so they swing from one vein to the next rather than jumping; 0: the vein the server names alone, as before 0.2.3." }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "idsOrTag": {
+      "anyOf": [
+        { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+      ]
+    }
+  }
+}

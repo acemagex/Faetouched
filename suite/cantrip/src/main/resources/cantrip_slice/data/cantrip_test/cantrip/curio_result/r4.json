@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:clay_ball"
+  ],
+  "effect": "cantrip_test:linger",
+  "do": [
+    {
+      "piece": "cantrip:status",
+      "status": "cantrip_test:cut_f"
+    }
+  ]
+}

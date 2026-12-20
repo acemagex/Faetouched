@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "harvest": false,
+  "steps": [
+    {
+      "id": "session",
+      "type": "stint:live_session",
+      "length": 72000,
+      "on_fail": "fail_stint",
+      "settings": { "mechanic": "trellis:garden", "changes_per_second": 4 }
+    }
+  ]
+}

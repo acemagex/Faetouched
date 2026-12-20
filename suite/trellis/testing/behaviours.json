@@ -1,0 +1,89 @@
+{
+  "behaviours": [
+    {
+      "name": "rows-plots-ticking",
+      "says": "a row begins its garden only once its plot's chunks tick entities, whatever the pack does with new land: a pest made earlier stands unseen",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"
+    },
+    {
+      "name": "garden-own-blocks",
+      "says": "the blocks a garden lays and changes itself never count as its plot being disturbed",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/StintHost.java"
+    },
+    {
+      "name": "garden-seeds-taken",
+      "says": "beginning a garden takes one seed of each of the four species, and a refused begin none",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenBegins.java"
+    },
+    {
+      "name": "garden-tool-joins",
+      "says": "a friend joins a garden with the gardening tool in hand, and an empty hand joins nothing",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
+    },
+    {
+      "name": "garden-reach",
+      "says": "a planting a client names is taken only within its player's reach",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
+    },
+    {
+      "name": "garden-unlocks",
+      "says": "a win unlocks what was bred and defended for every gardener present, and for nobody who left",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/StintHost.java"
+    },
+    {
+      "name": "garden-still-unheld",
+      "says": "with nobody holding a garden its pests stand still, as its rules do",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-comes-back",
+      "says": "a garden whose plot unloaded comes back as it was, each of its pests once",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
+    },
+    {
+      "name": "garden-pest-waits",
+      "says": "a pest stays while its garden cannot be read, and goes only when it is over or does not know it",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-pest-heard",
+      "says": "what a pest reports reaches the garden's rules, so it can eat a plant",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
+    },
+    {
+      "name": "garden-held-tiles",
+      "says": "a player's own break of a garden's tile is cancelled while the garden is there",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisEvents.java"
+    },
+    {
+      "name": "garden-afterwards",
+      "says": "however a garden ends, its tiles turn ordinary",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
+    },
+    {
+      "name": "garden-data-back",
+      "says": "a garden whose species are gone from the data stands still, and goes on once they are back",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
+    },
+    {
+      "name": "garden-waiting",
+      "says": "a garden completed with nobody there waits for a touch, and its pests are gone meanwhile",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/StintBoard.java"
+    },
+    {
+      "name": "garden-staked-again",
+      "says": "an old garden's soil, cleared, is ground a garden may be staked on (the author, 2026-12-16)",
+      "file": "trellis/src/main/resources/data/trellis/tags/block/plot_ground.json"
+    },
+    {
+      "name": "garden-pest-unloads",
+      "says": "a pest's entity goes with its plot's chunks, never kept nor saved, so its garden makes it again",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisRegistry.java"
+    },
+    {
+      "name": "garden-plant-kept",
+      "says": "a plant's species and a weed's type are saved with their chunk",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileEntity.java"
+    }
+  ]
+}

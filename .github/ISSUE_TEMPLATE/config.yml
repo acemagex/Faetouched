@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Design Discussions & Ideas
+    url: https://github.com/acemagex/Faetouched/discussions
+    about: Propose big gameplay ideas, ask design questions, or share playtest feedback.
+  - name: Knowledge & Design Docs
+    url: https://github.com/acemagex/Faetouched/blob/main/knowledge/index.md
+    about: Read current systems, architectural decisions, and contributor guides before filing an issue.

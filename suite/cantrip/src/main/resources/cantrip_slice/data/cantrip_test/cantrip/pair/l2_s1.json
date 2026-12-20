@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s1",
+  "glyph": "cantrip_test:l2",
+  "add_tags": [
+    "cantrip:ice"
+  ],
+  "add_damage_types": [
+    "cantrip:ice"
+  ],
+  "stats": {
+    "damage": {
+      "flat": -2
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s4",
+  "glyph": "cantrip_test:l4",
+  "stats": {
+    "duration": {
+      "flat": 60
+    }
+  }
+}

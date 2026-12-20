@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "knack:ramp settings",
+  "description": "Speed that builds while the player mines a block with the tool, held while they do not, gone after a grace window without mining (suite/knack/docs/ramp.md). The game also refuses a step above max_multiplier - 1 and a worn_max_multiplier above max_multiplier, which a schema cannot compare.",
+  "type": "object",
+  "properties": {
+    "max_multiplier": {
+      "description": "The top multiplier on break speed. Default 2.5.",
+      "type": "number",
+      "exclusiveMinimum": 1,
+      "maximum": 64
+    },
+    "ramp_ticks": {
+      "description": "Ticks spent mining, from 1 to the top (20 ticks are a second). Default 120.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 72000
+    },
+    "grace_ticks": {
+      "description": "Ticks without mining with the tool before the speed falls back to 1; more than the game's own 6-tick pause between blocks. Default 20.",
+      "type": "integer",
+      "minimum": 7,
+      "maximum": 1200
+    },
+    "step": {
+      "description": "The size of each rise, at most max_multiplier - 1. Default 0.25, or max_multiplier - 1 when that is less.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 63
+    },
+    "block_bonus_ticks": {
+      "description": "Ticks of mining added for each block finished, the block the player was mining. Default 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 72000
+    },
+    "worn_max_multiplier": {
+      "description": "The most the speed reaches while the per-block cost would break the tool, at most max_multiplier. Default 2, or max_multiplier when that is lower.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 64
+    }
+  },
+  "additionalProperties": false
+}

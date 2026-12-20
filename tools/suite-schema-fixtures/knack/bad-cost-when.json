@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "behaviour": "mypack:pulse",
+  "cost": {
+    "when": "daily",
+    "amount": 1
+  }
+}

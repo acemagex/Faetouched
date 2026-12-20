@@ -1,0 +1,197 @@
+package dev.acemagex.heddle.rule;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.mojang.serialization.DataResult;
+import dev.acemagex.heddle.api.Condition;
+import dev.acemagex.heddle.api.Quantity;
+import dev.acemagex.heddle.api.QuantityType;
+import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.Verdict;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Heddle 0.5.0's own world types (api-sketch-0.5.md, section 6b; the author's call, 2026-12-03): the quantities
+ * {@code light}, {@code time_of_day}, {@code moon_phase} and {@code health}, and the condition {@code fluid_is}: what a
+ * vanilla predicate cannot say (a number about the world, anything about a fluid). A missing field answers the stand-in
+ * (0, or no) with no log, as a missing subject does.
+ */
+public final class WorldRules {
+
+    private WorldRules() {
+    }
+
+    /** Registers the five types into the lookup's Java source. */
+    public static void register(final TypeLookup lookup) {
+        // B-114, H8: light answers on a client only for sky and block; combined (the default) reads sky darkening,
+        // which ClientLevel updates only at creation while ServerLevel updates it every tick.
+        lookup.registerJava(RuleKind.QUANTITY, Builtins.id("light"), new QuantityType() {
+            @Override
+            public DataResult<Quantity> parse(final JsonObject s, final RuleReader r) {
+                return light(s, r);
+            }
+
+            @Override
+            public boolean answersOnClient(final JsonObject s) {
+                return lightAnswersOnClient(s);
+            }
+        });
+        lookup.registerJava(RuleKind.QUANTITY, Builtins.id("time_of_day"), Builtins.clientQuantity((s, r) -> DataResult.success(new Builtins.Rule.Num(s,
+                ctx -> Math.floorMod(ctx.level().getDayTime(), 24000L)))));
+        lookup.registerJava(RuleKind.QUANTITY, Builtins.id("moon_phase"), Builtins.clientQuantity((s, r) -> DataResult.success(new Builtins.Rule.Num(s,
+                ctx -> ctx.level().getMoonPhase()))));
+        lookup.registerJava(RuleKind.QUANTITY, Builtins.id("health"), Builtins.clientQuantity(WorldRules::health));
+        lookup.registerJava(RuleKind.CONDITION, Builtins.id("fluid_is"), Builtins.clientCondition(WorldRules::fluidIs));
+    }
+
+    private static boolean lightAnswersOnClient(final JsonObject s) {
+        final String w = word(s, "kind");
+        return "sky".equals(w) || "block".equals(w);
+    }
+
+    @Nullable
+    private static String word(final JsonObject s, final String key) {
+        final JsonElement e = s.get(key);
+        return e instanceof JsonPrimitive p && p.isString() ? p.getAsString() : null;
+    }
+
+    // ---------- light ----------
+
+    private enum LightKind { COMBINED, SKY, BLOCK }
+
+    private static DataResult<Quantity> light(final JsonObject s, final RuleReader r) {
+        LightKind kind = LightKind.COMBINED;
+        if (s.has("kind")) {
+            final String w = word(s, "kind");
+            if ("combined".equals(w)) kind = LightKind.COMBINED;
+            else if ("sky".equals(w)) kind = LightKind.SKY;
+            else if ("block".equals(w)) kind = LightKind.BLOCK;
+            else return DataResult.error(() -> "kind: combined, sky or block, not " + s.get("kind"));
+        }
+        final LightKind k = kind;
+        return DataResult.success(new Builtins.Rule.Num(s, ctx -> {
+            final Optional<BlockPos> pos = ctx.position();
+            if (pos.isEmpty()) return 0.0;
+            final Level level = ctx.level();
+            final BlockPos p = pos.get();
+            // isLoaded never loads the chunk: an unloaded place answers the stand-in
+            if (level.isOutsideBuildHeight(p) || !level.isLoaded(p)) return 0.0;
+            return switch (k) {
+                case COMBINED -> level.getMaxLocalRawBrightness(p);
+                case SKY -> level.getBrightness(LightLayer.SKY, p);
+                case BLOCK -> level.getBrightness(LightLayer.BLOCK, p);
+            };
+        }));
+    }
+
+    // ---------- health ----------
+
+    private static DataResult<Quantity> health(final JsonObject s, final RuleReader r) {
+        boolean share = true;
+        if (s.has("of")) {
+            final String w = word(s, "of");
+            if ("share".equals(w)) share = true;
+            else if ("points".equals(w)) share = false;
+            else return DataResult.error(() -> "of: share or points, not " + s.get("of"));
+        }
+        final boolean asShare = share;
+        return DataResult.success(new Builtins.Rule.Num(s, ctx -> {
+            if (!(ctx.entity().orElse(null) instanceof LivingEntity living)) return 0.0;
+            final double health = living.getHealth();
+            if (!asShare) return health;
+            final double max = living.getMaxHealth();
+            return max > 0.0 ? Math.max(0.0, Math.min(1.0, health / max)) : 0.0;
+        }));
+    }
+
+    // ---------- fluid_is ----------
+
+    private static Component reason(final String key, final String fallback, final Object... args) {
+        return Component.translatableWithFallback(key, fallback, args);
+    }
+
+    static DataResult<Condition> fluidIs(final JsonObject s, final RuleReader r) {
+        final JsonElement f = s.get("fluid");
+        if (f == null) return DataResult.error(() -> "fluid: missing (a fluid's ID, or #a tag)");
+        if (!(f instanceof JsonPrimitive p) || !p.isString()) return DataResult.error(() -> "fluid: a fluid's ID or #a tag, not " + f);
+        final String text = p.getAsString();
+        final boolean isTag = text.startsWith("#");
+        final ResourceLocation id = ResourceLocation.tryParse(isTag ? text.substring(1) : text);
+        if (id == null) return DataResult.error(() -> "fluid: \"" + text + "\" is not a valid " + (isTag ? "tag" : "fluid ID"));
+        if (!isTag) {
+            if (id.equals(ResourceLocation.withDefaultNamespace("empty"))) return DataResult.error(() -> "fluid: minecraft:empty is no fluid");
+            final HolderLookup.Provider registries = registriesOrNull(r);
+            if (registries != null && registries.lookup(Registries.FLUID).map(l -> l.get(ResourceKey.create(Registries.FLUID, id)).isEmpty()).orElse(false)) {
+                return DataResult.error(() -> "fluid: no fluid " + id);
+            }
+        }
+        long min = 0;
+        long max = Long.MAX_VALUE;
+        final JsonElement a = s.get("amount");
+        if (a != null) {
+            if (!a.isJsonObject()) return DataResult.error(() -> "amount: an object with min and/or max (mB), not " + a);
+            final JsonObject o = a.getAsJsonObject();
+            for (final String key : o.keySet()) {
+                if (!key.equals("min") && !key.equals("max")) return DataResult.error(() -> "amount: only min and max, not " + key);
+            }
+            final DataResult<Long> lo = whole(o, "min", 0L);
+            if (lo.error().isPresent()) return DataResult.error(() -> lo.error().get().message());
+            final DataResult<Long> hi = whole(o, "max", Long.MAX_VALUE);
+            if (hi.error().isPresent()) return DataResult.error(() -> hi.error().get().message());
+            min = lo.getOrThrow();
+            max = hi.getOrThrow();
+            if (min > max) {
+                final long mn = min;
+                final long mx = max;
+                return DataResult.error(() -> "amount: min " + mn + " is above max " + mx);
+            }
+        }
+        final long lo = min;
+        final long hi = max;
+        final String range = (a == null ? "any amount" : (lo + " to " + (hi == Long.MAX_VALUE ? "any" : Long.toString(hi)) + " mB"));
+        final TagKey<Fluid> tag = isTag ? TagKey.create(Registries.FLUID, id) : null;
+        return DataResult.success(new Builtins.Rule.Cond(s, ctx -> {
+            final FluidStack stack = ctx.fluid().orElse(null);
+            if (stack == null || stack.isEmpty()) return Verdict.no(reason("heddle.condition.fluid_is.none", "No fluid here"));
+            final boolean same = tag != null ? stack.is(tag) : id.equals(stack.getFluid().builtInRegistryHolder().key().location());
+            if (!same) return Verdict.no(reason("heddle.condition.fluid_is", "%s is not %s", stack.getHoverName(), text));
+            final long amount = stack.getAmount();
+            if (amount < lo || amount > hi) return Verdict.no(reason("heddle.condition.fluid_is.amount", "%s mB is not within %s", Long.toString(amount), range));
+            return Verdict.yes();
+        }));
+    }
+
+    private static DataResult<Long> whole(final JsonObject o, final String key, final long otherwise) {
+        final JsonElement e = o.get(key);
+        if (e == null) return DataResult.success(otherwise);
+        if (e instanceof JsonPrimitive p && p.isNumber()) {
+            final double d = p.getAsDouble();
+            if (d >= 0 && d == Math.rint(d) && d <= Long.MAX_VALUE) return DataResult.success((long) d);
+        }
+        return DataResult.error(() -> "amount: " + key + ": a whole number of mB from 0, not " + e);
+    }
+
+    @Nullable
+    private static HolderLookup.Provider registriesOrNull(final RuleReader r) {
+        try {
+            return r.registries();
+        } catch (final IllegalStateException noRegistries) {
+            return null;
+        }
+    }
+}

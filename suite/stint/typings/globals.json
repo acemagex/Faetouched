@@ -1,0 +1,5 @@
+{
+  "$comment": "Read by tools/suite-typings.js (B-144): the KubeJS globals this mod binds, each with the interface of typings/stint.d.ts it is checked against. No test world script calls them yet (B-142), so their calls are not counted: name them in callsChecked once one does.",
+  "server": { "Stint": "StintServerBinding", "StintEvents": "StintEventsGroup" },
+  "callsChecked": []
+}

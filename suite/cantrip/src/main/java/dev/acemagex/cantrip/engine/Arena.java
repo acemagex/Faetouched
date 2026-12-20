@@ -1,0 +1,61 @@
+package dev.acemagex.cantrip.engine;
+
+import dev.acemagex.cantrip.api.AimRule;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The world as deliveries see it, across levels (sketch 5): the core over real levels (raycasts, bursts with line of
+ * sight, its bolt and zone entities), the tests over pens of stand-ins. Every list comes back in a fixed order.
+ */
+public interface Arena {
+
+    Optional<Combatant> get(UUID id);
+
+    /** Living combatants within {@code radius} of a point, by distance then UUID. */
+    List<Combatant> near(Vec3 at, double radius);
+
+    /** What a delivery reaches, now or later; the engine's continuation runs once per landing, in order. */
+    void deliver(Delivery request, Consumer<Landing> landed);
+
+    /** Makes a minion owned by the request's caster; returns its combatant (absent if it could not be placed). */
+    Optional<Combatant> summon(SummonRequest request);
+
+    /** The point a caster aims at within range (a zone's place, a summon's), ground-snapped where the core does so. */
+    Optional<Vec3> aimPoint(UUID caster, double range);
+
+    /** Removes a summon past its end. */
+    void unsummon(UUID summon);
+
+    /** Moves a combatant (a blink); returns where it left from, if it moved. */
+    Optional<Vec3> move(UUID who, double range);
+
+    /** A target by a rule from a point within a range, never one excluded, and only one the engine allows (an enemy, not
+     *  spared, not at peace: contract 2.13). */
+    Optional<Combatant> aim(Vec3 from, Set<UUID> exclude, AimRule rule, double range, RandomSource random, Predicate<Combatant> allowed);
+
+    /**
+     * A delivery: what kind, from whom, along which settings, under which record. {@code from} is the point it starts at
+     * when a trigger runs it (the event's place, or a free cast's origin); empty for a player's cast, which starts at the
+     * caster's eye. {@code toward} is the combatant a free cast aimed at. A bolt and a line go from the start toward
+     * {@code toward} (else along the caster's aim); a burst lands on {@code toward} if given, else at {@code from}, else
+     * where the caster aims. A delivery reports everything in its way but the caster's own body on a line or a bolt, allies
+     * too; whom it acts on, and at most how many, is the engine's to say.
+     */
+    record Delivery(Kind kind, UUID caster, Optional<Vec3> from, Optional<UUID> toward, double range, double radiusOrWidth, int count, double spread,
+            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record) {
+        public enum Kind { BOLT, LINE, BURST }
+    }
+
+    /** One landing: the instance (a bolt's index), what it hit in order, and where. */
+    record Landing(int instance, List<UUID> targets, Vec3 point) { }
+
+    record SummonRequest(UUID owner, ResourceLocation entity, int health, Optional<Vec3> at, CastRecord record) { }
+}

@@ -1,0 +1,21 @@
+# Store every file byte-for-byte. This folder is the live game directory, so git
+# must never rewrite line endings in files that mods read and write.
+* -text
+
+# Binary formats: never diff or merge as text
+*.png binary
+*.jpg binary
+*.ogg binary
+*.nbt binary
+*.dat binary
+*.jar binary
+*.zip binary
+
+# Append-only logs: when two sides each add entries (a task branch and main,
+# both at the top of log.md), keep both instead of stopping on a conflict
+# (B-081). Never for files whose sections get rewritten (now.md, backlog.md).
+knowledge/log.md merge=union
+knowledge/ideas.md merge=union
+knowledge/lessons-archive.md merge=union
+knowledge/reserve-archive.md merge=union
+.claude/routing-log.md merge=union

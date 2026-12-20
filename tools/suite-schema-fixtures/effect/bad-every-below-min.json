@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "quale": "mypack:vigour",
+  "on": { "entities": ["minecraft:cow"] },
+  "particles": [
+    { "particle": "minecraft:happy_villager", "every": 0 }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip: shared definitions",
+  "description": "Definitions the kinds' schemas share (suite/cantrip/docs/data-formats.md): IDs, amounts, piece calls, bonuses, resistances, boons and triggers. Not a kind of file.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "An ID with its namespace (namespace:path)."
+    },
+    "pieceId": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A piece's ID; one with no namespace is Cantrip's own."
+    },
+    "statId": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A stat ID; one with no namespace is Cantrip's (damage means cantrip:damage). It must be a stat Cantrip has."
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "An entity type ID, or an entity type tag with a leading #."
+    },
+    "amount": {
+      "description": "A number, or a Heddle quantity read where it is used.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity"
+        }
+      ]
+    },
+    "pieceCall": {
+      "type": "object",
+      "required": [
+        "piece"
+      ],
+      "description": "One piece in a spell's tree: its ID, its settings (any other key; the piece checks them) and its child lists (on_hit, each_pulse, on_end, do: lists of piece calls).",
+      "properties": {
+        "piece": {
+          "$ref": "#/$defs/pieceId",
+          "description": "The piece's ID (cantrip:bolt, cantrip:damage, ...)."
+        },
+        "on_hit": {
+          "$ref": "#/$defs/pieceList"
+        },
+        "each_pulse": {
+          "$ref": "#/$defs/pieceList"
+        },
+        "on_end": {
+          "$ref": "#/$defs/pieceList"
+        },
+        "do": {
+          "$ref": "#/$defs/pieceList"
+        }
+      }
+    },
+    "pieceList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pieceCall"
+      },
+      "description": "A list of piece calls, run in order."
+    },
+    "bonus": {
+      "type": "object",
+      "required": [
+        "scope",
+        "stat"
+      ],
+      "additionalProperties": false,
+      "description": "A bonus to one stat: a percent and a flat amount, in the scope of one spell, of every spell carrying a tag, or of every spell.",
+      "properties": {
+        "scope": {
+          "enum": [
+            "spell",
+            "tag",
+            "global"
+          ],
+          "description": "Which spells it applies to."
+        },
+        "spell": {
+          "$ref": "#/$defs/id",
+          "description": "The spell (scope spell)."
+        },
+        "tag": {
+          "$ref": "#/$defs/id",
+          "description": "The tag (scope tag)."
+        },
+        "stat": {
+          "$ref": "#/$defs/statId"
+        },
+        "percent": {
+          "$ref": "#/$defs/amount",
+          "description": "Added to the percent sum (percent applies to the base, before flat)."
+        },
+        "flat": {
+          "$ref": "#/$defs/amount",
+          "description": "Added after the percent."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "spell"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "spell"
+            ],
+            "not": {
+              "required": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "tag"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "tag"
+            ],
+            "not": {
+              "required": [
+                "spell"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "global"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "spell"
+                  ]
+                },
+                {
+                  "required": [
+                    "tag"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "bonusList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bonus"
+      }
+    },
+    "controls": {
+      "type": "array",
+      "description": "What the bearer cannot do: \"silence\" (no casting), \"root\" (no moving), { \"floor\": N } (health stays at N or more), or { \"blocks\": <control group> } (no status of that group takes: clarity).",
+      "items": {
+        "anyOf": [
+          {
+            "enum": [
+              "silence",
+              "root"
+            ]
+          },
+          {
+            "type": "object",
+            "required": [
+              "floor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "floor": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "blocks"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "blocks": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Cantrip's own filter of an event, checked before \"when\".",
+      "properties": {
+        "spell": {
+          "$ref": "#/$defs/id"
+        },
+        "tag": {
+          "$ref": "#/$defs/id"
+        },
+        "element": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "$ref": "#/$defs/id",
+          "description": "For status events: which status."
+        },
+        "target_status": {
+          "description": "A status the target holds, whoever put it there: one, or a list of which any will do.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          ]
+        },
+        "has_stat": {
+          "$ref": "#/$defs/statId",
+          "description": "A stat the spell has once resolved (\"radius\")."
+        },
+        "reason": {
+          "enum": [
+            "killed",
+            "expired",
+            "dismissed",
+            "ran_out",
+            "removed",
+            "death",
+            "replaced",
+            "resistance",
+            "piece",
+            "game",
+            "window",
+            "hit_pre",
+            "cancelled",
+            "spent",
+            "recharge",
+            "rest",
+            "site",
+            "items",
+            "triggers"
+          ],
+          "description": "Why: summon_lost (killed, expired, dismissed), status_ended (ran_out, removed, death, replaced), resisted (resistance, hit_pre, cancelled), healed (resistance, piece, game), break_ended (window, death), charges (spent, recharge, rest, site, items, triggers)."
+        },
+        "fresh": {
+          "type": "boolean",
+          "description": "For status_applied: the status was absent before."
+        },
+        "by_bearer": {
+          "type": "boolean"
+        },
+        "source_living": {
+          "type": "boolean",
+          "description": "For hurt: the damage came from a living entity."
+        },
+        "relation": {
+          "enum": [
+            "self",
+            "ally",
+            "enemy"
+          ],
+          "description": "What the event's other party is to the bearer: for its caster what it was done to, for its target who did it, for one near whom it happened to, for a lost summon's owner who killed it. An ally is never the bearer itself."
+        },
+        "broken": {
+          "type": "boolean",
+          "description": "Whether the event's target is a broken creature."
+        },
+        "same_species": {
+          "type": "boolean",
+          "description": "Whether the event's other party is of the bearer's own Species."
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": [
+        "on",
+        "do"
+      ],
+      "additionalProperties": false,
+      "description": "A subscription: when an event of a kind happens to the bearer (and the filters pass), the pieces in \"do\" run.",
+      "properties": {
+        "on": {
+          "type": "string",
+          "pattern": "^(cantrip:)?(cast|hit_pre|hit|resisted|healed|kill|died|break|break_ended|warded|status_applied|status_ended|summon_made|summon_lost|ward_lost|hurt|moved|charges)$",
+          "description": "The event kind, bare (hit) or with the cantrip: prefix the contract names it by (cantrip:hit)."
+        },
+        "as": {
+          "enum": [
+            "caster",
+            "target",
+            "owner",
+            "near"
+          ],
+          "description": "Which party of the event the bearer must be (default caster)."
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 256,
+          "description": "For as \"near\": how far from the event (default 8)."
+        },
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "when": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition",
+          "description": "A Heddle condition read after match."
+        },
+        "include_free": {
+          "type": "boolean",
+          "description": "Also answer free (reactive) events; default false."
+        },
+        "include_periodic": {
+          "type": "boolean",
+          "description": "Also answer events from pulses; default false."
+        },
+        "include_minions": {
+          "type": "boolean",
+          "description": "Also answer a minion's attacks and what they cause; default false."
+        },
+        "include_assists": {
+          "type": "boolean",
+          "description": "For kill: also answer assists; default false."
+        },
+        "once_per_cast": {
+          "type": "boolean",
+          "description": "Act once for each paid cast, whatever it leaves behind; default false."
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ticks before it acts again for one bearer; default 0. Spent only when the action is admitted."
+        },
+        "any_spell": {
+          "type": "boolean",
+          "description": "For a pair's trigger: also see events of other spells; default false."
+        },
+        "do": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pieceCall"
+          },
+          "description": "The pieces to run. A hit_pre trigger holds only cantrip:modify_hit."
+        }
+      }
+    },
+    "boon": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Bonuses, resistance changes, triggers, a redirect and controls, from a status.",
+      "properties": {
+        "bonuses": {
+          "$ref": "#/$defs/bonusList"
+        },
+        "resistances": {
+          "$ref": "#/$defs/resistances"
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trigger"
+          }
+        },
+        "redirect": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "description": "A hit passes to the applier of one of the bearer's statuses."
+        },
+        "controls": {
+          "$ref": "#/$defs/controls"
+        }
+      }
+    },
+    "things": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "description": "IDs of the game, or one tag of the game with a leading # (then nothing else; the loader checks that)."
+    },
+    "resistances": {
+      "type": "object",
+      "description": "Element ID to a whole percentage added to the bearer's resistance.",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -1000,
+        "maximum": 1000
+      }
+    }
+  }
+}

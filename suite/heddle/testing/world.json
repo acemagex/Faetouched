@@ -1,0 +1,4 @@
+[
+  {"id":"watch-unloads","watches":["heddle/watch-unloads"],"cmd":"heddle test row watch-unloads","waitFor":"\\[heddle-test\\] watch-unloads ok","failOn":"\\[heddle-test\\] watch-unloads FAIL","timeoutMin":6},
+  {"id":"watch-catches-up","watches":["heddle/watch-catches-up"],"cmd":"heddle test row watch-catches-up","waitFor":"\\[heddle-test\\] watch-catches-up ok","failOn":"\\[heddle-test\\] watch-catches-up FAIL","timeoutMin":6}
+]

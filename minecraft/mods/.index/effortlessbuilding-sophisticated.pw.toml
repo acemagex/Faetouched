@@ -1,0 +1,25 @@
+filename = 'effortlessbuildingexpanded-neoforge-1.21.1-7.1.0.jar'
+name = 'Sophisticated Building'
+side = 'server'
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21', '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = 'Effortless Building Expanded 7.1.0 - NeoForge 1.21-1.21.1'
+
+[download]
+hash = 'ef42f8e86e7c7a4b10e0ad5bafe3a2b27ab75740'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+url = ''
+
+[update.curseforge]
+file-id = 10111819
+project-id = 1414718
+
+[[x-prismlauncher-dependencies]]
+addonId = '422301'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '309927'
+type = 'OPTIONAL'

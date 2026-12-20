@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip status file",
+  "description": "A status: data/<namespace>/cantrip/status/<path>.json. An effect with a duration that sits on a creature (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "duration"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "stacking": {
+      "enum": [
+        "refresh",
+        "extend",
+        "stack",
+        "replace"
+      ],
+      "description": "What a second application does (default refresh)."
+    },
+    "max_stacks": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The most stacks (default 1)."
+    },
+    "duration": {
+      "description": "Ticks, or \"permanent\".",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "permanent"
+        }
+      ]
+    },
+    "boon": {
+      "$ref": "common.schema.json#/$defs/boon",
+      "description": "What the bearer gets while the status lasts, once however many stacks."
+    },
+    "pulse": {
+      "type": "object",
+      "required": [
+        "every",
+        "do"
+      ],
+      "additionalProperties": false,
+      "description": "Pieces run on the bearer every so many ticks. cantrip:cast, zone, summon and blink may not stand in it.",
+      "properties": {
+        "every": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "per_stack": {
+          "type": "boolean",
+          "description": "Every amount is multiplied by the stack count."
+        },
+        "do": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/pieceCall"
+          }
+        }
+      }
+    },
+    "mob_effects": {
+      "type": "array",
+      "description": "Game mob effects mirrored while the status lasts.",
+      "items": {
+        "type": "object",
+        "required": [
+          "effect"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "effect": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "amplifier": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      }
+    },
+    "controls": {
+      "$ref": "common.schema.json#/$defs/controls",
+      "description": "Controls of the status itself; read together with the boon's own."
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "The control groups this status holds its bearer by. One with \"root\" or \"silence\" names at least one."
+    },
+    "show": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Heddle outcomes that show the status, at its start, at a change of stack count and at its end.",
+      "properties": {
+        "on_start": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+        },
+        "on_change": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+        },
+        "on_end": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+        }
+      }
+    }
+  }
+}

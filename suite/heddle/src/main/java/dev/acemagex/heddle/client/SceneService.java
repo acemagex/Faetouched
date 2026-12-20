@@ -1,0 +1,302 @@
+package dev.acemagex.heddle.client;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.Drawing;
+import dev.acemagex.heddle.api.PickVolume;
+import dev.acemagex.heddle.api.PropLine;
+import dev.acemagex.heddle.api.RibbonPoint;
+import dev.acemagex.heddle.api.Scene;
+import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.heddle.api.client.RibbonHandle;
+import dev.acemagex.heddle.api.client.SceneHandle;
+import dev.acemagex.heddle.api.client.SceneListener;
+import dev.acemagex.heddle.api.client.Scenes;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
+
+/**
+ * The scenes shown on this client (api-sketch-0.10.md, section 6): the registered IDs and their listeners, every shown
+ * scene with its client state (a ribbon's appended points and marks, a meter's override, local stamps), and the IDs
+ * whose drawing failed (they stop drawing and picking for the session). Client thread only. Internal.
+ */
+final class SceneService implements Scenes {
+
+    private static final Logger LOG = LogUtils.getLogger();
+
+    private final Map<ResourceLocation, SceneListener> registered = new LinkedHashMap<>();
+    private final Map<Key, Shown> shown = new LinkedHashMap<>();
+    private final Set<ResourceLocation> failed = new HashSet<>();
+    /** 0.13.0: the bodies whose drawing failed, by scene ID, target and key: stopped for the session. */
+    private final Set<String> failedBodies = new HashSet<>();
+
+    private static String bodyKey(final Key scene, final String body) {
+        return scene.id() + "|" + scene.target() + "|" + body;
+    }
+
+    record Key(ResourceLocation id, TargetIdentity target) { }
+
+    void register(final ResourceLocation id, final SceneListener listener) {
+        if (registered.containsKey(id)) throw new IllegalStateException("Heddle: scene " + id + " is already registered");
+        registered.put(id, Objects.requireNonNull(listener, "listener"));
+    }
+
+    Optional<SceneListener> listener(final ResourceLocation id) {
+        return Optional.ofNullable(registered.get(id));
+    }
+
+    @Override
+    public SceneHandle put(final ResourceLocation id, final Scene scene) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(scene, "scene");
+        if (!registered.containsKey(id)) throw new IllegalArgumentException("Heddle: scene " + id + " is not registered (RegisterHeddleClientEvent.scene)");
+        if (!(scene.target().id() instanceof TargetId.Zone) && usesZonePoint(scene)) {
+            throw new IllegalArgumentException("Heddle: scene " + id + " places a zone point on a target that is not a zone");
+        }
+        final Key key = new Key(id, scene.target());
+        final Shown old = shown.get(key);
+        final Shown s = new Shown(id, scene);
+        // 0.13.0: bodies keep this client's cells when the put holds the same grid at the same version (api-sketch-0.13.md, 3.3)
+        for (final Drawing d : scene.drawings()) {
+            if (!(d instanceof Drawing.Body b)) continue;
+            final BodyState state = BodyState.carry(old == null ? null : old.bodies.remove(b.key()), b);
+            // a body whose drawing failed stays stopped for the session, whatever is put (a review of 6c5b7912, finding 2)
+            if (failedBodies.contains(bodyKey(key, b.key()))) state.failed = true;
+            s.bodies.put(b.key(), state);
+        }
+        if (old != null) {
+            for (final BodyState gone : old.bodies.values()) gone.close();
+            old.bodies.clear();
+            old.live = false;
+            for (final Drawing d : scene.drawings()) {
+                final Optional<Drawing> was = old.scene.drawing(d.key());
+                if (was.isPresent() && was.get().equals(d)) {
+                    final RibbonState r = old.ribbons.get(d.key());
+                    if (r != null) s.ribbons.put(d.key(), r);
+                    final Drawing.MeterFill m = old.meters.get(d.key());
+                    if (m != null) s.meters.put(d.key(), m);
+                }
+            }
+        }
+        shown.put(key, s);
+        return s;
+    }
+
+    @Override
+    public void remove(final ResourceLocation id, final TargetIdentity target) {
+        final Shown s = shown.remove(new Key(id, target));
+        if (s != null) s.end();
+    }
+
+    @Override
+    public void removeAll(final ResourceLocation id) {
+        shown.entrySet().removeIf(e -> {
+            if (!e.getKey().id().equals(id)) return false;
+            e.getValue().end();
+            return true;
+        });
+    }
+
+    @Override
+    public Optional<SceneHandle> get(final ResourceLocation id, final TargetIdentity target) {
+        return Optional.ofNullable(shown.get(new Key(id, target)));
+    }
+
+    /** The level changed or the player left: every scene goes. */
+    void clear() {
+        for (final Shown s : shown.values()) s.end();
+        shown.clear();
+    }
+
+    /** Every shown body, live, in scenes whose ID has not failed (for the picker and the see-through pass). */
+    List<BodyState> bodies() {
+        final List<BodyState> out = new ArrayList<>();
+        for (final Shown s : live()) for (final BodyState b : s.bodies.values()) if (b.live && !b.failed) out.add(b);
+        return out;
+    }
+
+    /** The scenes to draw and pick now: those whose ID has not failed. */
+    List<Shown> live() {
+        final List<Shown> out = new ArrayList<>();
+        for (final Shown s : shown.values()) if (!failed.contains(s.id)) out.add(s);
+        return out;
+    }
+
+    /** A scene's drawing or picking failed: its ID stops for the session, logged once. */
+    void fail(final ResourceLocation id, final String what, final RuntimeException e) {
+        if (failed.add(id)) LOG.error("Heddle: {} of scene {} failed; it is not drawn or picked again this session", what, id, e);
+    }
+
+    /** Whether a scene ID has failed this session. */
+    boolean failed(final ResourceLocation id) {
+        return failed.contains(id);
+    }
+
+    int count() {
+        return shown.size();
+    }
+
+    private static boolean usesZonePoint(final Scene s) {
+        for (final PropLine p : s.props()) if (p.at() instanceof Anchor.ZonePoint) return true;
+        for (final PickVolume v : s.picks()) if (v.at() instanceof Anchor.ZonePoint) return true;
+        for (final Drawing d : s.drawings()) {
+            switch (d) {
+                case Drawing.Decal x -> {
+                    if (x.at() instanceof Anchor.ZonePoint) return true;
+                }
+                case Drawing.Meter x -> {
+                    if (x.at() instanceof Anchor.ZonePoint) return true;
+                }
+                case Drawing.Ribbon x -> {
+                    for (final RibbonPoint p : x.points()) if (p.at() instanceof Anchor.ZonePoint) return true;
+                }
+                case Drawing.Body x -> {
+                    if (x.at() instanceof Anchor.ZonePoint) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** A ribbon's points and marks as this client holds them, with a count of changes. */
+    static final class RibbonState implements RibbonHandle {
+        private final List<RibbonPoint> points;
+        private List<Drawing.Mark> marks;
+        private boolean live = true;
+
+        RibbonState(final Drawing.Ribbon r) {
+            points = new ArrayList<>(r.points());
+            marks = r.marks();
+        }
+
+        @Override
+        public void append(final List<RibbonPoint> more) {
+            if (!live) return;
+            points.addAll(List.copyOf(more));
+            while (points.size() > Drawing.Ribbon.MAX_POINTS) points.remove(0);
+        }
+
+        @Override
+        public void marks(final List<Drawing.Mark> m) {
+            if (!live) return;
+            if (m.size() > Drawing.Ribbon.MAX_MARKS) throw new IllegalArgumentException("a ribbon has at most " + Drawing.Ribbon.MAX_MARKS + " marks");
+            marks = List.copyOf(m);
+        }
+
+        @Override
+        public List<RibbonPoint> points() {
+            return List.copyOf(points);
+        }
+
+        List<Drawing.Mark> currentMarks() {
+            return marks;
+        }
+    }
+
+    /** A shown scene and its handle. */
+    final class Shown implements SceneHandle {
+        final ResourceLocation id;
+        final Scene scene;
+        final Map<String, RibbonState> ribbons = new LinkedHashMap<>();
+        final Map<String, Drawing.MeterFill> meters = new LinkedHashMap<>();
+        final Map<String, Drawing> local = new LinkedHashMap<>();
+        /** 0.13.0: each body's client state, by key. */
+        final Map<String, BodyState> bodies = new LinkedHashMap<>();
+        boolean live = true;
+
+        Shown(final ResourceLocation id, final Scene scene) {
+            this.id = id;
+            this.scene = scene;
+        }
+
+        /** A body's drawing failed: it stays stopped for the session, at this put and every later one (logged by the caller, once). */
+        void failBody(final String key) {
+            failedBodies.add(bodyKey(new Key(id, scene.target()), key));
+        }
+
+        /** The scene is no longer shown: its handle and its bodies' handles stop, and their buffers are freed. */
+        void end() {
+            live = false;
+            for (final BodyState b : bodies.values()) b.close();
+            bodies.clear();
+        }
+
+        @Override
+        public Optional<dev.acemagex.heddle.api.client.BodyHandle> body(final String key) {
+            if (!live) return Optional.empty();
+            return Optional.ofNullable(bodies.get(key));
+        }
+
+        @Override
+        public Scene scene() {
+            final List<Drawing> all = new ArrayList<>(scene.drawings());
+            for (final Drawing d : local.values()) if (scene.drawing(d.key()).isEmpty()) all.add(d);
+            if (all.size() > Scene.MAX_DRAWINGS) return scene;
+            try {
+                return scene.withDrawings(all);
+            } catch (final IllegalArgumentException e) {
+                return scene;   // the stamps would pass a cap: the scene as put
+            }
+        }
+
+        @Override
+        public boolean shown() {
+            return live;
+        }
+
+        @Override
+        public Optional<RibbonHandle> ribbon(final String key) {
+            if (!live) return Optional.empty();
+            return drawingNow(key).filter(d -> d instanceof Drawing.Ribbon).map(d -> state((Drawing.Ribbon) d));
+        }
+
+        @Override
+        public void meterFill(final String key, final Drawing.MeterFill fill) {
+            if (live && drawingNow(key).filter(d -> d instanceof Drawing.Meter).isPresent()) meters.put(key, Objects.requireNonNull(fill, "fill"));
+        }
+
+        @Override
+        public void putDrawing(final Drawing drawing) {
+            if (!live) return;
+            if (drawing instanceof Drawing.Body) throw new IllegalArgumentException("a body comes with the scene; it is not stamped (0.13.0)");
+            if (scene.drawing(drawing.key()).isPresent()) throw new IllegalArgumentException("the scene already has a drawing " + drawing.key());
+            local.remove(drawing.key());
+            if (scene.drawings().size() + local.size() >= Scene.MAX_DRAWINGS) throw new IllegalArgumentException("the scene is full of drawings");
+            local.put(drawing.key(), drawing);
+        }
+
+        @Override
+        public void removeDrawing(final String key) {
+            if (!live) return;
+            local.remove(key);
+            ribbons.remove(key);
+            meters.remove(key);
+        }
+
+        Optional<Drawing> drawingNow(final String key) {
+            final Optional<Drawing> d = scene.drawing(key);
+            return d.isPresent() ? d : Optional.ofNullable(local.get(key));
+        }
+
+        RibbonState state(final Drawing.Ribbon r) {
+            return ribbons.computeIfAbsent(r.key(), k -> new RibbonState(r));
+        }
+
+        /** The drawings to draw now: the scene's and the stamps, each ribbon with this client's points and marks. */
+        List<Drawing> drawingsNow() {
+            final List<Drawing> out = new ArrayList<>(scene.drawings().size() + local.size());
+            for (final Drawing d : scene.drawings()) out.add(d);
+            for (final Drawing d : local.values()) out.add(d);
+            return out;
+        }
+    }
+}

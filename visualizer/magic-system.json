@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "about": "The author's design for the magic system's parts. Every value is his own text.",
+  "sections": {
+    "frames": {
+      "notes": "",
+      "entries": [],
+      "nextId": 3
+    },
+    "woods": {
+      "notes": "",
+      "entries": [],
+      "nextId": 1
+    },
+    "gems": {
+      "notes": "",
+      "entries": [],
+      "nextId": 1
+    },
+    "glyphs": {
+      "notes": "",
+      "entries": [],
+      "nextId": 1
+    },
+    "enchantments": {
+      "notes": "",
+      "entries": [],
+      "nextId": 1
+    },
+    "curios": {
+      "notes": "",
+      "entries": [],
+      "nextId": 1
+    }
+  }
+}

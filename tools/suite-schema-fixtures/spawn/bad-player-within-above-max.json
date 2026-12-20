@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "entities": ["minecraft:zombie"],
+  "player_within": 300,
+  "outcome": { "type": "qualia:set_quale", "quale": "mypack:toughness", "value": 5 }
+}

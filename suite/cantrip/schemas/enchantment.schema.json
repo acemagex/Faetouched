@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip enchantment file",
+  "description": "An enchantment: data/<namespace>/cantrip/enchantment/<path>.json. The staff's break effect and nothing else (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "break_effect"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "cooldown": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Ticks of the player's clock before the effect fires again for them; default 0."
+    },
+    "break_effect": {
+      "$ref": "common.schema.json#/$defs/pieceList",
+      "description": "The pieces run on a creature this staff breaks, or first hits while it is broken. A damage piece names its element and amount.",
+      "minItems": 1
+    }
+  }
+}

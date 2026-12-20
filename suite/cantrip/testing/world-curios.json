@@ -1,0 +1,5 @@
+[
+  {"id":"worn-on-off","cmd":"cantrip test row worn-on-off","waitFor":"\\[cantrip-test\\] worn-on-off ok","failOn":"\\[cantrip-test\\] worn-on-off FAIL","timeoutMin":2},
+  {"id":"worn-no-staff","cmd":"cantrip test row worn-no-staff","waitFor":"\\[cantrip-test\\] worn-no-staff ok","failOn":"\\[cantrip-test\\] worn-no-staff FAIL","timeoutMin":2},
+  {"id":"worn-login","cmd":"cantrip test row worn-login","waitFor":"\\[cantrip-test\\] worn-login ok","failOn":"\\[cantrip-test\\] worn-login FAIL","timeoutMin":2}
+]

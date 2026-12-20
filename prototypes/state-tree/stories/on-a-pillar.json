@@ -1,0 +1,15 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "The player stands on a pillar for two minutes. It stares for five seconds, looks about once, stares again, leaves them be for twenty seconds, and then tries again. It does not flicker.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 12, "off": 2, "rise": 5, "ahead": "open", "clear_ahead": 32, "going": "no_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 11, "expect": "hunt.baffled" },
+  { "at": 111, "expect": "search" },
+  { "at": 231, "expect": "hunt.walk" },
+  { "at": 332, "expect": "leave_be" },
+  { "at": 700, "expect": "leave_be" },
+  { "at": 732, "expect": "hunt.walk" }
+ ],
+ "most_changes": 40,
+ "end": 2400
+}

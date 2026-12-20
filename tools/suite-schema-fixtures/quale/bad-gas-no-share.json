@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "shape": "percentage",
+  "carriers": ["gas"],
+  "combine": "lowest"
+}

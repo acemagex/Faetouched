@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stint target file",
+  "description": "A target file: data/<namespace>/stint/target/<path>.json. Stint's keys (format, sequence, floor, numbers, shown, watch, reveal) beside a Heddle kind of target and its settings (suite/stint/docs/data-formats.md). A pack writes it in its own namespace: stint is refused at load. For Heddle's own kinds every key is known; another mod's kind may take keys of its own.",
+  "type": "object",
+  "required": ["format", "kind", "sequence", "floor"],
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "kind": { "$ref": "#/$defs/id", "description": "A kind of target, Heddle's (heddle:block_blob, heddle:zone, heddle:entity; a bare name is Heddle's) or another mod's." },
+    "sequence": { "$ref": "#/$defs/id", "description": "The sequence file a new stint on this target plays." },
+    "floor": { "enum": ["ore", "none"], "description": "Required. \"ore\": the builder's floor (the sequence may not fail the stint, has no live session, asks only heddle:tool_can of a required step, and harvests); \"none\" otherwise. A zone is never ore." },
+    "numbers": {
+      "type": "object",
+      "description": "Named Heddle quantities drawn once when the record is first written, with the target in the context (heddle:target_number reads the kind's own, such as size); kept through a reset.",
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,32}$" },
+      "additionalProperties": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity" }
+    },
+    "shown": {
+      "type": "array",
+      "description": "At most 8 of those numbers, sent to clients in the record's summary.",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" }
+    },
+    "reveal": {
+      "type": "object",
+      "description": "0.5.0, blobs only (heddle:block_blob): every open face of every member on the outer shell, shown on every watching client while the stint is in play: tinted, or since 0.8.0 outlined.",
+      "required": ["colour"],
+      "additionalProperties": false,
+      "properties": {
+        "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "The ARGB colour, signed or unsigned; an outline is drawn in it opaque." },
+        "style": { "enum": ["tint", "outline"], "description": "0.8.0: a colour on each open face (default), or lines round them, seen through blocks." },
+        "edges": { "enum": ["near", "facing", "all"], "description": "0.8.0, an outline's: its frontmost edges only (default), every edge of a face turned to the camera, or every edge." },
+        "flat_joins": { "type": "boolean", "description": "0.8.0, an outline's: also the edges between two faces lying flat in one plane, so a grid of blocks (default false: the shape with its corners)." },
+        "width": { "enum": ["thin", "medium", "thick"], "description": "0.8.0, an outline's: its lines' width (default thin)." }
+      },
+      "if": { "not": { "properties": { "style": { "const": "outline" } }, "required": ["style"] } },
+      "then": { "properties": { "edges": false, "flat_joins": false, "width": false } }
+    },
+    "watch": {
+      "type": "object",
+      "description": "Zones only: the layers above the zone's box that are watched too.",
+      "required": ["above"],
+      "additionalProperties": false,
+      "properties": { "above": { "type": "integer", "minimum": 0, "maximum": 8 } }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "enum": ["heddle:block_blob", "block_blob"] } }, "required": ["kind"] },
+      "then": {
+        "required": ["blocks"],
+        "properties": {
+          "blocks": { "description": "An ID, a #tag, or a list of them.", "anyOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
+          "max_size": { "type": "integer", "minimum": 1, "maximum": 4096 },
+          "reach": { "enum": ["faces", "edges", "corners"] },
+          "unbreakable": { "type": "boolean" },
+          "watch": false
+        },
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "max_size", "reach", "unbreakable", "reveal"] }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "enum": ["heddle:zone", "zone"] } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "floor": { "const": "none" },
+          "max_size": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer", "minimum": 1, "maximum": 64 } },
+          "ground": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" }
+        },
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "watch", "max_size", "ground"] }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "enum": ["heddle:entity", "entity"] } }, "required": ["kind"] },
+      "then": {
+        "required": ["entities"],
+        "properties": {
+          "entities": { "description": "An entity type ID, a #tag, or a list of them.", "anyOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
+          "watch": false
+        },
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "entities"] }
+      }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$", "maxLength": 64 }
+  }
+}

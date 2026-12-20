@@ -1,0 +1,9 @@
+{
+  "chance": 1,
+  "size": { "min": 8, "typical": 8, "max": 8 },
+  "height": { "min": 20, "max": 20 },
+  "biomes": [],
+  "hosts": [
+    { "host": "minecraft:sponge", "vein": "minecraft:raw_copper_block" }
+  ]
+}

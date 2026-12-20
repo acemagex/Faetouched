@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip curio source file",
+  "description": "A curio source: data/<namespace>/cantrip/curio_source/<path>.json. A worn item that makes a named effect when its condition holds: a trigger with no action of its own (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "items",
+    "effect",
+    "on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "items": {
+      "$ref": "common.schema.json#/$defs/things",
+      "description": "The items: IDs, or one item tag."
+    },
+    "effect": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The named effect it makes."
+    },
+    "on": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/on"
+    },
+    "as": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/as"
+    },
+    "range": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/range"
+    },
+    "match": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/match"
+    },
+    "when": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/when"
+    },
+    "include_free": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/include_free"
+    },
+    "include_periodic": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/include_periodic"
+    },
+    "include_minions": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/include_minions"
+    },
+    "include_assists": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/include_assists"
+    },
+    "once_per_cast": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/once_per_cast"
+    },
+    "cooldown": {
+      "$ref": "common.schema.json#/$defs/trigger/properties/cooldown"
+    },
+    "settings": {
+      "type": "object",
+      "description": "What this source changes in the effect's delivery; every key must be one that piece opens."
+    }
+  }
+}

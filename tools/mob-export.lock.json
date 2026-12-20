@@ -1,0 +1,6 @@
+{
+ "minecraft/kubejs/assets/faetouched/animations/entity/leshy.animation.json": "13131f92d4c52189b76a2ce5875742ea47a34dc842c3685da23e079dbbc0ab1d",
+ "minecraft/kubejs/assets/faetouched/gait/leshy.json": "5070700dbc454e3d353cf4e2e27a7805daf94015c76f187d7b90998416c3e03d",
+ "minecraft/kubejs/assets/faetouched/geo/entity/leshy.geo.json": "cf5c9da0ea188055416b0831595cdf76de716979dd1f09524d7a8ae60ce2561f",
+ "minecraft/kubejs/assets/faetouched/textures/entity/leshy_glow.png": "aa1a3e47c58f6bfa668f0c509bda21fa6288658c0965d110ccd273f844f74647"
+}

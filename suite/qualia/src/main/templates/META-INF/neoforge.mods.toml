@@ -1,0 +1,61 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+# A placeholder until the author chooses a licence (suite/README.md).
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+# Qualia's look (0.6.0): three client-only mixins, listed only under "client" in the config (tools/suite.js rule 4).
+[[mixins]]
+config="qualia.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+# Optional: Qualia's KubeJS binding (the Qualia object in server scripts) loads only with KubeJS.
+[[dependencies.${mod_id}]]
+modId="kubejs"
+type="optional"
+versionRange="[2101.7,)"
+ordering="NONE"
+side="BOTH"
+
+# Optional: Qualia's Jade lines for a block's tanks load only with Jade (a dropped item needs no plugin).
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[15.10,)"
+ordering="NONE"
+side="BOTH"
+
+# Optional (0.8.0): Qualia's recipe marks and info pages load only with EMI, on the client.
+[[dependencies.${mod_id}]]
+modId="emi"
+type="optional"
+versionRange="[1.1,)"
+ordering="NONE"
+side="CLIENT"
+
+# The one suite mod Qualia may depend on (tools/suite.js check: only Heddle, never another suite mod).
+[[dependencies.${mod_id}]]
+modId="heddle"
+type="required"
+versionRange="[0.6,)"
+ordering="AFTER"
+side="BOTH"

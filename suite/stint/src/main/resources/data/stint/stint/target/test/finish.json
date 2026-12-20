@@ -1,0 +1,2 @@
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "minecraft:bamboo_mosaic", "max_size": 64, "floor": "ore", "sequence": "stint:test/finish",
+  "numbers": { "luck": { "type": "random", "min": 0, "max": 1 } } }

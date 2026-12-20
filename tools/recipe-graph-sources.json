@@ -1,0 +1,62 @@
+{
+  "//": "Raw sources the game's export cannot show, for tools/recipe-graph.js. The tool finds most sources itself: blocks that configured features place, loot tables (mobs, chests, fishing, bartering) and, unless --strict, any block whose loot is the only origin of an item. This list holds the rest: terrain from noise settings and surface rules, which no feature places, and items that come from using something (a bucket on water, a cow, a hive). Every ID is checked against the registry dumps on each run; an unknown one is a warning.",
+  "blocks": [
+    "minecraft:stone",
+    "minecraft:deepslate",
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:terracotta",
+    "minecraft:snow",
+    "minecraft:snow_block",
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:podzol",
+    "minecraft:mycelium",
+    "minecraft:coarse_dirt",
+    "minecraft:mud",
+    "minecraft:obsidian",
+    "minecraft:netherrack",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:basalt",
+    "minecraft:blackstone",
+    "minecraft:crimson_nylium",
+    "minecraft:warped_nylium",
+    "minecraft:end_stone",
+    "twilightforest:mazestone",
+    "regions_unexplored:chalk"
+  ],
+  "items": [
+    "minecraft:water_bucket",
+    "minecraft:lava_bucket",
+    "minecraft:powder_snow_bucket",
+    "minecraft:milk_bucket",
+    "minecraft:egg",
+    "minecraft:honeycomb",
+    "minecraft:honey_bottle",
+    "minecraft:turtle_scute",
+    "minecraft:armadillo_scute",
+    "minecraft:dragon_breath",
+    "minecraft:dragon_egg",
+    "minecraft:potion",
+    "minecraft:nether_star",
+    "minecraft:turtle_egg",
+    "minecraft:frogspawn",
+    "betternether:agave_leaf"
+  ],
+  "fluids": [
+    "minecraft:water",
+    "minecraft:lava"
+  ],
+  "code_drops": [
+    "betterend",
+    "betternether"
+  ],
+  "// code_drops": "Mods that decide block drops in code, so their blocks have no loot table in the export (seen 2026-11-12: betterend:flavolite and betternether:nether_reed_stem have none). Unless --strict, a block of theirs with an item form, no loot table and no recipe is presumed to occur in the world and drop itself.",
+  "// additions": "twilightforest:mazestone (labyrinth walls) and regions_unexplored:chalk (terrain) are placed by structures and surface rules; the nether star, turtle egg and frogspawn come from mobs without a loot table. betternether:agave_leaf is dropped by the agave plant in code (BlockAgave in BetterNether 21.0.30 names it; no loot table)."
+}

@@ -1,0 +1,29 @@
+filename = 'BetterEnd-21.0.44.jar'
+name = 'Better End'
+side = ''
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '21.0.44'
+
+[download]
+hash = '3d072e04b315e5eff7a0c3c6072d07158cbcbf970d455e3f77a4b595a0760f484fd56dd27f8861e6f3233cad6378dbfdfd73aec0eb2d3a28c9c236ac517bb62d'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/IcERKldh/versions/mwFBZOkD/BetterEnd-21.0.44.jar'
+
+[update.modrinth]
+mod-id = 'IcERKldh'
+version = 'mwFBZOkD'
+
+[[x-prismlauncher-dependencies]]
+addonId = '7bdKEtKC'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'HZmhgdJk'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'R8uGDQpB'
+type = 'REQUIRED'

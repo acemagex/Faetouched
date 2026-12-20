@@ -1,0 +1,1 @@
+{ "format": 1, "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "spikes", "type": "stint:set_props", "settings": { "prop": { "item": { "id": "minecraft:pointed_dripstone" } }, "draw": "one" } } ] }

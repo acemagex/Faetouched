@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "target": "mypack:refine",
+  "carry": [
+    { "quale": "mypack:purity", "from": ["minecraft:raw_iron"], "value": 50, "to": ["minecraft:iron_ingot"] }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "chance": 1,
+  "count": 2,
+  "size": { "min": 8, "typical": 10, "max": 12 },
+  "height": { "min": 20, "max": 24 },
+  "biomes": "#minecraft:is_nether",
+  "hosts": [
+    { "host": "minecraft:stone", "vein": "minecraft:gold_block" }
+  ],
+  "spacing": 3,
+  "cover": 1,
+  "tries": 64
+}

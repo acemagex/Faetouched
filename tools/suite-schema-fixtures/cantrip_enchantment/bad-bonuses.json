@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "break_effect": [
+    {
+      "piece": "cantrip:damage",
+      "element": "cantrip:fire",
+      "amount": 1
+    }
+  ],
+  "bonuses": []
+}

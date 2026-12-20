@@ -1,0 +1,239 @@
+// The suite's mixin target check (B-114, row B1 of the phase 1 review round; reference/research/
+// 2026-12-04-phase1-review-fable.md, finding 9). Qualia's mixins are written to fail silent ("required": false,
+// "defaultRequire": 0), so a mistyped or drifted target compiles, builds, passes the other rules and both headless
+// runs, and does nothing in game. This reads each mixin class's annotations from the built class file (Mixin's are
+// kept in RuntimeInvisibleAnnotations) and requires that what they name exists in NeoForge's patched game classes
+// (the merged jar the build already has in suite/heddle/build/moddev/artifacts):
+//   - the @Mixin class (value = classes, or targets = names);
+//   - each injector's method selectors (method = "name" or "name(desc)ret"), on the target class itself;
+//   - each @At(target = "Lowner;name(desc)ret" or "Lowner;name:Ltype;"), on the owner or a class or interface it
+//     extends (a method declared on a superclass is found there, as getTextureLocation on EntityRenderer).
+// Used by tools/suite.js check; proved by its mutants (a mistyped @At target and a mistyped method).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const jar = require('./jar.js');
+
+// ---------- class files ----------
+
+/** Parses a class file: its name, super class, interfaces, methods, fields, and the annotations on it and its methods. */
+function parseClass(buf) {
+  if (buf.length < 10 || buf.readUInt32BE(0) !== 0xcafebabe) throw new Error('not a class file');
+  const count = buf.readUInt16BE(8);
+  const cp = new Array(count);
+  let p = 10;
+  for (let i = 1; i < count; i++) {
+    const tag = buf[p];
+    if (tag === 1) {
+      const len = buf.readUInt16BE(p + 1);
+      cp[i] = { tag, text: buf.toString('utf8', p + 3, p + 3 + len) };
+      p += 3 + len;
+    } else if (tag === 7 || tag === 8 || tag === 16 || tag === 19 || tag === 20) {
+      cp[i] = { tag, ref: buf.readUInt16BE(p + 1) };
+      p += 3;
+    } else if (tag === 3 || tag === 4) {
+      cp[i] = { tag, value: tag === 3 ? buf.readInt32BE(p + 1) : buf.readFloatBE(p + 1) };
+      p += 5;
+    } else if (tag === 5 || tag === 6) {
+      cp[i] = { tag, value: tag === 5 ? buf.readBigInt64BE(p + 1) : buf.readDoubleBE(p + 1) };
+      p += 9;
+      i++;
+    } else if ([9, 10, 11, 12, 17, 18].includes(tag)) {
+      cp[i] = { tag };
+      p += 5;
+    } else if (tag === 15) {
+      cp[i] = { tag };
+      p += 4;
+    } else throw new Error(`unknown constant pool tag ${tag} at entry ${i}`);
+  }
+  const utf = (i) => (cp[i] && cp[i].tag === 1 ? cp[i].text : null);
+  const cls = (i) => (i === 0 ? null : utf(cp[i].ref));
+  p += 2; // access
+  const name = cls(buf.readUInt16BE(p));
+  const superName = cls(buf.readUInt16BE(p + 2));
+  p += 4;
+  const interfaces = [];
+  const ni = buf.readUInt16BE(p);
+  p += 2;
+  for (let i = 0; i < ni; i++, p += 2) interfaces.push(cls(buf.readUInt16BE(p)));
+
+  function elementValue() {
+    const tag = String.fromCharCode(buf[p]);
+    p += 1;
+    if ('BCDFIJSZ'.includes(tag)) {
+      const v = cp[buf.readUInt16BE(p)];
+      p += 2;
+      return v ? v.value : null;
+    }
+    if (tag === 's') {
+      const v = utf(buf.readUInt16BE(p));
+      p += 2;
+      return v;
+    }
+    if (tag === 'e') {
+      const v = { enum: utf(buf.readUInt16BE(p)), value: utf(buf.readUInt16BE(p + 2)) };
+      p += 4;
+      return v;
+    }
+    if (tag === 'c') {
+      const v = { classDescriptor: utf(buf.readUInt16BE(p)) };
+      p += 2;
+      return v;
+    }
+    if (tag === '@') return annotation();
+    if (tag === '[') {
+      const n = buf.readUInt16BE(p);
+      p += 2;
+      const out = [];
+      for (let i = 0; i < n; i++) out.push(elementValue());
+      return out;
+    }
+    throw new Error(`unknown annotation element tag ${tag}`);
+  }
+  function annotation() {
+    const type = utf(buf.readUInt16BE(p));
+    const n = buf.readUInt16BE(p + 2);
+    p += 4;
+    const values = {};
+    for (let i = 0; i < n; i++) {
+      const key = utf(buf.readUInt16BE(p));
+      p += 2;
+      values[key] = elementValue();
+    }
+    return { type, values };
+  }
+  function attributes() {
+    const out = { annotations: [] };
+    const n = buf.readUInt16BE(p);
+    p += 2;
+    for (let i = 0; i < n; i++) {
+      const attr = utf(buf.readUInt16BE(p));
+      const len = buf.readUInt32BE(p + 2);
+      const end = p + 6 + len;
+      if (attr === 'RuntimeInvisibleAnnotations' || attr === 'RuntimeVisibleAnnotations') {
+        p += 6;
+        const na = buf.readUInt16BE(p);
+        p += 2;
+        for (let k = 0; k < na; k++) out.annotations.push(annotation());
+      }
+      p = end;
+    }
+    return out;
+  }
+  function members() {
+    const out = [];
+    const n = buf.readUInt16BE(p);
+    p += 2;
+    for (let i = 0; i < n; i++) {
+      const memberName = utf(buf.readUInt16BE(p + 2));
+      const descriptor = utf(buf.readUInt16BE(p + 4));
+      p += 6;
+      out.push({ name: memberName, descriptor, annotations: attributes().annotations });
+    }
+    return out;
+  }
+  const fields = members();
+  const methods = members();
+  const annotations = attributes().annotations;
+  return { name, superName, interfaces, fields, methods, annotations };
+}
+
+// ---------- the game's classes ----------
+
+/** The merged jar of NeoForge's patched game classes the build made, or null. */
+function findMergedJar(suiteDir) {
+  const dir = path.join(suiteDir, 'heddle', 'build', 'moddev', 'artifacts');
+  if (!fs.existsSync(dir)) return null;
+  const f = fs.readdirSync(dir).find((n) => /^neoforge-.*-merged\.jar$/.test(n));
+  return f ? path.join(dir, f) : null;
+}
+
+/** A lookup of the game's classes by internal name, parsed on first ask. */
+function gameClasses(mergedJar) {
+  const buf = fs.readFileSync(mergedJar);
+  const byName = new Map();
+  for (const e of jar.readEntries(buf)) if (e.name.endsWith('.class')) byName.set(e.name.slice(0, -6), e);
+  const parsed = new Map();
+  return (name) => {
+    if (parsed.has(name)) return parsed.get(name);
+    const e = byName.get(name);
+    const c = e ? parseClass(jar.readEntry(buf, e)) : null;
+    parsed.set(name, c);
+    return c;
+  };
+}
+
+/** Whether a method by this name (and descriptor, when given) is declared on the class, its super classes or interfaces. */
+function hasMember(classes, owner, memberName, descriptor, kind, inherited) {
+  const seen = new Set();
+  const queue = [owner];
+  while (queue.length) {
+    const n = queue.shift();
+    if (!n || seen.has(n)) continue;
+    seen.add(n);
+    const c = classes(n);
+    if (!c) continue;
+    const list = kind === 'field' ? c.fields : c.methods;
+    if (list.some((m) => m.name === memberName && (!descriptor || m.descriptor === descriptor))) return true;
+    if (!inherited) return false;
+    queue.push(c.superName, ...c.interfaces);
+  }
+  return false;
+}
+
+// ---------- the check ----------
+
+const MIXIN = 'Lorg/spongepowered/asm/mixin/Mixin;';
+const AT = 'Lorg/spongepowered/asm/mixin/injection/At;';
+const INJECTOR_PREFIXES = ['Lorg/spongepowered/asm/mixin/injection/', 'Lcom/llamalad7/mixinextras/injector/'];
+const asList = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+
+/** Splits a method selector "name" or "name(desc)ret" into its name and descriptor (null when not given). */
+function splitMethod(sel) {
+  const i = sel.indexOf('(');
+  return i < 0 ? { name: sel, descriptor: null } : { name: sel.slice(0, i), descriptor: sel.slice(i) };
+}
+
+/** Splits an @At target "Lowner;name(desc)ret" or "Lowner;name:Ltype;" into owner, name, descriptor and kind; null if it is no member reference. */
+function splitTarget(t) {
+  const m = /^L([^;]+);([^(:]+)(.*)$/.exec(t);
+  if (!m) return null;
+  if (m[3].startsWith(':')) return { owner: m[1], name: m[2], descriptor: m[3].slice(1), kind: 'field' };
+  return { owner: m[1], name: m[2], descriptor: m[3] || null, kind: 'method' };
+}
+
+/**
+ * The problems of one mixin class file against the game's classes: each named class, method selector and @At target
+ * that does not exist. A class with no @Mixin gives none.
+ */
+function mixinTargetProblems(entryName, buf, classes) {
+  const c = parseClass(buf);
+  const mixin = c.annotations.find((a) => a.type === MIXIN);
+  if (!mixin) return [];
+  const out = [];
+  const targets = [];
+  for (const v of asList(mixin.values.value)) if (v && v.classDescriptor) targets.push(v.classDescriptor.replace(/^L|;$/g, ''));
+  for (const v of asList(mixin.values.targets)) if (typeof v === 'string') targets.push(v.replace(/\./g, '/'));
+  for (const t of targets) if (!classes(t)) out.push(`${entryName}: @Mixin names ${t}, which is not a class of the game NeoForge patched`);
+  for (const m of c.methods) {
+    for (const a of m.annotations) {
+      if (!INJECTOR_PREFIXES.some((p) => a.type.startsWith(p)) || a.type === AT) continue;
+      for (const sel of asList(a.values.method)) {
+        if (typeof sel !== 'string') continue;
+        const { name, descriptor } = splitMethod(sel);
+        const found = targets.some((t) => classes(t) && hasMember(classes, t, name, descriptor, 'method', false));
+        if (!found) out.push(`${entryName}: ${m.name} selects method "${sel}", which ${targets.join(', ')} does not declare`);
+      }
+      for (const at of asList(a.values.at)) {
+        if (!at || at.type !== AT || typeof at.values.target !== 'string') continue;
+        const t = splitTarget(at.values.target);
+        if (!t) continue;
+        if (!classes(t.owner)) out.push(`${entryName}: ${m.name}'s @At target names ${t.owner}, which is not a class of the game`);
+        else if (!hasMember(classes, t.owner, t.name, t.descriptor, t.kind, true)) out.push(`${entryName}: ${m.name}'s @At target "${at.values.target}" names a ${t.kind} that ${t.owner} and its super classes do not have`);
+      }
+    }
+  }
+  return out;
+}
+
+module.exports = { parseClass, findMergedJar, gameClasses, mixinTargetProblems, splitTarget, splitMethod };

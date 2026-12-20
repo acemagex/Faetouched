@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "tier": 11,
+  "introduces": [],
+  "timer": 1980,
+  "rounds": 3,
+  "weeds": {
+    "trellis_test:creepvine": 2,
+    "trellis_test:thornrush": 1,
+    "trellis_test:strangleroot": 1
+  },
+  "weed_interval": 30,
+  "pests": {
+    "trellis_test:nibbler": 2,
+    "trellis_test:mothling": 1,
+    "trellis_test:grubling": 1,
+    "trellis_test:swarmlet": 1
+  },
+  "pest_interval": 25,
+  "pest_cap": 12,
+  "defence_multiplier": 3
+}

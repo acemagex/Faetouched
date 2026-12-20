@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "knack:timed_strike settings",
+  "description": "A mode switched on and off by activation: a steady beat, and a press inside a window breaks the block looked at (suite/knack/docs/timed-strike.md). The game also refuses a window_ticks of half of period_ticks or more, which a schema cannot compare.",
+  "type": "object",
+  "properties": {
+    "period_ticks": {
+      "description": "Ticks from one beat to the next (20 ticks are a second; 8 is 150 to the minute). Default 8.",
+      "type": "number",
+      "minimum": 2,
+      "maximum": 200
+    },
+    "window_ticks": {
+      "description": "Ticks either side of each beat in which a press counts, below half of period_ticks. Default 2, or a quarter of period_ticks when that is less.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "max_hardness": {
+      "description": "The hardest block a strike breaks (stone 1.5, deepslate 3, a block of iron 5); anything harder is mined plainly. Default 5.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "miss_flash_ticks": {
+      "description": "How long a miss shows the cue colour miss. Default 4.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 40
+    },
+    "tool_gone_seconds": {
+      "description": "How long the mode outlives every stack the player keeps that carries it, then ends (0: never). Default 0 (never), so a file without it means what it did before Knack 0.3.2; the pack's Tempo names 10.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600
+    }
+  },
+  "additionalProperties": false
+}

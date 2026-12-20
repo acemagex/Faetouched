@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "cantrip:fire",
+    "cantrip:ice",
+    "cantrip:lightning",
+    "cantrip:arcane",
+    "cantrip:dark",
+    "cantrip:holy",
+    "cantrip:poison"
+  ]
+}

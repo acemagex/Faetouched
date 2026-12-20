@@ -1,0 +1,8 @@
+{
+  "$comment": "Read by tools/suite-schemas.js (B-144): this mod's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it; packLater: the folder may not exist yet. rules: the schema rule blocks are checked against, named in doc markers as ruleMarker. Every *.schema.json in this folder is audited.",
+  "kinds": {
+    "heddle_effect": { "schema": "effect.schema.json", "pack": "suite/heddle/src/main/resources/assets/heddle/heddle_effects" }
+  },
+  "rules": "rule.schema.json",
+  "ruleMarker": "heddle-rule"
+}

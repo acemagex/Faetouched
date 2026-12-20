@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Unit tests for the verification & knowledge-management tool suite:
+//   check-docs.js, gen-docs-index.js, id-check.js, check-repo-hygiene.js
+'use strict';
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const { checkDocs } = require('./check-docs');
+const { generateAll, run: runGen, shortSummary } = require('./gen-docs-index');
+const { scanText } = require('./id-check');
+const { checkHygiene } = require('./check-repo-hygiene');
+
+function mkTmp() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'ft-verify-test-'));
+}
+
+function write(dir, rel, text) {
+  const abs = path.join(dir, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, text, 'utf8');
+}
+
+function runTests() {
+  let passed = 0;
+  const test = (name, fn) => {
+    fn();
+    passed++;
+    console.log(`  ok - ${name}`);
+  };
+
+  console.log('Running verification suite unit tests...');
+
+  test('check-docs catches oversized doc, long description, long single line, and broken links', () => {
+    const d = mkTmp();
+    try {
+      write(d, 'knowledge/systems/good.md', [
+        '---',
+        'type: Pack System',
+        'title: Good System',
+        'summary: Short clear one-sentence description.',
+        'status: active',
+        '---',
+        '',
+        '# Overview',
+        '',
+        'Links to [self](good.md) cleanly.',
+      ].join('\n'));
+      write(d, 'knowledge/decisions/0001-huge.md', [
+        '---',
+        'type: Decision',
+        'title: Huge Decision',
+        'description: ' + 'x'.repeat(280),
+        'status: stable',
+        '---',
+        '',
+        'y'.repeat(11000),
+        '',
+        'Broken [link](missing.md).',
+      ].join('\n'));
+      const res = checkDocs(d, { strict: true, ci: true });
+      assert.strictEqual(res.ok, false);
+      assert(res.errors.some((e) => e.includes('summary/description is 280 chars')), 'should fail long description');
+      assert(res.errors.some((e) => e.includes('exceeds 10 KB budget')), 'should fail oversized ADR');
+      assert(res.errors.some((e) => e.includes('11000 chars')), 'should fail long line');
+      assert(res.errors.some((e) => e.includes('broken link -> missing.md')), 'should fail broken link');
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  test('check-docs exempts archive/ from active size budgets and ignores runtime links in CI', () => {
+    const d = mkTmp();
+    try {
+      write(d, 'knowledge/archive/old-monolith.md', 'z'.repeat(50000));
+      write(d, 'knowledge/systems/runtime.md', [
+        '---',
+        'type: Pack System',
+        'title: Runtime Link Test',
+        'summary: Valid doc referencing git-ignored local output.',
+        'status: active',
+        '---',
+        '',
+        'See [export](../../minecraft/local/visualizer/mobs.json).',
+      ].join('\n'));
+      const res = checkDocs(d, { strict: true, ci: true });
+      assert.strictEqual(res.ok, true, `unexpected errors: ${res.errors.join('; ')}`);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  test('gen-docs-index writes deterministic llms.txt, mod-catalog.md, and timeline.json', () => {
+    const d = mkTmp();
+    try {
+      write(d, 'AGENTS.md', '# Agents\n');
+      write(d, 'reference/modlist.csv', '"name","mod_ids","version","source","enabled"\n"Create","create","6.0.10","Modrinth","True"\n"OldMod","oldmod","1.0","CurseForge","False"\n');
+      write(d, 'knowledge/mods/create.md', '---\ntype: Mod\ntitle: Create\nsummary: Kinetic machinery.\n---\n# Create\n');
+      write(d, 'knowledge/decisions/0001-test.md', '---\ntype: Decision\ntitle: 0001 Test\nsummary: We picked X.\nstatus: stable\ndate: 2026-12-01\n---\n# Decision\n');
+      const w = runGen(d, 'write');
+      assert.strictEqual(w.written.length, 3);
+      const c = runGen(d, 'check');
+      assert.strictEqual(c.ok, true);
+      const tl = JSON.parse(fs.readFileSync(path.join(d, 'knowledge/timeline.json'), 'utf8'));
+      assert.strictEqual(tl.count, 1);
+      assert.strictEqual(tl.entries[0].date, '2026-12-01');
+      const cat = fs.readFileSync(path.join(d, 'knowledge/reference/mod-catalog.md'), 'utf8');
+      assert(cat.includes('[Create](../mods/create.md)'));
+      assert(cat.includes('OldMod'));
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  test('id-check catches unknown/disabled namespace and respects id-check-ignore', () => {
+    const allowed = new Set(['minecraft', 'create', 'faetouched']);
+    const confirmed = new Set(['minecraft:stone', 'create:andesite_alloy']);
+    const declared = new Set();
+    const code = [
+      'const a = "create:andesite_alloy";',
+      'const b = "feywild:fake_item";',
+      'const c = "feywild:ignored_item"; // id-check-ignore',
+      'const d = "https://example.com";',
+    ].join('\n');
+    const hits = scanText(code, 'test.js', allowed, confirmed, declared, true);
+    assert.strictEqual(hits.length, 1);
+    assert.strictEqual(hits[0].id, 'feywild:fake_item');
+  });
+
+  test('check-repo-hygiene catches hardcoded machine path, secret token, and oversized AGENTS.md', () => {
+    const d = mkTmp();
+    try {
+      execFileSync('git', ['init', '-q'], { cwd: d });
+      write(d, 'AGENTS.md', 'a'.repeat(9000));
+      write(d, 'README.md', 'Open C:\\Users\\Ace\\secret\\dir\n');
+      write(d, 'suite/gradle.properties', 'mod_license=All Rights Reserved\n');
+      write(d, 'leak.txt', 'const k = "ghp_' + 'A1b2C3d4E5f6'.repeat(3) + '";\n');
+      execFileSync('git', ['add', '--', '.'], { cwd: d });
+      const res = checkHygiene(d, { publicAudit: true });
+      assert.strictEqual(res.ok, false);
+      assert(res.errors.some((e) => e.includes('known token format')), 'should catch GitHub token');
+      assert(res.errors.some((e) => e.includes('AGENTS.md') && e.includes('exceeds')), 'should catch oversized AGENTS.md');
+      assert(res.errors.some((e) => e.includes('hardcoded local machine path')), 'should catch local path');
+      assert(res.errors.some((e) => e.includes('All Rights Reserved')), 'should catch ARR placeholder');
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  test('shortSummary trims cleanly at sentence boundaries', () => {
+    const s = shortSummary('First clean sentence here is just over thirty characters. Second sentence makes it way too long ' + 'x'.repeat(200), 150);
+    assert.strictEqual(s, 'First clean sentence here is just over thirty characters.');
+  });
+
+  console.log(`\nAll ${passed} tests passed.`);
+}
+
+runTests();

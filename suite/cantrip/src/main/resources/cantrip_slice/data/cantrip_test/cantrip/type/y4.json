@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:ravager"
+  ],
+  "resistances": {
+    "cantrip:lightning": -50
+  }
+}

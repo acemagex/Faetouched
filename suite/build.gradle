@@ -1,0 +1,126 @@
+// The Faetouched systems suite: one Gradle build, one subproject per mod (suite/README.md).
+// Build through `node tools/suite.js build`, which finds the JDK and stamps the source tree;
+// `node tools/suite.js check` also enforces the build's rules on the built jars.
+// Each mod's own settings (mod_id, mod_name, mod_version, mod_description) are in its gradle.properties;
+// its metadata template is its src/main/templates/META-INF/neoforge.mods.toml.
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149' apply false
+}
+
+// The git tree hash of the suite's own files at build time (suite/;
+// tools/suite.js passes it). The tester pack ships the jars only when it equals the release commit's.
+def sourceTree = providers.gradleProperty('sourceTree').orElse('unstamped')
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    version = mod_version
+    group = "${group_root}.${mod_id}"
+
+    base {
+        archivesName = mod_id
+    }
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Modrinth'
+                    url = 'https://api.modrinth.com/maven'
+                }
+            }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+
+    // Use a local jar if explicitly passed via -P<prop>=<path> (offline/Prism workflow),
+    // otherwise resolve the exact pinned version from Modrinth Maven so clean clones and CI work out of the box.
+    ext.modDep = { String propName, String coord ->
+        def p = providers.gradleProperty(propName)
+        return p.isPresent() ? files(p.get()) : coord
+    }
+
+    neoForge {
+        version = project.neo_version
+
+        mods {
+            "${mod_id}" {
+                sourceSet(sourceSets.main)
+            }
+        }
+    }
+
+    def replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+        inputs.properties replaceProperties
+        expand replaceProperties
+        from 'src/main/templates'
+        into 'build/generated/sources/modMetadata'
+    }
+    sourceSets.main.resources.srcDir generateModMetadata
+    neoForge.ideSyncTask generateModMetadata
+
+    // B-161: the mod's data schemas and script typings travel in its jar, under META-INF/<mod id>/ (a folder neither
+    // the game's resource loaders nor FML read), copied byte for byte from suite/<mod>/schemas and typings, which stay
+    // the source. The tools' own inputs (kinds.json, globals.json) stay out. tools/suite.js check compares the two.
+    // A mod with neither folder (or one holding no such file) ships nothing and no empty folder: a new mod needs no
+    // change here to be picked up.
+    tasks.named('processResources', ProcessResources) {
+        from('schemas') {
+            include '**/*.schema.json'
+            includeEmptyDirs = false
+            into "META-INF/${mod_id}/schemas"
+        }
+        from('typings') {
+            include "${mod_id}.d.ts"
+            includeEmptyDirs = false
+            into "META-INF/${mod_id}/typings"
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        // Always write package-info.class, so each mod's api package is in its jar even while it is empty
+        // (tools/suite.js check requires dev/acemagex/<mod id>/api/package-info.class).
+        options.compilerArgs << '-Xpkginfo:always'
+    }
+
+    // Tests run in build/test-run: Minecraft's logging writes a logs/ folder into the working directory, which
+    // in the project folder would be committed by mistake and change the source stamp (B-095's 785172d).
+    tasks.withType(Test).configureEach {
+        def runDir = layout.buildDirectory.dir('test-run').get().asFile
+        workingDir = runDir
+        doFirst { runDir.mkdirs() }
+    }
+
+    // Reproducible jars: no file timestamps, fixed order, no build date or JDK in the manifest.
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+
+    tasks.named('jar', Jar) {
+        inputs.property('sourceTree', sourceTree)
+        manifest {
+            attributes(
+                    'Implementation-Title': mod_name,
+                    'Implementation-Version': mod_version,
+                    'Suite-Source-Tree': sourceTree.get(),
+            )
+        }
+    }
+}

@@ -1,0 +1,18 @@
+filename = 'world_preview-1.3.1.jar'
+name = 'World Preview NeoForged'
+side = 'client'
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '1.3.1'
+
+[download]
+hash = '0b5bba44e7b4308f0245a3d8c5f57a9f31fbba6e168f6ff2186eca3b00bb21f128682b43622801ac00f7010456dac39119b2e1401c6aa096c31f61b046aa53b4'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/7kyIwfie/versions/AQCgiv4K/world_preview-1.3.1.jar'
+
+[update.modrinth]
+mod-id = '7kyIwfie'
+version = 'AQCgiv4K'

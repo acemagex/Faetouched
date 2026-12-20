@@ -1,0 +1,347 @@
+{
+  "about": "Theorycraft for the nine professions' questlines (knowledge/systems/professions.md). Plain names only, no registry IDs: every material, machine and frame here is a design name until it is built. '(new)' marks something no installed mod provides. Technique names are the bold entry names of knowledge/systems/processing-techniques.md. A primary tier uses only raw world materials, the merchant's goods (tier 2 on) and its own profession's outputs. Rendered into knowledge/systems/profession-questlines.md by check.js, which also checks the structure.",
+  "rewardTypes": {
+    "filler": "A better filler block for one factory category (factories.md: fillers have tiers that change performance)",
+    "frame": "A new factory frame, handed out as a schematic by the quest",
+    "gear": "Thematic equipment: tools, armour, wearables",
+    "modulator": "An alternative route to an end product: a modulator added to one of the pair's signature processes, which changes what it makes and adds a complication"
+  },
+  "modulatorKinds": {
+    "material": "a new input, flux, binder, catalyst or vessel",
+    "structure": "a block or multiblock the process must be built in or beside",
+    "module": "an insertable part: a hatch, filter, die, applicator",
+    "process": "an adjacent process chained in before or after",
+    "place": "a biome, dimension, height or block-underneath restriction",
+    "condition": "time of day, moon, weather",
+    "tool": "a held or deployed tool"
+  },
+  "professions": [
+    { "code": "MET", "role": "Metallurgist", "domain": "Metal processing: smelting, refining, alloying, heat" },
+    { "code": "SMI", "role": "Smith", "domain": "Metal shaping and machining: turning metal into parts and tools" },
+    { "code": "ART", "role": "Artificer", "domain": "Assembling parts and materials into tools, machines and structures" },
+    { "code": "CUL", "role": "Cultivator", "domain": "Obtaining, growing and harvesting plants and fungi; forestry" },
+    { "code": "ALC", "role": "Alchemist", "domain": "Reactions between materials: mixing, distilling, dissolving, transforming" },
+    { "code": "ENC", "role": "Enchanter", "domain": "Creating and modifying materials and components by magical means" },
+    { "code": "PRO", "role": "Prospector", "domain": "Locating and harvesting raw ores" },
+    { "code": "TAI", "role": "Tailor", "domain": "Processing textiles and leather" },
+    { "code": "MAS", "role": "Mason", "domain": "Processing stone, glass and other architectural materials" }
+  ],
+  "tiers": [
+    { "n": 1, "name": "Foothold", "stage": "1 Survival", "factory": "None: standalone machines and hand routes" },
+    { "n": 2, "name": "Bargain", "stage": "2 The merchant", "factory": "The earliest factory blocks and first frames" },
+    { "n": 3, "name": "Court", "stage": "3 The nobility", "factory": "Factory modules arrive" },
+    { "n": 4, "name": "Market", "stage": "3 The nobility, after the market opens", "factory": "Bigger frames, higher filler tiers" },
+    { "n": 5, "name": "Muster", "stage": "4 The war", "factory": "The largest frames; scale matters" }
+  ],
+  "milestones": [
+    { "id": "M1", "after": 1, "opens": 2, "name": "The Veil Lantern", "story": "A lantern lit at the bog's edge draws the fae merchant.",
+      "parts": { "MET": "a bog-iron bloom, worked into the lantern's cage", "SMI": "an annealed copper frame", "ART": "the assembled lantern on its water-wheel turntable", "CUL": "rowan-seed lamp oil", "ALC": "a flask of lamp spirit", "ENC": "a glamour mote to colour the flame", "PRO": "tin stripped of its glamour in the stream", "TAI": "a retted linen wick", "MAS": "a hand-blown glass chimney" } },
+    { "id": "M2", "after": 2, "opens": 3, "name": "The First Consignment", "story": "A crate of the merchant's first order; one of the nobles hears of it and sends for the player.",
+      "parts": { "MET": "cupelled silver", "SMI": "a coil of drawn wire", "ART": "a deployer-made music box with a lodestone governor", "CUL": "a sack of bred fae grain", "ALC": "a cask of naphtha from the tower", "ENC": "a vial of drawn essence", "PRO": "a surveyed vein map", "TAI": "a bolt of canvas", "MAS": "a case of firebrick" } },
+    { "id": "M3", "after": 3, "opens": 4, "name": "The Market Engine", "story": "The machine that sells goods unattended; building it opens the market (Stock Demand).",
+      "parts": { "MET": "blister-steel framing (cold iron, kept away from the fae buyers)", "SMI": "gold leaf for the coin trays", "ART": "a twinned pair of counting hatches", "CUL": "a phytomined metal crop for the assay", "ALC": "a catalyst charge", "ENC": "a vapour-glamoured sign of fair dealing", "PRO": "bled ore for the balance weights", "TAI": "metal felt pads", "MAS": "an annealed optical price lens" } },
+    { "id": "M4", "after": 4, "opens": 5, "name": "The Regalia", "story": "A gift worthy of the rulers; they answer with an offer of freedom and the price of a war.",
+      "parts": { "MET": "a cold-worked sidhe-silver crown blank", "SMI": "a die-struck plate with a tempered edge", "ART": "an automaton herald built with inherited quality", "CUL": "a living-timber throne frame", "ALC": "a flaked-amalgam royal pigment", "ENC": "a storm-charged gem", "PRO": "a crust-grown gem", "TAI": "a metal-cloth mantle lined with woad-blue cloth", "MAS": "a Lycurgus-glass window" } },
+    { "id": "M5", "after": 5, "opens": null, "name": "The Veil Gate", "story": "The gate home, built from the war's best work; the player is free, and chooses to stay.",
+      "parts": { "MET": "tatara steel of the first grade", "SMI": "adamant strands", "ART": "a siege-engine core", "CUL": "blight-proof seed stock", "ALC": "exalted field medicine", "ENC": "an exalted ward of passage", "PRO": "bloomed adamant", "TAI": "the gate's gold-threaded veil-silk curtain", "MAS": "dressed bastion stone" } }
+  ],
+  "primary": {
+    "MET": [
+      { "tier": 1, "title": "The Bloomery", "techniques": ["Calcination"], "beats": ["Calcine bog ore over a peat fire", "Dig a clay-and-peat bloomery (new) and smelt a bog-iron bloom", "Hammer the slag out of the bloom (shingling)", "Smelt tin and copper; mix the first bronze by hand in a crucible"], "machines": ["bloomery (new)", "Create millstone"], "outputs": ["bog iron", "tin", "bronze", "slag (new)"] },
+      { "tier": 2, "title": "Roasting and Parting", "techniques": ["Ore Roasting", "Cupellation", "Graded Heating"], "beats": ["Roast galena and stibnite in a heated basin, keeping the sulfur byproduct", "Cupel lead-silver on a bone-ash bed", "Light the peat-fired heat tier (Create Heat JS) and grade the bloom", "Mix pewter and type metal"], "machines": ["Create mixer and basin", "peat-fired heat source (Create Heat JS)", "bone-ash cupel (new)"], "outputs": ["lead", "silver", "antimony", "pewter", "type metal", "litharge (new byproduct)"] },
+      { "tier": 3, "title": "The Bloomery Stack", "techniques": ["Cementation"], "beats": ["Raise the Bloomery Stack, the first metal frame", "Soak bars in charcoal for blister steel (cold iron)", "Part electrum by salt cementation"], "machines": ["Bloomery Stack frame (MMR, new)", "cementation chest (new)"], "outputs": ["blister steel (new)", "electrum", "parted gold and silver"] },
+      { "tier": 4, "title": "Cold Work", "techniques": ["Cold Metal Processing", "Ice Mold Casting"], "beats": ["Reach the salamander heat tier (new) for nickel and cobalt", "Build a cold-tier basin (Create Heat JS, a cold block beneath)", "Work sidhe-silver cold; hearth fire turns it to slag", "Cast it in ice moulds that melt away"], "machines": ["salamander heat source (new)", "cold-tier basin", "ice mould (new)"], "outputs": ["nickel", "cobalt", "sidhe-silver"] },
+      { "tier": 5, "title": "The Tatara", "techniques": ["Distillation Separation"], "beats": ["Build a tatara that is broken open after every run", "Grade its steel by fracture into three grades", "Distil a mixed melt to part its metals by height", "Smelt adamant and alloy orichalcum"], "machines": ["tatara (new, rebuilt each run)", "Diesel Generators distillation tower"], "outputs": ["tatara steel, three grades (new)", "orichalcum", "adamant"] }
+    ],
+    "SMI": [
+      { "tier": 1, "title": "Hammer and Anvil", "techniques": ["Annealing"], "beats": ["Cold-hammer native copper nuggets with the Diesel Generators hammer", "Forge copper tools at the anvil", "Anneal work-hardened copper over a campfire so it can be worked again", "Make rivets and hoops (new)"], "machines": ["anvil", "Diesel Generators hammer", "campfire"], "outputs": ["copper tools (new)", "rivets (new)", "annealed copper (new)"] },
+      { "tier": 2, "title": "Die and Quench", "techniques": ["Wire Drawing", "Quenching"], "beats": ["Draw wire through a die plate (Diesel Generators wire cutter, then sequenced assembly)", "Press sheets with a Create press", "Quench hot parts in water with the Spout", "Make gears and springs from the merchant's bronze"], "machines": ["Create press", "Create spout", "die plate (new)"], "outputs": ["wire", "sheets", "gears", "bronze springs (new)"] },
+      { "tier": 3, "title": "Leaf and Wafer", "techniques": ["Metal Leaf Beating", "Wafer Cutting"], "beats": ["Beat gold leaf between membranes in a sequenced-assembly loop", "Cut crystal metal from geodes (new) along its grain into wafers with the saw", "Turn bearings on a lathe (new)", "Cut escapements for the clockwork chain"], "machines": ["Create sequenced assembly", "Create saw", "lathe (new)"], "outputs": ["metal leaf (new)", "metal wafers (new)", "bearings (new)", "escapements (new)"] },
+      { "tier": 4, "title": "The Drop Forge", "techniques": ["Compression Molding"], "beats": ["Press metal powder into shapes without melting", "Cut forging dies (new)", "Drop-forge parts in the Forge Line frame", "Read temper colours to grade an edge"], "machines": ["Diesel Generators compression mould", "drop forge (new)", "Forge Line frame (new)"], "outputs": ["pressed parts (new)", "dies (new)", "plate"] },
+      { "tier": 5, "title": "Arms for the Muster", "techniques": ["Galvanization"], "beats": ["Draw adamant into strands straight from the ore", "Hot-dip war parts against rust and glamour", "Mass-produce war-grade parts"], "machines": ["adamant draw bench (new)"], "outputs": ["adamant strands (new)", "galvanized war parts (new)"] }
+    ],
+    "ART": [
+      { "tier": 1, "title": "The First Wheel", "techniques": [], "beats": ["Build a water wheel and shafts", "Run a lone millstone", "Hand-crank a first jig (new)"], "machines": ["Create water wheel", "Create millstone", "hand crank"], "outputs": ["first kinetic line", "jig (new)"] },
+      { "tier": 2, "title": "The Assembler", "techniques": ["Magnetization"], "beats": ["Magnetize a needle on a lodestone (item application) for governors", "Build deployers and mechanical crafters from the merchant's components", "Print the first frame with a Schematicannon", "Fit a factory controller"], "machines": ["Create deployer", "Create mechanical crafter", "Create Schematicannon"], "outputs": ["lodestone governor (new)", "first frame", "factory controller"] },
+      { "tier": 3, "title": "Twinned Modules", "techniques": ["Sympathetic Resonance"], "beats": ["Make hatch twins together, so each works only with its pair", "Assemble MMR controllers and kinetic hatches (MMR Create)", "Assemble a module core"], "machines": ["MMR controllers and hatches", "MMR Create kinetic hatches"], "outputs": ["twinned hatches (new)", "module cores (new)"] },
+      { "tier": 4, "title": "Automata", "techniques": ["Synthesis Inheritance"], "beats": ["Build automaton chassis (new) whose parts' quality carries into the whole", "Ship goods in Create packages", "Assemble the herald for the rulers"], "machines": ["automaton bench (new)", "Create packaging"], "outputs": ["automata (new)", "graded machines (new)"] },
+      { "tier": 5, "title": "Engines of War", "techniques": [], "beats": ["Assemble the largest frame cores", "Build siege engines for the rulers (new)"], "machines": ["largest frames"], "outputs": ["largest frame cores", "siege engines (new)"] }
+    ],
+    "CUL": [
+      { "tier": 1, "title": "Garden, Grove and Bog", "techniques": ["Putrefaction"], "beats": ["Gather wild herbs and flax", "Grow trees from Dynamic Trees seeds; plant the rowan (new)", "Cut peat from the bog", "Rot green waste into compost"], "machines": ["Farmer's Delight cutting board", "compost heap (new)"], "outputs": ["flax", "herbs", "rowan wood and berries (new)", "peat", "compost (new)"] },
+      { "tier": 2, "title": "Breeding", "techniques": [], "beats": ["Cross-breed crops with AgriCraft for stats and mutations", "Breed the first fae grain (new)", "Make soil from blocks (AgriCraft soils)", "Harvest with Create harvesters"], "machines": ["AgriCraft crop sticks and analyzer", "Create harvester"], "outputs": ["bred crops", "fae grain (new)", "made soil (new)"] },
+      { "tier": 3, "title": "Phytomining", "techniques": ["Bacterial Cultivation"], "beats": ["Grow ore-rooted crops over an ore block (AgriCraft block conditions)", "Let bog water slowly turn stone to peat beside it (a random-tick block)", "Tap resin and latex (new)"], "machines": ["AgriCraft crops on soil over ore", "bog bed (new)", "tree tap (new)"], "outputs": ["metal-bearing crops (new)", "latex (new)", "pitch (new)"] },
+      { "tier": 4, "title": "Living Wood", "techniques": ["Solar Activation"], "beats": ["Breed a crop that grows only while a deployer feeds it its fertilizer (AgriCraft's fertilizer-locked growth)", "Grow living timber in full sun in fae biomes only (new)", "Farm at factory scale"], "machines": ["Create deployer with fertilizer", "sun bed (new)"], "outputs": ["fertilizer-locked crops (new)", "living timber (new)"] },
+      { "tier": 5, "title": "The Seelie Orchard", "techniques": [], "beats": ["Breed blight-proof strains", "Grow ration crops and medicinal herbs in volume"], "machines": ["orchard frame (new)"], "outputs": ["blight-proof seed (new)", "medicinal herbs in bulk"] }
+    ],
+    "ALC": [
+      { "tier": 1, "title": "Mortar and Still", "techniques": ["Congelation"], "beats": ["Grind in a mortar and pestle (new)", "Distill spirits in a copper still (new)", "Set glue and tallow from rendered fat"], "machines": ["mortar and pestle (new)", "copper still (new)"], "outputs": ["spirits (new)", "glue (new)", "tallow (new)"] },
+      { "tier": 2, "title": "Binders and Fractions", "techniques": ["Amalgamation", "Distillation Separation"], "beats": ["Bind a crushed source into an amalgam with quicksilver", "Split peat oil into naphtha, tar and pitch in the tower", "Make vitriol and salts"], "machines": ["Create mixer", "Diesel Generators distillation tower"], "outputs": ["amalgam (new)", "naphtha (new)", "tar (new)", "vitriol (new)"] },
+      { "tier": 3, "title": "The Athanor", "techniques": ["Amalgam Pressing", "Catalyst Multiplication", "Sublimation"], "beats": ["Press amalgam to win the binder back", "Seed a reaction with a catalyst held on a deployer, which keeps it", "Sublime a salt straight to crystal", "Raise the Athanor, the reaction frame"], "machines": ["Create compactor", "Create deployer (keep held item)", "Athanor frame (new)"], "outputs": ["firm amalgam (new)", "catalysts (new)", "sublimed crystals (new)"] },
+      { "tier": 4, "title": "Rot and Flake", "techniques": ["Amalgam Flaking", "Bioleaching"], "beats": ["React two binders into an amalgam that flakes apart by itself", "Ferment a culture that eats ore into a metal broth", "Split any metal into salt, sulfur and mercury (tria prima)"], "machines": ["flaking bed (new)", "Diesel Generators fermenting"], "outputs": ["metal flakes (new)", "metal broth (new)", "the three principles (new)"] },
+      { "tier": 5, "title": "The Great Work", "techniques": ["Exaltation"], "beats": ["Raise a medicine's potency pass by pass", "Make incendiaries and smoke", "Mass-produce field medicine"], "machines": ["war chemistry frame (new)"], "outputs": ["exalted medicine (new)", "incendiaries (new)"] }
+    ],
+    "ENC": [
+      { "tier": 1, "title": "Glamour", "techniques": ["Lunar Activation"], "beats": ["Catch glamour motes from night flowers and Longwings (new); only at night", "Use the reworked enchanting table", "Make minor charms (new)"], "machines": ["enchanting table"], "outputs": ["glamour motes (new)", "charms (new)"] },
+      { "tier": 2, "title": "Drawing the Spirit", "techniques": ["Spirit Drawing"], "beats": ["Haunt a material in a soul fan, splitting it into husk and essence", "Infuse on the altar with folk offerings: milk, bread, honey (Modest Magic)", "Enchant tools"], "machines": ["Create fan (haunting)", "Modest Magic altar"], "outputs": ["essences (new)", "husks (new)", "infused items"] },
+      { "tier": 3, "title": "Vapours and Twins", "techniques": ["Vapour Infusion", "Sympathetic Resonance"], "beats": ["Hold work in a glamour vapour until it takes the charm", "Carve runestones made in matched pairs (new)", "Attune to ley lines"], "machines": ["vapour chamber (new)", "rune bench (new)"], "outputs": ["glamoured goods (new)", "paired runestones (new)"] },
+      { "tier": 4, "title": "Storm and Binding", "techniques": ["Storm Charging", "Synthesis Inheritance"], "beats": ["Charge amethyst on a rod frame in thunderstorms only", "Bind wisps into vessels; the vessel's traits carry into the wisp", "Store glamour in cells (new)"], "machines": ["storm rod frame (new, MMR weather requirement)", "binding circle (new)"], "outputs": ["charged gems (new)", "bound wisps (new)", "glamour cells (new)"] },
+      { "tier": 5, "title": "Wards", "techniques": ["Exaltation"], "beats": ["Exalt a ward pass by pass", "Enchant armour at scale", "Weave the ward of passage for the gate"], "machines": ["ward loom (new)"], "outputs": ["wards (new)", "ward of passage (new)"] }
+    ],
+    "PRO": [
+      { "tier": 1, "title": "Running Water", "techniques": ["Glamour Stripping"], "beats": ["Pan river gravel in a pan or sluice (new)", "Wash glamoured ore in running water until the true ore shows", "Dig bog ore", "Cut a hazel dowsing rod (new)"], "machines": ["gold pan and sluice (new)", "Create fan (washing)"], "outputs": ["revealed fae ore (new)", "panned tin", "raw ores"] },
+      { "tier": 2, "title": "The Survey", "techniques": ["Regional/Fluid Drilling"], "beats": ["Find veins with Create Ore Excavation's vein finder", "Drill a vein that exists only in some biomes", "Map a vein"], "machines": ["Create Ore Excavation vein finder and drill"], "outputs": ["vein maps (new)", "bulk raw ore"] },
+      { "tier": 3, "title": "Bleeding the Ore", "techniques": ["Ore Bleeding"], "beats": ["Feed a drill a working fluid that it drains each cycle", "Drain fluid-laden lumps in an Item Drain", "Sort ore on a jig (new)"], "machines": ["Ore Excavation drill with drilling fluid", "Create item drain", "ore jig (new)"], "outputs": ["bled ore (new)", "ore liquor (new)", "magnetite (new)"] },
+      { "tier": 4, "title": "Crust and Gem", "techniques": ["Crust Formation"], "beats": ["Grow an ore crust where two fluids meet (Mechanical Extruder)", "Pump brine and oil with Ore Excavation extractors", "Cut gems from the crust"], "machines": ["Create Mechanical Extruder", "Ore Excavation extractor"], "outputs": ["ore crust (new)", "brine (new)", "gems (new)"] },
+      { "tier": 5, "title": "Starfall and Bloom", "techniques": ["Material Bloom"], "beats": ["Track falling stars to their craters for starfall iron", "Seed an adamant bloom that grows ore around itself, then stops", "Break and reseed the bloom"], "machines": ["bloom seed block (new)"], "outputs": ["starfall iron", "adamant ore (new)"] }
+    ],
+    "TAI": [
+      { "tier": 1, "title": "Spindle and Vat", "techniques": ["Putrefaction"], "beats": ["Ret flax by rotting it in dew", "Spin linen thread on a spinning wheel (new)", "Tan hides in an oak-bark vat (new): slow"], "machines": ["spinning wheel (new)", "tanning vat (new)"], "outputs": ["linen thread (new)", "leather", "linen cloth (new)"] },
+      { "tier": 2, "title": "The Loom", "techniques": [], "beats": ["Build a Create-powered loom (new)", "Weave canvas for windmill sails", "Weave belting: Create's belts re-gated to woven cloth"], "machines": ["power loom (new)"], "outputs": ["canvas (new)", "rope", "belting (new)"] },
+      { "tier": 3, "title": "Felt", "techniques": ["Metal Felt Compacting"], "beats": ["Full wool into felt (new)", "Compact snips of the merchant's salvaged scrap with lanolin into metal felt", "Dye at a woad vat: yellow-green, blue in air"], "machines": ["fulling mill (new)", "Create compactor", "woad vat (new)"], "outputs": ["felt (new)", "metal felt (new)", "woad-blue cloth (new)"] },
+      { "tier": 4, "title": "Metal Cloth", "techniques": ["Metal Weaving"], "beats": ["Draw strands by hand and weave metal cloth on a mechanical crafter", "Sew fine gloves and lace", "Cut a metal-cloth mantle"], "machines": ["Create mechanical crafter", "sewing table (new)"], "outputs": ["metal cloth (new)", "fine gloves (new)"] },
+      { "tier": 5, "title": "The Muster's Kit", "techniques": ["Gilding"], "beats": ["Gild thread for the gate's curtain", "Make uniforms, tents and bandages at scale", "Weave veil-silk (new) from flax retted in moonlit dew"], "machines": ["war loom (new)"], "outputs": ["gold thread (new)", "war kit (new)", "veil-silk (new)"] }
+    ],
+    "MAS": [
+      { "tier": 1, "title": "Quarry and Kiln", "techniques": ["Calcination"], "beats": ["Cut stone", "Burn lime in a lime kiln (new) for mortar", "Fire clay bricks", "Blow the first glass"], "machines": ["lime kiln (new)"], "outputs": ["mortar (new)", "bricks", "glass"] },
+      { "tier": 2, "title": "The Stoneworks", "techniques": ["Graded Heating"], "beats": ["Fire firebrick through three heats for the heat tiers (new)", "Crush and saw stone with Create", "Mix cement", "Roll plate glass (new)"], "machines": ["Create crushing wheels and saw", "glass furnace (new)"], "outputs": ["firebrick, three grades (new)", "cement (new)", "plate glass (new)"] },
+      { "tier": 3, "title": "The Architect", "techniques": ["Annealing", "Wafer Cutting"], "beats": ["Anneal lens blanks slowly or they shatter", "Cut crystal and building stone along the grain", "Cut better structural fillers for frames"], "machines": ["annealing lehr (new)", "Create saw"], "outputs": ["optical glass (new)", "stone wafers (new)", "structural filler (new)"] },
+      { "tier": 4, "title": "Monumental Work", "techniques": ["Compression Molding", "Congelation"], "beats": ["Press cast stone from powder in a mould", "Set slurry into stone", "Melt gold dust into Lycurgus glass: green by reflected light, red when lit from behind"], "machines": ["Diesel Generators compression mould", "glass furnace (new)"], "outputs": ["cast stone (new)", "Lycurgus glass (new)", "foundation blocks (new)"] },
+      { "tier": 5, "title": "Fortification", "techniques": [], "beats": ["Raise fortress walls", "Dress bastion stone"], "machines": ["bastion works (new)"], "outputs": ["bastion stone (new)"] }
+    ]
+  },
+  "signatures": [
+    { "id": "MET.bloom", "of": "MET", "name": "The Bloom", "base": { "tier": 1, "makes": "bog-iron bloom", "from": "bog ore and peat in a bloomery, hammered free of slag" },
+      "modulators": [
+        { "tier": 2, "by": "primary", "kind": "structure", "add": "a peat-fired heat tier under the hearth (Graded Heating)", "changes": "the bloom splits into soft iron and steely iron", "complication": "the slag now runs liquid and has to be tapped and piped away" },
+        { "tier": 2, "by": "Black Sand", "kind": "material", "add": "black sand from the Prospector's sluice", "changes": "a richer bloom: sand iron at about double yield", "complication": "black sand clogs the hearth unless fluxed with crushed shell" },
+        { "tier": 2, "by": "Crucible Steel", "kind": "material", "add": "a sealed fireclay crucible from the Mason", "changes": "the charge melts into a crucible-steel cake: steel without the merchant's coke", "complication": "every melt breaks its crucible, and the cake must cool slowly" },
+        { "tier": 3, "by": "primary", "kind": "process", "add": "a cementation chest (Cementation)", "changes": "bars soaked in charcoal become blister steel, cold iron", "complication": "a days-long soak, and blistered bars must be re-hammered" },
+        { "tier": 5, "by": "primary", "kind": "structure", "add": "a tatara that is broken open each run", "changes": "three grades of steel, sorted by how they fracture", "complication": "the furnace is rebuilt from clay every run" }
+      ] },
+    { "id": "MET.parting", "of": "MET", "name": "Parting the Silver", "base": { "tier": 2, "makes": "silver and lead", "from": "roasted galena cupelled on bone ash: the bed drinks the lead, the silver stays" },
+      "modulators": [
+        { "tier": 2, "by": "Amalgam", "kind": "process", "add": "the Alchemist's amalgamation of tailings", "changes": "gold and silver from waste the cupel can't touch", "complication": "each cycle loses some quicksilver, won back only by a retort" },
+        { "tier": 3, "by": "primary", "kind": "material", "add": "salt and brick dust (Cementation)", "changes": "electrum parts into gold and silver", "complication": "the salt cement is used up and leaves a silver-salt byproduct" },
+        { "tier": 3, "by": "The Baghouse", "kind": "module", "add": "the Tailor's fume bags on the roaster", "changes": "antimony and lead dust recovered from the roasting fumes", "complication": "bags clog and must be shaken out or replaced" },
+        { "tier": 3, "by": "Moon-quenched Silver", "kind": "condition", "add": "a moonwater quench at night (Lunar Activation)", "changes": "refined sidhe-silver becomes lunar silver, the road to argetlam", "complication": "night only; a batch left in daylight spoils" },
+        { "tier": 4, "by": "primary", "kind": "structure", "add": "a cold-tier basin (Cold Metal Processing)", "changes": "sidhe-silver from its ore", "complication": "any hearth heat turns it to slag, and the cold block must be kept supplied" }
+      ] },
+    { "id": "SMI.strand", "of": "SMI", "name": "The Strand", "base": { "tier": 2, "makes": "wire", "from": "rod pulled through a die plate" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "process", "add": "annealing between passes", "changes": "fine wire for leaf work and weaving", "complication": "wire not annealed every few passes snaps to scrap" },
+        { "tier": 4, "by": "The Hot Strand", "kind": "process", "add": "the Metallurgist's casting floor", "changes": "plate rolled straight from a hot strand, skipping ingots", "complication": "the strand must be rolled before it cools to scrap" },
+        { "tier": 5, "by": "primary", "kind": "material", "add": "raw adamant ore", "changes": "strands drawn straight from the ore, smelted into wafers or woven into cloth", "complication": "adamant can't be remelted: a wasted strand is gone" }
+      ] },
+    { "id": "SMI.quench", "of": "SMI", "name": "The Quench", "base": { "tier": 2, "makes": "hardened parts", "from": "hot work plunged into water by the Spout" },
+      "modulators": [
+        { "tier": 3, "by": "Quenching Oils", "kind": "material", "add": "the Alchemist's quench oils and brines", "changes": "springs made in the realm, not only bought from the merchant", "complication": "oil breaks down into sludge that must be drained; brine cracks a share of parts" },
+        { "tier": 4, "by": "primary", "kind": "process", "add": "a tempering pass read by colour (Annealing)", "changes": "straw, purple or blue temper grades the part", "complication": "a narrow window: overshoot and the part is soft" },
+        { "tier": 5, "by": "primary", "kind": "material", "add": "venom and potion quenches", "changes": "weapons take a temperament from the quench: keen, cruel or warded", "complication": "each temperament needs its own quench fluid on hand" }
+      ] },
+    { "id": "ART.line", "of": "ART", "name": "The Line", "base": { "tier": 2, "makes": "machines", "from": "parts assembled by deployers and mechanical crafters" },
+      "modulators": [
+        { "tier": 2, "by": "Interchangeable Parts", "kind": "material", "add": "the Smith's gauged stock", "changes": "cogs, shafts and casings at a better ratio", "complication": "gauges wear and must be replaced" },
+        { "tier": 3, "by": "primary", "kind": "process", "add": "twin-making (Sympathetic Resonance)", "changes": "paired hatches that work across a gap", "complication": "a twin works only with its pair; lose one and both are dead" },
+        { "tier": 4, "by": "primary", "kind": "process", "add": "inherited quality (Synthesis Inheritance)", "changes": "a machine's grade comes from its parts' grades", "complication": "one poor part lowers the whole machine" },
+        { "tier": 4, "by": "Sand Casting", "kind": "process", "add": "the Metallurgist's sand casting", "changes": "casings cast whole instead of built from sheets", "complication": "patterns wear and the sand must be reclaimed" }
+      ] },
+    { "id": "ART.frame", "of": "ART", "name": "The Frame", "base": { "tier": 2, "makes": "a working factory", "from": "a schematic frame with base fillers around one core machine" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "module", "add": "module cores and kinetic hatches", "changes": "a frame takes modules for parallel work", "complication": "each hatch adds stress to the network" },
+        { "tier": 4, "by": "primary", "kind": "module", "add": "a lodestone governor module", "changes": "a frame matches its speed to its load", "complication": "governors drift and must be re-tuned" },
+        { "tier": 5, "by": "primary", "kind": "structure", "add": "the largest frame sizes", "changes": "whole chains in one frame", "complication": "filler counts multiply" }
+      ] },
+    { "id": "CUL.crop", "of": "CUL", "name": "The Bred Crop", "base": { "tier": 2, "makes": "bred crops", "from": "AgriCraft cross-breeding for stats and mutations" },
+      "modulators": [
+        { "tier": 2, "by": "Potash and Saltpetre", "kind": "material", "add": "the Alchemist's potash fertilizer", "changes": "faster growth", "complication": "salt builds up in made soil, which must be rotated" },
+        { "tier": 2, "by": "Glamour Blooms", "kind": "material", "add": "seeds charmed by the Enchanter", "changes": "a fae flower mutation that sheds glamour", "complication": "the charm fades: every generation needs re-charming" },
+        { "tier": 3, "by": "primary", "kind": "place", "add": "an ore block under the soil (AgriCraft block conditions)", "changes": "metal-bearing crops: phytomining", "complication": "richer ores need a stronger block below, up the ladder" },
+        { "tier": 4, "by": "primary", "kind": "module", "add": "a deployer feeding a crop's own fertilizer (AgriCraft fertilizer-locked growth)", "changes": "crops that grow only while fed, so their output can't be had any other way", "complication": "growth stops the moment the fertilizer runs out" },
+        { "tier": 5, "by": "Harvest Engines", "kind": "process", "add": "the Artificer's automaton harvesters", "changes": "harvests with bonus yields", "complication": "automata run down and must be wound" }
+      ] },
+    { "id": "CUL.grove", "of": "CUL", "name": "The Grove", "base": { "tier": 1, "makes": "timber and fruit", "from": "Dynamic Trees grown from seed" },
+      "modulators": [
+        { "tier": 3, "by": "Grafting Knives", "kind": "tool", "add": "the Smith's grafting knives at a grafting bench (new; Dynamic Trees has no grafting)", "changes": "one tree bears two woods or fruits", "complication": "a share of grafts fail" },
+        { "tier": 4, "by": "primary", "kind": "place", "add": "fae biomes in full sun (Solar Activation)", "changes": "living timber", "complication": "grows only in some biomes and only by day" },
+        { "tier": 5, "by": "Hyperaccumulators", "kind": "place", "add": "the Metallurgist's spoil heaps", "changes": "trees that gather nickel and cobalt into their leaves", "complication": "they poison the soil around them" }
+      ] },
+    { "id": "CUL.bog", "of": "CUL", "name": "The Bog", "base": { "tier": 1, "makes": "peat", "from": "cutting the bog" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "process", "add": "bog water over stone (Bacterial Cultivation)", "changes": "stone slowly becomes peat beside the bed", "complication": "slow, and it needs room to spread" },
+        { "tier": 3, "by": "The Living Bog", "kind": "process", "add": "the Prospector's raking", "changes": "bog ore re-forms in sphagnum beds: renewable iron", "complication": "raked too often, the bog dies back" }
+      ] },
+    { "id": "ALC.amalgam", "of": "ALC", "name": "The Amalgam", "base": { "tier": 2, "makes": "amalgam", "from": "a binder wetting a crushed source (Amalgamation)" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "process", "add": "a compactor (Amalgam Pressing)", "changes": "firm amalgam, with the binder back as a fluid", "complication": "pressing harder wins more binder back but cracks the amalgam into fines that must be bound again" },
+        { "tier": 4, "by": "primary", "kind": "material", "add": "a second binder (Amalgam Flaking)", "changes": "an amalgam so brittle it flakes apart by itself, no crushing", "complication": "flaking beds need space and time" },
+        { "tier": 5, "by": "primary", "kind": "place", "add": "a fairy ring where the fae dance at night", "changes": "bulk amalgam trampled out with no machine (the patio process)", "complication": "only on a ring, only at night, and the fae take a tithe" }
+      ] },
+    { "id": "ALC.still", "of": "ALC", "name": "The Still", "base": { "tier": 1, "makes": "spirits", "from": "a copper still" },
+      "modulators": [
+        { "tier": 2, "by": "primary", "kind": "structure", "add": "a distillation tower (Distillation Separation)", "changes": "naphtha, tar and pitch from one feed", "complication": "every fraction comes out at once and each must go somewhere" },
+        { "tier": 3, "by": "primary", "kind": "process", "add": "a cold condenser (Sublimation)", "changes": "crystals straight from vapour", "complication": "the condenser needs a cold block kept supplied" },
+        { "tier": 4, "by": "Alembic Glass", "kind": "material", "add": "the Mason's heat-proof glass", "changes": "strong acids by a cleaner route", "complication": "glassware breaks under thermal shock now and then" }
+      ] },
+    { "id": "ENC.infusion", "of": "ENC", "name": "The Infusion", "base": { "tier": 2, "makes": "infused items", "from": "the altar with folk offerings (Modest Magic: one result, picked at random)" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "condition", "add": "moonlight (Lunar Activation)", "changes": "moon-grade results", "complication": "night only" },
+        { "tier": 4, "by": "primary", "kind": "condition", "add": "a thunderstorm (Storm Charging)", "changes": "charged results", "complication": "storms only" },
+        { "tier": 4, "by": "Spellforged Dies", "kind": "process", "add": "the Smith's drop forge", "changes": "sigils stamped in bulk instead of one altar at a time", "complication": "a die loses its charm after a set number of strikes" }
+      ] },
+    { "id": "ENC.glamour", "of": "ENC", "name": "Glamour", "base": { "tier": 1, "makes": "glamour", "from": "motes caught at night" },
+      "modulators": [
+        { "tier": 2, "by": "primary", "kind": "process", "add": "a soul fan (Spirit Drawing)", "changes": "essence drawn from any material, leaving a husk", "complication": "husks pile up and need a use" },
+        { "tier": 2, "by": "Moonwater", "kind": "material", "add": "the Alchemist's distilled dew", "changes": "glamour from moonwater, without hunting motes", "complication": "concentration works only under a full moon (a KubeJS moon-phase check)" },
+        { "tier": 3, "by": "primary", "kind": "structure", "add": "a sealed vapour chamber (Vapour Infusion)", "changes": "whole objects take a glamour", "complication": "the vapour escapes unless sealed (a fit for gases as world blocks, B-034)" }
+      ] },
+    { "id": "PRO.sluice", "of": "PRO", "name": "The Sluice", "base": { "tier": 1, "makes": "revealed ore", "from": "glamoured ore washed in running water (Glamour Stripping)" },
+      "modulators": [
+        { "tier": 2, "by": "primary", "kind": "structure", "add": "a washing fan line", "changes": "bulk stripping", "complication": "needs flowing water and leaves muddy tailings" },
+        { "tier": 3, "by": "The Golden Fleece", "kind": "material", "add": "the Tailor's fleece blankets in the sluice", "changes": "gold dust caught from the stream", "complication": "the fleece is burnt to recover the gold" },
+        { "tier": 4, "by": "primary", "kind": "place", "add": "where two fluids meet (Crust Formation)", "changes": "an ore crust that grows back with no mining", "complication": "a fixed pair of fluids, and slow" }
+      ] },
+    { "id": "PRO.vein", "of": "PRO", "name": "The Vein", "base": { "tier": 2, "makes": "bulk ore", "from": "Ore Excavation veins that exist only in some biomes" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "material", "add": "a drilling fluid drained each cycle (Ore Bleeding)", "changes": "fluid-laden lumps that are bled for ore liquor", "complication": "the drill stops when the fluid runs out" },
+        { "tier": 3, "by": "Ley Springs", "kind": "place", "add": "the Enchanter's attuned rod at a ley crossing", "changes": "liquid glamour pumped from the ground", "complication": "only where ley lines cross, in a few biomes" },
+        { "tier": 5, "by": "primary", "kind": "material", "add": "an adamant bloom seed (Material Bloom)", "changes": "ore that grows around the seed to a set size", "complication": "it stops at that size and must be broken and reseeded" }
+      ] },
+    { "id": "TAI.weave", "of": "TAI", "name": "The Weave", "base": { "tier": 1, "makes": "linen cloth", "from": "retted flax spun and woven by hand" },
+      "modulators": [
+        { "tier": 2, "by": "Nettle Linen", "kind": "material", "add": "the Cultivator's retted nettle", "changes": "canvas stronger than flax", "complication": "nettle must be retted in shade first" },
+        { "tier": 2, "by": "Cards and Shears", "kind": "tool", "add": "the Smith's carding combs", "changes": "twice the thread per fibre", "complication": "cards wear out" },
+        { "tier": 3, "by": "primary", "kind": "material", "add": "scrap snips and lanolin (Metal Felt Compacting)", "changes": "metal felt", "complication": "the lanolin is used up and sets the felt's grade" },
+        { "tier": 4, "by": "primary", "kind": "material", "add": "hand-drawn metal strands (Metal Weaving)", "changes": "metal cloth", "complication": "a lattice pattern on the mechanical crafter, so bulk needs many crafters" }
+      ] },
+    { "id": "TAI.hide", "of": "TAI", "name": "The Hide", "base": { "tier": 1, "makes": "leather", "from": "hides in an oak-bark vat: slow" },
+      "modulators": [
+        { "tier": 3, "by": "Tanning Liquor", "kind": "material", "add": "the Alchemist's tannin concentrate", "changes": "leather in a day, not a week", "complication": "the liquor spoils if left standing" },
+        { "tier": 5, "by": "primary", "kind": "process", "add": "gold leaf laid on (Gilding)", "changes": "gilded leather for the court", "complication": "the leaf is spent, and it must be bought or beaten" }
+      ] },
+    { "id": "MAS.kiln", "of": "MAS", "name": "The Kiln", "base": { "tier": 1, "makes": "lime and mortar", "from": "limestone burned in a lime kiln (Calcination)" },
+      "modulators": [
+        { "tier": 2, "by": "primary", "kind": "process", "add": "three firings (Graded Heating)", "changes": "firebrick in three grades for the heat tiers", "complication": "an underfired brick cracks in service" },
+        { "tier": 4, "by": "primary", "kind": "process", "add": "a mould and press (Compression Molding)", "changes": "cast stone", "complication": "it must cure before use" }
+      ] },
+    { "id": "MAS.glass", "of": "MAS", "name": "The Glass", "base": { "tier": 1, "makes": "glass", "from": "sand in a kiln" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "process", "add": "a slow lehr (Annealing)", "changes": "optical glass for lenses", "complication": "unannealed blanks shatter" },
+        { "tier": 4, "by": "primary", "kind": "material", "add": "gold dust in the melt", "changes": "Lycurgus glass: a lens that shows glamour", "complication": "gold spent as colour, not coin" }
+      ] },
+    { "id": "MAS.quarry", "of": "MAS", "name": "The Quarry", "base": { "tier": 2, "makes": "cut stone", "from": "stone crushed and sawn" },
+      "modulators": [
+        { "tier": 3, "by": "primary", "kind": "tool", "add": "cutting along the grain (Wafer Cutting)", "changes": "crystal and stone wafers", "complication": "crushing a crystal shatters it to worthless slag" },
+        { "tier": 3, "by": "Toothed Saws", "kind": "tool", "add": "the Smith's toothed and wire saws", "changes": "dimension stone at speed", "complication": "blades dull and need re-setting" }
+      ] }
+  ],
+  "crossings": [
+    { "tier": 2, "pair": ["PRO", "MET"], "name": "Black Sand", "chain": ["PRO: sluice river gravel for black sand (new), heavy with magnetite", "MET: smelt black sand in the bloomery with peat", "MET: the richer bloom gives sand iron (new)"], "reward": { "type": "modulator", "what": "Sand iron: bog iron at about double yield" } },
+    { "tier": 4, "pair": ["PRO", "MET"], "name": "Reading the Gossan", "chain": ["PRO: find rust-stained gossan caps (new) over deep sulfide veins", "PRO: drill raw sulfide ore with a drilling fluid", "MET: roast it in a roasting hearth, catching the fumes", "MET: smelt the calcine for copper, nickel and cobalt together"], "reward": { "type": "frame", "what": "The Roasting Hearth frame" } },
+
+    { "tier": 2, "pair": ["MET", "SMI"], "name": "Pattern Welding", "chain": ["MET: make two grades of iron, soft and steely, from the graded bloom", "SMI: stack and press them in a sequenced-assembly loop; the loop count sets the folds (Pattern Welding)", "SMI: grind the patterned billet into blades"], "reward": { "type": "gear", "what": "Pattern-welded tools: the bog-iron tier with more durability" } },
+    { "tier": 4, "pair": ["MET", "SMI"], "name": "The Hot Strand", "chain": ["MET: pour a continuous strand from the casting floor", "SMI: roll the hot strand (new) straight into plate before it cools to scrap"], "reward": { "type": "modulator", "what": "Plate from molten metal, skipping ingots" } },
+
+    { "tier": 2, "pair": ["SMI", "ART"], "name": "Interchangeable Parts", "chain": ["SMI: make a set of gauges (new) and gauge-true stock", "ART: build jigs around the gauges", "ART: assemble kinetic parts from gauged stock"], "reward": { "type": "modulator", "what": "Cogs, shafts and casings from standard stock at a better ratio" } },
+    { "tier": 4, "pair": ["SMI", "ART"], "name": "The Horologium", "chain": ["SMI: cut escapements and mainsprings in sets", "ART: assemble clock trains (new)", "ART: frame them as a clockwork works"], "reward": { "type": "frame", "what": "The Horologium frame, the clockwork chain's factory" } },
+
+    { "tier": 2, "pair": ["ART", "ENC"], "name": "Witchlight", "chain": ["ART: build sealed lamp housings", "ENC: fill them with drawn essence", "ART: set witchlights into factory panels"], "reward": { "type": "filler", "what": "Witchlit Panel: a speed filler for any frame" } },
+    { "tier": 4, "pair": ["ART", "ENC"], "name": "The Bound Familiar", "chain": ["ART: build a small automaton chassis", "ENC: bind a wisp into it; the chassis's grade carries into the familiar", "ART: fit it with a collecting arm"], "reward": { "type": "gear", "what": "A bound familiar that gathers items around the player" } },
+
+    { "tier": 2, "pair": ["ENC", "ALC"], "name": "Moonwater", "chain": ["ALC: distill dew gathered on sheets at dawn (new)", "ENC: infuse it under the moon; the altar works only at night", "ALC: concentrate the moonwater (new)"], "reward": { "type": "modulator", "what": "Glamour from moonwater, without hunting motes" } },
+    { "tier": 4, "pair": ["ENC", "ALC"], "name": "Quintessence", "chain": ["ALC: split a metal into its three principles", "ENC: bind them into quintessence (new)", "ALC: seal it into catalyst vessels"], "reward": { "type": "filler", "what": "Quintessence Vessel: a catalyst filler for alchemy frames" } },
+
+    { "tier": 2, "pair": ["ALC", "CUL"], "name": "Potash and Saltpetre", "chain": ["CUL: burn green waste and wood to ash", "ALC: leach potash and age saltpetre beds (new)", "CUL: feed the fertilizer to AgriCraft crops by deployer"], "reward": { "type": "modulator", "what": "Fertilizer that speeds AgriCraft growth; saltpetre for later chemistry" } },
+    { "tier": 4, "pair": ["ALC", "CUL"], "name": "The Still House", "chain": ["CUL: grow rare herbs in quantity", "ALC: steam-distill essential oils (new)", "ALC: blend them into medicine bases"], "reward": { "type": "frame", "what": "The Still House frame, a herb distillery" } },
+
+    { "tier": 2, "pair": ["CUL", "TAI"], "name": "Nettle Linen", "chain": ["CUL: grow and ret stinging nettle (new) in shaded bogs", "TAI: spin the nettle fibre", "TAI: weave nettle canvas, stronger than flax"], "reward": { "type": "modulator", "what": "Sails and belting from nettle canvas at a better ratio" } },
+    { "tier": 4, "pair": ["CUL", "TAI"], "name": "Silk on Rowan", "chain": ["CUL: raise silkmoths on rowan leaves in a moth house (new)", "TAI: reel the cocoons into silk", "TAI: cut gossamer garments"], "reward": { "type": "gear", "what": "Gossamer: a light armour set" } },
+
+    { "tier": 2, "pair": ["TAI", "MAS"], "name": "Burlap Cure", "chain": ["TAI: weave burlap sacking", "MAS: wrap fresh cement in wet burlap to cure", "MAS: cut the cured blocks"], "reward": { "type": "filler", "what": "Cured Concrete: a cheap tier-2 structural filler" } },
+    { "tier": 4, "pair": ["TAI", "MAS"], "name": "Glass Wool", "chain": ["MAS: draw molten glass into fibre (new)", "TAI: card and felt the fibre into glass wool (new)", "MAS: set it between brick courses"], "reward": { "type": "filler", "what": "Glasswool Insulation: a heat filler for furnace frames" } },
+
+    { "tier": 2, "pair": ["MAS", "PRO"], "name": "Rubble Screening", "chain": ["PRO: drill ore-bearing rubble (new)", "MAS: crush and screen it on the stoneworks' screens", "PRO: pick ore nuggets from the screenings"], "reward": { "type": "filler", "what": "Screened Aggregate: a cheap filler made from mining waste" } },
+    { "tier": 4, "pair": ["MAS", "PRO"], "name": "Dimension Stone", "chain": ["PRO: find dimension-stone deposits (new) with the vein finder", "MAS: cut slabs with a wire saw (new)", "MAS: dress them for frame work"], "reward": { "type": "frame", "what": "The Quarry frame" } },
+
+    { "tier": 2, "pair": ["PRO", "SMI"], "name": "The Prospector's Pick", "chain": ["SMI: forge an assay hammer and chisel set", "PRO: take and log samples", "SMI: fit the pick with a magnetized needle"], "reward": { "type": "gear", "what": "Prospector's pick: shows vein contents when used on stone" } },
+    { "tier": 5, "pair": ["PRO", "SMI"], "name": "Drill Strings", "chain": ["SMI: forge adamant drill heads and couplings (new)", "PRO: run a drill string to the deepest veins", "SMI: re-tip worn heads"], "reward": { "type": "frame", "what": "The Deep Bore frame" } },
+
+    { "tier": 2, "pair": ["SMI", "TAI"], "name": "Cards and Shears", "chain": ["SMI: draw fine wire for carding combs and needles", "TAI: card fibre before spinning", "TAI: spin twice the thread per fibre"], "reward": { "type": "modulator", "what": "Carded fibre: double thread yield" } },
+    { "tier": 5, "pair": ["SMI", "TAI"], "name": "Mail and Gambeson", "chain": ["SMI: rivet mail rings in quantity", "TAI: quilt gambesons", "SMI: join the layers into harness"], "reward": { "type": "gear", "what": "Muster harness: a layered armour set" } },
+
+    { "tier": 2, "pair": ["TAI", "ENC"], "name": "Glamour Thread", "chain": ["ENC: infuse thread with glamour", "TAI: embroider sigils into a cloak", "ENC: set the charm"], "reward": { "type": "gear", "what": "Glamoured cloak: hostile fae lose track of the wearer" } },
+    { "tier": 5, "pair": ["TAI", "ENC"], "name": "War Banners", "chain": ["TAI: weave and dye great banners", "ENC: embroider exalted ward sigils", "TAI: hang them inside the frame"], "reward": { "type": "filler", "what": "Warded Banner: a filler that lowers a frame's failure chance" } },
+
+    { "tier": 2, "pair": ["ENC", "CUL"], "name": "Glamour Blooms", "chain": ["ENC: charm seeds", "CUL: cross-breed the charmed seeds with AgriCraft until a fae flower mutates (new)", "CUL: harvest glamour from the flowers"], "reward": { "type": "modulator", "what": "Glamour from crops" } },
+    { "tier": 5, "pair": ["ENC", "CUL"], "name": "Thornward", "chain": ["CUL: grow thornwood hedges (new)", "ENC: ward the living hedge", "CUL: weave the cut thorn into armour"], "reward": { "type": "gear", "what": "Thornward armour: returns damage to fae attackers" } },
+
+    { "tier": 2, "pair": ["CUL", "ART"], "name": "The Mill House", "chain": ["CUL: season oak beams (new)", "ART: frame a mill around one millstone", "ART: drive it from a water wheel"], "reward": { "type": "frame", "what": "The Mill House frame, the first milling factory" } },
+    { "tier": 5, "pair": ["CUL", "ART"], "name": "Harvest Engines", "chain": ["ART: build automaton harvesters", "CUL: lay out orchards for them", "ART: tune them to bonus yields"], "reward": { "type": "modulator", "what": "Automated harvests with bonus yields" } },
+
+    { "tier": 2, "pair": ["ART", "MAS"], "name": "Keystones", "chain": ["MAS: cut keystones and voussoirs (new)", "ART: build centring gantries", "MAS: set self-supporting arches"], "reward": { "type": "filler", "what": "Keystone Arch: a tier-2 structural filler" } },
+    { "tier": 5, "pair": ["ART", "MAS"], "name": "The Citadel", "chain": ["MAS: dress bastion stone", "ART: raise it with siege cranes (new)", "MAS: lay the citadel footings"], "reward": { "type": "frame", "what": "The Citadel frame, a largest-size frame for war goods with bastion walls built in" } },
+
+    { "tier": 2, "pair": ["MAS", "MET"], "name": "Crucible Steel", "chain": ["MAS: throw fireclay crucibles", "MET: melt bog iron with charcoal and leaves in the sealed crucible", "MET: break out the crucible-steel cake"], "reward": { "type": "modulator", "what": "Steel made in the realm, without the merchant's coke" } },
+    { "tier": 5, "pair": ["MAS", "MET"], "name": "Slagcrete", "chain": ["MET: granulate slag in water", "MAS: grind it into slag cement (new)", "MAS: cast slagcrete and galvanize its face"], "reward": { "type": "filler", "what": "Slagcrete: a high-tier filler made from waste" } },
+
+    { "tier": 2, "pair": ["MET", "ALC"], "name": "Amalgam", "chain": ["ALC: bind crushed tailings with quicksilver", "MET: retort the amalgam (Amalgam Retorting)", "ALC: win back the quicksilver"], "reward": { "type": "modulator", "what": "Gold and silver from tailings" } },
+    { "tier": 5, "pair": ["MET", "ALC"], "name": "Fire Gilding", "chain": ["ALC: make gold amalgam", "MET: paint it on armour plate and burn off the binder (Gilding)", "ALC: fix the finish with acid"], "reward": { "type": "gear", "what": "Gilded armour, warded against glamour" } },
+
+    { "tier": 2, "pair": ["ALC", "PRO"], "name": "The Vitriol Works", "chain": ["PRO: mine fool's gold, pyrite (new)", "ALC: roast it for sulfur and vitriol", "PRO: return the cinder as iron ore"], "reward": { "type": "frame", "what": "The Vitriol Works frame, an early acid plant" } },
+    { "tier": 5, "pair": ["ALC", "PRO"], "name": "Blasting Powder", "chain": ["ALC: corn blasting powder from saltpetre and sulfur", "PRO: drill and charge a face", "PRO: clear the broken rock"], "reward": { "type": "gear", "what": "Blasting charges for mining" } },
+
+    { "tier": 3, "pair": ["PRO", "ART"], "name": "The Headframe", "chain": ["ART: build a hoist and headframe", "PRO: sink the shaft below it", "ART: run skips up the shaft"], "reward": { "type": "frame", "what": "The Headframe frame, a mine-shaft factory" } },
+    { "tier": 4, "pair": ["PRO", "ART"], "name": "Survey Automata", "chain": ["ART: build a clockwork walker", "PRO: fit it with a dowsing rod", "ART: tune its gait to stop over veins"], "reward": { "type": "gear", "what": "Survey compass: points to the nearest vein" } },
+
+    { "tier": 3, "pair": ["ART", "MET"], "name": "Powered Bellows", "chain": ["ART: build kinetic bellows that must never stop (new)", "MET: blow a hotter bloom", "ART: fit tuyeres to the frame (new)"], "reward": { "type": "filler", "what": "Tuyere: a heat filler for metal frames" } },
+    { "tier": 4, "pair": ["ART", "MET"], "name": "Sand Casting", "chain": ["ART: carve machine patterns (new)", "MET: sand-cast housings from them", "ART: machine the castings to fit"], "reward": { "type": "modulator", "what": "Machine casings cast whole instead of built from sheets" } },
+
+    { "tier": 3, "pair": ["MET", "ENC"], "name": "Moon-quenched Silver", "chain": ["MET: refine sidhe-silver", "ENC: quench it in moonwater at night", "MET: alloy the lunar silver (new)"], "reward": { "type": "modulator", "what": "Argetlam through lunar silver" } },
+    { "tier": 4, "pair": ["MET", "ENC"], "name": "Cold-iron Grilles", "chain": ["MET: cast cold-iron grilles", "ENC: invert the runes, since cold iron breaks glamour", "MET: set the grilles round the frame"], "reward": { "type": "filler", "what": "Cold-iron Grille: shields a frame from glamour drift" } },
+
+    { "tier": 3, "pair": ["ENC", "SMI"], "name": "Rune-etched Tools", "chain": ["SMI: forge tool blanks", "ENC: etch runes into them", "SMI: temper the etched edge"], "reward": { "type": "gear", "what": "Rune tools with a set bonus" } },
+    { "tier": 4, "pair": ["ENC", "SMI"], "name": "Spellforged Dies", "chain": ["ENC: cut a sigil into a forging die", "SMI: stamp components with it", "ENC: wake the stamp"], "reward": { "type": "modulator", "what": "Enchanted components stamped in bulk" } },
+
+    { "tier": 3, "pair": ["SMI", "CUL"], "name": "Grafting Knives", "chain": ["SMI: forge grafting knives and pruning hooks", "CUL: graft two Dynamic Trees species on a grafting bench (new)", "CUL: harvest both woods from one tree"], "reward": { "type": "modulator", "what": "Grafted trees giving two woods or fruits" } },
+    { "tier": 4, "pair": ["SMI", "CUL"], "name": "The Timberyard", "chain": ["CUL: manage a coppice wood", "SMI: forge sawmill blades", "CUL: season timber in stacks"], "reward": { "type": "frame", "what": "The Timberyard frame" } },
+
+    { "tier": 3, "pair": ["CUL", "MAS"], "name": "Terrace Beds", "chain": ["MAS: burn lime and build terrace walls", "CUL: mix fae loam (new) from lime, peat and compost as an AgriCraft soil", "MAS: set the beds"], "reward": { "type": "filler", "what": "Terrace Bed: a growth filler for farm frames" } },
+    { "tier": 4, "pair": ["CUL", "MAS"], "name": "The Glasshouse", "chain": ["MAS: roll plate glass and cast iron ribs", "CUL: plant the heated beds", "MAS: glaze the house"], "reward": { "type": "frame", "what": "The Glasshouse frame" } },
+
+    { "tier": 3, "pair": ["MAS", "ALC"], "name": "Hydraulic Lime", "chain": ["ALC: react lime with volcanic ash (new)", "MAS: mix hydraulic mortar that sets under water", "MAS: lay wet-side masonry"], "reward": { "type": "filler", "what": "Hydraulic Masonry: a filler for washing and fluid frames" } },
+    { "tier": 4, "pair": ["MAS", "ALC"], "name": "Alembic Glass", "chain": ["ALC: refine borax (new)", "MAS: melt heat-proof glass", "ALC: blow alembics and run hot acids in them"], "reward": { "type": "modulator", "what": "Strong acids by a cleaner glass route" } },
+
+    { "tier": 3, "pair": ["ALC", "TAI"], "name": "Tanning Liquor", "chain": ["ALC: concentrate oak-bark tannin", "TAI: soak hides in the liquor", "TAI: finish leather in a day, not a week"], "reward": { "type": "modulator", "what": "Fast leather" } },
+    { "tier": 4, "pair": ["ALC", "TAI"], "name": "Oilcloth", "chain": ["ALC: boil drying oils and latex", "TAI: coat canvas", "ALC: cure it"], "reward": { "type": "filler", "what": "Oilcloth Seal: a filler for fluid frames" } },
+
+    { "tier": 3, "pair": ["TAI", "PRO"], "name": "The Golden Fleece", "chain": ["TAI: weave fleece sluice blankets", "PRO: lay them in a river sluice", "TAI: burn the fleece for the gold"], "reward": { "type": "modulator", "what": "Gold from rivers" } },
+    { "tier": 4, "pair": ["TAI", "PRO"], "name": "Delver's Harness", "chain": ["TAI: braid climbing rope and a harness", "PRO: rig a descent into a deep vein", "TAI: fit ore sacks to the harness"], "reward": { "type": "gear", "what": "Delver's harness: safe descent and extra carrying" } },
+
+    { "tier": 3, "pair": ["PRO", "ENC"], "name": "Ley Springs", "chain": ["ENC: attune the hazel rod", "PRO: dowse for ley springs", "PRO: tap them with an Ore Excavation extractor"], "reward": { "type": "modulator", "what": "Liquid glamour from ley springs" } },
+    { "tier": 5, "pair": ["PRO", "ENC"], "name": "The Star Well", "chain": ["ENC: perform a calling ritual in a storm", "PRO: track the fall to its crater", "ENC: build a well around the crater that calls the next star"], "reward": { "type": "frame", "what": "The Star Well frame, a renewable starfall iron source" } },
+
+    { "tier": 3, "pair": ["ENC", "MAS"], "name": "Waystones", "chain": ["MAS: dress a waystone block", "ENC: carve its ley sigil", "MAS: set it at a crossing"], "reward": { "type": "gear", "what": "Waystones (the mod's) unlocked through this chain" } },
+    { "tier": 5, "pair": ["ENC", "MAS"], "name": "Ward-stones", "chain": ["MAS: cut bastion blocks", "ENC: ward them", "MAS: build them into the frame"], "reward": { "type": "filler", "what": "Wardstone: a war-frame filler" } },
+
+    { "tier": 3, "pair": ["MAS", "SMI"], "name": "Toothed Saws", "chain": ["SMI: forge toothed and wire saw blades", "MAS: saw stone at speed", "SMI: re-set the teeth"], "reward": { "type": "modulator", "what": "Faster stonecutting by saw" } },
+    { "tier": 5, "pair": ["MAS", "SMI"], "name": "Cramped Ashlar", "chain": ["SMI: forge iron cramps", "MAS: dress ashlar", "SMI: lead the cramps in place"], "reward": { "type": "filler", "what": "Cramped Ashlar: the top structural filler" } },
+
+    { "tier": 3, "pair": ["SMI", "ALC"], "name": "Quenching Oils", "chain": ["ALC: make quench oils and brines", "SMI: harden steel springs", "ALC: temper them in an oil bath"], "reward": { "type": "modulator", "what": "Springs made in the realm, not only bought from the merchant" } },
+    { "tier": 5, "pair": ["SMI", "ALC"], "name": "Acid Etching", "chain": ["SMI: plate armour", "ALC: etch patterns through a resist (Alchemical Etching)", "SMI: harden the etched plate"], "reward": { "type": "gear", "what": "Etched war plate" } },
+
+    { "tier": 3, "pair": ["ALC", "ART"], "name": "The Gasworks", "chain": ["ALC: make gas from peat in a retort", "ART: build gasholders and pipes", "ALC: scrub the gas"], "reward": { "type": "frame", "what": "The Gasworks frame" } },
+    { "tier": 5, "pair": ["ALC", "ART"], "name": "The Infirmary", "chain": ["ALC: make field medicine", "ART: build autoclaves and stretchers", "ALC: run the medicine line"], "reward": { "type": "frame", "what": "The Infirmary frame" } },
+
+    { "tier": 3, "pair": ["ART", "TAI"], "name": "The Jacquard Loom", "chain": ["ART: punch pattern cards (new)", "TAI: weave patterned cloth on a card-driven loom", "ART: chain the looms"], "reward": { "type": "frame", "what": "The Weaving Shed frame" } },
+    { "tier": 5, "pair": ["ART", "TAI"], "name": "Wings of the Muster", "chain": ["TAI: cut sailcloth wings", "ART: build folding frames", "TAI: fit the harness"], "reward": { "type": "gear", "what": "War wings (Hang Glider and Icarus, re-gated)" } },
+
+    { "tier": 3, "pair": ["TAI", "MET"], "name": "The Baghouse", "chain": ["TAI: weave fume filter bags (new)", "MET: draw roaster fumes through them", "TAI: shake the dust out"], "reward": { "type": "modulator", "what": "Antimony and lead dust recovered from fumes" } },
+    { "tier": 5, "pair": ["TAI", "MET"], "name": "Silverweave", "chain": ["MET: draw silver fine", "TAI: weave silver brocade", "MET: anneal it"], "reward": { "type": "gear", "what": "Silverweave armour, against fae" } },
+
+    { "tier": 3, "pair": ["MET", "CUL"], "name": "The Charcoal Clamp", "chain": ["CUL: coppice wood", "MET: stack and burn charcoal clamps", "CUL: return the ash to the wood"], "reward": { "type": "filler", "what": "Clamp Brick: a fuel-saving filler for furnace frames" } },
+    { "tier": 5, "pair": ["MET", "CUL"], "name": "Hyperaccumulators", "chain": ["CUL: grow nickel-gathering trees (new) on spoil heaps", "MET: burn their leaves to bio-ore", "MET: smelt nickel and cobalt from the ash"], "reward": { "type": "modulator", "what": "Nickel and cobalt from trees" } },
+
+    { "tier": 3, "pair": ["CUL", "PRO"], "name": "The Living Bog", "chain": ["CUL: grow sphagnum bogs (new)", "PRO: let bog ore re-form in them", "PRO: rake it again each season"], "reward": { "type": "modulator", "what": "Renewable bog ore" } },
+    { "tier": 5, "pair": ["CUL", "PRO"], "name": "Mycelial Survey", "chain": ["CUL: spread a fungal network (new)", "PRO: read where its fruiting bodies cluster", "CUL: grow it into a living map"], "reward": { "type": "gear", "what": "Mycelial map: shows ores around it" } }
+  ]
+}

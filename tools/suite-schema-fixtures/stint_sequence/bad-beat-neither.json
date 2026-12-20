@@ -1,0 +1,1 @@
+{ "format": 1, "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "strike", "type": "stint:beat", "settings": { "period": 10 } } ] }

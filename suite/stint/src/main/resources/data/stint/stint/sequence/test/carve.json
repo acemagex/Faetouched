@@ -1,0 +1,11 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint",
+      "settings": { "resolution": 16,
+                    "guide": { "boxes": [[7, 1, 7, 9, 13, 9], [6, 13, 6, 10, 15, 10], [6, 5, 6, 11, 6, 11]] } } },
+    { "id": "inscribe", "type": "stint:trace",
+      "settings": { "path": { "type": "stint:points",
+                              "paths": [ { "points": [[0.46875, 0.15625, 0.5625], [0.46875, 0.71875, 0.5625]], "face": "south" } ] },
+                    "tolerance": 0.06, "complete": 0.95 } } ],
+  "remains": { "items": [ { "id": "stint:test_remains", "count": 1 } ], "run": [ { "run": { "type": "stint:test_double" } } ], "consume": true } }

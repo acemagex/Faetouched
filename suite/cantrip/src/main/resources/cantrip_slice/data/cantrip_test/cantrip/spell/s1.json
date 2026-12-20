@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "gem": "cantrip_test:j1",
+  "tags": [
+    "cantrip_test:sorcery",
+    "cantrip:projectile",
+    "cantrip:fire"
+  ],
+  "damage_types": [
+    "cantrip:fire"
+  ],
+  "level": 1,
+  "stats": {
+    "damage": 6,
+    "range": 32,
+    "speed": 1.5,
+    "num_projectiles": 1,
+    "max_charges": 12,
+    "recovery": 10
+  },
+  "recharge": "cantrip_test:workhorse",
+  "cast": {
+    "piece": "cantrip:bolt",
+    "on_hit": [
+      {
+        "piece": "cantrip:damage"
+      }
+    ]
+  }
+}

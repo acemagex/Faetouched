@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trellis species",
+  "description": "A plant species: data/<namespace>/trellis/species/<path>.json, its ID the file's. The seven properties of the author's point 2, its tier and its wilting time (suite/trellis/docs/data-formats.md). Magic is no species' setting: a session marks the plants it bred. Times are seconds of the simulation's time.",
+  "type": "object",
+  "required": ["format", "tier", "difficulty", "plot", "water", "growth", "hardiness", "fertility", "mana", "wilt"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "tier": { "type": "integer", "minimum": 1, "maximum": 11, "description": "The species' tier: a plot's tier is its highest seed's. A crossbreed's is at least its higher parent's (a load warning otherwise)." },
+    "difficulty": { "type": "integer", "minimum": 1, "description": "Summed over the four seeds into the combined difficulty (sets nothing yet); weights a summon (1 / difficulty); prices the brush for this species as a child." },
+    "plot": { "type": "integer", "minimum": 1, "description": "The plot size requirement in tiles: shown and kept free by the generator, no rule." },
+    "water": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds the water timer lasts from full." },
+    "growth": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds per growth step (three steps to fully grown)." },
+    "hardiness": { "type": "number", "exclusiveMinimum": 0, "description": "Multiplies a pest's eating time; halved while pollinating." },
+    "fertility": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds spent pollinating (the mean of the two parents')." },
+    "mana": { "type": "integer", "minimum": 0, "description": "Mana a harvest of one plant gives, before the group's multiplier." },
+    "wilt": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds a dry plant lives before it dies." },
+    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model (segment 10's)." },
+    "produce": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The item its plants drop when harvested by hand after the stint (not read by 0.1.0)." }
+  }
+}

@@ -1,0 +1,4 @@
+# Anchored to this folder, so a project beside it keeps its own line endings.
+/gradlew text eol=lf
+/gradlew.bat text eol=crlf
+/gradle/wrapper/*.jar binary

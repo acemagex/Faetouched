@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "deliver": {
+    "targets": 3
+  },
+  "results": "on_hit"
+}

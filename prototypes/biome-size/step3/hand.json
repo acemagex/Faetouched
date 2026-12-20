@@ -1,0 +1,108 @@
+{
+ "minecraft:plains": [
+  "regions_unexplored:clover_plains",
+  "regions_unexplored:grassland",
+  "minecraft:sunflower_plains",
+  "regions_unexplored:flower_fields",
+  "biomeswevegone:rose_fields",
+  "regions_unexplored:chalk_cliffs",
+  "terralith:lavender_valley",
+  "terralith:blooming_valley"
+ ],
+ "minecraft:savanna": [
+  "biomeswevegone:araucaria_savanna",
+  "biomesoplenty:lush_savanna",
+  "terralith:savanna_slopes"
+ ],
+ "minecraft:forest": [
+  "terralith:lavender_forest",
+  "minecraft:dark_forest",
+  "terralith:sakura_valley",
+  "regions_unexplored:willow_forest"
+ ],
+ "minecraft:taiga": [
+  "biomesoplenty:pumpkin_patch",
+  "biomesoplenty:ominous_woods",
+  "biomeswevegone:skyris_vale"
+ ],
+ "minecraft:desert": [
+  "regions_unexplored:joshua_desert",
+  "terralith:desert_oasis",
+  "terralith:lush_desert"
+ ],
+ "minecraft:snowy_plains": [
+  "biomesoplenty:snowblossom_grove",
+  "terralith:snowy_cherry_grove"
+ ],
+ "terralith:yellowstone": [
+  "biomesoplenty:hot_springs",
+  "terralith:caldera"
+ ],
+ "terralith:forested_highlands": [
+  "terralith:haze_mountain",
+  "terralith:blooming_plateau"
+ ],
+ "minecraft:old_growth_spruce_taiga": [
+  "biomesoplenty:mystic_grove",
+  "terralith:moonlight_grove"
+ ],
+ "terralith:highlands": [
+  "terralith:white_cliffs",
+  "minecraft:windswept_hills"
+ ],
+ "minecraft:birch_forest": [
+  "regions_unexplored:silver_birch_forest"
+ ],
+ "terralith:brushland": [
+  "regions_unexplored:ashen_woodland",
+  "biomeswevegone:atacama_outback"
+ ],
+ "terralith:steppe": [
+  "regions_unexplored:highland_fields"
+ ],
+ "terralith:alpine_highlands": [
+  "biomesoplenty:crag"
+ ],
+ "terralith:temperate_highlands": [
+  "biomeswevegone:enchanted_tangle"
+ ],
+ "terralith:arid_highlands": [
+  "terralith:painted_mountains"
+ ],
+ "terralith:shield": [
+  "terralith:scarlet_mountains"
+ ],
+ "biomesoplenty:cold_desert": [
+  "biomeswevegone:eroded_borealis"
+ ],
+ "minecraft:snowy_taiga": [
+  "regions_unexplored:frozen_pine_taiga"
+ ],
+ "minecraft:badlands": [
+  "terralith:white_mesa"
+ ],
+ "minecraft:sparse_jungle": [
+  "terralith:tropical_jungle"
+ ],
+ "minecraft:jungle": [
+  "biomeswevegone:jacaranda_jungle"
+ ],
+ "minecraft:savanna_plateau": [
+  "terralith:savanna_badlands"
+ ],
+ "terralith:fractured_savanna": [
+  "terralith:savanna_badlands"
+ ],
+ "minecraft:old_growth_pine_taiga": [
+  "regions_unexplored:sparse_redwoods"
+ ],
+ "minecraft:old_growth_birch_forest": [
+  "regions_unexplored:magnolia_woodland"
+ ],
+ "terralith:hot_shrubland": [
+  "biomesoplenty:volcano"
+ ],
+ "terralith:cold_shrubland": [
+  "terralith:snowy_badlands"
+ ]
+}

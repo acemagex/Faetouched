@@ -1,0 +1,5 @@
+{
+  "type": "fluid_is",
+  "fluid": "minecraft:water",
+  "amount": { "min": 100, "extra": 200 }
+}

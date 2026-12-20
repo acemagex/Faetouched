@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "target": "mypack:refine",
+  "carry": [
+    { "quale": "mypack:purity", "from": [{ "slot": "ore" }], "aggregate": "lowest", "to": ["minecraft:iron_ingot"] }
+  ]
+}

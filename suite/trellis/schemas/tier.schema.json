@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trellis tier",
+  "description": "One of the eleven tiers: data/<namespace>/trellis/tier/<path>.json (suite/trellis/docs/data-formats.md). Each tier keeps every mechanic the tiers below it introduced; pests and weeds come with its mixes.",
+  "type": "object",
+  "required": ["format", "tier", "timer", "rounds"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "tier": { "type": "integer", "minimum": 1, "maximum": 11 },
+    "introduces": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["obstacles", "small_rocks", "rings", "medium_rocks", "short_grass", "trowel", "spares", "tall_grass", "large_rocks"] },
+      "description": "The mechanics this tier adds to those below it."
+    },
+    "timer": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds of the world's time the stint has (the tier's timer)." },
+    "rounds": { "type": "integer", "minimum": 1, "maximum": 11, "description": "Crossbreeding rounds a win needs." },
+    "weeds": { "$ref": "#/$defs/mix", "description": "Weed types and their weights; none: no weeds." },
+    "weed_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between weed arrivals per 100 board tiles." },
+    "pests": { "$ref": "#/$defs/mix", "description": "Pest types and their weights; none: no pests." },
+    "pest_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between pest arrivals (a group each)." },
+    "pest_cap": { "type": "integer", "minimum": 1, "maximum": 64, "description": "At most this many pests alive." },
+    "defence_multiplier": { "type": "number", "minimum": 1, "default": 3, "description": "Arrivals multiplied while a defence runs." },
+    "board": { "$ref": "settings.schema.json#/$defs/board", "description": "Board shares overriding the settings' for this tier, key by key." }
+  },
+  "dependentRequired": {
+    "weeds": ["weed_interval"],
+    "pests": ["pest_interval", "pest_cap"]
+  },
+  "$defs": {
+    "mix": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    }
+  }
+}

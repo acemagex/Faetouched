@@ -1,0 +1,17 @@
+{
+  "about": "An example budget for tools/spark-report.js check, in ms per tick. The limits are the 'confirmed if' thresholds of the stack limits report (reference/research/2026-11-11-stack-limits.md, section 6), which are estimates against a 50 ms tick: adjust them once a baseline profile (S0) exists. Copy this file per scenario; a limit only means something for the build it was set for (20 trains, 64 drills, and so on).",
+  "tick_ms": 50,
+  "systems": {
+    "Create trains": 2,
+    "Create contraptions": 2,
+    "Ore Excavation drills": 1,
+    "MBD2 machines": 1,
+    "KubeJS block entities (market intake)": 0.5
+  },
+  "mods": {},
+  "block_entities": {},
+  "entities": {},
+  "frames": {
+    "Carriage.manageEntities": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "faetouched-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node ../tools/agy-guard-run.js || type guard-failed.json", "timeout": 60 }
+        ]
+      }
+    ]
+  }
+}

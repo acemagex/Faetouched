@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "tags": [
+    "cantrip:fire"
+  ],
+  "recharge": "cantrip_test:workhorse",
+  "cast": {
+    "piece": "cantrip:blink"
+  },
+  "colour": "red"
+}

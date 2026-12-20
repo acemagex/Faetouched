@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "behaviour": "mypack:pulse",
+  "cues": {
+    "timer": "#4C0FF"
+  }
+}

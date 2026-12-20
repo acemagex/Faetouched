@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "tags": [
+    "cantrip:fire"
+  ],
+  "level": 101,
+  "recharge": "cantrip_test:workhorse",
+  "cast": {
+    "piece": "cantrip:blink"
+  }
+}

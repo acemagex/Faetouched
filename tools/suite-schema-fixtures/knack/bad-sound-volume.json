@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "behaviour": "mypack:pulse",
+  "sounds": {
+    "start": {
+      "sound": "minecraft:block.note_block.bell",
+      "volume": 5
+    }
+  }
+}

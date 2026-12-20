@@ -1,0 +1,47 @@
+{
+  "about": "Rules for tools/spark-report.js. Every pattern is a regular expression tested against 'full.Class.method'. Systems are listed most specific first: a frame's time goes to the first system it matches, and a more specific system found deeper in the stack takes its share out of the enclosing one. Create, Ore Excavation and KubeJS frame names are the ones the stack limits report (reference/research/2026-11-11-stack-limits.md, section 6) says to watch, and the MBD2 ones (which replaced MMR's on 2026-11-20) were read from Multiblocked2's source at 21.1.3; the Minecraft ones were checked in neoforge-21.1.265-client.jar. None has been seen in a real profile yet. A system marked idle is the thread sleeping: its time is left out of every total, and it goes last so that work done while waiting (chunk tasks) is still claimed by the systems above it.",
+  "systems": [
+    { "name": "Create trains", "frames": ["\\.GlobalRailwayManager\\.tick$", "\\.RailwaySavedData\\.save$", "\\.trains\\.entity\\.Carriage\\.manageEntities$"] },
+    { "name": "Create contraptions", "frames": ["\\.AbstractContraptionEntity\\.tick$", "\\.ContraptionCollider\\.collideEntities$"] },
+    { "name": "Ore Excavation drills", "frames": ["\\.ExcavatingBlockEntity\\.tick$"] },
+    { "name": "MBD2 machines", "frames": ["^com\\.lowdragmc\\.mbd2\\..*\\.MBDMachine\\.serverTick$", "^com\\.lowdragmc\\.mbd2\\..*\\.RecipeLogic\\.serverTick$", "^com\\.lowdragmc\\.mbd2\\..*\\.BlockPattern\\.checkPatternAt$"] },
+    { "name": "KubeJS block entities (market intake)", "frames": ["\\.KubeBlockEntity\\.tick$"] },
+    { "name": "Create kinetics and other Create block entities", "frames": ["^com\\.simibubi\\.create\\..*BlockEntity\\.tick$", "\\.SmartBlockEntity\\.tick$"] },
+    { "name": "World save", "frames": ["^net\\.minecraft\\.server\\.MinecraftServer\\.(saveEverything|saveAllChunks)$", "^net\\.minecraft\\.server\\.level\\.ServerLevel\\.save$", "^net\\.minecraft\\.server\\.level\\.ServerChunkCache\\.save$"] },
+    { "name": "Block entities (all others)", "frames": ["^net\\.minecraft\\.world\\.level\\.Level\\.tickBlockEntities$"] },
+    { "name": "Entities (all others)", "frames": ["^net\\.minecraft\\.server\\.level\\.ServerLevel\\.(tickNonPassenger|tickPassenger)$"] },
+    { "name": "Mob spawning", "frames": ["^net\\.minecraft\\.world\\.level\\.NaturalSpawner\\.", "^net\\.minecraft\\.server\\.level\\.ServerLevel\\.tickCustomSpawners$"] },
+    { "name": "Chunk ticking (random ticks, weather)", "frames": ["^net\\.minecraft\\.server\\.level\\.ServerLevel\\.tickChunk$"] },
+    { "name": "Scheduled block and fluid ticks", "frames": ["^net\\.minecraft\\.server\\.level\\.ServerLevel\\.(tickBlock|tickFluid)$"] },
+    { "name": "Chunk loading and generation", "frames": ["^net\\.minecraft\\.server\\.level\\.ServerChunkCache\\.tick$", "^net\\.minecraft\\.server\\.level\\.ChunkMap\\."] },
+    { "name": "Waiting for the next tick", "idle": true, "frames": ["^net\\.minecraft\\.server\\.MinecraftServer\\.waitUntilNextTick$"] }
+  ],
+  "blockEntityAnchors": ["^net\\.minecraft\\.world\\.level\\.Level\\.tickBlockEntities$"],
+  "entityAnchors": ["^net\\.minecraft\\.server\\.level\\.ServerLevel\\.(tickNonPassenger|tickPassenger)$"],
+  "wrappers": [
+    "^net\\.minecraft\\.world\\.level\\.chunk\\.LevelChunk\\$",
+    "^net\\.minecraft\\.world\\.level\\.Level\\.",
+    "^net\\.minecraft\\.server\\.level\\.ServerLevel\\.",
+    "^net\\.minecraft\\.world\\.level\\.entity\\.EntityTickList\\.",
+    "^net\\.minecraft\\.world\\.level\\.block\\.entity\\.BlockEntityTicker\\.",
+    "\\.lambda\\$",
+    "^java\\.",
+    "^jdk\\."
+  ],
+  "packages": [
+    { "prefix": "net.minecraft.", "mod": "minecraft" },
+    { "prefix": "com.mojang.", "mod": "minecraft" },
+    { "prefix": "net.neoforged.", "mod": "neoforge" },
+    { "prefix": "com.simibubi.create.", "mod": "create" },
+    { "prefix": "com.tom.createores.", "mod": "createoreexcavation" },
+    { "prefix": "es.degrassi.mmreborn.", "mod": "modular_machinery_reborn" },
+    { "prefix": "dev.latvian.mods.kubejs.", "mod": "kubejs" },
+    { "prefix": "dev.latvian.mods.rhino.", "mod": "kubejs" },
+    { "prefix": "java.", "mod": "(java)" },
+    { "prefix": "jdk.", "mod": "(java)" },
+    { "prefix": "sun.", "mod": "(java)" },
+    { "prefix": "it.unimi.dsi.fastutil.", "mod": "(libraries)" },
+    { "prefix": "com.google.", "mod": "(libraries)" },
+    { "prefix": "io.netty.", "mod": "(libraries)" }
+  ]
+}

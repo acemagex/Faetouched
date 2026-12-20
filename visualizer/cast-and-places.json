@@ -1,0 +1,809 @@
+{
+  "version": 1,
+  "revision": 2,
+  "entries": [
+    {
+      "id": "seelie-court",
+      "name": "Seelie Court",
+      "kinds": ["faction"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Seelie Court - Overworld nobility, located in fae castles, accessible in act 3, which give contracts the player has to complete to progress through the story. These are milestone quests, and force the player to engage with the profession npcs to produce the results for contracts.",
+      "openQuestions": [],
+      "links": ["profession-fae"],
+      "fields": {
+        "act": "act_3",
+        "dimensions": ["overworld"],
+        "faction_territory": "Fae castles.",
+        "faction_story_role": "Give contracts (milestone quests) the player has to complete to progress through the story; force the player to engage with the profession NPCs to produce the results for contracts."
+      }
+    },
+    {
+      "id": "unseelie-court",
+      "name": "Unseelie Court",
+      "kinds": ["npc", "faction"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Unseelie Court - Nether nobility, not interactable, aggressive, spawn in structures the player must traverse to obtain special items. The player cannot break through these structures, and must interact with them as dungeons, forcing combat engagement. The leader of the Unseelie lies at the end, and does offer side quests, and is not aggressive.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "dimensions": ["nether"],
+        "faction_disposition": "mixed",
+        "faction_territory": "Structures the player must traverse as dungeons to obtain special items; the player cannot break through these structures, forcing combat engagement.",
+        "faction_story_role": "Rank-and-file are not interactable and aggressive; the leader lies at the end, is not aggressive, and offers side quests.",
+        "npc_role": "Leader of the Unseelie",
+        "npc_location": "At the end of the Unseelie structures.",
+        "npc_hostility": "friendly",
+        "npc_quests": "Offers side quests."
+      }
+    },
+    {
+      "id": "winter-court",
+      "name": "Winter Court",
+      "kinds": ["faction"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Winter Court - Who should comprise this?",
+      "openQuestions": [
+        {
+          "id": "q1",
+          "text": "Who should comprise this?",
+          "resolved": false
+        }
+      ],
+      "links": [],
+      "fields": {}
+    },
+    {
+      "id": "profession-fae",
+      "name": "Profession Fae (Placement & Trooping)",
+      "kinds": ["rule"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Some profession fae are solitary, some are trooping. Trooping fae exist in structures with other NPCs that provide sidequests. All profession NPCs get their own, very rare biome+structure combo, that the player cannot access until act 2, and can be located with either a map (ideal, if can be purchased from the merchant), or the structure compass.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "rule_scope": "All profession fae NPCs (some solitary, some trooping).",
+        "rule_trigger": "Cannot be accessed until Act 2.",
+        "rule_behaviour": "All profession NPCs get their own very rare biome + structure combo. Trooping fae exist in structures with other NPCs that provide sidequests. Can be located with either a map (ideal, if purchasable from the merchant) or the structure compass."
+      }
+    },
+    {
+      "id": "boss-retreat-behaviour",
+      "name": "Boss Retreat Behaviour",
+      "kinds": ["rule"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "All boss mobs will run away from the player if they cannot reach them to use an attack for more than 5 seconds. When they do, they retreat to either their arena origin, or their spawn origin, which is picky enough to guarantee they spawn in an open area. Once they have retreated, they quickly regenerate health, and are immune to projectiles. Bosses re-aggro when the player is close enough, stopping regen.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "rule_scope": "All boss mobs.",
+        "rule_trigger": "Cannot reach the player to use an attack for more than 5 seconds.",
+        "rule_behaviour": "Run away from the player and retreat to either their arena origin or their spawn origin (which is picky enough to guarantee spawning in an open area). Once retreated, quickly regenerate health and are immune to projectiles. Re-aggro when the player is close enough, stopping regen."
+      }
+    },
+    {
+      "id": "wild-hunt",
+      "name": "Wild Hunt",
+      "kinds": ["boss", "event"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Wild Hunt - Storm event can spawn the Erlking and a pack of hounds which follow him. Boss event. Drops some valuable item, probably a piece of equipment/accessory. Defeating him will be a quest task. Only one can exist in the world at a time. Should have a boss bar. Despawns after storm unless in active combat. Player should be able to place a ward that, if loaded and active (per player), prevents him from spawning.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "spawn_method": "event",
+        "has_boss_bar": true,
+        "boss_phases": "Spawns the Erlking and a pack of hounds which follow him.",
+        "boss_quest_tie": "Defeating him will be a quest task.",
+        "event_trigger": "Storm event.",
+        "max_active": 1,
+        "event_cap_note": "Only one can exist in the world at a time.",
+        "event_despawn": "Despawns after storm unless in active combat.",
+        "event_prevention": "Player can place a ward that, if loaded and active (per player), prevents him from spawning.",
+        "drops_loot": "Valuable item, probably a piece of equipment/accessory."
+      }
+    },
+    {
+      "id": "slaugh",
+      "name": "Slaugh",
+      "kinds": ["mob", "event"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Slaugh - flock of spectres on a full moon. Only aggro against players in open sky. Phase through blocks. Aggro as a pack.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "spawn_method": "event",
+        "rarity_group": "Flock of spectres.",
+        "movement": ["phasing"],
+        "disposition": "conditional",
+        "aggro_rules": "Only aggro against players in open sky. Aggro as a pack.",
+        "event_trigger": "Full moon."
+      }
+    },
+    {
+      "id": "banshee",
+      "name": "Banshee",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Banshee - spawn in ruined villaged structures, sit on the ground, neutral until hit or when player is within swing distance+1 block. Screams, quickly strikes, high damage.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "spawn_method": "structure",
+        "habitat": "Ruined village structures.",
+        "disposition": "neutral",
+        "aggro_rules": "Sit on the ground; neutral until hit or when player is within swing distance + 1 block.",
+        "combat_moves": "Screams, quickly strikes.",
+        "stats_tier": "High damage."
+      }
+    },
+    {
+      "id": "dullahan",
+      "name": "Dullahan",
+      "kinds": ["boss"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Dullahan - high-health boss mob with his own structure and boss bar. Takes only 0.5 damage from any non-gold source. Likely a specific type of gold that we implement that is gives equipment with special properties, gated til act 3, where an optional npc can grant the quest to kill him.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "act": "act_3",
+        "access_gate": "Gated until Act 3.",
+        "spawn_method": "structure",
+        "habitat": "His own structure.",
+        "stats_tier": "High-health boss.",
+        "counters_immunities": "Takes only 0.5 damage from any non-gold source (likely a specific implemented type of gold that gives equipment with special properties).",
+        "has_boss_bar": true,
+        "boss_arena_retreat": "Has his own structure.",
+        "boss_quest_tie": "Optional NPC in Act 3 can grant the quest to kill him."
+      }
+    },
+    {
+      "id": "gorta",
+      "name": "Gorta",
+      "kinds": ["ambient"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Gorta - spawns in the same conditions as banshees, but is very weak, and drops nothing when killed. Bows when given food, gives a gift, and vanishes.",
+      "openQuestions": [],
+      "links": ["banshee"],
+      "fields": {
+        "summary": "Very weak.",
+        "spawn_method": "structure",
+        "habitat": "Spawns in the same conditions as Banshees (ruined village structures).",
+        "player_interaction": "Bows when given food, gives a gift, and vanishes.",
+        "drops_loot": "Drops nothing when killed."
+      }
+    },
+    {
+      "id": "sheerie",
+      "name": "Sheerie",
+      "kinds": ["ambient"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Sheerie - ambient bog light mobs. Can be captured in a jar. Come in multiple colors. Drop nothing when killed.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "appearance": "Bog light mobs; come in multiple colors.",
+        "habitat": "Bogs.",
+        "player_interaction": "Can be captured in a jar.",
+        "drops_loot": "Drops nothing when killed."
+      }
+    },
+    {
+      "id": "brownie",
+      "name": "Brownie",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Brownie - little servant characters in the Seelie Court. Like all Seelie Court NPCs, they cannot be harmed.",
+      "openQuestions": [],
+      "links": ["seelie-court"],
+      "fields": {
+        "appearance": "Little servant characters.",
+        "npc_role": "Servant in the Seelie Court",
+        "npc_social": "court",
+        "npc_location": "Seelie Court.",
+        "npc_invulnerable": true
+      }
+    },
+    {
+      "id": "kelpie",
+      "name": "Kelpie",
+      "kinds": ["mob", "mount"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Kelpie - Spawns in rivers and near shores. Passive (runs from players that attack it) unless the player is in water and aggro range, in which case they swim under and attempt to reach the player, dragging them underwater and biting at them from below. Can be tamed with a special bridle, acquired in act 3, and used to explore underwater at high speeds. Can we make it summonable/recallable, like a pokemon?",
+      "openQuestions": [
+        {
+          "id": "q1",
+          "text": "Can we make it summonable/recallable, like a pokemon?",
+          "resolved": false
+        }
+      ],
+      "links": [],
+      "fields": {
+        "spawn_method": "natural",
+        "habitat": "Rivers and near shores.",
+        "movement": ["amphibious"],
+        "disposition": "conditional",
+        "aggro_rules": "Passive (runs from players that attack it) unless the player is in water and aggro range.",
+        "combat_moves": "Swims under and attempts to reach the player, dragging them underwater and biting at them from below.",
+        "taming_method": "Tamed with a special bridle, acquired in Act 3.",
+        "mount_ability": "Used to explore underwater at high speeds."
+      }
+    },
+    {
+      "id": "selkie",
+      "name": "Selkie",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Selkie - NPC that spawns in a coastal structure, gives a quest to retrieve her skin, which is in an underwater boss structure in the abyssal depths",
+      "openQuestions": [],
+      "links": ["nuckelavee"],
+      "fields": {
+        "npc_location": "Spawns in a coastal structure.",
+        "npc_quests": "Gives a quest to retrieve her skin, which is in an underwater boss structure in the abyssal depths."
+      }
+    },
+    {
+      "id": "nuckelavee",
+      "name": "Nuckelavee",
+      "kinds": ["boss"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Nuckelavee - Boss in underwater structure, drops Selkie Skin when killed",
+      "openQuestions": [],
+      "links": ["selkie"],
+      "fields": {
+        "spawn_method": "structure",
+        "habitat": "Underwater structure.",
+        "drops_loot": "Selkie Skin when killed."
+      }
+    },
+    {
+      "id": "brollachan",
+      "name": "Brollachan",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Brollachan - spooky floating mob found in underground structure; filler mob",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "summary": "Filler mob.",
+        "appearance": "Spooky floating mob.",
+        "spawn_method": "structure",
+        "habitat": "Underground structure.",
+        "movement": ["flying"]
+      }
+    },
+    {
+      "id": "ellyllon",
+      "name": "Ellyllon",
+      "kinds": ["ambient"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Ellyllon - tiny mushroom fairy, only spawns in relevant biomes. Passive, drops nothing.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "appearance": "Tiny mushroom fairy.",
+        "spawn_method": "natural",
+        "habitat": "Only spawns in relevant biomes.",
+        "drops_loot": "Drops nothing."
+      }
+    },
+    {
+      "id": "coblynau",
+      "name": "Coblynau",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Coblynau - underground mob that spawns next and patrols near exposed ore. Aggressive, drops nuggets on kill.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "spawn_method": "natural",
+        "habitat": "Underground; spawns next to and patrols near exposed ore.",
+        "disposition": "hostile",
+        "drops_loot": "Nuggets on kill."
+      }
+    },
+    {
+      "id": "pixies",
+      "name": "Pixies",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Pixies - flying swarm of aggressive blue imp-like fairies. Attack as a swarm. Drop pixie dust.",
+      "openQuestions": [],
+      "links": ["pixie-holt"],
+      "fields": {
+        "appearance": "Blue imp-like fairies.",
+        "rarity_group": "Swarm.",
+        "movement": ["flying"],
+        "disposition": "hostile",
+        "aggro_rules": "Attack as a swarm.",
+        "drops_loot": "Pixie dust."
+      }
+    },
+    {
+      "id": "spriggans",
+      "name": "Spriggans",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Spriggans - treeant-like mobs that guard ruin entrances in forests",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "appearance": "Treant-like mobs.",
+        "spawn_method": "structure",
+        "habitat": "Guard ruin entrances in forests."
+      }
+    },
+    {
+      "id": "sprite",
+      "name": "Sprite",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Sprite - ??",
+      "openQuestions": [
+        {
+          "id": "q1",
+          "text": "?? (concept undecided)",
+          "resolved": false
+        }
+      ],
+      "links": [],
+      "fields": {}
+    },
+    {
+      "id": "leshy",
+      "name": "Leshy",
+      "kinds": ["boss"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Leshy - forest boss",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "habitat": "Forests."
+      }
+    },
+    {
+      "id": "hidebehind",
+      "name": "Hidebehind",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "openQuestions": [],
+      "links": [],
+      "fields": {}
+    },
+    {
+      "id": "wendigo",
+      "name": "Wendigo",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 1,
+      "openQuestions": [],
+      "links": [],
+      "fields": {}
+    },
+    {
+      "id": "dryad",
+      "name": "Dryad",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Dryad - forests",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "habitat": "Forests."
+      }
+    },
+    {
+      "id": "meliae",
+      "name": "Meliae",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Meliae - the spooky forests or other biomes with dead trees",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "habitat": "Spooky forests or other biomes with dead trees."
+      }
+    },
+    {
+      "id": "oread",
+      "name": "Oread",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Oread - mountains",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "habitat": "Mountains."
+      }
+    },
+    {
+      "id": "naiad",
+      "name": "Naiad",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Naiad - spring structures",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "spawn_method": "structure",
+        "habitat": "Spring structures."
+      }
+    },
+    {
+      "id": "satyrs-fauns",
+      "name": "Satyrs / Fauns",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Satyrs/Fauns - NPC",
+      "openQuestions": [],
+      "links": [],
+      "fields": {}
+    },
+    {
+      "id": "jinn",
+      "name": "Jinn",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Jinn - aggressive fireball",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "disposition": "hostile",
+        "combat_moves": "Fireball."
+      }
+    },
+    {
+      "id": "kitsune",
+      "name": "Kitsune",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Kitsune - End of dungeon NPC gives a reward",
+      "openQuestions": [],
+      "links": ["tsukumogami"],
+      "fields": {
+        "npc_location": "End of dungeon.",
+        "npc_trades_services": "Gives a reward."
+      }
+    },
+    {
+      "id": "kappa",
+      "name": "Kappa",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Kappa - simple hostile river mob",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "summary": "Simple hostile river mob.",
+        "spawn_method": "natural",
+        "habitat": "Rivers.",
+        "disposition": "hostile"
+      }
+    },
+    {
+      "id": "tsukumogami",
+      "name": "Tsukumogami",
+      "kinds": ["mob"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Tsukumogami - living tools in the kitsune dungeon",
+      "openQuestions": [],
+      "links": ["kitsune"],
+      "fields": {
+        "appearance": "Living tools.",
+        "spawn_method": "structure",
+        "habitat": "In the Kitsune dungeon."
+      }
+    },
+    {
+      "id": "oberon",
+      "name": "Oberon",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Oberon - Fae King NPC",
+      "openQuestions": [],
+      "links": ["sidhe-mound", "puck"],
+      "fields": {
+        "npc_role": "Fae King"
+      }
+    },
+    {
+      "id": "titania",
+      "name": "Titania",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Titania - Fae Queen NPC",
+      "openQuestions": [],
+      "links": ["bower"],
+      "fields": {
+        "npc_role": "Fae Queen"
+      }
+    },
+    {
+      "id": "puck",
+      "name": "Puck",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Puck - Oberon's jester NPC",
+      "openQuestions": [],
+      "links": ["oberon"],
+      "fields": {
+        "npc_role": "Oberon's jester"
+      }
+    },
+    {
+      "id": "morgan-le-fay",
+      "name": "Morgan le Fay",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Morgan le Fay - Healer/Sorceress NPC",
+      "openQuestions": [],
+      "links": ["avalon-isle"],
+      "fields": {
+        "npc_role": "Healer / Sorceress"
+      }
+    },
+    {
+      "id": "balor",
+      "name": "Balor",
+      "kinds": ["boss"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Balor - demonic fire boss",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "appearance": "Demonic, fire-themed."
+      }
+    },
+    {
+      "id": "lugh",
+      "name": "Lugh",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Lugh - Artist/strategist NPC with vague, strategic goals",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "npc_role": "Artist / strategist",
+        "npc_dialogue_tone": "Vague, strategic goals."
+      }
+    },
+    {
+      "id": "alberich",
+      "name": "Alberich",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Alberich - Dwarf King NPC",
+      "openQuestions": [],
+      "links": ["hall-of-the-mountain-king"],
+      "fields": {
+        "npc_role": "Dwarf King"
+      }
+    },
+    {
+      "id": "baba-yaga",
+      "name": "Baba Yaga",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Baba Yaga - Swamp witch NPC",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "npc_role": "Swamp witch",
+        "npc_location": "Swamp."
+      }
+    },
+    {
+      "id": "pan",
+      "name": "Pan",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Pan - Rare NPC that visits after a stage, like a wandering trader, that gives difficult, high value quests, one at a time",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "access_gate": "Visits after a stage.",
+        "npc_social": "roving",
+        "npc_location": "Rare visitor, like a wandering trader.",
+        "npc_quests": "Gives difficult, high-value quests, one at a time."
+      }
+    },
+    {
+      "id": "goblins",
+      "name": "Goblins",
+      "kinds": ["npc"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Golbins - relatively common NPC spawns, give optional t1/2 quests to complete.",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "npc_social": "common_spawn",
+        "npc_quests": "Give optional t1/2 quests to complete."
+      }
+    },
+    {
+      "id": "fairy-ring",
+      "name": "Fairy Ring",
+      "kinds": ["feature"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Fairy Ring - spawn location for fairies",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "feature_mechanic": "Spawn location for fairies."
+      }
+    },
+    {
+      "id": "sidhe-mound",
+      "name": "Sidhe Mound",
+      "kinds": ["structure", "feature"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Sidhe Mound - world feature that leads to the fae halls underground, Oberon's home",
+      "openQuestions": [],
+      "links": ["oberon"],
+      "fields": {
+        "structure_layout": "hub_underground",
+        "structure_inhabitants": "Oberon.",
+        "feature_mechanic": "Leads to the fae halls underground, Oberon's home."
+      }
+    },
+    {
+      "id": "bower",
+      "name": "Bower",
+      "kinds": ["structure", "biome"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Bower - Titania's castle biome, covered in flowers and tall trees.",
+      "openQuestions": [],
+      "links": ["titania"],
+      "fields": {
+        "structure_inhabitants": "Titania.",
+        "biome_layer": "surface",
+        "biome_visuals": "Covered in flowers and tall trees.",
+        "biome_contents": "Titania's castle."
+      }
+    },
+    {
+      "id": "avalon-isle",
+      "name": "Avalon Isle",
+      "kinds": ["structure"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Avalon Isle - island where you can find Morgan le Fay",
+      "openQuestions": [],
+      "links": ["morgan-le-fay"],
+      "fields": {
+        "structure_placement": "Island.",
+        "structure_inhabitants": "Morgan le Fay."
+      }
+    },
+    {
+      "id": "hall-of-the-mountain-king",
+      "name": "Hall of the Mountain King",
+      "kinds": ["structure"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Hall of the Mountain King - location of Alberich",
+      "openQuestions": [],
+      "links": ["alberich"],
+      "fields": {
+        "structure_inhabitants": "Alberich."
+      }
+    },
+    {
+      "id": "pixie-holt",
+      "name": "Pixie Holt",
+      "kinds": ["biome"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Pixie Holt - cave biome populated with pixies",
+      "openQuestions": [],
+      "links": ["pixies"],
+      "fields": {
+        "biome_layer": "cave",
+        "biome_contents": "Populated with Pixies."
+      }
+    },
+    {
+      "id": "the-night-workshop",
+      "name": "The Night Workshop",
+      "kinds": ["structure"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "The Night Workshop - structure containing the Tailor",
+      "openQuestions": [],
+      "links": ["profession-fae"],
+      "fields": {
+        "structure_inhabitants": "The Tailor."
+      }
+    },
+    {
+      "id": "mist-bank",
+      "name": "Mist Bank",
+      "kinds": ["feature"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Mist Bank - Completely obscures a structure if the player does not have a piece of equipment",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "feature_mechanic": "Completely obscures a structure if the player does not have a piece of equipment.",
+        "feature_counter": "A piece of equipment."
+      }
+    },
+    {
+      "id": "waterfall-curtain",
+      "name": "Waterfall Curtain",
+      "kinds": ["feature"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Waterfall Curtain - entrance to a dungeon. Are we able to generate this hidden behind waterfalls?",
+      "openQuestions": [
+        {
+          "id": "q1",
+          "text": "Are we able to generate this hidden behind waterfalls?",
+          "resolved": false
+        }
+      ],
+      "links": [],
+      "fields": {
+        "feature_placement": "Hidden behind waterfalls (if generatable).",
+        "feature_mechanic": "Entrance to a dungeon."
+      }
+    },
+    {
+      "id": "passage-tomb",
+      "name": "Passage Tomb",
+      "kinds": ["feature"],
+      "ready": false,
+      "rev": 0,
+      "authorNote": "Passage Tomb - Dungeon Entrance",
+      "openQuestions": [],
+      "links": [],
+      "fields": {
+        "feature_mechanic": "Dungeon entrance."
+      }
+    }
+  ]
+}

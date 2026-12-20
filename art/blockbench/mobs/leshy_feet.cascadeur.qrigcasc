@@ -1,0 +1,252 @@
+{
+	"Document": [
+		{
+			"Title": "Body",
+			"Sections": [
+				{
+					"Section": "Body",
+					"Names": [
+						{
+							"Bone name": "pelvis",
+							"Joint name": "body",
+							"Joint path": [
+								"leshy"
+							]
+						},
+						{
+							"Bone name": "stomach",
+							"Joint name": "_csc_stomach",
+							"Joint path": [
+								"leshy",
+								"body"
+							]
+						},
+						{
+							"Bone name": "chest",
+							"Joint name": "upper_body",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach"
+							]
+						},
+						{
+							"Bone name": "neck",
+							"Joint name": "neck",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body"
+							]
+						},
+						{
+							"Bone name": "head",
+							"Joint name": "head",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"neck"
+							]
+						}
+					]
+				},
+				{
+					"Section": "Left arm",
+					"Names": [
+						{
+							"Bone name": "clavicle_l",
+							"Joint name": "_csc_left_clavicle",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body"
+							]
+						},
+						{
+							"Bone name": "arm_l",
+							"Joint name": "left_arm",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"_csc_left_clavicle"
+							]
+						},
+						{
+							"Bone name": "forearm_l",
+							"Joint name": "left_forearm",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"_csc_left_clavicle",
+								"left_arm"
+							]
+						},
+						{
+							"Bone name": "hand_l",
+							"Joint name": "left_hand",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"_csc_left_clavicle",
+								"left_arm",
+								"left_forearm"
+							]
+						}
+					]
+				},
+				{
+					"Section": "Right arm",
+					"Names": [
+						{
+							"Bone name": "clavicle_r",
+							"Joint name": "_csc_right_clavicle",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body"
+							]
+						},
+						{
+							"Bone name": "arm_r",
+							"Joint name": "right_arm",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"_csc_right_clavicle"
+							]
+						},
+						{
+							"Bone name": "forearm_r",
+							"Joint name": "right_forearm",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"_csc_right_clavicle",
+								"right_arm"
+							]
+						},
+						{
+							"Bone name": "hand_r",
+							"Joint name": "right_hand",
+							"Joint path": [
+								"leshy",
+								"body",
+								"_csc_stomach",
+								"upper_body",
+								"_csc_right_clavicle",
+								"right_arm",
+								"right_forearm"
+							]
+						}
+					]
+				},
+				{
+					"Section": "Left leg",
+					"Names": [
+						{
+							"Bone name": "thigh_l",
+							"Joint name": "left_leg",
+							"Joint path": [
+								"leshy",
+								"body"
+							]
+						},
+						{
+							"Bone name": "calf_l",
+							"Joint name": "left_shin",
+							"Joint path": [
+								"leshy",
+								"body",
+								"left_leg"
+							]
+						},
+						{
+							"Bone name": "foot_l",
+							"Joint name": "left_foot",
+							"Joint path": [
+								"leshy",
+								"body",
+								"left_leg",
+								"left_shin"
+							]
+						},
+						{
+							"Bone name": "toe_l",
+							"Joint name": "_csc_left_toe",
+							"Joint path": [
+								"leshy",
+								"body",
+								"left_leg",
+								"left_shin",
+								"left_foot"
+							]
+						}
+					]
+				},
+				{
+					"Section": "Right leg",
+					"Names": [
+						{
+							"Bone name": "thigh_r",
+							"Joint name": "right_leg",
+							"Joint path": [
+								"leshy",
+								"body"
+							]
+						},
+						{
+							"Bone name": "calf_r",
+							"Joint name": "right_shin",
+							"Joint path": [
+								"leshy",
+								"body",
+								"right_leg"
+							]
+						},
+						{
+							"Bone name": "foot_r",
+							"Joint name": "right_foot",
+							"Joint path": [
+								"leshy",
+								"body",
+								"right_leg",
+								"right_shin"
+							]
+						},
+						{
+							"Bone name": "toe_r",
+							"Joint name": "_csc_right_toe",
+							"Joint path": [
+								"leshy",
+								"body",
+								"right_leg",
+								"right_shin",
+								"right_foot"
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"Settings": {
+		"Is align pelvis": false,
+		"Is create layers": true,
+		"Is spline ik": true
+	}
+}

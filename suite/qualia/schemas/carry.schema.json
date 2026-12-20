@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Qualia Carry Rule",
+  "description": "Declares how one recipe or process carries, computes or sets qualia on its outputs (data/<namespace>/qualia/carry/<path>.json). The file's namespace may not be minecraft or qualia.",
+  "type": "object",
+  "required": ["format", "target", "carry"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "The file format version (1)."
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/namespacedId",
+      "description": "The recipe or process ID this carry rule sits on (namespace:path). Only one carry rule per target is allowed."
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Optional names bound to input stacks in file order so \"number\" formulas can read them via \"subject\". Slot selectors are not allowed here.",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/subjectName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/inputSelector"
+      }
+    },
+    "carry": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more entries, one per quale written.",
+      "items": {
+        "$ref": "#/$defs/carryEntry"
+      }
+    }
+  },
+  "$defs": {
+    "selectorPattern": {
+      "type": "string",
+      "pattern": "^(?:\\*|#?[a-z0-9_.-]+:[a-z0-9_./-]+)$",
+      "description": "A namespaced ID (namespace:path), a #tag (#namespace:path), or \"*\" for any."
+    },
+    "inputSelector": {
+      "title": "Input Selector",
+      "description": "Matches input stacks: a bare item string (ID, #tag or \"*\"), {\"item\": ...}, or {\"fluid\": ...}.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/selectorPattern",
+          "description": "Short form for {\"item\": ...}: an item ID, #tag or \"*\"."
+        },
+        {
+          "type": "object",
+          "required": ["item"],
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "$ref": "#/$defs/selectorPattern",
+              "description": "Item ID, #item tag, or \"*\" for any item."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["fluid"],
+          "additionalProperties": false,
+          "properties": {
+            "fluid": {
+              "$ref": "#/$defs/selectorPattern",
+              "description": "Fluid ID, #fluid tag, or \"*\" for any fluid."
+            }
+          }
+        }
+      ]
+    },
+    "outputSelector": {
+      "title": "Output Selector",
+      "description": "Matches output stacks: an item/fluid selector, or {\"slot\": \"<name>\"} for a caller's named output slot.",
+      "anyOf": [
+        { "$ref": "#/$defs/inputSelector" },
+        {
+          "type": "object",
+          "required": ["slot"],
+          "additionalProperties": false,
+          "properties": {
+            "slot": {
+              "$ref": "common.schema.json#/$defs/subjectName",
+              "description": "A named output slot provided by the caller (1 to 64 of a-z, 0-9 and _)."
+            }
+          }
+        }
+      ]
+    },
+    "carryEntry": {
+      "title": "Carry Entry",
+      "description": "One quale written by a carry rule. Must provide exactly one of \"from\", \"value\" or \"number\".",
+      "type": "object",
+      "required": ["quale", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The declared quale ID written by this entry (at most one entry per quale)."
+        },
+        "from": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Input selectors to read values from (slot selectors are refused here).",
+          "items": { "$ref": "#/$defs/inputSelector" }
+        },
+        "aggregate": {
+          "$ref": "common.schema.json#/$defs/aggregate",
+          "description": "Optional rule for combining matched inputs (only with \"from\"). Left out: the quale's own combine (required if the quale has none)."
+        },
+        "through": {
+          "$ref": "common.schema.json#/$defs/through",
+          "description": "Optional change to the reading (\"offset\" or \"points\"), applied with \"from\" or \"number\" (not \"value\"). Refused on labels."
+        },
+        "value": {
+          "description": "A fixed value to set on matching outputs, written as the quale's shape writes values (cannot be combined with from, number, aggregate or through)."
+        },
+        "number": {
+          "$ref": "rules.schema.json#/$defs/quantity",
+          "description": "A Heddle quantity computed over the context and named inputs, landed onto the quale's shape (refused on labels; cannot be combined with from, value or aggregate)."
+        },
+        "to": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One or more output selectors (item, fluid or named slot) that receive the value.",
+          "items": { "$ref": "#/$defs/outputSelector" }
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["from"],
+          "not": {
+            "anyOf": [
+              { "required": ["value"] },
+              { "required": ["number"] }
+            ]
+          }
+        },
+        {
+          "required": ["value"],
+          "not": {
+            "anyOf": [
+              { "required": ["from"] },
+              { "required": ["number"] },
+              { "required": ["aggregate"] },
+              { "required": ["through"] }
+            ]
+          }
+        },
+        {
+          "required": ["number"],
+          "not": {
+            "anyOf": [
+              { "required": ["from"] },
+              { "required": ["value"] },
+              { "required": ["aggregate"] }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+filename = 'createbetterfps-1.21.1-1.1.6.jar'
+name = 'CreateBetterFps'
+side = ''
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = 'createbetterfps-1.21.1-1.1.6.jar'
+
+[download]
+hash = '7e3a3d09e96f79c010b4ab168b2f95c5739f4a68'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+url = ''
+
+[update.curseforge]
+file-id = 10136007
+project-id = 1217518

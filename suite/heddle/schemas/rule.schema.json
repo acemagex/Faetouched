@@ -1,0 +1,865 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle Rule",
+  "description": "A Heddle rule written in data: a condition (yes or no with a reason), a quantity (a plain number; a bare number is a constant), or an outcome (something done; a bare list is a sequence). Any unregistered type is accepted as a mod or script type with its own settings.",
+  "anyOf": [
+    {
+      "type": "number",
+      "description": "A bare number is a constant quantity."
+    },
+    {
+      "type": "array",
+      "description": "A bare list is an outcome sequence, run in order.",
+      "items": {
+        "$ref": "#/$defs/outcome"
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/typeId",
+          "description": "The rule type's ID. A type with no namespace is Heddle's own (for example, \"all\" means \"heddle:all\"); mod and script types use namespace:name."
+        },
+        "subject": {
+          "$ref": "#/$defs/subjectName",
+          "description": "Optional named subject in the context to focus this rule (and every rule inside it) on: 1 to 64 characters of a-z, 0-9 and _."
+        },
+        "reason": {
+          "description": "Reserved by Heddle on all rules; parsed as a translation key or Minecraft JSON text component only on conditions, and stripped unread from quantities and outcomes."
+        }
+      },
+      "patternProperties": {
+        "^heddle_": {
+          "description": "Reserved by Heddle for future rule settings; stripped before any rule type reads its settings."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "all", "heddle:all",
+                  "any", "heddle:any",
+                  "not", "heddle:not",
+                  "compare", "heddle:compare",
+                  "chance", "heddle:chance",
+                  "predicate", "heddle:predicate",
+                  "fluid_is", "heddle:fluid_is",
+                  "tool_can", "heddle:tool_can"
+                ]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "constant", "heddle:constant",
+                  "sum", "heddle:sum",
+                  "product", "heddle:product",
+                  "clamp", "heddle:clamp",
+                  "curve", "heddle:curve",
+                  "score", "heddle:score",
+                  "target_number", "heddle:target_number",
+                  "min", "heddle:min",
+                  "max", "heddle:max",
+                  "difference", "heddle:difference",
+                  "quotient", "heddle:quotient",
+                  "round", "heddle:round",
+                  "random", "heddle:random",
+                  "loot_number", "heddle:loot_number",
+                  "light", "heddle:light",
+                  "time_of_day", "heddle:time_of_day",
+                  "moon_phase", "heddle:moon_phase",
+                  "health", "heddle:health"
+                ]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "$ref": "#/$defs/quantityObject"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "sequence", "heddle:sequence",
+                  "pick", "heddle:pick"
+                ]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "$ref": "#/$defs/outcomeObject"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["if", "heddle:if"]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "anyOf": [
+              { "$ref": "#/$defs/quantityIf" },
+              { "$ref": "#/$defs/outcomeIf" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "typeId": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A rule type ID: a bare name for Heddle's own types, or namespace:path for a mod's or script's type."
+    },
+    "resourceLocation": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A Minecraft resource location (namespace:path, or a bare path in minecraft:)."
+    },
+    "subjectName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,64}$",
+      "description": "A named subject in the rule context: 1 to 64 characters of lowercase letters, digits and underscores."
+    },
+    "reason": {
+      "description": "A translation key (shown as written when no translation exists) or a Minecraft JSON text component (an object or non-empty list of components).",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "A translation key, such as \"mypack.needs_a_roof\"."
+        },
+        {
+          "type": "object",
+          "description": "A Minecraft JSON text component, such as {\"text\": \"Too dark\", \"color\": \"red\"}."
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "description": "A non-empty list of Minecraft JSON text components."
+        }
+      ]
+    },
+    "curvePoint": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      },
+      "description": "One [x, y] point on a piecewise-linear curve. x values must rise strictly from point to point."
+    },
+    "vanillaPredicate": {
+      "description": "A vanilla loot condition written inline as an object, or the ID of a predicate file in data/<namespace>/predicate/.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/resourceLocation",
+          "description": "The ID of a predicate file, such as \"mypack:night\"."
+        },
+        {
+          "type": "object",
+          "required": ["condition"],
+          "properties": {
+            "condition": {
+              "$ref": "#/$defs/resourceLocation",
+              "description": "The vanilla or modded loot condition type ID, such as \"minecraft:weather_check\"."
+            }
+          },
+          "description": "An inline vanilla loot condition object."
+        }
+      ]
+    },
+    "vanillaNumberProvider": {
+      "description": "A vanilla number provider: a constant number, or an object such as {\"type\": \"minecraft:score\", ...}.",
+      "anyOf": [
+        {
+          "type": "number",
+          "description": "A constant number."
+        },
+        {
+          "type": "object",
+          "description": "A vanilla or modded number provider object."
+        }
+      ]
+    },
+    "condition": {
+      "title": "Heddle Condition",
+      "description": "A condition rule: answers yes, or no with a translatable reason.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "The condition type's ID. Built-in Heddle types (all, any, not, compare, chance, predicate, fluid_is, tool_can) need no namespace; mod and script types use namespace:name.",
+          "anyOf": [
+            {
+              "enum": [
+                "all", "any", "not", "compare", "chance", "predicate", "fluid_is", "tool_can",
+                "heddle:all", "heddle:any", "heddle:not", "heddle:compare",
+                "heddle:chance", "heddle:predicate", "heddle:fluid_is", "heddle:tool_can"
+              ]
+            },
+            { "$ref": "#/$defs/typeId" }
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/subjectName",
+          "description": "Optional named subject in the context to focus this condition (and every rule inside it) on."
+        },
+        "reason": {
+          "$ref": "#/$defs/reason",
+          "description": "Optional translation key or text component replacing this condition's own reason when it says no."
+        }
+      },
+      "patternProperties": {
+        "^heddle_": {
+          "description": "Reserved by Heddle for future rule settings; stripped before any type reads its settings."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "enum": ["all", "heddle:all"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["conditions"],
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "description": "Conditions that must all hold (an empty list says yes); otherwise returns the first no.",
+                "items": { "$ref": "#/$defs/condition" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["any", "heddle:any"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["conditions"],
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "description": "Conditions of which at least one must hold (an empty list says no); otherwise returns the first no.",
+                "items": { "$ref": "#/$defs/condition" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["not", "heddle:not"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["condition"],
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition",
+                "description": "The condition to negate."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["compare", "heddle:compare"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["left", "right", "op"],
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/quantity",
+                "description": "The left-hand quantity to compare."
+              },
+              "right": {
+                "$ref": "#/$defs/quantity",
+                "description": "The right-hand quantity to compare."
+              },
+              "op": {
+                "type": "string",
+                "enum": ["<", "<=", "=", ">=", ">", "!="],
+                "description": "Comparison operator. \"=\" and \"!=\" compare doubles exactly; use \"<=\" and \">=\" for ranges."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["chance", "heddle:chance"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["probability"],
+            "properties": {
+              "probability": {
+                "$ref": "#/$defs/quantity",
+                "description": "Probability from 0 to 1 (clamped; NaN counts as 0). Draws once from the context's random source."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["predicate", "heddle:predicate"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["predicate"],
+            "properties": {
+              "predicate": {
+                "$ref": "#/$defs/vanillaPredicate",
+                "description": "A vanilla loot condition written inline or the ID of a predicate file. Server-only."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["tool_can", "heddle:tool_can"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["ability"],
+            "properties": {
+              "ability": {
+                "type": "string",
+                "minLength": 1,
+                "description": "An item ability's name, as NeoForge names it (pickaxe_dig, axe_strip, shears_dig...). A name no loaded mod has made answers no."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["fluid_is", "heddle:fluid_is"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["fluid"],
+            "properties": {
+              "fluid": {
+                "type": "string",
+                "pattern": "^#?(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+                "not": {
+                  "enum": ["empty", "minecraft:empty"]
+                },
+                "description": "A fluid ID or #tag (minecraft:empty is refused)."
+              },
+              "amount": {
+                "type": "object",
+                "description": "Optional inclusive amount range in millibuckets.",
+                "additionalProperties": false,
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Minimum amount in mB, inclusive (0 or more)."
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Maximum amount in mB, inclusive (0 or more)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "quantity": {
+      "title": "Heddle Quantity",
+      "description": "A quantity rule: answers a plain finite number (a bare number is a constant).",
+      "anyOf": [
+        {
+          "type": "number",
+          "description": "A bare number is a constant quantity."
+        },
+        {
+          "$ref": "#/$defs/quantityObject"
+        }
+      ]
+    },
+    "quantityIf": {
+      "required": ["condition", "then"],
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/condition",
+          "description": "The condition that selects between then and else."
+        },
+        "then": {
+          "$ref": "#/$defs/quantity",
+          "description": "The quantity evaluated when the condition holds."
+        },
+        "else": {
+          "$ref": "#/$defs/quantity",
+          "description": "Optional quantity evaluated when the condition does not hold (0 if omitted)."
+        }
+      }
+    },
+    "quantityObject": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "The quantity type's ID. Built-in Heddle types (constant, sum, product, clamp, curve, score, target_number, min, max, difference, quotient, round, random, if, loot_number, light, time_of_day, moon_phase, health) need no namespace; mod and script types use namespace:name.",
+          "anyOf": [
+            {
+              "enum": [
+                "constant", "sum", "product", "clamp", "curve", "score", "target_number",
+                "min", "max", "difference", "quotient", "round", "random", "if",
+                "loot_number", "light", "time_of_day", "moon_phase", "health",
+                "heddle:constant", "heddle:sum", "heddle:product", "heddle:clamp",
+                "heddle:curve", "heddle:score", "heddle:target_number", "heddle:min", "heddle:max",
+                "heddle:difference", "heddle:quotient", "heddle:round", "heddle:random",
+                "heddle:if", "heddle:loot_number", "heddle:light", "heddle:time_of_day",
+                "heddle:moon_phase", "heddle:health"
+              ]
+            },
+            { "$ref": "#/$defs/typeId" }
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/subjectName",
+          "description": "Optional named subject in the context to focus this quantity (and every rule inside it) on."
+        },
+        "reason": {
+          "description": "Reserved by Heddle (read only on conditions; stripped before any type reads its settings)."
+        }
+      },
+      "patternProperties": {
+        "^heddle_": {
+          "description": "Reserved by Heddle for future rule settings; stripped before any type reads its settings."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "enum": ["constant", "heddle:constant"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "number",
+                "description": "The constant finite number."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["sum", "heddle:sum"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["terms"],
+            "properties": {
+              "terms": {
+                "type": "array",
+                "description": "Quantities to add together (an empty list gives 0).",
+                "items": { "$ref": "#/$defs/quantity" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["product", "heddle:product"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["factors"],
+            "properties": {
+              "factors": {
+                "type": "array",
+                "description": "Quantities to multiply together (an empty list gives 1).",
+                "items": { "$ref": "#/$defs/quantity" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["clamp", "heddle:clamp"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity",
+                "description": "The quantity to clamp."
+              },
+              "min": {
+                "$ref": "#/$defs/quantity",
+                "description": "Optional lower bound (if bounds cross, min wins)."
+              },
+              "max": {
+                "$ref": "#/$defs/quantity",
+                "description": "Optional upper bound."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["curve", "heddle:curve"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["input", "points"],
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/quantity",
+                "description": "The input quantity fed into the curve."
+              },
+              "points": {
+                "type": "array",
+                "minItems": 1,
+                "description": "One or more [x, y] points with x strictly rising; straight lines between points, flat beyond the ends.",
+                "items": { "$ref": "#/$defs/curvePoint" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["score", "heddle:score"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "number",
+                "description": "Optional fallback number when the context carries no score (0 if omitted)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["target_number", "heddle:target_number"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,64}$",
+                "description": "Since Heddle 0.9.0: the name of the context's target's number (a blob's size, a vein's drawn richness)."
+              },
+              "default": {
+                "type": "number",
+                "description": "Optional fallback number when the context has no target or its target has no such number (0 if omitted)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["min", "heddle:min", "max", "heddle:max"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["values"],
+            "properties": {
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "description": "One or more quantities; answers the smallest (min) or largest (max).",
+                "items": { "$ref": "#/$defs/quantity" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["difference", "heddle:difference"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["left", "right"],
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/quantity",
+                "description": "The quantity to subtract from."
+              },
+              "right": {
+                "$ref": "#/$defs/quantity",
+                "description": "The quantity subtracted from left."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["quotient", "heddle:quotient"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["dividend", "divisor"],
+            "properties": {
+              "dividend": {
+                "$ref": "#/$defs/quantity",
+                "description": "The numerator (always evaluated first)."
+              },
+              "divisor": {
+                "$ref": "#/$defs/quantity",
+                "description": "The denominator (always evaluated second)."
+              },
+              "fallback": {
+                "$ref": "#/$defs/quantity",
+                "description": "Optional quantity evaluated only when divisor is 0 or the quotient is not finite (0 if omitted)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["round", "heddle:round"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity",
+                "description": "The quantity to round."
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["down", "up", "nearest"],
+                "description": "Rounding mode: \"down\", \"up\", or \"nearest\" (default; halves round up)."
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Optional positive step size to round to a multiple of (default 1)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["random", "heddle:random"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "min": {
+                "$ref": "#/$defs/quantity",
+                "description": "Optional lower bound (default 0)."
+              },
+              "max": {
+                "$ref": "#/$defs/quantity",
+                "description": "Optional upper bound (default 1; exclusive unless whole is true)."
+              },
+              "whole": {
+                "type": "boolean",
+                "description": "When true, draws a whole number from min to max inclusive (default false)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["if", "heddle:if"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "$ref": "#/$defs/quantityIf"
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["loot_number", "heddle:loot_number"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["provider"],
+            "properties": {
+              "provider": {
+                "$ref": "#/$defs/vanillaNumberProvider",
+                "description": "A vanilla number provider (constant number or provider object). Server-only."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["light", "heddle:light"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["combined", "sky", "block"],
+                "description": "Which light level at the context's position (0 to 15): \"combined\" (default, server-only), \"sky\" or \"block\" (client-safe)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["health", "heddle:health"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "of": {
+                "type": "string",
+                "enum": ["share", "points"],
+                "description": "How to read the context's living entity's health: \"share\" (0 to 1, default) or \"points\" (a heart is 2)."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "title": "Heddle Outcome",
+      "description": "An outcome rule: does something with the context and outputs (a bare list is a sequence).",
+      "anyOf": [
+        {
+          "type": "array",
+          "description": "A bare list is an outcome sequence, run in order.",
+          "items": { "$ref": "#/$defs/outcome" }
+        },
+        {
+          "$ref": "#/$defs/outcomeObject"
+        }
+      ]
+    },
+    "outcomeIf": {
+      "required": ["condition", "then"],
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/condition",
+          "description": "The condition that selects between then and else."
+        },
+        "then": {
+          "$ref": "#/$defs/outcome",
+          "description": "The outcome run when the condition holds."
+        },
+        "else": {
+          "$ref": "#/$defs/outcome",
+          "description": "Optional outcome run when the condition does not hold."
+        }
+      }
+    },
+    "outcomeObject": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "The outcome type's ID. Built-in Heddle types (sequence, if, pick) need no namespace; mod and script types use namespace:name.",
+          "anyOf": [
+            {
+              "enum": [
+                "sequence", "if", "pick",
+                "heddle:sequence", "heddle:if", "heddle:pick"
+              ]
+            },
+            { "$ref": "#/$defs/typeId" }
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/subjectName",
+          "description": "Optional named subject (and matching named output slot) to focus this outcome on."
+        },
+        "reason": {
+          "description": "Reserved by Heddle (read only on conditions; stripped before any type reads its settings)."
+        }
+      },
+      "patternProperties": {
+        "^heddle_": {
+          "description": "Reserved by Heddle for future rule settings; stripped before any type reads its settings."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "enum": ["sequence", "heddle:sequence"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["outcomes"],
+            "properties": {
+              "outcomes": {
+                "type": "array",
+                "description": "Outcomes run in order with the same context and outputs.",
+                "items": { "$ref": "#/$defs/outcome" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["if", "heddle:if"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "$ref": "#/$defs/outcomeIf"
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["pick", "heddle:pick"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "description": "One or more weighted options; runs exactly one chosen by weight.",
+                "items": {
+                  "type": "object",
+                  "required": ["weight", "outcome"],
+                  "properties": {
+                    "weight": {
+                      "$ref": "#/$defs/quantity",
+                      "description": "Relative weight of this option (0 or below is never chosen)."
+                    },
+                    "outcome": {
+                      "$ref": "#/$defs/outcome",
+                      "description": "The outcome to run when this option is picked."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

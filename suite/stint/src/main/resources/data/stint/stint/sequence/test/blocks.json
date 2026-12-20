@@ -1,0 +1,5 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint",
+      "settings": { "resolution": 1, "guide": { "blocks": "minecraft:raw_gold_block" } } } ] }

@@ -1,0 +1,95 @@
+{
+  "_comment": "Cave biomes for the zone placement (caves proposal, option A adopted 2026-11-21): the 29 the baseline run (2026-11-21, minecraft/local/cave-tests/baseline) found underground, tagged c:is_cave or c:is_underground or in the alexscaves namespace, less the three the author disabled. IDs as the game reported them. weight 1 = an even slice of the zone cells; conditions are extra climate keys; rule deep_ocean = every zone cell under deep ocean; rule window = its own climate parameters outside the zones (used for deep dark until the author removed it entirely, 2026-11-22).",
+  "disabled": [
+    "alexscaves:magnetic_caves",
+    "alexscaves:toxic_caves",
+    "alexscaves:candy_cavity"
+  ],
+  "removed": [
+    "minecraft:deep_dark"
+  ],
+  "_removed": "not placed at all (the author, 2026-11-22: remove the deep dark entirely); ancient cities are off through an empty #minecraft:has_structure/ancient_city in minecraft/kubejs/data/minecraft/tags/worldgen/biome/has_structure/ancient_city.json",
+  "biomes": [
+    {
+      "biome": "minecraft:lush_caves"
+    },
+    {
+      "biome": "minecraft:dripstone_caves"
+    },
+    {
+      "biome": "terralith:cave/deep_caves"
+    },
+    {
+      "biome": "terralith:cave/andesite_caves"
+    },
+    {
+      "biome": "terralith:cave/infested_caves"
+    },
+    {
+      "biome": "terralith:cave/mantle_caves"
+    },
+    {
+      "biome": "terralith:cave/granite_caves"
+    },
+    {
+      "biome": "terralith:cave/fungal_caves"
+    },
+    {
+      "biome": "terralith:cave/thermal_caves"
+    },
+    {
+      "biome": "terralith:cave/diorite_caves"
+    },
+    {
+      "biome": "terralith:cave/frostfire_caves"
+    },
+    {
+      "biome": "terralith:cave/underground_jungle"
+    },
+    {
+      "biome": "terralith:cave/tuff_caves"
+    },
+    {
+      "biome": "biomesoplenty:glowing_grotto"
+    },
+    {
+      "biome": "biomesoplenty:spider_nest"
+    },
+    {
+      "biome": "regions_unexplored:inferno"
+    },
+    {
+      "biome": "regions_unexplored:prismachasm"
+    },
+    {
+      "biome": "regions_unexplored:redstone_caves"
+    },
+    {
+      "biome": "regions_unexplored:bioshroom_caves"
+    },
+    {
+      "biome": "regions_unexplored:ancient_delta"
+    },
+    {
+      "biome": "yungscavebiomes:frosted_caves"
+    },
+    {
+      "biome": "yungscavebiomes:lost_caves"
+    },
+    {
+      "biome": "alexscaves:primordial_caves"
+    },
+    {
+      "biome": "alexscaves:forlorn_hollows"
+    },
+    {
+      "biome": "alexscaves:abyssal_chasm",
+      "conditions": {
+        "continentalness": {
+          "max_inclusive": -0.455
+        }
+      },
+      "rule": "deep_ocean"
+    }
+  ]
+}

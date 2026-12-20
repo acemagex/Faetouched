@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Qualia Effect File",
+  "description": "Declares what a quale does to entities (attributes, mob effects, particles) or held/worn items (attributes only): data/<namespace>/qualia/effect/<path>.json. The file's namespace may not be minecraft or qualia.",
+  "type": "object",
+  "required": ["format", "quale", "on"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "The file format version (1)."
+    },
+    "quale": {
+      "$ref": "common.schema.json#/$defs/namespacedId",
+      "description": "The declared quale ID tested by \"when\" and read by \"through\" (must list \"entity\" or \"item\" to match \"on\")."
+    },
+    "on": {
+      "title": "Effect Target",
+      "description": "Either {\"entities\": [...]} for entities, or {\"items\": [...], \"slots\": ...} for held/worn items (never both).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One or more registered entity type IDs or #tags (such as \"minecraft:zombie\", \"minecraft:player\", \"#mypack:fae_beasts\").",
+          "items": { "$ref": "common.schema.json#/$defs/namespacedIdOrTag" }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One or more registered item IDs or #tags (such as \"#minecraft:swords\").",
+          "items": { "$ref": "common.schema.json#/$defs/namespacedIdOrTag" }
+        },
+        "slots": {
+          "type": "string",
+          "enum": ["any", "mainhand", "offhand", "hand", "feet", "legs", "chest", "head", "armor", "body"],
+          "description": "Required with \"items\": vanilla equipment slot group where the item's attribute modifiers apply."
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["entities"],
+          "not": {
+            "anyOf": [
+              { "required": ["items"] },
+              { "required": ["slots"] }
+            ]
+          }
+        },
+        {
+          "required": ["items", "slots"],
+          "not": { "required": ["entities"] }
+        }
+      ]
+    },
+    "attributes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more transient attribute modifiers driven by the quale (allowed on both entity and item files).",
+      "items": { "$ref": "#/$defs/attributeEntry" }
+    },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Entity files only: one or more infinite mob effects maintained while the entry applies.",
+      "items": { "$ref": "#/$defs/effectEntry" }
+    },
+    "particles": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Entity files only: one or more server-sent particle bursts emitted while the entry applies.",
+      "items": { "$ref": "common.schema.json#/$defs/particleEntryEffect" }
+    }
+  },
+  "anyOf": [
+    { "required": ["attributes"] },
+    { "required": ["effects"] },
+    { "required": ["particles"] }
+  ],
+  "if": {
+    "properties": {
+      "on": {
+        "type": "object",
+        "required": ["items"]
+      }
+    },
+    "required": ["on"]
+  },
+  "then": {
+    "required": ["attributes"],
+    "not": {
+      "anyOf": [
+        { "required": ["effects"] },
+        { "required": ["particles"] }
+      ]
+    }
+  },
+  "$defs": {
+    "attributeEntry": {
+      "title": "Attribute Entry",
+      "description": "One attribute modifier entry. May give \"through\" or \"number\" (not both); neither uses the quale's reading directly.",
+      "type": "object",
+      "required": ["attribute", "operation"],
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "Registered attribute ID (such as \"minecraft:generic.max_health\" or \"minecraft:generic.attack_damage\")."
+        },
+        "operation": {
+          "type": "string",
+          "enum": ["add_value", "add_multiplied_base", "add_multiplied_total"],
+          "description": "Vanilla attribute modifier operation: \"add_value\", \"add_multiplied_base\" or \"add_multiplied_total\"."
+        },
+        "through": {
+          "$ref": "common.schema.json#/$defs/through",
+          "description": "Optional curve or offset applied to the file's quale reading (plain number, not landed). Cannot be combined with \"number\"."
+        },
+        "number": {
+          "$ref": "rules.schema.json#/$defs/quantity",
+          "description": "Optional Heddle quantity computing the modifier amount (may read any quale). Cannot be combined with \"through\"."
+        },
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies regardless of value (amount 0 adds no modifier on entities)."
+        }
+      },
+      "not": {
+        "required": ["through", "number"]
+      }
+    },
+    "effectEntry": {
+      "title": "Mob Effect Entry",
+      "description": "One infinite mob effect applied to matching entities while its test holds.",
+      "type": "object",
+      "required": ["effect"],
+      "additionalProperties": false,
+      "properties": {
+        "effect": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "Registered mob effect ID (such as \"minecraft:regeneration\" or \"minecraft:glowing\")."
+        },
+        "amplifier": {
+          "description": "Optional effect amplifier, rounded down and clamped to 0..255 (default 0): a whole number, {\"through\": ...} or {\"number\": <quantity>}.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255,
+              "description": "Fixed amplifier from 0 to 255 (0 is level I)."
+            },
+            {
+              "type": "object",
+              "required": ["through"],
+              "additionalProperties": false,
+              "properties": {
+                "through": {
+                  "$ref": "common.schema.json#/$defs/through",
+                  "description": "Offset or curve over the file's quale reading."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["number"],
+              "additionalProperties": false,
+              "properties": {
+                "number": {
+                  "$ref": "rules.schema.json#/$defs/quantity",
+                  "description": "A Heddle quantity computing the amplifier."
+                }
+              }
+            }
+          ]
+        },
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the entity stores a non-default value."
+        },
+        "particles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to show the effect's own swirl particles (default true)."
+        },
+        "icon": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to show the effect's icon in a player's inventory (default true)."
+        },
+        "cures": {
+          "type": "array",
+          "description": "Optional NeoForge effect cures that can remove this effect (default none: milk, honey and totems do not cure it).",
+          "items": {
+            "type": "string",
+            "enum": ["milk", "honey", "protected_by_totem"]
+          }
+        }
+      }
+    }
+  }
+}

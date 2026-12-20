@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip recharge profile file",
+  "description": "A recharge profile: data/<namespace>/cantrip/recharge/<path>.json. Which ways a spell's charges come back, and what a respawn does (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": ["format"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "time": {
+      "type": "object",
+      "required": ["every"],
+      "additionalProperties": false,
+      "description": "Charges come back with time.",
+      "properties": {
+        "every": { "type": "integer", "minimum": 1, "description": "Ticks for one recharge." },
+        "amount": { "type": "integer", "minimum": 1, "description": "Charges a recharge gives (default 1)." },
+        "in_combat": { "type": "boolean", "description": "Whether time counts during combat (default false)." }
+      }
+    },
+    "rest": {
+      "description": "What resting gives: \"all\", \"none\" or a number (default none).",
+      "anyOf": [{ "enum": ["all", "none"] }, { "type": "integer", "minimum": 0 }]
+    },
+    "site": {
+      "description": "What a site gives: \"all\", \"none\" or a number (default none).",
+      "anyOf": [{ "enum": ["all", "none"] }, { "type": "integer", "minimum": 0 }]
+    },
+    "items": { "type": "boolean", "description": "Whether items restore charges (default false)." },
+    "triggers": { "type": "boolean", "description": "Whether trigger pieces (cantrip:restore_charges) restore charges (default false)." },
+    "respawn": { "enum": ["keep", "all", "empty"], "description": "Charges after a death: kept, all back, or none (default keep)." }
+  }
+}

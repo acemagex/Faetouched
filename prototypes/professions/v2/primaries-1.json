@@ -1,0 +1,279 @@
+{
+  "additions": [
+    { "n": "stone dust", "f": "stone", "src": "MAS T2", "st": "new", "uses": "burned to quicklime in a blasting fan (Mason tier 2); packing for petrified timber and the pozzolan in living mortar (Mason tier 4); pressed wall blocks and the slurry for bastion stone (Mason tier 5); the sawdust the quarry's signature process presses into cast stone" }
+  ],
+  "tiers": [
+    { "of": "MET", "tier": 1, "title": "Bog and Bloom",
+      "question": "Shall we run the bloomery hot and hammer the bronze cold, or let the bog weep out of the ore and melt the tin in slowly?",
+      "A": { "name": "The Hot Hearth", "tradeoff": "Fast, but a hot run loses a share of the tin to the slag, and cold-hammered bronze cracks if it's worked too far.",
+        "steps": [
+          { "t": null, "m": "bloomery (core), a hot tin run", "in": ["tinstone", "peat"], "out": ["tin", "bog slag"], "do": "Smelt tinstone hot and fast in the bloomery; a share of the tin is lost to the slag." },
+          { "t": null, "m": "bloomery (core), a hot copper run", "in": ["raw copper", "tin", "bog slag"], "out": ["bronze", "bog slag"], "do": "Smelt raw copper and tin together with old slag as flux; tap the bronze and rake off the new slag." },
+          { "t": "Cold Metal Processing", "m": "Diesel Generators hammer (core), cold", "in": ["bronze"], "out": ["bronze"], "do": "Hammer the bronze cake cold until it's hard; heat would soften it again." } ] },
+      "B": { "name": "The Weeping Bog", "tradeoff": "Slow and clean: bleeding ore takes days of random ticks over a basin, and the closed crucible holds only a small charge.",
+        "steps": [
+          { "t": "Ore Bleeding", "m": "placed bog ore blocks weep their water into a vanilla cauldron below on random ticks (the world form)", "in": ["bog ore"], "out": ["bog ore", "water"], "do": "Stack fresh bog ore over a cauldron and let it weep its bog water out until it's dry." },
+          { "t": null, "m": "bloomery (core)", "in": ["bog ore", "peat"], "out": ["iron bloom", "bog slag"], "do": "Smelt the dry ore in the bloomery; drained ore blooms cleaner, with less slag." },
+          { "t": null, "m": "bloomery (core), a cool tin run", "in": ["tinstone", "peat"], "out": ["tin", "bog slag"], "do": "Smelt tinstone slowly in the bloomery's cool corner." },
+          { "t": null, "m": "closed clay crucible (new) set in the bloomery's coals", "in": ["raw copper", "tin", "clay"], "out": ["bronze"], "do": "Melt copper and tin together in a lidded clay crucible: slow and small, but nothing is lost to the slag." } ] } },
+
+    { "of": "MET", "tier": 2, "title": "Lead, Ash and Alloy",
+      "question": "Shall we take the ores apart with fire and iron, or feed them to the toadstools and wait for them to give the metal back?",
+      "A": { "name": "Fire and Iron", "tradeoff": "Fast, but the fans eat bone by the stack, the iron precipitation buries the basin in slag, and much of the zinc flares off as reek that pools round the open basin unless it's hooded and caught.",
+        "steps": [
+          { "t": "Calcination", "m": "Create fan, blasting", "in": ["bone"], "out": ["bone ash"], "do": "Blast bones in a fan's fire stream until they fall to white bone ash for the cupel bed." },
+          { "t": null, "m": "Create mixer and basin, heated (core)", "in": ["stibnite", "bog iron"], "out": ["antimony", "bog slag"], "do": "Melt stibnite with bog-iron scrap; the iron takes the sulfur and leaves antimony, with an iron slag." },
+          { "t": null, "m": "Create mixer and basin, heated (core)", "in": ["lead", "tin", "antimony"], "out": ["pewter"], "do": "Melt lead, tin and antimony together: pewter for the table, type metal for the press." },
+          { "t": null, "m": "Create mixer and basin, heated (core)", "in": ["bronze", "tin"], "out": ["bell bronze"], "do": "Melt extra tin into bronze until a struck sample rings: bell bronze." },
+          { "t": "Cold Metal Processing", "m": "Diesel Generators hammer, cold", "in": ["bell bronze"], "out": ["bell bronze"], "do": "Tune the cast bell bronze by hammering it cold until it rings true." },
+          { "t": null, "m": "Create mixer and basin, heated (core), coal as the reducing agent", "in": ["raw copper", "zinc ore", "coal"], "out": ["orichalcum", "reek"], "do": "Smelt raw copper and zinc ore with the merchant's coal in an open basin; much of the zinc flares off as reek, a heavy ochre fume that sinks and pools at the basin's foot (blinding and starving whoever stands in it) unless a hood and a gas collector catch it, and the rest makes red-gold orichalcum." } ] },
+      "B": { "name": "The Toadstool Kettle", "tradeoff": "The culture must be kept warm and fed, the cooking pot handles a small batch at a time, and the lidded crucible is slow.",
+        "steps": [
+          { "t": "Bioleaching", "m": "Create crushing wheels, then a Farmer's Delight cooking pot holding a toadstool culture (the hand route), the broth boiled dry in the core basin", "in": ["stibnite", "toadstool", "compost"], "out": ["antimony"], "do": "Feed crushed stibnite to a toadstool-and-compost culture in a warm pot; it leaves the antimony dissolved in a broth, which is boiled down to win the metal back." },
+          { "t": "Calcination", "m": "furnace (a slow smelting recipe by hand)", "in": ["bone"], "out": ["bone ash"], "do": "Burn bones slowly in a furnace until they crumble to bone ash." },
+          { "t": null, "m": "lidded clay crucible (new) in the core basin's heat", "in": ["raw copper", "zinc ore", "peat charcoal"], "out": ["orichalcum"], "do": "Seal copper with ground zinc ore and peat charcoal in a lidded crucible and heat it slowly; the zinc can't escape, so it all goes into the orichalcum." },
+          { "t": null, "m": "Create mixer and basin, heated (core)", "in": ["lead", "tin", "antimony"], "out": ["pewter"], "do": "Melt the cupelled lead with tin and the culture's antimony into pewter and type metal." },
+          { "t": null, "m": "Create mixer and basin, heated (core), cast in a sand mould and cooled slowly", "in": ["bronze", "tin"], "out": ["bell bronze"], "do": "Melt extra tin into bronze and let it cool slowly in sand so it rings true: bell bronze." } ] } },
+
+    { "of": "MET", "tier": 3, "title": "Steel and Electrum",
+      "question": "Will you squeeze the quicksilver out of your gold, or leave it on a dry shelf to crumble in its own good time?",
+      "A": { "name": "The Amalgam Press", "tradeoff": "Quick, but the squeeze loses quicksilver and the melt boils the rest off as argent, which sinks to the lowest floor unless it's caught over ice; the coke oven runs on the merchant's coal and breathes firedamp.",
+        "steps": [
+          { "t": "Amalgamation", "m": "Create crushing wheels, then an unheated Create mixer with quicksilver", "in": ["raw gold", "quicksilver"], "out": ["amalgam"], "do": "Crush raw gold and stir it into quicksilver until the quicksilver takes the gold up as a soft amalgam." },
+          { "t": "Amalgam Pressing", "m": "a placed amalgam block under a dropped anvil (falling block, the world form)", "in": ["amalgam"], "out": ["amalgam", "quicksilver"], "do": "Drop an anvil on a block of amalgam; the excess quicksilver squeezes out and a stiff amalgam is left." },
+          { "t": null, "m": "Create mixer and basin, heated", "in": ["amalgam", "silver"], "out": ["electrum", "argent"], "do": "Melt the pressed amalgam with silver, leaving electrum; the last quicksilver boils off as argent, a very heavy vapour, which runs down to the lowest floor and gives the shakes to anyone in it. A gas collector there and ice beside a full cell condense it back into quicksilver; uncaught, it lies there for good." },
+          { "t": null, "m": "coke oven (new, firebrick-lined)", "in": ["coal", "firebrick"], "out": ["coke", "firedamp"], "do": "Bake the merchant's coal sealed in a firebrick oven until its gas is driven off and hard coke is left; the oven gas rises from the flue as firedamp, which flashes if it drifts to an open fire, so the flue is led up and away from the hearths." } ] },
+      "B": { "name": "The Crumbling Shelf", "tradeoff": "Slow: the flaking blocks must stay bone dry and take days, and coke cooked from pitch comes out sooty and small, with firedamp to vent.",
+        "steps": [
+          { "t": "Amalgamation", "m": "Amendments' cauldron (the hand route)", "in": ["raw gold", "silver", "quicksilver"], "out": ["amalgam"], "do": "Stir raw gold and silver into quicksilver in a cauldron until they bind as one brittle amalgam." },
+          { "t": "Amalgam Flaking", "m": "the amalgam set into a placed block that sheds flakes on random ticks (no water touching it)", "in": ["amalgam"], "out": ["raw gold", "silver"], "do": "Set the amalgam into a block on a dry shelf; as it shrinks it sheds bright flakes of gold and silver." },
+          { "t": null, "m": "Create mixer and basin, heated", "in": ["raw gold", "silver"], "out": ["electrum"], "do": "Melt the gold and silver flakes together into electrum." },
+          { "t": null, "m": "Create mixer and basin, heated", "in": ["asphalt"], "out": ["coke", "firedamp"], "do": "Cook the Alchemist's pitch down in a heated basin until only a hard, sooty coke is left; the pitch gives off firedamp, which rises and gathers under the roof unless it's vented, and flashes if it meets an open fire." } ] } },
+
+    { "of": "MET", "tier": 4, "title": "Moon and Frost",
+      "question": "Will you smelt the kobolds' ores and cast in ice, or pick their metals out of the merchant's scrap and wait for the moon?",
+      "A": { "name": "Fire and Ice", "tradeoff": "The kobolds' ores smelt with arsenical reek and burn coke, the cold basin's rime must be piped from a frozen hollow and kept clear of that reek, and every ice mould melts away after one cast.",
+        "steps": [
+          { "t": null, "m": "Create crushing wheels, then a Create mixer and basin, heated, coke as the reducing agent", "in": ["kupfernickel", "kobold ore", "coke"], "out": ["nickel", "cobalt", "reek"], "do": "Crush the kobolds' ores and smelt them with coke into nickel and cobalt; the arsenic comes off as reek, which sinks and creeps along the floor toward the cold basin's pit unless it's vented first." },
+          { "t": null, "m": "cold basin (core) in a walled pit, its cold heat fed by rime", "in": ["sidhe-silver", "nickel", "silver", "rime"], "out": ["argetlam"], "do": "Pipe rime from the packed ice of a frozen hollow into the basin's pit, where it pools and holds the cold heat; stir nickel and silver into sidhe-silver until it thickens to a pale argetlam slush. Reek that reaches the pit speckles into the rime and starves the heat." },
+          { "t": "Ice Mold Casting", "m": "Create compactor packs ice moulds from water, stored as placed blocks in the rime pooled round the cold basin; a Create spout fills each, using it up", "in": ["argetlam", "water"], "out": ["argetlam"], "do": "Spout the cold slush into packed ice moulds; a mould waiting in the rime never melts, one carried out of it melts on the next warm tick, and each melts away round its blank for surgical tools." } ] },
+      "B": { "name": "Scrap and Moonlight", "tradeoff": "Tied to the merchant's scrap and to clear nights, beads not gathered before dawn dull back into ore, and the cold basin's rime drains out through any gap in its pit.",
+        "steps": [
+          { "t": null, "m": "Create mechanical saw", "in": ["salvaged scrap"], "out": ["lead", "tin", "nickel", "cobalt"], "do": "Saw the merchant's scrap apart and sort its pieces: lead, tin, and the nickel and cobalt the fae can't use." },
+          { "t": "Lunar Activation", "m": "moon bed (MMR: night and clear-sky requirements, a function reading the moon's phase)", "in": ["revealed fae ore"], "out": ["sidhe-silver"], "do": "Lay revealed fae ore on the moon bed, where it sweats sidhe-silver beads only on clear nights; each bead carries the moon's phase as its grade." },
+          { "t": null, "m": "cold basin (core) in a walled pit, its cold heat fed by rime", "in": ["sidhe-silver", "nickel", "silver", "rime"], "out": ["argetlam"], "do": "Pool rime from a frozen hollow round the basin to hold its cold heat, and stir the scrap nickel and silver into the moon-sweated sidhe-silver: argetlam. The moon bed stands under open sky above, clear of the rime, which sinks." } ] } },
+
+    { "of": "MET", "tier": 5, "title": "Sky Iron",
+      "question": "Will you call the storm down on your bloom, or let the bog grow your iron and soak it in the dark for a month?",
+      "A": { "name": "The Thunder Hearth", "tradeoff": "Storms only: the frame waits for thunder, each strike spends a storm-charged gem, and struck steel cracks unless it rests under a carbon dioxide blanket that must be kept topped up.",
+        "steps": [
+          { "t": null, "m": "tatara (core), charged with black sand and peat charcoal", "in": ["black sand", "peat charcoal"], "out": ["iron bloom", "bog slag"], "do": "Smelt black sand in the tatara and break it open for its bloom." },
+          { "t": "Storm Charging", "m": "storm frame (MMR: thunder requirement, a lightning rod in the structure)", "in": ["iron bloom", "coke", "storm-charged gem"], "out": ["tatara steel"], "do": "Set the bloom on the frame's anvil with coke and a storm-charged gem; the bolt called down onto the rod welds it into sky steel." },
+          { "t": null, "m": "Create fan, smoking", "in": ["tatara steel"], "out": ["tatara steel"], "do": "Warm the struck steel in a fan's smoking stream." },
+          { "t": "Annealing", "m": "annealing bed (a script block, away from water) in an open-topped box holding a pool of carbon dioxide", "in": ["tatara steel", "carbon dioxide"], "out": ["tatara steel"], "do": "Rest the warm steel on the bed under a blanket of carbon dioxide until it's released; in the gas it comes off bright instead of scaled, a box with a gap loses the blanket, and taken off early it's brittle." } ] },
+      "B": { "name": "The Living Bog", "tradeoff": "Slow: the bog culture needs room to spread, and the long soak ties up a chest for days.",
+        "steps": [
+          { "t": "Bacterial Cultivation", "m": "banked peat blocks touching a bog culture convert on random ticks", "in": ["bog culture", "peat"], "out": ["bog ore"], "do": "Let a bog culture eat through banked peat until it turns to fresh bog ore, the way the realm's bogs make it." },
+          { "t": null, "m": "bloomery (the tier 1 core)", "in": ["bog ore", "peat charcoal"], "out": ["iron bloom", "bog slag"], "do": "Smelt the grown ore in the bloomery to a bloom." },
+          { "t": "Cementation", "m": "cementation chest (the tier 3 core), packed in bone ash and peat charcoal", "in": ["iron bloom", "bone ash", "peat charcoal"], "out": ["blister steel"], "do": "Pack the bloom in bone ash and peat charcoal and leave it sealed for a month of days; opening it early starts the soak again." },
+          { "t": "Graded Heating", "m": "basins at three exact heats (core)", "in": ["blister steel"], "out": ["tatara steel"], "do": "Take the soaked steel through the three exact heats; it grades like tatara steel with no furnace to break." } ] } },
+
+    { "of": "SMI", "tier": 1, "title": "Hammer and Hearth",
+      "question": "Will you beat the copper cold until it tires, or slice it along its grain like stone?",
+      "A": { "name": "The Cold Hammer", "tradeoff": "Copper work-hardens and cracks unless it's softened at the fire again and again.",
+        "steps": [
+          { "t": "Cold Metal Processing", "m": "Diesel Generators hammer (core), cold", "in": ["raw copper"], "out": ["metal sheets"], "do": "Hammer native copper nuggets out cold into sheet." },
+          { "t": null, "m": "campfire (core)", "in": ["metal sheets"], "out": ["metal sheets"], "do": "Soften the work-hardened sheet at the campfire so it can be hammered again." },
+          { "t": null, "m": "crafting table (core)", "in": ["metal sheets"], "out": ["rivets"], "do": "Cut and head rivets from the softened sheet." } ] },
+      "B": { "name": "The Stone Blade", "tradeoff": "No fire and no hammer, but sliced copper comes out thin and weak, so it must be riveted up in layers.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "stonecutter (the hand route)", "in": ["raw copper"], "out": ["metal sheets"], "do": "Slice a native copper lump along its grain into thin sheets instead of beating it." },
+          { "t": null, "m": "stonecutter", "in": ["metal sheets"], "out": ["rivets"], "do": "Cut rivet blanks from a sliced sheet." },
+          { "t": null, "m": "crafting table (core)", "in": ["metal sheets", "rivets"], "out": ["metal sheets"], "do": "Rivet two thin slices into one stout sheet." } ] } },
+
+    { "of": "SMI", "tier": 2, "title": "The Strand",
+      "question": "Shall the saw slit your wire from the sheet, or will you draw it by hand and dip it in tin?",
+      "A": { "name": "Slit and Twist", "tradeoff": "Fast, but twisted strip wire is uneven and the saw loses a kerf of every sheet.",
+        "steps": [
+          { "t": null, "m": "Create press", "in": ["bronze"], "out": ["metal sheets"], "do": "Press bronze into thin sheet." },
+          { "t": "Wafer Cutting", "m": "Create mechanical saw", "in": ["metal sheets"], "out": ["wire"], "do": "Slit the sheet along its grain into thin strips." },
+          { "t": null, "m": "Create deployer (core), twisting", "in": ["wire"], "out": ["wire"], "do": "Twist each strip tight round itself into a round wire." } ] },
+      "B": { "name": "Drawn and Tinned", "tradeoff": "Slow hand work, and the tin bath eats tin at every dip.",
+        "steps": [
+          { "t": null, "m": "Diesel Generators hammer", "in": ["bog iron"], "out": ["metal sheets"], "do": "Beat bog iron into thin plate and cut it into rods." },
+          { "t": "Wire Drawing", "m": "Diesel Generators wire cutter (the hand route)", "in": ["metal sheets"], "out": ["wire"], "do": "Pull the rods through the cutter's holes, smaller each pass, until they're wire." },
+          { "t": "Galvanization", "m": "tinning pot (new, a script block that melts tin and keeps it molten for dipping)", "in": ["wire", "tin"], "out": ["wire"], "do": "Dip the iron wire in boiling tin so it never rusts: tinned wire." } ] } },
+
+    { "of": "SMI", "tier": 3, "title": "Leaf and Quench",
+      "question": "Will the press beat your leaf and the quench set your springs, or will the saw split your leaf and the cold coil your springs?",
+      "A": { "name": "Membrane and Press", "tradeoff": "Every loop spends membranes, and every quench throws scalding steam that must be vented.",
+        "steps": [
+          { "t": "Metal Leaf Beating", "m": "Create sequenced assembly looping a deployer laying a membrane and a press", "in": ["silver", "hides"], "out": ["metal leaf"], "do": "Loop silver between hide membranes under the press until it's a leaf the light shows through." },
+          { "t": "Quenching", "m": "Create spout over a placed hot billet (core)", "in": ["steel", "water"], "out": ["springs", "steam"], "do": "Pour water onto the glowing spring billet within seconds of placing it; it hardens and throws out a steam cloud." },
+          { "t": null, "m": "Create mixer and basin, heated (a tallow bath)", "in": ["springs", "tallow"], "out": ["springs"], "do": "Draw the springs' temper in hot tallow so they give instead of snapping." } ] },
+      "B": { "name": "Saw and Frost", "tradeoff": "Sawn leaf is thicker and wastes silver in the kerf, cold-coiled springs crack if bent past their set, the slaking tub burns quicklime, and the springs set only in a hood that holds the tub's steam.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "Create mechanical saw", "in": ["silver"], "out": ["metal leaf"], "do": "Slice silver along its grain into leaves too thin for a hammer to beat." },
+          { "t": "Cold Metal Processing", "m": "Diesel Generators hammer (the hand route), cold", "in": ["bell bronze"], "out": ["springs"], "do": "Hammer bell-bronze strip cold until it springs back, then coil it: work-hardening makes the spring, with no quench." },
+          { "t": null, "m": "slaking tub (new)", "in": ["quicklime", "water"], "out": ["steam", "mortar"], "do": "Slake quicklime in a tub; it throws off steam into the hood above, and the lime is left as mortar." },
+          { "t": null, "m": "steam hood (new, a closed box over the slaking tub: a script sets the coils hung inside while its cells hold steam)", "in": ["springs", "steam"], "out": ["springs"], "do": "Hang the cold-coiled springs in the hood over the tub; they bend to their set only while the hood holds steam, so it's walled solid (fences, panes and leaves leak) and vented at the top when the work comes out, or the smithy fogs." } ] } },
+
+    { "of": "SMI", "tier": 4, "title": "Damask",
+      "question": "Will you grow the pattern in a crucible and let vitriol bite it out, or weld it from twisted rods that remember where they came from?",
+      "A": { "name": "Crucible Damask", "tradeoff": "The crucible must cool slowly, forging too hot burns the pattern away, and the vitriol eats a little of every billet.",
+        "steps": [
+          { "t": null, "m": "Create mixer and basin, heated, in a firebrick crucible", "in": ["blister steel", "coke", "firebrick"], "out": ["patterned billet"], "do": "Melt blister steel with coke in a firebrick crucible and let it cool slowly; the carbon grows a watered pattern." },
+          { "t": null, "m": "Create press", "in": ["patterned billet"], "out": ["patterned billet"], "do": "Forge the crucible cake gently into a billet; too hot and the pattern burns away." },
+          { "t": "Alchemical Etching", "m": "crafting grid (the hand route): the stencil kept, the vitriol bottle returned, the pattern written on the result", "in": ["patterned billet", "vitriol"], "out": ["patterned billet"], "do": "Lay a stencil on the billet and wash it with vitriol; the acid bites the pattern out and the stencil's mark is written on the billet." } ] },
+      "B": { "name": "Twisted Rods", "tradeoff": "Every rod is drawn and twisted by hand, and one poor rod lowers the whole billet.",
+        "steps": [
+          { "t": "Wire Drawing", "m": "Diesel Generators wire cutter (the hand route)", "in": ["blister steel"], "out": ["wire"], "do": "Draw blister steel into thick rods." },
+          { "t": "Synthesis Inheritance", "m": "smithing table (keeps the base rod's data), then a KubeJS crafting step", "in": ["wire", "bog iron"], "out": ["patterned billet"], "do": "Twist steel rods round bog-iron rods and weld them side by side; each rod's grade carries into the billet." },
+          { "t": "Quenching", "m": "Create spout over the placed hot billet (the tier 3 core)", "in": ["patterned billet", "water"], "out": ["patterned billet", "steam"], "do": "Quench the welded billet within seconds; the twisted layers set hard in a burst of steam." } ] } },
+
+    { "of": "SMI", "tier": 5, "title": "Plate for the Muster",
+      "question": "Will you bake your plate in zinc until it takes the coat, or stand it in a living bath and let the culture plate it?",
+      "A": { "name": "The Zinc Pack", "tradeoff": "Each bake ties up a chest for a day and eats zinc ore, and plate taken out early comes out bare.",
+        "steps": [
+          { "t": null, "m": "Create press", "in": ["blister steel"], "out": ["metal sheets"], "do": "Press blister steel into war plate." },
+          { "t": "Cementation", "m": "cementation chest (the Metallurgist's tier 3 core, a sealed script block over heat)", "in": ["metal sheets", "zinc ore", "peat charcoal"], "out": ["galvanized plate"], "do": "Pack the plate in ground zinc ore and peat charcoal and bake it sealed until the zinc soaks in: a dry coat with no bath." },
+          { "t": null, "m": "Create press", "in": ["galvanized plate"], "out": ["galvanized plate"], "do": "Planish the coated plate flat again after the bake." } ] },
+      "B": { "name": "The Living Bath", "tradeoff": "The culture works slowly and the broth must be kept topped up, and plate pulled early comes out patchy.",
+        "steps": [
+          { "t": "Bioleaching", "m": "Create crushing wheels, then a Diesel Generators bulk fermenting tank on a warm heat", "in": ["zinc ore", "ore culture"], "out": ["metal broth"], "do": "Feed crushed zinc ore to an ore culture until it's all dissolved in a broth." },
+          { "t": null, "m": "Create press (core)", "in": ["steel"], "out": ["metal sheets"], "do": "Press the merchant's steel into war plate." },
+          { "t": "Bacterial Cultivation", "m": "plate blocks touching the culture in the broth convert on random ticks", "in": ["metal sheets", "metal broth", "ore culture"], "out": ["galvanized plate"], "do": "Stand plate blocks in the broth against the culture; block by block the colony lays a zinc skin over them." } ] } },
+
+    { "of": "ART", "tier": 1, "title": "The First Wheel",
+      "question": "Will your first wheel turn in the river, or under the feet of a beast you feed?",
+      "A": { "name": "River and Blade", "tradeoff": "Needs a river, and every shaft is split by hand along the grain.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "Farmer's Delight cutting board (the hand route)", "in": ["logs"], "out": ["shafts"], "do": "Split logs along the grain into straight shafts instead of hacking them." },
+          { "t": null, "m": "crafting table", "in": ["shafts", "logs"], "out": ["cogs"], "do": "Peg cogs round the split shafts." },
+          { "t": null, "m": "crafting table, by the water wheel (core)", "in": ["andesite alloy", "logs"], "out": ["casings"], "do": "Case the wheel's gearing in andesite casings." } ] },
+      "B": { "name": "The Treadwheel", "tradeoff": "The beast tires and must be fed, the line turns slowly, and matched cogs work only with their own twin.",
+        "steps": [
+          { "t": null, "m": "treadwheel (new), walked by a penned animal", "in": ["logs", "barley"], "out": ["shafts"], "do": "Build a treadwheel of logs and lead a beast on with barley; it turns the shafts." },
+          { "t": "Sympathetic Resonance", "m": "a KubeJS crafting recipe that makes a pair and stamps both with one mark", "in": ["shafts", "logs"], "out": ["cogs"], "do": "Carve cogs in meshing pairs from one block; a stamped pair runs smooth, while strangers slip." },
+          { "t": null, "m": "crafting table", "in": ["andesite alloy", "logs"], "out": ["casings"], "do": "Case the treadwheel's gearing in andesite casings." } ] } },
+
+    { "of": "ART", "tier": 2, "title": "The Line",
+      "question": "Shall we rub the needle on a lodestone, or hang it on a rod and wait for the storm?",
+      "A": { "name": "Lodestone and Crafter", "tradeoff": "The deployer must hold a lodestone for every batch, and the crafter needs the merchant's custom for its parts.",
+        "steps": [
+          { "t": null, "m": "Create mechanical crafter (core)", "in": ["bog iron", "black sand"], "out": ["lodestone needle"], "do": "Build needle blanks of bog iron tipped with black sand." },
+          { "t": "Magnetization", "m": "Create deployer holding a lodestone against the placed needles, kept (core)", "in": ["lodestone needle"], "out": ["lodestone needle"], "do": "Give the needles their pull on the core's deployer." },
+          { "t": null, "m": "Create mechanical crafter (core)", "in": ["lodestone needle", "casings", "cogs"], "out": ["casings"], "do": "Set a needle in a governor casing that steadies a line's speed." } ] },
+      "B": { "name": "Storm Needle", "tradeoff": "Needles charge only in thunderstorms, and a strike that misses leaves the batch dead.",
+        "steps": [
+          { "t": null, "m": "Diesel Generators hammer", "in": ["bog iron"], "out": ["metal sheets"], "do": "Beat bog iron thin and cut needle blanks from it." },
+          { "t": "Storm Charging", "m": "lightning rod (the hand route: a script catches natural lightning)", "in": ["metal sheets"], "out": ["lodestone needle"], "do": "Hang the blanks on a tall lightning rod; when natural lightning strikes it, they're charged into needles." },
+          { "t": null, "m": "crafting table", "in": ["lodestone needle", "casings", "cogs"], "out": ["casings"], "do": "Set a storm needle in a governor casing by hand." } ] } },
+
+    { "of": "ART", "tier": 3, "title": "Twinned Modules",
+      "question": "Shall one needle bind your twins across the gap, or one bolt of lightning?",
+      "A": { "name": "The Shared Needle", "tradeoff": "The shared needle weakens and must be recharged, and a twin works only with its pair.",
+        "steps": [
+          { "t": null, "m": "Create mechanical crafter", "in": ["casings", "cogs", "metal sheets"], "out": ["casings"], "do": "Build the hatch bodies." },
+          { "t": "Sympathetic Resonance", "m": "a KubeJS crafting recipe that makes a pair and stamps both with one mark", "in": ["casings", "lodestone needle"], "out": ["twinned hatches"], "do": "Make two hatches at once around one needle, stamped with one shared mark." },
+          { "t": "Magnetization", "m": "Create deployer holding a lodestone needle against the placed hatches, kept", "in": ["twinned hatches", "lodestone needle"], "out": ["twinned hatches"], "do": "Touch both placed twins with one needle so they pull toward each other across a gap." } ] },
+      "B": { "name": "One Bolt", "tradeoff": "Storms only, and a pair struck apart is two dead hatches.",
+        "steps": [
+          { "t": null, "m": "crafting table", "in": ["casings", "cogs", "silver"], "out": ["casings"], "do": "Build two hatch bodies with silver contacts." },
+          { "t": "Sympathetic Resonance", "m": "a KubeJS crafting recipe that makes a pair and stamps both with one mark", "in": ["casings", "amethyst"], "out": ["twinned hatches"], "do": "Make the two hatches together around an amethyst, stamped with one shared mark." },
+          { "t": "Storm Charging", "m": "lightning rod (the hand route: a script catches natural lightning)", "in": ["twinned hatches"], "out": ["twinned hatches"], "do": "Set both twins beside a lightning rod; a natural strike that hits them together seals their link." },
+          { "t": null, "m": "MMR controller and kinetic hatches (core)", "in": ["twinned hatches", "andesite alloy"], "out": ["twinned hatches"], "do": "Wire the struck pair into a module frame and test them across a gap." } ] } },
+
+    { "of": "ART", "tier": 4, "title": "Automata",
+      "question": "Will your automata tick on etched wheels, or breathe air and wake at the altar?",
+      "A": { "name": "Etched Wheels", "tradeoff": "One stencil per wheel, every wheel etched by hand, and vitriol left too long eats the sheet through.",
+        "steps": [
+          { "t": "Alchemical Etching", "m": "crafting grid (the hand route): the stencil kept, the vitriol bottle returned", "in": ["metal sheets", "vitriol"], "out": ["cogs"], "do": "Lay a wheel stencil on sheet and let vitriol eat the teeth out: fine wheels no saw could cut." },
+          { "t": null, "m": "Create sequenced assembly", "in": ["cogs", "springs", "crystal wafers"], "out": ["clockwork movement"], "do": "Assemble the etched wheels, springs and crystal-wafer bearings into a movement." },
+          { "t": null, "m": "automaton bench (core)", "in": ["clockwork movement", "casings", "electrum"], "out": ["automaton chassis"], "do": "Build the movement into a chassis with electrum contacts." } ] },
+      "B": { "name": "Heron's Way", "tradeoff": "Air-driven figures stay tied to their pipes and tanks, and every rite at the altar costs essence.",
+        "steps": [
+          { "t": null, "m": "Create fluid pipes, pumps and tanks (an air-driven figure, new)", "in": ["casings", "rubber", "metal sheets"], "out": ["automaton chassis"], "do": "Build a figure moved by air pushed through rubber bladders and pipes, not by springs." },
+          { "t": "Exaltation", "m": "Modest Magic altar: the figure on the altar, exalted essence and glamour motes on the pedestals", "in": ["automaton chassis", "exalted essence", "glamour motes"], "out": ["automaton chassis"], "do": "Raise the figure a grade at the altar; each grade is made from the last, and the highest grades wake." },
+          { "t": null, "m": "automaton bench (core)", "in": ["automaton chassis", "springs", "cogs"], "out": ["clockwork movement"], "do": "Fit a small movement as the woken figure's heart." } ] } },
+
+    { "of": "ART", "tier": 5, "title": "Engines of War",
+      "question": "Will you build the great engines new, or raise them from the merchant's wrecks?",
+      "A": { "name": "Built New", "tradeoff": "Every part must be made and graded, and one poor part caps the whole core.",
+        "steps": [
+          { "t": null, "m": "Create mechanical crafter", "in": ["cast stone", "nickel", "casings"], "out": ["casings"], "do": "Raise the core's ring of cast stone bound in nickel." },
+          { "t": "Synthesis Inheritance", "m": "smithing table and the automaton bench's crafting functions (data carried from the parts)", "in": ["casings", "clockwork movement", "patterned billet"], "out": ["great frame core"], "do": "Seat a graded movement on a patterned-billet spindle in the ring; the core inherits their grades." },
+          { "t": "Magnetization", "m": "Create deployer holding a storm-charged gem against the placed core, kept", "in": ["great frame core", "storm-charged gem"], "out": ["great frame core"], "do": "Touch the placed core with a storm-charged gem so it takes the pull that draws a whole chain into step." } ] },
+      "B": { "name": "Wreck and Twin", "tradeoff": "Cores come only as fast as the merchant brings wrecks, and a lost half makes its twin scrap.",
+        "steps": [
+          { "t": null, "m": "breaking yard (new)", "in": ["salvaged scrap"], "out": ["clockwork movement", "automaton chassis", "casings"], "do": "Break great-engine wrecks from the merchant's scrap down to their movements and frames." },
+          { "t": "Sympathetic Resonance", "m": "a KubeJS crafting recipe that makes a pair and stamps both with one mark", "in": ["automaton chassis", "twinned hatches", "cast stone"], "out": ["great frame core"], "do": "Rebuild each wreck as two matched halves of a core, stamped together; carried apart, they work only as a pair." },
+          { "t": null, "m": "the largest MMR frames (core), a function that accepts only matched halves", "in": ["great frame core"], "out": ["great frame core"], "do": "Join the halves on the field inside the frame; halves not made together are refused." } ] } },
+
+    { "of": "MAS", "tier": 1, "title": "Quarry and Kiln",
+      "question": "Will you cut your stone and feed the kiln, or let the sun dry your bricks and the storm make your glass?",
+      "A": { "name": "Cut and Burn", "tradeoff": "Cut stone is slow to dress by hand, the kiln burns logs without end, and its flue breathes carbon dioxide that fills a kiln built down in the quarry pit.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "stonecutter (the hand route)", "in": ["limestone"], "out": ["brick"], "do": "Cut limestone along its bed into building bricks instead of firing clay." },
+          { "t": null, "m": "lime kiln (core)", "in": ["limestone"], "out": ["quicklime"], "do": "Burn limestone to quicklime." },
+          { "t": null, "m": "kiln flue (new, a script block capping the lime kiln's chimney: it vents carbon dioxide while the kiln burns limestone; the furnace recipe itself gives only quicklime)", "in": [], "out": ["carbon dioxide"], "do": "Cap the kiln with a flue: every burn drives carbon dioxide out of the stone, a heavy gas that pours down from the flue and fills a kiln set in a pit, slowing and weakening the quarrymen; a kiln on high ground lets it spill away, or a collector at the flue's foot catches it." },
+          { "t": null, "m": "crafting table", "in": ["quicklime", "sand", "water"], "out": ["mortar"], "do": "Slake the quicklime and work in sand: mortar." } ] },
+      "B": { "name": "Sun and Storm", "tradeoff": "Mud bricks dry only slowly on the rack, glass comes only in storms, and the mortar pit takes days.",
+        "steps": [
+          { "t": null, "m": "Twilight Forest drying rack (the hand route)", "in": ["clay"], "out": ["brick"], "do": "Mould mud bricks and leave them on the rack to dry hard." },
+          { "t": "Storm Charging", "m": "lightning rod in a heap of sand (the hand route: a script catches the bolt)", "in": ["sand"], "out": ["glass"], "do": "Heap sand round a lightning rod; a natural strike fuses it into glass." },
+          { "t": null, "m": "mortar pit (new, converts slowly)", "in": ["clay", "moss", "peat"], "out": ["mortar"], "do": "Leave clay, moss and peat to bind in a pit for days: mortar with no lime burned." } ] } },
+
+    { "of": "MAS", "tier": 2, "title": "The Quarry",
+      "question": "Will the fire win your lime from the dust, or the rot season your clay?",
+      "A": { "name": "Dust and Fire", "tradeoff": "The fans burn fuel without rest, and lime from dust comes in small lots.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "Create mechanical saw (core)", "in": ["limestone"], "out": ["stone wafers", "stone dust"], "do": "Saw limestone into wafers; the kerf falls as stone dust." },
+          { "t": "Calcination", "m": "Create fan, blasting", "in": ["stone dust"], "out": ["quicklime"], "do": "Blow the stone dust through a fan's fire stream: quicklime with no kiln." },
+          { "t": null, "m": "Create mixer, unheated", "in": ["quicklime", "sand", "water"], "out": ["mortar"], "do": "Mix the dust lime into a fine, fireproof mortar for laying firebrick." } ] },
+      "B": { "name": "Soured Clay", "tradeoff": "Souring takes days and stinks of bog miasma, and soured firebrick is only as good as its rot.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "Create mechanical saw (core)", "in": ["chalk"], "out": ["stone wafers", "stone dust"], "do": "Saw chalk into wafers; the kerf falls as stone dust." },
+          { "t": "Putrefaction", "m": "Diesel Generators basin fermenting on a dark-and-cold heat, then a Create millstone", "in": ["clay", "compost"], "out": ["clay", "bog miasma"], "do": "Sour clay with compost in a dark, cold basin until it's slick and strong; the rot gas escapes." },
+          { "t": null, "m": "kiln for brick and glass (the tier 1 core), one long, slow firing", "in": ["clay"], "out": ["firebrick"], "do": "Fire the soured clay once, long and slow: the clay, not the heat, sets the grade." } ] } },
+
+    { "of": "MAS", "tier": 3, "title": "The Lens",
+      "question": "Will you melt your lens from flint and lead and rest it slowly, or grind it from the clear stone itself?",
+      "A": { "name": "Flint Glass", "tradeoff": "The lead batch fumes, and a lens taken off the bed early shatters.",
+        "steps": [
+          { "t": "Calcination", "m": "Create fan, blasting", "in": ["flint"], "out": ["sand"], "do": "Burn flint in a fan's fire stream until it crumbles to a white glass sand." },
+          { "t": null, "m": "Create mixer and basin, heated", "in": ["sand", "litharge", "potash"], "out": ["glass"], "do": "Melt the flint sand with litharge and potash into a heavy, bright lead glass." },
+          { "t": "Annealing", "m": "annealing bed (core)", "in": ["glass"], "out": ["optical glass"], "do": "Rest the warm lead-glass blanks on the bed until it releases them as optical glass; taken early, they shatter." } ] },
+      "B": { "name": "Rock Crystal", "tradeoff": "Crystal clear enough for a lens is rare, and grinding wastes most of every wafer.",
+        "steps": [
+          { "t": "Wafer Cutting", "m": "Create mechanical saw", "in": ["amethyst"], "out": ["crystal wafers"], "do": "Saw the clearest amethyst along its grain into thick wafers." },
+          { "t": "Synthesis Inheritance", "m": "crafting grid with sandpaper (KubeJS modifyResult carries the wafer's clarity)", "in": ["crystal wafers", "sand"], "out": ["optical glass"], "do": "Grind each wafer to a lens with sand; the lens keeps the clarity grade of the wafer it came from." },
+          { "t": null, "m": "Create mechanical crafter", "in": ["optical glass", "bronze"], "out": ["optical glass"], "do": "Set the ground lenses in bronze rims." } ] } },
+
+    { "of": "MAS", "tier": 4, "title": "Monumental Work",
+      "question": "Will you soak timber in lime until it turns to stone, or let the bog's own creatures knit your mortar?",
+      "A": { "name": "The Petrifying Chest", "tradeoff": "Each soak ties up a chest for days, burns coke-fired lime and drinks carbon dioxide that must be caught and piped in, and timber opened early is only half stone.",
+        "steps": [
+          { "t": "Calcination", "m": "lime kiln (the tier 1 core)", "in": ["limestone"], "out": ["quicklime"], "do": "Burn limestone to quicklime for the soak." },
+          { "t": "Cementation", "m": "cementation chest (the Metallurgist's tier 3 core), kept wet over heat, carbon dioxide piped in from a gas collector", "in": ["logs", "quicklime", "stone dust", "carbon dioxide"], "out": ["cast stone"], "do": "Pack logs in quicklime and stone dust, seal them wet and feed the chest carbon dioxide, caught at a flued kiln or a fermenting tank: the lime drinks the gas and turns back to stone inside the wood, petrified timber hard as cast stone. Without the gas the soak stalls." },
+          { "t": null, "m": "Create mechanical saw (the tier 2 core)", "in": ["cast stone"], "out": ["cast stone", "stone dust"], "do": "Square the petrified logs into foundation blocks; the kerf goes back into the next pack." } ] },
+      "B": { "name": "Living Stone", "tradeoff": "Slow: the colony needs room to spread and stops dead if the mortar dries out.",
+        "steps": [
+          { "t": null, "m": "Create mechanical saw (the tier 2 core)", "in": ["chalk"], "out": ["stone dust", "stone wafers"], "do": "Saw chalk; keep the stone dust for the mortar." },
+          { "t": null, "m": "Create mixer, unheated", "in": ["quicklime", "stone dust", "ore ash"], "out": ["mortar"], "do": "Stir quicklime, stone dust and ore ash into a living mortar." },
+          { "t": "Bacterial Cultivation", "m": "mortar blocks touching a bog culture convert on random ticks", "in": ["mortar", "bog culture"], "out": ["cast stone"], "do": "Lay the mortar in moulds beside a bog culture; the colony knits it into stone block by block." } ] } },
+
+    { "of": "MAS", "tier": 5, "title": "Fortification",
+      "question": "Will you call the storm down to fuse your walls, or touch one stone with a storm-gem and let the ward run through them all?",
+      "A": { "name": "Thunder-Fused Walls", "tradeoff": "Storms only, every bolt fuses only the stones it reaches, and fused stone cracks unless it cools slowly.",
+        "steps": [
+          { "t": null, "m": "Create mixer, unheated", "in": ["quicklime", "stone dust", "water"], "out": ["mortar"], "do": "Mix a lime-and-dust mortar to bed the wall's blocks." },
+          { "t": "Storm Charging", "m": "storm frame (MMR: thunder requirement, a lightning rod in the structure)", "in": ["cast stone", "mortar"], "out": ["bastion stone"], "do": "Build a wall section of cast stone in the frame; the bolt called down onto its rod fuses the stone glassy and whole." },
+          { "t": "Annealing", "m": "annealing bed (the tier 3 core), away from water", "in": ["bastion stone"], "out": ["bastion stone"], "do": "Let the fused blocks cool slowly on the bed; pulled early, they crack." } ] },
+      "B": { "name": "The Spreading Ward", "tradeoff": "The storm-gem wears down with every block it reaches, a gap in the wall stops the spread, and the chill chamber's rime drains out of any open door while the seed sets.",
+        "steps": [
+          { "t": null, "m": "Diesel Generators compression mould (the tier 4 core)", "in": ["stone dust", "mortar"], "out": ["cast stone"], "do": "Press the wall's blocks from stone dust and mortar." },
+          { "t": "Congelation", "m": "Create compactor on a chill heat (core) in a closed chill chamber fed with rime", "in": ["stone dust", "quicklime", "water", "rime"], "out": ["bastion stone"], "do": "Pool rime round the compactor in a closed chamber, where the chill heat reads it, and set a single seed stone from slurry; a door left open drains the rime and the set fails." },
+          { "t": "Catalyst Multiplication", "m": "by hand: the player touches the wall with a storm-charged gem, whose charge counts down; a block right-click script spreads the change", "in": ["cast stone", "bastion stone", "storm-charged gem"], "out": ["bastion stone"], "do": "Build a wall of cast stone round the seed stone and touch it with the storm-gem; the ward runs through every touching block and turns the wall to bastion stone." } ] } }
+  ]
+}

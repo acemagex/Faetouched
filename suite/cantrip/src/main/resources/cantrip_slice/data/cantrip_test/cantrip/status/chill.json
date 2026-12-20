@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "stacking": "refresh",
+  "duration": 100,
+  "mob_effects": [
+    {
+      "effect": "minecraft:slowness",
+      "amplifier": 0
+    }
+  ]
+}

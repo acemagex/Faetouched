@@ -1,0 +1,6 @@
+{
+  "type": "all",
+  "conditions": [
+    { "type": "qualia:quale_is", "quale": "mypack:cut" }
+  ]
+}

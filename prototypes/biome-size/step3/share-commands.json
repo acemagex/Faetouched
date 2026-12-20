@@ -1,0 +1,1 @@
+[{"cmd": "biome share", "waitFor": "\\[biomeshare\\] \\d+ samples in", "failOn": "An unexpected error occurred trying to execute that command|A player is required to run this command here|threw an exception|Unknown or incomplete command|Unknown command|Incorrect argument for command", "timeoutMin": 30}]

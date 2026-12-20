@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:zombie"
+  ],
+  "immunities": {
+    "cantrip:fire": "high"
+  }
+}

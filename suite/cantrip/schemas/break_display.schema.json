@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip break display file",
+  "description": "A break display: data/<namespace>/cantrip/break_display/<path>.json. How a break meter is shown on its creature; one for the pack (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many equal steps the meter shows in (default 4)."
+    },
+    "on_fill": {
+      "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome",
+      "description": "Run on the creature when its fill crosses a step, with the number cantrip:break_step (0 to steps)."
+    },
+    "on_break": {
+      "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome",
+      "description": "Run when it is broken."
+    },
+    "on_end": {
+      "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome",
+      "description": "Run when the break ends."
+    }
+  }
+}

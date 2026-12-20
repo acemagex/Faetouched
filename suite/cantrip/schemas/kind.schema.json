@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip kind file",
+  "description": "A Kind: data/<namespace>/cantrip/kind/<path>.json. A creature has one, and its immunities stand in place of the creature's whole resistance. Needs a Cantrip tag of kind creature_kind under the same ID (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/entityId"
+      },
+      "description": "Entity type IDs (checked), or entity type tags with a leading # (not checked), that have this Kind when no Species names them."
+    },
+    "priority": {
+      "type": "integer",
+      "description": "Which Kind an entity type two files name has: the higher, then the lower ID (default 0)."
+    },
+    "immunities": {
+      "type": "object",
+      "description": "Element ID to the value that stands in place of the creature's total: 100 is immunity, past 100 heals.",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -1000,
+        "maximum": 1000
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/trigger"
+      },
+      "description": "Its creatures' reactions. They have no spell behind them, so a damage piece names its element and amount, and a heal its amount."
+    }
+  }
+}

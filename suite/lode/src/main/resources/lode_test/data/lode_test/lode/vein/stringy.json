@@ -1,0 +1,15 @@
+{
+  "chance": 1,
+  "count": 6,
+  "size": { "min": 12, "typical": 12, "max": 12 },
+  "height": { "min": -30, "max": -26 },
+  "biomes": "#minecraft:is_overworld",
+  "hosts": [
+    { "host": "minecraft:stone", "vein": "minecraft:redstone_block" },
+    { "host": "minecraft:deepslate", "vein": "minecraft:redstone_block" }
+  ],
+  "spacing": 3,
+  "cover": 1,
+  "shape": "stringy",
+  "tries": 64
+}

@@ -1,0 +1,29 @@
+filename = 'BetterNether-21.0.35.jar'
+name = 'Better Nether'
+side = ''
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '21.0.35'
+
+[download]
+hash = 'ea9b7d56e3eee620da81f52eabd3d6e7340b4e54059b1f6878e96ad6127dfc5bfa676862052640f23fa1707d196d58b6e25307b0ca6f8fb5c2e4241d3850e1bb'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/fxX3RlL5/versions/l6gxiMBY/BetterNether-21.0.35.jar'
+
+[update.modrinth]
+mod-id = 'fxX3RlL5'
+version = 'l6gxiMBY'
+
+[[x-prismlauncher-dependencies]]
+addonId = '7bdKEtKC'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'HZmhgdJk'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'R8uGDQpB'
+type = 'REQUIRED'

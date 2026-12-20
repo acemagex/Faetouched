@@ -1,0 +1,21 @@
+// Compare a step 4 run (default share-s4) with the forecast, over the 109 surface land biomes.
+const fs = require('fs'); const path = require('path');
+const dir = path.dirname(__filename);
+const R = 'C:/Users/Ace/AppData/Roaming/PrismLauncher/instances/Faetouched/minecraft/local/';
+const run = process.argv[2] || 'share-s4';
+const load = (t) => Object.fromEntries(JSON.parse(fs.readFileSync(R + 'size-tests/' + t + '/biome-share.json', 'utf8')).biomes.map((b) => [b.biome, b.percent]));
+const h = load(run);
+const fc = JSON.parse(fs.readFileSync(path.join(dir, 's4-forecast.json'), 'utf8'));
+const kept = Object.keys(fc);
+const land = kept.reduce((s, b) => s + (h[b] || 0), 0); const eq = land / kept.length;
+const m = Object.fromEntries(kept.map((b) => [b, (h[b] || 0) / eq]));
+const v = Object.values(m);
+console.log(run, 'eq', eq.toFixed(3), JSON.stringify({ within: v.filter((q) => q >= 0.5 && q <= 2).length, under: v.filter((q) => q < 0.5).length, over: v.filter((q) => q > 2).length, over15: v.filter((q) => q > 1.5).length }));
+const targets = new Set(JSON.parse(fs.readFileSync(path.join(dir, 'inj-map.json'), 'utf8')).map((r) => r.target));
+console.log('disabled targets showing:', Object.entries(h).filter(([b, p]) => targets.has(b) && p > 0.02).map((x) => x.join(' ')).join(', ') || 'none');
+const off = kept.filter((b) => Math.abs(Math.log(Math.max(m[b], 0.02) / Math.max(fc[b], 0.02))) > Math.log(1.4)).map((b) => `${b} ${fc[b].toFixed(2)}->${m[b].toFixed(2)}`);
+console.log('off by >1.4x:', off.length, off.join(', '));
+const s = Object.entries(m).sort((a, b) => a[1] - b[1]);
+console.log('lowest:', s.slice(0, 10).map(([b, q]) => `${b} ${q.toFixed(2)}`).join(', '));
+console.log('highest:', s.slice(-10).reverse().map(([b, q]) => `${b} ${q.toFixed(2)}`).join(', '));
+fs.writeFileSync(path.join(dir, run + '-measured.json'), JSON.stringify(m, null, 1));

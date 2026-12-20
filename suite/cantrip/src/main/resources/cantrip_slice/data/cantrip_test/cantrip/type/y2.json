@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:silverfish"
+  ],
+  "resistances": {
+    "cantrip:dark": 75,
+    "cantrip:holy": -50
+  }
+}

@@ -1,0 +1,18 @@
+check 1: 1 wrong, 0 to look at
+  wrong  the file: not JSON: Unexpected token '?', "?{?  "form"... is not valid JSON
+check 2: 3 wrong, 2 to look at
+  wrong  toll: can run out of time and has no "otherwise", nor has any state around it
+  wrong  toll: goes somewhere, and no "ways" says how it may go
+  wrong  attack.walk: goes somewhere, and no "ways" says how it may go
+  look   numbers.toll_rest: is used nowhere
+  look   numbers.toll_wait: is used nowhere
+check 3: 2 wrong, 0 to look at
+  wrong  toll: goes somewhere, and no door here or around it asks whether going == 'no_way'
+  wrong  attack.walk: goes somewhere, and no door here or around it asks whether going == 'no_way'
+check 4: 2 wrong, 0 to look at
+  wrong  toll.go[1]: "going == 'no_way'" there is no "going". There are: time_here, stone_above, wake_below, toll_range, toll_rest, toll_wait, close_range, throw_beyond, leave_beyond, stone_damage, club_damage, passer, prey, gap, light, paid
+  wrong  attack.walk.go[3]: "going == 'no_way'" there is no "going". There are: time_here, stone_above, wake_below, toll_range, toll_rest, toll_wait, close_range, throw_beyond, leave_beyond, stone_damage, club_damage, passer, prey, gap, light, paid
+check 5: 0 wrong, 1 to look at
+  look   toll.go[1]: and wait.go[1] can both be open at once: it would go to and fro every tick. Leave a gap between the two numbers, or ask for time_here in one
+check 6: 0 wrong, 0 to look at
+

@@ -1,0 +1,15 @@
+{
+  "logs": [
+    { "path": "minecraft/logs/kubejs/startup.log", "include": ["\\b(ERR|ERROR)\\b"] },
+    { "path": "minecraft/logs/kubejs/server.log", "include": ["\\b(ERR|ERROR)\\b", "\\[dump\\] .*(failed|could not)"] },
+    { "path": "minecraft/logs/kubejs/client.log", "include": ["\\b(ERR|ERROR)\\b"] },
+    {
+      "path": "minecraft/logs/latest.log",
+      "include": ["/(ERROR|FATAL)\\].*kubejs", "Exception in server tick loop", "Encountered an unexpected exception", "Crash report saved", "Failed to load datapacks", "Couldn't parse data file"],
+      "exclude": ["\\[DUMP\\]", "Couldn't load tag everycomp:"]
+    }
+  ],
+  "crashDir": "minecraft/crash-reports",
+  "pollMs": 4000,
+  "maxLines": 30
+}

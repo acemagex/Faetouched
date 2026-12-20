@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:feather"
+  ],
+  "effect": "cantrip_test:chain",
+  "do": [
+    {
+      "piece": "cantrip:status",
+      "status": "cantrip_test:cut_l"
+    }
+  ]
+}

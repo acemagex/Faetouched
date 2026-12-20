@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session history</title>
+<!-- The page behind /timeline (tools/histogram.js, B-084; /histogram until B-088). The data is filled in where the
+     placeholder sits; colours follow the dataviz skill's reference palette, slots 1-5. -->
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --surface-2: #f2f1ee;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #7a7974;
+    --grid: #e6e5e1;
+    --focus: #2a78d6;
+    --series-0: #2a78d6;
+    --series-1: #eb6834;
+    --series-2: #1baf7a;
+    --series-3: #eda100;
+    --series-4: #e87ba4;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --surface-2: #242423;
+      --text-primary: #f0efec;
+      --text-secondary: #c3c2b7;
+      --text-muted: #8f8e86;
+      --grid: #2f2f2d;
+      --focus: #3987e5;
+      --series-0: #3987e5;
+      --series-1: #d95926;
+      --series-2: #199e70;
+      --series-3: #c98500;
+      --series-4: #d55181;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body.viz-root { background: var(--surface-1); color: var(--text-primary); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { padding: 20px 24px 40px; max-width: 1600px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 2px; font-weight: 600; }
+  .sub { color: var(--text-secondary); margin: 0 0 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--grid); background: var(--surface-1); color: var(--text-primary); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .chip[aria-pressed="false"] { color: var(--text-muted); }
+  .chip[aria-pressed="false"] .sw { opacity: .25; }
+  .chip .n { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+  input[type=search] { font: inherit; padding: 5px 10px; border: 1px solid var(--grid); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); min-width: 260px; }
+  .spacer { flex: 1; }
+  button.plain { font: inherit; border: 1px solid var(--grid); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+  .chart-wrap { overflow-x: auto; padding-bottom: 4px; }
+  .chart { position: relative; display: flex; align-items: flex-end; gap: 2px; padding-left: 28px; }
+  .grid-line { position: absolute; left: 28px; right: 0; border-top: 1px solid var(--grid); pointer-events: none; }
+  .grid-label { position: absolute; left: 0; width: 22px; text-align: right; transform: translateY(-50%); color: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .day { position: relative; display: flex; flex-direction: column-reverse; gap: 2px; flex: none; cursor: pointer; padding-top: 6px; }
+  .day.today::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--text-muted); border-radius: 1px; }
+  .day.selected { background: var(--surface-2); border-radius: 4px 4px 0 0; }
+  .blk { display: block; width: 100%; border: 0; padding: 0; border-radius: 2px; cursor: pointer; }
+  .day .blk:last-child { border-top-left-radius: 4px; border-top-right-radius: 4px; }
+  .blk.dim { opacity: .14; }
+  .blk:focus-visible, .blk.picked { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+  .axis { display: flex; gap: 2px; padding-left: 28px; margin-top: 8px; height: 30px; position: relative; }
+  .tick { flex: none; position: relative; font-size: 11px; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
+  .tick.monday { color: var(--text-secondary); }
+  .tick .mon { position: absolute; top: 15px; left: 0; white-space: nowrap; color: var(--text-secondary); font-weight: 600; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; max-width: min(720px, 90vw); background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid); border-radius: 8px; padding: 6px 10px; box-shadow: 0 4px 16px rgba(0,0,0,.18); display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tip .meta { color: var(--text-secondary); }
+  #tip .none { color: var(--text-muted); font-style: italic; }
+  #tip.wrap { white-space: normal; max-width: min(460px, 90vw); }
+  .tick { cursor: pointer; }
+  .daysum { margin: 0 6px 6px; max-width: 920px; }
+  .monthhead { font-size: 13px; color: var(--text-secondary); margin: 16px 0 4px; font-weight: 600; }
+  .dayrow { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; display: grid; grid-template-columns: 110px 90px 1fr; gap: 10px; align-items: baseline; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+  .dayrow:hover, .dayrow:focus-visible { background: var(--surface-2); }
+  .dayrow:focus-visible { outline: 2px solid var(--focus); }
+  .dayrow .d, .dayrow .n { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .dayrow .none { color: var(--text-muted); font-style: italic; }
+  section.list { margin-top: 22px; }
+  section.list h2 { font-size: 16px; margin: 0 0 8px; font-weight: 600; }
+  .daygroup h3 { font-size: 13px; color: var(--text-secondary); margin: 14px 0 4px; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 12px 48px 70px 150px 1fr; gap: 10px; align-items: baseline; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .row:hover { background: var(--surface-2); }
+  .row.picked { background: var(--surface-2); }
+  .row .sw { align-self: center; }
+  .row .t, .row .len { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .row .f { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.picked .s { white-space: normal; }
+  .row .none { color: var(--text-muted); font-style: italic; }
+  .detail { grid-column: 2 / -1; color: var(--text-secondary); font-size: 13px; padding: 4px 0 6px; }
+  .detail div { margin: 2px 0; }
+  .detail b { color: var(--text-primary); font-weight: 600; }
+  .detail code { user-select: all; font-size: 12px; }
+  .empty { color: var(--text-muted); }
+  /* Views (B-087): the timeline, the journal and the block chart. */
+  .views { display: inline-flex; border: 1px solid var(--grid); border-radius: 8px; overflow: hidden; margin-right: 6px; }
+  .view { font: inherit; border: 0; background: var(--surface-1); color: var(--text-secondary); padding: 4px 12px; cursor: pointer; }
+  .view + .view { border-left: 1px solid var(--grid); }
+  .view[aria-selected="true"] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+  .tl-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .tl-tools .hint { color: var(--text-muted); font-size: 12px; margin-left: 6px; }
+  .tl { position: relative; overflow: hidden; user-select: none; cursor: grab; border: 1px solid var(--grid); border-radius: 8px; touch-action: none; }
+  .tl.dragging { cursor: grabbing; }
+  .tl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tl-bg { position: absolute; inset: 0; pointer-events: none; }
+  .tl-axis, .tl-days, .tl-lanes { position: relative; }
+  .tl-shade { position: absolute; top: 0; bottom: 0; background: var(--surface-2); }
+  .tl-mid { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid); }
+  .tl-hr { position: absolute; top: 38px; bottom: 0; border-left: 1px dotted var(--grid); }
+  .tl-now { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--text-muted); }
+  .tl-axis { height: 38px; border-bottom: 1px solid var(--grid); }
+  .tl-lab { position: absolute; font-size: 11px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 4px; }
+  .tl-lab.top { top: 3px; color: var(--text-secondary); font-weight: 600; }
+  .tl-lab.bot { top: 20px; }
+  .tl-days { height: 42px; border-bottom: 1px solid var(--grid); }
+  .tl-day { position: absolute; top: 0; height: 36px; padding: 4px 6px 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; cursor: pointer; }
+  .tl-day:hover, .tl-day.selected { color: var(--text-primary); }
+  .tl-lanes { min-height: 40px; }
+  .tl-link { position: absolute; height: 2px; opacity: .45; pointer-events: none; }
+  .tl-bar { position: absolute; height: 12px; border: 0; padding: 0; border-radius: 3px; cursor: pointer; }
+  .tl-bar.dim, .tl-link.dim { opacity: .14; }
+  .tl-bar.picked, .tl-bar:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+  .tl-none { position: absolute; left: 12px; top: 10px; color: var(--text-muted); }
+  .jday h3 { font-size: 14px; color: var(--text-primary); margin: 16px 0 2px; font-weight: 600; }
+  .jrail { border-left: 2px solid var(--grid); margin-left: 5px; padding-left: 8px; }
+  .jrail .sw { border-radius: 50%; }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <h1>Session history</h1>
+  <p class="sub" id="sub"></p>
+  <div class="controls" id="controls">
+    <span class="views" role="tablist" aria-label="View">
+      <button class="view" type="button" role="tab" data-view="timeline">Timeline</button>
+      <button class="view" type="button" role="tab" data-view="journal">Journal</button>
+      <button class="view" type="button" role="tab" data-view="blocks">Blocks</button>
+    </span>
+    <span id="legend" style="display:contents"></span>
+    <span class="spacer"></span>
+    <input type="search" id="q" placeholder="Search summaries, titles and asks" aria-label="Search sessions">
+    <button class="plain" id="alldays" type="button">List every day</button>
+    <button class="plain" id="all" type="button">List every session</button>
+  </div>
+  <div class="tl-wrap" id="tlwrap">
+    <div class="tl-tools">
+      <button class="plain" type="button" data-range="day">Today</button>
+      <button class="plain" type="button" data-range="week">Week</button>
+      <button class="plain" type="button" data-range="month">Month</button>
+      <button class="plain" type="button" data-range="all">All</button>
+      <span class="hint">Wheel to zoom, drag to pan, double-click to zoom in; arrow keys and + or - when it has focus.</span>
+    </div>
+    <div class="tl" id="tl" role="group" aria-label="Timeline: each session's active stretches as bars"></div>
+  </div>
+  <div class="chart-wrap" id="chartwrap">
+    <div class="chart" id="chart" role="group" aria-label="Sessions per day, one block per session"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+  </div>
+  <section class="list" id="list" aria-live="polite"></section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+'use strict';
+const DATA = /*HISTOGRAM_DATA*/null;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+function fmtLen(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return '<1 min';
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + 'h' + pad(m % 60);
+}
+
+const sessions = DATA.sessions.map(s => Object.assign({}, s, { startD: new Date(s.start), endD: new Date(s.end) }))
+  .sort((a, b) => a.startD - b.startD);
+for (const s of sessions) {
+  s.day = dayKey(s.startD);
+  // Active stretches ([start ms, end ms]); the length shown is the time active, not first to last record.
+  if (!s.spans || !s.spans.length) s.spans = [[+s.startD, +s.endD]];
+  s.len = fmtLen(s.spans.reduce((n, sp) => n + sp[1] - sp[0], 0));
+  s.hay = [s.summary, s.title, s.folder, s.brief, s.ended].concat(s.asks).join(' ').toLowerCase();
+}
+const daySum = DATA.days || {};
+const shown = DATA.groups.map(() => true);
+let query = '';
+// listMode: null (the selected day, if any), 'sessions' (every session) or 'days' (every day's summary).
+let selectedDay = null, pickedId = null, listMode = null;
+
+// Days from the first session to today (local time), empty days included.
+const days = [];
+if (sessions.length) {
+  const d = new Date(sessions[0].startD.getFullYear(), sessions[0].startD.getMonth(), sessions[0].startD.getDate());
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const last = new Date(Math.max(today, new Date(sessions[sessions.length - 1].startD.toDateString())));
+  while (d <= last) { days.push(new Date(d)); d.setDate(d.getDate() + 1); }
+}
+const byDay = new Map(days.map(d => [dayKey(d), []]));
+for (const s of sessions) byDay.get(s.day).push(s);
+
+const visible = s => shown[s.group];
+const matches = s => !query || s.hay.includes(query);
+const lineText = s => s.summary || s.title || (s.asks[0] || s.brief || '(no words of its own)');
+
+// Header and legend.
+const summed = sessions.filter(s => s.summary).length;
+const built = new Date(DATA.builtAt);
+$('sub').textContent = sessions.length + ' sessions over ' + days.length + ' days · ' + summed + ' summarised' +
+  (summed < sessions.length ? ' (' + (sessions.length - summed) + ' waiting for a summary)' : '') +
+  ' · ' + [...byDay.keys()].filter(k => daySum[k]).length + ' of ' + [...byDay.values()].filter(l => l.length).length + ' days summarised · built ' + hhmm(built);
+DATA.groups.forEach((g, i) => {
+  const n = sessions.filter(s => s.group === i).length;
+  if (!n) return;
+  const b = el('button', 'chip'); b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+  const sw = el('span', 'sw'); sw.style.background = 'var(--series-' + i + ')';
+  b.append(sw, el('span', '', g), el('span', 'n', String(n)));
+  b.addEventListener('click', () => { shown[i] = !shown[i]; b.setAttribute('aria-pressed', String(shown[i])); draw(); });
+  $('legend').append(b);
+});
+// A search lists matching sessions, so it leaves the days list (and the buttons say so).
+$('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); if (query && listMode === 'days') listMode = null; updateAllButton(); draw(); });
+$('all').addEventListener('click', () => { listMode = listMode === 'sessions' ? null : 'sessions'; selectedDay = null; draw(); updateAllButton(); });
+// The days list ignores the search, so opening it clears the search box.
+$('alldays').addEventListener('click', () => {
+  listMode = listMode === 'days' ? null : 'days'; selectedDay = null;
+  if (listMode === 'days' && query) { query = ''; $('q').value = ''; }
+  draw(); updateAllButton();
+});
+function updateAllButton() {
+  $('all').textContent = listMode === 'sessions' ? 'Hide the full list' : 'List every session';
+  $('alldays').textContent = listMode === 'days' ? 'Hide the days' : 'List every day';
+}
+function pickDay(key) { selectedDay = key; pickedId = null; listMode = null; updateAllButton(); draw(); }
+const longDate = d => WEEKDAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_LONG[d.getMonth()];
+const countText = n => n + (n === 1 ? ' session' : ' sessions');
+
+// Tooltip: one line per session.
+const tip = $('tip');
+function showTip(s, x, y) {
+  tip.textContent = '';
+  const sw = el('span', 'sw'); sw.style.background = 'var(--series-' + s.group + ')'; sw.style.marginRight = '6px';
+  const meta = el('span', 'meta', WEEKDAYS[s.startD.getDay()] + ' ' + s.startD.getDate() + ' ' + MONTHS[s.startD.getMonth()] + ' ' + hhmm(s.startD) + ' · ' + s.len + ' · ' + s.folder + ' — ');
+  const txt = s.summary ? el('span', '', s.summary) : el('span', 'none', lineText(s) + ' (no summary yet)');
+  tip.append(sw, meta, txt);
+  placeTip(x, y, false);
+}
+// The day's tooltip: its summary, wrapped (it runs to two sentences).
+function showDayTip(key, x, y) {
+  tip.textContent = '';
+  const d = new Date(key + 'T00:00:00');
+  const n = byDay.get(key).length;
+  tip.append(el('span', 'meta', WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + countText(n) + ' — '),
+    daySum[key] ? el('span', '', daySum[key]) : el('span', 'none', n ? noDaySum(key) : 'no sessions'));
+  placeTip(x, y, true);
+}
+// Days are summarised automatically once they are over (B-093), so today never has one yet.
+const noDaySum = key => key === dayKey(new Date()) ? 'summarised once the day is over' : 'no day summary yet';
+function placeTip(x, y, wrap) {
+  tip.classList.toggle('wrap', wrap);
+  tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  const left = Math.min(x + 14, window.innerWidth - r.width - 8);
+  const top = y + 18 + r.height > window.innerHeight ? y - r.height - 12 : y + 18;
+  tip.style.left = Math.max(8, left) + 'px';
+  tip.style.top = top + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+
+// Views: the timeline (the default), the journal and the block chart; the URL's #hash keeps the pick.
+const VIEWS = ['timeline', 'journal', 'blocks'];
+let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'timeline';
+function setView(v) { view = v; history.replaceState(null, '', '#' + v); applyView(); hideTip(); draw(); }
+function applyView() {
+  document.querySelectorAll('.view').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  $('tlwrap').hidden = view !== 'timeline';
+  $('chartwrap').hidden = view !== 'blocks';
+  $('alldays').hidden = $('all').hidden = view === 'journal';
+}
+document.querySelectorAll('.view').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+function drawView() { if (view === 'blocks') drawChart(); else if (view === 'timeline') drawTimeline(); }
+function draw() { drawView(); drawList(); }
+
+// ---- The timeline (B-087): one time axis, each session's active stretches as bars in lanes. ----
+const HOUR = 3600e3, DAY = 24 * HOUR;
+const nowMs = Date.now();
+const tlFirst = sessions.length ? Math.min(...sessions.map(s => s.spans[0][0])) : nowMs - 7 * DAY;
+const tlBounds = [tlFirst - 6 * HOUR, nowMs + 6 * HOUR];
+const RANGES = {
+  day: () => { const d = new Date(); d.setHours(0, 0, 0, 0); return [+d, +d + DAY]; },
+  week: () => [nowMs - 7 * DAY, nowMs + 3 * HOUR],
+  month: () => [nowMs - 30 * DAY, nowMs + 12 * HOUR],
+  all: () => tlBounds.slice(),
+};
+let tlView = RANGES.week();
+let tlFrame = 0;
+function setTlView(t0, t1) {
+  const full = tlBounds[1] - tlBounds[0];
+  const w = Math.min(Math.max(t1 - t0, 20 * 60e3), full);
+  if (w !== t1 - t0) { const c = (t0 + t1) / 2; t0 = c - w / 2; }
+  t0 = Math.min(Math.max(t0, tlBounds[0]), tlBounds[1] - w);
+  tlView = [t0, t0 + w];
+  if (!tlFrame) tlFrame = requestAnimationFrame(() => { tlFrame = 0; drawTimeline(); });
+}
+document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => { const r = RANGES[b.dataset.range](); setTlView(r[0], r[1]); }));
+
+// Lanes: each shown session keeps one lane for its whole life (first stretch to last), so panning
+// never reshuffles them. Packed once per set of shown groups.
+let laneCache = { key: '', lane: new Map() };
+function lanes() {
+  const key = shown.join();
+  if (laneCache.key === key) return laneCache.lane;
+  const ends = [], lane = new Map();
+  for (const s of sessions.filter(visible)) {
+    const a = s.spans[0][0], b = s.spans[s.spans.length - 1][1];
+    let i = ends.findIndex(e => e + 10 * 60e3 <= a);
+    if (i < 0) { i = ends.length; ends.push(0); }
+    ends[i] = b;
+    lane.set(s.id, i);
+  }
+  laneCache = { key, lane };
+  return lane;
+}
+
+function drawTimeline() {
+  const tl = $('tl');
+  tl.textContent = '';
+  const W = tl.clientWidth;
+  if (!W) return;
+  const [t0, t1] = tlView;
+  const k = W / (t1 - t0);
+  const X = t => (t - t0) * k;
+  const bg = el('div', 'tl-bg'), axis = el('div', 'tl-axis'), band = el('div', 'tl-days'), lanesEl = el('div', 'tl-lanes');
+  const pxDay = DAY * k;
+  const step = [1, 2, 3, 6, 12].find(h => h * HOUR * k >= 48); // hour labels, when they fit
+  const put = (parent, cls, text, x) => { const e = el('div', cls, text); e.style.left = x + 'px'; parent.append(e); return e; };
+  let lastMonth = -1;
+  for (const d = new Date(t0 - DAY); +d < t1; ) {
+    d.setHours(0, 0, 0, 0);
+    const next = new Date(d); next.setDate(d.getDate() + 1);
+    const a = Math.max(X(+d), 0), b = Math.min(X(+next), W);
+    const key = dayKey(d);
+    if (b > 0 && a < W) {
+      if (d.getDay() === 0 || d.getDay() === 6) { const sh = put(bg, 'tl-shade', undefined, a); sh.style.width = (b - a) + 'px'; }
+      if (X(+d) >= 0 && pxDay >= 4) put(bg, 'tl-mid', undefined, X(+d));
+      // Top row: the date when a day is wide enough, else the month at its start.
+      if (pxDay >= 70) { if (b - a >= 60) put(axis, 'tl-lab top', WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()], a); }
+      else if (d.getMonth() !== lastMonth && (d.getDate() === 1 || lastMonth === -1)) put(axis, 'tl-lab top', MONTHS_LONG[d.getMonth()] + ' ' + d.getFullYear(), a);
+      lastMonth = d.getMonth();
+      // Bottom row: hours inside a day, or day numbers.
+      if (step) {
+        for (let h = step; h < 24; h += step) {
+          const t = new Date(d); t.setHours(h);
+          const x = X(+t);
+          if (x < 0 || x > W) continue;
+          put(axis, 'tl-lab bot', pad(h) + ':00', x);
+          put(bg, 'tl-hr', undefined, x);
+        }
+      } else if (X(+d) >= 0 && (pxDay >= 22 || (d.getDay() === 1 && pxDay * 7 >= 22))) put(axis, 'tl-lab bot', String(d.getDate()), X(+d));
+      // The day's summary across its width.
+      if (byDay.has(key) && b - a >= 24) {
+        const c = put(band, 'tl-day' + (key === selectedDay ? ' selected' : ''), b - a >= 90 ? (daySum[key] || '') : '', a);
+        c.style.width = (b - a) + 'px';
+        c.addEventListener('mousemove', e => showDayTip(key, e.clientX, e.clientY));
+        c.addEventListener('mouseleave', hideTip);
+        c.addEventListener('click', () => pickDay(key));
+      }
+    }
+    d.setTime(+next);
+  }
+  if (nowMs >= t0 && nowMs <= t1) put(bg, 'tl-now', undefined, X(nowMs));
+  // Bars: every stretch of every shown session in view, a faint line joining a session's stretches.
+  const lane = lanes();
+  let maxLane = -1;
+  for (const s of sessions) {
+    if (!visible(s)) continue;
+    const first = s.spans[0][0], last = s.spans[s.spans.length - 1][1];
+    if (last < t0 || first > t1) continue;
+    const ln = lane.get(s.id);
+    maxLane = Math.max(maxLane, ln);
+    const y = 8 + ln * 16;
+    const dim = !matches(s);
+    const colour = 'var(--series-' + s.group + ')';
+    if (s.spans.length > 1) {
+      const a = Math.max(X(first), -2), b = Math.min(X(last), W + 2);
+      const l = put(lanesEl, 'tl-link' + (dim ? ' dim' : ''), undefined, a);
+      l.style.top = (y + 5) + 'px'; l.style.width = (b - a) + 'px'; l.style.background = colour;
+    }
+    for (const [sa, sb] of s.spans) {
+      if (sb < t0 || sa > t1) continue;
+      const a = Math.max(X(sa), -4), b = Math.min(X(sb), W + 4);
+      const bar = el('button', 'tl-bar' + (dim ? ' dim' : '') + (s.id === pickedId ? ' picked' : ''));
+      bar.type = 'button';
+      bar.style.left = a + 'px'; bar.style.width = Math.max(3, b - a) + 'px'; bar.style.top = y + 'px'; bar.style.background = colour;
+      bar.setAttribute('aria-label', hhmm(new Date(sa)) + ', ' + s.len + ', ' + s.folder + ': ' + lineText(s));
+      bar.addEventListener('mousemove', e => { if (!tlDrag || !tlDrag.moved) showTip(s, e.clientX, e.clientY); });
+      bar.addEventListener('mouseleave', hideTip);
+      bar.addEventListener('focus', () => { const r = bar.getBoundingClientRect(); showTip(s, r.right, r.top); });
+      bar.addEventListener('blur', hideTip);
+      bar.addEventListener('click', () => { selectedDay = s.day; pickedId = s.id; listMode = null; updateAllButton(); draw(); });
+      lanesEl.append(bar);
+    }
+  }
+  lanesEl.style.height = Math.max(40, 12 + (maxLane + 1) * 16) + 'px';
+  if (maxLane < 0) lanesEl.append(el('div', 'tl-none', 'No sessions in this stretch.'));
+  tl.append(bg, axis, band, lanesEl);
+}
+
+// Zoom with the wheel around the pointer, pan by dragging or with a sideways wheel; keys when focused.
+const tlEl = $('tl');
+tlEl.tabIndex = 0;
+let tlDrag = null, tlSuppressClick = false;
+tlEl.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = tlEl.getBoundingClientRect(), [t0, t1] = tlView, w = t1 - t0;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const dt = e.deltaX / r.width * w; setTlView(t0 + dt, t1 + dt); return; }
+  const f = Math.exp(e.deltaY * 0.0015), at = t0 + (e.clientX - r.left) / r.width * w;
+  setTlView(at - (at - t0) * f, at + (t1 - at) * f);
+}, { passive: false });
+tlEl.addEventListener('pointerdown', e => { if (e.button === 0) tlDrag = { x: e.clientX, view: tlView.slice(), moved: false, id: e.pointerId }; });
+tlEl.addEventListener('pointermove', e => {
+  if (!tlDrag) return;
+  const dx = e.clientX - tlDrag.x;
+  if (!tlDrag.moved) {
+    if (Math.abs(dx) < 4) return;
+    tlDrag.moved = true; tlEl.setPointerCapture(tlDrag.id); tlEl.classList.add('dragging'); hideTip();
+  }
+  const w = tlDrag.view[1] - tlDrag.view[0], dt = -dx / tlEl.clientWidth * w;
+  setTlView(tlDrag.view[0] + dt, tlDrag.view[1] + dt);
+});
+const tlEndDrag = () => {
+  if (tlDrag && tlDrag.moved) { tlEl.classList.remove('dragging'); tlSuppressClick = true; setTimeout(() => { tlSuppressClick = false; }, 0); }
+  tlDrag = null;
+};
+tlEl.addEventListener('pointerup', tlEndDrag);
+tlEl.addEventListener('pointercancel', tlEndDrag);
+tlEl.addEventListener('click', e => { if (tlSuppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+tlEl.addEventListener('dblclick', e => {
+  const r = tlEl.getBoundingClientRect(), [t0, t1] = tlView, at = t0 + (e.clientX - r.left) / r.width * (t1 - t0);
+  setTlView(at - (at - t0) / 2, at + (t1 - at) / 2);
+});
+tlEl.addEventListener('keydown', e => {
+  const [t0, t1] = tlView, w = t1 - t0, c = (t0 + t1) / 2;
+  if (e.key === 'ArrowLeft') setTlView(t0 - w / 5, t1 - w / 5);
+  else if (e.key === 'ArrowRight') setTlView(t0 + w / 5, t1 + w / 5);
+  else if (e.key === '+' || e.key === '=') setTlView(c - w / 4, c + w / 4);
+  else if (e.key === '-') setTlView(c - w, c + w);
+  else return;
+  e.preventDefault();
+});
+
+function drawChart() {
+  const chart = $('chart'), axis = $('axis');
+  chart.textContent = ''; axis.textContent = '';
+  const counts = days.map(d => byDay.get(dayKey(d)).filter(visible).length);
+  const max = Math.max(1, ...counts);
+  const avail = Math.max(600, document.querySelector('main').clientWidth - 40);
+  const colW = Math.max(12, Math.min(30, Math.floor(avail / Math.max(1, days.length)) - 2));
+  const blkH = Math.max(5, Math.min(18, Math.floor(420 / max) - 2));
+  const plotH = max * (blkH + 2) + 6;
+  chart.style.height = plotH + 'px';
+  // Recessive grid every 5 or 10 sessions.
+  const step = max > 40 ? 10 : 5;
+  for (let v = step; v <= max; v += step) {
+    const y = plotH - v * (blkH + 2);
+    const line = el('div', 'grid-line'); line.style.top = y + 'px';
+    const lab = el('div', 'grid-label', String(v)); lab.style.top = y + 'px';
+    chart.append(line, lab);
+  }
+  const todayKey = dayKey(new Date());
+  let lastMonth = -1;
+  days.forEach(d => {
+    const key = dayKey(d);
+    const col = el('div', 'day'); col.style.width = colW + 'px'; col.style.height = plotH + 'px';
+    if (key === todayKey) col.classList.add('today');
+    if (key === selectedDay) col.classList.add('selected');
+    col.addEventListener('click', e => { if (e.target === col) pickDay(key); });
+    // The empty space above a day's blocks shows the day's summary.
+    col.addEventListener('mousemove', e => { if (e.target === col) showDayTip(key, e.clientX, e.clientY); });
+    col.addEventListener('mouseleave', hideTip);
+    for (const s of byDay.get(key).filter(visible)) {
+      const b = el('button', 'blk'); b.type = 'button';
+      b.style.height = blkH + 'px';
+      b.style.background = 'var(--series-' + s.group + ')';
+      if (!matches(s)) b.classList.add('dim');
+      if (s.id === pickedId) b.classList.add('picked');
+      b.setAttribute('aria-label', hhmm(s.startD) + ', ' + s.len + ', ' + s.folder + ': ' + lineText(s));
+      b.addEventListener('mousemove', e => showTip(s, e.clientX, e.clientY));
+      b.addEventListener('mouseleave', hideTip);
+      b.addEventListener('focus', () => { const r = b.getBoundingClientRect(); showTip(s, r.right, r.top); });
+      b.addEventListener('blur', hideTip);
+      b.addEventListener('click', () => { selectedDay = key; pickedId = s.id; listMode = null; updateAllButton(); draw(); });
+      col.append(b);
+    }
+    chart.append(col);
+    const t = el('div', 'tick' + (d.getDay() === 1 ? ' monday' : ''), colW >= 16 || d.getDay() === 1 ? String(d.getDate()) : '');
+    t.style.width = colW + 'px';
+    t.addEventListener('mousemove', e => showDayTip(key, e.clientX, e.clientY));
+    t.addEventListener('mouseleave', hideTip);
+    t.addEventListener('click', () => pickDay(key));
+    if (d.getMonth() !== lastMonth) { t.append(el('span', 'mon', MONTHS[d.getMonth()])); lastMonth = d.getMonth(); }
+    axis.append(t);
+  });
+}
+
+function row(s) {
+  const r = el('div', 'row' + (s.id === pickedId ? ' picked' : ''));
+  const sw = el('span', 'sw'); sw.style.background = 'var(--series-' + s.group + ')';
+  r.append(sw, el('span', 't', hhmm(s.startD)), el('span', 'len', s.len), el('span', 'f', s.folder),
+    s.summary ? el('span', 's', s.summary) : el('span', 's none', lineText(s) + ' (no summary yet)'));
+  r.addEventListener('click', () => { pickedId = pickedId === s.id ? null : s.id; draw(); });
+  if (s.id === pickedId) {
+    const d = el('div', 'detail');
+    const line = (label, text) => { const x = el('div'); x.append(el('b', '', label + ' '), document.createTextNode(text)); d.append(x); };
+    if (s.title) line('Title:', s.title);
+    line('Ran:', hhmm(s.startD) + ' to ' + hhmm(s.endD) + (s.endD.toDateString() !== s.startD.toDateString() ? ' (' + s.endD.getDate() + ' ' + MONTHS[s.endD.getMonth()] + ')' : '') +
+      ' · ' + s.len + ' active' + (s.spans.length > 1 ? ' in ' + s.spans.length + ' stretches' : '') +
+      ' · ' + s.authorMessages + ' messages from you · ' + s.commits + ' commits');
+    s.asks.forEach((a, i) => line(i ? 'Then:' : 'You asked:', a));
+    if (!s.asks.length && s.brief) line('Brief:', s.brief);
+    if (s.ended) line('Ended with:', s.ended);
+    const idl = el('div'); idl.append(el('b', '', 'Id:'), document.createTextNode(' '), el('code', '', s.id)); d.append(idl);
+    r.append(d);
+  }
+  return r;
+}
+
+function drawList() {
+  const list = $('list');
+  list.textContent = '';
+  if (view === 'journal') { drawJournal(list); return; }
+  if (listMode === 'days' && !query) { drawDays(list); return; }
+  let keys;
+  if (listMode === 'sessions' || query) keys = [...byDay.keys()].reverse();
+  else if (selectedDay) keys = [selectedDay];
+  else {
+    list.append(el('p', 'empty', view === 'timeline'
+      ? 'Hover a bar for its session, or the summary band for the day. Click one to list that day here. Search lists every match.'
+      : 'Hover a block for its line, or the space above a day (or its date) for the day. Click one to list that day here. Search lists every match.'));
+    return;
+  }
+  let total = 0;
+  const groups = [];
+  for (const k of keys) {
+    const items = byDay.get(k).filter(s => visible(s) && matches(s));
+    if (!items.length) continue;
+    total += items.length;
+    const d = new Date(k + 'T00:00:00');
+    const g = el('div', 'daygroup');
+    g.append(el('h3', '', longDate(d) + ' · ' + countText(items.length)));
+    if (daySum[k]) g.append(el('p', 'daysum', daySum[k]));
+    items.forEach(s => g.append(row(s)));
+    groups.push(g);
+  }
+  const head = query ? total + ' sessions match "' + query + '"' : listMode === 'sessions' ? 'Every session, newest day first' : 'That day';
+  list.append(el('h2', '', head));
+  if (!groups.length) list.append(el('p', 'empty', 'Nothing here with the current filters.'));
+  groups.forEach(g => list.append(g));
+}
+
+// Every day with a session in the shown groups, newest first: its date, count and summary.
+function drawDays(list) {
+  list.append(el('h2', '', 'Every day, newest first'));
+  let lastMonth = '';
+  let any = false;
+  for (const k of [...byDay.keys()].reverse()) {
+    const n = byDay.get(k).filter(visible).length;
+    if (!n) continue;
+    any = true;
+    const d = new Date(k + 'T00:00:00');
+    const month = MONTHS_LONG[d.getMonth()] + ' ' + d.getFullYear();
+    if (month !== lastMonth) { list.append(el('div', 'monthhead', month)); lastMonth = month; }
+    const r = el('button', 'dayrow'); r.type = 'button';
+    r.append(el('span', 'd', WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]), el('span', 'n', countText(n)),
+      daySum[k] ? el('span', '', daySum[k]) : el('span', 'none', noDaySum(k)));
+    r.addEventListener('click', () => pickDay(k));
+    list.append(r);
+  }
+  if (!any) list.append(el('p', 'empty', 'Nothing here with the current filters.'));
+}
+
+// The journal: every day newest first, its summary heading its sessions along a rail.
+function drawJournal(list) {
+  list.append(el('h2', '', query ? 'Journal: sessions matching "' + query + '"' : 'Journal, newest first'));
+  let lastMonth = '', any = false;
+  for (const k of [...byDay.keys()].reverse()) {
+    const items = byDay.get(k).filter(s => visible(s) && matches(s));
+    if (!items.length) continue;
+    any = true;
+    const d = new Date(k + 'T00:00:00');
+    const month = MONTHS_LONG[d.getMonth()] + ' ' + d.getFullYear();
+    if (month !== lastMonth) { list.append(el('div', 'monthhead', month)); lastMonth = month; }
+    const g = el('div', 'jday');
+    g.append(el('h3', '', longDate(d) + ' · ' + countText(items.length)));
+    if (daySum[k]) g.append(el('p', 'daysum', daySum[k]));
+    const rail = el('div', 'jrail');
+    items.forEach(s => rail.append(row(s)));
+    g.append(rail);
+    list.append(g);
+  }
+  if (!any) list.append(el('p', 'empty', 'Nothing here with the current filters.'));
+}
+
+window.addEventListener('resize', drawView);
+applyView();
+draw();
+</script>
+</body>
+</html>

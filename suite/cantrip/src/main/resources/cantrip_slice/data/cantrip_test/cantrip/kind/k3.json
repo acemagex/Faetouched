@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:silverfish"
+  ],
+  "immunities": {
+    "cantrip:poison": 100
+  }
+}

@@ -1,0 +1,24 @@
+package dev.acemagex.heddle.api;
+
+/**
+ * What a pick in a mod's scenes means (H5): registered with {@code RegisterHeddleEvent.pickHandler} under the ID the
+ * mod's client puts its scenes under. Heddle calls it on the server thread after checking the report (the handler is
+ * registered; the player alive and not a spectator; the target in the player's level; the stroke's order; the rate;
+ * each sample within the reach this handler gives, plus a slack), so the handler decides only what the pick means,
+ * against its own record. Implemented by a mod; only default methods are ever added.
+ *
+ * <p>Since 0.10.0.
+ */
+public interface PickHandler {
+
+    /** A pick that passed Heddle's checks. */
+    void picked(PickEvent event);
+
+    /**
+     * How far this player may pick in this scene, in blocks from the eye: the game's block interaction range unless the
+     * mod says more (a scene's {@link Reach} must give the client the same figure).
+     */
+    default double reach(final ReachQuery query) {
+        return query.player().blockInteractionRange();
+    }
+}

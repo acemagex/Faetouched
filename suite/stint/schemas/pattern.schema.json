@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stint pattern file",
+  "description": "A pattern: data/<namespace>/stint/pattern/<path>.json, the cells a carver keeps of a log two blocks tall (suite/stint/docs/data-formats.md). Written by /stint pattern save. Not checked here: a layer begins at or above the end of the one before it, and the pattern has a cell.",
+  "type": "object",
+  "required": ["format", "resolution", "size", "layers"],
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "resolution": { "const": 16, "description": "Cells a block side." },
+    "size": { "const": [16, 32, 16], "description": "Cells along x, y and z." },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "Lowest first; a height no layer names is empty.",
+      "items": {
+        "type": "object",
+        "required": ["y", "rows"],
+        "additionalProperties": false,
+        "properties": {
+          "y": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0, "maximum": 32 }, "description": "From and to, the end not counted: every height between has these rows." },
+          "rows": { "type": "array", "minItems": 16, "maxItems": 16, "items": { "type": "string", "pattern": "^[#.]{16}$" }, "description": "One row for each z, 0 first; in a row one character for each x, 0 first: '#' a cell to keep, '.' none." }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^[a-z0-9_.-]+:[a-z0-9_./-]+$": { "description": "Another mod's key (a stave's school and slots): kept word for word by a save, never read by Stint." }
+  },
+  "additionalProperties": false
+}

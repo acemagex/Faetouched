@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle heddle:player_clock (saved form)",
+  "description": "The player's own clock as Heddle saves it on the player (Heddle 0.7.0, docs/activities.md): the clock's value at the moment the player's data was saved. NBT, shown here as JSON (numbers are NBT int and long). At login Heddle sets the clock's offset so it goes on from this value; a format it does not read starts the clock at 0, with an error in the log.",
+  "type": "object",
+  "required": ["format", "saved"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The saved form's format (an NBT int). Heddle 0.7.0 writes and reads 1." },
+    "saved": { "type": "integer", "minimum": 0, "description": "The clock's value in game ticks when the data was saved (an NBT long)." }
+  }
+}

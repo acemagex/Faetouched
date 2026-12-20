@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:zombie"
+  ],
+  "kind": "cantrip_test:k1",
+  "break": {
+    "share": 250
+  }
+}

@@ -1,0 +1,9 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "spikes", "type": "stint:set_props",
+      "settings": { "prop": { "model": "stint:heddle_prop/test" }, "count": 3, "grid": 3, "min_spacing": 0, "placement": "lenient", "take_back": false, "score": "accuracy", "layout": "sphere" } },
+    { "id": "chisel", "type": "stint:chisel", "ended_by": "hammer",
+      "settings": { "path": { "type": "stint:web", "along": "spikes" }, "tool": { "mines": "minecraft:iron_ore" } } },
+    { "id": "hammer", "type": "stint:hammer", "settings": { "props": "spikes", "blows": 3, "depth": 0.28125, "tool": { "mines": "minecraft:iron_ore" } } } ],
+  "yield": [ { "score": { "spikes": 1, "chisel": 1 }, "run": { "type": "stint:test_score" } } ] }

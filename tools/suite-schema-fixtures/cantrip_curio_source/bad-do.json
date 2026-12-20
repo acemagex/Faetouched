@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:diamond"
+  ],
+  "effect": "a:e",
+  "on": "hit",
+  "do": [
+    {
+      "piece": "cantrip:damage",
+      "element": "cantrip:fire",
+      "amount": 1
+    }
+  ]
+}

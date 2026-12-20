@@ -1,0 +1,15 @@
+{
+  "$comment": "Read by tools/suite-schemas.js (B-144): Lode's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it. Every *.schema.json in this folder is audited. world (rule 8, B-169): the keys the generator acts on in the world, each watched by a row in ../testing/world.json and broken by a fault in ../testing/world-faults.json (suite/lode/docs/testing.md, 'Rule 8').",
+  "kinds": {
+    "lode_vein": {
+      "schema": "vein.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/lode/vein",
+      "world": ["spacing", "size", "cover", "hosts", "height", "biomes", "chance", "count", "shape", "tries"]
+    },
+    "lode_rod": {
+      "schema": "rod.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/lode/rod",
+      "world": ["veins", "range", "over", "worked", "close", "blend"]
+    }
+  }
+}

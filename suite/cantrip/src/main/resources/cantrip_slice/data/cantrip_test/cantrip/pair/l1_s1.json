@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s1",
+  "glyph": "cantrip_test:l1",
+  "stats": {
+    "num_projectiles": {
+      "flat": 2
+    },
+    "damage": {
+      "flat": -2
+    }
+  },
+  "settings": {
+    "spread": 8
+  }
+}

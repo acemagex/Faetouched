@@ -1,0 +1,5 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint",
+      "settings": { "resolution": 16, "guide": { "workpiece": true } } } ] }

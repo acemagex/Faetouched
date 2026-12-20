@@ -1,0 +1,154 @@
+{
+  "format": 1,
+  "creature": "bridge troll (no entity ID given)",
+  "says": "A bridge troll: stone by day, waits by its bridge at night, asks a toll of travellers, then attacks those who do not pay.",
+  "body": "troll.body.json",
+  "start": "wait",
+
+  "numbers": {
+    "stone_above": { "value": 7, "says": "light above which it turns to stone (the designer)" },
+    "wake_below": { "value": 4, "says": "light below which it wakes (the designer)" },
+    "toll_range": { "value": 12, "says": "blocks at which a traveller is asked for the toll (the designer)" },
+    "toll_rest": { "value": 1200, "says": "ticks before it asks again: a minute (the designer)" },
+    "toll_wait": { "value": 200, "says": "ticks it waits for the toll: 10 seconds (the designer)" },
+    "close_range": { "value": 3, "says": "blocks at which it attacks a non-payer and clubs (the designer)" },
+    "throw_beyond": { "value": 6, "says": "blocks off beyond which it throws stones (the designer)" },
+    "leave_beyond": { "value": 24, "says": "blocks off at which it goes back to waiting (the designer)" },
+    "stone_damage": { "value": 4, "says": "half hearts a stone takes (NOT GIVEN: placeholder)" },
+    "club_damage": { "value": 6, "says": "half hearts a club blow takes (NOT GIVEN: placeholder)" }
+  },
+
+  "facts": {
+    "passer": { "type": "player_near", "stands": "toll_range", "crouches": "toll_range", "behind": "toll_range", "forgets": 0 },
+    "prey": { "type": "player_near", "stands": "leave_beyond", "crouches": "leave_beyond", "behind": "leave_beyond", "forgets": 0 },
+    "gap": { "type": "distance", "to": "prey" },
+    "going": { "type": "going" },
+    "light": { "type": "rule", "quantity": { "type": "light_level" } },
+    "paid": { "type": "rule", "condition": { "type": "faetouched:toll_paid" } }
+  },
+
+  "memory": {},
+
+  "anytime": [
+    { "to": "turning", "when": "light > stone_above" }
+  ],
+
+  "states": {
+    "wait": {
+      "says": "Waits by its bridge, standing still.",
+      "while": { "pace": "still", "box": "standing" },
+      "stays": true,
+      "go": [{ "to": "toll", "when": "has(passer)" }]
+    },
+
+    "toll": {
+      "says": "Steps forward and holds out its palm for the toll.",
+      "rest": "toll_rest",
+      "while": { "pace": "walk", "box": "standing", "ways": ["walk"] },
+      "do": [
+        { "type": "go_to", "to": "passer", "within": 4 },
+        { "type": "play", "clip": "demand" }
+      ],
+      "most": 60,
+      "go": [{ "to": "wait", "when": "going == 'no_way' and time_here >= 20" }], "then": "await", "otherwise": "wait"
+    },
+
+    "await": {
+      "says": "Holds out its palm and waits for the toll.",
+      "while": { "pace": "still", "box": "standing" },
+      "most": "toll_wait",
+      "go": [
+        { "to": "wait", "when": "paid" },
+        { "to": "attack", "when": "gap <= close_range" }
+      ],
+      "otherwise": "attack"
+    },
+
+    "attack": {
+      "says": "Attacks the traveller who did not pay, from stones at range to clubs up close.",
+      "while": { "box": "standing" },
+      "start": [{ "to": "attack.walk", "when": "gap <= throw_beyond" }, { "to": "attack.throw" }],
+      "stays": true,
+      "go": [{ "to": "wait", "when": "gap > leave_beyond" }],
+      "otherwise": "wait"
+    },
+    "attack.throw": {
+      "says": "Throws a stone from range.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [
+        { "type": "play", "clip": "throw_stone" },
+        { "type": "shoot", "who": "prey", "at": "release", "what": "stone", "damage": "stone_damage" }
+      ],
+      "most": 40,
+      "then": [{ "to": "attack.walk", "when": "gap <= throw_beyond" }, { "to": "attack.throw" }],
+      "otherwise": "attack.walk"
+    },
+    "attack.walk": {
+      "says": "Walks up to the traveller.",
+      "while": { "pace": "walk", "box": "standing", "ways": ["walk"] },
+      "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
+      "stays": true,
+      "go": [
+        { "to": "attack.club_one", "when": "gap <= close_range" },
+        { "to": "attack.throw", "when": "gap > throw_beyond + 2" }, { "to": "wait", "when": "going == 'no_way'" }
+      ]
+    },
+    "attack.club_one": {
+      "says": "First club blow.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [
+        { "type": "play", "clip": "club" },
+        { "type": "hit", "who": "prey", "within": "close_range", "at": "strike", "damage": "club_damage" }
+      ],
+      "most": 40,
+      "then": "attack.club_two",
+      "otherwise": "attack.walk"
+    },
+    "attack.club_two": {
+      "says": "Second club blow.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [
+        { "type": "play", "clip": "club" },
+        { "type": "hit", "who": "prey", "within": "close_range", "at": "strike", "damage": "club_damage" }
+      ],
+      "most": 40,
+      "then": "attack.club_three",
+      "otherwise": "attack.walk"
+    },
+    "attack.club_three": {
+      "says": "Third club blow.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [
+        { "type": "play", "clip": "club" },
+        { "type": "hit", "who": "prey", "within": "close_range", "at": "strike", "damage": "club_damage" }
+      ],
+      "most": 40,
+      "then": "attack.slump",
+      "otherwise": "attack.walk"
+    },
+    "attack.slump": {
+      "says": "Slumps, tired, for three seconds: the time to hit it.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [{ "type": "play", "clip": "slump" }],
+      "most": 60,
+      "then": [{ "to": "attack.walk", "when": "gap <= throw_beyond" }, { "to": "attack.throw" }]
+    },
+
+    "turning": {
+      "says": "Turns to stone, whatever it was doing.",
+      "while": { "pace": "still", "box": "stone", "untouchable": true },
+      "do": [{ "type": "play", "clip": "turn_to_stone" }],
+      "most": 60,
+      "then": "stone",
+      "otherwise": "stone",
+      "ignores": ["turning"]
+    },
+    "stone": {
+      "says": "Stone, untouchable, until the light falls below 4.",
+      "while": { "pace": "still", "box": "stone", "untouchable": true },
+      "stays": true,
+      "go": [{ "to": "wait", "when": "light < wake_below" }],
+      "ignores": ["turning"]
+    }
+  }
+}

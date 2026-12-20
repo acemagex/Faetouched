@@ -1,0 +1,7 @@
+{
+  "type": "qualia:set_quale",
+  "quale": "mypack:toughness",
+  "carrier": "entity",
+  "outputs": [0],
+  "value": 5
+}

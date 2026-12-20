@@ -1,0 +1,5 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "trace", "type": "stint:trace",
+      "settings": { "path": { "type": "stint:points", "paths": [ [[0.2, 0.5, 0.0], [2.8, 0.5, 0.0]] ] }, "tolerance": 0.06, "complete": 0.95 } } ] }

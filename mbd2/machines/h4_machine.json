@@ -1,0 +1,28 @@
+{
+  "kind": "machine",
+  "name": "h4_machine",
+  "comment": "Qualia 0.3.0's test world H4 (B-098; suite/qualia/docs/testing.md): a throwaway test machine with one item input, one item output and one fluid output, as the spike's. Its recipe type faetouched:h4_run comes from minecraft/kubejs/startup_scripts/suite_test.js, its recipe faetouched:h4_run_ore and its script (which carries the input's qualia to the outputs through Qualia.carry) from minecraft/kubejs/server_scripts/test_world/h4_suite_test.js, all behind the gate file minecraft/local/suite-test.json, closed by default and opened only inside a headless run's --overlay. The generator skips this spec while the gate is shut, so the generated h4_machine.sm exists only with it open, and is git-ignored. Remove with the test files before a release. Model: vanilla's furnace, no art.",
+  "gate": "local/suite-test.json",
+  "definition": {
+    "id": "faetouched:h4_machine",
+    "blockProperties": { "rotationState": "NON_Y_AXIS" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "children": [],
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/furnace" } } }
+      }
+    },
+    "machineSettings": {
+      "hasUI": true,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        { "type": "item_slot", "name": "in_item", "slotSize": 1, "recipeHandlerIO": "IN", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } },
+        { "type": "item_slot", "name": "out_item", "slotSize": 1, "recipeHandlerIO": "OUT", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } },
+        { "type": "fluid_tank", "name": "out_fluid", "tankSize": 1, "capacity": 4000, "recipeHandlerIO": "OUT", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } }
+      ]
+    },
+    "recipeLogicSettings": { "_enable": true, "recipeType": "faetouched:h4_run" },
+    "partSettings": { "_enable": false }
+  }
+}

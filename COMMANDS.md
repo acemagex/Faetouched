@@ -1,0 +1,281 @@
+# Commands
+
+<!-- Written by `node tools/commands.js` from visualizer/commands.json. Edit the JSON, not this file. -->
+
+Every command the pack has built for itself: the systems suite (Heddle, Qualia, Knack, Stint, Lode, Trellis, Tendon), and the pack's KubeJS scripts. The same list is the Commands tab of the visualizer (search, copy). Other mods' commands are not here.
+
+**Reading the last column.** `client` runs in your own game (no permission needed); the rest run on the server. `anyone` needs no rights; `op 2` is an operator (cheats on in single player); `op 4` is the owner or the console. A *test switch* means the command exists only when that switch is on at launch:
+
+| Switch | How to turn it on | Gates |
+|---|---|---|
+| Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's `test` branch |
+| Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
+| Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
+| Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
+| Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
+| Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
+
+## Everyday, while playing
+
+What you use in a normal session. No operator rights, no test switch.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/heddle calibrate` | Shows your sound and sight leads and the judge centre. | client, anyone |
+| `/heddle calibrate sound\|sight` | Runs a calibration round that sets `sound_lead_ms` or `cue_lead_ms`. Example: `/heddle calibrate sound` | client, anyone |
+| `/heddle calibrate stop\|reset` | `stop` ends a round; `reset` puts both leads back to 0. | client, anyone |
+| `/heddle timing [reset]` | The timing readout's running figures and where its file is; `reset` starts them again. | client, anyone |
+| `/heddle look` | Shows the carving view settings. | client, anyone |
+| `/heddle look outline\|guide\|layer\|draw\|wireframe\|edges <word>` | Sets one carving view setting (chip outline, guide mode, x-ray layer, body draw, guide wireframe on/off, wireframe edges); the chat box suggests the words. Example: `/heddle look wireframe on` | client, anyone |
+| `/heddle look alpha <0.1-1>` | How see-through the x-ray guide is. Example: `/heddle look alpha 0.5` | client, anyone |
+| `/knack list` | The loaded knacks and tool types, refused files and warnings. | anyone |
+| `/knack held [<player>]` | The tool type and knacks on your main-hand stack (another player: operator). | anyone |
+| `/knack state [<player>]` | Your running knacks, cooldowns and data (another player: operator). | anyone |
+| `/knack end <knack>` | Ends your own run of a knack, as a right-click on its tool would; works when the tool is gone. | anyone |
+
+## Turn the test tools on
+
+Most `test` commands exist only when a mod's test switch is on at launch. Heddle's can be set from the game; the others are Java arguments in Prism. The switches are listed above.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/heddle test` | Says whether Heddle's test switch is on in this launch and at the next. | op 2 |
+| `/heddle test on\|off` | Writes the switch for the next launch (`local/heddle-test.json`); restart the game for it to take effect. Example: `/heddle test on` | op 4 |
+
+## Check Heddle
+
+The `/heddle` probes answer in chat, log the same line, and return a number a script can read. Full tables: suite/heddle/docs/commands.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/heddle eval condition\|quantity\|outcome [with <item>] [score <0-1>] [seed <n>] [subject <name> item\|fluid\|entity\|block ...] <json>` | Runs one rule from JSON and says the answer (yes/no, the number, or the outputs). Example: `/heddle eval condition {"type":"chance","probability":0.5}` | op 2 |
+| `/heddle types [condition\|quantity\|outcome]` | Every registered rule type, with its source. | op 2 |
+| `/heddle merge <item a> <item b>` | Joins two stacks' components through Heddle's mergers: joined or refused. | op 2 |
+| `/heddle made <process> with <item>` | Posts a made notice with the item as its one output, and shows the outputs after the listeners. | op 2 |
+| `/heddle sync` | The sync channels and the last round sent. | op 2 |
+| `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
+| `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
+| `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
+| `/heddle cue test [all] [<AARRGGBB>]` | Shows a test beat cue on the face you look at (`all`: every face). | client, anyone |
+| `/heddle cue miss\|clear` | `miss` flashes the cue red; `clear` removes it. | client, anyone |
+
+## Draw, carve and timing tests (Heddle test switch on)
+
+The author's in-game checks of Heddle's drawing, carving and timed input. They exist only with the Heddle test switch on. Steps: suite/heddle/docs/testing.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/heddle test draw here\|trace\|entity\|geo\|effect` | Places a test scene on this client only (a drive, a trace, an entity, geometry, an effect). | client, test switch: heddle, anyone |
+| `/heddle test draw point [colour\|photon]` | Draws a point (or a coloured or photon one) where you look. | client, test switch: heddle, anyone |
+| `/heddle test draw beam` | Draws a beam. | client, test switch: heddle, anyone |
+| `/heddle test draw line [colour]` | Draws a line. | client, test switch: heddle, anyone |
+| `/heddle test draw timed [colour\|stop]` | Starts or stops the timed test drawing. | client, test switch: heddle, anyone |
+| `/heddle test draw hooks [on\|off]` | Shows or sets the draw hooks. | client, test switch: heddle, anyone |
+| `/heddle test draw pick` | Turns pick reports in chat on or off. | client, test switch: heddle, anyone |
+| `/heddle test draw hud [on\|off]` | The HUD row's test bar (off until asked for). | client, test switch: heddle, anyone |
+| `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
+| `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
+| `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
+| `/heddle test draw faces over` | The same outline with a test spike, ribbon and block outline on it, which must lie over its lines. | client, test switch: heddle, anyone |
+| `/heddle test draw faces off` | Takes the face outline away. | client, test switch: heddle, anyone |
+| `/heddle test draw clear` | Clears every test scene. | client, test switch: heddle, anyone |
+| `/heddle test chip [<1-3>\|plane]` | Shows or sets the carving test chip size. | client, test switch: heddle, anyone |
+| `/heddle test scene here\|trace\|entity\|effect\|clear` | The same test scenes sent to every player watching, so two players can compare. | test switch: heddle, op 2 |
+| `/heddle test carve here\|ride [block\|log [rough]]` | Places the carving test workpiece here (or one you can ride) as a block or a log, rough or smooth. | test switch: heddle, op 2 |
+| `/heddle test carve block\|reset\|clear\|status` | Places the walkable carved test block; resets, clears, or reports the carving round. | test switch: heddle, op 2 |
+| `/heddle test timed start [<beats>]` | Starts the test timed input. | test switch: heddle, op 2 |
+| `/heddle test timed stop` | Stops it. | test switch: heddle, op 2 |
+
+## Check Qualia
+
+Every `/qualia` command answers in chat, logs, and returns a number. A carrier is `item <item> <count>`, `fluid <fluid> <amount> <values>` or `entity <target>`. Full tables: suite/qualia/docs/commands.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/qualia list` | Every declared quale: shape, default, carriers. | op 2 |
+| `/qualia refused` | Quale files refused at the last load, with the reason. | op 2 |
+| `/qualia check <name> <json>` | Runs the loader's checks on a definition given as text; declares nothing. | op 2 |
+| `/qualia get <carrier> <quale>` | The value, and whether it is stored or the default. Example: `/qualia get item minecraft:raw_iron 1 mypack:purity` | op 2 |
+| `/qualia set <carrier> <quale> <value> [<mode>]` | Writes a value on a carrier and shows the result. Example: `/qualia set item minecraft:raw_iron 1 mypack:purity 70` | op 2 |
+| `/qualia set <carrier> <quale> from_number <n>` | Writes any number, landed by the quale's shape. | op 2 |
+| `/qualia probe <carrier> <quale> <test> <value>` | Asks a quale test (`at_least`, `at_most`, `exactly`, `has`, `lacks`): yes or no with the reason. | op 2 |
+| `/qualia merge <carrier a> <carrier b> [read <quale>]` | Joins two carriers through Heddle's mergers; `read` gives the stored number after. | op 2 |
+| `/qualia rule quantity\|condition <carrier> [score <0-1>] <json>` | Runs a Heddle quantity or condition with the carrier in the context. | op 2 |
+| `/qualia rule outcome <carrier> [score <0-1>] read <quale> <json>` | Runs a Heddle outcome with the carrier as its one output and reads the quale after. | op 2 |
+| `/qualia breed <parent a> <parent b> <child> [seed <n>]` | Runs the breeding rules for the child's type by hand. | op 2 |
+| `/qualia spawned <entity> [type <spawn type>] [seed <n>]` | Runs the spawn rules for the entity by hand. | op 2 |
+| `/qualia breeding\|spawn list\|refused\|check [<name> <json>]` | Lists the loaded breeding or spawn rules, the refused files, or checks a file given as text. | op 2 |
+| `/qualia effect list\|refused\|check [<name> <json>]` | The same three for effect files. | op 2 |
+| `/qualia effects <target> [modifiers\|effects\|particles]` | What Qualia holds on an entity. | op 2 |
+| `/qualia effects refresh <targets>` | Brings each entity up to date now. | op 2 |
+| `/qualia effects reload` | Runs the reload pass by hand over every loaded living entity. | op 2 |
+| `/qualia carry list\|refused\|check [<name> <json>]` | The same three for carry rules. | op 2 |
+| `/qualia carry run <target> <carrier> to <carrier> read <quale>` | Posts Heddle's made notice and shows the output carrier after the listeners. | op 2 |
+| `/qualia carry channel` | How many carry files would be sent to clients now. | op 2 |
+| `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
+| `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
+| `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
+| `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
+| `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
+| `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
+| `/qualia look list\|refused\|status\|at` | On the client: the definitions it holds, the refused ones, a status line, and the values at what you look at. | client, anyone |
+| `/qualia look recipe <recipe>` | The Qualia demands the client sees for a recipe. | client, anyone |
+
+## Run knacks (operator)
+
+Confer, remove and end knacks on a player. The open ones (list, held, state, end) are above.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/knack grant <player> <knack> [<slot>]` | Puts the knack on the player's main-hand stack. | op 2 |
+| `/knack remove <player> <slot>` | Takes the slot's conferred knack off the main-hand stack. | op 2 |
+| `/knack stop <player> <knack>` | Ends the player's run of that knack. | op 2 |
+| `/knack cooldown <player> <knack> clear` | Clears the player's cooldown of that knack. | op 2 |
+
+## Cantrip: staves and spells
+
+A staff set up and looked at by command, until the workstation.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/cantrip staff [<player>]` | Your staff face by face: its parts, what each gem and glyph is, every number of each spell, and the charges spent (another player: operator). | anyone |
+| `/cantrip target` | The creature you look at: its Kind, Types and Species, its resistances now, its break meter and its statuses. | anyone |
+| `/cantrip last` | What your last press came to on the server: cast, kept or why not, its hits and the time it took. | anyone |
+| `/cantrip timing [reset]` | How long your last 50 casts took to show, to be answered and to hurt, in milliseconds. | client, anyone |
+| `/cantrip budget [reset]` | What the magic engine's guards dropped in this level, and its largest hit; reset counts from nothing again. | op 2 |
+| `/cantrip attune` | The staff in your main hand becomes yours: only it casts. | op 2 |
+| `/cantrip set frame\|wood\|enchantment <id>\|none` | Changes that part of the staff in your main hand. Example: `/cantrip set frame none` | op 2 |
+| `/cantrip set glyph\|gem <face 1-4> <id>\|none` | Sets a glyph, or the cut gem of a spell, on a face of the held staff. Example: `/cantrip set gem 4 none` | op 2 |
+| `/cantrip charges full\|empty` | Fills or empties your attuned staff. | op 2 |
+| `/cantrip gem <spell>` | Gives you a gem cut into that spell. | op 2 |
+| `/cantrip learn <spell>\|all` | You know that cut, or every cut: a raw gem can then be cut into it at a workstation. Example: `/cantrip learn all` | op 2 |
+| `/cantrip forget <spell>\|all` | You no longer know that cut, or any. Example: `/cantrip forget all` | op 2 |
+| `/cantrip test pens` | In the test world: four pens of test creatures and you on the lane above them, in survival. | op 2 |
+| `/cantrip test pens again\|clear` | Fills the pens anew, or empties them and gives your game mode back. Example: `/cantrip test pens clear` | op 2 |
+| `/cantrip test staff <1-2>` | In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons. Example: `/cantrip test staff 1` | op 2 |
+| `/cantrip test station` | In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag. | op 2 |
+| `/cantrip test row <name>` | Runs one of Cantrip's server test rows. | test switch: cantrip, op 2 |
+
+## Make a stave pattern
+
+The pattern editor: a block you shape a stave in. Save, load and remove work on the editor nearest you. Its keys are under Controls, "Stint: pattern editor".
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/stint pattern place [log]` | An editor two blocks in front of you, empty, or a whole log to carve from. | op 4 |
+| `/stint pattern save [<name>] [overwrite]` | Saves the pattern as a file of the pack, known at once. With no name, under the one it has; `overwrite` replaces another pattern. Example: `/stint pattern save ember` | op 4 |
+| `/stint pattern load <name>` | Opens a saved pattern in the editor; undo takes it back. Example: `/stint pattern load ember` | op 4 |
+| `/stint pattern list` | The patterns there are. | op 4 |
+| `/stint pattern remove [discard]` | Takes the editor away; `discard` throws away unsaved changes. | op 4 |
+
+## Check Stint and Lode
+
+Stint's records and Lode's veins. The `test` branches need their test switch.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/stint inspect\|reset\|complete\|prune <pos>` | Shows, releases, completes or removes the stint record at a block. | op 2 |
+| `/stint inspect\|reset\|complete\|prune entity <entity>` | The same for an entity's record. | op 2 |
+| `/stint prune unloadable` | Removes every record whose target can no longer load. | op 2 |
+| `/stint client` | What this client holds: each record, its holders and steps, and what a pattern editor near you is doing. | client, anyone |
+| `/stint test bulk <n>` | Makes `n` records for the load test. | test switch: stint, op 2 |
+| `/stint test save\|clear_bulk\|reload\|restart` | Saves, clears the bulk records, reads the data again, or restarts the engine on its saved records. | test switch: stint, op 2 |
+| `/stint test row <name>` | Runs one carving or tracing test row. | test switch: stint, op 2 |
+| `/stint test carve` | Sets up the author's carving check. | test switch: stint, op 2 |
+| `/stint test pattern <id>` | A whole log two blocks tall in front of you, to carve a saved pattern out of. In survival only. | test switch: stint, op 2 |
+| `/lode stats` | What Lode's generator has done: chunks, veins, failed searches, timings. | op 2 |
+| `/lode rod [<file>]` | Lode's rod report for a vein file. | op 2 |
+| `/lode here` | The veins in the chunk you stand in. | op 2 |
+| `/lode test run\|check <key>\|rod <key>` | Runs Lode's server test rows on its test ores. | test switch: lode, op 2 |
+
+## Check how creatures stand
+
+Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/tendon on\|off` | Fits creatures' legs to the ground, or leaves them as they are animated until you restart the game: to compare the two. | client, anyone |
+| `/tendon show on\|off` | Draws each fitted leg's bones and footholds (green planted, yellow in the swing, red where the leg is too short), and the arms, blue where one gives way. | client, anyone |
+| `/tendon record start\|stop` | Counts how the fitted creatures' feet stand, and writes it to `tendon-records/` in the game folder. | client, anyone |
+| `/tendon cost` | The time Tendon takes in a frame, and for how many creatures. | client, anyone |
+
+## Pack tools
+
+Scripts of the pack itself (KubeJS).
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
+| `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
+| `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
+| `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
+| `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
+| `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It wanders. | op 2 |
+| `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you and follows, sprinting from far, jogging nearer and walking the last of it; or goes back to wandering. | op 2 |
+| `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
+| `/leshy jump` | The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not. | op 2 |
+| `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
+| `/leshy auto` | It chooses its own pace again, and wanders or follows. | op 2 |
+| `/leshy info` | Prints the nearest Leshy's pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
+| `/leshy remove` | Removes every Leshy within 64 blocks. | op 2 |
+| `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
+| `/structuredev save\|list <structure>` | Saves a Structure Dev structure's pieces to disk, or lists them. | op 2 |
+| `/testworld start [<tests>]` | Runs the test world's tests (`all`, one id, or several joined by commas). | op 2 |
+| `/testworld watch start [<tests>]` | The same, and the runner follows the author's view. | op 2 |
+| `/testworld status\|showcase` | The runner's progress; builds the showcase. | op 2 |
+| `/testworld goto <test>` | Teleports to a test's place. | op 2 |
+
+## Worldgen measuring and screenshots
+
+Measure the biome layout and chunk generation. `/biome patches` and `/biome share` are marked temporary in their own scripts.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/biome shots start [<filter>]` | Starts the biome shot run (all biomes, or the filter), for the visualizer's biome bubbles. | op 2 |
+| `/biome shots restart\|stop\|status` | Starts over, stops, or reports the run. | op 2 |
+| `/biome shots redo <biome>` | Shoots one biome again. | op 2 |
+| `/biome shots far\|surface [<filter>]` | A far-view or surface-only run. | op 2 |
+| `/biome shots reshoot <biomes>` | Shoots the named biomes again. | op 2 |
+| `/biome patches [<half>] [<step>]` | Samples the biome layout on a grid around you and writes it for `tools/biome-patches.js`. | op 2 |
+| `/biome size [<half>] [<step>]` | The same survey at a wider scale, for biome sizes. | op 2 |
+| `/biome share [<radius>]` | Each biome's share of the overworld over a radius around 0,0. | op 2 |
+| `/biome bench [<radius>\|profile\|stop]` | The chunk-generation benchmark in fresh land (driven headless by `prototypes/unium-bench/`); `profile` adds a spark profile; `stop` ends it. | op 2 |
+
+## Only for the headless tests
+
+The author never types these; the test scripts do.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
+| `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
+| `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
+| `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
+| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
+| `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
+
+## Old names
+
+These names changed (B-201, B-206). Each old one still answers for one release and only says the new name; then it goes.
+
+| Old | New |
+|---|---|
+| `/heddletest` | `/heddle test` |
+| `/heddlecue` | `/heddle cue` |
+| `/heddlelook` | `/heddle look` |
+| `/heddledescribe` | `/heddle describe` |
+| `/heddletiming` | `/heddle timing` |
+| `/heddlecalibrate` | `/heddle calibrate` |
+| `/heddledraw` | `/heddle test draw` |
+| `/heddlechip` | `/heddle test chip` |
+| `/heddlescene` | `/heddle test scene` |
+| `/heddlecarve` | `/heddle test carve` |
+| `/heddletimed` | `/heddle test timed` |
+| `/qualialook` | `/qualia look` |
+| `/test` | `/testworld` |
+| `/biomepatches` | `/biome patches` |
+| `/biomesize` | `/biome size` |
+| `/biomeshare` | `/biome share` |
+| `/biomeshots` | `/biome shots` |
+| `/unibench` | `/biome bench` |
+| `/tinvein` | `/vein` |

@@ -1,0 +1,60 @@
+name: Task / Feature Spec
+description: Structured engineering or pack task (human & AI-agent ready)
+title: "[Task]: "
+labels: ["type:task"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - suite/heddle
+        - suite/qualia
+        - suite/knack
+        - suite/stint
+        - suite/cantrip
+        - suite/lode
+        - suite/trellis
+        - suite/tendon
+        - fixes
+        - pack/kubejs
+        - pack/worldgen
+        - knowledge
+        - tooling
+        - visualizer
+        - art
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & Context
+      description: What should change and why? Quote settled author/design decisions if applicable.
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Linked Knowledge / Spec Path
+      placeholder: e.g. knowledge/systems/gases/index.md or suite/cantrip/README.md
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Concrete checklist of behaviors and tests that define "done".
+      value: |
+        - [ ] Behavior verified by automated test or check
+        - [ ] `node tools/verify.js` passes
+        - [ ] Relevant docs updated in place (present tense)
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Likely Affected Paths
+      placeholder: e.g. suite/qualia/src/main/..., minecraft/kubejs/server_scripts/...
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of Scope / Constraints
+      placeholder: Explicitly list what must NOT be changed.

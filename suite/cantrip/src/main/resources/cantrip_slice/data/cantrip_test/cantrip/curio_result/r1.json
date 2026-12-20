@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:flint"
+  ],
+  "effect": "cantrip_test:chain",
+  "do": [
+    {
+      "piece": "cantrip:damage",
+      "element": "cantrip:lightning",
+      "amount": 3
+    }
+  ]
+}

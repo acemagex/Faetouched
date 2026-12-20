@@ -1,0 +1,414 @@
+package dev.acemagex.heddle.client;
+
+import com.google.gson.JsonElement;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.AnchorFrame;
+import dev.acemagex.heddle.api.AnchorFrames;
+import dev.acemagex.heddle.api.EffectCall;
+import dev.acemagex.heddle.api.client.ClientEffects;
+import dev.acemagex.heddle.scene.EffectFile;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.slf4j.Logger;
+
+/**
+ * The effect slot on the client (H7; api-sketch-0.10.md, section 9): effect files from {@code heddle_effects/}, read at
+ * each resource reload; a call played through Photon when Photon is present, its hook on and the file names a Photon
+ * effect Photon has, else as vanilla particles. An unknown effect, or a file or particle that fails to read, is logged
+ * once and plays nothing. Client thread only. Internal.
+ */
+final class EffectPlayer extends SimpleJsonResourceReloadListener implements ClientEffects {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    static final String FOLDER = "heddle_effects";
+
+    private final ClientEntities entities;
+    private final Hooks hooks;
+    private volatile Map<ResourceLocation, EffectFile> files = Map.of();
+    private final Map<JsonElement, ParticleOptions> particles = new HashMap<>();
+    private final Set<String> logged = new HashSet<>();
+    private final RandomSource random = RandomSource.create();
+
+    EffectPlayer(final ClientEntities entities, final Hooks hooks) {
+        super(new com.google.gson.Gson(), FOLDER);
+        this.entities = entities;
+        this.hooks = hooks;
+    }
+
+    @Override
+    protected void apply(final Map<ResourceLocation, JsonElement> read, final ResourceManager manager, final ProfilerFiller profiler) {
+        final Map<ResourceLocation, EffectFile> out = new HashMap<>();
+        read.forEach((id, json) -> {
+            try {   // one bad file is left out, never the whole resource reload
+                final DataResult<EffectFile> f = EffectFile.read(json);
+                f.resultOrPartial(msg -> LOG.error("Heddle: effect file {} not read: {}", id, msg)).ifPresent(e -> out.put(id, e));
+            } catch (final RuntimeException e) {
+                LOG.error("Heddle: effect file {} not read", id, e);
+            }
+        });
+        files = Map.copyOf(out);
+        particles.clear();
+        LOG.info("Heddle: {} effect files", out.size());
+    }
+
+    /** The effect files read (for the test command). */
+    Set<ResourceLocation> ids() {
+        return files.keySet();
+    }
+
+    @Override
+    public void play(final EffectCall call) {
+        final Minecraft mc = Minecraft.getInstance();
+        final ClientLevel level = mc.level;
+        if (level == null) return;
+        final EffectFile file = files.get(call.effect());
+        if (file == null) {
+            once("unknown " + call.effect(), "Heddle: no effect file {} ({}/{}.json); nothing played", call.effect(), FOLDER, call.effect().getPath());
+            return;
+        }
+        final ClientFrames frames = new ClientFrames(level, entities, 1F);
+        final Optional<AnchorFrame.Frame> f = frames.frame(call.target(), call.at());
+        if (f.isEmpty()) return;
+        final Vec3 at = f.get().origin();
+        final Vec3 normal = AnchorFrames.directionToWorld(f.get(), new Vec3(0, 1, 0));
+        if (file.photon().isPresent() && hooks.effects().isPresent()) {
+            final EffectHook hook = hooks.effects().get();
+            try {
+                if (hook.has(file.photon().get()) && photon(level, frames, hook, call, file.photon().get(), f.get(), at, normal)) return;
+                once("photon " + file.photon().get(), "Heddle: Photon has no effect {}; {} plays its particles", file.photon().get(), call.effect());
+            } catch (final RuntimeException | LinkageError e) {
+                once("photon failed " + call.effect(), "Heddle: Photon failed for {}; its particles play", call.effect(), e);
+            }
+        }
+        particles(level, call, file, at, normal);
+    }
+
+    private boolean photon(final ClientLevel level, final ClientFrames frames, final EffectHook hook, final EffectCall call, final ResourceLocation fx,
+                           final AnchorFrame.Frame f, final Vec3 at, final Vec3 normal) {
+        if (call.at() instanceof Anchor.EntityPoint p) {
+            final Entity e = frames.entity(p.uuid());
+            if (e == null) return false;
+            return hook.playOn(level, e, at.subtract(e.getEyePosition()), f.rotation(), call.scale(), fx);
+        }
+        // from the open block in front of the face, so breaking the face's own block does not end it (the analyst's 8)
+        final BlockPos block = BlockPos.containing(at.add(normal.scale(0.5)));
+        return hook.playAt(level, block, at.subtract(Vec3.atCenterOf(block)), f.rotation(), call.scale(), fx);
+    }
+
+    private void particles(final ClientLevel level, final EffectCall call, final EffectFile file, final Vec3 at, final Vec3 normal) {
+        particles(level, call, file, at, normal, -1);
+    }
+
+    /** Each burst of the file at a point; {@code count} in place of each burst's own when 0 or more (a line's points, 0.11.0). */
+    private void particles(final ClientLevel level, final EffectCall call, final EffectFile file, final Vec3 at, final Vec3 normal, final int count) {
+        for (final EffectFile.Burst b : file.particles()) {
+            ParticleOptions options = particles.computeIfAbsent(b.particle(), j -> {
+                final DataResult<ParticleOptions> r = ParticleTypes.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, level.registryAccess()), j);
+                return r.resultOrPartial(msg -> once("particle " + call.effect() + j, "Heddle: a particle of {} not read: {}", call.effect(), msg)).orElse(null);
+            });
+            if (options == null) continue;
+            if (b.tint() && call.argb() != 0 && options instanceof DustParticleOptions dust) {
+                final int c = call.argb();
+                options = new DustParticleOptions(new Vector3f(((c >> 16) & 255) / 255F, ((c >> 8) & 255) / 255F, (c & 255) / 255F),
+                        Math.min(4F, dust.getScale() * call.scale()));
+            }
+            final double spread = b.spread() * call.scale();
+            final Vec3 from = at.add(normal.scale(0.05));
+            final int n = count >= 0 ? count : b.count();
+            for (int i = 0; i < n; i++) {
+                final double x = from.x + random.nextGaussian() * spread;
+                final double y = from.y + random.nextGaussian() * spread;
+                final double z = from.z + random.nextGaussian() * spread;
+                final Vec3 v = normal.scale(b.speed()).add(random.nextGaussian() * b.speed() * 0.5, random.nextGaussian() * b.speed() * 0.5,
+                        random.nextGaussian() * b.speed() * 0.5);
+                level.addParticle(options, x, y, z, v.x, v.y, v.z);
+            }
+        }
+    }
+
+    // ---------- 0.11.0: effect runs (api-sketch-0.11.md, section 4.4) ----------
+
+    /** A run playing on this client: its ticks left, the ticks to its next replay, and a Photon handle if one plays it. */
+    private static final class Live {
+        final dev.acemagex.heddle.api.EffectRun run;
+        int left;
+        int untilRepeat;
+        Object photon;
+        boolean beam;
+        dev.acemagex.heddle.scene.RunCountdown count;
+
+        Live(final dev.acemagex.heddle.api.EffectRun run, final int left) {
+            this.run = run;
+            this.left = left;
+        }
+    }
+
+    private final Map<Long, Live> live = new HashMap<>();
+    private long localIds;
+    /** The level the live runs play in: a new level (a change of dimension, a new world) ends them all. */
+    private ClientLevel runsLevel;
+
+    @Override
+    public void play(final dev.acemagex.heddle.api.EffectRun run) {
+        if (run.ticks() != 0) throw new IllegalArgumentException("play takes a run played once (ticks 0); start a timed one");
+        playOnce(run);
+    }
+
+    @Override
+    public dev.acemagex.heddle.api.client.ClientEffectHandle start(final dev.acemagex.heddle.api.EffectRun run) {
+        if (run.ticks() < 1) throw new IllegalArgumentException("start takes a timed run (ticks 1 or more); play one played once");
+        final long id = --localIds;   // this client's own runs count down from -1; the server's up from 1
+        begin(id, run, run.ticks());
+        return new dev.acemagex.heddle.api.client.ClientEffectHandle() {
+            @Override
+            public boolean live() {
+                return live.containsKey(id);
+            }
+
+            @Override
+            public void stop() {
+                end(id);
+            }
+        };
+    }
+
+    /** {@code heddle:effect_run}: once (id 0 or no ticks), or a run under its id, replacing one already there. */
+    void receive(final dev.acemagex.heddle.scene.ScenePayloads.EffectRunMsg m) {
+        if (m.id() == 0 || m.ticksLeft() == 0) {
+            if (m.run().ticks() == 0) playOnce(m.run());
+            return;
+        }
+        begin(m.id(), m.run(), m.ticksLeft());
+    }
+
+    /** {@code heddle:effect_stop}. */
+    void receive(final dev.acemagex.heddle.scene.ScenePayloads.EffectStop m) {
+        end(m.id());
+    }
+
+    private void playOnce(final dev.acemagex.heddle.api.EffectRun run) {
+        final EffectCall call = run.call();
+        if (run.to().isEmpty() && call.argb() == 0) {   // as 0.10.0 draws it
+            play(call);
+            return;
+        }
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        final EffectFile file = file(call);
+        if (file == null) return;
+        if (run.to().isPresent() && beamOn(file)) {
+            // a beam played once shows for the file's repeat, as a short run
+            begin(--localIds, run.withTicks(file.repeat()), file.repeat());
+            return;
+        }
+        // a colour: Photon tinted when its switch is on (unseen), else, or when it could not start, vanilla in the colour
+        if (run.to().isEmpty() && tintOn(file) && startPhoton(mc.level, run, file) != null) return;
+        drawVanilla(mc.level, run, file);
+    }
+
+    private void begin(final long id, final dev.acemagex.heddle.api.EffectRun run, final int ticks) {
+        end(id);
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        if (mc.level != runsLevel) endAll();
+        runsLevel = mc.level;
+        final EffectFile file = file(run.call());
+        if (file == null) return;
+        final Live l = new Live(run, ticks);
+        l.count = new dev.acemagex.heddle.scene.RunCountdown(ticks, file.repeat());
+        live.put(id, l);
+        draw(id, l);
+    }
+
+    private void endAll() {
+        for (final Long id : java.util.List.copyOf(live.keySet())) end(id);
+    }
+
+    private void end(final long id) {
+        final Live l = live.remove(id);
+        if (l != null && l.photon != null && hooks.effects().isPresent()) {
+            try {
+                hooks.effects().get().stop(l.photon);
+            } catch (final RuntimeException | LinkageError e) {
+                once("photon stop", "Heddle: Photon failed to stop an effect", e);
+            }
+        }
+    }
+
+    /** Each client tick: runs count down, end when over or when an anchor's entity is gone, replay their vanilla bursts. */
+    void tick() {
+        final Minecraft mc = Minecraft.getInstance();
+        // a new level (a change of dimension swaps levels without passing through none): the old level's runs end
+        if (mc.level == null || mc.level != runsLevel) {
+            endAll();
+            runsLevel = mc.level;
+            return;
+        }
+        for (final Map.Entry<Long, Live> e : java.util.List.copyOf(live.entrySet())) {
+            final Live l = e.getValue();
+            final EffectFile file = files.get(l.run.call().effect());
+            final dev.acemagex.heddle.scene.RunCountdown.Step step = l.count.tick(file == null ? 5 : file.repeat());
+            if (step == dev.acemagex.heddle.scene.RunCountdown.Step.END || !anchored(mc.level, l.run)) {
+                end(e.getKey());
+                continue;
+            }
+            if (l.photon != null && !photonAlive(l.photon)) l.photon = null;   // restarted at the next draw
+            if (step == dev.acemagex.heddle.scene.RunCountdown.Step.DRAW) draw(e.getKey(), l);
+        }
+    }
+
+    /** Whether a Photon handle still plays; a failing hook is taken as ended (logged once), never thrown into the tick. */
+    private boolean photonAlive(final Object handle) {
+        if (hooks.effects().isEmpty()) return false;
+        try {
+            return hooks.effects().get().alive(handle);
+        } catch (final RuntimeException | LinkageError e) {
+            once("photon alive", "Heddle: Photon failed to say whether an effect plays; taken as ended", e);
+            return false;
+        }
+    }
+
+    /** Each frame: beams aimed between their anchors as they move. */
+    void frame() {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || hooks.effects().isEmpty()) return;
+        for (final Live l : live.values()) {
+            if (!l.beam || l.photon == null) continue;
+            final Optional<Vec3[]> ends = ends(mc.level, l.run, mc.getTimer().getGameTimeDeltaPartialTick(false));
+            if (ends.isEmpty()) continue;
+            try {
+                hooks.effects().get().aim(l.photon, ends.get()[0], ends.get()[1]);
+            } catch (final RuntimeException | LinkageError e) {
+                once("photon aim", "Heddle: Photon failed to aim a beam; it is left where it was", e);
+            }
+        }
+    }
+
+    private void draw(final long id, final Live l) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        final EffectFile file = file(l.run.call());
+        if (file == null) {
+            end(id);   // its file went in a resource reload: its Photon effect, if any, stops too
+            return;
+        }
+        if (l.photon == null) {
+            if (l.run.to().isPresent() && beamOn(file)) {
+                final Optional<Vec3[]> ends = ends(mc.level, l.run, 1F);
+                if (ends.isPresent()) {
+                    l.photon = guardedPhoton(() -> hooks.effects().get().beam(mc.level, ends.get()[0], ends.get()[1], file.beamWidth(), l.run.call().argb()));
+                    l.beam = l.photon != null;
+                }
+            } else if (l.run.to().isEmpty() && tintOn(file)) {
+                // a run kept for a while needs Photon's handle calls (alive, stop), like its colour: behind photon_colour
+                l.photon = startPhoton(mc.level, l.run, file);
+            }
+        }
+        if (l.photon == null) drawVanilla(mc.level, l.run, file);
+    }
+
+    private boolean tintOn(final EffectFile file) {
+        return ClientConfig.photonTint() && file.photon().isPresent() && hooks.effects().isPresent();
+    }
+
+    private boolean beamOn(final EffectFile file) {
+        return ClientConfig.photonBeam() && hooks.effects().isPresent();
+    }
+
+    private Object guardedPhoton(final java.util.function.Supplier<Object> start) {
+        try {
+            return start.get();
+        } catch (final RuntimeException | LinkageError e) {
+            once("photon run failed", "Heddle: Photon failed for an effect run; its particles play", e);
+            return null;
+        }
+    }
+
+    /** A Photon effect at the run's one anchor, coloured when the run asks; a handle, or null. Unseen with a colour. */
+    private Object startPhoton(final ClientLevel level, final dev.acemagex.heddle.api.EffectRun run, final EffectFile file) {
+        final EffectCall call = run.call();
+        final ClientFrames frames = new ClientFrames(level, entities, 1F);
+        final Optional<AnchorFrame.Frame> f = frames.frame(call.target(), call.at());
+        if (f.isEmpty() || file.photon().isEmpty()) return null;
+        final EffectHook hook = hooks.effects().get();
+        final Vec3 at = f.get().origin();
+        final Vec3 normal = AnchorFrames.directionToWorld(f.get(), new Vec3(0, 1, 0));
+        return guardedPhoton(() -> {
+            if (!hook.has(file.photon().get())) return null;
+            if (call.at() instanceof Anchor.EntityPoint p) {
+                final Entity e = frames.entity(p.uuid());
+                return e == null ? null : hook.startOn(level, e, at.subtract(e.getEyePosition()), f.get().rotation(), call.scale(), file.photon().get(), call.argb());
+            }
+            final BlockPos block = BlockPos.containing(at.add(normal.scale(0.5)));
+            return hook.startAt(level, block, at.subtract(Vec3.atCenterOf(block)), f.get().rotation(), call.scale(), file.photon().get(), call.argb());
+        });
+    }
+
+    /** Vanilla particles: at the one anchor, or one point every line step between the two. */
+    private void drawVanilla(final ClientLevel level, final dev.acemagex.heddle.api.EffectRun run, final EffectFile file) {
+        final EffectCall call = run.call();
+        final ClientFrames frames = new ClientFrames(level, entities, 1F);
+        final Optional<AnchorFrame.Frame> f = frames.frame(call.target(), call.at());
+        if (f.isEmpty()) return;
+        final Vec3 normal = AnchorFrames.directionToWorld(f.get(), new Vec3(0, 1, 0));
+        if (run.to().isEmpty()) {
+            particles(level, call, file, f.get().origin(), normal);
+            return;
+        }
+        final Optional<AnchorFrame.Frame> g = frames.frame(call.target(), run.to().get());
+        if (g.isEmpty()) return;
+        for (final Vec3 p : EffectFile.linePoints(f.get().origin(), g.get().origin(), file.line().step())) {
+            particles(level, call, file, p, normal, file.line().count());
+        }
+    }
+
+    private Optional<Vec3[]> ends(final ClientLevel level, final dev.acemagex.heddle.api.EffectRun run, final float partial) {
+        if (run.to().isEmpty()) return Optional.empty();
+        final ClientFrames frames = new ClientFrames(level, entities, partial);
+        final Optional<AnchorFrame.Frame> f = frames.frame(run.call().target(), run.call().at());
+        final Optional<AnchorFrame.Frame> g = frames.frame(run.call().target(), run.to().get());
+        return f.isPresent() && g.isPresent() ? Optional.of(new Vec3[] {f.get().origin(), g.get().origin()}) : Optional.empty();
+    }
+
+    /** Whether every entity anchor of a run is still here (a run ends when its entity is gone). */
+    private boolean anchored(final ClientLevel level, final dev.acemagex.heddle.api.EffectRun run) {
+        final ClientFrames frames = new ClientFrames(level, entities, 1F);
+        if (run.call().at() instanceof Anchor.EntityPoint p && frames.entity(p.uuid()) == null) return false;
+        return !(run.to().isPresent() && run.to().get() instanceof Anchor.EntityPoint q && frames.entity(q.uuid()) == null);
+    }
+
+    private EffectFile file(final EffectCall call) {
+        final EffectFile file = files.get(call.effect());
+        if (file == null) once("unknown " + call.effect(), "Heddle: no effect file {} ({}/{}.json); nothing played", call.effect(), FOLDER, call.effect().getPath());
+        return file;
+    }
+
+    private void once(final String key, final String message, final Object... args) {
+        if (logged.add(key)) LOG.warn(message, args);
+    }
+
+    /** Effect files' paths: {@code assets/<ns>/heddle_effects/<path>.json}. */
+    static final FileToIdConverter FILES = FileToIdConverter.json(FOLDER);
+}

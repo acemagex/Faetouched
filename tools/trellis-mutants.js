@@ -1,0 +1,201 @@
+#!/usr/bin/env node
+// Trellis's rule mutants (B-163; suite/trellis/docs/api-sketch-0.1.md, section 10): proves that the plain tests catch each
+// rule of the garden that could break silently: the edge, charges and spares, magic, the harvest's group, wilting,
+// pollination, defences and the win, reachability, the tiers' mechanics, the weeds' tile cap, the architecture rule, the
+// checkpoint, the readers' refusals. The runner is tools/stint-mutants.js' (each mutant a copy of suite/ of its own, one
+// replacement that must occur exactly once, a run of Trellis's tests alone without the scripted sessions, which must fail
+// in the test class the mutant names; the clean copy runs first and must pass).
+//
+//   node tools/trellis-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//
+// About 30 s a mutant on this machine (Gradle without its daemon).
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { findJdk } = require('./fixes.js');
+const { mainFolder } = require('./game-guard.js');
+const { SUITE_MODS } = require('./suite.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const R = 'trellis/src/main/java/dev/acemagex/trellis/core/rules/';
+const D = 'trellis/src/main/java/dev/acemagex/trellis/core/data/';
+const S = R + 'GardenSession.java';
+const W = 'trellis/src/main/java/dev/acemagex/trellis/wiring/';
+
+const MUTANTS = [
+  { name: 'the mattock tills the edge', file: S,
+    from: 'if (c.edge) return GardenAct.Outcome.no("trellis.refuse.edge");\n                if (!(c.top instanceof Top.None) || c.plant != null || c.tilled)',
+    to: 'if (!(c.top instanceof Top.None) || c.plant != null || c.tilled)', expect: 'ActsTest' },
+  { name: 'a spare refills like a charge', file: S,
+    from: '            c.spares--;\n            return true;', to: '            c.spares--;\n            c.cap++;\n            c.due.add(tick + secs(settings.refill()));\n            return true;', expect: 'ActsTest' },
+  { name: 'watering speeds a magical plant', file: S,
+    from: '} else if (!pl.magical && pl.poll == null', to: '} else if (pl.poll == null', expect: 'ActsTest' },
+  { name: 'a harvest takes plants that are not ready', file: S,
+    from: '!cells[n].plant.species.equals(species) || !harvestable(n)) continue;', to: '!cells[n].plant.species.equals(species)) continue;', expect: 'ActsTest' },
+  { name: 'a dry plant wilts a second late', file: S,
+    from: 'if (pl.dryTicks >= secs(sp(pl.species).wilt())) {', to: 'if (pl.dryTicks >= secs(sp(pl.species).wilt()) + 20) {', expect: 'TickTest' },
+  { name: 'a pollination runs on while a parent is dry', file: S,
+    from: 'if (!a.dry && !b.dry) p.left--;', to: 'p.left--;', expect: 'TickTest' },
+  { name: 'a brought crossbreed starts a defence', file: S,
+    from: 'pl.defended = bred;', to: 'pl.defended = bred || data.pairs().isCrossbreed(species);', expect: 'TickTest' },
+  { name: 'any defended plant grown wins', file: S,
+    from: 'if (pl.round >= tierDef.rounds() && !over) {', to: 'if (!over) {', expect: 'TickTest' },
+  { name: 'an unreachable round is let begin', file: R + 'BeginCheck.java',
+    from: 'if (bestRound(species, data) < def.rounds()) return Result.no("trellis.refuse.begin.unreachable");', to: '', expect: 'BeginTest' },
+  { name: 'a tier gets the next tier\'s mechanics', file: R + 'GardenData.java',
+    from: 'tiers.headMap(tier + 1)', to: 'tiers.headMap(tier + 2)', expect: 'GeneratorTest' },
+  { name: 'weed arrivals count every tile', file: S,
+    from: 'Math.min(cells.length, settings.weedTilesCap())', to: 'cells.length', expect: 'TickTest' },
+  { name: 'a rules class names Stint', file: R + 'Rng.java',
+    from: 'public final class Rng {\n', to: 'public final class Rng {\n\n    static final String STINT = "dev.acemagex.stint.api.Stints";\n', expect: 'ArchitectureTest' },
+  { name: 'the checkpoint loses the random state', file: S,
+    from: 'four, rng.state(), tick, over, bestRound', to: 'four, 1L, tick, over, bestRound', expect: 'CheckpointTest' },
+  { name: 'two acts on one tile in a tick both apply', file: S,
+    from: '            if (touched.contains(t)) return GardenAct.Outcome.no("trellis.refuse.busy");\n', to: '', expect: 'ActsTest' },
+  { name: 'a raise adds two charges', file: R + 'Purchases.java',
+    from: '                c.cap++;\n', to: '                c.cap += 2;\n', expect: 'ActsTest' },
+  { name: 'pollinating halves no hardiness', file: S,
+    from: 'final double hard = sp(pl.species).hardiness() * (pl.poll != null ? 0.5 : 1);', to: 'final double hard = sp(pl.species).hardiness();', expect: 'TickTest' },
+  { name: 'spares before tier 5', file: R + 'Purchases.java',
+    from: 'if (!s.data.mechanicsAt(s.tier).contains(Mechanic.SPARES)) return GardenAct.Outcome.no("trellis.refuse.tier");', to: '', expect: 'ActsTest' },
+  { name: 'the end leaves parents pollinating', file: S,
+    from: '        for (final Poll p : polls) {\n            for (final Tile t : List.of(p.a, p.b)) {', to: '        for (final Poll p : List.<Poll>of()) {\n            for (final Tile t : List.of(p.a, p.b)) {', expect: 'TickTest' },
+  { name: 'a malformed pairs file stops the load', file: D + 'TrellisReaders.java',
+    from: '            } catch (final RuntimeException ex) {\n                refused.add("pairs "', to: '            } catch (final Refused ex) {\n                refused.add("pairs "', expect: 'ReadersTest' },
+  { name: 'a refused pairs file keeps the pairs before its fault', file: D + 'TrellisReaders.java',
+    from: '                    mine.add(new PairTable.Pair(a, b, c));\n', to: '                    pairs.add(new PairTable.Pair(a, b, c));\n', expect: 'ReadersTest' },
+  { name: 'the void is named by a damage type 1.21.1 lacks', file: R + 'DamageRule.java',
+    from: 'public static final String VOID = "minecraft:out_of_world";', to: 'public static final String VOID = "minecraft:fell_out_of_world";', expect: 'WorldRulesTest' },
+  { name: 'a bred plant is not marked magical', file: S,
+    from: '        pl.magical = bred;\n', to: '        pl.magical = false;\n', expect: 'ActsTest' },
+  { name: 'a board is staked a block above its ground', file: R + 'Staking.java',
+    from: '        if (columns[0].groundY() != cornerY) return "trellis.stake.corner";\n', to: '', expect: 'WorldRulesTest' },
+  { name: 'a board is staked between corners at two heights', file: R + 'Staking.java',
+    from: '        if (cornerY != otherCornerY) return "trellis.stake.level";\n', to: '', expect: 'WorldRulesTest' },
+  { name: 'a slope is staked', file: R + 'Staking.java',
+    from: '            if (c.groundY() != cornerY) return "trellis.stake.uneven";\n', to: '', expect: 'WorldRulesTest' },
+  { name: 'a stranger\'s fist hits a pest', file: R + 'DamageRule.java',
+    from: '&& byPlayer && toolInFistMode && holder)', to: '&& byPlayer && toolInFistMode)', expect: 'WorldRulesTest' },
+  { name: 'the round is asked of all species together', file: D + 'TrellisReaders.java',
+    from: 'if (hasOwn && BeginCheck.bestRound(four, data) >= t.rounds()) return null;', to: 'if (BeginCheck.bestRound(pool, data) >= t.rounds()) return null;', expect: 'ReadersTest' },
+  { name: 'a tier with no pests in its mix stops meals', file: R + 'GardenSession.java',
+    from: '        spawnPests(mult);\n        eat();\n', to: '        spawnPests(mult);\n        if (!tierDef.pests().isEmpty()) eat();\n', expect: 'TickTest' },
+  { name: 'a burrower stays up after its meal', file: R + 'GardenSession.java',
+    from: 'return p.eating(null, 0).under(pt != null && pt.movement() == Kinds.Movement.BURROWING);', to: 'return p.eating(null, 0);', expect: 'TickTest' },
+  // 0.2.0 (B-211): the wiring to Stint
+  { name: 'wiring: a world-side class names Stint', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/Boards.java',
+    from: 'public final class Boards {\n', to: 'public final class Boards {\n\n    static final String STINT = "dev.acemagex.stint.api.Stints";\n', expect: 'ArchitectureTest' },
+  { name: 'wiring: a locked crossbreed is let in', file: R + 'BeginCheck.java',
+    from: 'data.pairs().isCrossbreed(s) && !unlocked.contains(s)', to: 'false', expect: 'BeginTest' },
+  { name: 'wiring: any unlock lets every crossbreed in', file: R + 'BeginCheck.java',
+    from: 'data.pairs().isCrossbreed(s) && !unlocked.contains(s)', to: 'data.pairs().isCrossbreed(s) && unlocked.isEmpty()', expect: 'BeginTest' },
+  { name: 'wiring: a player speaks for a pest', file: S,
+    from: 'case GardenAct.PestReport p -> GardenAct.Outcome.no("trellis.refuse.mode");', to: 'case GardenAct.PestReport p -> GardenAct.Outcome.OK;', expect: 'ActsTest' },
+  { name: 'wiring: a garden resumes with a weed type gone', file: S,
+    from: 'if (r.kind() == 4 && !data.weeds().containsKey(r.type()))', to: 'if (false)', expect: 'CheckpointTest' },
+  { name: 'wiring: a garden resumes with a pest type gone', file: S,
+    from: 'if (!data.pests().containsKey(r.type()))', to: 'if (false)', expect: 'CheckpointTest' },
+  { name: 'wiring: a garden resumes with a seed in hand gone', file: S,
+    from: 'for (final GardenState.SeedRec r : st.economy().hand()) species.add(r.species());\n', to: '', expect: 'CheckpointTest' },
+  { name: 'wiring: a garden resumes with a child to come gone', file: S,
+    from: 'for (final GardenState.PollRec r : st.polls()) species.add(r.child());\n', to: '', expect: 'CheckpointTest' },
+  { name: 'wiring: a running garden is saved as it was read', file: W + 'GardenRun.java',
+    from: 'return session == null ? saved : Optional.of(session.checkpoint());', to: 'return saved.isPresent() || session == null ? saved : Optional.of(session.checkpoint());', expect: 'WiringTest' },
+  { name: 'wiring: a session is made anew on each call', file: W + 'GardenRun.java',
+    from: '        if (session == null) {\n            session = GardenSession.resume(', to: '        if (saved.isPresent()) {\n            session = GardenSession.resume(', expect: 'WiringTest' },
+  { name: 'wiring: the host keeps a call that is over', file: W + 'StintHost.java',
+    from: '            ctx = outer;\n', to: '            ctx = call;\n', expect: 'WiringTest' },
+  { name: 'wiring: a purchase loses its mode on the wire', file: W + 'GardenCodecs.java',
+    from: 'mode == 0 ? null : pick(Mode.values(), mode - 1)', to: 'null', expect: 'WiringTest' },
+  { name: 'wiring: a view loses its spares on the wire', file: W + 'GardenCodecs.java',
+    from: 'ByteBufCodecs.VAR_INT, GardenView.Charges::spares,', to: 'ByteBufCodecs.VAR_INT, c -> 0,', expect: 'WiringTest' },
+];
+
+function args() {
+  const a = process.argv.slice(2);
+  const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
+  return { only: opt('--only'), java: opt('--java') };
+}
+
+// -P<id>Jar for every optional mod a suite mod compiles against, as tools/stint-mutants.js does.
+function compileJarArgs() {
+  const main = mainFolder();
+  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
+  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
+  const col = (n) => header.indexOf(n);
+  const ids = [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))];
+  return ids.map((id) => {
+    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
+      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
+    if (!row) throw new Error(`trellis-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
+    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
+  });
+}
+
+function copySuite(dir) {
+  const suite = path.join(ROOT, 'suite');
+  const spike = path.join(suite, 'spike');
+  const skip = new Set(['build', '.gradle', 'run']);
+  const outputAt = (src) => skip.has(path.basename(src)) && path.relative(suite, src).split(path.sep).length <= 2;
+  fs.cpSync(suite, dir, { recursive: true, filter: (src) => path.resolve(src) !== spike && !outputAt(src) });
+}
+
+function trellisTests(jdk, dir, jars) {
+  const wrapper = path.join(dir, 'gradlew.bat');
+  const home = jdk.home.split(path.sep).join('/');
+  const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, '-PsourceTree=unstamped', '-PtrellisQuick', ...jars, ':trellis:test'];
+  const env = { ...process.env, JAVA_HOME: jdk.home };
+  const r = process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
+    : spawnSync(path.join(dir, 'gradlew'), all, { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 });
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+function main() {
+  const opts = args();
+  const jdk = findJdk(opts.java);
+  const jars = compileJarArgs();
+  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'trellis-mutants-'));
+  let failed = 0;
+  try {
+    const clean = path.join(base, 'clean');
+    copySuite(clean);
+    const c = trellisTests(jdk, clean, jars);
+    if (c.status !== 0) {
+      console.log(c.out.split(/\r?\n/).slice(-40).join('\n'));
+      throw new Error('trellis-mutants: the clean copy\'s tests fail; fix them first');
+    }
+    console.log('trellis-mutants: the clean copy passes');
+    chosen.forEach((m, i) => {
+      const dir = path.join(base, `m${i}`);
+      copySuite(dir);
+      const file = path.join(dir, m.file);
+      const text = fs.readFileSync(file, 'utf8');
+      if (text.split(m.from).length !== 2) throw new Error(`trellis-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
+      fs.writeFileSync(file, text.split(m.from).join(m.to));
+      const r = trellisTests(jdk, dir, jars);
+      const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
+      if (!caught) failed++;
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.status === 0 ? '; every test passed' : ''})`);
+      if (!caught && r.status !== 0) console.log(r.out.split(/\r?\n/).filter((l) => /FAILED|error:/.test(l)).slice(0, 8).join('\n'));
+      fs.rmSync(dir, { recursive: true, force: true });
+    });
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+  if (failed) {
+    console.log(`trellis-mutants: ${failed} of ${chosen.length} mutant(s) not caught`);
+    process.exit(1);
+  }
+  console.log(`trellis-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
+}
+
+try {
+  main();
+} catch (e) {
+  console.error(e.message);
+  process.exit(e.exit || 2);
+}

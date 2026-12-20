@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "carry": [
+    { "quale": "mypack:purity", "value": 50, "to": ["minecraft:iron_ingot"] }
+  ]
+}

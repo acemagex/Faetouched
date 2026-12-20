@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s3",
+  "glyph": "cantrip_test:l1",
+  "stats": {
+    "radius": {
+      "flat": 1
+    }
+  }
+}

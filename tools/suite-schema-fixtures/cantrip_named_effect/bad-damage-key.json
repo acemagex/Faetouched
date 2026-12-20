@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "deliver": {
+    "piece": "cantrip:chain"
+  },
+  "results": "on_hit",
+  "damage": 3
+}

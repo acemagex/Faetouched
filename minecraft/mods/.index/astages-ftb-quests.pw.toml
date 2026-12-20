@@ -1,0 +1,25 @@
+filename = 'astages_ftbquests-2.1.0-1.21.1.jar'
+name = 'AStages FTB Quests'
+side = ''
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = 'astages_ftbquests-2.1.0-1.21.1'
+
+[download]
+hash = '7e6d73b734cca3a8f27c06d56dc2c3b73439dfc9'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+url = ''
+
+[update.curseforge]
+file-id = 8388831
+project-id = 1565842
+
+[[x-prismlauncher-dependencies]]
+addonId = '289412'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1120180'
+type = 'REQUIRED'

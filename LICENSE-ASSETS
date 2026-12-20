@@ -1,0 +1,21 @@
+Assets and Narrative Licence — Faetouched
+
+Copyright (c) 2026 acemagex. All Rights Reserved.
+
+Scope:
+This notice covers original visual art, textures, Blockbench models (`.bbmodel`
+and exported geometry), Cascadeur animations, sound effects, and original
+worldbuilding/story/character writing authored for Faetouched under `art/`,
+`minecraft/kubejs/assets/`, `visualizer/cast-and-places.json`, and narrative
+documents in `knowledge/design/`.
+
+Permissions:
+- You may view, study, fork this repository, and submit Pull Requests or
+  feedback to contribute to Faetouched.
+- You may not redistribute, re-upload, or commercially use Faetouched's custom
+  art, models, animations, or story assets outside Faetouched without prior
+  written permission from the author.
+
+Third-party mods referenced via Prism/packwiz metadata in
+`minecraft/mods/.index/` remain subject to their respective authors' licences
+and are not distributed in this repository.

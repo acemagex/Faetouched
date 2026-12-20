@@ -1,0 +1,1700 @@
+{
+  "betterend:amber_land": {
+    "file": "fae-biome__betterend__amber_land__2.png",
+    "crop": {
+      "x": 0.736,
+      "y": 0.617
+    }
+  },
+  "betterend:blossoming_spires": {
+    "file": "fae-biome__betterend__blossoming_spires__4.png",
+    "crop": {
+      "x": 0.451,
+      "y": 0.375
+    }
+  },
+  "betterend:chorus_forest": {
+    "file": "fae-biome__betterend__chorus_forest__4.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "betterend:crystal_mountains": {
+    "file": "fae-biome__betterend__crystal_mountains__1.png",
+    "crop": {
+      "x": 0.519,
+      "y": 0.625
+    }
+  },
+  "betterend:dragon_graveyards": {
+    "file": "fae-biome__betterend__dragon_graveyards__4.png",
+    "crop": {
+      "x": 0.247,
+      "y": 0.625
+    }
+  },
+  "betterend:dry_shrubland": {
+    "file": "fae-biome__betterend__dry_shrubland__4.png",
+    "crop": {
+      "x": 0.408,
+      "y": 0.625
+    }
+  },
+  "betterend:dust_wastelands": {
+    "file": "fae-biome__betterend__dust_wastelands__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.375
+    }
+  },
+  "betterend:flower_islets": {
+    "file": "fae-biome__betterend__flower_islets__3.png",
+    "crop": {
+      "x": 0.316,
+      "y": 0.625
+    }
+  },
+  "betterend:foggy_mushroomland": {
+    "file": "fae-biome__betterend__foggy_mushroomland__1.png",
+    "crop": {
+      "x": 0.605,
+      "y": 0.464
+    }
+  },
+  "betterend:glowing_grasslands": {
+    "file": "fae-biome__betterend__glowing_grasslands__1.png",
+    "crop": {
+      "x": 0.722,
+      "y": 0.446
+    }
+  },
+  "betterend:ice_starfield": {
+    "file": "fae-biome__betterend__ice_starfield__1.png",
+    "crop": {
+      "x": 0.64,
+      "y": 0.375
+    }
+  },
+  "betterend:lantern_woods": {
+    "file": "fae-biome__betterend__lantern_woods__2.png",
+    "crop": {
+      "x": 0.497,
+      "y": 0.625
+    }
+  },
+  "betterend:megalake": {
+    "file": "fae-biome__betterend__megalake__r5.png",
+    "crop": {
+      "x": 0.383,
+      "y": 0.544
+    }
+  },
+  "betterend:megalake_grove": {
+    "file": "fae-biome__betterend__megalake_grove__4.png",
+    "crop": {
+      "x": 0.614,
+      "y": 0.493
+    }
+  },
+  "betterend:neon_oasis": {
+    "file": "fae-biome__betterend__neon_oasis__r11.png",
+    "crop": {
+      "x": 0.494,
+      "y": 0.625
+    }
+  },
+  "betterend:painted_mountains": {
+    "file": "fae-biome__betterend__painted_mountains__1.png",
+    "crop": {
+      "x": 0.473,
+      "y": 0.625
+    }
+  },
+  "betterend:shadow_forest": {
+    "file": "fae-biome__betterend__shadow_forest__4.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "betterend:sulphur_springs": {
+    "file": "fae-biome__betterend__sulphur_springs__1.png",
+    "crop": {
+      "x": 0.473,
+      "y": 0.375
+    }
+  },
+  "betterend:umbra_valley": {
+    "file": "fae-biome__betterend__umbra_valley__3.png",
+    "crop": {
+      "x": 0.629,
+      "y": 0.501
+    }
+  },
+  "betterend:umbrella_jungle": {
+    "file": "fae-biome__betterend__umbrella_jungle__2.png",
+    "crop": {
+      "x": 0.367,
+      "y": 0.536
+    }
+  },
+  "betternether:bone_reef": {
+    "file": "fae-biome__betternether__bone_reef__4.png",
+    "crop": {
+      "x": 0.648,
+      "y": 0.625
+    }
+  },
+  "betternether:gloomwood": {
+    "file": "fae-biome__betternether__gloomwood__3.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.491
+    }
+  },
+  "betternether:magma_land": {
+    "file": "fae-biome__betternether__magma_land__2.png",
+    "crop": {
+      "x": 0.54,
+      "y": 0.603
+    }
+  },
+  "betternether:nether_grasslands": {
+    "file": "fae-biome__betternether__nether_grasslands__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "betternether:old_swampland": {
+    "file": "fae-biome__betternether__old_swampland__3.png",
+    "crop": {
+      "x": 0.374,
+      "y": 0.473
+    }
+  },
+  "betternether:soul_plain": {
+    "file": "fae-biome__betternether__soul_plain__3.png",
+    "crop": {
+      "x": 0.373,
+      "y": 0.625
+    }
+  },
+  "betternether:sulfuric_bone_reef": {
+    "file": "fae-biome__betternether__sulfuric_bone_reef__4.png",
+    "crop": {
+      "x": 0.589,
+      "y": 0.625
+    }
+  },
+  "betternether:upside_down_forest": {
+    "file": "fae-biome__betternether__upside_down_forest__4.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.375
+    }
+  },
+  "betternether:upside_down_forest_cleared": {
+    "file": "fae-biome__betternether__upside_down_forest_cleared__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.375
+    }
+  },
+  "betternether:wart_forest": {
+    "file": "fae-biome__betternether__wart_forest__3.png",
+    "crop": {
+      "x": 0.485,
+      "y": 0.625
+    }
+  },
+  "betternether:wart_forest_edge": {
+    "file": "fae-biome__betternether__wart_forest_edge__3.png",
+    "crop": {
+      "x": 0.721,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:aspen_glade": "disable",
+  "biomesoplenty:cold_desert": "disable",
+  "biomesoplenty:crag": {
+    "file": "fae-biome__biomesoplenty__crag__4.png",
+    "crop": {
+      "x": 0.486,
+      "y": 0.443
+    }
+  },
+  "biomesoplenty:crystalline_chasm": {
+    "file": "fae-biome__biomesoplenty__crystalline_chasm__3.png",
+    "crop": {
+      "x": 0.518,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:dune_beach": {
+    "file": "fae-biome__biomesoplenty__dune_beach__3.png",
+    "crop": {
+      "x": 0.506,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:end_corruption": {
+    "file": "fae-biome__biomesoplenty__end_corruption__1.png",
+    "crop": {
+      "x": 0.238,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:end_reef": {
+    "file": "fae-biome__biomesoplenty__end_reef__2.png",
+    "crop": {
+      "x": 0.361,
+      "y": 0.479
+    }
+  },
+  "biomesoplenty:end_wilds": {
+    "file": "fae-biome__biomesoplenty__end_wilds__3.png",
+    "crop": {
+      "x": 0.512,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:erupting_inferno": {
+    "file": "fae-biome__biomesoplenty__erupting_inferno__4.png",
+    "crop": {
+      "x": 0.314,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:field": {
+    "file": "fae-biome__biomesoplenty__field__4.png",
+    "crop": {
+      "x": 0.63,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:floodplain": {
+    "file": "fae-biome__biomesoplenty__floodplain__4.png",
+    "crop": {
+      "x": 0.56,
+      "y": 0.378
+    }
+  },
+  "biomesoplenty:forested_field": "disable",
+  "biomesoplenty:fungal_jungle": {
+    "file": "fae-biome__biomesoplenty__fungal_jungle__1.png",
+    "crop": {
+      "x": 0.623,
+      "y": 0.507
+    }
+  },
+  "biomesoplenty:glowing_grotto": {
+    "file": "fae-biome__biomesoplenty__glowing_grotto__2.png",
+    "crop": {
+      "x": 0.487,
+      "y": 0.421
+    }
+  },
+  "biomesoplenty:grassland": "disable",
+  "biomesoplenty:gravel_beach": {
+    "file": "fae-biome__biomesoplenty__gravel_beach__2.png",
+    "crop": {
+      "x": 0.689,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:highland": {
+    "file": "fae-biome__biomesoplenty__highland__4.png",
+    "crop": {
+      "x": 0.465,
+      "y": 0.563
+    }
+  },
+  "biomesoplenty:hot_springs": {
+    "file": "fae-biome__biomesoplenty__hot_springs__3.png",
+    "crop": {
+      "x": 0.305,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:lush_savanna": {
+    "file": "fae-biome__biomesoplenty__lush_savanna__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:maple_woods": "disable",
+  "biomesoplenty:marsh": "disable",
+  "biomesoplenty:mediterranean_forest": {
+    "file": "fae-biome__biomesoplenty__mediterranean_forest__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.549
+    }
+  },
+  "biomesoplenty:moor": "disable",
+  "biomesoplenty:muskeg": "disable",
+  "biomesoplenty:mystic_grove": {
+    "file": "fae-biome__biomesoplenty__mystic_grove__1.png",
+    "crop": {
+      "x": 0.473,
+      "y": 0.458
+    }
+  },
+  "biomesoplenty:old_growth_dead_forest": "disable",
+  "biomesoplenty:old_growth_woodland": "disable",
+  "biomesoplenty:ominous_woods": {
+    "file": "fae-biome__biomesoplenty__ominous_woods__3.png",
+    "crop": {
+      "x": 0.273,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:orchard": "disable",
+  "biomesoplenty:origin_valley": "disable",
+  "biomesoplenty:overgrown_greens": "disable",
+  "biomesoplenty:pasture": "disable",
+  "biomesoplenty:prairie": "disable",
+  "biomesoplenty:pumpkin_patch": {
+    "file": "fae-biome__biomesoplenty__pumpkin_patch__1.png",
+    "crop": {
+      "x": 0.535,
+      "y": 0.612
+    }
+  },
+  "biomesoplenty:rainforest": {
+    "file": "fae-biome__biomesoplenty__rainforest__3.png",
+    "crop": {
+      "x": 0.561,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:redwood_forest": "disable",
+  "biomesoplenty:rocky_rainforest": "disable",
+  "biomesoplenty:rocky_shrubland": "disable",
+  "biomesoplenty:scrubland": "disable",
+  "biomesoplenty:seasonal_forest": "disable",
+  "biomesoplenty:shrubland": {
+    "file": "fae-biome__biomesoplenty__shrubland__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:snowblossom_grove": {
+    "file": "fae-biome__biomesoplenty__snowblossom_grove__r3.png",
+    "crop": {
+      "x": 0.402,
+      "y": 0.395
+    }
+  },
+  "biomesoplenty:snowy_coniferous_forest": "disable",
+  "biomesoplenty:snowy_fir_clearing": "disable",
+  "biomesoplenty:snowy_maple_woods": {
+    "file": "fae-biome__biomesoplenty__snowy_maple_woods__3.png",
+    "crop": {
+      "x": 0.523,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:spider_nest": {
+    "file": "fae-biome__biomesoplenty__spider_nest__1.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:tropics": {
+    "file": "fae-biome__biomesoplenty__tropics__1.png",
+    "crop": {
+      "x": 0.636,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:tundra": "disable",
+  "biomesoplenty:undergrowth": {
+    "file": "fae-biome__biomesoplenty__undergrowth__2.png",
+    "crop": {
+      "x": 0.523,
+      "y": 0.625
+    }
+  },
+  "biomesoplenty:visceral_heap": {
+    "file": "fae-biome__biomesoplenty__visceral_heap__3.png",
+    "crop": {
+      "x": 0.398,
+      "y": 0.375
+    }
+  },
+  "biomesoplenty:volcanic_plains": {
+    "file": "fae-biome__biomesoplenty__volcanic_plains__1.png",
+    "crop": {
+      "x": 0.507,
+      "y": 0.579
+    }
+  },
+  "biomesoplenty:volcano": {
+    "file": "fae-biome__biomesoplenty__volcano__1.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "biomesoplenty:wasteland": "disable",
+  "biomesoplenty:wasteland_steppe": "disable",
+  "biomesoplenty:wetland": "disable",
+  "biomesoplenty:wintry_origin_valley": "disable",
+  "biomesoplenty:withered_abyss": {
+    "file": "fae-biome__biomesoplenty__withered_abyss__2.png",
+    "crop": {
+      "x": 0.696,
+      "y": 0.514
+    }
+  },
+  "biomesoplenty:woodland": "disable",
+  "biomeswevegone:allium_shrubland": {
+    "file": "fae-biome__biomeswevegone__allium_shrubland__2.png",
+    "crop": {
+      "x": 0.342,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:amaranth_grassland": {
+    "file": "fae-biome__biomeswevegone__amaranth_grassland__1.png",
+    "crop": {
+      "x": 0.619,
+      "y": 0.453
+    }
+  },
+  "biomeswevegone:araucaria_savanna": {
+    "file": "fae-biome__biomeswevegone__araucaria_savanna__1.png",
+    "crop": {
+      "x": 0.48,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:aspen_boreal": "disable",
+  "biomeswevegone:atacama_outback": {
+    "file": "fae-biome__biomeswevegone__atacama_outback__3.png",
+    "crop": {
+      "x": 0.603,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:basalt_barrera": {
+    "file": "fae-biome__biomeswevegone__basalt_barrera__s1.png",
+    "crop": {
+      "x": 0.422,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:black_forest": "disable",
+  "biomeswevegone:canadian_shield": "disable",
+  "biomeswevegone:cika_woods": "disable",
+  "biomeswevegone:coconino_meadow": "disable",
+  "biomeswevegone:coniferous_forest": "disable",
+  "biomeswevegone:crag_gardens": {
+    "file": "fae-biome__biomeswevegone__crag_gardens__2.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:crimson_tundra": "disable",
+  "biomeswevegone:cypress_swamplands": "disable",
+  "biomeswevegone:cypress_wetlands": "disable",
+  "biomeswevegone:dacite_ridges": "disable",
+  "biomeswevegone:dacite_shore": {
+    "file": "fae-biome__biomeswevegone__dacite_shore__s5.png",
+    "crop": {
+      "x": 0.769,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:dead_sea": {
+    "file": "fae-biome__biomeswevegone__dead_sea__s3.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:ebony_woods": {
+    "file": "fae-biome__biomeswevegone__ebony_woods__s3.png",
+    "crop": {
+      "x": 0.754,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:enchanted_tangle": {
+    "file": "fae-biome__biomeswevegone__enchanted_tangle__s3.png",
+    "crop": {
+      "x": 0.463,
+      "y": 0.464
+    }
+  },
+  "biomeswevegone:eroded_borealis": {
+    "file": "fae-biome__biomeswevegone__eroded_borealis__3.png",
+    "crop": {
+      "x": 0.617,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:firecracker_chaparral": "disable",
+  "biomeswevegone:forgotten_forest": {
+    "file": "fae-biome__biomeswevegone__forgotten_forest__s2.png",
+    "crop": {
+      "x": 0.467,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:fragment_jungle": {
+    "file": "fae-biome__biomeswevegone__fragment_jungle__s5.png",
+    "crop": {
+      "x": 0.399,
+      "y": 0.418
+    }
+  },
+  "biomeswevegone:frosted_coniferous_forest": "disable",
+  "biomeswevegone:frosted_taiga": {
+    "file": "fae-biome__biomeswevegone__frosted_taiga__r1.png",
+    "crop": {
+      "x": 0.503,
+      "y": 0.377
+    }
+  },
+  "biomeswevegone:howling_peaks": {
+    "file": "fae-biome__biomeswevegone__howling_peaks__r1.png",
+    "crop": {
+      "x": 0.643,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:ironwood_gour": {
+    "file": "fae-biome__biomeswevegone__ironwood_gour__s6.png",
+    "crop": {
+      "x": 0.42,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:jacaranda_jungle": {
+    "file": "fae-biome__biomeswevegone__jacaranda_jungle__s3.png",
+    "crop": {
+      "x": 0.483,
+      "y": 0.501
+    }
+  },
+  "biomeswevegone:lush_stacks": {
+    "file": "fae-biome__biomeswevegone__lush_stacks__s2.png",
+    "crop": {
+      "x": 0.311,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:maple_taiga": "disable",
+  "biomeswevegone:mojave_desert": "disable",
+  "biomeswevegone:orchard": "disable",
+  "biomeswevegone:overgrowth_woodlands": "disable",
+  "biomeswevegone:pale_bog": {
+    "file": "fae-biome__biomeswevegone__pale_bog__s1.png",
+    "crop": {
+      "x": 0.704,
+      "y": 0.375
+    }
+  },
+  "biomeswevegone:prairie": {
+    "file": "fae-biome__biomeswevegone__prairie__2.png",
+    "crop": {
+      "x": 0.392,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:pumpkin_valley": "disable",
+  "biomeswevegone:rainbow_beach": {
+    "file": "fae-biome__biomeswevegone__rainbow_beach__s8.png",
+    "crop": {
+      "x": 0.431,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:red_rock_peaks": "disable",
+  "biomeswevegone:red_rock_valley": "disable",
+  "biomeswevegone:redwood_thicket": "disable",
+  "biomeswevegone:rose_fields": {
+    "file": "fae-biome__biomeswevegone__rose_fields__4.png",
+    "crop": {
+      "x": 0.683,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:rugged_badlands": "disable",
+  "biomeswevegone:sakura_grove": {
+    "file": "fae-biome__biomeswevegone__sakura_grove__s8.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:shattered_glacier": "disable",
+  "biomeswevegone:sierra_badlands": "disable",
+  "biomeswevegone:skyris_vale": {
+    "file": "fae-biome__biomeswevegone__skyris_vale__s7.png",
+    "crop": {
+      "x": 0.257,
+      "y": 0.42
+    }
+  },
+  "biomeswevegone:temperate_grove": "disable",
+  "biomeswevegone:tropical_rainforest": "disable",
+  "biomeswevegone:weeping_witch_forest": {
+    "file": "fae-biome__biomeswevegone__weeping_witch_forest__s2.png",
+    "crop": {
+      "x": 0.778,
+      "y": 0.577
+    }
+  },
+  "biomeswevegone:white_mangrove_marshes": {
+    "file": "fae-biome__biomeswevegone__white_mangrove_marshes__s5.png",
+    "crop": {
+      "x": 0.501,
+      "y": 0.625
+    }
+  },
+  "biomeswevegone:windswept_desert": "disable",
+  "biomeswevegone:zelkova_forest": "disable",
+  "climaterivers:cold_river": {
+    "file": "fae-biome__climaterivers__cold_river__2.png",
+    "crop": {
+      "x": 0.214,
+      "y": 0.486
+    }
+  },
+  "climaterivers:lukewarm_river": {
+    "file": "fae-biome__climaterivers__lukewarm_river__1.png",
+    "crop": {
+      "x": 0.552,
+      "y": 0.436
+    }
+  },
+  "climaterivers:warm_river": {
+    "file": "fae-biome__climaterivers__warm_river__4.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.487
+    }
+  },
+  "minecraft:badlands": "disable",
+  "minecraft:bamboo_jungle": "disable",
+  "minecraft:basalt_deltas": {
+    "file": "fae-biome__minecraft__basalt_deltas__1.png",
+    "crop": {
+      "x": 0.535,
+      "y": 0.542
+    }
+  },
+  "minecraft:beach": {
+    "file": "fae-biome__minecraft__beach__s5.png",
+    "crop": {
+      "x": 0.728,
+      "y": 0.625
+    }
+  },
+  "minecraft:birch_forest": "disable",
+  "minecraft:cherry_grove": "disable",
+  "minecraft:cold_ocean": {
+    "file": "fae-biome__minecraft__cold_ocean__4.png",
+    "crop": {
+      "x": 0.572,
+      "y": 0.46
+    }
+  },
+  "minecraft:dark_forest": {
+    "file": "fae-biome__minecraft__dark_forest__f2.png",
+    "crop": {
+      "x": 0.631,
+      "y": 0.625
+    }
+  },
+  "minecraft:deep_cold_ocean": {
+    "file": "fae-biome__minecraft__deep_cold_ocean__1.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.408
+    }
+  },
+  "minecraft:deep_dark": {
+    "file": "fae-biome__minecraft__deep_dark__1.png",
+    "crop": {
+      "x": 0.732,
+      "y": 0.375
+    }
+  },
+  "minecraft:deep_frozen_ocean": {
+    "file": "fae-biome__minecraft__deep_frozen_ocean__f2.png",
+    "crop": {
+      "x": 0.365,
+      "y": 0.53
+    }
+  },
+  "minecraft:deep_lukewarm_ocean": {
+    "file": "fae-biome__minecraft__deep_lukewarm_ocean__1.png",
+    "crop": {
+      "x": 0.632,
+      "y": 0.375
+    }
+  },
+  "minecraft:deep_ocean": {
+    "file": "fae-biome__minecraft__deep_ocean__4.png",
+    "crop": {
+      "x": 0.593,
+      "y": 0.486
+    }
+  },
+  "minecraft:desert": "disable",
+  "minecraft:dripstone_caves": {
+    "file": "fae-biome__minecraft__dripstone_caves__f6.png",
+    "crop": {
+      "x": 0.518,
+      "y": 0.585
+    }
+  },
+  "minecraft:end_barrens": {
+    "file": "fae-biome__minecraft__end_barrens__2.png",
+    "crop": {
+      "x": 0.23,
+      "y": 0.375
+    }
+  },
+  "minecraft:end_highlands": {
+    "file": "fae-biome__minecraft__end_highlands__1.png",
+    "crop": {
+      "x": 0.457,
+      "y": 0.444
+    }
+  },
+  "minecraft:end_midlands": {
+    "file": "fae-biome__minecraft__end_midlands__1.png",
+    "crop": {
+      "x": 0.546,
+      "y": 0.479
+    }
+  },
+  "minecraft:eroded_badlands": "disable",
+  "minecraft:flower_forest": {
+    "file": "fae-biome__minecraft__flower_forest__s3.png",
+    "crop": {
+      "x": 0.629,
+      "y": 0.625
+    }
+  },
+  "minecraft:forest": "disable",
+  "minecraft:frozen_ocean": {
+    "file": "fae-biome__minecraft__frozen_ocean__f1.png",
+    "crop": {
+      "x": 0.596,
+      "y": 0.453
+    }
+  },
+  "minecraft:frozen_peaks": "disable",
+  "minecraft:frozen_river": {
+    "file": "fae-biome__minecraft__frozen_river__f5.png",
+    "crop": {
+      "x": 0.455,
+      "y": 0.625
+    }
+  },
+  "minecraft:grove": "disable",
+  "minecraft:ice_spikes": "disable",
+  "minecraft:jagged_peaks": "disable",
+  "minecraft:jungle": "disable",
+  "minecraft:lukewarm_ocean": {
+    "file": "fae-biome__minecraft__lukewarm_ocean__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "minecraft:lush_caves": {
+    "file": "fae-biome__minecraft__lush_caves__f1.png",
+    "crop": {
+      "x": 0.577,
+      "y": 0.625
+    }
+  },
+  "minecraft:mangrove_swamp": "disable",
+  "minecraft:meadow": "disable",
+  "minecraft:mushroom_fields": {
+    "file": "fae-biome__minecraft__mushroom_fields__s1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.375
+    }
+  },
+  "minecraft:nether_wastes": {
+    "file": "fae-biome__minecraft__nether_wastes__1.png",
+    "crop": {
+      "x": 0.386,
+      "y": 0.375
+    }
+  },
+  "minecraft:ocean": {
+    "file": "fae-biome__minecraft__ocean__1.png",
+    "crop": {
+      "x": 0.347,
+      "y": 0.473
+    }
+  },
+  "minecraft:old_growth_birch_forest": "disable",
+  "minecraft:old_growth_pine_taiga": "disable",
+  "minecraft:old_growth_spruce_taiga": "disable",
+  "minecraft:plains": "disable",
+  "minecraft:river": {
+    "file": "fae-biome__minecraft__river__3.png",
+    "crop": {
+      "x": 0.638,
+      "y": 0.625
+    }
+  },
+  "minecraft:savanna": "disable",
+  "minecraft:savanna_plateau": "disable",
+  "minecraft:small_end_islands": {
+    "file": "fae-biome__minecraft__small_end_islands__2.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.517
+    }
+  },
+  "minecraft:snowy_beach": {
+    "file": "fae-biome__minecraft__snowy_beach__s2.png",
+    "crop": {
+      "x": 0.227,
+      "y": 0.461
+    }
+  },
+  "minecraft:snowy_plains": "disable",
+  "minecraft:snowy_slopes": {
+    "file": "fae-biome__minecraft__snowy_slopes__f4.png",
+    "crop": {
+      "x": 0.579,
+      "y": 0.597
+    }
+  },
+  "minecraft:snowy_taiga": "disable",
+  "minecraft:sparse_jungle": "disable",
+  "minecraft:stony_peaks": "disable",
+  "minecraft:stony_shore": {
+    "file": "fae-biome__minecraft__stony_shore__s5.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "minecraft:sunflower_plains": {
+    "file": "fae-biome__minecraft__sunflower_plains__f1.png",
+    "crop": {
+      "x": 0.368,
+      "y": 0.625
+    }
+  },
+  "minecraft:swamp": "disable",
+  "minecraft:taiga": "disable",
+  "minecraft:the_end": {
+    "file": "fae-biome__minecraft__the_end__1.png",
+    "crop": {
+      "x": 0.495,
+      "y": 0.46
+    }
+  },
+  "minecraft:warm_ocean": {
+    "file": "fae-biome__minecraft__warm_ocean__1.png",
+    "crop": {
+      "x": 0.525,
+      "y": 0.411
+    }
+  },
+  "minecraft:windswept_forest": "disable",
+  "minecraft:windswept_gravelly_hills": "disable",
+  "minecraft:windswept_hills": {
+    "file": "fae-biome__minecraft__windswept_hills__3.png",
+    "crop": {
+      "x": 0.6,
+      "y": 0.375
+    }
+  },
+  "minecraft:windswept_savanna": "disable",
+  "minecraft:wooded_badlands": "disable",
+  "regions_unexplored:alpha_grove": "disable",
+  "regions_unexplored:ancient_delta": {
+    "file": "fae-biome__regions_unexplored__ancient_delta__s2.png",
+    "crop": {
+      "x": 0.724,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:ashen_woodland": {
+    "file": "fae-biome__regions_unexplored__ashen_woodland__2.png",
+    "crop": {
+      "x": 0.49,
+      "y": 0.426
+    }
+  },
+  "regions_unexplored:autumnal_maple_forest": "disable",
+  "regions_unexplored:bamboo_forest": {
+    "file": "fae-biome__regions_unexplored__bamboo_forest__3.png",
+    "crop": {
+      "x": 0.228,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:baobab_savanna": "disable",
+  "regions_unexplored:bayou": {
+    "file": "fae-biome__regions_unexplored__bayou__s5.png",
+    "crop": {
+      "x": 0.644,
+      "y": 0.539
+    }
+  },
+  "regions_unexplored:bioshroom_caves": {
+    "file": "fae-biome__regions_unexplored__bioshroom_caves__s1.png",
+    "crop": {
+      "x": 0.669,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:blackwood_taiga": "disable",
+  "regions_unexplored:boreal_taiga": "disable",
+  "regions_unexplored:chalk_cliffs": {
+    "file": "fae-biome__regions_unexplored__chalk_cliffs__s5.png",
+    "crop": {
+      "x": 0.521,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:clover_plains": {
+    "file": "fae-biome__regions_unexplored__clover_plains__1.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:cold_boreal_taiga": "disable",
+  "regions_unexplored:cold_river": {
+    "file": "fae-biome__regions_unexplored__cold_river__s1.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "regions_unexplored:dry_bushland": "disable",
+  "regions_unexplored:eucalyptus_forest": {
+    "file": "fae-biome__regions_unexplored__eucalyptus_forest__3.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:fen": "disable",
+  "regions_unexplored:flower_fields": {
+    "file": "fae-biome__regions_unexplored__flower_fields__3.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:frozen_pine_taiga": {
+    "file": "fae-biome__regions_unexplored__frozen_pine_taiga__4.png",
+    "crop": {
+      "x": 0.624,
+      "y": 0.375
+    }
+  },
+  "regions_unexplored:fungal_fen": {
+    "file": "fae-biome__regions_unexplored__fungal_fen__s6.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:grassland": {
+    "file": "fae-biome__regions_unexplored__grassland__1.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:grassy_beach": "disable",
+  "regions_unexplored:gravel_beach": "disable",
+  "regions_unexplored:highland_fields": {
+    "file": "fae-biome__regions_unexplored__highland_fields__1.png",
+    "crop": {
+      "x": 0.558,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:hyacinth_deeps": {
+    "file": "fae-biome__regions_unexplored__hyacinth_deeps__1.png",
+    "crop": {
+      "x": 0.571,
+      "y": 0.484
+    }
+  },
+  "regions_unexplored:icy_heights": "disable",
+  "regions_unexplored:infernal_holt": {
+    "file": "fae-biome__regions_unexplored__infernal_holt__1.png",
+    "crop": {
+      "x": 0.694,
+      "y": 0.569
+    }
+  },
+  "regions_unexplored:inferno": {
+    "file": "fae-biome__regions_unexplored__inferno__3.png",
+    "crop": {
+      "x": 0.49,
+      "y": 0.592
+    }
+  },
+  "regions_unexplored:joshua_desert": {
+    "file": "fae-biome__regions_unexplored__joshua_desert__s1.png",
+    "crop": {
+      "x": 0.61,
+      "y": 0.506
+    }
+  },
+  "regions_unexplored:magnolia_woodland": {
+    "file": "fae-biome__regions_unexplored__magnolia_woodland__1.png",
+    "crop": {
+      "x": 0.534,
+      "y": 0.48
+    }
+  },
+  "regions_unexplored:maple_forest": "disable",
+  "regions_unexplored:marsh": "disable",
+  "regions_unexplored:muddy_river": {
+    "file": "fae-biome__regions_unexplored__muddy_river__s2.png",
+    "crop": {
+      "x": 0.457,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:mycotoxic_undergrowth": {
+    "file": "fae-biome__regions_unexplored__mycotoxic_undergrowth__1.png",
+    "crop": {
+      "x": 0.515,
+      "y": 0.375
+    }
+  },
+  "regions_unexplored:old_growth_bayou": "disable",
+  "regions_unexplored:old_growth_boreal_taiga": "disable",
+  "regions_unexplored:old_growth_forest": "disable",
+  "regions_unexplored:old_growth_golden_boreal_taiga": "disable",
+  "regions_unexplored:orchard": "disable",
+  "regions_unexplored:outback": "disable",
+  "regions_unexplored:pine_slopes": "disable",
+  "regions_unexplored:pine_taiga": "disable",
+  "regions_unexplored:poppy_fields": {
+    "file": "fae-biome__regions_unexplored__poppy_fields__1.png",
+    "crop": {
+      "x": 0.569,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:prairie": "disable",
+  "regions_unexplored:prismachasm": {
+    "file": "fae-biome__regions_unexplored__prismachasm__s1.png",
+    "crop": {
+      "x": 0.435,
+      "y": 0.375
+    }
+  },
+  "regions_unexplored:rainforest": "disable",
+  "regions_unexplored:redstone_caves": {
+    "file": "fae-biome__regions_unexplored__redstone_caves__s6.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "regions_unexplored:redwoods": "disable",
+  "regions_unexplored:rocky_reef": {
+    "file": "fae-biome__regions_unexplored__rocky_reef__4.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:saguaro_desert": "disable",
+  "regions_unexplored:shrubland": "disable",
+  "regions_unexplored:silver_birch_forest": {
+    "file": "fae-biome__regions_unexplored__silver_birch_forest__4.png",
+    "crop": {
+      "x": 0.56,
+      "y": 0.375
+    }
+  },
+  "regions_unexplored:sparse_rainforest": "disable",
+  "regions_unexplored:sparse_redwoods": {
+    "file": "fae-biome__regions_unexplored__sparse_redwoods__3.png",
+    "crop": {
+      "x": 0.455,
+      "y": 0.375
+    }
+  },
+  "regions_unexplored:spires": "disable",
+  "regions_unexplored:towering_cliffs": {
+    "file": "fae-biome__regions_unexplored__towering_cliffs__s3.png",
+    "crop": {
+      "x": 0.642,
+      "y": 0.375
+    }
+  },
+  "regions_unexplored:tropical_river": {
+    "file": "fae-biome__regions_unexplored__tropical_river__1.png",
+    "crop": {
+      "x": 0.421,
+      "y": 0.542
+    }
+  },
+  "regions_unexplored:tropics": "disable",
+  "regions_unexplored:tundra": "disable",
+  "regions_unexplored:willow_forest": {
+    "file": "fae-biome__regions_unexplored__willow_forest__1.png",
+    "crop": {
+      "x": 0.344,
+      "y": 0.625
+    }
+  },
+  "regions_unexplored:windswept_maple_forest": "disable",
+  "regions_unexplored:wisteria_grove": {
+    "file": "fae-biome__regions_unexplored__wisteria_grove__2.png",
+    "crop": {
+      "x": 0.334,
+      "y": 0.375
+    }
+  },
+  "terralith:alpha_islands": "disable",
+  "terralith:alpha_islands_winter": "disable",
+  "terralith:alpine_grove": "disable",
+  "terralith:alpine_highlands": "disable",
+  "terralith:amethyst_canyon": {
+    "file": "fae-biome__terralith__amethyst_canyon__s8.png",
+    "crop": {
+      "x": 0.57,
+      "y": 0.484
+    }
+  },
+  "terralith:amethyst_rainforest": {
+    "file": "fae-biome__terralith__amethyst_rainforest__s1.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.625
+    }
+  },
+  "terralith:ancient_sands": "disable",
+  "terralith:arid_highlands": "disable",
+  "terralith:ashen_savanna": "disable",
+  "terralith:basalt_cliffs": "disable",
+  "terralith:birch_taiga": "disable",
+  "terralith:blooming_plateau": {
+    "file": "fae-biome__terralith__blooming_plateau__f7.png",
+    "crop": {
+      "x": 0.662,
+      "y": 0.615
+    }
+  },
+  "terralith:blooming_valley": {
+    "file": "fae-biome__terralith__blooming_valley__f7.png",
+    "crop": {
+      "x": 0.459,
+      "y": 0.625
+    }
+  },
+  "terralith:brushland": "disable",
+  "terralith:bryce_canyon": "disable",
+  "terralith:caldera": {
+    "file": "fae-biome__terralith__caldera__s1.png",
+    "crop": {
+      "x": 0.639,
+      "y": 0.625
+    }
+  },
+  "terralith:cave/andesite_caves": {
+    "file": "fae-biome__terralith__cave-andesite_caves__f8.png",
+    "crop": {
+      "x": 0.422,
+      "y": 0.413
+    }
+  },
+  "terralith:cave/deep_caves": {
+    "file": "fae-biome__terralith__cave-deep_caves__f2.png",
+    "crop": {
+      "x": 0.462,
+      "y": 0.43
+    }
+  },
+  "terralith:cave/diorite_caves": {
+    "file": "fae-biome__terralith__cave-diorite_caves__f1.png",
+    "crop": {
+      "x": 0.583,
+      "y": 0.375
+    }
+  },
+  "terralith:cave/frostfire_caves": {
+    "file": "fae-biome__terralith__cave-frostfire_caves__f2.png",
+    "crop": {
+      "x": 0.507,
+      "y": 0.413
+    }
+  },
+  "terralith:cave/fungal_caves": {
+    "file": "fae-biome__terralith__cave-fungal_caves__f1.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "terralith:cave/granite_caves": {
+    "file": "fae-biome__terralith__cave-granite_caves__f1.png",
+    "crop": {
+      "x": 0.492,
+      "y": 0.4
+    }
+  },
+  "terralith:cave/infested_caves": {
+    "file": "fae-biome__terralith__cave-infested_caves__f1.png",
+    "crop": {
+      "x": 0.45,
+      "y": 0.375
+    }
+  },
+  "terralith:cave/mantle_caves": {
+    "file": "fae-biome__terralith__cave-mantle_caves__f2.png",
+    "crop": {
+      "x": 0.475,
+      "y": 0.426
+    }
+  },
+  "terralith:cave/thermal_caves": {
+    "file": "fae-biome__terralith__cave-thermal_caves__f2.png",
+    "crop": {
+      "x": 0.336,
+      "y": 0.47
+    }
+  },
+  "terralith:cave/tuff_caves": {
+    "file": "fae-biome__terralith__cave-tuff_caves__f1.png",
+    "crop": {
+      "x": 0.529,
+      "y": 0.437
+    }
+  },
+  "terralith:cave/underground_jungle": {
+    "file": "fae-biome__terralith__cave-underground_jungle__s1.png",
+    "crop": {
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  "terralith:cloud_forest": "disable",
+  "terralith:cold_shrubland": "disable",
+  "terralith:deep_warm_ocean": {
+    "file": "fae-biome__terralith__deep_warm_ocean__f2.png",
+    "crop": {
+      "x": 0.488,
+      "y": 0.408
+    }
+  },
+  "terralith:desert_canyon": "disable",
+  "terralith:desert_oasis": {
+    "file": "fae-biome__terralith__desert_oasis__s1.png",
+    "crop": {
+      "x": 0.664,
+      "y": 0.625
+    }
+  },
+  "terralith:desert_spires": {
+    "file": "fae-biome__terralith__desert_spires__s6.png",
+    "crop": {
+      "x": 0.563,
+      "y": 0.418
+    }
+  },
+  "terralith:emerald_peaks": "disable",
+  "terralith:forested_highlands": "disable",
+  "terralith:fractured_savanna": "disable",
+  "terralith:frozen_cliffs": "disable",
+  "terralith:glacial_chasm": {
+    "file": "fae-biome__terralith__glacial_chasm__f6.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "terralith:granite_cliffs": "disable",
+  "terralith:gravel_beach": "disable",
+  "terralith:gravel_desert": "disable",
+  "terralith:haze_mountain": {
+    "file": "fae-biome__terralith__haze_mountain__f6.png",
+    "crop": {
+      "x": 0.534,
+      "y": 0.625
+    }
+  },
+  "terralith:highlands": "disable",
+  "terralith:hot_shrubland": "disable",
+  "terralith:ice_marsh": "disable",
+  "terralith:jungle_mountains": "disable",
+  "terralith:lavender_forest": {
+    "file": "fae-biome__terralith__lavender_forest__f1.png",
+    "crop": {
+      "x": 0.677,
+      "y": 0.532
+    }
+  },
+  "terralith:lavender_valley": {
+    "file": "fae-biome__terralith__lavender_valley__f4.png",
+    "crop": {
+      "x": 0.525,
+      "y": 0.45
+    }
+  },
+  "terralith:lush_desert": {
+    "file": "fae-biome__terralith__lush_desert__s5.png",
+    "crop": {
+      "x": 0.727,
+      "y": 0.625
+    }
+  },
+  "terralith:lush_valley": "disable",
+  "terralith:mirage_isles": {
+    "file": "fae-biome__terralith__mirage_isles__f6.png",
+    "crop": {
+      "x": 0.6,
+      "y": 0.375
+    }
+  },
+  "terralith:moonlight_grove": {
+    "file": "fae-biome__terralith__moonlight_grove__f7.png",
+    "crop": {
+      "x": 0.512,
+      "y": 0.417
+    }
+  },
+  "terralith:moonlight_valley": {
+    "file": "fae-biome__terralith__moonlight_valley__f3.png",
+    "crop": {
+      "x": 0.388,
+      "y": 0.595
+    }
+  },
+  "terralith:orchid_swamp": {
+    "file": "fae-biome__terralith__orchid_swamp__s7.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "terralith:painted_mountains": {
+    "file": "fae-biome__terralith__painted_mountains__s8.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.524
+    }
+  },
+  "terralith:red_oasis": {
+    "file": "fae-biome__terralith__red_oasis__s7.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.451
+    }
+  },
+  "terralith:rocky_jungle": "disable",
+  "terralith:rocky_mountains": "disable",
+  "terralith:rocky_shrubland": "disable",
+  "terralith:sakura_grove": {
+    "file": "fae-biome__terralith__sakura_grove__f6.png",
+    "crop": {
+      "x": 0.595,
+      "y": 0.427
+    }
+  },
+  "terralith:sakura_valley": {
+    "file": "fae-biome__terralith__sakura_valley__f6.png",
+    "crop": {
+      "x": 0.515,
+      "y": 0.375
+    }
+  },
+  "terralith:sandstone_valley": {
+    "file": "fae-biome__terralith__sandstone_valley__s2.png",
+    "crop": {
+      "x": 0.68,
+      "y": 0.403
+    }
+  },
+  "terralith:savanna_badlands": {
+    "file": "fae-biome__terralith__savanna_badlands__s4.png",
+    "crop": {
+      "x": 0.364,
+      "y": 0.625
+    }
+  },
+  "terralith:savanna_slopes": {
+    "file": "fae-biome__terralith__savanna_slopes__s8.png",
+    "crop": {
+      "x": 0.218,
+      "y": 0.625
+    }
+  },
+  "terralith:scarlet_mountains": {
+    "file": "fae-biome__terralith__scarlet_mountains__f4.png",
+    "crop": {
+      "x": 0.37,
+      "y": 0.375
+    }
+  },
+  "terralith:shield": "disable",
+  "terralith:shield_clearing": "disable",
+  "terralith:shrubland": "disable",
+  "terralith:siberian_grove": "disable",
+  "terralith:siberian_taiga": "disable",
+  "terralith:skylands_autumn": "disable",
+  "terralith:skylands_spring": {
+    "file": "fae-biome__terralith__skylands_spring__f1.png",
+    "crop": {
+      "x": 0.63,
+      "y": 0.625
+    }
+  },
+  "terralith:skylands_summer": {
+    "file": "fae-biome__terralith__skylands_summer__s1.png",
+    "crop": {
+      "x": 0.211,
+      "y": 0.625
+    }
+  },
+  "terralith:skylands_winter": {
+    "file": "fae-biome__terralith__skylands_winter__f2.png",
+    "crop": {
+      "x": 0.426,
+      "y": 0.625
+    }
+  },
+  "terralith:snowy_badlands": {
+    "file": "fae-biome__terralith__snowy_badlands__f8.png",
+    "crop": {
+      "x": 0.234,
+      "y": 0.514
+    }
+  },
+  "terralith:snowy_cherry_grove": {
+    "file": "fae-biome__terralith__snowy_cherry_grove__f8.png",
+    "crop": {
+      "x": 0.354,
+      "y": 0.582
+    }
+  },
+  "terralith:snowy_maple_forest": "disable",
+  "terralith:snowy_shield": "disable",
+  "terralith:steppe": "disable",
+  "terralith:stony_spires": "disable",
+  "terralith:temperate_highlands": "disable",
+  "terralith:tropical_jungle": {
+    "file": "fae-biome__terralith__tropical_jungle__s8.png",
+    "crop": {
+      "x": 0.448,
+      "y": 0.375
+    }
+  },
+  "terralith:valley_clearing": "disable",
+  "terralith:volcanic_crater": "disable",
+  "terralith:volcanic_peaks": "disable",
+  "terralith:warm_river": {
+    "file": "fae-biome__terralith__warm_river__s6.png",
+    "crop": {
+      "x": 0.361,
+      "y": 0.625
+    }
+  },
+  "terralith:warped_mesa": {
+    "file": "fae-biome__terralith__warped_mesa__s2.png",
+    "crop": {
+      "x": 0.678,
+      "y": 0.387
+    }
+  },
+  "terralith:white_cliffs": {
+    "file": "fae-biome__terralith__white_cliffs__s3.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "terralith:white_mesa": {
+    "file": "fae-biome__terralith__white_mesa__s6.png",
+    "crop": {
+      "x": 0.7,
+      "y": 0.524
+    }
+  },
+  "terralith:windswept_spires": "disable",
+  "terralith:wintry_forest": "disable",
+  "terralith:wintry_lowlands": "disable",
+  "terralith:yellowstone": "disable",
+  "terralith:yosemite_cliffs": "disable",
+  "terralith:yosemite_lowlands": "disable",
+  "twilightforest:clearing": {
+    "file": "fae-biome__twilightforest__clearing__2.png",
+    "crop": {
+      "x": 0.762,
+      "y": 0.4
+    }
+  },
+  "twilightforest:dark_forest": {
+    "file": "fae-biome__twilightforest__dark_forest__2.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.375
+    }
+  },
+  "twilightforest:dark_forest_center": {
+    "file": "fae-biome__twilightforest__dark_forest_center__4.png",
+    "crop": {
+      "x": 0.656,
+      "y": 0.503
+    }
+  },
+  "twilightforest:dense_forest": {
+    "file": "fae-biome__twilightforest__dense_forest__3.png",
+    "crop": {
+      "x": 0.37,
+      "y": 0.471
+    }
+  },
+  "twilightforest:dense_mushroom_forest": {
+    "file": "fae-biome__twilightforest__dense_mushroom_forest__2.png",
+    "crop": {
+      "x": 0.278,
+      "y": 0.375
+    }
+  },
+  "twilightforest:enchanted_forest": {
+    "file": "fae-biome__twilightforest__enchanted_forest__1.png",
+    "crop": {
+      "x": 0.494,
+      "y": 0.443
+    }
+  },
+  "twilightforest:final_plateau": {
+    "file": "fae-biome__twilightforest__final_plateau__1.png",
+    "crop": {
+      "x": 0.45,
+      "y": 0.375
+    }
+  },
+  "twilightforest:fire_swamp": {
+    "file": "fae-biome__twilightforest__fire_swamp__4.png",
+    "crop": {
+      "x": 0.542,
+      "y": 0.625
+    }
+  },
+  "twilightforest:firefly_forest": {
+    "file": "fae-biome__twilightforest__firefly_forest__2.png",
+    "crop": {
+      "x": 0.319,
+      "y": 0.625
+    }
+  },
+  "twilightforest:forest": {
+    "file": "fae-biome__twilightforest__forest__3.png",
+    "crop": {
+      "x": 0.606,
+      "y": 0.375
+    }
+  },
+  "twilightforest:glacier": {
+    "file": "fae-biome__twilightforest__glacier__2.png",
+    "crop": {
+      "x": 0.462,
+      "y": 0.375
+    }
+  },
+  "twilightforest:highlands": {
+    "file": "fae-biome__twilightforest__highlands__3.png",
+    "crop": {
+      "x": 0.615,
+      "y": 0.375
+    }
+  },
+  "twilightforest:lake": {
+    "file": "fae-biome__twilightforest__lake__3.png",
+    "crop": {
+      "x": 0.635,
+      "y": 0.375
+    }
+  },
+  "twilightforest:mushroom_forest": {
+    "file": "fae-biome__twilightforest__mushroom_forest__2.png",
+    "crop": {
+      "x": 0.599,
+      "y": 0.375
+    }
+  },
+  "twilightforest:oak_savannah": {
+    "file": "fae-biome__twilightforest__oak_savannah__2.png",
+    "crop": {
+      "x": 0.347,
+      "y": 0.501
+    }
+  },
+  "twilightforest:snowy_forest": {
+    "file": "fae-biome__twilightforest__snowy_forest__4.png",
+    "crop": {
+      "x": 0.344,
+      "y": 0.375
+    }
+  },
+  "twilightforest:spooky_forest": {
+    "file": "fae-biome__twilightforest__spooky_forest__1.png",
+    "crop": {
+      "x": 0.564,
+      "y": 0.375
+    }
+  },
+  "twilightforest:stream": {
+    "file": "fae-biome__twilightforest__stream__1.png",
+    "crop": {
+      "x": 0.219,
+      "y": 0.384
+    }
+  },
+  "twilightforest:swamp": {
+    "file": "fae-biome__twilightforest__swamp__2.png",
+    "crop": {
+      "x": 0.789,
+      "y": 0.625
+    }
+  },
+  "twilightforest:thornlands": {
+    "file": "fae-biome__twilightforest__thornlands__4.png",
+    "crop": {
+      "x": 0.332,
+      "y": 0.625
+    }
+  },
+  "yungscavebiomes:frosted_caves": {
+    "file": "fae-biome__yungscavebiomes__frosted_caves__1.png",
+    "crop": {
+      "x": 0.551,
+      "y": 0.431
+    }
+  },
+  "yungscavebiomes:lost_caves": {
+    "file": "fae-biome__yungscavebiomes__lost_caves__1.png",
+    "crop": {
+      "x": 0.445,
+      "y": 0.625
+    }
+  }
+}

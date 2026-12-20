@@ -1,0 +1,37 @@
+{
+  "_comment": "Settings for tools/testpack.js, the friends' self-updating test pack (B-050). See knowledge/playbooks/tester-pack.md.",
+  "name": "Faetouched (test)",
+  "author": "acemagex",
+  "packUrl": "https://raw.githubusercontent.com/acemagex/faetouched-testpack/main/pack.toml",
+  "releaseDir": "C:/Users/Ace/faetouched-testpack",
+  "instanceName": "Faetouched (test)",
+  "instanceZip": "Faetouched-test.zip",
+  "memoryMb": 10240,
+  "include": [
+    "minecraft/config/",
+    "minecraft/defaultconfigs/",
+    "minecraft/kubejs/",
+    "minecraft/datapacks/",
+    "minecraft/resourcepacks/",
+    "minecraft/moonlight-global-datapacks/",
+    "minecraft/patchouli_books/",
+    "minecraft/schematics/",
+    "minecraft/trees/",
+    "minecraft/ldlib2/",
+    "minecraft/icon.png"
+  ],
+  "exclude": [
+    "minecraft/kubejs/config/web_server.json",
+    "minecraft/config/resourceful-config-web.json"
+  ],
+  "preserve": [
+    "minecraft/config/iris.properties",
+    "minecraft/config/sodium-options.json",
+    "minecraft/config/betterf3.toml",
+    "minecraft/config/ftblibrary-client.snbt",
+    "minecraft/config/fabric/indigo-renderer.properties",
+    "minecraft/config/jei/client/**",
+    "minecraft/config/jade/**",
+    "minecraft/config/world_preview/**"
+  ]
+}

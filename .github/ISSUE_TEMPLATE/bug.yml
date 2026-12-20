@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a crash, broken mechanic, recipe issue, or tooling fault
+title: "[Bug]: "
+labels: ["type:bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - In-game (pack / KubeJS / worldgen)
+        - Custom suite mod (Heddle / Qualia / Knack / Stint / Cantrip / Lode / Trellis / Tendon)
+        - Faetouched Fixes
+        - Tooling / CI / Build
+        - Documentation / Knowledge
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps, commands, or test rows to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Crash Excerpt
+      description: Paste relevant lines from latest.log, kubejs logs, or CLI output (never paste secrets).
+      render: text

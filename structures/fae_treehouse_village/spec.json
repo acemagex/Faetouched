@@ -1,0 +1,327 @@
+{
+  "_about": "Structure Dev spec for the fae treehouse village (B-044). tools/structure-dev.js reads it: `layout` draws the plan in a Structure Dev world, `export` reads the author's saved pieces back. Coordinates are x east, y up, z south, inside each piece's box. Horizontal connectors sit in the floor (y of the walking surface) and turn into `final` when generated. Pools may use {level}: `wire` writes a copy of each levelled piece per level (levels/<level>/<kind>/<variant>) with its pools filled in; in the base piece files it reads `level`.",
+  "structure": "fae_treehouse_village",
+  "namespace": "faetouched",
+  "origin": [0, 80, 0],
+  "gap": 3,
+  "levels": ["l1", "l2"],
+  "wiring": {
+    "_about": "Slice 2: the structure as the game builds it. tools/structure-dev.js wire writes the pools and the structure from this. No structure set yet, so it generates only through /place structure.",
+    "engine": "yungsapi:yung_jigsaw",
+    "start_pool": "start",
+    "size": 8,
+    "max_distance_from_center": 80,
+    "biomes": "#minecraft:is_forest",
+    "step": "surface_structures",
+    "start_height": 0,
+    "project_start_to_heightmap": "WORLD_SURFACE_WG",
+    "terrain_adaptation": "beard_thin",
+    "processors": "minecraft:empty"
+  },
+  "connectors": {
+    "trunk_top": { "name": "trunk_top", "target": "trunk_bottom", "joint": "rollable", "final": "minecraft:spruce_log" },
+    "trunk_bottom": { "name": "trunk_bottom", "joint": "rollable", "final": "minecraft:spruce_log" },
+    "deck_mount": { "name": "deck_mount", "target": "deck_root", "final": "minecraft:spruce_planks" },
+    "deck_root": { "name": "deck_root", "final": "minecraft:spruce_planks" },
+    "house_pad": { "name": "house_pad", "target": "house_floor", "joint": "rollable", "final": "minecraft:spruce_planks" },
+    "house_floor": { "name": "house_floor", "joint": "rollable", "final": "minecraft:birch_planks" },
+    "bridge": { "name": "bridge", "target": "bridge", "final": "minecraft:spruce_planks" },
+    "ladder_hook": { "name": "ladder_hook", "target": "ladder_top", "final": "minecraft:spruce_planks" },
+    "ladder_top": { "name": "ladder_top", "final": "minecraft:spruce_planks" },
+    "path": { "name": "path", "target": "path", "final": "minecraft:dirt_path" }
+  },
+  "pieces": {
+    "tree_base/a": {
+      "role": "Start piece: the great tree's foot, ground floor, with path doors on four sides.",
+      "size": [13, 12, 13],
+      "pools": ["start"],
+      "shape": [
+        ["fill", "minecraft:dirt_path", [6, 0, 0], [6, 0, 12]],
+        ["fill", "minecraft:dirt_path", [0, 0, 6], [12, 0, 6]],
+        ["fill", "minecraft:spruce_log", [4, 0, 4], [8, 11, 8]],
+        ["fill", "minecraft:spruce_log", [3, 0, 3], [3, 1, 3]],
+        ["fill", "minecraft:spruce_log", [9, 0, 3], [9, 1, 3]],
+        ["fill", "minecraft:spruce_log", [3, 0, 9], [3, 1, 9]],
+        ["fill", "minecraft:spruce_log", [9, 0, 9], [9, 1, 9]]
+      ],
+      "jigsaws": {
+        "top": { "at": [6, 11, 6], "facing": "up", "use": "trunk_top", "pool": "trunks_l1" },
+        "door_n": { "at": [6, 0, 0], "facing": "north", "use": "path", "pool": "paths" },
+        "door_e": { "at": [12, 0, 6], "facing": "east", "use": "path", "pool": "paths" },
+        "door_s": { "at": [6, 0, 12], "facing": "south", "use": "path", "pool": "paths" },
+        "door_w": { "at": [0, 0, 6], "facing": "west", "use": "path", "pool": "paths" }
+      }
+    },
+    "trunk/a": {
+      "role": "One level of the great tree: trunk, a plank collar at its floor and deck mounts on four sides. Used at both levels.",
+      "size": [13, 10, 13],
+      "levels": ["l1", "l2"],
+      "pools": ["trunks_{level}"],
+      "shape": [
+        ["fill", "minecraft:spruce_planks", [2, 0, 2], [10, 0, 10]],
+        ["fill", "minecraft:spruce_planks", [6, 0, 0], [6, 0, 12]],
+        ["fill", "minecraft:spruce_planks", [0, 0, 6], [12, 0, 6]],
+        ["fill", "minecraft:spruce_log", [4, 0, 4], [8, 9, 8]]
+      ],
+      "jigsaws": {
+        "bottom": { "at": [6, 0, 6], "facing": "down", "use": "trunk_bottom" },
+        "top": { "at": [6, 9, 6], "facing": "up", "use": "trunk_top", "pool": { "l1": "trunks_l2", "l2": "crowns" } },
+        "mount_n": { "at": [6, 0, 0], "facing": "north", "use": "deck_mount", "pool": "decks_{level}" },
+        "mount_e": { "at": [12, 0, 6], "facing": "east", "use": "deck_mount", "pool": "decks_{level}" },
+        "mount_s": { "at": [6, 0, 12], "facing": "south", "use": "deck_mount", "pool": "decks_{level}" },
+        "mount_w": { "at": [0, 0, 6], "facing": "west", "use": "deck_mount", "pool": "decks_{level}" }
+      }
+    },
+    "crown/round": {
+      "role": "The great tree's top: a round canopy.",
+      "size": [17, 12, 17],
+      "pools": ["crowns"],
+      "shape": [
+        ["sphere", "minecraft:oak_leaves[persistent=true]", [8, 7, 8], [8, 4, 8]],
+        ["fill", "minecraft:spruce_log", [7, 0, 7], [9, 6, 9]]
+      ],
+      "jigsaws": {
+        "bottom": { "at": [8, 0, 8], "facing": "down", "use": "trunk_bottom" }
+      }
+    },
+    "crown/tall": {
+      "role": "The great tree's top: a tall, narrow canopy.",
+      "size": [13, 16, 13],
+      "pools": ["crowns"],
+      "shape": [
+        ["sphere", "minecraft:oak_leaves[persistent=true]", [6, 9, 6], [6, 6, 6]],
+        ["fill", "minecraft:spruce_log", [5, 0, 5], [7, 11, 7]]
+      ],
+      "jigsaws": {
+        "bottom": { "at": [6, 0, 6], "facing": "down", "use": "trunk_bottom" }
+      }
+    },
+    "deck/small": {
+      "role": "A deck on a trunk mount, room for a cottage, bridges east and west, a ladder hook north. Its box is tall so the house fits inside it.",
+      "size": [9, 9, 8],
+      "levels": ["l1", "l2"],
+      "pools": ["decks_{level}"],
+      "shape": [
+        ["fill", "minecraft:spruce_planks", [0, 0, 0], [8, 0, 7]],
+        ["walls", "minecraft:spruce_fence", [0, 1, 0], [8, 1, 7]]
+      ],
+      "jigsaws": {
+        "root": { "at": [4, 0, 7], "facing": "south", "use": "deck_root" },
+        "pad": { "at": [4, 0, 3], "facing": "up", "use": "house_pad", "pool": "houses" },
+        "edge_w": { "at": [0, 0, 3], "facing": "west", "use": "bridge", "pool": "bridges_{level}" },
+        "edge_e": { "at": [8, 0, 3], "facing": "east", "use": "bridge", "pool": "bridges_{level}" },
+        "hook_n": { "at": [4, 0, 0], "facing": "north", "use": "ladder_hook", "pool": "ladders_{level}" }
+      }
+    },
+    "deck/wide": {
+      "role": "A bigger deck for a hall, bridges on three sides. Defined facing the plan's east mount (its root faces west).",
+      "size": [11, 9, 13],
+      "levels": ["l1", "l2"],
+      "pools": ["decks_{level}"],
+      "shape": [
+        ["fill", "minecraft:spruce_planks", [0, 0, 0], [10, 0, 12]],
+        ["walls", "minecraft:spruce_fence", [0, 1, 0], [10, 1, 12]]
+      ],
+      "jigsaws": {
+        "root": { "at": [0, 0, 6], "facing": "west", "use": "deck_root" },
+        "pad": { "at": [5, 0, 6], "facing": "up", "use": "house_pad", "pool": "houses" },
+        "edge_n": { "at": [5, 0, 0], "facing": "north", "use": "bridge", "pool": "bridges_{level}" },
+        "edge_e": { "at": [10, 0, 6], "facing": "east", "use": "bridge", "pool": "bridges_{level}" },
+        "edge_s": { "at": [5, 0, 12], "facing": "south", "use": "bridge", "pool": "bridges_{level}" }
+      }
+    },
+    "house/cottage": {
+      "role": "A small house standing on a deck.",
+      "size": [5, 6, 5],
+      "pools": ["houses"],
+      "shape": [
+        ["fill", "minecraft:birch_planks", [0, 0, 0], [4, 0, 4]],
+        ["walls", "minecraft:birch_planks", [0, 1, 0], [4, 3, 4]],
+        ["fill", "minecraft:air", [2, 1, 4], [2, 2, 4]],
+        ["fill", "minecraft:dark_oak_planks", [0, 4, 0], [4, 4, 4]],
+        ["fill", "minecraft:dark_oak_planks", [1, 5, 1], [3, 5, 3]]
+      ],
+      "jigsaws": {
+        "floor": { "at": [2, 0, 2], "facing": "down", "use": "house_floor" }
+      }
+    },
+    "house/hall": {
+      "role": "A larger house standing on a deck.",
+      "size": [9, 8, 9],
+      "pools": ["houses"],
+      "shape": [
+        ["fill", "minecraft:birch_planks", [0, 0, 0], [8, 0, 8]],
+        ["walls", "minecraft:birch_planks", [0, 1, 0], [8, 4, 8]],
+        ["fill", "minecraft:air", [4, 1, 8], [4, 2, 8]],
+        ["fill", "minecraft:dark_oak_planks", [0, 5, 0], [8, 5, 8]],
+        ["fill", "minecraft:dark_oak_planks", [1, 6, 1], [7, 6, 7]],
+        ["fill", "minecraft:dark_oak_planks", [3, 7, 3], [5, 7, 5]]
+      ],
+      "jigsaws": {
+        "floor": { "at": [4, 0, 4], "facing": "down", "use": "house_floor" }
+      }
+    },
+    "bridge/short": {
+      "role": "A rope bridge between a deck and a landing, at one level.",
+      "size": [9, 3, 3],
+      "levels": ["l1", "l2"],
+      "pools": ["bridges_{level}"],
+      "shape": [
+        ["fill", "minecraft:spruce_planks", [0, 0, 1], [8, 0, 1]],
+        ["fill", "minecraft:spruce_fence", [0, 1, 0], [8, 1, 0]],
+        ["fill", "minecraft:spruce_fence", [0, 1, 2], [8, 1, 2]]
+      ],
+      "jigsaws": {
+        "end_w": { "at": [0, 0, 1], "facing": "west", "use": "bridge", "pool": "landings_{level}" },
+        "end_e": { "at": [8, 0, 1], "facing": "east", "use": "bridge", "pool": "landings_{level}" }
+      }
+    },
+    "bridge/long": {
+      "role": "A longer rope bridge.",
+      "size": [15, 3, 3],
+      "levels": ["l1", "l2"],
+      "pools": ["bridges_{level}"],
+      "shape": [
+        ["fill", "minecraft:spruce_planks", [0, 0, 1], [14, 0, 1]],
+        ["fill", "minecraft:spruce_fence", [0, 1, 0], [14, 1, 0]],
+        ["fill", "minecraft:spruce_fence", [0, 1, 2], [14, 1, 2]]
+      ],
+      "jigsaws": {
+        "end_w": { "at": [0, 0, 1], "facing": "west", "use": "bridge", "pool": "landings_{level}" },
+        "end_e": { "at": [14, 0, 1], "facing": "east", "use": "bridge", "pool": "landings_{level}" }
+      }
+    },
+    "landing/l1": {
+      "role": "A smaller tree reaching level 1, a deck at the top for bridges, a path door at its foot.",
+      "size": [9, 16, 9],
+      "pools": ["landings_l1"],
+      "shape": [
+        ["fill", "minecraft:spruce_log", [3, 0, 3], [5, 15, 5]],
+        ["fill", "minecraft:spruce_planks", [0, 12, 0], [8, 12, 8]],
+        ["sphere", "minecraft:oak_leaves[persistent=true]", [4, 15, 4], [3, 1, 3]],
+        ["fill", "minecraft:dirt_path", [4, 0, 6], [4, 0, 8]]
+      ],
+      "jigsaws": {
+        "edge_n": { "at": [4, 12, 0], "facing": "north", "use": "bridge", "pool": "bridges_l1" },
+        "edge_e": { "at": [8, 12, 4], "facing": "east", "use": "bridge", "pool": "bridges_l1" },
+        "edge_s": { "at": [4, 12, 8], "facing": "south", "use": "bridge", "pool": "bridges_l1" },
+        "edge_w": { "at": [0, 12, 4], "facing": "west", "use": "bridge", "pool": "bridges_l1" },
+        "door": { "at": [4, 0, 8], "facing": "south", "use": "path", "pool": "paths" }
+      }
+    },
+    "landing/l2": {
+      "role": "A taller tree reaching level 2.",
+      "size": [9, 26, 9],
+      "pools": ["landings_l2"],
+      "shape": [
+        ["fill", "minecraft:spruce_log", [3, 0, 3], [5, 25, 5]],
+        ["fill", "minecraft:spruce_planks", [0, 22, 0], [8, 22, 8]],
+        ["sphere", "minecraft:oak_leaves[persistent=true]", [4, 25, 4], [3, 1, 3]],
+        ["fill", "minecraft:dirt_path", [4, 0, 6], [4, 0, 8]]
+      ],
+      "jigsaws": {
+        "edge_n": { "at": [4, 22, 0], "facing": "north", "use": "bridge", "pool": "bridges_l2" },
+        "edge_e": { "at": [8, 22, 4], "facing": "east", "use": "bridge", "pool": "bridges_l2" },
+        "edge_s": { "at": [4, 22, 8], "facing": "south", "use": "bridge", "pool": "bridges_l2" },
+        "edge_w": { "at": [0, 22, 4], "facing": "west", "use": "bridge", "pool": "bridges_l2" },
+        "door": { "at": [4, 0, 8], "facing": "south", "use": "path", "pool": "paths" }
+      }
+    },
+    "ladder/l1": {
+      "role": "A ladder from a level 1 deck down to the ground, with a path door west at its foot.",
+      "size": [3, 13, 3],
+      "pools": ["ladders_l1"],
+      "shape": [
+        ["fill", "minecraft:spruce_log", [1, 0, 0], [1, 12, 0]],
+        ["fill", "minecraft:ladder[facing=south]", [1, 0, 1], [1, 11, 1]],
+        ["fill", "minecraft:spruce_planks", [1, 12, 1], [1, 12, 2]],
+        ["fill", "minecraft:dirt_path", [0, 0, 1], [0, 0, 1]]
+      ],
+      "jigsaws": {
+        "top": { "at": [1, 12, 2], "facing": "south", "use": "ladder_top" },
+        "foot": { "at": [0, 0, 1], "facing": "west", "use": "path", "pool": "paths" }
+      }
+    },
+    "ladder/l2": {
+      "role": "A ladder from a level 2 deck down to the ground.",
+      "size": [3, 23, 3],
+      "pools": ["ladders_l2"],
+      "shape": [
+        ["fill", "minecraft:spruce_log", [1, 0, 0], [1, 22, 0]],
+        ["fill", "minecraft:ladder[facing=south]", [1, 0, 1], [1, 21, 1]],
+        ["fill", "minecraft:spruce_planks", [1, 22, 1], [1, 22, 2]],
+        ["fill", "minecraft:dirt_path", [0, 0, 1], [0, 0, 1]]
+      ],
+      "jigsaws": {
+        "top": { "at": [1, 22, 2], "facing": "south", "use": "ladder_top" },
+        "foot": { "at": [0, 0, 1], "facing": "west", "use": "path", "pool": "paths" }
+      }
+    },
+    "path/straight": {
+      "role": "A ground path, north to south. Follows the ground.",
+      "size": [3, 2, 9],
+      "pools": ["paths"],
+      "projection": "terrain_matching",
+      "weight": 3,
+      "shape": [
+        ["fill", "minecraft:dirt_path", [0, 0, 0], [2, 0, 8]]
+      ],
+      "jigsaws": {
+        "end_n": { "at": [1, 0, 0], "facing": "north", "use": "path", "pool": "paths" },
+        "end_s": { "at": [1, 0, 8], "facing": "south", "use": "path", "pool": "paths" }
+      }
+    },
+    "path/cross": {
+      "role": "A ground crossroads with a lantern on a mossy stone (a dirt path is too low to hold a lantern). Follows the ground.",
+      "size": [9, 2, 9],
+      "pools": ["paths"],
+      "projection": "terrain_matching",
+      "weight": 2,
+      "shape": [
+        ["fill", "minecraft:dirt_path", [3, 0, 0], [5, 0, 8]],
+        ["fill", "minecraft:dirt_path", [0, 0, 3], [8, 0, 5]],
+        ["fill", "minecraft:mossy_cobblestone", [4, 0, 4], [4, 0, 4]],
+        ["fill", "minecraft:lantern", [4, 1, 4], [4, 1, 4]]
+      ],
+      "jigsaws": {
+        "end_n": { "at": [4, 0, 0], "facing": "north", "use": "path", "pool": "paths" },
+        "end_e": { "at": [8, 0, 4], "facing": "east", "use": "path", "pool": "paths" },
+        "end_s": { "at": [4, 0, 8], "facing": "south", "use": "path", "pool": "paths" },
+        "end_w": { "at": [0, 0, 4], "facing": "west", "use": "path", "pool": "paths" }
+      }
+    },
+    "ground_house/hut": {
+      "role": "A mossy hut at the end of a ground path (door west).",
+      "size": [7, 6, 7],
+      "pools": ["paths"],
+      "weight": 2,
+      "shape": [
+        ["fill", "minecraft:moss_block", [0, 0, 0], [6, 0, 6]],
+        ["walls", "minecraft:spruce_log", [0, 1, 0], [6, 3, 6]],
+        ["fill", "minecraft:air", [0, 1, 3], [0, 2, 3]],
+        ["fill", "minecraft:moss_block", [0, 4, 0], [6, 4, 6]],
+        ["fill", "minecraft:moss_block", [1, 5, 1], [5, 5, 5]]
+      ],
+      "jigsaws": {
+        "door": { "at": [0, 0, 3], "facing": "west", "use": "path" }
+      }
+    }
+  },
+  "plan": [
+    { "piece": "tree_base/a" },
+    { "piece": "trunk/a", "via": "bottom", "to": "tree_base/a.top" },
+    { "piece": "crown/round", "via": "bottom", "to": "trunk/a.top" },
+    { "piece": "deck/small", "via": "root", "to": "trunk/a.mount_n" },
+    { "piece": "house/cottage", "via": "floor", "to": "deck/small.pad" },
+    { "piece": "bridge/short", "via": "end_e", "to": "deck/small.edge_w" },
+    { "piece": "landing/l1", "via": "edge_e", "to": "bridge/short.end_w" },
+    { "piece": "ladder/l1", "via": "top", "to": "deck/small.hook_n" },
+    { "piece": "deck/wide", "via": "root", "to": "trunk/a.mount_e" },
+    { "piece": "house/hall", "via": "floor", "to": "deck/wide.pad" },
+    { "piece": "bridge/long", "via": "end_w", "to": "deck/wide.edge_e" },
+    { "piece": "path/straight", "via": "end_n", "to": "tree_base/a.door_s" },
+    { "piece": "path/cross", "via": "end_n", "to": "path/straight.end_s" },
+    { "piece": "ground_house/hut", "via": "door", "to": "path/cross.end_e" }
+  ],
+  "rows": ["crown/tall", "landing/l2", "ladder/l2"]
+}

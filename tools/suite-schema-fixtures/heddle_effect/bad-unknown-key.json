@@ -1,0 +1,1 @@
+{ "format": 1, "sound": "minecraft:block.stone.break", "particles": [ { "particle": { "type": "minecraft:crit" } } ] }

@@ -1,0 +1,14 @@
+{
+  "chance": 1,
+  "count": 8,
+  "size": { "min": 8, "typical": 10, "max": 12 },
+  "height": { "min": 20, "max": 24 },
+  "biomes": "#minecraft:is_overworld",
+  "hosts": [
+    { "host": "minecraft:stone", "vein": "minecraft:emerald_block" },
+    { "host": "minecraft:deepslate", "vein": "minecraft:diamond_block" }
+  ],
+  "spacing": 3,
+  "cover": 1,
+  "tries": 64
+}

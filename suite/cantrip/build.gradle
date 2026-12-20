@@ -1,0 +1,64 @@
+// Cantrip: depends on Heddle, and may name only Heddle's api package (tools/suite.js check enforces it on the built
+// classes); and on LDLib2 for its screens from 0.5.0 (the contract, section 3.8). Shared settings are in suite/build.gradle;
+// this file holds only what is Cantrip's own.
+configurations {
+    ldlib2Shell { transitive = false }
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+// LDLib2 carries its two layout libraries as nested jars: extracted for compileOnly, never shipped.
+def ldlib2Inside = layout.buildDirectory.dir('ldlib2-inside')
+def unpackLdlib2 = tasks.register('unpackLdlib2', Sync) {
+    from(zipTree(provider { configurations.ldlib2Shell.singleFile })) {
+        include 'META-INF/jarjar/*taffy*.jar', 'META-INF/jarjar/*yoga*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into ldlib2Inside
+}
+
+dependencies {
+    implementation project(':heddle')
+    ldlib2Shell modDep('ldlib2Jar', ldlib2_modrinth_coord)
+    compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
+    compileOnly fileTree(ldlib2Inside) { include '*.jar'; builtBy unpackLdlib2 }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The random-loadout test over a pack's data folder (`node tools/suite.js staves`): the one test StavesTest keeps off
+// unless it is given a folder. Its numbers come as -Pstaves.<name>.
+tasks.register('staves', Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'cantrip.data', file('src/main/resources/data').absolutePath
+    systemProperty 'cantrip.slice', file('src/main/resources/cantrip_slice/data').absolutePath
+    systemProperty 'cantrip.staves', providers.gradleProperty('staves.data').getOrElse('')
+    for (final name in ['out', 'count', 'damage', 'cast', 'charges', 'held', 'effects', 'spent']) {
+        systemProperty "cantrip.staves.$name", providers.gradleProperty("staves.$name").getOrElse('')
+    }
+    useJUnitPlatform()
+    filter { includeTestsMatching '*StavesTest.overAFolder' }
+    outputs.upToDateWhen { false }
+}
+
+test {
+    // The mod's own data and the vertical slice's, as folders the tests walk: the reader's tests load them together, the
+    // slice on top as the game's pack order puts it (TestEnv.slice).
+    systemProperty 'cantrip.data', file('src/main/resources/data').absolutePath
+    systemProperty 'cantrip.slice', file('src/main/resources/cantrip_slice/data').absolutePath
+    // For tools/cantrip-mutants.js: a tenth of the random staves.
+    if (project.hasProperty('cantripQuick')) {
+        systemProperty 'cantrip.loadouts', '200'
+        // A mutant may make a test loop for ever: Gradle then ends the test process, and the mutant's run goes on.
+        timeout = java.time.Duration.ofMinutes(4)
+    }
+    // The random staves' most of each limited number, written to this file (the contract's 5.7 takes its figures from it).
+    systemProperty 'cantrip.most', providers.gradleProperty('cantripMost').getOrElse('')
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

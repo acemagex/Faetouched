@@ -1,0 +1,41 @@
+filename = 'Icarus-NeoForge-4.8.1.jar'
+name = 'Icarus'
+side = ''
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '4.8.1+NeoForge'
+
+[download]
+hash = '602266743abf0b6141fb03f8c91387bf08df6ea74c0d78cdced33b2bce0c7b166db332061aa3ded15a61d0b565102f5ffbb3ce58c170c1e0a772c4976fa1a155'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/Dw7M6XKW/versions/WYDi2tl4/Icarus-NeoForge-4.8.1.jar'
+
+[update.modrinth]
+mod-id = 'Dw7M6XKW'
+version = 'WYDi2tl4'
+
+[[x-prismlauncher-dependencies]]
+addonId = '40FYwb4z'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'vvuO3ImH'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'HIuqnQpi'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 's9gIPDom'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'M1953qlQ'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'nf68xfAw'
+type = 'REQUIRED'

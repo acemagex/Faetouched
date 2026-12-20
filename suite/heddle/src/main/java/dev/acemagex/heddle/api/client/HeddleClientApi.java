@@ -1,0 +1,96 @@
+package dev.acemagex.heddle.api.client;
+
+import java.util.Objects;
+import java.util.Optional;
+import org.jetbrains.annotations.ApiStatus;
+
+/**
+ * The entry point to Heddle's client services. Reach it only from client code (a class under a {@code client}
+ * package, loaded only on a physical client).
+ *
+ * <p>Since 0.7.0 (api-sketch-0.7.md, section 8).
+ */
+public final class HeddleClientApi {
+
+    private static volatile Services services;
+
+    private HeddleClientApi() {
+    }
+
+    /** Cues on block faces. */
+    public static BlockCues cues() {
+        return services().cues();
+    }
+
+    /** Outlines of blocks, seen through everything when asked (since 0.12.0). */
+    public static BlockOutlines outlines() {
+        return services().outlines();
+    }
+
+    /** Listeners on the client for a {@code PlayerData}'s value. */
+    public static PlayerDataClient playerData() {
+        return services().playerData();
+    }
+
+    /** Scenes drawn and picked on this client (since 0.10.0). */
+    public static Scenes scenes() {
+        return services().scenes();
+    }
+
+    /** The effect slot on this client (since 0.10.0). */
+    public static ClientEffects effects() {
+        return services().effects();
+    }
+
+    /** The crosshair's pick (since 0.10.0). */
+    public static Picks picks() {
+        return services().picks();
+    }
+
+    /** The client player's running (unpaused) timed input, if any. */
+    public static Optional<ClientTimedInput> timedInput() {
+        return services().timedInput();
+    }
+
+    /**
+     * Called once by Heddle's client side. Refuses any caller outside Heddle's module and
+     * {@code dev.acemagex.heddle.client}, and refuses a second call.
+     */
+    @ApiStatus.Internal
+    public static synchronized void install(final Services impl) {
+        final Class<?> caller = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).getCallerClass();
+        if (caller.getModule() != HeddleClientApi.class.getModule() || !caller.getPackageName().equals("dev.acemagex.heddle.client")) {
+            throw new IllegalStateException("HeddleClientApi.install is Heddle's own");
+        }
+        if (services != null) throw new IllegalStateException("Heddle's client services are already installed");
+        services = Objects.requireNonNull(impl, "services");
+    }
+
+    private static Services services() {
+        final Services s = services;
+        if (s == null) throw new IllegalStateException("Heddle's client services are not installed (not a client, or used before Heddle's constructor ran)");
+        return s;
+    }
+
+    /** What Heddle's client side installs. Implemented by Heddle only. */
+    @ApiStatus.Internal
+    public interface Services {
+        BlockCues cues();
+
+        PlayerDataClient playerData();
+
+        Optional<ClientTimedInput> timedInput();
+
+        /** Since 0.10.0. */
+        Scenes scenes();
+
+        /** Since 0.10.0. */
+        ClientEffects effects();
+
+        /** Since 0.10.0. */
+        Picks picks();
+
+        /** Since 0.12.0. */
+        BlockOutlines outlines();
+    }
+}

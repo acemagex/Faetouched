@@ -1,0 +1,29 @@
+filename = 'dtbetternether-1.21.1-2.4.0h2.jar'
+name = 'Dynamic Trees for Better Nether'
+side = ''
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '1.21.1-2.4.0h2'
+
+[download]
+hash = '0e441d221ffbe1f90946aab2fa33023278cf0412bb66b1e39c887e11c5563dad079f260f04505aaf3a80424512ec51e8c55b2e67361ccde9c9c8f00f60dd224d'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/STvBgZH8/versions/AtxMSJXY/dtbetternether-1.21.1-2.4.0h2.jar'
+
+[update.modrinth]
+mod-id = 'STvBgZH8'
+version = 'AtxMSJXY'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'fxX3RlL5'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'vdjF5PL5'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = 'qaO9Dqpu'
+type = 'OPTIONAL'

@@ -1,0 +1,15 @@
+{
+  "//": "The choice pairs of knowledge/proposals/branching-plotline.md (item 6 of the Fable week), for `node tools/recipe-graph.js pairs`. A side's items are the ones the proposal names; taking a side locks the other side's items. Goals are the pair's 'Both reach' column where it names items. C1 and C10 name none yet, so they cannot be checked. Every faetouched: item that can be reached today is a goal of every pair besides.",
+  "pairs": [
+    { "id": "C1", "name": "The Merchant's first crate", "a": { "name": "a human-world component set (placeholder)", "items": [] }, "b": { "name": "another (placeholder)", "items": [] } },
+    { "id": "C2", "name": "Preserved goods for the road", "a": { "name": "Drying", "items": ["twilightforest:venison_jerky"] }, "b": { "name": "Jellies", "items": ["betterend:sweet_berry_jelly"] } },
+    { "id": "C3", "name": "The Rootwarden or the Huntsman", "a": { "name": "Steeleaf", "items": ["twilightforest:steeleaf_ingot"] }, "b": { "name": "Knightmetal", "items": ["twilightforest:knightmetal_ingot"] } },
+    { "id": "C4", "name": "The Glasswright or the Countess", "a": { "name": "Amber", "items": ["betterend:amber_gem"] }, "b": { "name": "Ruby", "items": ["betternether:nether_ruby"] } },
+    { "id": "C5", "name": "What a noble teaches", "a": { "name": "The infusion ritual", "items": ["betterend:infusion_pedestal"] }, "b": { "name": "Unmaking", "items": ["twilightforest:uncrafting_table"] } },
+    { "id": "C6", "name": "Cloth for the court", "a": { "name": "Silk", "items": ["betterend:silk_fiber"] }, "b": { "name": "Leather", "items": ["twilightforest:tanned_leather"] } },
+    { "id": "C7", "name": "The Dowager's licence", "a": { "name": "Agave medicine", "items": ["betternether:agave_medicine"] }, "b": { "name": "Herbal medicine", "items": ["betternether:herbal_medicine"] } },
+    { "id": "C8", "name": "The season of the campaign", "a": { "name": "Winter", "items": ["twilightforest:arctic_fur", "twilightforest:ice_bomb"] }, "b": { "name": "Fire", "items": ["twilightforest:fiery_ingot", "twilightforest:fiery_block"] } },
+    { "id": "C9", "name": "The expedition to the Veil's edge", "a": { "name": "Thallasium", "items": ["betterend:thallasium_ingot"] }, "b": { "name": "Terminite", "items": ["betterend:terminite_ingot"] }, "goals": ["faetouched:starfall_iron_ingot", "faetouched:sidhe_silver_ingot"] },
+    { "id": "C10", "name": "The Queen or the King", "a": { "name": "The Queen's module (placeholder)", "items": [] }, "b": { "name": "The King's module (placeholder)", "items": [] } }
+  ]
+}

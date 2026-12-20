@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:iron_golem"
+  ],
+  "kind": "cantrip_test:k2",
+  "types": [
+    "cantrip_test:y1"
+  ],
+  "resistances": {
+    "cantrip:holy": 10
+  }
+}

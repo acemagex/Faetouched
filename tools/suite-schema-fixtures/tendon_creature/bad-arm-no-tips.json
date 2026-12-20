@@ -1,0 +1,40 @@
+{
+  "entity": "faetouched:leshy",
+  "top": "leshy",
+  "lower": [
+    "body",
+    "left_leg",
+    "right_leg"
+  ],
+  "crouch": 0.5,
+  "limbs": {
+    "left_leg": {
+      "kind": "leg",
+      "upper": "left_leg",
+      "bend": "left_shin",
+      "points": "forward",
+      "sole": [
+        -8,
+        8
+      ]
+    },
+    "right_leg": {
+      "kind": "leg",
+      "upper": "right_leg",
+      "bend": "right_shin",
+      "points": "forward",
+      "sole": [
+        -8,
+        8
+      ]
+    },
+    "left_arm": {
+      "kind": "arm",
+      "upper": "left_arm",
+      "bend": "left_forearm",
+      "end": "left_hand",
+      "points": "back",
+      "fold": 125
+    }
+  }
+}

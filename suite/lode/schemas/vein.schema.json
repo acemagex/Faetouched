@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lode vein file",
+  "description": "One ore: data/<namespace>/lode/vein/<path>.json, a datapack registry entry read when the server starts (not on /reload). Lode places each vein whole, grown face to face into rock fully enclosed by cover, or not at all (suite/lode/docs/data-formats.md).",
+  "type": "object",
+  "required": ["chance", "size", "height", "biomes", "hosts"],
+  "additionalProperties": false,
+  "properties": {
+    "chance": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "One chunk in this many gets this ore's roll." },
+    "count": { "type": "integer", "minimum": 1, "maximum": 8, "default": 1, "description": "Veins sought in a chunk that wins the roll." },
+    "size": {
+      "type": "object",
+      "description": "Blocks in one vein, drawn from a triangle from min to max with its peak at typical; min <= typical <= max (checked at load).",
+      "required": ["min", "typical", "max"],
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "integer", "minimum": 8, "maximum": 64 },
+        "typical": { "type": "integer", "minimum": 8, "maximum": 64 },
+        "max": { "type": "integer", "minimum": 8, "maximum": 64 }
+      }
+    },
+    "height": {
+      "type": "object",
+      "description": "The y range a vein's first block is drawn from; min <= max (checked at load). A vein may grow a few blocks past it.",
+      "required": ["min", "max"],
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "integer", "minimum": -2048, "maximum": 2047 },
+        "max": { "type": "integer", "minimum": -2048, "maximum": 2047 },
+        "shape": { "enum": ["uniform", "triangle"], "default": "uniform", "description": "triangle: heights near the middle drawn more often." }
+      }
+    },
+    "biomes": { "$ref": "#/$defs/idsOrTag", "description": "Where a vein's first block may sit: a biome ID, a #tag, or a list of IDs." },
+    "hosts": {
+      "type": "array",
+      "description": "Host lines in order: the first whose host holds the first block chosen gives the vein block, and the vein grows only through that line's host.",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": ["host", "vein"],
+        "additionalProperties": false,
+        "properties": {
+          "host": { "$ref": "#/$defs/idsOrTag", "description": "The rock the vein may replace: a block ID, a #tag, or a list of IDs." },
+          "vein": { "$ref": "#/$defs/id", "description": "The vein block put there; a full opaque block (checked when the server first uses it)." }
+        }
+      }
+    },
+    "spacing": { "type": "integer", "minimum": 2, "maximum": 8, "default": 2, "description": "Least distance to any block of another Lode vein, the largest of the three axis gaps: 2 never touches, not even at a corner. Between two veins the larger of their two spacings holds." },
+    "cover": { "type": "integer", "minimum": 0, "maximum": 4, "default": 1, "description": "Cover thickness round every face of the vein; 0 lets a vein show in a cave wall or under water." },
+    "shape": { "enum": ["round", "stringy"], "default": "round" },
+    "tries": { "type": "integer", "minimum": 1, "maximum": 64, "default": 20, "description": "Spots tried for each vein sought before the chunk gives up on it." }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "idsOrTag": {
+      "anyOf": [
+        { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "format": 1,
+  "behaviour": "mypack:pulse",
+  "cooldown": 5
+}

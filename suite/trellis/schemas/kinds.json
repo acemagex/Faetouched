@@ -1,0 +1,11 @@
+{
+  "$comment": "Read by tools/suite-schemas.js (B-144): this mod's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it; packLater: the folder may not exist yet (the pack's Trellis data is segment 11). Every *.schema.json in this folder is audited.",
+  "kinds": {
+    "trellis_species": { "schema": "species.schema.json", "pack": "minecraft/kubejs/data/faetouched/trellis/species", "packLater": true },
+    "trellis_pairs": { "schema": "pairs.schema.json", "pack": "minecraft/kubejs/data/faetouched/trellis/pairs", "packLater": true },
+    "trellis_pest": { "schema": "pest.schema.json", "pack": "minecraft/kubejs/data/faetouched/trellis/pest", "packLater": true, "world": ["pattern=swarm", "pattern=flee", "movement=burrowing", "movement=flying", "speed"] },
+    "trellis_weed": { "schema": "weed.schema.json", "pack": "minecraft/kubejs/data/faetouched/trellis/weed", "packLater": true },
+    "trellis_tier": { "schema": "tier.schema.json", "pack": "minecraft/kubejs/data/faetouched/trellis/tier", "packLater": true, "world": ["timer"] },
+    "trellis_settings": { "schema": "settings.schema.json", "pack": "minecraft/kubejs/data/faetouched/trellis/settings", "packLater": true, "world": ["party"] }
+  }
+}

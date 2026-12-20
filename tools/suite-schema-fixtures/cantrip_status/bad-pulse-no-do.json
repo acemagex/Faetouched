@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "duration": 100,
+  "pulse": {
+    "every": 20
+  }
+}

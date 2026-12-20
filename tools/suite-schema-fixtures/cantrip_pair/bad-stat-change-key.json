@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "a:s",
+  "glyph": "a:g",
+  "stats": {
+    "damage": {
+      "add": 2
+    }
+  }
+}

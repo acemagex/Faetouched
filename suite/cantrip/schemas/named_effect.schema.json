@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip named effect file",
+  "description": "A named effect: data/<namespace>/cantrip/named_effect/<path>.json. One delivery that curio sources make and curio results add to (suite/cantrip/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "deliver",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "deliver": {
+      "$ref": "common.schema.json#/$defs/pieceCall",
+      "description": "The delivery: a chain, a zone, a burst."
+    },
+    "results": {
+      "type": "string",
+      "description": "The child list worn results go into: on_hit for a chain, each_pulse for a zone."
+    }
+  }
+}

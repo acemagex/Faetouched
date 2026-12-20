@@ -1,0 +1,142 @@
+{
+  "//": "Weights and gate for tools/mod-scout.js (B-076). Quality out of 100: traction 40 (follows weigh most), care 25, maintenance 20, author 15 (or a port own record), minus penalties. AI disclosure is a label, never points (the author, 2026-11-27). Decoration has the normal bar: the verdict judges novelty. The lower consider_related bar is only for Create and KubeJS addons. Tuning history: knowledge/playbooks/mod-scout.md.",
+  "tiers": {
+    "consider": 60,
+    "consider_related": 45,
+    "maybe": 40,
+    "related_via": [
+      "create",
+      "kubejs"
+    ]
+  },
+  "port_min_downloads": 10000,
+  "drop_libraries": true,
+  "quality": {
+    "traction": {
+      "downloads": 15,
+      "dl_zero": 100,
+      "dl_full": 100000,
+      "follows": 25,
+      "fo_zero": 1,
+      "fo_full": 300,
+      "young_floor_days": 7
+    },
+    "care": {
+      "source": 8,
+      "gallery1": 3,
+      "gallery3": 6,
+      "body_long": 1500,
+      "body_long_pts": 6,
+      "body_mid": 500,
+      "body_mid_pts": 3,
+      "tracker_or_wiki": 3,
+      "open_license": 2
+    },
+    "maintenance": {
+      "versions5": 4,
+      "versions15": 7,
+      "release_build": 4,
+      "several_builds": 3,
+      "recent": 3,
+      "established_days": 180,
+      "established": 3,
+      "migrated_versions": 50
+    },
+    "author": {
+      "downloads": 9,
+      "dl_zero": 1000,
+      "dl_full": 1000000,
+      "hit_downloads": 10000,
+      "per_hit": 2,
+      "max_hits": 6,
+      "own_record_for_ports": true
+    },
+    "penalties": {
+      "ai_content_code": 0,
+      "ai_content_assets": 0,
+      "ai_content_text": 0,
+      "short_body": 200,
+      "short_body_pts": -5,
+      "version_spray": 25,
+      "version_spray_pts": -5
+    }
+  },
+  "fit": {
+    "off_categories": [
+      "management",
+      "social"
+    ],
+    "plugin_platforms": [
+      "bukkit",
+      "paper",
+      "spigot",
+      "folia",
+      "purpur",
+      "sponge",
+      "velocity",
+      "bungeecord",
+      "waterfall"
+    ],
+    "content_categories": [
+      "adventure",
+      "decoration",
+      "economy",
+      "equipment",
+      "food",
+      "magic",
+      "mobs",
+      "storage",
+      "technology",
+      "transportation",
+      "worldgen"
+    ],
+    "theme_words": [
+      "fae",
+      "fairy",
+      "fairies",
+      "faerie",
+      "fey",
+      "pixie",
+      "elf",
+      "elves",
+      "elven",
+      "enchanted",
+      "druid",
+      "mushroom",
+      "moonlight",
+      "glade",
+      "seelie",
+      "whimsical",
+      "mystic",
+      "wisp",
+      "grove",
+      "mushrooms",
+      "wisps",
+      "pixies",
+      "druids",
+      "glades",
+      "groves",
+      "faeries",
+      "feywild"
+    ],
+    "clash": {
+      "own energy system?": "\\b(Forge Energy|FE/t|RF/t|FE per tick|energy (cable|conduit|storage|system)s?|power (grid|network))\\b",
+      "minimap": "\\bminimap\\b"
+    },
+    "decoration_led": {
+      "substance": [
+        "adventure",
+        "economy",
+        "equipment",
+        "food",
+        "magic",
+        "mobs",
+        "technology",
+        "transportation",
+        "worldgen"
+      ],
+      "consider": 60,
+      "no_related_bar": true
+    }
+  }
+}

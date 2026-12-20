@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "a:s",
+  "glyph": "a:g",
+  "triggers": [
+    {
+      "on": "kill"
+    }
+  ]
+}

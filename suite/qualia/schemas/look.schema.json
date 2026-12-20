@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Qualia Look File",
+  "description": "Client-side resource pack file saying how a quale looks on matching mobs: tints, overlay textures, glow outlines, particles and name tags (assets/<namespace>/qualia/look/<path>.json). The file's namespace may not be minecraft or qualia.",
+  "type": "object",
+  "required": ["format", "quale", "on"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "The file format version (1)."
+    },
+    "quale": {
+      "$ref": "common.schema.json#/$defs/namespacedId",
+      "description": "The declared entity quale tested by every entry's \"when\"."
+    },
+    "on": {
+      "title": "Look Target",
+      "description": "Which entities this look file applies to (entities only; items change look through item model overrides).",
+      "type": "object",
+      "required": ["entities"],
+      "additionalProperties": false,
+      "properties": {
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One or more registered entity type IDs or #tags.",
+          "items": { "$ref": "common.schema.json#/$defs/namespacedIdOrTag" }
+        }
+      }
+    },
+    "tint": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more base-model tint entries (multiply, colourise or hue_shift).",
+      "items": { "$ref": "#/$defs/tintEntry" }
+    },
+    "overlays": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more overlay textures drawn over the mob's living renderer layer.",
+      "items": { "$ref": "#/$defs/overlayEntry" }
+    },
+    "glow": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more client-side glow outline entries (first matching entry wins).",
+      "items": { "$ref": "#/$defs/glowEntry" }
+    },
+    "particles": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more client-side particle burst entries (no on_gain).",
+      "items": { "$ref": "common.schema.json#/$defs/particleEntryLook" }
+    },
+    "name": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more client-side name tag entries (first matching entry wins; player-named mobs keep their name).",
+      "items": { "$ref": "#/$defs/nameEntry" }
+    }
+  },
+  "anyOf": [
+    { "required": ["tint"] },
+    { "required": ["overlays"] },
+    { "required": ["glow"] },
+    { "required": ["particles"] },
+    { "required": ["name"] }
+  ],
+  "$defs": {
+    "tintEntry": {
+      "title": "Tint Entry",
+      "description": "Tints the mob's base texture. \"multiply\" (default) and \"colourise\" require \"colour\" and forbid \"degrees\"; \"hue_shift\" requires \"degrees\" and takes an optional stand-in \"colour\".",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the mob stores a non-default value."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["multiply", "colourise", "hue_shift"],
+          "default": "multiply",
+          "description": "Tint mode: \"multiply\" (default), \"colourise\" (spelt British) or \"hue_shift\"."
+        },
+        "colour": {
+          "$ref": "common.schema.json#/$defs/hexColour",
+          "description": "RGB colour as \"#RRGGBB\". Required for \"multiply\" and \"colourise\"; optional colour-route stand-in for \"hue_shift\"."
+        },
+        "degrees": {
+          "type": "integer",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Required for \"hue_shift\" only (forbidden for other modes): whole degrees from -360 to 360, read modulo 360."
+        }
+      },
+      "if": {
+        "properties": { "mode": { "const": "hue_shift" } },
+        "required": ["mode"]
+      },
+      "then": {
+        "required": ["degrees"]
+      },
+      "else": {
+        "required": ["colour"],
+        "not": { "required": ["degrees"] }
+      }
+    },
+    "overlayEntry": {
+      "title": "Overlay Entry",
+      "description": "Draws an overlay texture over the mob's model using its UV map.",
+      "type": "object",
+      "required": ["texture"],
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the mob stores a non-default value."
+        },
+        "texture": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+\\.png$",
+          "description": "Full resource path of the overlay texture ending in .png (such as \"mypack:textures/entity/cow_moonlit.png\")."
+        },
+        "render": {
+          "type": "string",
+          "enum": ["cutout", "translucent", "emissive"],
+          "default": "cutout",
+          "description": "How the overlay is rendered: \"cutout\" (default, hard edges), \"translucent\" (soft alpha) or \"emissive\" (full-bright in the dark)."
+        }
+      }
+    },
+    "glowEntry": {
+      "title": "Glow Entry",
+      "description": "Draws a client-side outline around the mob.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the mob stores a non-default value."
+        },
+        "colour": {
+          "$ref": "common.schema.json#/$defs/hexColour",
+          "description": "Optional outline colour as \"#RRGGBB\". Omitted: uses the scoreboard team colour (or white)."
+        }
+      }
+    },
+    "nameEntry": {
+      "title": "Name Tag Entry",
+      "description": "Displays a custom client-side name tag on unnamed mobs matching this entry.",
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "$ref": "common.schema.json#/$defs/when",
+          "description": "Optional test on the file's quale. Omitted: applies whenever the mob stores a non-default value."
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/textComponent",
+          "description": "Minecraft JSON text component for the name tag, such as {\"translate\": \"mypack.look.silver_cow\"} or {\"text\": \"Silver Cow\"}."
+        },
+        "show": {
+          "type": "string",
+          "enum": ["looked_at", "always"],
+          "default": "looked_at",
+          "description": "When the name tag shows: \"looked_at\" (default, under the crosshair) or \"always\"."
+        }
+      }
+    }
+  }
+}

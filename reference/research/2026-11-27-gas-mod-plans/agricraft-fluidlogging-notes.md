@@ -1,0 +1,31 @@
+# Gases and AgriCraft 4.0.30 loggable fluids: research notes (2026-11-26)
+
+Research only. Nothing in the pack changed. Source read: Vivoxti/AgriCraft-ReReloaded at tag 4.0.30 (it matches the installed jar: the CropFluids strings and the two `below()` calls in AgriGrowthConditionRegistry were checked with tools/jar.js). Scratch copies: the session's scratchpad `agri/`.
+
+## Facts
+- `CropFluids.init` reads `CoreConfig.fluidloggableFluids` once. Each entry is resolved through `BuiltInRegistries.FLUID` (flowing -> source). It adds one `agricraft_fluid` property whose values are `none` plus `<ns>_<path>` for each listed fluid. No block or bucket is needed, so the gas fluids (`faetouched:<gas>`, registered `.noBlock().noBucket()` at startup_scripts/faetouched_gases.js:620-624) can be listed.
+- Ways in: `SimpleFluidloggedBlock.placeLiquid` (source only, the sticks must be dry), `CropBlock.getStateForPlacement` (sticks placed into a source), or a script doing `setBlock` with `CropFluids.withFluid`. Gases have no bucket, so the bucket route is closed. A script can still log them.
+- Ways out: `pickupBlock` returns EMPTY for a fluid with no bucket, so an empty bucket does nothing. `OpenEndedPipeMixin.agricraft$drainCropSticks` drains any logged fluid into a Create pipe as a FluidStack, then calls `CropFluids.drain`.
+- `fluid_condition`: `AgriGrowthConditionRegistry` (the lambda at source lines 142-161) reads `Level::getFluidState` at the crop position. It returns FERTILE when the fluid matches (ID or tag, plus optional states). On no match it returns LETHAL (the plant shrinks back stage by stage), or KILL_IT_WITH_FIRE in lava. A plant with no requirement in any non-empty fluid is LETHAL too. So logging gas into the sticks of an ordinary crop withers it.
+- `block_conditions`: reads `level.getBlockState(pos.below().below())`, the block under the soil. A match (block ID or tag, optional `states` such as `layers=8`) is FERTILE, and anything else is INFERTILE (no growth, no harm). It is skipped once strength >= the condition's `strength`. Only the first condition not skipped is evaluated. The tooltip says "A certain block must lie hidden right beneath the soil."
+- Hazard of true logging: `CropBlock.updateShape` and `placeLiquid` schedule a fluid tick for the logged fluid. A KubeJS gas fluid is a NeoForge `BaseFlowingFluid`, and with no block its `createLegacyBlock` falls through to air (BaseFlowingFluid, the `ifnull` branch). So FlowingFluid.spread would try to place "flowing gas" (= air) into neighbouring cells that can hold fluid. Cloud blocks copy the structure void's `replaceable`, so adjacent cloud cells would likely be erased. Untested: needs a game test, or a script that never logs next to clouds.
+- Rendering: a logged gas renders as a still fluid cube with the gas's tinted thin texture inside the sticks, not as cloud layers.
+- Growth is in the block entity: `CropBlockEntity.applyGrowthTick` (366-389) checks fertility, then `executePlantGrowthTick`. `setGrowthStage(AgriGrowthStage)` is public.
+- Prior gas and AgriCraft work: only R31 fertilizing (carbon dioxide gives `agricraft:crop` random ticks, startup script line 368), and the rule that random ticks skip lava-logged sticks.
+
+## State count (follow-up, 2026-11-27)
+- Where 816 comes from (`CropBlock.createBlockStateDefinition`, source lines 160-167): `agricraft_lavalogged` (2) x `waterlogged` (2) x `variant` (3) x `crop` (4) x `light` 0-16 (17) = 816. The extra-fluid property multiplies all of it: the total is 816 x (N+1).
+- Most of those states can never occur: water and lava are never both true, and an extra fluid is never set with either of them. Only 204 x (N+3) are reachable: 28% at N = 17.
+- `assets/agricraft/blockstates/crop.json` maps every state to one model (`agricraft:block/crop`), so the extra states cost no model baking. The pack has FerriteCore 7.0.3 (replacePropertyMap, replaceNeighborLookup, populateNeighborTable=false, blockstateCacheDeduplication) and ModernFix 5.27.27 (dynamic_resources off). The pack's total state count is unknown, since no dump holds it.
+- Ways to cut the cost: list only the gases a plant needs; a shared carrier fluid, with the gas identity kept by the script (816 total); an upstream request to merge the three fluid properties into one, giving 204 x (N+3).
+
+## Generalising to waterloggable blocks (follow-up, 2026-11-27)
+- Vanilla's `waterlogged` is a per-block boolean whose `getFluidState` is hard-wired to water. There is no slot for another fluid, and KubeJS can't add properties to other mods' blocks. gases.md "Permeable blocks" already records "settling inside a block" as not built, along with its cost (script-side storage, no rendering).
+- A general route needs a fluidlogging mod (NNP Fluidlogging or Fluidloggable, assessed 2026-11-17 in agricraft.md). Correction from the block-logging plan's survey (2026-11-27): NNP stores its fluids in a NeoForge chunk attachment, not in chunk sections; its risk is about 30 mixins (four into Sodium). Fluidlogged-Refilled does add a map to `LevelChunkSection`. agricraft.md's "both rewrite chunk fluid storage" is wrong for NNP. Plan: `../local_1b2b2957-6d32-48ae-9de6-88f12ea0de20/blocklogging-mod-plan.md`. It would still meet the gas fluids' missing block (flowing gas places air).
+- What works without a mod: water condensate setting vanilla `waterlogged=true` on a neighbouring waterloggable block (and AgriCraft sticks); the other condensates' real liquids into AgriCraft sticks once listed; gases as gases only in AgriCraft sticks.
+
+## Options (detail in the session's reply)
+A. True gas logging, script-driven: list a few gases, and the gas script turns a full cloud cell beside the sticks into a logged state (8 layers = 1 source = 1000 mB), and back again. Cost: 816 states per gas, a restart, the spread hazard, and lethal to ordinary crops.
+B. Gas under the soil through `block_conditions` (`faetouched:<gas>_cloud`, optionally `layers=8`). No config, no states, works today.
+C. Gas-driven growth in script: a crop that grows only while a cloud touches it, through AgriCraft's Java API from KubeJS. No config. The requirement is invisible to AgriCraft's tooltips and JEI.
+D. Condensate route: list only the real condensate fluids (quicksilver, moonwater, vitriol, vermilion), so gas reaches the crop by condensing.

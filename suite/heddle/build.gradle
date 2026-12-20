@@ -1,0 +1,32 @@
+// Heddle: the suite's library. It depends on nothing but NeoForge and Minecraft (suite/README.md, the rules).
+// Shared settings are in suite/build.gradle; this file holds only what is Heddle's own.
+
+// Plain Java tests of the logic that needs no game (reading rules, the joining types, the unknown-type rule, late
+// binding, the merge walk, the format version): run by every build, so `node tools/suite.js check` runs them.
+// The tests use Minecraft's and NeoForge's classes without starting the game (no bootstrap, no registries), so
+// they get the same classpath as the mod's own code.
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+// Optional compile-only dependencies: resolved via Modrinth Maven (pinned in suite/gradle.properties)
+// or local Prism jars when passed via -P<id>Jar. Never shipped inside Heddle's jar.
+dependencies {
+    compileOnly modDep('kubejsJar', kubejs_modrinth_coord)
+    compileOnly modDep('rhinoJar', rhino_modrinth_coord)
+    compileOnly modDep('photonJar', photon_modrinth_coord)
+    compileOnly modDep('geckolibJar', geckolib_modrinth_coord)
+    compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
+    compileOnly modDep('curiosJar', curios_modrinth_coord)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    "#cantrip:is_magic"
+  ]
+}

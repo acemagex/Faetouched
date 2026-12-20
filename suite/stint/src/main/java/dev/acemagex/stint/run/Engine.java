@@ -1,0 +1,1919 @@
+package dev.acemagex.stint.run;
+
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
+import dev.acemagex.heddle.api.FindContext;
+import dev.acemagex.heddle.api.Harvest;
+import dev.acemagex.heddle.api.HarvestContext;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.StillThere;
+import dev.acemagex.heddle.api.Target;
+import dev.acemagex.heddle.api.TargetFound;
+import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.heddle.api.TargetQuery;
+import dev.acemagex.heddle.api.TargetSpec;
+import dev.acemagex.heddle.api.TargetView;
+import dev.acemagex.heddle.api.Touched;
+import dev.acemagex.heddle.api.Verdict;
+import dev.acemagex.stint.api.ActResult;
+import dev.acemagex.stint.api.ActSource;
+import dev.acemagex.stint.api.DrawResult;
+import dev.acemagex.stint.api.InputReturn;
+import dev.acemagex.stint.api.OnFail;
+import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.StepAct;
+import dev.acemagex.stint.api.StepFormat;
+import dev.acemagex.stint.api.StepReason;
+import dev.acemagex.stint.api.StepResolvedEvent;
+import dev.acemagex.stint.api.StepState;
+import dev.acemagex.stint.api.StepType;
+import dev.acemagex.stint.api.StintBegunEvent;
+import dev.acemagex.stint.api.StintEndReason;
+import dev.acemagex.stint.api.StintEndedEvent;
+import dev.acemagex.stint.api.StintRecords;
+import dev.acemagex.stint.api.StintStart;
+import dev.acemagex.stint.api.Stints;
+import dev.acemagex.stint.data.Defs.InputDef;
+import dev.acemagex.stint.data.Defs.SequenceFile;
+import dev.acemagex.stint.data.Defs.StepDef;
+import dev.acemagex.stint.data.Defs.TargetFile;
+import dev.acemagex.stint.data.Defs.YieldDef;
+import dev.acemagex.stint.data.StintData;
+import dev.acemagex.stint.record.Rec;
+import dev.acemagex.stint.record.RecordFile;
+import dev.acemagex.stint.seq.Progress;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
+import java.util.PriorityQueue;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import org.slf4j.Logger;
+
+/**
+ * Stint's engine: begins stints, runs their steps, resolves, completes and fails them, and keeps deadlines on the world's
+ * game time (docs/api-sketch-0.1.md, sections 9 and 10). Server thread only. One per running server; made at server
+ * start, dropped at its stop.
+ */
+public final class Engine implements Stints, StintRecords {
+
+    static final Logger LOG = LogUtils.getLogger();
+    /** The cause Stint's harvest asks Heddle with, so Stint's own guard lets it through. */
+    public static final ResourceLocation HARVEST = ResourceLocation.fromNamespaceAndPath("stint", "harvest");
+
+    /** What the engine reports changes to (the sending to watchers). */
+    public interface Listener {
+        void changed(Rec r);
+
+        void ended(Rec r);
+
+        void holders(Rec r);
+
+        void choreography(Rec r, Rec.Playing playing);
+
+        /** 0.9.0: a live session's view, for everyone watching. */
+        void live(Rec r, dev.acemagex.stint.net.Payloads.Live view);
+    }
+
+    private final MinecraftServer server;
+    private final Supplier<StintData> data;
+    private final Registry registry;
+    private final Consumer<net.neoforged.bus.api.Event> post;
+    private final Sessions sessions;
+    private final Zones zones;
+    /** 0.3.1 (B-168): the input claims of the target files' kinds and of each record in play (in the file, not released). */
+    private final Places places;
+    /** 0.9.0: the live sessions in memory. */
+    private final Lives lives;
+    /** 0.11.0: the finishes under way or waiting. */
+    private final Finishes finishes;
+    private Listener listener = new Listener() {
+        @Override public void changed(final Rec r) { }
+        @Override public void ended(final Rec r) { }
+        @Override public void holders(final Rec r) { }
+        @Override public void choreography(final Rec r, final Rec.Playing p) { }
+        @Override public void live(final Rec r, final dev.acemagex.stint.net.Payloads.Live v) { }
+    };
+    /** Deadlines not yet resolved: (game time, identity key, step ID). */
+    private final PriorityQueue<Due> deadlines = new PriorityQueue<>();
+    /** Deadlines passed whose target was not loaded: tried again each second. */
+    private final List<Due> waiting = new ArrayList<>();
+    /** Records whose target must be checked at the end of the tick (a member broken). */
+    private final Map<String, TargetIdentity> recheck = new HashMap<>();
+
+    record Due(long at, TargetIdentity id, String step) implements Comparable<Due> {
+        String key() {
+            return id.asKey();
+        }
+
+        @Override
+        public int compareTo(final Due o) {
+            return Long.compare(at, o.at);
+        }
+    }
+
+    public Engine(final MinecraftServer server, final Supplier<StintData> data, final Registry registry, final Consumer<net.neoforged.bus.api.Event> post) {
+        this.server = server;
+        this.data = data;
+        this.registry = registry;
+        this.post = post;
+        this.sessions = new Sessions(this);
+        this.zones = new Zones(this);
+        this.places = new Places(this);
+        this.lives = new Lives(this);
+        this.finishes = new Finishes(this);
+        file().beforeSave(lives::flush);
+        for (final Rec r : file().all()) {
+            for (final Rec.Step s : r.steps) {
+                if (s.state == StepState.PENDING && s.deadline.isPresent()) deadlines.add(new Due(s.deadline.getAsLong(), r.identity(), s.id));
+            }
+            r.clock.ifPresent(at -> deadlines.add(new Due(at, r.identity(), CLOCK)));
+            if (!r.released && r.expected != null) zones.rewatchLater(r);
+            if (!r.released && r.playing != null) playing.put(r.identity().asKey(), r.identity());
+            finishes.read(r);
+            places.sync(r);
+        }
+        places.claimKinds();
+    }
+
+    /** Records with a choreography not yet over (0.2.0): checked each tick, so its end reaches the record's open steps, also after a restart. */
+    private final Map<String, TargetIdentity> playing = new HashMap<>();
+
+    /** Registry-aware NBT ops, for item stacks and prop lines in records. */
+    public net.minecraft.resources.RegistryOps<net.minecraft.nbt.Tag> ops() {
+        return net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, server.registryAccess());
+    }
+
+    public void listener(final Listener l) {
+        this.listener = l;
+    }
+
+    public MinecraftServer server() {
+        return server;
+    }
+
+    public Sessions sessions() {
+        return sessions;
+    }
+
+    void listenerHolders(final Rec r) {
+        listener.holders(r);
+    }
+
+    void listenerLive(final Rec r, final dev.acemagex.stint.net.Payloads.Live view) {
+        listener.live(r, view);
+    }
+
+    /** A begun step's shown data for the summary ({@code StepType.shown}), left out past {@code Summary.MAX_SHOWN} (4 KiB) as NBT. */
+    public Optional<CompoundTag> shown(final Rec r, final int i) {
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null || i >= seq.steps().size() || !begun(r.steps.get(i))) return Optional.empty();
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return Optional.empty();
+        final StepDef d = seq.steps().get(i);
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.empty());
+        try {
+            Optional<CompoundTag> t = shownRaw(d.type(), c);
+            // 0.2.0: the props the step owns travel inside its shown data, under the key Stint reserves
+            final Optional<net.minecraft.nbt.ListTag> props = dev.acemagex.stint.record.PropStore.shown(r, d.id(), ops());
+            if (props.isPresent()) {
+                final CompoundTag withProps = t.map(CompoundTag::copy).orElseGet(CompoundTag::new);
+                if (withProps.contains(dev.acemagex.stint.api.StintProp.SHOWN_KEY)) {
+                    // the type's own data wins: its props are not sent (logged once per type)
+                    if (shownKeyLogged.add(d.typeId().toString())) LOG.warn("Stint: step type {} wrote the key {} Stint reserves in its shown data: its props are not sent", d.typeId(), dev.acemagex.stint.api.StintProp.SHOWN_KEY);
+                } else {
+                    withProps.put(dev.acemagex.stint.api.StintProp.SHOWN_KEY, props.get());
+                    t = Optional.of(withProps);
+                }
+            }
+            // 0.8.0: the later step whose act ends this one, for that step's client half
+            if (d.endedBy().isPresent() && r.steps.get(i).state == StepState.PENDING) {
+                final CompoundTag with = t.map(CompoundTag::copy).orElseGet(CompoundTag::new);
+                with.putString(ENDED_BY, d.endedBy().get());
+                t = Optional.of(with);
+            }
+            // 0.11.0: the line a finish's light runs along: since when, for how long and in what colour
+            if (r.finish != null && r.finish.begun && seq.finish().filter(f -> f.along().equals(d.id())).isPresent()) {
+                final CompoundTag with = t.map(CompoundTag::copy).orElseGet(CompoundTag::new);
+                with.put(FINISH, finishes.light(r, seq));
+                t = Optional.of(with);
+            }
+            if (t.isEmpty()) return t;
+            final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            net.minecraft.nbt.NbtIo.write(t.get(), new java.io.DataOutputStream(out));
+            if (out.size() > dev.acemagex.stint.net.Summary.MAX_SHOWN) {
+                LOG.warn("Stint: step {} of {} showed {} bytes, past {}: left out", d.id(), r.identity().asKey(), out.size(), dev.acemagex.stint.net.Summary.MAX_SHOWN);
+                return Optional.empty();
+            }
+            return t;
+        } catch (final RuntimeException | java.io.IOException ex) {
+            LOG.error("Stint: step {} of {} threw showing itself: {}", d.id(), r.identity().asKey(), ex.toString());
+            return Optional.empty();
+        } finally {
+            c.close();
+        }
+    }
+
+    private final Set<String> shownKeyLogged = new java.util.HashSet<>();
+
+    /** 0.8.0: the key Stint writes into an open step's shown data: the later step whose act ends it. */
+    public static final String ENDED_BY = "stint_ended_by";
+    /** 0.11.0: the key Stint writes into the shown data of the step a finish runs its light along: {@code { start, ticks, colour, off }}. */
+    public static final String FINISH = "stint_finish";
+
+    /** A pending step's deadline as clients see it: its own, or the sequence's clock when that covers it and is sooner (0.8.0). */
+    public OptionalLong deadline(final Rec r, final int i) {
+        final Rec.Step s = r.steps.get(i);
+        if (r.clock.isEmpty() || s.state != StepState.PENDING) return s.deadline;
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null || seq.clock().isEmpty()) return s.deadline;
+        if (i < seq.index(seq.clock().get().from()) || i > seq.index(seq.clock().get().through())) return s.deadline;
+        return s.deadline.isPresent() && s.deadline.getAsLong() < r.clock.getAsLong() ? s.deadline : r.clock;
+    }
+
+    /** A tag's size as written (NBT), Integer.MAX_VALUE when it cannot be written. */
+    static int nbtBytes(final CompoundTag t) {
+        try {
+            final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            net.minecraft.nbt.NbtIo.write(t, new java.io.DataOutputStream(out));
+            return out.size();
+        } catch (final java.io.IOException ex) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Optional<CompoundTag> shownRaw(final StepType type, final Ctx c) {
+        return type.shown(c);
+    }
+
+    public Zones zones() {
+        return zones;
+    }
+
+    public Places places() {
+        return places;
+    }
+
+    public Lives lives() {
+        return lives;
+    }
+
+    public RecordFile file() {
+        return server.overworld().getDataStorage().computeIfAbsent(RecordFile.factory(), RecordFile.NAME);
+    }
+
+    public StintData data() {
+        return data.get();
+    }
+
+    public long now() {
+        return server.overworld().getGameTime();
+    }
+
+    // ---- reading ---------------------------------------------------------------------------------------------------
+
+    public RecordView view(final Rec r) {
+        return Views.of(r, sequenceOf(r), sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()));
+    }
+
+    /**
+     * The sequence a record plays, or null when it no longer loads or has changed since the stint began (its steps' IDs
+     * or types differ from the record's): such a record is kept and never played, on any path (a touch, a tick's
+     * deadline, a chunk load, a leaving, an act, a command), until an operator resets or prunes it. Logged once.
+     */
+    SequenceFile sequenceOf(final Rec r) {
+        if (r.sequence == null) return null;
+        final SequenceFile seq = data().sequence(r.sequence).orElse(null);
+        if (seq == null || matches(r, seq)) return seq;
+        if (mismatchLogged.add(r.identity().asKey())) {
+            LOG.error("Stint: the sequence {} of {} changed since the stint began (its steps' IDs or types differ): the record is kept and cannot be played; /stint reset or prune it",
+                    seq.id(), r.identity().asKey());
+        }
+        return null;
+    }
+
+    /** True when the record's sequence loads but has changed since the stint began. */
+    boolean sequenceChanged(final Rec r) {
+        return r.sequence != null && data().sequence(r.sequence).map(s -> !matches(r, s)).orElse(false);
+    }
+
+    Optional<TargetSpec> spec(final Rec r) {
+        return data().target(r.file).map(TargetFile::spec);
+    }
+
+    public Optional<ServerLevel> level(final Rec r) {
+        if (r.identity().id() instanceof TargetId.OfEntity e) {
+            return HeddleApi.targets().entity(server, e.uuid()).map(x -> (ServerLevel) x.level());
+        }
+        return r.identity().dimension().map(server::getLevel);
+    }
+
+    /** Whether the target is loaded now: a block's or zone's first chunk, or the entity present. */
+    boolean loaded(final Rec r) {
+        // 0.9.0: a live session's zone counts as loaded only whole, and compared with its expected blocks since
+        if (lives.live(r)) return zones.watched(r);
+        if (r.identity().id() instanceof TargetId.OfEntity e) return HeddleApi.targets().entity(server, e.uuid()).isPresent();
+        final Optional<ServerLevel> l = level(r);
+        if (l.isEmpty()) return false;
+        final BlockPos p = switch (r.identity().id()) {
+            case TargetId.AtBlock b -> b.pos();
+            case TargetId.Zone z -> z.corner();
+            case TargetId.OfEntity e -> BlockPos.ZERO;
+        };
+        return l.get().getChunkSource().hasChunk(p.getX() >> 4, p.getZ() >> 4);
+    }
+
+    @Override
+    public Optional<RecordView> get(final TargetIdentity identity) {
+        return file().get(identity).map(this::view);
+    }
+
+    @Override
+    public Optional<RecordView> at(final ResourceKey<Level> dimension, final BlockPos pos) {
+        return file().at(dimension, pos).map(this::view);
+    }
+
+    @Override
+    public Optional<RecordView> of(final Entity entity) {
+        return file().of(entity.getUUID()).map(this::view);
+    }
+
+    @Override
+    public List<RecordView> inChunk(final ResourceKey<Level> dimension, final ChunkPos chunk) {
+        return file().inChunk(dimension, chunk).stream().map(this::view).toList();
+    }
+
+    @Override
+    public int size() {
+        return file().size();
+    }
+
+    @Override
+    public Optional<RecordView> byKey(final String identityKey) {
+        return file().all().stream().filter(r -> r.identity().asKey().equals(identityKey)).findFirst().map(this::view);
+    }
+
+    /** The record itself by its key (internal callers: the session listener, commands). */
+    public Optional<Rec> recordByKey(final String identityKey) {
+        return file().all().stream().filter(r -> r.identity().asKey().equals(identityKey)).findFirst();
+    }
+
+    @Override
+    public <C> Optional<C> live(final TargetIdentity target, final Class<C> type) {
+        return file().get(target).filter(zones::watched).flatMap(r -> lives.read(r, type));
+    }
+
+    // ---- beginning -------------------------------------------------------------------------------------------------
+
+    /** Why a stint failed last, for a begin or a touch whose stint failed inside it (0.9.0). */
+    private Component lastFailure = Component.translatable("stint.failed.no_detail");
+
+    @Override
+    public StintStart begin(final ServerPlayer player, final ResourceLocation targetFile, final Touched touched, final Object args) {
+        java.util.Objects.requireNonNull(args, "args");
+        final Optional<SequenceFile> seq = data().target(targetFile).flatMap(tf -> data().sequence(tf.sequence()));
+        final int i = seq.map(Lives::liveIndex).orElse(-1);
+        if (i >= 0 && seq.get().steps().get(i).settings() instanceof dev.acemagex.stint.step.LiveSession.Settings s && !s.mechanic().beginArgs().isInstance(args)) {
+            LOG.error("Stint: a stint on {} was begun with arguments of {}, and its mechanic {} takes {}: refused", targetFile, args.getClass().getName(),
+                    s.mechanicId(), s.mechanic().beginArgs().getName());
+            return new StintStart.Refused(Component.translatable("stint.begin.bad_args"));
+        }
+        lives.pendingArgs = args;
+        try {
+            return begin(player, targetFile, touched);
+        } finally {
+            // a sequence with no live step, or one whose live step did not begin in this call
+            if (lives.pendingArgs != null) LOG.debug("Stint: the arguments of a begin on {} were not used: no live step began in it", targetFile);
+            lives.pendingArgs = null;
+        }
+    }
+
+    @Override
+    public StintStart touch(final ServerPlayer player, final Touched touched) {
+        final Optional<Rec> existing = recordOf(player.serverLevel(), touched);
+        if (existing.isPresent()) return takeUp(player, existing.get());
+        // a file that cannot take the target does not speak for the next: two may share a block and differ in size (B-216)
+        StintStart refused = null;
+        for (final TargetFile tf : data().targets().values()) {
+            final TargetFound found;
+            try {
+                found = tf.spec().find(new FindContext(player.serverLevel(), Optional.of(player), touched));
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: target file {} failed finding a target: {}", tf.id(), ex.toString());
+                continue;
+            }
+            switch (found) {
+                case TargetFound.Refused r -> {
+                    // 0.3.1 (B-168): a refusal is the stint's only when the touched thing is of what the spec starts from
+                    if (refused == null && refusalCounts(tf.spec(), player.serverLevel(), touched)) refused = new StintStart.Refused(r.reason());
+                }
+                case TargetFound.Found f -> {
+                    final Optional<Rec> again = file().get(f.target().identity());
+                    return again.isPresent() ? takeUp(player, again.get()) : start(player, tf, f.target(), null);
+                }
+                default -> { }
+            }
+        }
+        return refused != null ? refused : new StintStart.NotThis();
+    }
+
+    @Override
+    public StintStart begin(final ServerPlayer player, final ResourceLocation targetFile, final Touched touched) {
+        final Optional<TargetFile> tf = data().target(targetFile);
+        if (tf.isEmpty()) return new StintStart.Refused(Component.translatable("stint.begin.no_file", targetFile.toString()));
+        final TargetFound found = tf.get().spec().find(new FindContext(player.serverLevel(), Optional.of(player), touched));
+        return switch (found) {
+            case TargetFound.Refused r -> new StintStart.Refused(r.reason());
+            case TargetFound.Found f -> {
+                final Optional<Rec> existing = file().get(f.target().identity());
+                yield existing.isPresent() ? takeUp(player, existing.get()) : start(player, tf.get(), f.target(), null);
+            }
+            default -> new StintStart.NotThis();
+        };
+    }
+
+    /**
+     * Whether a target file's refusal of a touch is the stint's to show (0.3.1, B-168): the touched block's block is one
+     * the spec starts from ({@code claimBlocks}), or the touched entity's type one of its {@code claimEntities}. A spec
+     * naming neither set (a kind that does not answer them) keeps 0.3.0's rule: its refusal counts, since Stint cannot
+     * tell. Anything else touched (an unloaded block, a block or entity of another kind) is no member: the press goes on.
+     */
+    static <B, E> boolean refusalCounts(final Set<B> blocks, final Set<E> entities, final Optional<B> touchedBlock, final Optional<E> touchedEntity) {
+        if (blocks.isEmpty() && entities.isEmpty()) return true;
+        if (touchedBlock.isPresent()) return blocks.contains(touchedBlock.get());
+        if (touchedEntity.isPresent()) return entities.contains(touchedEntity.get());
+        return false;
+    }
+
+    private static boolean refusalCounts(final TargetSpec spec, final ServerLevel level, final Touched touched) {
+        // a staked box (a zone's) is no click: its refusals keep 0.3.0's rule
+        if (touched instanceof Touched.Box) return true;
+        final Set<net.minecraft.world.level.block.Block> blocks;
+        final Set<net.minecraft.world.entity.EntityType<?>> entities;
+        try {
+            blocks = spec.claimBlocks();
+            entities = spec.claimEntities();
+        } catch (final RuntimeException ex) {
+            // a spec whose sets fail keeps 0.3.0's rule (its refusal counts), as find's own failures are caught above
+            LOG.error("Stint: a target spec failed naming what it starts from: {}", ex.toString());
+            return true;
+        }
+        final Optional<net.minecraft.world.level.block.Block> block = touched instanceof Touched.Block b && level.isLoaded(b.pos())
+                ? Optional.of(level.getBlockState(b.pos()).getBlock()) : Optional.empty();
+        final Optional<net.minecraft.world.entity.EntityType<?>> type = touched instanceof Touched.OfEntity e ? Optional.of(e.entity().getType()) : Optional.empty();
+        return refusalCounts(blocks, entities, block, type);
+    }
+
+    private Optional<Rec> recordOf(final ServerLevel level, final Touched touched) {
+        return switch (touched) {
+            case Touched.Block b -> file().at(level.dimension(), b.pos());
+            case Touched.OfEntity e -> file().of(e.entity().getUUID());
+            case Touched.Box box -> file().at(level.dimension(), new BlockPos(box.box().minX(), box.box().minY(), box.box().minZ()));
+        };
+    }
+
+    /** A touch of a record already kept: a released one starts again; one in play is taken up. */
+    private StintStart takeUp(final ServerPlayer player, final Rec r) {
+        final Optional<TargetFile> tf = data().target(r.file);
+        if (tf.isEmpty()) return new StintStart.Refused(Component.translatable("stint.begin.file_gone", r.file.toString()));
+        // 0.11.0: a finishing record's changed members leave it, and the rest go on
+        if (!finishes.settle(r)) return new StintStart.Refused(Component.translatable("stint.target.gone"));
+        // a zone in play is still there while its blocks are as expected (its watch decides); every other record asks its kind
+        final boolean zoneInPlay = !r.released && r.identity().id() instanceof TargetId.Zone;
+        if (!zoneInPlay && stillThere(r) == StillThere.GONE) {
+            end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.of(player));
+            return new StintStart.Refused(Component.translatable("stint.target.gone"));
+        }
+        if (r.released) return start(player, tf.get(), r.target, r);
+        // 0.9.0: the arguments of a begin are for a new stint only: this one is in play, whatever step begins now
+        if (lives.pendingArgs != null) LOG.debug("Stint: {} is in play already: the arguments of a begin on it are ignored", r.identity().asKey());
+        lives.pendingArgs = null;
+        final int failedIn = failures;
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null) {
+            return new StintStart.Refused(sequenceChanged(r) ? Component.translatable("stint.begin.sequence_changed", String.valueOf(r.sequence))
+                    : Component.translatable("stint.begin.sequence_gone", String.valueOf(r.sequence)));
+        }
+        // 0.9.0: a live session is taken up only with its whole zone loaded and compared again
+        if (lives.live(r) && !zones.watched(r)) return new StintStart.Refused(Component.translatable("stint.begin.move_closer"));
+        // 0.9.0: a live session's mechanic says who may join it, before its room is looked at
+        final boolean joins = lives.playing(r) && !sessions.holds(player, r);
+        if (joins && !lives.mayJoin(r, player)) return new StintStart.NotThis();
+        final Optional<Component> held = sessions.claim(player, r);
+        if (held.isPresent()) return new StintStart.Refused(held.get());
+        resolveDue(r);
+        if (!alive(r)) return new StintStart.Refused(Component.translatable("stint.target.ended"));
+        if (joins) {
+            lives.holder(r, player, dev.acemagex.stint.api.HolderChange.JOINED, Optional.empty());
+            if (!alive(r)) return gone(r, seq, failedIn);
+        }
+        // 0.2.0: the open steps already begun hear that the stint was taken up (a beat begun before a restart, whose session never left)
+        for (final int i : Progress.open(seq.optionals(), states(r))) {
+            if (!alive(r)) break;
+            if (!begun(r.steps.get(i)) || r.steps.get(i).state != StepState.PENDING) continue;
+            final StepDef d = seq.steps().get(i);
+            call(r, seq, i, Optional.of(player), c -> resumedRaw(d.type(), c));
+        }
+        if (!alive(r)) return gone(r, seq, failedIn);
+        if (Progress.complete(seq.optionals(), states(r))) {
+            complete(r, Optional.of(player));
+        } else {
+            for (final int i : Progress.open(seq.optionals(), states(r))) {
+                if (!alive(r)) break;
+                beginStep(r, seq, i, Optional.of(player));
+            }
+        }
+        if (!alive(r)) return gone(r, seq, failedIn);
+        listener.changed(r);
+        return new StintStart.Resumed(view(r));
+    }
+
+    /** What a touch answers when the stint ended inside it: that it failed (0.9.0), or the record as it was. */
+    private StintStart gone(final Rec r, final SequenceFile seq, final int failedIn) {
+        return failures == failedIn ? new StintStart.Resumed(Views.of(r, seq, Set.of(), List.of())) : new StintStart.Refused(lastFailure);
+    }
+
+    private final Set<String> mismatchLogged = new java.util.HashSet<>();
+
+    /** True when the record's steps are its sequence's steps, the same IDs and types in the same order. */
+    static boolean matches(final Rec r, final SequenceFile seq) {
+        if (r.steps.size() != seq.steps().size()) return false;
+        for (int i = 0; i < r.steps.size(); i++) {
+            if (!r.steps.get(i).id.equals(seq.steps().get(i).id()) || !r.steps.get(i).type.equals(seq.steps().get(i).typeId())) return false;
+        }
+        return true;
+    }
+
+    /** The most members a blob may have for a stint: every client holds every member (the summary carries them). */
+    public static final int MAX_MEMBERS = dev.acemagex.stint.net.Summary.MAX_MEMBERS;
+
+    /** Why a stint may not begin on this target now, or empty. */
+    private Optional<Component> refuseStart(final ServerPlayer player, final TargetFile tf, final Target target, final Rec released) {
+        if (file().frozen()) return Optional.of(Component.translatable("stint.begin.frozen"));
+        if (target.identity().asKey().length() > 256) return Optional.of(Component.translatable("stint.begin.too_long"));
+        if (target.identity().id() instanceof TargetId.AtBlock && target.members().size() > MAX_MEMBERS) {
+            return Optional.of(Component.translatable("stint.begin.too_large", target.members().size(), MAX_MEMBERS));
+        }
+        if (target.identity().id() instanceof TargetId.Zone z) {
+            final net.minecraft.world.level.levelgen.structure.BoundingBox box = Zones.watched(z, tf.watchAbove());
+            if (dev.acemagex.stint.record.Expected.volume(box) > dev.acemagex.heddle.api.ZoneWatches.MAX_VOLUME
+                    || box.minY() < player.serverLevel().getMinBuildHeight() || box.maxY() >= player.serverLevel().getMaxBuildHeight()) {
+                return Optional.of(Component.translatable("stint.begin.zone_too_large"));
+            }
+            // a watch must never start over unloaded positions (it would take them as found when they load)
+            if (!Zones.loaded(player.serverLevel(), box)) return Optional.of(Component.translatable("stint.begin.move_closer"));
+        }
+        final ResourceKey<Level> dim = target.identity().dimension().orElse(null);
+        if (dim != null && overlaps(dim, target, released)) return Optional.of(Component.translatable("stint.begin.overlaps"));
+        return Optional.empty();
+    }
+
+    /** True when a block or zone target would share a position with another record (a zone's own place would disturb a neighbour). */
+    private boolean overlaps(final ResourceKey<Level> dim, final Target target, final Rec released) {
+        if (target.identity().id() instanceof TargetId.AtBlock) {
+            for (final BlockPos m : target.members()) {
+                final Optional<Rec> other = file().at(dim, m);
+                if (other.isPresent() && other.get() != released) return true;
+            }
+            return false;
+        }
+        if (target.identity().id() instanceof TargetId.Zone z) {
+            final Rec probe = new Rec(target, ResourceLocation.withDefaultNamespace("probe"), 0);
+            for (final ChunkPos c : RecordFile.chunksOf(probe)) {
+                for (final Rec other : file().inChunk(dim, c)) {
+                    if (other == released) continue;
+                    if (other.identity().id() instanceof TargetId.Zone oz && intersects(z, oz)) return true;
+                    for (final BlockPos m : other.liveMembers()) if (inside(z, m)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean inside(final TargetId.Zone z, final BlockPos p) {
+        return p.getX() >= z.corner().getX() && p.getX() < z.corner().getX() + z.size().getX() && p.getY() >= z.corner().getY()
+                && p.getY() < z.corner().getY() + z.size().getY() && p.getZ() >= z.corner().getZ() && p.getZ() < z.corner().getZ() + z.size().getZ();
+    }
+
+    private static boolean intersects(final TargetId.Zone a, final TargetId.Zone b) {
+        return a.corner().getX() < b.corner().getX() + b.size().getX() && b.corner().getX() < a.corner().getX() + a.size().getX()
+                && a.corner().getY() < b.corner().getY() + b.size().getY() && b.corner().getY() < a.corner().getY() + a.size().getY()
+                && a.corner().getZ() < b.corner().getZ() + b.size().getZ() && b.corner().getZ() < a.corner().getZ() + a.size().getZ();
+    }
+
+    private StintStart start(final ServerPlayer player, final TargetFile tf, final Target target, final Rec released) {
+        final Optional<Component> refused = refuseStart(player, tf, target, released);
+        if (refused.isPresent()) return new StintStart.Refused(refused.get());
+        final Optional<SequenceFile> seqOpt = data().sequence(tf.sequence());
+        if (seqOpt.isEmpty()) return new StintStart.Refused(Component.translatable("stint.begin.sequence_gone", tf.sequence().toString()));
+        final SequenceFile seq = seqOpt.get();
+        final Rec r = released != null ? released : new Rec(target, tf.id(), now());
+        if (released == null) draw(r, tf, player);
+        r.released = false;
+        r.begun = now();
+        r.file = tf.id();
+        r.sequence = seq.id();
+        r.steps.clear();
+        r.inputs.clear();
+        r.props.clear();
+        r.live = null;
+        r.playing = null;
+        stopClock(r);
+        r.clockOut = false;
+        for (final StepDef d : seq.steps()) r.steps.add(new Rec.Step(d.id(), d.typeId()));
+        final Optional<Component> held = sessions.claim(player, r);
+        if (held.isPresent()) {
+            if (released != null) {
+                // put it back as it was: released
+                r.released = true;
+                r.sequence = null;
+                r.steps.clear();
+            }
+            return new StintStart.Refused(held.get());
+        }
+        file().put(r);
+        places.sync(r);
+        final int failedIn = failures;
+        if (r.identity().id() instanceof TargetId.Zone) zones.watch(r, tf);
+        post.accept(new StintBegunEvent(view(r), Optional.of(player), released != null));
+        final List<StepState> none = states(r);
+        for (final int i : Progress.open(seq.optionals(), none)) {
+            if (!alive(r)) break;
+            openStep(r, seq, i, Optional.of(player));
+            beginStep(r, seq, i, Optional.of(player));
+        }
+        if (alive(r) && !r.released) {
+            listener.changed(r);
+            return new StintStart.Begun(view(r));
+        }
+        // 0.9.0: a stint that failed while it began did not begin; one that completed at once did
+        return failedIn == failures ? new StintStart.Begun(Views.of(r, seq, Set.of(), List.of())) : new StintStart.Refused(lastFailure);
+    }
+
+    /** The numbers drawn once: each target file quantity, with the target (and the kind's live numbers) in the context. */
+    private void draw(final Rec r, final TargetFile tf, final ServerPlayer player) {
+        final Map<String, Double> live = tf.spec().numbers(new TargetQuery(server, r.target));
+        for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.numbers().entrySet()) {
+            final RuleContext ctx = RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)).build();
+            double v;
+            try {
+                v = e.getValue().value(ctx);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: number {} of {} failed: {}", e.getKey(), tf.id(), ex.toString());
+                v = 0;
+            }
+            r.numbers.put(e.getKey(), Double.isFinite(v) ? v : 0);
+        }
+    }
+
+    // ---- steps -----------------------------------------------------------------------------------------------------
+
+    List<StepState> states(final Rec r) {
+        return r.steps.stream().map(s -> s.state).toList();
+    }
+
+    boolean alive(final Rec r) {
+        return file().get(r.identity()).orElse(null) == r;
+    }
+
+    private void openStep(final Rec r, final SequenceFile seq, final int i, final Optional<ServerPlayer> player) {
+        final Rec.Step s = r.steps.get(i);
+        final StepDef d = seq.steps().get(i);
+        if (s.opened.isPresent()) return;
+        s.opened = OptionalLong.of(now());
+        if (d.length().isPresent()) {
+            long ticks = 1;
+            final Optional<ServerLevel> level = level(r);
+            if (level.isPresent()) {
+                try {
+                    final double v = d.length().get().value(context(r, level.get(), player).build());
+                    ticks = Double.isFinite(v) ? Math.max(1, Math.round(v)) : 1;
+                } catch (final RuntimeException ex) {
+                    LOG.error("Stint: the length of step {} of {} threw: {}; 1 tick", d.id(), r.identity().asKey(), ex.toString());
+                }
+            }
+            s.deadline = OptionalLong.of(now() + ticks);
+            deadlines.add(new Due(s.deadline.getAsLong(), r.identity(), s.id));
+        }
+        if (seq.clock().isPresent() && seq.clock().get().from().equals(d.id())) startClock(r, seq.clock().get(), player);
+        file().setDirty();
+    }
+
+    // ---- 0.8.0: the sequence's clock (docs/api-sketch-0.8.md, section 7) ---------------------------------------------
+
+    /** The step a {@link Due} names when it is the sequence's clock that is due, not a step's deadline. */
+    private static final String CLOCK = "";
+
+    private void startClock(final Rec r, final dev.acemagex.stint.data.Defs.ClockDef c, final Optional<ServerPlayer> player) {
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return;
+        long ticks = 1;
+        try {
+            final double v = c.length().value(context(r, level.get(), player).build());
+            ticks = Double.isFinite(v) ? Math.max(1, Math.round(v)) : 1;
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: the clock's length on {} threw: {}; 1 tick", r.identity().asKey(), ex.toString());
+        }
+        stopClock(r);
+        r.clock = OptionalLong.of(now() + ticks);
+        deadlines.add(new Due(r.clock.getAsLong(), r.identity(), CLOCK));
+    }
+
+    /** A step says the rest runs by itself: the clock stops, unless it had already run out (a tick that found it late). */
+    void stopClockInTime(final Rec r) {
+        if (r.clock.isPresent() && r.clock.getAsLong() <= now()) r.clockOut = true;
+        stopClock(r);
+    }
+
+    /** The clock stops for good. */
+    void stopClock(final Rec r) {
+        if (r.clock.isEmpty()) return;
+        r.clock = OptionalLong.empty();
+        deadlines.removeIf(d -> d.key().equals(r.identity().asKey()) && d.step().equals(CLOCK));
+        waiting.removeIf(d -> d.key().equals(r.identity().asKey()) && d.step().equals(CLOCK));
+        file().setDirty();
+    }
+
+    /**
+     * The clock ran out: the steps it costs count as 0 from now on ({@link #weighted}), each open step before the one it
+     * runs through ends now, and that one stays open to be played.
+     */
+    private void clockDue(final Rec r, final SequenceFile seq) {
+        if (r.clock.isEmpty() || r.clock.getAsLong() > now()) return;
+        stopClock(r);
+        if (seq.clock().isEmpty()) return;
+        r.clockOut = true;
+        file().setDirty();
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return;
+        final Optional<ServerPlayer> holder = sessions.online(r).stream().filter(h -> h.level() == level.get()).findFirst();
+        final int through = seq.index(seq.clock().get().through());
+        for (int n = 0; n < r.steps.size() && alive(r); n++) {
+            final OptionalInt cur = Progress.current(seq.optionals(), states(r));
+            if (cur.isEmpty() || cur.getAsInt() >= through) break;
+            endNow(r, seq, cur.getAsInt(), holder, StepReason.DEADLINE_PASSED);
+            if (r.steps.get(cur.getAsInt()).state == StepState.PENDING) break;
+        }
+        if (!alive(r)) return;
+        for (final ServerPlayer h : sessions.online(r)) h.displayClientMessage(Component.translatable("stint.clock.out"), true);
+        listener.changed(r);
+    }
+
+    /** Ends an open step now, with what it has ({@code StepType.endNow}); a type that resolves nothing fails. */
+    private void endNow(final Rec r, final SequenceFile seq, final int i, final Optional<ServerPlayer> player, final StepReason hint) {
+        final StepDef d = seq.steps().get(i);
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return;
+        if (!begun(r.steps.get(i))) setState(r, i, d, d.type().state().initial());
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), player);
+        // 0.9.0: bracketed as every call is
+        lives.enter(r);
+        try {
+            try {
+                endNowRaw(d.type(), c);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: step {} of {} threw on being ended: {}", d.id(), r.identity().asKey(), ex.toString());
+            } finally {
+                c.close();
+            }
+            // ended from outside, a step that does not pass counts as missed, whatever its on_fail says: neither a first blow
+            // nor a clock run out ever ends a stint
+            if (c.kind == Ctx.Kind.PASS || c.kind == Ctx.Kind.SKIP) settle(r, seq, c, hint);
+            else if (alive(r)) resolve(r, seq, i, StepState.FAILED, c.kind == Ctx.Kind.FAIL ? c.score : 0, hint != null ? hint : StepReason.FAILED, player);
+        } finally {
+            lives.exit(r);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void endNowRaw(final StepType type, final Ctx c) {
+        type.endNow(c);
+    }
+
+    /** How long, in ticks, a second act still answers the first one's warning that it ends the open step. */
+    private static final int AGAIN = 60;
+    /** When each player last acted on a step that would end the open one: "<identity key> <step> <player>" to the game time. Not saved. */
+    private final Map<String, Long> ending = new HashMap<>();
+
+    /** Whether a step not yet open would begin for this player and take the act ({@code StepType.mayAct}), asked with a context that changes nothing; a throw refuses. */
+    private Optional<Component> mayAct(final Rec r, final int i, final StepDef d, final ServerPlayer player, final Object act) {
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return Optional.of(Component.translatable("stint.act.not_open", d.id()));
+        final Optional<Component> no = refusesToBegin(r, i, d, level.get(), player);
+        if (no.isPresent()) return no;
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.of(player));
+        c.readOnly = true;
+        try {
+            return mayActRaw(d.type(), c, act);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: step {} of {} threw asking whether it may act: {}", d.id(), r.identity().asKey(), ex.toString());
+            return Optional.of(Component.translatable("stint.act.not_open", d.id()));
+        } finally {
+            c.close();
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Optional<Component> mayActRaw(final StepType type, final Ctx c, final Object act) {
+        return type.mayAct(c, act);
+    }
+
+    /** {@code StepType.finished} of the open step, asked with a context that changes nothing; a throw is logged and answers no. */
+    private boolean finished(final Rec r, final int i, final StepDef d, final ServerPlayer player) {
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty() || !begun(r.steps.get(i))) return false;
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.of(player));
+        c.readOnly = true;
+        try {
+            return finishedRaw(d.type(), c);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: step {} of {} threw asking whether it is finished: {}", d.id(), r.identity().asKey(), ex.toString());
+            return false;
+        } finally {
+            c.close();
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean finishedRaw(final StepType type, final Ctx c) {
+        return type.finished(c);
+    }
+
+    static boolean begun(final Rec.Step s) {
+        return s.data != null || s.value != null;
+    }
+
+    /** Begins an open step that has not begun: its needs, its inputs, its first state, then its type's begin. */
+    private void beginStep(final Rec r, final SequenceFile seq, final int i, final Optional<ServerPlayer> player) {
+        final Rec.Step s = r.steps.get(i);
+        final StepDef d = seq.steps().get(i);
+        if (s.state != StepState.PENDING || begun(s)) return;
+        // a step begins once, when it is open and a player is there (the next touch begins it otherwise; begun is stored as its state)
+        if (player.isEmpty()) return;
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return;
+        final Optional<Component> no = refusesToBegin(r, i, d, level.get(), player.get());
+        if (no.isPresent()) {
+            player.get().displayClientMessage(no.get(), true);
+            return;
+        }
+        if (d.input().isPresent() && !drawsItself(d)) {
+            final int want = inputsWanted(r, d, level.get(), player);
+            if (want > 0) take(r, d, player.get(), want);
+        }
+        setState(r, i, d, d.type().state().initial());
+        call(r, seq, i, player, c -> beginRaw(d.type(), c));
+    }
+
+    /** Why a step would not begin for this player now: its needs, its type's readiness, its inputs; nothing is drawn. */
+    private Optional<Component> refusesToBegin(final Rec r, final int i, final StepDef d, final ServerLevel level, final ServerPlayer player) {
+        final Optional<ServerPlayer> p = Optional.of(player);
+        if (d.needs().isPresent()) {
+            final Verdict v = d.needs().get().test(context(r, level, p).build());
+            if (!v.passed()) return Optional.of(v.reason().orElse(Component.translatable("stint.step.needs")));
+        }
+        // 0.2.0: the type's own readiness, before any input is drawn (a vein too buried for its spikes)
+        final Optional<Component> notReady = ready(r, i, d, level, p);
+        if (notReady.isPresent()) return notReady;
+        if (d.input().isPresent() && !drawsItself(d)) {
+            final int want = inputsWanted(r, d, level, p);
+            final int have = count(player, d.input().get());
+            if (want > 0 && have < want) return Optional.of(Component.translatable("stint.step.inputs_lacking", have, want));
+        }
+        return Optional.empty();
+    }
+
+    /** 0.3.0: whether a step draws its own inputs, by its settings ({@code StepType.drawsInputsItself(S)}). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static boolean drawsItself(final StepDef d) {
+        return ((StepType) d.type()).drawsInputsItself(d.settings());
+    }
+
+    /** {@code StepType.ready}, asked with a context whose resolutions are ignored (a step not begun cannot resolve); a throw is logged and refuses. */
+    private Optional<Component> ready(final Rec r, final int i, final StepDef d, final ServerLevel level, final Optional<ServerPlayer> player) {
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level, player);
+        c.readOnly = true;
+        try {
+            return readyRaw(d.type(), c);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: step {} ({}) of {} threw asking whether it is ready: {}", d.id(), d.typeId(), r.identity().asKey(), ex.toString());
+            return Optional.of(Component.translatable("stint.step.not_ready"));
+        } finally {
+            c.close();
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Optional<Component> readyRaw(final StepType type, final Ctx c) {
+        return type.ready(c);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void beginRaw(final StepType type, final Ctx c) {
+        type.begin(c);
+    }
+
+    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length). */
+    void deadlineIn(final Rec r, final int i, final long ticks) {
+        final Rec.Step s = r.steps.get(i);
+        final String key = r.identity().asKey();
+        deadlines.removeIf(d -> d.key().equals(key) && d.step().equals(s.id));
+        waiting.removeIf(d -> d.key().equals(key) && d.step().equals(s.id));
+        s.deadline = OptionalLong.of(now() + ticks);
+        deadlines.add(new Due(s.deadline.getAsLong(), r.identity(), s.id));
+        file().setDirty();
+        listener.changed(r);
+    }
+
+    /** Calls a step type with a fresh context, then applies what it resolved. */
+    void call(final Rec r, final SequenceFile seq, final int i, final Optional<ServerPlayer> player, final Consumer<Ctx<?, ?>> what) {
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return;
+        final Ctx<?, ?> c = new Ctx<>(this, r, i, seq.steps().get(i), level.get(), player);
+        // 0.9.0: what disturbs the zone inside the call waits until it returns and what it resolved is applied
+        lives.enter(r);
+        try {
+            try {
+                what.accept(c);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: step {} ({}) of {} threw: {}", c.def.id(), c.def.typeId(), r.identity().asKey(), ex.toString(), ex);
+            } finally {
+                c.close();
+            }
+            settle(r, seq, c, null);
+        } finally {
+            lives.exit(r);
+        }
+    }
+
+    /** Applies what a call resolved. {@code hint} overrides the reason (LEFT, DEADLINE_PASSED, COMPLETED_BY_COMMAND). */
+    void settle(final Rec r, final SequenceFile seq, final Ctx<?, ?> c, final StepReason hint) {
+        if (!alive(r)) return;
+        // 0.9.0: a live session resolving with nobody acting (on its tick), or as somebody leaves, is finished by its first
+        // holder still there
+        final Optional<ServerPlayer> who = c.quiet && c.player.filter(p -> sessions.holds(p, r)).isEmpty() ? finisher(r, c.level).or(() -> c.player) : c.player;
+        switch (c.kind) {
+            case NONE -> {
+                if (c.quiet) return;
+                file().setDirty();
+                listener.changed(r);
+            }
+            case PASS -> resolve(r, seq, c.index, StepState.PASSED, c.score, hint != null ? hint : StepReason.PASSED, who);
+            case SKIP -> resolve(r, seq, c.index, StepState.SKIPPED, Double.NaN, StepReason.SKIPPED, c.player);
+            case FAIL -> {
+                final StepReason reason = hint != null ? hint : StepReason.FAILED;
+                switch (c.def.onFail()) {
+                    case COUNT_AS_MISSED -> resolve(r, seq, c.index, StepState.FAILED, c.score, reason, who);
+                    case END_WITH_SCORE -> resolve(r, seq, c.index, StepState.PASSED, c.score, reason, who);
+                    case FAIL_STINT -> {
+                        if (ore(r)) {
+                            LOG.error("Stint: step {} of {} asked to fail a stint on ore: refused (the builder's floor); counted as missed", c.def.id(), r.identity().asKey());
+                            resolve(r, seq, c.index, StepState.FAILED, c.score, reason, c.player);
+                        } else {
+                            end(r, StintEndReason.FAILED, Optional.of(Component.translatable("stint.failed.step", c.def.id())), c.player);
+                        }
+                    }
+                }
+            }
+            case FAIL_STINT -> end(r, StintEndReason.FAILED, Optional.ofNullable(c.failReason), c.player);
+        }
+    }
+
+    /** The first holder online in the target's level who may finish a stint (in survival, alive). */
+    Optional<ServerPlayer> finisher(final Rec r, final ServerLevel level) {
+        return sessions.online(r).stream().filter(h -> h.level() == level && h.isAlive() && !h.isCreative() && !h.isSpectator()).findFirst();
+    }
+
+    boolean ore(final Rec r) {
+        return data().target(r.file).map(TargetFile::ore).orElse(false);
+    }
+
+    boolean mayFailStint(final Rec r, final StepDef d) {
+        if (ore(r)) {
+            LOG.error("Stint: step {} of {} asked to fail a stint on ore: refused (the builder's floor)", d.id(), r.identity().asKey());
+            return false;
+        }
+        if (!d.type().offers().contains(OnFail.FAIL_STINT)) {
+            LOG.error("Stint: step {} of {} asked to fail its stint, and its type {} does not offer fail_stint: refused", d.id(), r.identity().asKey(), d.typeId());
+            return false;
+        }
+        return true;
+    }
+
+    private void resolve(final Rec r, final SequenceFile seq, final int i, final StepState to, final double score, final StepReason reason,
+                         final Optional<ServerPlayer> player) {
+        final List<Boolean> opt = seq.optionals();
+        final List<StepState> before = states(r);
+        final List<StepState> after;
+        try {
+            after = Progress.resolve(opt, before, i, to);
+        } catch (final IllegalArgumentException ex) {
+            LOG.warn("Stint: step {} of {} could not resolve to {}: {}", seq.steps().get(i).id(), r.identity().asKey(), to, ex.getMessage());
+            return;
+        }
+        final List<Integer> changed = new ArrayList<>();
+        for (int j = 0; j < after.size(); j++) {
+            if (after.get(j) != before.get(j)) {
+                final Rec.Step s = r.steps.get(j);
+                s.state = after.get(j);
+                s.reason = Optional.of(j == i ? reason : StepReason.SKIPPED);
+                if (j == i && !Double.isNaN(score)) s.score = OptionalDouble.of(score);
+                if (seq.clock().isPresent() && seq.clock().get().through().equals(s.id)) stopClock(r);
+                s.deadline.ifPresent(dl -> deadlines.removeIf(d -> d.key().equals(r.identity().asKey()) && d.step().equals(s.id)));
+                changed.add(j);
+            }
+        }
+        file().setDirty();
+        for (final int j : changed) {
+            final Rec.Step s = r.steps.get(j);
+            post.accept(new StepResolvedEvent(view(r), player, view(r).steps().get(j), s.reason.orElse(StepReason.PASSED)));
+        }
+        if (Progress.complete(opt, after)) {
+            complete(r, player);
+            return;
+        }
+        for (final int j : Progress.opened(opt, before, after)) {
+            if (!alive(r)) return;
+            openStep(r, seq, j, player);
+            beginStep(r, seq, j, player);
+        }
+        if (alive(r)) listener.changed(r);
+    }
+
+    // ---- acts ------------------------------------------------------------------------------------------------------
+
+    @Override
+    public ActResult act(final ServerPlayer player, final TargetIdentity target, final String step, final Object act) {
+        return act(player, target, step, act, ActSource.SERVER);
+    }
+
+    public ActResult act(final ServerPlayer player, final TargetIdentity target, final String step, final Object act, final ActSource source) {
+        return act(player, target, step, act, source, false);
+    }
+
+    /** {@code checkedClient}: the caller already refused a client act its step type does not take (before decoding it). */
+    public ActResult act(final ServerPlayer player, final TargetIdentity target, final String step, final Object act, final ActSource source, final boolean checkedClient) {
+        return act(Optional.of(player), target, step, act, source, checkedClient);
+    }
+
+    @Override
+    public ActResult worldAct(final TargetIdentity target, final String step, final Object act) {
+        return act(Optional.empty(), target, step, act, ActSource.WORLD, true);
+    }
+
+    /** With no player only an act of a live mechanic's own world side ({@code WORLD}). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private ActResult act(final Optional<ServerPlayer> player, final TargetIdentity target, final String step, final Object act, final ActSource source, final boolean checkedClient) {
+        final Optional<Rec> ro = file().get(target);
+        if (ro.isEmpty() || ro.get().released) return new ActResult.Refused(Component.translatable("stint.act.no_stint"));
+        final Rec r = ro.get();
+        if (player.isPresent() && !sessions.holds(player.get(), r)) return new ActResult.Refused(Component.translatable("stint.act.not_holder"));
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null) return new ActResult.Refused(Component.translatable("stint.begin.sequence_gone", String.valueOf(r.sequence)));
+        final int i = seq.index(step);
+        // 0.8.0: an act on the step that ends the open one ("ended_by"): asked first, then the open step ends with what it
+        // has, which opens this one, and the act goes on to it
+        final OptionalInt cur = Progress.current(seq.optionals(), states(r));
+        // (0.9.0: never by an act with no player, which is for a live step already open)
+        if (player.isPresent() && i >= 0 && cur.isPresent() && cur.getAsInt() < i && seq.steps().get(cur.getAsInt()).endedBy().filter(step::equals).isPresent()) {
+            final StepDef later = seq.steps().get(i);
+            final StepType next = later.type();
+            if (source == ActSource.CLIENT && !checkedClient && !next.clientActs(later.settings())) return new ActResult.Refused(Component.translatable("stint.act.server_only", step));
+            if (!next.actType(later.settings()).isInstance(act)) return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
+            final Optional<Component> no = mayAct(r, i, later, player.get(), act);
+            if (no.isPresent()) return new ActResult.Refused(no.get());
+            sessions.touch(player.get(), r);
+            // ending a step cannot be taken back, and one click may be a slip: the first only says so, the next one means it;
+            // but one that has all it asks for has nothing to lose (0.13.0)
+            final String asked = r.identity().asKey() + " " + step + " " + player.get().getUUID();
+            final Long at = ending.put(asked, now());
+            if ((at == null || now() - at > AGAIN) && !finished(r, cur.getAsInt(), seq.steps().get(cur.getAsInt()), player.get())) return new ActResult.Refused(Component.translatable("stint.ended_by.again"));
+            ending.remove(asked);
+            endNow(r, seq, cur.getAsInt(), player, null);
+            // the later step did not begin (its needs or inputs; the player was told why), or the stint ended: the act did its part
+            if (!alive(r) || !begun(r.steps.get(i)) || r.steps.get(i).state != StepState.PENDING) return new ActResult.Taken();
+        }
+        if (i < 0 || !Progress.open(seq.optionals(), states(r)).contains(i) || !begun(r.steps.get(i))) {
+            return new ActResult.Refused(Component.translatable("stint.act.not_open", step));
+        }
+        final StepDef d = seq.steps().get(i);
+        final StepType type = d.type();
+        if (source == ActSource.CLIENT && !checkedClient && !type.clientActs(d.settings())) return new ActResult.Refused(Component.translatable("stint.act.server_only", step));
+        if (!type.actType(d.settings()).isInstance(act)) return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
+        if (type instanceof dev.acemagex.stint.step.LiveSession) {
+            final Optional<Component> no = lives.refusesAct(r, source);
+            if (no.isPresent()) return new ActResult.Refused(no.get());
+        } else if (player.isEmpty()) {
+            return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
+        }
+        player.ifPresent(p -> sessions.touch(p, r));
+        call(r, seq, i, player, c -> actRaw(type, c, act, source));
+        return new ActResult.Taken();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void actRaw(final StepType type, final Ctx c, final Object act, final ActSource source) {
+        type.act(new StepAct(c, act, source));
+    }
+
+    /** The session on {@code r} ended: each begun open step hears it. */
+    void left(final Rec r, final ServerPlayer player) {
+        if (!alive(r) || r.released) return;
+        finishes.left(r, player);
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null) return;
+        for (final int i : Progress.open(seq.optionals(), states(r))) {
+            if (!alive(r)) return;
+            if (!begun(r.steps.get(i)) || r.steps.get(i).state != StepState.PENDING) continue;
+            final StepDef d = seq.steps().get(i);
+            final Optional<ServerLevel> level = level(r);
+            if (level.isEmpty()) return;
+            final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.of(player));
+            try {
+                leftRaw(d.type(), c);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: step {} of {} threw on leaving: {}", d.id(), r.identity().asKey(), ex.toString());
+            } finally {
+                c.close();
+            }
+            settle(r, seq, c, StepReason.LEFT);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void leftRaw(final StepType type, final Ctx c) {
+        type.left(c);
+    }
+
+    // ---- the clock -------------------------------------------------------------------------------------------------
+
+    /** Each server tick: deadlines that passed, the waiting ones once a second, targets to check again, zones to watch again. */
+    public void tick() {
+        final long now = now();
+        while (!deadlines.isEmpty() && deadlines.peek().at() <= now) waiting.add(deadlines.poll());
+        if (!waiting.isEmpty() && (server.getTickCount() % 20 == 0 || waiting.size() < 8)) {
+            final List<Due> due = new ArrayList<>(waiting);
+            waiting.clear();
+            for (final Due d : due) {
+                final Optional<Rec> r = file().get(d.id());
+                if (r.isEmpty()) continue;
+                if (!loaded(r.get())) {
+                    waiting.add(d);
+                    continue;
+                }
+                resolveDue(r.get());
+            }
+        }
+        if (!recheck.isEmpty()) {
+            final List<TargetIdentity> ids = new ArrayList<>(recheck.values());
+            recheck.clear();
+            for (final TargetIdentity k : ids) file().get(k).ifPresent(this::checkThere);
+        }
+        zones.tick();
+        lives.tick();
+        if (!playing.isEmpty()) endChoreographies(now);
+        // 0.11.0: last, and each caught by itself: it breaks blocks, which other mods hear
+        finishes.tick();
+    }
+
+    /**
+     * 0.2.0: a choreography whose start plus ticks has passed, on a loaded target, is cleared from its record and told to
+     * the record's open, begun steps ({@code StepType.choreographyEnded}); one on an unloaded target waits. The holder
+     * online in the target's level is the call's player, so a step that passes then can complete the stint.
+     */
+    private void endChoreographies(final long now) {
+        for (final TargetIdentity id : List.copyOf(playing.values())) {
+            final Optional<Rec> ro = file().get(id);
+            if (ro.isEmpty() || ro.get().released || ro.get().playing == null) {
+                playing.remove(id.asKey());
+                continue;
+            }
+            final Rec r = ro.get();
+            if (now < r.playing.start() + r.playing.ticks() || !loaded(r)) continue;
+            final ResourceLocation ended = r.playing.id();
+            r.playing = null;
+            playing.remove(id.asKey());
+            file().setDirty();
+            final SequenceFile seq = sequenceOf(r);
+            final Optional<ServerLevel> level = level(r);
+            if (seq == null || level.isEmpty()) continue;
+            final Optional<ServerPlayer> holder = sessions.online(r).stream().filter(h -> h.level() == level.get()).findFirst();
+            for (final int i : Progress.open(seq.optionals(), states(r))) {
+                if (!alive(r)) break;
+                if (!begun(r.steps.get(i)) || r.steps.get(i).state != StepState.PENDING) continue;
+                final StepDef d = seq.steps().get(i);
+                call(r, seq, i, holder, c -> endedRaw(d.type(), c, ended));
+            }
+            if (alive(r)) listener.changed(r);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void resumedRaw(final StepType type, final Ctx c) {
+        type.resumed(c);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void endedRaw(final StepType type, final Ctx c, final ResourceLocation id) {
+        type.choreographyEnded(c, id);
+    }
+
+    /** 0.2.0: a step changed the record's props: saved, and sent with the tick's summaries. */
+    void propsChanged(final Rec r) {
+        file().setDirty();
+        listener.changed(r);
+    }
+
+    /** Resolves every time-gated step of {@code r} whose deadline has passed (at a tick, a touch or a chunk load). */
+    void resolveDue(final Rec r) {
+        if (!alive(r) || r.released) return;
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null) return;
+        // 0.9.0: a live session's deadline waits for its whole zone (any one chunk of it loading comes here too), so its
+        // mechanic can put every block of the place in order; tick() keeps it waiting, and Zones.tick asks here again once
+        // the zone is whole and compared
+        if (lives.live(r) && !zones.watched(r)) return;
+        // 0.8.0: the sequence's clock first (it may end a step whose own deadline passed too)
+        clockDue(r, seq);
+        final long now = now();
+        for (int i = 0; i < r.steps.size(); i++) {
+            if (!alive(r)) return;
+            final Rec.Step s = r.steps.get(i);
+            if (s.state != StepState.PENDING || s.deadline.isEmpty() || s.deadline.getAsLong() > now) continue;
+            final StepDef d = seq.steps().get(i);
+            if (!begun(s)) setState(r, i, d, d.type().state().initial());
+            final Optional<ServerLevel> level = level(r);
+            if (level.isEmpty()) return;
+            // the holder, when one is online and in the target's level, is the deadline's player (so the next step can begin)
+            final Optional<ServerPlayer> holder = sessions.online(r).stream().filter(h -> h.level() == level.get()).findFirst();
+            final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), holder);
+            // 0.9.0: bracketed as every call is: what disturbs the zone inside it waits until it is settled
+            lives.enter(r);
+            try {
+                try {
+                    deadlineRaw(d.type(), c);
+                } catch (final RuntimeException ex) {
+                    LOG.error("Stint: step {} of {} threw at its deadline: {}", d.id(), r.identity().asKey(), ex.toString());
+                } finally {
+                    c.close();
+                }
+                if (c.kind == Ctx.Kind.NONE) {
+                    // a deadline always resolves its step: what its type left unresolved fails
+                    c.kind = Ctx.Kind.FAIL;
+                }
+                settle(r, seq, c, StepReason.DEADLINE_PASSED);
+            } finally {
+                lives.exit(r);
+            }
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void deadlineRaw(final StepType type, final Ctx c) {
+        type.deadline(c);
+    }
+
+    /** A chunk loaded: its records' passed deadlines and the still-there check, at the next tick. */
+    public void chunkLoaded(final ServerLevel level, final ChunkPos pos) {
+        for (final Rec r : file().inChunk(level.dimension(), pos)) recheck.put(r.identity().asKey(), r.identity());
+    }
+
+    /** An entity joined a level (entities load after their chunk): its record's passed deadlines, at the next tick. */
+    public void entityJoined(final Entity entity) {
+        file().of(entity.getUUID()).ifPresent(r -> {
+            recheck.put(r.identity().asKey(), r.identity());
+            places.sync(r);
+        });
+    }
+
+    /** A chunk unloaded: a held zone touching it stops being watched, and is compared and watched again when all of it is back. */
+    public void chunkUnloaded(final ServerLevel level, final ChunkPos pos) {
+        for (final Rec r : file().inChunk(level.dimension(), pos)) {
+            if (r.released || r.expected == null) continue;
+            // 0.9.0: at the first of its chunks a live session's mechanic is told, and its state written
+            lives.unloading(r);
+            zones.unloaded(r);
+        }
+    }
+
+    /** A member may have been broken: check the record at the end of the tick. */
+    public void recheckAt(final ServerLevel level, final BlockPos pos) {
+        file().at(level.dimension(), pos).ifPresent(r -> recheck.put(r.identity().asKey(), r.identity()));
+    }
+
+    StillThere stillThere(final Rec r) {
+        final Optional<TargetSpec> spec = spec(r);
+        if (spec.isEmpty()) return StillThere.UNKNOWN;
+        // 0.7.0: its identity block was carved away by its own step: the other members answer (each loaded and standing)
+        if (r.finish == null && r.carvedIdentity && r.identity().id() instanceof TargetId.AtBlock) {
+            final Optional<ServerLevel> level = level(r);
+            if (level.isEmpty()) return StillThere.UNKNOWN;
+            final BlockPos id = ((TargetId.AtBlock) r.identity().id()).pos();
+            for (final BlockPos m : r.target.members()) {
+                if (m.equals(id)) continue;
+                if (!level.get().isLoaded(m)) return StillThere.UNKNOWN;
+                if (level.get().getBlockState(m).isAir()) return StillThere.GONE;
+            }
+            return StillThere.THERE;
+        }
+        // 0.11.0: a finish's target is what it has left
+        final Target asked = r.finish == null ? r.target : harvestTarget(r);
+        if (asked == null) return StillThere.GONE;
+        try {
+            return spec.get().stillThere(new TargetQuery(server, asked));
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: the still-there check of {} threw: {}", r.identity().asKey(), ex.toString());
+            return StillThere.UNKNOWN;
+        }
+    }
+
+    private void checkThere(final Rec r) {
+        if (!finishes.settle(r)) return;
+        final boolean zoneInPlay = !r.released && r.identity().id() instanceof TargetId.Zone;
+        if (!zoneInPlay && stillThere(r) == StillThere.GONE) {
+            end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.empty());
+            return;
+        }
+        resolveDue(r);
+    }
+
+    // ---- completing and ending -------------------------------------------------------------------------------------
+
+    /**
+     * The last required step resolved. The harvest needs a player in the target's dimension (Heddle's
+     * {@code HarvestContext}); with none, the record waits, complete, for the next touch. A sequence's {@code finish}
+     * answers in its place, over the ticks to come (0.11.0, {@link Finishes}).
+     */
+    void complete(final Rec r, final Optional<ServerPlayer> player) {
+        if (!alive(r) || finishes.complete(r, player)) return;
+        completeNow(r, player);
+    }
+
+    /** Whether a player may harvest in a level: there, and neither in creative (whose breaks drop nothing) nor a spectator. */
+    static boolean mayHarvest(final ServerPlayer p, final ServerLevel level) {
+        return p.level() == level && !p.isCreative() && !p.isSpectator();
+    }
+
+    /** The whole target harvested, paid and ended at once. */
+    private void completeNow(final Rec r, final Optional<ServerPlayer> player) {
+        final SequenceFile seq = sequenceOf(r);
+        final Optional<ServerLevel> level = level(r);
+        // the harvest needs the whole target loaded and a survival-like player there (a creative break drops nothing);
+        // otherwise the record waits, every required step resolved, for the next touch (that state is in its steps)
+        final boolean harvester = player.isPresent() && level.isPresent() && mayHarvest(player.get(), level.get());
+        final boolean zone = r.identity().id() instanceof TargetId.Zone;
+        if (seq == null || !harvester || (seq.harvest() && !zone && stillThere(r) != StillThere.THERE)) {
+            file().setDirty();
+            listener.changed(r);
+            return;
+        }
+        final ServerPlayer p = player.get();
+        Harvest h = Harvest.NOTHING;
+        if (seq.harvest()) {
+            final Optional<TargetSpec> spec = spec(r);
+            if (spec.isPresent()) {
+                try {
+                    final Target ht = harvestTarget(r);
+                    if (ht != null) h = spec.get().harvest(new HarvestContext(p, ht, HARVEST));
+                } catch (final RuntimeException ex) {
+                    LOG.error("Stint: the harvest of {} threw: {}", r.identity().asKey(), ex.toString());
+                }
+            }
+        }
+        final Outputs outputs = Outputs.ofItems(new ArrayList<>(h.drops()));
+        for (final YieldDef y : seq.yields()) {
+            final RuleContext.Builder b = context(r, level.get(), player);
+            final double s = weighted(r, seq, y.score());
+            if (!Double.isNaN(s)) b.score(s);
+            try {
+                y.run().apply(b.build(), outputs);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: a yield outcome of {} threw: {}", r.identity().asKey(), ex.toString());
+            }
+        }
+        for (final ItemStack st : new ArrayList<>(outputs.items())) giveTo(p, st);
+        giveInputs(r, p);
+        if (h.experience() > 0) ExperienceOrb.award(p.serverLevel(), p.position(), h.experience());
+        if (seq.handOff().isPresent()) for (final Target t : h.handedOff()) handOff(level.get(), t, seq.handOff().get());
+        else if (!h.handedOff().isEmpty()) LOG.warn("Stint: the harvest of {} handed off {} target(s), and its sequence names no hand_off: not recorded", r.identity().asKey(), h.handedOff().size());
+        // the harvest was given the live members only (harvestTarget), so every refusal is a real one
+        final boolean partly = h.refused() > 0;
+        end(r, StintEndReason.COMPLETED, Optional.empty(), player);
+        if (partly) {
+            // members the harvest could not take keep a released record with the same numbers: never a new fill or draw
+            final List<BlockPos> remaining = new ArrayList<>();
+            for (final BlockPos m : r.liveMembers()) {
+                if (!level.get().isLoaded(m)) continue;
+                final net.minecraft.world.level.block.state.BlockState st = level.get().getBlockState(m);
+                // air, or only the fluid a harvested waterlogged member leaves, is not a member left
+                if (!st.isAir() && !(st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) remaining.add(m);
+            }
+            if (!(r.identity().id() instanceof TargetId.AtBlock)) {
+                LOG.warn("Stint: the harvest of {} refused {} member(s); only a blob's members keep a record", r.identity().asKey(), h.refused());
+            } else if (remaining.isEmpty()) {
+                // as a tall workpiece's upper block, gone with its lower (B-197)
+                LOG.debug("Stint: the harvest of {} refused {} member(s), and none is left to keep a record", r.identity().asKey(), h.refused());
+            } else {
+                keepReleased(r, level.get(), remaining, true);
+            }
+        }
+    }
+
+    /** The inputs to be returned at completion, given; the rest are spent. */
+    void giveInputs(final Rec r, final ServerPlayer p) {
+        final List<ItemStack> give = new ArrayList<>();
+        for (final Rec.Input in : r.inputs) if (in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
+        r.inputs.clear();
+        for (final ItemStack st : give) giveTo(p, st);
+    }
+
+    /** Members left of an ended stint keep a released record with its numbers: never a new fill or draw. {@code refused}: a harvest could not take them. */
+    void keepReleased(final Rec r, final ServerLevel level, final List<BlockPos> remaining, final boolean refused) {
+        // the record was removed before its event, so a handler may have begun a new stint on these members
+        if (remaining.stream().anyMatch(m -> file().at(level.dimension(), m).isPresent())) {
+            LOG.warn("Stint: {} left {} member(s), and a stint begun on them during its end keeps them", r.identity().asKey(), remaining.size());
+            return;
+        }
+        if (refused) LOG.warn("Stint: the harvest of {} left {} member(s); they keep a released record", r.identity().asKey(), remaining.size());
+        else LOG.info("Stint: {} reset halfway through its finish: the {} member(s) that stand keep a released record", r.identity().asKey(), remaining.size());
+        // a target of the members left, its identity their lowest (Heddle's rule: the first member is the identity)
+        final Target rest = new Target(TargetIdentity.of(r.identity().kind(), r.identity().dimension().orElseThrow(), new TargetId.AtBlock(remaining.get(0))),
+                remaining, r.target.data());
+        final Rec left = new Rec(rest, r.file, now());
+        left.released = true;
+        left.numbers.putAll(r.numbers);
+        file().put(left);
+        places.sync(left);
+        listener.changed(left);
+    }
+
+    /** 0.11.0: a block gone from a released record made while it was breaking: the rest keep one without it. */
+    void releasedWithout(final ServerLevel level, final BlockPos m) {
+        final Optional<Rec> of = file().at(level.dimension(), m).filter(x -> x.released && x.identity().id() instanceof TargetId.AtBlock);
+        if (of.isEmpty()) return;
+        final List<BlockPos> rest = of.get().liveMembers().stream().filter(x -> !x.equals(m)).toList();
+        prune(of.get());
+        if (!rest.isEmpty()) keepReleased(of.get(), level, rest, false);
+    }
+
+    /**
+     * The weighted mean of the named steps' scores; not a number when there is none. A step with no score counts 0, but
+     * one passed without a score (0.8.0) is left out, weight and all; and once the sequence's clock ran out, each step it
+     * costs counts 0 with its weight, whatever it scored.
+     */
+    static double weighted(final Rec r, final SequenceFile seq, final Map<String, Double> weights) {
+        if (weights.isEmpty()) return Double.NaN;
+        final Set<String> zero = r.clockOut ? seq.clock().map(dev.acemagex.stint.data.Defs.ClockDef::zero).orElse(Set.of()) : Set.of();
+        double sum = 0;
+        double total = 0;
+        for (final Map.Entry<String, Double> w : weights.entrySet()) {
+            for (final Rec.Step s : r.steps) {
+                if (s.id.equals(w.getKey())) {
+                    final boolean costs = zero.contains(s.id);
+                    if (!costs && s.state == StepState.PASSED && s.score.isEmpty()) continue;
+                    sum += costs ? 0 : w.getValue() * s.score.orElse(0);
+                    total += w.getValue();
+                }
+            }
+        }
+        return total > 0 ? sum / total : Double.NaN;
+    }
+
+    static void giveTo(final ServerPlayer p, final ItemStack stack) {
+        if (stack.isEmpty()) return;
+        if (!p.getInventory().add(stack) && !stack.isEmpty()) {
+            final ItemEntity e = new ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), stack);
+            e.setNoPickUpDelay();
+            p.level().addFreshEntity(e);
+        }
+    }
+
+    /** Ends a record for good: its watch stopped, its sessions ended, removed from the file, the event posted, watchers told. */
+    public void end(final Rec r, final StintEndReason reason, final Optional<Component> detail, final Optional<ServerPlayer> player) {
+        if (!alive(r)) return;
+        // 0.9.0: a live session's mechanic is told first, the record and its watch still standing; never twice
+        if (!lives.ending(r, reason, detail, player)) return;
+        if (reason == StintEndReason.FAILED) {
+            failures++;
+            lastFailure = Component.translatable("stint.failed", detail.orElse(Component.translatable("stint.failed.no_detail")));
+        }
+        final RecordView last = view(r);
+        LOG.info("Stint: {} ended {}{}", r.identity().asKey(), reason, detail.map(d -> ": " + d.getString()).orElse(""));
+        zones.stop(r);
+        lives.forget(r);
+        final Set<ServerPlayer> holders = sessions.online(r);
+        sessions.release(r);
+        final String key = r.identity().asKey();
+        deadlines.removeIf(d -> d.key().equals(key));
+        waiting.removeIf(d -> d.key().equals(key));
+        ending.keySet().removeIf(k -> k.startsWith(key + " "));
+        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty()) dropInputs(r);
+        // the record changes first, then the event (sketch 4.10: after the record changes, before the change is sent)
+        // 0.11.0: one reset halfway through its finish is no longer the target it was: what stands gets a record of its own
+        final List<BlockPos> standing = reason == StintEndReason.RESET_BY_COMMAND && r.finish != null ? r.liveMembers() : List.of();
+        final boolean reset = reason == StintEndReason.RESET_BY_COMMAND && r.finish == null;
+        if (reset) {
+            r.released = true;
+            r.sequence = null;
+            r.steps.clear();
+            r.inputs.clear();
+            r.props.clear();
+            r.live = null;
+            r.playing = null;
+            r.clock = OptionalLong.empty();
+            r.clockOut = false;
+            r.expected = null;
+            file().put(r);
+            places.sync(r);
+        } else {
+            file().remove(r);
+            places.stop(r);
+        }
+        post.accept(new StintEndedEvent(last, player, reason, detail));
+        if (!standing.isEmpty()) level(r).ifPresent(l -> keepReleased(r, l, standing, false));
+        if (reset) {
+            listener.changed(r);
+        } else if (file().get(r.identity()).isEmpty()) {
+            listener.ended(r);
+        }
+        // else a handler began a new stint on the target during the event: its own summary replaces this one's
+
+        // 0.7.0: what a failed stint leaves (remains), after the event, so a listener still sees the target in place
+        if (reason == StintEndReason.FAILED) {
+            try {
+                leaveRemains(r, player);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: the remains of {} threw: {}", r.identity().asKey(), ex.toString(), ex);
+            }
+        }
+
+        if (reason == StintEndReason.FAILED) {
+            final Component why = Component.translatable("stint.failed", detail.orElse(Component.translatable("stint.failed.no_detail")));
+            for (final ServerPlayer h : holders) h.displayClientMessage(why, true);
+            player.filter(p -> !holders.contains(p)).ifPresent(p -> p.displayClientMessage(why, true));
+        }
+    }
+
+    /**
+     * 0.7.0 (docs/api-sketch-0.7.md, section 4): a failed stint's remains. The sequence's stacks, after its outcomes ran
+     * over them, go to the player whose act failed it (what does not fit at their feet) or, with no player, are dropped
+     * at the target; then the target is consumed when the sequence says so (members destroyed with no drops, an entity
+     * discarded; never a zone, refused at load).
+     */
+    private void leaveRemains(final Rec r, final Optional<ServerPlayer> player) {
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null || seq.remains().isEmpty()) return;
+        final dev.acemagex.stint.data.Defs.RemainsDef rd = seq.remains().get();
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) {
+            LOG.warn("Stint: {} failed with its target's level gone: its remains are not left", r.identity().asKey());
+            return;
+        }
+        final List<ItemStack> stacks = new ArrayList<>();
+        for (final dev.acemagex.stint.data.Defs.RemainsItem it : rd.items()) {
+            final Optional<net.minecraft.world.item.Item> item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(it.item());
+            if (item.isEmpty()) {
+                LOG.warn("Stint: {}'s remains name {}, which is no item: left out", r.identity().asKey(), it.item());
+                continue;
+            }
+            stacks.add(new ItemStack(item.get(), it.count()));
+        }
+        final Outputs outputs = Outputs.ofItems(stacks);
+        for (final YieldDef y : rd.run()) {
+            final RuleContext.Builder b = context(r, level.get(), player);
+            final double s = weighted(r, seq, y.score());
+            if (!Double.isNaN(s)) b.score(s);
+            try {
+                y.run().apply(b.build(), outputs);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: a remains outcome of {} threw: {}", r.identity().asKey(), ex.toString());
+            }
+        }
+        final Vec3 at = targetPosition(r, level.get());
+        final Optional<ServerPlayer> taker = player.filter(p -> p.level() == level.get() && p.isAlive());
+        for (final ItemStack st : outputs.items()) {
+            if (st.isEmpty()) continue;
+            if (taker.isPresent()) {
+                giveTo(taker.get(), st.copy());
+            } else if (at != null && level.get().isLoaded(BlockPos.containing(at))) {
+                final ItemEntity e = new ItemEntity(level.get(), at.x, at.y, at.z, st.copy());
+                level.get().addFreshEntity(e);
+            } else {
+                LOG.warn("Stint: {}'s remains could not be left: no player and its target not loaded", r.identity().asKey());
+            }
+        }
+        if (TEST_REMAINS) LOG.info("Stint: {} left remains: {} stack(s){}", r.identity().asKey(), outputs.items().size(), rd.consume() ? ", consumed" : "");
+        if (!rd.consume()) return;
+        // a handler of the failed event began a new stint on the target: it keeps it (the analyst's check, 8)
+        if (file().get(r.identity()).isPresent()) {
+            LOG.info("Stint: {} began again during its failed end: its target is not consumed", r.identity().asKey());
+            return;
+        }
+        switch (r.identity().id()) {
+            case TargetId.OfEntity e -> HeddleApi.targets().entity(server, e.uuid()).ifPresent(Entity::discard);
+            case TargetId.Zone z -> LOG.warn("Stint: {} would consume a zone: refused (a zone's blocks are a player's)", r.identity().asKey());
+            case TargetId.AtBlock b -> {
+                for (final BlockPos m : r.target.members()) {
+                    if (r.carvedIdentity && b.pos().equals(m)) continue;
+                    if (level.get().isLoaded(m)) level.get().destroyBlock(m, false);
+                }
+            }
+        }
+    }
+
+    /**
+     * 0.7.0: members a step took away (a carving's chipped blocks) leave the record's target, so its still-there check
+     * and its harvest see only what is left; the identity stays. The last member is never dropped.
+     */
+    void dropMembers(final Rec r, final java.util.Collection<BlockPos> gone) {
+        final List<BlockPos> keep = new ArrayList<>();
+        final BlockPos identity = r.identity().id() instanceof TargetId.AtBlock b ? b.pos() : null;
+        boolean flagged = false;
+        for (final BlockPos m : r.target.members()) {
+            // a blob's first member is its identity (Heddle's rule), so it stays listed; the record notes that a step
+            // took it (Rec.carvedIdentity, saved), and nothing else counts the place: the index, the guard, the input claim,
+            // the summary, the still-there check, the harvest (given the live members only), consume and a released copy
+            if (m.equals(identity) && gone.contains(m)) {
+                if (!r.carvedIdentity) {
+                    r.carvedIdentity = true;
+                    flagged = true;
+                }
+                keep.add(m);
+            } else if (!gone.contains(m)) {
+                keep.add(m);
+            }
+        }
+        if (keep.size() == r.target.members().size()) {
+            if (flagged) {
+                // the identity alone was carved: the index and the input claim both leave its place out now
+                file().reindex(r);
+                places.sync(r);
+            }
+            return;
+        }
+        if (keep.isEmpty()) {
+            LOG.warn("Stint: a step of {} asked to drop every member of its target: refused", r.identity().asKey());
+            return;
+        }
+        r.target = new Target(r.target.identity(), keep, r.target.data());
+        // the member index too, so a carved-away place is no member (the guard, touches and at() all read it)
+        file().reindex(r);
+        places.sync(r);
+    }
+
+    /**
+     * What the harvest is given: the target, or, when its identity block was carved away, a target of the live members
+     * alone (its identity their first, Heddle's rule), so the harvest never takes a block standing in that place and
+     * never counts it as refused; null when no live member is left (nothing is harvested).
+     */
+    static Target harvestTarget(final Rec r) {
+        if (!r.carvedIdentity && r.finish == null) return r.target;
+        final List<BlockPos> live = r.liveMembers();
+        // nothing of the target is left standing: nothing to harvest (null: the harvest is skipped)
+        if (live.isEmpty()) return null;
+        return new Target(TargetIdentity.of(r.identity().kind(), r.identity().dimension().orElseThrow(), new TargetId.AtBlock(live.get(0))), live, r.target.data());
+    }
+
+    /** Logs each remains left, for the test rows (under the test switch). */
+    private static final boolean TEST_REMAINS = Boolean.getBoolean("stint.test");
+
+    /** Where a target is, for something dropped there: a block's centre top, a zone's corner, an entity's position; null when unknown. */
+    private Vec3 targetPosition(final Rec r, final ServerLevel level) {
+        return switch (r.identity().id()) {
+            case TargetId.AtBlock b -> Vec3.atBottomCenterOf(b.pos()).add(0, 1, 0);
+            case TargetId.Zone z -> Vec3.atBottomCenterOf(z.corner()).add(0, 1, 0);
+            case TargetId.OfEntity e -> HeddleApi.targets().entity(server, e.uuid()).map(Entity::position).orElse(null);
+        };
+    }
+
+    /**
+     * Inputs a record held when it was reset or its target went: dropped as items at the target (lost if none of it is
+     * loaded). 0.11.0: at its identity's place, or, with that chunk away, at the first of its places that is loaded.
+     */
+    private void dropInputs(final Rec r) {
+        final Optional<ServerLevel> level = level(r);
+        final BlockPos at = switch (r.identity().id()) {
+            case TargetId.AtBlock b -> level.isEmpty() || level.get().isLoaded(b.pos()) ? b.pos()
+                    : r.target.members().stream().filter(level.get()::isLoaded).findFirst().orElse(b.pos());
+            case TargetId.Zone z -> z.corner();
+            case TargetId.OfEntity e -> HeddleApi.targets().entity(server, e.uuid()).map(Entity::blockPosition).orElse(null);
+        };
+        if (level.isPresent() && at != null && level.get().isLoaded(at)) {
+            for (final Rec.Input in : r.inputs) {
+                final ItemEntity e = new ItemEntity(level.get(), at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, in.stack().copy());
+                level.get().addFreshEntity(e);
+            }
+        } else {
+            LOG.warn("Stint: {} ended with {} input stack(s) and its target not loaded: they are lost", r.identity().asKey(), r.inputs.size());
+        }
+        r.inputs.clear();
+    }
+
+    // ---- what a context does ---------------------------------------------------------------------------------------
+
+    /** A rule context over the record: the level, the player as actor with their main-hand stack as the item, the target with drawn and live numbers. */
+    RuleContext.Builder context(final Rec r, final ServerLevel level, final Optional<ServerPlayer> player) {
+        final Map<String, Double> numbers = new HashMap<>(spec(r).map(s -> s.numbers(new TargetQuery(server, r.target))).orElse(Map.of()));
+        numbers.putAll(r.numbers);
+        final RuleContext.Builder b = RuleContext.of(level).target(TargetView.of(r.identity(), numbers));
+        player.ifPresent(p -> b.actor(p).item(p.getMainHandItem()));
+        return b;
+    }
+
+    Object state(final Rec r, final int i, final StepDef d) {
+        final Rec.Step s = r.steps.get(i);
+        if (s.value != null) return s.value;
+        if (s.data == null) {
+            s.value = d.type().state().initial();
+            return s.value;
+        }
+        s.value = decode(d.type().state(), s.data);
+        return s.value;
+    }
+
+    static <T> T decode(final StepFormat<T> f, final CompoundTag data) {
+        int format = data.getInt("format");
+        if (format > f.format()) throw new IllegalStateException("a step state of format " + format + " (this version reads " + f.format() + ")");
+        Dynamic<?> value = new Dynamic<>(NbtOps.INSTANCE, data.get("value") == null ? new CompoundTag() : data.get("value"));
+        while (format < f.format()) {
+            final java.util.function.UnaryOperator<Dynamic<?>> m = f.migration(format);
+            if (m == null) throw new IllegalStateException("no migration of a step state from format " + format);
+            value = m.apply(value);
+            format++;
+        }
+        return f.codec().parse(value).getOrThrow(IllegalStateException::new);
+    }
+
+    @SuppressWarnings("unchecked")
+    void setState(final Rec r, final int i, final StepDef d, final Object next) {
+        final Rec.Step s = r.steps.get(i);
+        final StepFormat<Object> f = (StepFormat<Object>) d.type().state();
+        final CompoundTag t = new CompoundTag();
+        t.putInt("format", f.format());
+        final Tag v = f.codec().encodeStart(NbtOps.INSTANCE, next).getOrThrow(IllegalStateException::new);
+        t.put("value", v);
+        s.data = t;
+        s.value = next;
+        file().setDirty();
+    }
+
+    int inputsWanted(final Rec r, final StepDef d, final ServerLevel level, final Optional<ServerPlayer> player) {
+        if (d.input().isEmpty() || player.isEmpty()) return 0;
+        try {
+            final double v = d.input().get().count().value(context(r, level, player).build());
+            return Double.isFinite(v) ? Math.max(0, (int) Math.round(v)) : 0;
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: the input count of step {} threw: {}", d.id(), ex.toString());
+            return 0;
+        }
+    }
+
+    static boolean matches(final InputDef in, final ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (in.tag().isPresent()) return stack.is(in.tag().get());
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(in.item().orElseThrow());
+    }
+
+    static int count(final ServerPlayer p, final InputDef in) {
+        int n = 0;
+        for (final ItemStack st : p.getInventory().items) if (matches(in, st)) n += st.getCount();
+        for (final ItemStack st : p.getInventory().offhand) if (matches(in, st)) n += st.getCount();
+        return n;
+    }
+
+    private List<ItemStack> take(final Rec r, final StepDef d, final ServerPlayer p, final int want) {
+        final InputDef in = d.input().orElseThrow();
+        final List<ItemStack> taken = new ArrayList<>();
+        int left = want;
+        final List<ItemStack> slots = new ArrayList<>(p.getInventory().items);
+        slots.addAll(p.getInventory().offhand);
+        for (final ItemStack st : slots) {
+            if (left <= 0) break;
+            if (!matches(in, st)) continue;
+            final ItemStack split = st.split(Math.min(left, st.getCount()));
+            left -= split.getCount();
+            taken.add(split.copy());
+            r.inputs.add(new Rec.Input(split, d.id(), in.returns()));
+        }
+        p.getInventory().setChanged();
+        file().setDirty();
+        return taken;
+    }
+
+    DrawResult draw(final Rec r, final StepDef d, final Optional<ServerPlayer> player, final int count) {
+        if (d.input().isEmpty() || player.isEmpty() || count <= 0) return new DrawResult.Lacking(0, count);
+        final int have = count(player.get(), d.input().get());
+        if (have < count) return new DrawResult.Lacking(have, count);
+        return new DrawResult.Drawn(take(r, d, player.get(), count));
+    }
+
+    void choreograph(final Rec r, final ResourceLocation id, final int ticks, final CompoundTag params) {
+        final int bytes = nbtBytes(params);
+        if (bytes > dev.acemagex.stint.net.Summary.MAX_PARAMS) {
+            LOG.error("Stint: a choreography {} on {} with {} bytes of params, past {}: refused", id, r.identity().asKey(), bytes, dev.acemagex.stint.net.Summary.MAX_PARAMS);
+            return;
+        }
+        r.playing = new Rec.Playing(id, now(), Math.max(0, ticks), params.copy());
+        playing.put(r.identity().asKey(), r.identity());
+        file().setDirty();
+        // 0.2.0: the record counts as changed, so its summary (the step that started the choreography, begun, with its
+        // shown data) goes before the start message, whatever else the step changed
+        listener.changed(r);
+        listener.choreography(r, r.playing);
+    }
+
+    void handOff(final ServerLevel level, final Target target, final ResourceLocation file) {
+        if (file().get(target.identity()).isPresent()) {
+            LOG.warn("Stint: a hand-off to {} already has a record: kept as it is", target.identity().asKey());
+            return;
+        }
+        final Rec r = new Rec(target, file, now());
+        r.released = true;
+        final Optional<TargetFile> tf = data().target(file);
+        if (tf.isPresent()) {
+            final Map<String, Double> live = tf.get().spec().numbers(new TargetQuery(server, target));
+            for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.get().numbers().entrySet()) {
+                try {
+                    r.numbers.put(e.getKey(), e.getValue().value(RuleContext.of(level).target(TargetView.of(target.identity(), live)).build()));
+                } catch (final RuntimeException ex) {
+                    r.numbers.put(e.getKey(), 0.0);
+                }
+            }
+        }
+        file().put(r);
+        places.sync(r);
+        listener.changed(r);
+    }
+
+    // ---- commands --------------------------------------------------------------------------------------------------
+
+    /** Failed ends so far, so a begin can tell whether its own stint failed inside it. */
+    private int failures;
+
+    /** 0.9.0: a live record an operator may not reset or complete yet: its mechanic could not be told (its zone is not wholly loaded). Prune always may. */
+    public boolean unreachable(final Rec r) {
+        return lives.live(r) && !zones.watched(r);
+    }
+
+    /** {@code /stint prune}: removes a record outright, in any state; no end is posted (it is not one of the end reasons). */
+    public void prune(final Rec r) {
+        if (!alive(r)) return;
+        if (lives.live(r)) LOG.warn("Stint: {} pruned: its live mechanic is not told, and its blocks stay as they are", r.identity().asKey());
+        lives.forget(r);
+        zones.stop(r);
+        sessions.release(r);
+        final String key = r.identity().asKey();
+        deadlines.removeIf(d -> d.key().equals(key));
+        waiting.removeIf(d -> d.key().equals(key));
+        ending.keySet().removeIf(k -> k.startsWith(key + " "));
+        file().remove(r);
+        places.stop(r);
+        listener.ended(r);
+    }
+
+    /** {@code /stint complete}: every pending step resolved by command (required ones scored 1, optional skipped). */
+    public void completeByCommand(final Rec r, final Optional<ServerPlayer> player) {
+        final SequenceFile seq = sequenceOf(r);
+        if (seq == null || r.released) return;
+        for (int i = 0; i < r.steps.size(); i++) {
+            final Rec.Step s = r.steps.get(i);
+            if (s.state != StepState.PENDING) continue;
+            final boolean opt = seq.steps().get(i).optional();
+            s.state = opt ? StepState.SKIPPED : StepState.PASSED;
+            s.reason = Optional.of(opt ? StepReason.SKIPPED : StepReason.COMPLETED_BY_COMMAND);
+            if (!opt) s.score = OptionalDouble.of(1);
+        }
+        stopClock(r);
+        file().setDirty();
+        // 0.11.0: at once, a finish under way included: what it has left is harvested together (nothing left: it ends here)
+        if (finishes.settle(r)) completeNow(r, player);
+    }
+}

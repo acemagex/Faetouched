@@ -1,0 +1,103 @@
+{
+  "fixtures": [
+    {
+      "dir": "missing-member",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "missing-member",
+      "expectMatch": "Sample.missing",
+      "expect": "public Java method missing from typings"
+    },
+    {
+      "dir": "extra-declaration",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "extra-declaration",
+      "expectMatch": "Sample.ghost",
+      "expect": "declaration with no matching Java member"
+    },
+    {
+      "dir": "wrong-arity",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "wrong-arity",
+      "expectMatch": "Sample.compute",
+      "expect": "declared parameter count fits no Java overload"
+    },
+    {
+      "dir": "hidden-member",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "hidden-member",
+      "expectMatch": "Sample.secret",
+      "expect": "Java method annotated @HideFromJS declared in typings"
+    },
+    {
+      "dir": "unreadable-header",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 2,
+      "expectCode": "parse-error",
+      "expectMatch": "Sample.java:5",
+      "expect": "unreadable Java member header refuses loudly (exit 2) naming file and line"
+    },
+    {
+      "dir": "remap-mismatch",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "missing-member",
+      "expectMatch": "Sample.renamed",
+      "expect": "Java method with @RemapForJS(\"renamed\") declared under original Java name"
+    },
+    {
+      "dir": "unlisted-opaque",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "unlisted-opaque",
+      "expectMatch": "UnknownShape",
+      "expect": "interface without // java: comment and not in the opaque allow list"
+    },
+    {
+      "dir": "wrong-type",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "wrong-type",
+      "expectMatch": "Sample.scale no declaration of 1 arg(s) fits the Java overload (double) -> void: parameter 1 is Java double",
+      "expect": "a Java number parameter declared, through a type alias, as text or a ResourceLocation (B-120)"
+    },
+    {
+      "dir": "wrong-type-bean",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "wrong-type",
+      "expectMatch": "Sample.count reads Java int",
+      "expect": "a bean property declared as text where its getter returns a Java int (B-120)"
+    },
+    {
+      "dir": "wrong-type-arrow",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "wrong-type",
+      "expectMatch": "Sample.scale no declaration of 1 arg(s) fits",
+      "expect": "a Java number parameter declared as a function returning a number (the arrow's return is not the parameter's type; B-120 review)"
+    },
+    {
+      "dir": "wrong-type-overloads",
+      "java": "Sample.java",
+      "dts": "sample.d.ts",
+      "expectExit": 1,
+      "expectCode": "wrong-type",
+      "expectMatch": "Sample.get no declaration of 1 arg(s) fits the Java overload (String) -> int",
+      "expect": "two overloads of one arity, each declared with the other's parameter and return (B-120 review)"
+    }
+  ]
+}

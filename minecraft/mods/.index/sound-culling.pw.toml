@@ -1,0 +1,18 @@
+filename = 'soundculling-2.1.0.jar'
+name = 'Dynamic Sound Culling'
+side = ''
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '2.1.0'
+
+[download]
+hash = '981f21dc574e123085dc6bfbed3a0050899789cf113b9acc1160a3fd1ea24fdc35db3e1f77af2ba1925548be0d7afbd858c0b1b7e6d9e0fba21fbf8b78fdd825'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/sFgqI5oP/versions/slFd6BMg/soundculling-2.1.0.jar'
+
+[update.modrinth]
+mod-id = 'sFgqI5oP'
+version = 'slFd6BMg'

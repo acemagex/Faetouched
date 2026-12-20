@@ -1,0 +1,3 @@
+[
+  { "id": "kept-restart-after", "cmd": "cantrip test row kept-restart-after", "waitFor": "\\[cantrip-test\\] kept-restart-after ok", "failOn": "\\[cantrip-test\\] kept-restart-after FAIL", "timeoutMin": 2 }
+]

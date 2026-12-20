@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:iron_nugget"
+  ],
+  "effect": "cantrip_test:chain",
+  "on": "cantrip:hit",
+  "as": "caster",
+  "match": {
+    "target_status": "cantrip_test:chill"
+  },
+  "include_free": true,
+  "once_per_cast": true,
+  "cooldown": 20
+}

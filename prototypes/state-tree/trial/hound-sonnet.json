@@ -1,0 +1,174 @@
+{
+  "format": 1,
+  "creature": "faetouched:moor_hound",
+  "says": "Guards a cairn: prowls round it, howls at whoever it senses, runs them down, pounces and shakes them; whimpers home when hurt.",
+  "body": "hound.body.json",
+  "start": "prowl",
+
+  "numbers": {
+    "leash": { "value": 20, "says": "blocks from the cairn it prowls within (the author)" },
+    "sense_range": { "value": 24, "says": "blocks at which it senses a player on their feet (the author)" },
+    "sneak_range": { "value": 12, "says": "the same for a crouching player (the author)" },
+    "give_up_range": { "value": 40, "says": "blocks from the cairn at which it gives up the chase (the author)" },
+    "patience": { "value": 160, "says": "ticks it may fail to get at them before it gives up (eight seconds, the author)" },
+    "pounce_range": { "value": 6, "says": "blocks off at which it pounces (the author)" },
+    "pounce_rest": { "value": 60, "says": "ticks before it may pounce again (three seconds, the author)" },
+    "hurt_below": { "value": 0.25, "says": "share of health under which it runs home (the author)" },
+    "well_above": { "value": 0.5, "says": "share of health it must be above to come out again (the author)" }
+  },
+
+  "facts": {
+    "prey": { "type": "player_near", "stands": "sense_range", "crouches": "sneak_range", "behind": "sneak_range" },
+    "gap": { "type": "distance", "to": "prey" },
+    "rise": { "type": "rise", "to": "prey" },
+    "cairn": { "type": "home" },
+    "home_gap": { "type": "distance", "to": "cairn" },
+    "held": { "type": "in_hand" },
+    "health": { "type": "health_share" },
+    "going": { "type": "going" },
+    "crossing": { "type": "crossing" },
+    "stage": { "type": "stage" },
+    "broken": { "type": "rule", "condition": { "type": "cantrip:is_broken" } }
+  },
+
+  "anytime": [
+    { "to": "staggered", "when": "broken and stage != 'air'" },
+    { "to": "retreat", "when": "health < hurt_below and not broken" }
+  ],
+
+  "states": {
+    "prowl": {
+      "says": "Prowls round its cairn.",
+      "while": { "pace": "prowl", "box": "standing", "ways": ["walk"] },
+      "start": "prowl.round",
+      "stays": true,
+      "go": [
+        { "to": "hunt", "when": "has(prey) and home_gap <= give_up_range" }
+      ]
+    },
+    "prowl.round": {
+      "says": "Wanders near by.",
+      "do": [{ "type": "wander", "within": 10 }],
+      "stays": true,
+      "go": [{ "to": "prowl.back", "when": "home_gap >= leash - 4 and time_here >= 40" }]
+    },
+    "prowl.back": {
+      "says": "Turns back toward the cairn before the leash is reached.",
+      "do": [{ "type": "go_to", "to": "cairn", "within": 6 }],
+      "stays": true,
+      "go": [{ "to": "prowl.round", "when": "going == 'arrived' or going == 'no_way' or home_gap <= 8" }]
+    },
+
+    "hunt": {
+      "says": "Goes for the player it senses.",
+      "while": { "box": "standing", "ways": ["walk", "leap"] },
+      "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
+      "start": "hunt.howl",
+      "go": [
+        { "to": "return", "when": "not has(prey) or home_gap > give_up_range" },
+        { "to": "hunt.pounce", "when": "gap <= pounce_range and rise < 2 and not has(held)" },
+        { "to": "hunt.leap", "when": "crossing == 'leap' and not has(held)" },
+        { "to": "hunt.run", "when": "going == 'arrived'" },
+        { "to": "hunt.stuck", "when": "going == 'no_way'" }
+      ],
+      "otherwise": "return"
+    },
+    "hunt.howl": {
+      "says": "Stands still and howls once.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [{ "type": "face", "to": "prey" }, { "type": "play", "clip": "howl" }],
+      "then": "hunt.run"
+    },
+    "hunt.run": {
+      "says": "Runs at them.",
+      "while": { "pace": "run", "box": "low" },
+      "stays": true
+    },
+    "hunt.stuck": {
+      "says": "Cannot get at them: stands and stares until it gives up.",
+      "while": { "pace": "still", "box": "standing" },
+      "do": [{ "type": "face", "to": "prey" }],
+      "stays": true,
+      "go": [
+        { "to": "hunt.run", "when": "going == 'under_way' or going == 'arrived'" },
+        { "to": "return", "when": "time_here >= patience" }
+      ]
+    },
+    "hunt.leap": {
+      "says": "Leaps a gap or ledge on the way.",
+      "commits": true,
+      "ignores": ["retreat"],
+      "do": [{ "type": "cross" }],
+      "then": "hunt.run",
+      "otherwise": "hunt.run"
+    },
+    "hunt.pounce": {
+      "says": "Pounces; once begun, only being broken stops it.",
+      "rest": "pounce_rest",
+      "commits": true,
+      "ignores": ["retreat"],
+      "while": { "pace": "still", "box": "low" },
+      "do": [
+        { "type": "play", "clip": "pounce" },
+        { "type": "reach_for", "who": "prey", "within": 3, "at": "down" }
+      ],
+      "then": "shake",
+      "otherwise": "hunt.skid"
+    },
+    "hunt.skid": {
+      "says": "Missed: skids and comes round again.",
+      "while": { "pace": "still", "box": "low" },
+      "do": [{ "type": "face", "to": "prey" }],
+      "most": 20,
+      "otherwise": "hunt.run"
+    },
+
+    "shake": {
+      "says": "Has them in its jaws: shakes them for two seconds and drops them.",
+      "while": { "pace": "still", "box": "low", "ways": ["walk"], "grip": { "is": "prey", "until": "drop" } },
+      "do": [{ "type": "play", "clip": "shake" }],
+      "then": [{ "to": "hunt.run", "when": "has(prey) and home_gap <= give_up_range" }, { "to": "return" }],
+      "otherwise": "return"
+    },
+
+    "return": {
+      "says": "Goes home to the cairn.",
+      "while": { "pace": "run", "box": "standing", "ways": ["walk"] },
+      "do": [{ "type": "go_to", "to": "cairn", "within": 6 }],
+      "go": [{ "to": "prowl", "when": "going == 'arrived' or going == 'no_way' or home_gap <= 8" }],
+      "most": 600,
+      "otherwise": "prowl"
+    },
+
+    "retreat": {
+      "says": "Badly hurt: whimpers and runs home, and stays until well again.",
+      "while": { "box": "standing", "ways": ["walk"] },
+      "start": "retreat.run",
+      "stays": true
+    },
+    "retreat.run": {
+      "says": "Runs home.",
+      "while": { "pace": "run" },
+      "do": [{ "type": "go_to", "to": "cairn", "within": 4 }],
+      "stays": true,
+      "go": [{ "to": "retreat.rest", "when": "going == 'arrived' or going == 'no_way' or home_gap <= 6" }]
+    },
+    "retreat.rest": {
+      "says": "Lies whimpering at the cairn until above half health.",
+      "while": { "pace": "still", "pose": "whimper" },
+      "stays": true,
+      "go": [{ "to": "prowl", "when": "health > well_above" }]
+    },
+
+    "staggered": {
+      "says": "Broken: lies whimpering until that ends.",
+      "while": { "pace": "still", "box": "low", "pose": "whimper" },
+      "stays": true,
+      "go": [
+        { "to": "retreat", "when": "not broken and health < hurt_below" },
+        { "to": "hunt.run", "when": "not broken and has(prey) and home_gap <= give_up_range" },
+        { "to": "return", "when": "not broken" }
+      ]
+    }
+  }
+}

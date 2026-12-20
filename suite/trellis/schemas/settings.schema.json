@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trellis settings",
+  "description": "The garden's settings: data/<namespace>/trellis/settings/<path>.json, one file (the last loaded wins, logged). Every key optional, with the contract's starting value (suite/trellis/docs/data-formats.md). Times are seconds of the simulation's time.",
+  "type": "object",
+  "required": ["format"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "start_mana": { "type": "integer", "minimum": 0, "default": 10 },
+    "start_seeds": { "type": "integer", "minimum": 1, "maximum": 16, "default": 2, "description": "Seeds of each of the four in the hand at the start." },
+    "party": { "type": "integer", "minimum": 1, "maximum": 16, "default": 4, "description": "Holders at most." },
+    "charges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mattock": { "$ref": "#/$defs/charge" },
+        "watering_can": { "$ref": "#/$defs/charge" },
+        "scythe": { "$ref": "#/$defs/charge" }
+      }
+    },
+    "refill": { "type": "number", "exclusiveMinimum": 0, "default": 15, "description": "Seconds after which each spent charge comes back, each on its own timer." },
+    "max_cap": { "type": "integer", "minimum": 1, "maximum": 32, "default": 8 },
+    "water_boost": { "type": "number", "minimum": 0, "default": 5, "description": "Seconds of growth a watering adds to an ordinary plant that is not dry." },
+    "prices": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summon": { "type": "integer", "minimum": 0, "default": 8 },
+        "raise": { "type": "integer", "minimum": 0, "default": 10, "description": "Times the mode's raises so far plus one." },
+        "spare": { "type": "integer", "minimum": 0, "default": 4 },
+        "trowel": { "type": "integer", "minimum": 0, "default": 12 },
+        "trowel_uses": { "type": "integer", "minimum": 1, "default": 3 },
+        "brush_per_difficulty": { "type": "integer", "minimum": 0, "default": 6 }
+      }
+    },
+    "harvest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": { "type": "number", "minimum": 0, "default": 0.25, "description": "multiplier(n) = 1 + step x (n - 1)" },
+        "max": { "type": "number", "minimum": 1, "default": 3 }
+      }
+    },
+    "eat_seconds": { "type": "number", "exclusiveMinimum": 0, "default": 8, "description": "A pest eats in eat_seconds x hardiness / strength." },
+    "weed_tiles_cap": { "type": "integer", "minimum": 1, "default": 196, "description": "Board tiles counted at most for weed arrivals." },
+    "board": { "$ref": "#/$defs/board" }
+  },
+  "$defs": {
+    "charge": {
+      "type": "object",
+      "required": ["cap"],
+      "additionalProperties": false,
+      "properties": { "cap": { "type": "integer", "minimum": 1, "maximum": 32 } }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Shares of the interior's tiles the generator places.",
+      "properties": {
+        "small_rocks": { "$ref": "#/$defs/share", "default": 0.08 },
+        "medium_rocks": { "$ref": "#/$defs/share", "default": 0.04 },
+        "large_rocks": { "$ref": "#/$defs/share", "default": 0.02 },
+        "grass": { "$ref": "#/$defs/share", "default": 0.2 },
+        "tall_grass_part": { "$ref": "#/$defs/share", "default": 0.333 },
+        "obstacles": { "$ref": "#/$defs/share", "default": 0.04 },
+        "rings_per": { "type": "integer", "minimum": 1, "default": 50, "description": "One fairy ring per this many interior tiles, at least one." },
+        "weeds_per_100": { "type": "number", "minimum": 0, "default": 2 },
+        "weeds_max": { "type": "integer", "minimum": 0, "default": 4 },
+        "tilled": { "$ref": "#/$defs/share", "default": 0.1 }
+      }
+    },
+    "share": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

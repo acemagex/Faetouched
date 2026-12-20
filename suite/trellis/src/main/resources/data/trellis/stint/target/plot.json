@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "kind": "heddle:zone",
+  "max_size": [26, 3, 26],
+  "ground": { "type": "predicate", "predicate": "trellis:plot_ground" },
+  "floor": "none",
+  "sequence": "trellis:garden"
+}

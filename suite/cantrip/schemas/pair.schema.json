@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip pair file",
+  "description": "A pair: data/<namespace>/cantrip/pair/<path>.json. What one glyph does to one spell (suite/cantrip/docs/data-formats.md). One file for each spell and glyph; a pair with no file does nothing.",
+  "type": "object",
+  "required": [
+    "format",
+    "spell",
+    "glyph"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The file format: 1."
+    },
+    "spell": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The spell file."
+    },
+    "glyph": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The glyph file."
+    },
+    "stats": {
+      "type": "object",
+      "description": "Stat ID to { percent, flat }, in this spell's scope only. A flat on a stat the spell lacks becomes its base.",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/statId"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "percent": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "flat": {
+            "$ref": "common.schema.json#/$defs/amount"
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Settings for the spell's root piece; every key must be one that piece opens."
+    },
+    "piece_settings": {
+      "type": "object",
+      "description": "Piece path (\"cast/on_hit/1\") to settings for that piece, under the same rule.",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "add_children": {
+      "type": "object",
+      "description": "\"<path>|<list>\" (or just \"<list>\" for the root) to piece calls appended to that child list; the piece must open the list.",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/pieceList"
+      }
+    },
+    "add_tags": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Tags the spell gains."
+    },
+    "add_damage_types": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Element IDs the spell gains; the spell's damage types must still be among its tags."
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/trigger"
+      },
+      "description": "Triggers bound to the spell while it sits on this glyph's face."
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "session", "type": "stint:live_session", "length": 6000, "on_fail": "fail_stint",
+      "settings": { "mechanic": "stint:test_live", "mechanic_settings": { "party": 2 } } } ] }

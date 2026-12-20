@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "tier": 1,
+  "difficulty": 1,
+  "plot": 1,
+  "water": 50,
+  "growth": 1,
+  "hardiness": 2,
+  "fertility": 1,
+  "mana": 2,
+  "wilt": 45,
+  "model": "ash"
+}

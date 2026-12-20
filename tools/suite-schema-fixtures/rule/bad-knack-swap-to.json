@@ -1,0 +1,5 @@
+{
+  "type": "knack:swap",
+  "slot": "active",
+  "to": "sideways"
+}

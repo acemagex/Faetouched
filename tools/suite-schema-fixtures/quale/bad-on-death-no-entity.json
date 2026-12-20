@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "shape": "percentage",
+  "carriers": ["item"],
+  "on_death": "keep"
+}

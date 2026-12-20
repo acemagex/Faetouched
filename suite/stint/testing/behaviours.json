@@ -1,0 +1,234 @@
+{
+  "behaviours": [
+    {
+      "name": "carve-drag-hover",
+      "says": "a held drag chips only where the picker's hover agrees, so every chip the client shows as taken is one the server keeps (0.7.2, B-190)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveFrames.java"
+    },
+    {
+      "name": "finish-paid-each",
+      "says": "a finish's block breaks, pays and leaves the record in one tick: its place is nobody's at once (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "finish-waits",
+      "says": "a finish nobody holds waits, and goes on from where it was with no catching up (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "finish-saved",
+      "says": "a finish stopped halfway is in the record: after a restart it goes on, its light not played again (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/record/Rec.java"
+    },
+    {
+      "name": "finish-settles",
+      "says": "a member broken or replaced before its turn leaves a finish unpaid, and the rest go on (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "finish-refused-kept",
+      "says": "a member that would not break keeps a released record with the vein's numbers (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "finish-never-empty",
+      "says": "a finish with nothing left ends whoever is there: no record stays that nobody could touch (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "finish-reset",
+      "says": "a reset halfway through a finish leaves a released record of what stands, not of what is gone (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "finish-data-gone",
+      "says": "a finish whose sequence loses the key harvests what is left at once (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "chisel-waits",
+      "says": "a line cut whole passes its step only once its last click has spread to its end",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/ChiselStep.java"
+    },
+    {
+      "name": "finished-asks-no-second",
+      "says": "an act that ends a step with all it asks for goes through at the first try",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "chisel-spread-kept",
+      "says": "a spread under way outlives its player and the server",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/ChiselStep.java"
+    },
+    {
+      "name": "rows-places-loaded",
+      "says": "a row's place near the spawn stays loaded with no player near, whatever the pack does with the spawn's chunks",
+      "file": "stint/src/main/java/dev/acemagex/stint/test/CarveRows.java"
+    },
+    {
+      "name": "finish-loaded-whole",
+      "says": "a finish goes on only with every block it has left loaded, and never loads a chunk itself (0.11.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
+    },
+    {
+      "name": "live-whole-zone",
+      "says": "a live session ticks, takes acts and meets its deadline only with every chunk of its zone loaded (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Zones.java"
+    },
+    {
+      "name": "live-still-unheld",
+      "says": "a live session nobody holds does not tick, while its deadline runs on (0.9.0, the author's C5)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-checkpoint-on-leaving",
+      "says": "the last holder leaving writes the live state into the record (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-saved",
+      "says": "a live state changed in place marks the record file, so a world save writes it (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-length",
+      "says": "the length a mechanic sets as it begins is the session's deadline (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-ended-first",
+      "says": "a live mechanic hears its stint end while the record and its watch still stand (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "live-quiet-place",
+      "says": "a live mechanic's own blocks make nothing beside them pop (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Zones.java"
+    },
+    {
+      "name": "live-disturbed-after",
+      "says": "a disturbance found inside a live mechanic's call ends the stint only after the call (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-world-act-held",
+      "says": "a mechanic's own world side acts only while somebody holds the session (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-view-to-watchers",
+      "says": "a live session's views go to everyone watching its zone, holder or not (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/net/Sender.java"
+    },
+    {
+      "name": "live-view-to-joiner",
+      "says": "a player who starts watching is sent who holds the stint and the latest view (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/net/Sender.java"
+    },
+    {
+      "name": "live-act-bucket",
+      "says": "a client's acts are taken 20 at once, then one a tick (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/Stint.java"
+    },
+    {
+      "name": "live-act-by-mechanic",
+      "says": "a client's act on a live session is read and taken as its mechanic's (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/LiveSession.java"
+    },
+    {
+      "name": "live-end-heard-after-restart",
+      "says": "a live mechanic hears its stint end also when its zone was changed while unwatched (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Zones.java"
+    },
+    {
+      "name": "live-party",
+      "says": "a live session is held by as many as its party allows (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "live-may-join",
+      "says": "a live mechanic says who may join its session (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "live-any-holder-acts",
+      "says": "every holder of a live session may act (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "live-watcher-cannot-act",
+      "says": "a player who does not hold a live session cannot act on it (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "live-range",
+      "says": "a live session's holder loses their place 8 blocks from its zone, the others playing on (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "live-no-idle",
+      "says": "a live session's holder who does nothing keeps their place (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "live-last-good-kept",
+      "says": "a live state its codec refuses leaves the last good checkpoint in the record (0.9.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Lives.java"
+    },
+    {
+      "name": "pattern-edits",
+      "says": "an edit taken from an operator changes the editor's cells, a stroke's edits undo together, and every message is answered",
+      "file": "stint/src/main/java/dev/acemagex/stint/pattern/PatternServer.java"
+    },
+    {
+      "name": "pattern-refuses",
+      "says": "an edit from a player with no permission, from too far, of cells outside the log or past the bucket changes nothing",
+      "file": "stint/src/main/java/dev/acemagex/stint/pattern/PatternServer.java"
+    },
+    {
+      "name": "pattern-keeps-keys",
+      "says": "a save keeps the other mods' keys of the file it replaces, and replaces another pattern only when told to",
+      "file": "stint/src/main/java/dev/acemagex/stint/pattern/Patterns.java"
+    },
+    {
+      "name": "pattern-unsafe-names",
+      "says": "a pattern name that leaves the patterns' folder writes no file",
+      "file": "stint/src/main/java/dev/acemagex/stint/pattern/PatternFolder.java"
+    },
+    {
+      "name": "pattern-editor-stands",
+      "says": "water does not wash a pattern editor away",
+      "file": "stint/src/main/java/dev/acemagex/stint/pattern/PatternEditor.java"
+    },
+    {
+      "name": "pattern-fixed-at-begin",
+      "says": "a pattern saved again changes no carving under way",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
+      "name": "touch-asks-every-file",
+      "says": "a touch one target file refuses (too large for it) still begins a stint by a later file that takes the target, and is refused only when none does",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "pattern-test-leaves-nothing",
+      "says": "a test carve that is refused leaves no log behind",
+      "file": "stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java"
+    },
+    {
+      "name": "workpiece-tall-carved",
+      "says": "a pattern's cell chipped away in the upper block of a tall workpiece ruins it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
+      "name": "workpiece-tall-solid",
+      "says": "a tall workpiece's upper block is solid exactly to its cells, and either block going takes the other",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-unpushed",
+      "says": "a piston neither moves nor breaks either block of a tall workpiece",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    }
+  ]
+}

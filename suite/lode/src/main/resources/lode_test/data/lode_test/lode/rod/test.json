@@ -1,0 +1,8 @@
+{
+  "veins": ["lode_test:rod_target"],
+  "range": 20,
+  "over": 1,
+  "worked": 3,
+  "close": 6,
+  "blend": 6
+}

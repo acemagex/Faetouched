@@ -1,0 +1,1611 @@
+{
+  "additions": [
+    {
+      "n": "wootz cake",
+      "f": "metal",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "taken through the tatara's three heats from tatara steel, wood and leaves sealed in firebrick crucibles; pressed, etched and hilted into the Watered Blades in one sequenced line"
+    },
+    {
+      "n": "sea fire",
+      "f": "fluid",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "mixed cold from naphtha, resin, quicklime and brimstone; spouted into the bronze siphon's reservoir"
+    },
+    {
+      "n": "bronze siphon",
+      "f": "component",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "built of bell bronze, springs and a leather force-pump; filled with sea fire at a spout to make the Sea-fire Siphon"
+    },
+    {
+      "n": "engine metal",
+      "f": "metal",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "melted from the merchant's salvaged scrap in the salvage cupola; wetted with recovered quicksilver to part its precious metals into an amalgam"
+    },
+    {
+      "n": "binding nails",
+      "f": "component",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "raised at the altar from cold-iron nails; driven in a ring into a standing living-timber tree to set its heart as ironwood"
+    },
+    {
+      "n": "ichor",
+      "f": "essence",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "raised at the altar from exalted essence, a storm-charged gem and honey; sealed into the Bronze Tender's single vein on the automaton bench"
+    },
+    {
+      "n": "bronze melt",
+      "f": "fluid",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "melted from bronze and tin under a flux of sublimed salts; spouted into placed loam moulds to cast bell bronze"
+    },
+    {
+      "n": "loam mould",
+      "f": "stone",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "packed by the compactor round a tallow pattern; placed on a rime pit's floor and filled with bronze melt, which uses it up"
+    },
+    {
+      "n": "glamour gold",
+      "f": "ore",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "washed out of glamoured grit, gold a glamour once hid; set on an altar pedestal to raise Draupnir"
+    },
+    {
+      "n": "saltpetre earth",
+      "f": "mineral",
+      "src": "chain T5",
+      "st": "new",
+      "uses": "ripened on cultured nitre walls of ore crust and compost; packed into the Saltpetre Wall filler's cast-stone cells"
+    }
+  ],
+  "trios": [
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "SMI",
+        "ALC"
+      ],
+      "name": "Wootz Watering",
+      "steps": [
+        {
+          "by": "MET",
+          "t": "Graded Heating",
+          "m": "tatara and basins at three exact heats (the Metallurgist's tier 5 core)",
+          "in": [
+            "tatara steel",
+            "logs and bark",
+            "firebrick"
+          ],
+          "out": [
+            "wootz cake"
+          ],
+          "do": "Seal first-grade tatara steel with green leaves and wood chips in firebrick crucibles, take them through the three exact heats and let them cool for days into wootz cakes; a skipped heat gives slag and no watering."
+        },
+        {
+          "by": "ALC",
+          "t": "Sublimation",
+          "m": "Create spout laying the vapour on a placed cold block (the Alchemist's tier 5 core)",
+          "in": [
+            "dried salt",
+            "vitriol"
+          ],
+          "out": [
+            "sublimed salts"
+          ],
+          "do": "Boil salt with vitriol to a vapour and lay it on a cold block, where it grows the sharp salt crystal that brings out wootz's watering."
+        },
+        {
+          "by": "SMI",
+          "t": "Wire Drawing",
+          "m": "Create sequenced assembly looping a press and a mechanical saw, the draw-plate on a deployer",
+          "in": [
+            "silver"
+          ],
+          "out": [
+            "wire"
+          ],
+          "do": "Draw fine silver wire to bind the grips."
+        },
+        {
+          "by": "SMI",
+          "t": "Alchemical Etching",
+          "m": "Create sequenced assembly: a press draws the cake out a stroke at a time, a stencil is deployed and kept, the reagent is spouted, and a deployer binds the grip",
+          "in": [
+            "wootz cake",
+            "sublimed salts",
+            "vitriol",
+            "wire",
+            "living timber"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Press the cake out at a low heat so the pattern survives, then let the salt-and-vitriol reagent eat the blade under the stencil until the watering shows like water over stone, and bind a living-timber grip in silver wire."
+        }
+      ],
+      "reward": {
+        "type": "gear",
+        "what": "Watered Blades: a light wootz sabre and lance set that strike faster than any tatara blade; their watering pales when a glamoured creature comes near, so a disguised fae can't stand beside the bearer unmarked"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "SMI",
+        "PRO"
+      ],
+      "name": "Sky Iron",
+      "steps": [
+        {
+          "by": "PRO",
+          "t": "Material Bloom",
+          "m": "bloom seed (the Prospector's tier 5 core, new, a script block) bedded in a host bed of bulk ore",
+          "in": [
+            "storm-charged gem",
+            "bulk ore"
+          ],
+          "out": [
+            "starfall iron"
+          ],
+          "do": "Bed a storm-charged seed in a host bed of ore; it grows sky iron round itself up to its size and stops, and what each block drops depends on the pick."
+        },
+        {
+          "by": "MET",
+          "t": "Graded Heating",
+          "m": "tatara and basins at three exact heats (the Metallurgist's tier 5 core)",
+          "in": [
+            "iron bloom",
+            "black sand",
+            "peat charcoal"
+          ],
+          "out": [
+            "tatara steel"
+          ],
+          "do": "Take a bloom charge through the three exact heats to first-grade tatara steel for the plate's body; a skipped heat gives slag."
+        },
+        {
+          "by": "SMI",
+          "t": "Pattern Welding",
+          "m": "Create sequenced assembly with two deployers (the Smith's tier 4 core), starfall and tatara sheets laid in turn, and a press",
+          "in": [
+            "starfall iron",
+            "tatara steel"
+          ],
+          "out": [
+            "patterned billet"
+          ],
+          "do": "Fold the sky iron into the tatara steel, sheet on sheet; the fold count is fixed on the billet, and only a high count holds the sky iron's grain."
+        },
+        {
+          "by": "SMI",
+          "t": null,
+          "m": "Create mechanical crafter",
+          "in": [
+            "patterned billet",
+            "adamant",
+            "rivets"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Pierce the folded billet with a run of tapering dies and line each with adamant: a draw-plate of sky iron."
+        }
+      ],
+      "reward": {
+        "type": "modulator",
+        "what": "Ward-wire drawn through a draw-plate of folded sky iron",
+        "modulates": "SMI.strand",
+        "kind": "tool",
+        "add": "the Smith's draw-plate of starfall iron folded into tatara steel, from the Prospector's bloom seed and the Metallurgist's tatara, its dies lined with adamant",
+        "changes": "wire drawn through it comes out as ward-wire, which glamour can't cling to, for the wards and rigging of war frames; and the adamant dies barely wear",
+        "complication": "sky iron work-hardens: after every few coils the plate must rest on an annealing bed, or it cracks along its star-grain and is lost; and starfall iron comes only from bloom seeds, which stop at their size and must be broken out and reseeded"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "ART",
+        "ENC"
+      ],
+      "name": "The Bronze Giant",
+      "steps": [
+        {
+          "by": "MET",
+          "t": "Graded Heating",
+          "m": "basins at three exact heats (the Metallurgist's tier 5 core)",
+          "in": [
+            "bronze",
+            "tin",
+            "coke"
+          ],
+          "out": [
+            "bell bronze"
+          ],
+          "do": "Bring bronze and extra tin up through the three exact heats into a ringing bell bronze that carries heat without softening, for the giant's limbs; a skipped heat gives slag."
+        },
+        {
+          "by": "ART",
+          "t": null,
+          "m": "Create mechanical crafter",
+          "in": [
+            "bell bronze",
+            "clockwork movement",
+            "springs"
+          ],
+          "out": [
+            "automaton chassis"
+          ],
+          "do": "Join the bell-bronze limbs on sprung clockwork joints into a giant's frame."
+        },
+        {
+          "by": "ENC",
+          "t": "Exaltation",
+          "m": "Modest Magic altar and pedestals (the Enchanter's tier 3 core): exalted essence on the altar, a storm-charged gem and honey on the pedestals",
+          "in": [
+            "exalted essence",
+            "storm-charged gem",
+            "honey"
+          ],
+          "out": [
+            "ichor"
+          ],
+          "do": "Raise the essence one grade past exalted into ichor, the gods' blood, which holds the heat of the bolt that charged the gem."
+        },
+        {
+          "by": "ART",
+          "t": "Synthesis Inheritance",
+          "m": "automaton bench (the Artificer's tier 4 core, crafting functions)",
+          "in": [
+            "automaton chassis",
+            "ichor",
+            "rivets"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Run the ichor down the giant's single vein from neck to heel and stop it with a bronze nail at the ankle; the giant's grade comes from its limbs', its joints' and its ichor's."
+        }
+      ],
+      "reward": {
+        "type": "filler",
+        "what": "Bronze Tender: a tending filler for the largest smelting frames, a bell-bronze automaton with a vein of ichor that carries its own heat and tends the war hearths no crew can stand beside; each one speeds the frame, and pulling its heel-nail stops it for good"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "ART",
+        "PRO"
+      ],
+      "name": "Mine to Bloom",
+      "steps": [
+        {
+          "by": "PRO",
+          "t": "Regional/Fluid Drilling",
+          "m": "Create Ore Excavation drill on a deep regional vein, water drained as the working fluid; the deep vein breathes firedamp at the drill head each cycle (a script on the vein, not the drill's recipe)",
+          "in": [
+            "water"
+          ],
+          "out": [
+            "bulk ore",
+            "firedamp"
+          ],
+          "do": "Drill the deep vein. Its firedamp rises up the shaft toward the smelting floor, where lit campfires keep the tatara's charcoal dry, so a hood and a gas collector over the shaft head must carry it to a vent stack above the roof: let it drift to a campfire and it flashes, leaving carbon dioxide on the floor."
+        },
+        {
+          "by": "PRO",
+          "t": "Material Bloom",
+          "m": "bloom seed (the Prospector's tier 5 core, new, a script block) set in the drilled vein",
+          "in": [
+            "crust gems",
+            "bulk ore"
+          ],
+          "out": [
+            "adamant"
+          ],
+          "do": "Set a seed in the vein the drill opened, so ore and adamant come off the same face."
+        },
+        {
+          "by": "MET",
+          "t": "Graded Heating",
+          "m": "tatara and basins at three exact heats (the Metallurgist's tier 5 core)",
+          "in": [
+            "bulk ore",
+            "black sand",
+            "coke"
+          ],
+          "out": [
+            "tatara steel",
+            "bog slag"
+          ],
+          "do": "Smelt the drilled ore straight off the line through the three exact heats; a skipped heat gives slag."
+        },
+        {
+          "by": "ART",
+          "t": null,
+          "m": "Create crushing wheels",
+          "in": [
+            "bog slag"
+          ],
+          "out": [
+            "stone dust"
+          ],
+          "do": "Crush the tatara's slag into fill to send back down the shaft into the worked-out stopes."
+        },
+        {
+          "by": "ART",
+          "t": null,
+          "m": "the largest MMR frames (the Artificer's tier 5 core)",
+          "in": [
+            "great frame core",
+            "tatara steel",
+            "adamant",
+            "stone dust"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Raise the whole run, drill, bloom, crusher and tatara, inside one frame, with adamant drill shoes, tatara-steel rails and a slag-fill return."
+        }
+      ],
+      "reward": {
+        "type": "frame",
+        "what": "The Smelt Train: a largest frame that drills, blooms, crushes and smelts in one line and sends its slag back underground as fill; its hooded shaft must carry the vein's firedamp up a stack clear of the smelting floor's fires"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "ART",
+        "TAI"
+      ],
+      "name": "Rawhide Towers",
+      "steps": [
+        {
+          "by": "MET",
+          "t": null,
+          "m": "Create press",
+          "in": [
+            "bronze"
+          ],
+          "out": [
+            "metal sheets"
+          ],
+          "do": "Roll bronze into thin fire-plates for the seams and corners."
+        },
+        {
+          "by": "TAI",
+          "t": "Metal Felt Compacting",
+          "m": "Create compactor (the Tailor's tier 3 core)",
+          "in": [
+            "wool",
+            "metal sheets"
+          ],
+          "out": [
+            "metal felt"
+          ],
+          "do": "Shred bronze offcuts into flakes and press them with wool into a thick metal felt that holds water and won't burn through."
+        },
+        {
+          "by": "TAI",
+          "t": null,
+          "m": "bark vat (the Tailor's tier 1 core, new), the hides taken out half-tanned",
+          "in": [
+            "hides",
+            "logs and bark"
+          ],
+          "out": [
+            "leather"
+          ],
+          "do": "Half-tan fresh hides so they stay supple and drink water like a sponge."
+        },
+        {
+          "by": "ART",
+          "t": null,
+          "m": "Create mechanical crafter (the Artificer's line)",
+          "in": [
+            "living timber",
+            "metal felt",
+            "leather",
+            "metal sheets",
+            "rivets"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Clad a test tower's faces in wet hide over metal felt and rivet the bronze fire-plates along every seam."
+        }
+      ],
+      "reward": {
+        "type": "modulator",
+        "what": "Siege engines clad against fire in wet hide and bronze-shot felt",
+        "modulates": "ART.line",
+        "kind": "material",
+        "add": "the Tailor's half-tanned hides over bronze-shot metal felt, seamed with the Metallurgist's bronze fire-plates",
+        "changes": "the line's siege towers, rams and engines come off clad, shrugging off incendiaries, burning pitch and sea fire",
+        "complication": "the cladding works only wet: a spout station must soak every engine before it leaves the line and again before an attack, a dry hide burns like tinder, and soaked hides rot within weeks unless re-tanned"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "CUL",
+        "ALC"
+      ],
+      "name": "The Fire Siphon",
+      "steps": [
+        {
+          "by": "CUL",
+          "t": "Catalyst Multiplication",
+          "m": "Create deployer with a kept catalyst (the Cultivator's tier 5 core): a stand of placed pine logs, one touched with the blight cure, a right-click script spreading the bleeding through the touching logs",
+          "in": [
+            "logs and bark",
+            "blight cure"
+          ],
+          "out": [
+            "resin"
+          ],
+          "do": "Score one pine with the kept cure; as the cure spreads the whole stand weeps resin to heal itself, and the cure wears a step with every trunk."
+        },
+        {
+          "by": "ALC",
+          "t": "Amalgamation",
+          "m": "Create mixer, unheated, its basin outlet piped to a tank",
+          "in": [
+            "naphtha",
+            "resin",
+            "quicklime",
+            "brimstone"
+          ],
+          "out": [
+            "sea fire",
+            "firedamp"
+          ],
+          "do": "Wet crushed resin, quicklime and brimstone with naphtha into sea fire, which burns on water. The quicklime heats the batch and drives the naphtha's light spirit off as firedamp through the basin's outlet: tank it, or pipe it to a gas vent high on the roof, because firedamp left to gather under the stillroom roof flashes at the first lit campfire or open fire it reaches, and a flash beside a vat of sea fire is the end of the works. Keep the recipe in no book."
+        },
+        {
+          "by": "MET",
+          "t": "Graded Heating",
+          "m": "basins at three exact heats (the Metallurgist's tier 5 core)",
+          "in": [
+            "bronze",
+            "tin",
+            "coke"
+          ],
+          "out": [
+            "bell bronze"
+          ],
+          "do": "Bring bronze and extra tin through the three exact heats into a bell bronze that sea fire's heat won't soften; a skipped heat gives slag."
+        },
+        {
+          "by": "MET",
+          "t": null,
+          "m": "Create mechanical crafter",
+          "in": [
+            "bell bronze",
+            "springs",
+            "leather"
+          ],
+          "out": [
+            "bronze siphon"
+          ],
+          "do": "Bore a bell-bronze tube and fit it with a sprung leather force-pump and a reservoir."
+        },
+        {
+          "by": "ALC",
+          "t": null,
+          "m": "Create spout filling",
+          "in": [
+            "bronze siphon",
+            "sea fire"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Charge the siphon's reservoir with sea fire."
+        }
+      ],
+      "reward": {
+        "type": "gear",
+        "what": "Sea-fire Siphon: a bronze force-pump that throws a twelve-block jet of sea fire hard enough to knock attackers off ladders and wall-tops; where the jet lands on water it leaves a burning slick that closes a ford or moat for a minute; refilled at a spout"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "MET",
+        "ALC",
+        "MAS"
+      ],
+      "name": "Salvage of the Old Engines",
+      "steps": [
+        {
+          "by": "MAS",
+          "t": "Compression Molding",
+          "m": "Diesel Generators compression mould (the Mason's tier 4 core)",
+          "in": [
+            "stone dust",
+            "bone ash"
+          ],
+          "out": [
+            "cast stone"
+          ],
+          "do": "Press stone dust and bone ash into cast refractory blocks to line a tall cupola."
+        },
+        {
+          "by": "MET",
+          "t": null,
+          "m": "salvage cupola (new, a cast-stone shaft furnace, a script block that vents its fumes into the head of its flue)",
+          "in": [
+            "salvaged scrap",
+            "coke",
+            "cast stone"
+          ],
+          "out": [
+            "engine metal",
+            "argent"
+          ],
+          "do": "Melt the merchant's scrap of old engines down with coke; the lining wears away with each melt. The old gauges and bearings hold quicksilver, which comes off as argent, a very heavy gas, so the flue is built to run downhill, sealed, away from the workshop."
+        },
+        {
+          "by": "ALC",
+          "t": null,
+          "m": "condenser pit (a sump walled with packed ice at the low end of the cupola's flue; no machine: the gas engine condenses a full cell of argent beside the ice into quicksilver)",
+          "in": [
+            "argent"
+          ],
+          "out": [
+            "quicksilver"
+          ],
+          "do": "Let the argent pool against the packed-ice walls until it condenses back into quicksilver. The walls must be packed ice, which never melts: plain ice melts in the cupola's light, and then the argent creeps on along the floor into the workshop, bringing the shakes."
+        },
+        {
+          "by": "ALC",
+          "t": "Amalgamation",
+          "m": "Create mixer, unheated",
+          "in": [
+            "engine metal",
+            "quicksilver"
+          ],
+          "out": [
+            "amalgam"
+          ],
+          "do": "Wet the crushed engine metal with the recovered quicksilver: the silver and gold go into the amalgam and the base metal is left as dross."
+        },
+        {
+          "by": "MAS",
+          "t": null,
+          "m": "MMR controller with kinetic hatches (the Artificer's tier 3 core)",
+          "in": [
+            "casings",
+            "bastion stone",
+            "cast stone",
+            "glass",
+            "amalgam"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Build the cupola, its sealed flue, the packed-ice condenser pit behind glass and the parting mixers into one frame of bastion stone, the mixers proven on the first charge of amalgam."
+        }
+      ],
+      "reward": {
+        "type": "frame",
+        "what": "The Salvage Cupola: a largest frame that melts the merchant's scrap and parts its precious metals with quicksilver it wins back from its own fumes, its flue running down to a pit walled with packed ice where the cupola's argent condenses"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "SMI",
+        "ART",
+        "TAI"
+      ],
+      "name": "The Escalade",
+      "steps": [
+        {
+          "by": "SMI",
+          "t": "Galvanization",
+          "m": "Create sequenced assembly: a spout coats, a press bonds (the Smith's tier 5 core)",
+          "in": [
+            "metal sheets",
+            "metal broth"
+          ],
+          "out": [
+            "galvanized plate"
+          ],
+          "do": "Coat hook stock in metal broth and press the coat on, so the hooks never rust on a wet wall."
+        },
+        {
+          "by": "SMI",
+          "t": "Quenching",
+          "m": "Create spout over the placed hot billet (the Smith's tier 3 core)",
+          "in": [
+            "steel",
+            "brine"
+          ],
+          "out": [
+            "springs"
+          ],
+          "do": "Quench glowing steel in brine for the throwing springs; too slow and they come out soft."
+        },
+        {
+          "by": "TAI",
+          "t": "Gilding",
+          "m": "Create deployer laying leaf (the Tailor's tier 5 core)",
+          "in": [
+            "metal leaf",
+            "spider silk"
+          ],
+          "out": [
+            "gold thread"
+          ],
+          "do": "Lay metal leaf over spider silk into a gold-shot line as thin as a whisper and as strong as rope."
+        },
+        {
+          "by": "ART",
+          "t": "Synthesis Inheritance",
+          "m": "automaton bench (the Artificer's tier 4 core, crafting functions)",
+          "in": [
+            "galvanized plate",
+            "springs",
+            "gold thread",
+            "clockwork movement"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Build a spring-thrown grapnel of galvanized hooks on the gold-shot line, reeled by a clockwork windlass at the belt; its reach comes from its springs' grade and its hold from its hooks'."
+        }
+      ],
+      "reward": {
+        "type": "gear",
+        "what": "Escalade Grapnel: a spring-thrown grapnel of galvanized hooks on a gold-shot silk line, reeled in by a clockwork windlass that hauls its wearer up any wall"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "SMI",
+        "CUL",
+        "ENC"
+      ],
+      "name": "Nailed Ironwood",
+      "steps": [
+        {
+          "by": "SMI",
+          "t": "Wire Drawing",
+          "m": "Create sequenced assembly looping a press and a mechanical saw, the draw-plate on a deployer",
+          "in": [
+            "cold iron"
+          ],
+          "out": [
+            "wire"
+          ],
+          "do": "Draw cold iron into thick nail rod."
+        },
+        {
+          "by": "SMI",
+          "t": null,
+          "m": "Create press",
+          "in": [
+            "wire"
+          ],
+          "out": [
+            "rivets"
+          ],
+          "do": "Cut the rod and strike a head on each length: cold-iron nails."
+        },
+        {
+          "by": "ENC",
+          "t": "Exaltation",
+          "m": "Modest Magic altar and pedestals (the Enchanter's tier 3 core): the nails on the altar, exalted essence and a storm-charged gem on the pedestals",
+          "in": [
+            "rivets",
+            "exalted essence",
+            "storm-charged gem"
+          ],
+          "out": [
+            "binding nails"
+          ],
+          "do": "Raise the nails a grade with a binding laid in them, so whatever they hold, they hold for good."
+        },
+        {
+          "by": "CUL",
+          "t": null,
+          "m": "Create deployer, item application onto a placed living-timber trunk in the grove",
+          "in": [
+            "binding nails",
+            "living timber"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Drive a ring of binding nails into a standing living-timber tree; a random-tick script on the nailed trunk sets its heart, block by block over many days, as hard as bronze."
+        }
+      ],
+      "reward": {
+        "type": "modulator",
+        "what": "Ironwood, hard as bronze, from nailed grove trees",
+        "modulates": "CUL.grove",
+        "kind": "tool",
+        "add": "the Smith's cold-iron nails, raised by the Enchanter into binding nails, driven in a ring into a standing tree",
+        "changes": "a nailed tree's heartwood sets into ironwood (a random-tick script turns the trunk's log blocks over many days), timber hard as bronze, for war frames, siege engines and gate beams",
+        "complication": "a nailed tree bears no fruit or seed and nothing grows in its shade; the binding works out of each nail as the heart sets, so every felling needs a fresh ring, and a tree felled before its heart has set gives only plain wood"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "SMI",
+        "CUL",
+        "MAS"
+      ],
+      "name": "Shoeing the Stakes",
+      "steps": [
+        {
+          "by": "CUL",
+          "t": "Solar Activation",
+          "m": "basin on a sunlight heat (the Cultivator's tier 4 core), a mixer recipe",
+          "in": [
+            "logs and bark",
+            "compost"
+          ],
+          "out": [
+            "living timber"
+          ],
+          "do": "Cure oak stakes under open sky until they are living timber that splits no ram; the basin works only by day."
+        },
+        {
+          "by": "SMI",
+          "t": "Galvanization",
+          "m": "Create sequenced assembly: a spout coats, a press bonds (the Smith's tier 5 core)",
+          "in": [
+            "metal sheets",
+            "metal broth"
+          ],
+          "out": [
+            "galvanized plate"
+          ],
+          "do": "Coat iron bands and point-shoes in metal broth and press the coat on."
+        },
+        {
+          "by": "MAS",
+          "t": "Congelation",
+          "m": "Create compactor on a chill heat (the Mason's tier 5 core), cold blocks under the basin",
+          "in": [
+            "stone dust",
+            "quicklime",
+            "water"
+          ],
+          "out": [
+            "bastion stone"
+          ],
+          "do": "Set a stone slurry into footing blocks; the chill must hold until they set."
+        },
+        {
+          "by": "SMI",
+          "t": null,
+          "m": "Create mechanical crafter",
+          "in": [
+            "living timber",
+            "galvanized plate",
+            "bastion stone",
+            "rivets"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Shoe each stake's point, band it twice, and seat it in a bastion-stone footing whose dressed face makes a ram glance off."
+        }
+      ],
+      "reward": {
+        "type": "filler",
+        "what": "Shod Palisade: a fortification filler for war frames, living-timber stakes shod and banded in galvanized iron on a bastion-stone footing; it takes siege damage for the frame and rams glance off it"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "SMI",
+        "ALC",
+        "MAS"
+      ],
+      "name": "The Lost Wax",
+      "steps": [
+        {
+          "by": "ALC",
+          "t": null,
+          "m": "Create mixer, heated",
+          "in": [
+            "bronze",
+            "tin",
+            "sublimed salts"
+          ],
+          "out": [
+            "bronze melt"
+          ],
+          "do": "Melt bronze with extra tin under a flux of sublimed salts, so the casting runs clean and fills every line of the pattern."
+        },
+        {
+          "by": "MAS",
+          "t": null,
+          "m": "Create compactor",
+          "in": [
+            "clay",
+            "tallow"
+          ],
+          "out": [
+            "loam mould"
+          ],
+          "do": "Model gate panels and bells in tallow and pack loam hard round each pattern."
+        },
+        {
+          "by": "SMI",
+          "t": "Ice Mold Casting",
+          "m": "Create spout filling each placed loam mould where it stands on the floor of a rime pit (a spout handler), using the mould up",
+          "in": [
+            "loam mould",
+            "bronze melt",
+            "rime"
+          ],
+          "out": [
+            "bell bronze"
+          ],
+          "do": "Pour the melt into the loam; the tallow runs out as the bronze runs in, and the mould is broken off the casting. Warmth or light near a waiting mould melts its pattern early and spoils it (a random-tick script) unless rime lies against it; rime sinks, so moulds on the pit floor sit in it, and the pit is kept apart from open fire and lava, which turn rime to steam."
+        },
+        {
+          "by": "MAS",
+          "t": null,
+          "m": "MMR controller with kinetic hatches (the Artificer's tier 3 core)",
+          "in": [
+            "casings",
+            "bell bronze",
+            "bastion stone",
+            "firebrick"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Build the foundry, its mould press, rime pit, melting hearth and casting floor, into one frame on bastion-stone piers, and hang its first cast doors between them."
+        }
+      ],
+      "reward": {
+        "type": "frame",
+        "what": "The Lost-wax Foundry: a largest war frame that packs, fills and breaks a loam mould every run, casting gates, bells and siege fittings in bell bronze; its waiting moulds keep only in a pit of pooled rime"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "SMI",
+        "ENC",
+        "PRO"
+      ],
+      "name": "The Dripping Ring",
+      "steps": [
+        {
+          "by": "PRO",
+          "t": "Glamour Stripping",
+          "m": "Create fan, washing (the Prospector's tier 1 core), after crushing wheels grind the ore to glamoured grit",
+          "in": [
+            "glamoured ore"
+          ],
+          "out": [
+            "glamour gold"
+          ],
+          "do": "Wash out the stream gold that a glamour once hid: only such gold will take the charm."
+        },
+        {
+          "by": "SMI",
+          "t": "Wire Drawing",
+          "m": "Create sequenced assembly looping a press and a mechanical saw, the draw-plate on a deployer",
+          "in": [
+            "electrum"
+          ],
+          "out": [
+            "wire"
+          ],
+          "do": "Draw electrum into a heavy rod."
+        },
+        {
+          "by": "SMI",
+          "t": "Pattern Welding",
+          "m": "Create sequenced assembly with two deployers (the Smith's tier 4 core), electrum rod and metal leaf laid in turn, and a press",
+          "in": [
+            "wire",
+            "metal leaf"
+          ],
+          "out": [
+            "patterned billet"
+          ],
+          "do": "Fold leaf into the rod and twist it, nine folds and no more; the fold count is fixed on the billet."
+        },
+        {
+          "by": "ENC",
+          "t": "Exaltation",
+          "m": "Modest Magic altar and pedestals (the Enchanter's tier 3 core): the twisted ring on the altar, the glamour gold, exalted essence and a storm-charged gem on the pedestals",
+          "in": [
+            "patterned billet",
+            "glamour gold",
+            "exalted essence",
+            "storm-charged gem"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Raise the twisted ring a grade with the glamour gold laid round it, so the gold's old glamour wakes in the ring."
+        }
+      ],
+      "reward": {
+        "type": "gear",
+        "what": "Draupnir: an electrum arm-ring that drips eight nuggets of raw gold every ninth night (a moon-phase script), as long as it is worn"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "ART",
+        "CUL",
+        "ALC"
+      ],
+      "name": "Hardtack and Brine",
+      "steps": [
+        {
+          "by": "CUL",
+          "t": "Solar Activation",
+          "m": "basin on a sunlight heat (the Cultivator's tier 4 core), a mixer recipe",
+          "in": [
+            "logs and bark",
+            "compost"
+          ],
+          "out": [
+            "living timber"
+          ],
+          "do": "Season cask staves into living timber under open sky; they never warp or let brine through."
+        },
+        {
+          "by": "ALC",
+          "t": "Sublimation",
+          "m": "Create spout laying the vapour on a placed cold block (the Alchemist's tier 5 core)",
+          "in": [
+            "dried salt",
+            "brine"
+          ],
+          "out": [
+            "sublimed salts"
+          ],
+          "do": "Boil brine to a vapour and grow a curing salt finer than any sea salt on a cold block."
+        },
+        {
+          "by": "ART",
+          "t": "Synthesis Inheritance",
+          "m": "automaton bench (the Artificer's tier 4 core, crafting functions)",
+          "in": [
+            "living timber",
+            "clockwork movement",
+            "springs"
+          ],
+          "out": [
+            "automaton chassis"
+          ],
+          "do": "Build cooper automata that raise, hoop and fill casks; each one's grade comes from its staves' and its movement's."
+        },
+        {
+          "by": "ART",
+          "t": null,
+          "m": "the largest MMR frames (the Artificer's tier 5 core)",
+          "in": [
+            "great frame core",
+            "automaton chassis",
+            "firebrick",
+            "sublimed salts"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Raise bakehouse ovens of firebrick, brine pans charged with curing salt and the cooper automata's cask line inside one frame."
+        }
+      ],
+      "reward": {
+        "type": "frame",
+        "what": "The Provision Works: a largest frame that bakes fae-grain hardtack, cures meat in sublimed salt and casks both by cooper automata, feeding the muster"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "ART",
+        "ENC",
+        "PRO"
+      ],
+      "name": "The Divining Orrery",
+      "steps": [
+        {
+          "by": "PRO",
+          "t": "Crust Formation",
+          "m": "Create Mechanical Extruder (the Prospector's tier 4 core), then crushing wheels",
+          "in": [
+            "ore liquor",
+            "water"
+          ],
+          "out": [
+            "crust gems"
+          ],
+          "do": "Grow crust where the vein's liquor meets water and crush out the gems for the orrery's planets."
+        },
+        {
+          "by": "ENC",
+          "t": "Storm Charging",
+          "m": "storm frame (the Enchanter's tier 4 core, MMR: thunder requirement, a lightning rod in the structure)",
+          "in": [
+            "crust gems"
+          ],
+          "out": [
+            "storm-charged gem"
+          ],
+          "do": "Charge each planet-stone under a thunderstorm; the bolt sets it glowing with its star's light."
+        },
+        {
+          "by": "PRO",
+          "t": "Wafer Cutting",
+          "m": "Create mechanical saw",
+          "in": [
+            "storm-charged gem"
+          ],
+          "out": [
+            "crystal wafers"
+          ],
+          "do": "Slice the charged stones along their grain into thin planet-eyes that show each night's sign."
+        },
+        {
+          "by": "ART",
+          "t": "Synthesis Inheritance",
+          "m": "automaton bench (the Artificer's tier 4 core, crafting functions)",
+          "in": [
+            "clockwork movement",
+            "crystal wafers",
+            "electrum"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Build the orrery of the fae sky on an electrum clockwork; how many signs it can read comes from its movement's and its planet-eyes' grades."
+        }
+      ],
+      "reward": {
+        "type": "modulator",
+        "what": "Altar infusions guided by the fae stars",
+        "modulates": "ENC.infusion",
+        "kind": "structure",
+        "add": "the Artificer's clockwork orrery of storm-charged crust-gem planets, cut by the Prospector, which each night gives that night's sign as a sign token (a script)",
+        "changes": "star-bound altar infusions take the night's sign token on a pedestal as an offering, so results the altar can't make otherwise can be had, each on the nights of its own sign",
+        "complication": "a sign token spoils at dawn (a script), so its rite must be run the night it is drawn; and the orrery must be wound daily and realigned at every moon phase, or it gives a false sign whose token no rite will take"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "ART",
+        "TAI",
+        "MAS"
+      ],
+      "name": "The Field Workshops",
+      "steps": [
+        {
+          "by": "TAI",
+          "t": "Metal Weaving",
+          "m": "Create mechanical crafter, lattice (the Tailor's tier 2 core)",
+          "in": [
+            "linen thread",
+            "wool"
+          ],
+          "out": [
+            "canvas"
+          ],
+          "do": "Weave heavy canvas for the workshop awnings."
+        },
+        {
+          "by": "MAS",
+          "t": "Compression Molding",
+          "m": "Diesel Generators compression mould (the Mason's tier 4 core)",
+          "in": [
+            "stone dust",
+            "quicklime"
+          ],
+          "out": [
+            "cast stone"
+          ],
+          "do": "Press cast-stone footings and bench tops that can be laid down anywhere behind the line."
+        },
+        {
+          "by": "ART",
+          "t": "Synthesis Inheritance",
+          "m": "automaton bench (the Artificer's tier 4 core, crafting functions)",
+          "in": [
+            "clockwork movement",
+            "springs",
+            "metal sheets"
+          ],
+          "out": [
+            "automaton chassis"
+          ],
+          "do": "Build clockwork menders that plane, rivet and patch; each one's skill comes from its movement's grade."
+        },
+        {
+          "by": "TAI",
+          "t": null,
+          "m": "Create mechanical crafter",
+          "in": [
+            "canvas",
+            "cast stone",
+            "automaton chassis",
+            "rope"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Pitch each mender's awning over a cast-stone bench and guy it down."
+        }
+      ],
+      "reward": {
+        "type": "filler",
+        "what": "Mender's Bench: a repair filler for war frames; a canvas-roofed bench with a clockwork mender that patches the frame's siege damage between runs"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "CUL",
+        "ALC",
+        "PRO"
+      ],
+      "name": "The Nitre Cellar",
+      "steps": [
+        {
+          "by": "PRO",
+          "t": "Crust Formation",
+          "m": "Create Mechanical Extruder (the Prospector's tier 4 core)",
+          "in": [
+            "ore liquor",
+            "water"
+          ],
+          "out": [
+            "ore crust"
+          ],
+          "do": "Grow a porous crust like the nitre-crusted walls of the deep caves, to face the cellar's walls."
+        },
+        {
+          "by": "ALC",
+          "t": null,
+          "m": "Diesel Generators bulk fermenting tank on a warm heat (the Alchemist's tier 3 core)",
+          "in": [
+            "compost",
+            "ore culture",
+            "water"
+          ],
+          "out": [
+            "bog culture"
+          ],
+          "do": "Breed the cave culture on compost until it turns to a nitre-making strain."
+        },
+        {
+          "by": "CUL",
+          "t": "Bacterial Cultivation",
+          "m": "nitre walls: host blocks of ore crust packed with compost, touching the culture, converting on random ticks; a script on the ripening walls breathes their rot gas into the cellar",
+          "in": [
+            "bog culture",
+            "ore crust",
+            "compost"
+          ],
+          "out": [
+            "saltpetre earth",
+            "bog miasma",
+            "carbon dioxide"
+          ],
+          "do": "Seed the walls with the culture and let it spread block to block until the earth on them is ripe with saltpetre. Both rot gases sink and pool from the floor up, so the cellar floor is a scaffolding grate (gas passes through it) over a sump with a gas collector: the gas falls through the grate while the workers stand above it, and a cellar without a sump fills to head height."
+        },
+        {
+          "by": "ALC",
+          "t": null,
+          "m": "Create mechanical crafter",
+          "in": [
+            "saltpetre earth",
+            "potash",
+            "cast stone"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Pack the ripe earth into cast-stone cells with potash lye trays below, to leach and ripen saltpetre inside a frame's walls."
+        }
+      ],
+      "reward": {
+        "type": "filler",
+        "what": "Saltpetre Wall: a war-chemistry filler for powder frames; cast-stone cells of cultured earth that ripen saltpetre in the walls and breathe bog miasma and carbon dioxide while they do, so each needs a grated sump below it to carry the rot gas off"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "CUL",
+        "ENC",
+        "TAI"
+      ],
+      "name": "The Swan Shirts",
+      "steps": [
+        {
+          "by": "CUL",
+          "t": "Bacterial Cultivation",
+          "m": "retting pond: placed churchyard flax sheaves (host blocks) touching a bog culture, converting on random ticks",
+          "in": [
+            "flax",
+            "bog culture"
+          ],
+          "out": [
+            "linen thread"
+          ],
+          "do": "Ret churchyard flax in a culture pond; the sheaves turn block by block and come away as fine, silent thread."
+        },
+        {
+          "by": "TAI",
+          "t": "Metal Weaving",
+          "m": "Create mechanical crafter, lattice (the Tailor's tier 2 core)",
+          "in": [
+            "linen thread"
+          ],
+          "out": [
+            "linen cloth"
+          ],
+          "do": "Weave the shirts without a word spoken, and leave the last sleeve unfinished."
+        },
+        {
+          "by": "ENC",
+          "t": "Spirit Drawing",
+          "m": "Create fan, haunting (the Enchanter's tier 2 core)",
+          "in": [
+            "feather"
+          ],
+          "out": [
+            "essence"
+          ],
+          "do": "Draw the swan out of shed swan feathers."
+        },
+        {
+          "by": "ENC",
+          "t": "Lunar Activation",
+          "m": "swan loom (MMR on the Artificer's tier 3 controller: night and clear-sky requirements, a function reading the moon's phase and checking that zephyr fills the open cells of the loom's hall)",
+          "in": [
+            "linen cloth",
+            "essence",
+            "feather",
+            "zephyr"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Bind the swan's essence and feathers into the shirts under a full moon, in a hall filled with zephyr vented in from a tank. Zephyr rises fast and escapes through any gap in the roof, and lava turns it to steam, so the hall is roofed tight and the loom stops whenever its zephyr thins out."
+        }
+      ],
+      "reward": {
+        "type": "gear",
+        "what": "Swanwing Shirt: slow falling and swift swimming; the unfinished sleeve leaves one arm a swan's wing, which can't hold a shield"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "CUL",
+        "PRO",
+        "TAI"
+      ],
+      "name": "Gabions",
+      "steps": [
+        {
+          "by": "CUL",
+          "t": null,
+          "m": "a Dynamic Trees willow grove, felled and replanted",
+          "in": [
+            "willow",
+            "compost"
+          ],
+          "out": [
+            "logs and bark"
+          ],
+          "do": "Fell young willows for long, live withies and replant the stools' place."
+        },
+        {
+          "by": "TAI",
+          "t": "Metal Weaving",
+          "m": "Create mechanical crafter, lattice (the Tailor's tier 2 core)",
+          "in": [
+            "logs and bark",
+            "wire"
+          ],
+          "out": [
+            "mesh"
+          ],
+          "do": "Weave the withies round wire stakes into tall gabion baskets."
+        },
+        {
+          "by": "PRO",
+          "t": "Glamour Stripping",
+          "m": "Create fan, washing (the Prospector's tier 1 core), after crushing wheels grind the ore to glamoured grit",
+          "in": [
+            "glamoured ore"
+          ],
+          "out": [
+            "glamour residue",
+            "gravel"
+          ],
+          "do": "Wash the sluice's ore; its rubble and its glamour residue are the gabion fill."
+        },
+        {
+          "by": "CUL",
+          "t": "Catalyst Multiplication",
+          "m": "Create deployer with a kept catalyst (the Cultivator's tier 5 core): a wall of placed, filled gabions, one touched with the blight cure, a right-click script quickening the willow through the touching baskets",
+          "in": [
+            "mesh",
+            "gravel",
+            "glamour residue",
+            "blight cure"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Fill the baskets with rubble shot with glamour residue, stand them in a wall and touch one with the cure: the willow in every basket roots and sprouts, binding the wall into one living hedge of stone."
+        }
+      ],
+      "reward": {
+        "type": "filler",
+        "what": "Gabion Wall: a cheap fortification filler of willow baskets filled with sluice rubble that root together; the glamour residue in the fill makes it pass for a hedge to fae eyes, so fae siege engines aim elsewhere first, and damaged baskets regrow their weave"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "ALC",
+        "ENC",
+        "MAS"
+      ],
+      "name": "The Breathing Vault",
+      "steps": [
+        {
+          "by": "MAS",
+          "t": "Wafer Cutting",
+          "m": "Create mechanical saw",
+          "in": [
+            "bastion stone"
+          ],
+          "out": [
+            "stone wafers"
+          ],
+          "do": "Saw bastion stone into thin, true courses: the living stone."
+        },
+        {
+          "by": "ALC",
+          "t": "Sublimation",
+          "m": "Create spout laying the vapour on a placed cold block (the Alchemist's tier 5 core)",
+          "in": [
+            "lead",
+            "vitriol"
+          ],
+          "out": [
+            "sublimed salts"
+          ],
+          "do": "Sublime a lead salt into crystal plates for the courses of dead metal."
+        },
+        {
+          "by": "ENC",
+          "t": null,
+          "m": "Create mixer, heated",
+          "in": [
+            "glamour motes",
+            "exalted essence",
+            "ethanol"
+          ],
+          "out": [
+            "glimmermist"
+          ],
+          "do": "Boil motes and essence in spirit into glimmermist, piped off through the basin's outlet."
+        },
+        {
+          "by": "ENC",
+          "t": "Vapour Infusion",
+          "m": "vapour chamber: an open pipe end sprays glimmermist into the sealed vault (the Enchanter's tier 5 core)",
+          "in": [
+            "glimmermist",
+            "stone wafers",
+            "sublimed salts"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Lay the vault in courses, stone and salt in exact turn, and prime it once with glimmermist until the courses take the glamour and begin to breathe it themselves."
+        }
+      ],
+      "reward": {
+        "type": "modulator",
+        "what": "Glimmermist breathed by a layered vault, piped to the vapour chambers",
+        "modulates": "ENC.glamour",
+        "kind": "structure",
+        "add": "a breathing vault: the Mason's thin bastion-stone courses alternating exactly with the Alchemist's sublimed lead-salt courses, primed once with the Enchanter's glimmermist",
+        "changes": "the vault breathes glimmermist into its sealed core day and night (a script); a gas collector under its roof gathers the mist and pipes it to the vapour chambers, so vapour warding needs no motes and essence boiled in a mixer",
+        "complication": "the mist rises, so the vault must be roofed tight and its collector hung under the roof; bog miasma or reek that seeps in sours the mist layer by layer; one course out of turn and the vault drains its mist instead of breathing it"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "ENC",
+        "TAI",
+        "MAS"
+      ],
+      "name": "Raising the Hollow Hill",
+      "steps": [
+        {
+          "by": "MAS",
+          "t": "Congelation",
+          "m": "Create compactor on a chill heat (the Mason's tier 5 core), cold blocks under the basin",
+          "in": [
+            "stone dust",
+            "quicklime",
+            "water"
+          ],
+          "out": [
+            "bastion stone"
+          ],
+          "do": "Set bastion stone for a chamber corbelled course on course to a point."
+        },
+        {
+          "by": "TAI",
+          "t": "Metal Weaving",
+          "m": "Create mechanical crafter, lattice (the Tailor's tier 2 core)",
+          "in": [
+            "glowworm silk",
+            "gold thread"
+          ],
+          "out": [
+            "canvas"
+          ],
+          "do": "Weave glowworm silk shot with gold into veil hangings that shine faintly in the dark under the hill."
+        },
+        {
+          "by": "ENC",
+          "t": "Exaltation",
+          "m": "Modest Magic altar and pedestals (the Enchanter's tier 3 core): the door stone on the altar, exalted essence and stardust on the pedestals",
+          "in": [
+            "bastion stone",
+            "exalted essence",
+            "stardust"
+          ],
+          "out": [
+            "warded work"
+          ],
+          "do": "Raise the door stone a grade into a ward stone for the mound's door."
+        },
+        {
+          "by": "MAS",
+          "t": null,
+          "m": "MMR controller with kinetic hatches (the Artificer's tier 3 core), a function reading the moon's phase (new and full moon only)",
+          "in": [
+            "casings",
+            "bastion stone",
+            "canvas",
+            "warded work"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Raise the mound over the hung chamber, bring the veil looms and the ward altar inside, and set the warded door stone."
+        }
+      ],
+      "reward": {
+        "type": "frame",
+        "what": "The Hollow Hill: a largest frame inside a fae mound, where the fae host keeps court among its veil looms and ward altar; on the fae's nights (new and full moon, a moon-phase function) the mound's door opens and the frame turns war goods fed to it into a band of fae allies that rides with the muster until dawn, an MMR entity result; on other nights the door stays shut and the goods wait in its stores"
+      }
+    },
+    {
+      "tier": 5,
+      "trio": [
+        "PRO",
+        "TAI",
+        "MAS"
+      ],
+      "name": "Slingstones",
+      "steps": [
+        {
+          "by": "PRO",
+          "t": "Material Bloom",
+          "m": "bloom seed (the Prospector's tier 5 core, new, a script block) bedded in a host bed of bulk ore",
+          "in": [
+            "crust gems",
+            "bulk ore"
+          ],
+          "out": [
+            "starfall iron"
+          ],
+          "do": "Grow sky iron round a seed for the shot's cores; it stops at its size and must be broken out and reseeded."
+        },
+        {
+          "by": "MAS",
+          "t": "Compression Molding",
+          "m": "Diesel Generators compression mould (the Mason's tier 4 core)",
+          "in": [
+            "stone dust",
+            "starfall iron"
+          ],
+          "out": [
+            "cast stone"
+          ],
+          "do": "Press stone dust round a sky-iron core into heavy, true sling shot."
+        },
+        {
+          "by": "TAI",
+          "t": "Gilding",
+          "m": "Create deployer laying leaf (the Tailor's tier 5 core)",
+          "in": [
+            "metal leaf",
+            "linen thread"
+          ],
+          "out": [
+            "gold thread"
+          ],
+          "do": "Lay leaf over linen into gold thread for the cradle's stitching."
+        },
+        {
+          "by": "TAI",
+          "t": "Alchemical Etching",
+          "m": "Create sequenced assembly: a stencil deployed and kept, then the reagent spouted (the Tailor's tier 4 core)",
+          "in": [
+            "linen cloth",
+            "vitriol"
+          ],
+          "out": [
+            "patterned cloth"
+          ],
+          "do": "Etch ward knots into the cloth of the sling's cradle, one stencil for the whole muster."
+        },
+        {
+          "by": "TAI",
+          "t": null,
+          "m": "crafting table",
+          "in": [
+            "patterned cloth",
+            "leather",
+            "gold thread",
+            "living timber",
+            "cast stone"
+          ],
+          "out": [
+            "reward"
+          ],
+          "do": "Stitch the etched cradle to leather cords in gold thread, bind them to a living-timber staff and fill a shot bag."
+        }
+      ],
+      "reward": {
+        "type": "gear",
+        "what": "Glamourbane Sling: a staff-sling with a ward-knotted cradle and a bag of cast-stone shot, each pressed round a sky-iron core; a stone that strikes a glamoured creature breaks its glamour"
+      }
+    }
+  ]
+}

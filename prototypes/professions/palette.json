@@ -1,0 +1,1614 @@
+{
+  "about": "Stage 0 of the professions redo (the author's go-ahead, 2026-11-18): the shared core of every primary tier and the materials palette, for the author's cuts before any chain is written. Design names only, no registry IDs. 'pack' means the item already exists in the pack or an installed mod (per the materials draft's checked IDs and the B-017 slice); 'new' means it would be added; 'gas' means one of the gases of B-034, still changing. Rendered into knowledge/systems/profession-palette.md by palette.js.",
+  "rules": [
+    "A shared core opens every primary tier: the machine every player builds and the technique every player learns before the fork. Both paths and every later chain may rely on it.",
+    "A tier-n primary path may use any profession's shared cores and products from tiers below n, the merchant's goods from tier 2 on, raw world materials, and its own tier's core. Never another path's own machines.",
+    "Pair and trio chains in tier n may use the cores and products of their professions up to tier n, and any profession's from below n.",
+    "Every material comes from this palette. A new material needs at least two planned uses, so materials are reused recombinatorially rather than made for one recipe."
+  ],
+  "cores": {
+    "MET": [
+      {
+        "tier": 1,
+        "machines": [
+          "bloomery (new, hand-built of clay, burning charcoal or peat)",
+          "Diesel Generators hammer"
+        ],
+        "technique": null,
+        "teaches": "Smelt bog ore in the bloomery into an iron bloom and slag, then hammer the bloom into bog iron.",
+        "founds": "The Bloom",
+        "makes": [
+          "iron bloom",
+          "bog slag",
+          "bog iron"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create mixer and basin over a bone-ash bed"
+        ],
+        "technique": "Cupellation",
+        "teaches": "Part lead from silver on an absorbent bed that drinks the base metal.",
+        "founds": "Parting the Silver",
+        "makes": [
+          "silver",
+          "lead",
+          "litharge"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "cementation chest (new, script block over heat)"
+        ],
+        "technique": "Cementation",
+        "teaches": "Pack bars in peat charcoal and leave them sealed until carbon creeps in.",
+        "founds": null,
+        "makes": [
+          "blister steel"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "cold basin (Create Heat JS cold heat from cold blocks or pooled rime)"
+        ],
+        "technique": "Cold Metal Processing",
+        "teaches": "Work a metal that hearth heat ruins, over cold blocks or pooled rime.",
+        "founds": null,
+        "makes": [
+          "sidhe-silver"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "tatara (new, a clay furnace broken open each run)",
+          "basins at three exact heats"
+        ],
+        "technique": "Graded Heating",
+        "teaches": "Take a charge through several exact heats in order; a skipped heat gives slag.",
+        "founds": null,
+        "makes": [
+          "tatara steel"
+        ]
+      }
+    ],
+    "SMI": [
+      {
+        "tier": 1,
+        "machines": [
+          "Diesel Generators hammer",
+          "campfire",
+          "crafting table"
+        ],
+        "technique": null,
+        "teaches": "Cold-hammer native nuggets into sheets with the hammer, anneal work-hardened metal at a campfire, and make rivets.",
+        "founds": null,
+        "makes": [
+          "rivets"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create press",
+          "Create mechanical saw",
+          "Create deployer holding a draw-plate (new, wears out)",
+          "sequenced assembly"
+        ],
+        "technique": "Wire Drawing",
+        "teaches": "Loop a rod through press and cut until it's wire; the draw-plate wears.",
+        "founds": "The Strand",
+        "makes": [
+          "wire"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "Create spout over a placed hot billet"
+        ],
+        "technique": "Quenching",
+        "teaches": "Pour a quench onto a glowing billet within seconds; the fluid decides the temper.",
+        "founds": "The Quench",
+        "makes": [
+          "springs"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "sequenced assembly with two deployers"
+        ],
+        "technique": "Pattern Welding",
+        "teaches": "Alternate two sheets and press, fold after fold; the loop count is the fold count.",
+        "founds": null,
+        "makes": [
+          "patterned billet"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "sequenced assembly: spout and press"
+        ],
+        "technique": "Galvanization",
+        "teaches": "Coat a part and press the coat on, so it resists wear and glamour.",
+        "founds": null,
+        "makes": [
+          "galvanized plate"
+        ]
+      }
+    ],
+    "ART": [
+      {
+        "tier": 1,
+        "machines": [
+          "Create water wheel",
+          "Create millstone",
+          "hand crank"
+        ],
+        "technique": null,
+        "teaches": "Run a lone millstone from a water wheel.",
+        "founds": null,
+        "makes": [
+          "andesite alloy",
+          "shafts",
+          "cogs"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create deployer",
+          "mechanical crafter",
+          "Schematicannon"
+        ],
+        "technique": "Magnetization",
+        "teaches": "A deployer holds a lodestone against a placed block and keeps it; the block takes a pull.",
+        "founds": "The Line",
+        "makes": [
+          "lodestone needle"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "MMR controller",
+          "MMR Create kinetic hatches"
+        ],
+        "technique": "Sympathetic Resonance",
+        "teaches": "Make hatches in matched pairs that only work together; the first module frame.",
+        "founds": "The Frame",
+        "makes": [
+          "twinned hatches"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "automaton bench (new, crafting functions)"
+        ],
+        "technique": "Synthesis Inheritance",
+        "teaches": "Build a machine whose grade comes from its parts' grades.",
+        "founds": null,
+        "makes": [
+          "automaton chassis",
+          "clockwork movement"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "the largest MMR frames"
+        ],
+        "technique": null,
+        "teaches": "Raise a whole chain inside one frame.",
+        "founds": null,
+        "makes": [
+          "great frame core"
+        ]
+      }
+    ],
+    "CUL": [
+      {
+        "tier": 1,
+        "machines": [
+          "Dynamic Trees grove",
+          "Diesel Generators basin fermenting (compost)"
+        ],
+        "technique": "Putrefaction",
+        "teaches": "Grow trees from seed, cut peat, and rot green waste in a dark, cold basin.",
+        "founds": "The Grove; The Bog",
+        "makes": [
+          "compost",
+          "peat turf",
+          "rowan wood and berries"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "AgriCraft crop sticks, analyzer and soils"
+        ],
+        "technique": null,
+        "teaches": "Cross-breed crops for stats and mutations on made soil.",
+        "founds": "The Bred Crop",
+        "makes": [
+          "fae grain"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "host blocks beside a culture (random-tick conversion)",
+          "AgriCraft crops over an ore block"
+        ],
+        "technique": "Bacterial Cultivation",
+        "teaches": "A culture converts its host block by block; crops rooted over ore take it up.",
+        "founds": null,
+        "makes": [
+          "bog culture",
+          "ore ash",
+          "latex"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "basin on a sunlight heat",
+          "Create deployer feeding fertilizer"
+        ],
+        "technique": "Solar Activation",
+        "teaches": "Grow and cure only by day under open sky; feed fertilizer-locked crops.",
+        "founds": null,
+        "makes": [
+          "living timber"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "Create deployer with a kept catalyst"
+        ],
+        "technique": "Catalyst Multiplication",
+        "teaches": "Touch one block of a cluster with a cure, and it spreads through the rest.",
+        "founds": null,
+        "makes": [
+          "blight cure"
+        ]
+      }
+    ],
+    "ALC": [
+      {
+        "tier": 1,
+        "machines": [
+          "Create mixer and basin, unheated",
+          "Amendments cauldron (hand)"
+        ],
+        "technique": "Amalgamation",
+        "teaches": "Wet a crushed source with a binder fluid until they make one soft amalgam.",
+        "founds": "The Amalgam",
+        "makes": [
+          "quicksilver",
+          "amalgam",
+          "tallow"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Diesel Generators distillation tower",
+          "Create mixer, heated (asphalt from gravel, sand and crude oil)"
+        ],
+        "technique": "Distillation Separation",
+        "teaches": "Split one mixed fluid into fractions by height in the tower; mix gravel, sand and crude oil, heated, into asphalt.",
+        "founds": "The Still",
+        "makes": [
+          "naphtha",
+          "asphalt"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "Diesel Generators bulk fermenting tank on a warm heat"
+        ],
+        "technique": "Bioleaching",
+        "teaches": "Feed crushed ore to a living culture that leaves it dissolved in a broth.",
+        "founds": null,
+        "makes": [
+          "ore culture",
+          "metal broth"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "basin on a retort heat (a condenser beside it)"
+        ],
+        "technique": "Amalgam Retorting",
+        "teaches": "Drive the binder off as vapour into a condenser, leaving the metal sponge.",
+        "founds": null,
+        "makes": [
+          "metal sponge",
+          "brine"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "Create spout over a cold block"
+        ],
+        "technique": "Sublimation",
+        "teaches": "Vapour laid on a cold block grows a crystal block.",
+        "founds": null,
+        "makes": [
+          "sublimed salts"
+        ]
+      }
+    ],
+    "ENC": [
+      {
+        "tier": 1,
+        "machines": [
+          "mote jar (new, filled at night)",
+          "enchanting table (its recipes reworked: new)"
+        ],
+        "technique": null,
+        "teaches": "Catch glamour motes at night; enchant at a table whose recipes are reworked for the realm.",
+        "founds": "Glamour",
+        "makes": [
+          "glamour motes"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create fan, haunting"
+        ],
+        "technique": "Spirit Drawing",
+        "teaches": "Haunt a material, splitting it into a spent husk and its essence.",
+        "founds": null,
+        "makes": [
+          "essence",
+          "husk"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "Modest Magic altar and pedestals"
+        ],
+        "technique": "Exaltation",
+        "teaches": "Raise a material a grade at the altar with offerings; each grade is made from the last.",
+        "founds": "The Infusion",
+        "makes": [
+          "exalted essence"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "storm frame (MMR, thunder requirement, lightning rod)"
+        ],
+        "technique": "Storm Charging",
+        "teaches": "Charge work in a thunderstorm; the frame calls a bolt onto its rod.",
+        "founds": null,
+        "makes": [
+          "storm-charged gem"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "vapour chamber (an open pipe end in a sealed room)"
+        ],
+        "technique": "Vapour Infusion",
+        "teaches": "Spray a vapour into a sealed chamber until the work takes its properties.",
+        "founds": null,
+        "makes": [
+          "warded work"
+        ]
+      }
+    ],
+    "PRO": [
+      {
+        "tier": 1,
+        "machines": [
+          "Create crushing wheels",
+          "Create fan, washing",
+          "sluice (new, hand)"
+        ],
+        "technique": "Glamour Stripping",
+        "teaches": "Glamoured ore crushes to grit; running water strips the disguise.",
+        "founds": "The Sluice",
+        "makes": [
+          "revealed fae ore",
+          "glamour residue"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create Ore Excavation vein finder and drill"
+        ],
+        "technique": "Regional/Fluid Drilling",
+        "teaches": "Find a vein that exists only in some biomes and drill it with a working fluid.",
+        "founds": "The Vein",
+        "makes": [
+          "bulk ore"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "Create item drain"
+        ],
+        "technique": "Ore Bleeding",
+        "teaches": "Drain the fluid out of a laden ore before crushing it.",
+        "founds": null,
+        "makes": [
+          "ore liquor"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "Create Mechanical Extruder"
+        ],
+        "technique": "Crust Formation",
+        "teaches": "Grow a crust where two fluids meet, then crush it.",
+        "founds": null,
+        "makes": [
+          "ore crust",
+          "crust gems"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "bloom seed (new, script block)"
+        ],
+        "technique": "Material Bloom",
+        "teaches": "Plant a seed that grows ore around itself up to a set size, then stops.",
+        "founds": null,
+        "makes": [
+          "adamant",
+          "starfall iron"
+        ]
+      }
+    ],
+    "TAI": [
+      {
+        "tier": 1,
+        "machines": [
+          "spinning wheel (new)",
+          "bark vat (new)"
+        ],
+        "technique": null,
+        "teaches": "Spin retted flax and tan hides in oak bark.",
+        "founds": "The Weave; The Hide",
+        "makes": [
+          "linen thread",
+          "linen cloth",
+          "leather"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create mechanical crafter (lattice)"
+        ],
+        "technique": "Metal Weaving",
+        "teaches": "Weave strands in a lattice: cloth, canvas or wire mesh.",
+        "founds": null,
+        "makes": [
+          "canvas",
+          "mesh",
+          "belting"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "Create compactor"
+        ],
+        "technique": "Metal Felt Compacting",
+        "teaches": "Press many loose fibres or flakes into one felt.",
+        "founds": null,
+        "makes": [
+          "felt",
+          "metal felt"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "sequenced assembly: stencil and reagent"
+        ],
+        "technique": "Alchemical Etching",
+        "teaches": "Lay a stencil on cloth and let a reagent write its pattern.",
+        "founds": null,
+        "makes": [
+          "patterned cloth"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "Create deployer laying leaf"
+        ],
+        "technique": "Gilding",
+        "teaches": "Lay metal leaf over thread or cloth.",
+        "founds": null,
+        "makes": [
+          "gold thread"
+        ]
+      }
+    ],
+    "MAS": [
+      {
+        "tier": 1,
+        "machines": [
+          "lime kiln (furnace)",
+          "kiln for brick and glass"
+        ],
+        "technique": "Calcination",
+        "teaches": "Burn limestone or chalk to quicklime; fire brick and the first glass.",
+        "founds": "The Kiln; The Glass",
+        "makes": [
+          "quicklime",
+          "mortar",
+          "glass"
+        ]
+      },
+      {
+        "tier": 2,
+        "machines": [
+          "Create mechanical saw"
+        ],
+        "technique": "Wafer Cutting",
+        "teaches": "Cut stone and crystal along the grain into wafers instead of crushing them.",
+        "founds": "The Quarry",
+        "makes": [
+          "stone wafers",
+          "crystal wafers",
+          "firebrick"
+        ]
+      },
+      {
+        "tier": 3,
+        "machines": [
+          "annealing bed (new, script block)"
+        ],
+        "technique": "Annealing",
+        "teaches": "Let warm glass rest until it's released; taken early, it shatters.",
+        "founds": null,
+        "makes": [
+          "optical glass"
+        ]
+      },
+      {
+        "tier": 4,
+        "machines": [
+          "Diesel Generators compression mould"
+        ],
+        "technique": "Compression Molding",
+        "teaches": "Press stone powder in a mould into cast stone without melting.",
+        "founds": null,
+        "makes": [
+          "cast stone"
+        ]
+      },
+      {
+        "tier": 5,
+        "machines": [
+          "compactor on a chill heat (cold blocks or pooled rime)"
+        ],
+        "technique": "Congelation",
+        "teaches": "Set a stone slurry solid on a chill heat.",
+        "founds": null,
+        "makes": [
+          "bastion stone"
+        ]
+      }
+    ]
+  },
+  "materials": [
+    {
+      "n": "bog ore",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "the Bloom; the Living Bog"
+    },
+    {
+      "n": "iron bloom",
+      "f": "metal",
+      "src": "MET T1",
+      "st": "new",
+      "uses": "bog iron by hammering; the tatara charge"
+    },
+    {
+      "n": "raw copper",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "bronze, pipes, casings"
+    },
+    {
+      "n": "raw gold",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "leaf, electrum, gilding"
+    },
+    {
+      "n": "zinc ore",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "orichalcum"
+    },
+    {
+      "n": "tinstone",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "tin"
+    },
+    {
+      "n": "galena",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "lead and silver by cupellation"
+    },
+    {
+      "n": "stibnite",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "antimony; roasting"
+    },
+    {
+      "n": "kupfernickel",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "nickel"
+    },
+    {
+      "n": "kobold ore",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "cobalt; blue glass"
+    },
+    {
+      "n": "cinnabar",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "quicksilver"
+    },
+    {
+      "n": "glamoured ore",
+      "f": "ore",
+      "src": "raw",
+      "st": "new",
+      "uses": "revealed fae ore and glamour residue by stripping; rubble if broken unstripped"
+    },
+    {
+      "n": "black sand",
+      "f": "ore",
+      "src": "raw",
+      "st": "pack",
+      "uses": "magnetite; tatara iron"
+    },
+    {
+      "n": "amethyst",
+      "f": "mineral",
+      "src": "raw",
+      "st": "pack",
+      "uses": "storm charging, jewel bearings, altar"
+    },
+    {
+      "n": "lapis",
+      "f": "mineral",
+      "src": "raw",
+      "st": "pack",
+      "uses": "ultramarine pigment"
+    },
+    {
+      "n": "dried salt",
+      "f": "mineral",
+      "src": "raw",
+      "st": "pack",
+      "uses": "salt, brine, curing"
+    },
+    {
+      "n": "brimstone",
+      "f": "mineral",
+      "src": "raw",
+      "st": "pack",
+      "uses": "sulfur"
+    },
+    {
+      "n": "limestone",
+      "f": "stone",
+      "src": "raw",
+      "st": "pack",
+      "uses": "quicklime, flux"
+    },
+    {
+      "n": "chalk",
+      "f": "stone",
+      "src": "raw",
+      "st": "pack",
+      "uses": "quicklime, whiting"
+    },
+    {
+      "n": "clay, sand, gravel, flint",
+      "f": "stone",
+      "src": "raw",
+      "st": "pack",
+      "uses": "brick, glass, molds, early tools"
+    },
+    {
+      "n": "obsidian",
+      "f": "stone",
+      "src": "raw",
+      "st": "pack",
+      "uses": "heavy casings"
+    },
+    {
+      "n": "peat",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "turf fuel, soil, bog cultivation"
+    },
+    {
+      "n": "logs and bark",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "timber, charcoal, tannin"
+    },
+    {
+      "n": "flax",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "linen; linseed oil"
+    },
+    {
+      "n": "barley",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "ethanol, malt, offerings"
+    },
+    {
+      "n": "foxglove, lavender, willow",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "tinctures and medicine"
+    },
+    {
+      "n": "weeping milkcap",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "latex"
+    },
+    {
+      "n": "toadstool",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "fairy rings, cultures"
+    },
+    {
+      "n": "moss",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "dressings, bog beds"
+    },
+    {
+      "n": "honey and honeycomb",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "beeswax, mead, offerings"
+    },
+    {
+      "n": "glowcane powders",
+      "f": "plant",
+      "src": "raw",
+      "st": "pack",
+      "uses": "luminous pigment, witchlight"
+    },
+    {
+      "n": "leather and hides",
+      "f": "creature",
+      "src": "raw",
+      "st": "pack",
+      "uses": "belting, harness, bellows"
+    },
+    {
+      "n": "wool",
+      "f": "creature",
+      "src": "raw",
+      "st": "pack",
+      "uses": "felt, lanolin, fleece sluice"
+    },
+    {
+      "n": "bone and bone meal",
+      "f": "creature",
+      "src": "raw",
+      "st": "pack",
+      "uses": "bone ash beds, glue"
+    },
+    {
+      "n": "spider silk",
+      "f": "creature",
+      "src": "raw",
+      "st": "pack",
+      "uses": "fine thread, filters"
+    },
+    {
+      "n": "glowworm silk",
+      "f": "creature",
+      "src": "raw",
+      "st": "pack",
+      "uses": "luminous thread"
+    },
+    {
+      "n": "feather and ink sac",
+      "f": "creature",
+      "src": "raw",
+      "st": "pack",
+      "uses": "quills, ink"
+    },
+    {
+      "n": "water and lava",
+      "f": "fluid",
+      "src": "raw",
+      "st": "pack",
+      "uses": "washing, quenching, heat"
+    },
+    {
+      "n": "coal",
+      "f": "fuel",
+      "src": "merchant",
+      "st": "pack",
+      "uses": "coke, heat; the realm has none"
+    },
+    {
+      "n": "cold iron",
+      "f": "metal",
+      "src": "merchant",
+      "st": "pack",
+      "uses": "the fae's bane: grilles, blades, precision parts"
+    },
+    {
+      "n": "steel",
+      "f": "metal",
+      "src": "merchant",
+      "st": "pack",
+      "uses": "springs, gears, tools; later made locally"
+    },
+    {
+      "n": "rubber",
+      "f": "component",
+      "src": "merchant",
+      "st": "new",
+      "uses": "gaskets, belts, hoses; later from latex"
+    },
+    {
+      "n": "crude oil",
+      "f": "fluid",
+      "src": "merchant",
+      "st": "pack",
+      "uses": "naphtha, lubricant, fuel"
+    },
+    {
+      "n": "salvaged scrap",
+      "f": "component",
+      "src": "merchant",
+      "st": "new",
+      "uses": "metal felt, salvage metals, engine parts"
+    },
+    {
+      "n": "ground lens",
+      "f": "component",
+      "src": "merchant",
+      "st": "new",
+      "uses": "vein finders, spyglasses; later made from optical glass"
+    },
+    {
+      "n": "bog iron",
+      "f": "metal",
+      "src": "MET T1",
+      "st": "pack",
+      "uses": "survival tools, Create parts, rivets"
+    },
+    {
+      "n": "bog slag",
+      "f": "byproduct",
+      "src": "MET T1",
+      "st": "new",
+      "uses": "slag meal fertilizer, slagcrete, flux, slag wool"
+    },
+    {
+      "n": "tin",
+      "f": "metal",
+      "src": "MET T1",
+      "st": "pack",
+      "uses": "bronze, pewter, solder"
+    },
+    {
+      "n": "bronze",
+      "f": "metal",
+      "src": "MET T1",
+      "st": "pack",
+      "uses": "gears, bells, early parts"
+    },
+    {
+      "n": "silver",
+      "f": "metal",
+      "src": "MET T2",
+      "st": "pack",
+      "uses": "electrum, mirrors, medicine, silverweave"
+    },
+    {
+      "n": "lead",
+      "f": "metal",
+      "src": "MET T2",
+      "st": "pack",
+      "uses": "type metal, weights, flint glass"
+    },
+    {
+      "n": "litharge",
+      "f": "byproduct",
+      "src": "MET T2",
+      "st": "new",
+      "uses": "flint glass, glaze, lead pigment"
+    },
+    {
+      "n": "bone ash",
+      "f": "byproduct",
+      "src": "MET T2",
+      "st": "new",
+      "uses": "the cupel bed; glaze, fine china"
+    },
+    {
+      "n": "antimony",
+      "f": "metal",
+      "src": "MET T2",
+      "st": "pack",
+      "uses": "pewter, type metal"
+    },
+    {
+      "n": "pewter and type metal",
+      "f": "metal",
+      "src": "MET T2",
+      "st": "pack",
+      "uses": "tableware, type"
+    },
+    {
+      "n": "bell bronze",
+      "f": "metal",
+      "src": "MET T2",
+      "st": "pack",
+      "uses": "bells, tuned parts"
+    },
+    {
+      "n": "orichalcum",
+      "f": "metal",
+      "src": "MET T2",
+      "st": "pack",
+      "uses": "Create brass parts, casings"
+    },
+    {
+      "n": "blister steel",
+      "f": "metal",
+      "src": "MET T3",
+      "st": "new",
+      "uses": "local steel, edge tools, crucible charge"
+    },
+    {
+      "n": "electrum",
+      "f": "metal",
+      "src": "MET T3",
+      "st": "pack",
+      "uses": "tuning forks, coin, leaf"
+    },
+    {
+      "n": "coke",
+      "f": "fuel",
+      "src": "MET T3",
+      "st": "new",
+      "uses": "steel, high heat, tar"
+    },
+    {
+      "n": "nickel and cobalt",
+      "f": "metal",
+      "src": "MET T4",
+      "st": "pack",
+      "uses": "hard steel, blue glass, drill heads"
+    },
+    {
+      "n": "sidhe-silver",
+      "f": "metal",
+      "src": "MET T4",
+      "st": "pack",
+      "uses": "argetlam, noble goods"
+    },
+    {
+      "n": "argetlam",
+      "f": "metal",
+      "src": "MET T4",
+      "st": "pack",
+      "uses": "surgical tools, medicine frames"
+    },
+    {
+      "n": "tatara steel",
+      "f": "metal",
+      "src": "MET T5",
+      "st": "new",
+      "uses": "war blades, great frame cores"
+    },
+    {
+      "n": "adamant",
+      "f": "metal",
+      "src": "PRO T5",
+      "st": "pack",
+      "uses": "drill heads, war plate"
+    },
+    {
+      "n": "starfall iron",
+      "f": "metal",
+      "src": "PRO T5",
+      "st": "pack",
+      "uses": "edge metal, the gate"
+    },
+    {
+      "n": "rivets",
+      "f": "component",
+      "src": "SMI T1",
+      "st": "new",
+      "uses": "frames, mail, casings, lanterns"
+    },
+    {
+      "n": "metal sheets",
+      "f": "component",
+      "src": "SMI T1",
+      "st": "pack",
+      "uses": "everything plated"
+    },
+    {
+      "n": "wire",
+      "f": "component",
+      "src": "SMI T2",
+      "st": "new",
+      "uses": "springs, mesh, cards, coils, strings"
+    },
+    {
+      "n": "springs",
+      "f": "component",
+      "src": "SMI T3",
+      "st": "new",
+      "uses": "deployers, movements, automata, traps"
+    },
+    {
+      "n": "metal leaf",
+      "f": "component",
+      "src": "SMI T3",
+      "st": "new",
+      "uses": "gilding, lustre glass, wards"
+    },
+    {
+      "n": "patterned billet",
+      "f": "component",
+      "src": "SMI T4",
+      "st": "new",
+      "uses": "blades, regalia, tuned parts"
+    },
+    {
+      "n": "galvanized plate",
+      "f": "component",
+      "src": "SMI T5",
+      "st": "new",
+      "uses": "war plate, weatherproof frames"
+    },
+    {
+      "n": "andesite alloy, shafts, cogs, casings",
+      "f": "component",
+      "src": "ART T1",
+      "st": "pack",
+      "uses": "the Create backbone"
+    },
+    {
+      "n": "lodestone needle",
+      "f": "component",
+      "src": "ART T2",
+      "st": "new",
+      "uses": "governors, compasses, sorters, prospector's pick"
+    },
+    {
+      "n": "clockwork movement",
+      "f": "component",
+      "src": "ART T4",
+      "st": "pack",
+      "uses": "Create's precision parts, automata, music boxes"
+    },
+    {
+      "n": "twinned hatches",
+      "f": "component",
+      "src": "ART T3",
+      "st": "new",
+      "uses": "frames linked across a gap, paired wards"
+    },
+    {
+      "n": "automaton chassis",
+      "f": "component",
+      "src": "ART T4",
+      "st": "new",
+      "uses": "familiars, harvesters, heralds, siege engines"
+    },
+    {
+      "n": "great frame core",
+      "f": "component",
+      "src": "ART T5",
+      "st": "new",
+      "uses": "the largest frames, the gate"
+    },
+    {
+      "n": "compost",
+      "f": "plant",
+      "src": "CUL T1",
+      "st": "pack",
+      "uses": "Farmer's Delight's organic compost: rich soil, fertilizer, cultures, putrefaction"
+    },
+    {
+      "n": "peat turf",
+      "f": "fuel",
+      "src": "CUL T1",
+      "st": "new",
+      "uses": "peat charcoal, peat heat, soil"
+    },
+    {
+      "n": "peat charcoal",
+      "f": "fuel",
+      "src": "CUL T1",
+      "st": "new",
+      "uses": "cementation packing, bloomery fuel, peat heat"
+    },
+    {
+      "n": "rowan wood and berries",
+      "f": "plant",
+      "src": "CUL T1",
+      "st": "new",
+      "uses": "lamp oil, salve, charms, silk moths"
+    },
+    {
+      "n": "made soil",
+      "f": "plant",
+      "src": "CUL T2",
+      "st": "new",
+      "uses": "AgriCraft soils as new soil blocks: beds over ore, terrace fillers, fae loam"
+    },
+    {
+      "n": "fae grain",
+      "f": "plant",
+      "src": "CUL T2",
+      "st": "new",
+      "uses": "offerings, ethanol, the merchant's consignment"
+    },
+    {
+      "n": "ore ash",
+      "f": "byproduct",
+      "src": "CUL T3",
+      "st": "new",
+      "uses": "phytomined metal, glazes, fertilizer"
+    },
+    {
+      "n": "latex",
+      "f": "fluid",
+      "src": "CUL T3",
+      "st": "new",
+      "uses": "rubber, seals, oilcloth"
+    },
+    {
+      "n": "bog culture",
+      "f": "fluid",
+      "src": "CUL T3",
+      "st": "new",
+      "uses": "bacterial cultivation, putrefaction starter, bog regrowth"
+    },
+    {
+      "n": "resin",
+      "f": "plant",
+      "src": "CUL T3",
+      "st": "new",
+      "uses": "varnish, lacquer, caulking, torches"
+    },
+    {
+      "n": "living timber",
+      "f": "plant",
+      "src": "CUL T4",
+      "st": "new",
+      "uses": "great frames, thrones, living gears"
+    },
+    {
+      "n": "blight cure",
+      "f": "plant",
+      "src": "CUL T5",
+      "st": "new",
+      "uses": "war crops, field medicine"
+    },
+    {
+      "n": "quicksilver",
+      "f": "fluid",
+      "src": "ALC T1",
+      "st": "pack",
+      "uses": "amalgams, mirrors, gilding"
+    },
+    {
+      "n": "amalgam",
+      "f": "metal",
+      "src": "ALC T1",
+      "st": "new",
+      "uses": "a soft paste: fluid in the basin, set as a block for pressing and flaking; retorting, gilding"
+    },
+    {
+      "n": "tallow",
+      "f": "creature",
+      "src": "ALC T1",
+      "st": "new",
+      "uses": "candles, grease, soap, lanolin substitute"
+    },
+    {
+      "n": "ethanol",
+      "f": "fluid",
+      "src": "ALC T1",
+      "st": "pack",
+      "uses": "tinctures, fuel, spirits"
+    },
+    {
+      "n": "naphtha",
+      "f": "fluid",
+      "src": "ALC T2",
+      "st": "new",
+      "uses": "fuel, greek fire, solvent"
+    },
+    {
+      "n": "asphalt",
+      "f": "fuel",
+      "src": "ALC T2",
+      "st": "pack",
+      "uses": "Diesel Generators' asphalt (gravel, sand and crude oil mixed heated) as pitch: caulking, roads, waterproofing"
+    },
+    {
+      "n": "vitriol",
+      "f": "fluid",
+      "src": "ALC T2",
+      "st": "new",
+      "uses": "etching, pickling, hydrogen, bioleaching"
+    },
+    {
+      "n": "potash",
+      "f": "mineral",
+      "src": "ALC T2",
+      "st": "new",
+      "uses": "glass flux, soap, tanning, fertilizer"
+    },
+    {
+      "n": "ore culture",
+      "f": "fluid",
+      "src": "ALC T3",
+      "st": "new",
+      "uses": "bioleaching, plating baths"
+    },
+    {
+      "n": "metal broth",
+      "f": "fluid",
+      "src": "ALC T3",
+      "st": "new",
+      "uses": "recovered metal, plating baths"
+    },
+    {
+      "n": "metal sponge",
+      "f": "metal",
+      "src": "ALC T4",
+      "st": "new",
+      "uses": "pure metal, catalysts"
+    },
+    {
+      "n": "brine",
+      "f": "fluid",
+      "src": "ALC T4",
+      "st": "new",
+      "uses": "quench, drilling fluid, chlorine, curing"
+    },
+    {
+      "n": "sublimed salts",
+      "f": "mineral",
+      "src": "ALC T5",
+      "st": "new",
+      "uses": "medicine, coloured glass, wards"
+    },
+    {
+      "n": "glamour motes",
+      "f": "essence",
+      "src": "ENC T1",
+      "st": "new",
+      "uses": "infusion, lacquer, witchlight, charms"
+    },
+    {
+      "n": "essence",
+      "f": "essence",
+      "src": "ENC T2",
+      "st": "new",
+      "uses": "altar offerings, witchlight, wards"
+    },
+    {
+      "n": "husk",
+      "f": "byproduct",
+      "src": "ENC T2",
+      "st": "new",
+      "uses": "cheap structural metal, filler"
+    },
+    {
+      "n": "stardust",
+      "f": "essence",
+      "src": "ENC T3",
+      "st": "pack",
+      "uses": "altar ingredient, noble goods"
+    },
+    {
+      "n": "exalted essence",
+      "f": "essence",
+      "src": "ENC T3",
+      "st": "new",
+      "uses": "higher infusions, medicine, wards"
+    },
+    {
+      "n": "storm-charged gem",
+      "f": "essence",
+      "src": "ENC T4",
+      "st": "new",
+      "uses": "governors, wards, the gate"
+    },
+    {
+      "n": "warded work",
+      "f": "essence",
+      "src": "ENC T5",
+      "st": "new",
+      "uses": "war gear, bastions"
+    },
+    {
+      "n": "revealed fae ore",
+      "f": "ore",
+      "src": "PRO T1",
+      "st": "new",
+      "uses": "sidhe-silver, fae metals"
+    },
+    {
+      "n": "glamour residue",
+      "f": "byproduct",
+      "src": "PRO T1",
+      "st": "new",
+      "uses": "lacquer, glimmermist, motes by another road"
+    },
+    {
+      "n": "bulk ore",
+      "f": "ore",
+      "src": "PRO T2",
+      "st": "pack",
+      "uses": "every metal at volume"
+    },
+    {
+      "n": "ore liquor",
+      "f": "fluid",
+      "src": "PRO T3",
+      "st": "new",
+      "uses": "bioleaching feed, plating, mine-water crops"
+    },
+    {
+      "n": "ore crust and crust gems",
+      "f": "mineral",
+      "src": "PRO T4",
+      "st": "new",
+      "uses": "renewable ore, gems for wards and lenses"
+    },
+    {
+      "n": "linen thread, linen cloth",
+      "f": "cloth",
+      "src": "TAI T1",
+      "st": "new",
+      "uses": "wicks, dressings, sails, paper, belting"
+    },
+    {
+      "n": "canvas and rope",
+      "f": "cloth",
+      "src": "TAI T2",
+      "st": "pack",
+      "uses": "sails, belts, hoists"
+    },
+    {
+      "n": "mesh",
+      "f": "cloth",
+      "src": "TAI T2",
+      "st": "new",
+      "uses": "sieves and sluice screens from linen; wire mesh in pair chains; filters"
+    },
+    {
+      "n": "belting",
+      "f": "cloth",
+      "src": "TAI T2",
+      "st": "new",
+      "uses": "Create belts re-gated, harness"
+    },
+    {
+      "n": "felt and metal felt",
+      "f": "cloth",
+      "src": "TAI T3",
+      "st": "new",
+      "uses": "filters, pads, insulation, hats"
+    },
+    {
+      "n": "patterned cloth",
+      "f": "cloth",
+      "src": "TAI T4",
+      "st": "new",
+      "uses": "regalia, banners, ward cloth"
+    },
+    {
+      "n": "gold thread",
+      "f": "cloth",
+      "src": "TAI T5",
+      "st": "new",
+      "uses": "the gate curtain, regalia, wards"
+    },
+    {
+      "n": "quicklime and mortar",
+      "f": "stone",
+      "src": "MAS T1",
+      "st": "new",
+      "uses": "mortar, flux, tanning, hydraulic lime"
+    },
+    {
+      "n": "brick and glass",
+      "f": "stone",
+      "src": "MAS T1",
+      "st": "pack",
+      "uses": "kilns, panes, vessels"
+    },
+    {
+      "n": "firebrick",
+      "f": "stone",
+      "src": "MAS T2",
+      "st": "new",
+      "uses": "heat tiers, furnace frames, crucibles"
+    },
+    {
+      "n": "stone wafers, crystal wafers",
+      "f": "stone",
+      "src": "MAS T2",
+      "st": "new",
+      "uses": "lenses, tiles, fillers, resonators"
+    },
+    {
+      "n": "optical glass",
+      "f": "stone",
+      "src": "MAS T3",
+      "st": "new",
+      "uses": "lenses, price lens, scrying glass"
+    },
+    {
+      "n": "cast stone",
+      "f": "stone",
+      "src": "MAS T4",
+      "st": "new",
+      "uses": "foundations, fillers, daises"
+    },
+    {
+      "n": "bastion stone",
+      "f": "stone",
+      "src": "MAS T5",
+      "st": "new",
+      "uses": "fortress walls, war frames, the gate"
+    },
+    {
+      "n": "steam",
+      "f": "gas",
+      "src": "SMI T3",
+      "st": "gas",
+      "uses": "quench bursts, boilers, pressure"
+    },
+    {
+      "n": "bog miasma",
+      "f": "gas",
+      "src": "CUL T1",
+      "st": "gas",
+      "uses": "rot gas from putrefaction; a hazard"
+    },
+    {
+      "n": "carbon dioxide",
+      "f": "gas",
+      "src": "ALC T3",
+      "st": "gas",
+      "uses": "fermenting off-gas; smothering fires"
+    },
+    {
+      "n": "hydrogen",
+      "f": "gas",
+      "src": "ALC T2",
+      "st": "gas",
+      "uses": "vitriol on metal; lift, a hazard"
+    },
+    {
+      "n": "chlorine",
+      "f": "gas",
+      "src": "ALC T4",
+      "st": "gas",
+      "uses": "brine split; bleaching, war gas"
+    },
+    {
+      "n": "glimmermist",
+      "f": "gas",
+      "src": "ENC T5",
+      "st": "gas",
+      "uses": "glamour vapour for infusion"
+    },
+    {
+      "n": "reek",
+      "f": "gas",
+      "src": "MET T2",
+      "st": "gas",
+      "proposed": true,
+      "uses": "proposed gas: the fumes of roasting and smelting (sulfur, arsenic, zinc); sinks (density +900), blindness and hunger inside; scrubbed in water into vitriol (a full cell beside water); sours glimmermist into reek; given off by roasting, smelting, cupellation, the rubber-curing cauldron and cinnabar sublimation, and vented, caught or scrubbed there"
+    },
+    {
+      "n": "argent",
+      "f": "gas",
+      "src": "ALC T1",
+      "st": "gas",
+      "proposed": true,
+      "uses": "proposed gas: quicksilver vapour, very heavy (density +8000), mixes with nothing; mining fatigue and nausea inside; a full cell beside ice or rime condenses into quicksilver; lost from retorts, heated or patio amalgam mixing, cinnabar sublimation and flaking amalgam unless a condenser catches it"
+    },
+    {
+      "n": "rime",
+      "f": "gas",
+      "src": "raw",
+      "st": "gas",
+      "proposed": true,
+      "uses": "proposed gas: cold as a gas, breathed by packed ice in frozen hollows (a script); sinks (density +2200), slowness inside; fire or lava turns it to steam; with steam it makes condensate; piped to supply the cold heat, the chill heat and ice moulds"
+    },
+    {
+      "n": "firedamp",
+      "f": "gas",
+      "src": "raw",
+      "st": "gas",
+      "proposed": true,
+      "uses": "proposed gas: the mine and seep gas, found deep and at rock-oil seeps; rises (density -1400); flashes weakly beside fire (not torches, so a safety lamp is safe) and leaves carbon dioxide behind as afterdamp; vented or flared from deep drilling and seeps"
+    },
+    {
+      "n": "zephyr",
+      "f": "gas",
+      "src": "ENC T3",
+      "st": "gas",
+      "proposed": true,
+      "uses": "proposed gas: a captured fae wind; rises fast (density -2000); slow falling inside, inert to fire (the safe lift against hydrogen); lava turns it to steam; lifts wings, kites and nets"
+    }
+  ]
+}

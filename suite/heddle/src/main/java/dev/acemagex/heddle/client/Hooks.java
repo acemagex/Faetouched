@@ -1,0 +1,95 @@
+package dev.acemagex.heddle.client;
+
+import com.mojang.logging.LogUtils;
+import java.io.InputStream;
+import java.util.Optional;
+import java.util.Properties;
+import java.util.function.Predicate;
+import org.slf4j.Logger;
+
+/**
+ * Heddle's two optional hooks (api-sketch-0.10.md, section 9): the Photon effect player and the GeckoLib prop drawer.
+ * Heddle names neither class: it reads {@code META-INF/heddle/hooks.properties} from its own jar and loads a class by
+ * that name only when its mod is present ({@code tools/suite.js}, rule 4, checks the file). A hook that fails to load,
+ * or throws, is logged once and its fallback runs (particles; the prop's block model). Under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on})
+ * {@code /heddle test draw hooks off} turns both off, so the fallbacks can be seen with the mods installed. Client thread.
+ * Internal.
+ */
+final class Hooks {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    static final String FILE = "META-INF/heddle/hooks.properties";
+
+    private final Optional<EffectHook> effects;
+    private final Optional<GeoHook> geo;
+    private boolean on = true;
+
+    private Hooks(final Optional<EffectHook> effects, final Optional<GeoHook> geo) {
+        this.effects = effects;
+        this.geo = geo;
+    }
+
+    /** Loads each hook whose mod {@code loaded} says is present, from {@code properties}. */
+    static Hooks load(final Properties properties, final Predicate<String> loaded) {
+        return new Hooks(one(properties, "photon", EffectHook.class, loaded), one(properties, "geckolib", GeoHook.class, loaded));
+    }
+
+    /** Heddle's own hooks file, read from its jar; empty properties when missing (a hook-less build). */
+    static Properties ownFile() {
+        final Properties p = new Properties();
+        try (InputStream in = Hooks.class.getClassLoader().getResourceAsStream(FILE)) {
+            if (in != null) p.load(in);
+        } catch (final java.io.IOException | RuntimeException e) {
+            LOG.error("Heddle: reading {} failed; no hooks", FILE, e);
+        }
+        return p;
+    }
+
+    static Hooks none() {
+        return new Hooks(Optional.empty(), Optional.empty());
+    }
+
+    private static <T> Optional<T> one(final Properties p, final String mod, final Class<T> type, final Predicate<String> loaded) {
+        final String name = p.getProperty(mod);
+        if (name == null || !loaded.test(mod)) return Optional.empty();
+        try {
+            final Class<?> c = Class.forName(name, true, Hooks.class.getClassLoader());
+            if (!type.isAssignableFrom(c)) {
+                LOG.error("Heddle: hook {} for {} is not a {}; its fallback runs", name, mod, type.getSimpleName());
+                return Optional.empty();
+            }
+            final Object o = c.getDeclaredConstructor().newInstance();
+            LOG.info("Heddle: {} hook loaded", mod);
+            return Optional.of(type.cast(o));
+        } catch (final ReflectiveOperationException | LinkageError | RuntimeException e) {
+            LOG.error("Heddle: loading the {} hook failed; its fallback runs", mod, e);
+            return Optional.empty();
+        }
+    }
+
+    Optional<EffectHook> effects() {
+        return on ? effects : Optional.empty();
+    }
+
+    Optional<GeoHook> geo() {
+        return on && !geoFailed ? geo : Optional.empty();
+    }
+
+    /** Whether each hook is loaded at all (for the test command). */
+    String describe() {
+        return "Photon " + (effects.isPresent() ? "loaded" : "absent") + ", GeckoLib " + (geo.isPresent() ? "loaded" : "absent") + (on ? "" : " (both off)");
+    }
+
+    private boolean geoFailed;
+
+    /** The GeckoLib hook threw while drawing: logged once, and it is not asked again this session (the block model stands in). */
+    void geoFailed(final Throwable e) {
+        if (!geoFailed) LOG.error("Heddle: the GeckoLib hook failed; props are drawn with their block models from now on", e);
+        geoFailed = true;
+    }
+
+    void setOn(final boolean value) {
+        on = value;
+        if (!value) geo.ifPresent(GeoHook::clear);
+    }
+}

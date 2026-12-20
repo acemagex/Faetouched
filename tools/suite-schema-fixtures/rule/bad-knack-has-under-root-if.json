@@ -1,0 +1,8 @@
+{
+  "type": "if",
+  "condition": {
+    "type": "knack:has",
+    "slot": "active"
+  },
+  "then": 1
+}

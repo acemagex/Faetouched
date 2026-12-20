@@ -1,0 +1,744 @@
+{
+ "palettes": {
+  "tin": [
+   "#3e4448",
+   "#7d8a8f",
+   "#b3bfc2",
+   "#e3ecec"
+  ],
+  "lead": [
+   "#26283a",
+   "#4a4d66",
+   "#6e7290",
+   "#9da1bd"
+  ],
+  "silver": [
+   "#4a5560",
+   "#9aa6b0",
+   "#cfd8de",
+   "#ffffff"
+  ],
+  "nickel": [
+   "#4f5040",
+   "#9a9b80",
+   "#c6c7ab",
+   "#e9eadb"
+  ],
+  "cobalt": [
+   "#142a5c",
+   "#2a4fa8",
+   "#4c7ad8",
+   "#8fb3f2"
+  ],
+  "antimony": [
+   "#3a3f4a",
+   "#6d7484",
+   "#9ba3b3",
+   "#cfd5e0"
+  ],
+  "steel": [
+   "#2d3238",
+   "#5a636d",
+   "#8c96a1",
+   "#c4ccd4"
+  ],
+  "bronze": [
+   "#5a3412",
+   "#a0601f",
+   "#c98a3c",
+   "#ebc078"
+  ],
+  "bell_bronze": [
+   "#5e3a1c",
+   "#a8703a",
+   "#cf9c5c",
+   "#f0cf98"
+  ],
+  "electrum": [
+   "#6a5a1e",
+   "#b8a24a",
+   "#e0cf7a",
+   "#fff4bc"
+  ],
+  "pewter": [
+   "#3c4246",
+   "#6e777c",
+   "#98a2a6",
+   "#c3cbcd"
+  ],
+  "type_metal": [
+   "#2c2c34",
+   "#545462",
+   "#7c7c8c",
+   "#a8a8b8"
+  ],
+  "sidhe_silver": [
+   "#4a5a78",
+   "#9fb4d6",
+   "#d2e2f6",
+   "#ffffff"
+  ],
+  "argetlam": [
+   "#4c6670",
+   "#8fb0b8",
+   "#c4dde0",
+   "#f2ffff"
+  ],
+  "starfall_iron": [
+   "#241c2c",
+   "#4c3e5c",
+   "#7a6c8e",
+   "#b4a8c8"
+  ],
+  "cinnabar": [
+   "#5a0e0e",
+   "#a01e1e",
+   "#d23c32",
+   "#f07a64"
+  ],
+  "bog_iron": [
+   "#3a1e0e",
+   "#7a3e1a",
+   "#a8602c",
+   "#d08c4c"
+  ],
+  "gas": [
+   "#b4b8bc58",
+   "#cdd0d378",
+   "#e2e4e698",
+   "#f6f7f8b8"
+  ],
+  "copper_machine": [
+   "#4a2616",
+   "#8f4c2e",
+   "#c47546",
+   "#e8a878"
+  ],
+  "leather": [
+   "#3a2412",
+   "#6b4423",
+   "#946033",
+   "#c08a52"
+  ],
+  "brass_lamp": [
+   "#4a3a1a",
+   "#8a6a2a",
+   "#c9a24a",
+   "#ffe08a"
+  ],
+  "brass_lamp_blue": [
+   "#4a3a1a",
+   "#8a6a2a",
+   "#c9a24a",
+   "#5aa8ff"
+  ],
+  "filter_paper": [
+   "#5a5248",
+   "#a39a8a",
+   "#d6cfc0",
+   "#f4efe4"
+  ],
+  "filter_imprinted": [
+   "#3a3a44",
+   "#6a6a7a",
+   "#9aa8b8",
+   "#cfe6f4"
+  ],
+  "cantrip_staff": [
+   "#2e1e10",
+   "#5c4022",
+   "#8a6438",
+   "#b89060"
+  ],
+  "cantrip_glyph": [
+   "#145a5a",
+   "#2a9a9a",
+   "#55e0e0",
+   "#c8ffff"
+  ],
+  "cantrip_j1": [
+   "#512914",
+   "#a25129",
+   "#e8743a",
+   "#f5c0a6"
+  ],
+  "cantrip_j2": [
+   "#554c1b",
+   "#a99837",
+   "#f2d94e",
+   "#f9eeaf"
+  ],
+  "cantrip_j3": [
+   "#274451",
+   "#4e89a2",
+   "#6fc3e8",
+   "#bee4f5"
+  ],
+  "cantrip_j4": [
+   "#253d1a",
+   "#4b7a35",
+   "#6baf4b",
+   "#bcdbae"
+  ],
+  "cantrip_j5": [
+   "#3f314e",
+   "#7e629d",
+   "#b48ce0",
+   "#ddcbf1"
+  ],
+  "cantrip_source": [
+   "#4a3410",
+   "#8a6420",
+   "#d8a83c",
+   "#f6e2a0"
+  ],
+  "cantrip_result": [
+   "#2c3440",
+   "#566478",
+   "#93a6bf",
+   "#d6e0ec"
+  ]
+ },
+ "textures": [
+  {
+   "id": "faetouched:item/tin_ingot",
+   "template": "ingot",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:item/tin_nugget",
+   "template": "nugget",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:item/lead_ingot",
+   "template": "ingot",
+   "palette": "lead"
+  },
+  {
+   "id": "faetouched:item/lead_nugget",
+   "template": "nugget",
+   "palette": "lead"
+  },
+  {
+   "id": "faetouched:item/silver_ingot",
+   "template": "ingot",
+   "palette": "silver"
+  },
+  {
+   "id": "faetouched:item/silver_nugget",
+   "template": "nugget",
+   "palette": "silver"
+  },
+  {
+   "id": "faetouched:item/nickel_ingot",
+   "template": "ingot",
+   "palette": "nickel"
+  },
+  {
+   "id": "faetouched:item/nickel_nugget",
+   "template": "nugget",
+   "palette": "nickel"
+  },
+  {
+   "id": "faetouched:item/cobalt_ingot",
+   "template": "ingot",
+   "palette": "cobalt"
+  },
+  {
+   "id": "faetouched:item/cobalt_nugget",
+   "template": "nugget",
+   "palette": "cobalt"
+  },
+  {
+   "id": "faetouched:item/antimony_ingot",
+   "template": "ingot",
+   "palette": "antimony"
+  },
+  {
+   "id": "faetouched:item/antimony_nugget",
+   "template": "nugget",
+   "palette": "antimony"
+  },
+  {
+   "id": "faetouched:item/steel_ingot",
+   "template": "ingot",
+   "palette": "steel"
+  },
+  {
+   "id": "faetouched:item/steel_nugget",
+   "template": "nugget",
+   "palette": "steel"
+  },
+  {
+   "id": "faetouched:item/bronze_ingot",
+   "template": "ingot",
+   "palette": "bronze"
+  },
+  {
+   "id": "faetouched:item/bronze_nugget",
+   "template": "nugget",
+   "palette": "bronze"
+  },
+  {
+   "id": "faetouched:item/bell_bronze_ingot",
+   "template": "ingot",
+   "palette": "bell_bronze"
+  },
+  {
+   "id": "faetouched:item/bell_bronze_nugget",
+   "template": "nugget",
+   "palette": "bell_bronze"
+  },
+  {
+   "id": "faetouched:item/electrum_ingot",
+   "template": "ingot",
+   "palette": "electrum"
+  },
+  {
+   "id": "faetouched:item/electrum_nugget",
+   "template": "nugget",
+   "palette": "electrum"
+  },
+  {
+   "id": "faetouched:item/pewter_ingot",
+   "template": "ingot",
+   "palette": "pewter"
+  },
+  {
+   "id": "faetouched:item/pewter_nugget",
+   "template": "nugget",
+   "palette": "pewter"
+  },
+  {
+   "id": "faetouched:item/type_metal_ingot",
+   "template": "ingot",
+   "palette": "type_metal"
+  },
+  {
+   "id": "faetouched:item/type_metal_nugget",
+   "template": "nugget",
+   "palette": "type_metal"
+  },
+  {
+   "id": "faetouched:item/sidhe_silver_ingot",
+   "template": "ingot",
+   "palette": "sidhe_silver"
+  },
+  {
+   "id": "faetouched:item/sidhe_silver_nugget",
+   "template": "nugget",
+   "palette": "sidhe_silver"
+  },
+  {
+   "id": "faetouched:item/argetlam_ingot",
+   "template": "ingot",
+   "palette": "argetlam"
+  },
+  {
+   "id": "faetouched:item/argetlam_nugget",
+   "template": "nugget",
+   "palette": "argetlam"
+  },
+  {
+   "id": "faetouched:item/starfall_iron_ingot",
+   "template": "ingot",
+   "palette": "starfall_iron"
+  },
+  {
+   "id": "faetouched:item/starfall_iron_nugget",
+   "template": "nugget",
+   "palette": "starfall_iron"
+  },
+  {
+   "id": "faetouched:item/raw_tin",
+   "template": "raw",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:item/raw_galena",
+   "template": "raw",
+   "palette": "lead"
+  },
+  {
+   "id": "faetouched:item/raw_nickel",
+   "template": "raw",
+   "palette": "nickel"
+  },
+  {
+   "id": "faetouched:item/raw_cobalt",
+   "template": "raw",
+   "palette": "cobalt"
+  },
+  {
+   "id": "faetouched:item/raw_stibnite",
+   "template": "raw",
+   "palette": "antimony"
+  },
+  {
+   "id": "faetouched:item/cinnabar",
+   "template": "gem",
+   "palette": "cinnabar"
+  },
+  {
+   "id": "faetouched:item/tin_sheet",
+   "template": "sheet",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:item/lead_sheet",
+   "template": "sheet",
+   "palette": "lead"
+  },
+  {
+   "id": "faetouched:item/silver_sheet",
+   "template": "sheet",
+   "palette": "silver"
+  },
+  {
+   "id": "faetouched:item/bronze_sheet",
+   "template": "sheet",
+   "palette": "bronze"
+  },
+  {
+   "id": "faetouched:item/steel_sheet",
+   "template": "sheet",
+   "palette": "steel"
+  },
+  {
+   "id": "faetouched:item/steel_rod",
+   "template": "rod",
+   "palette": "steel"
+  },
+  {
+   "id": "faetouched:item/crushed_raw_cobalt",
+   "template": "crushed",
+   "palette": "cobalt"
+  },
+  {
+   "id": "faetouched:block/tin_block",
+   "template": "block",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:block/lead_block",
+   "template": "block",
+   "palette": "lead"
+  },
+  {
+   "id": "faetouched:block/silver_block",
+   "template": "block",
+   "palette": "silver"
+  },
+  {
+   "id": "faetouched:block/nickel_block",
+   "template": "block",
+   "palette": "nickel"
+  },
+  {
+   "id": "faetouched:block/cobalt_block",
+   "template": "block",
+   "palette": "cobalt"
+  },
+  {
+   "id": "faetouched:block/antimony_block",
+   "template": "block",
+   "palette": "antimony"
+  },
+  {
+   "id": "faetouched:block/steel_block",
+   "template": "block",
+   "palette": "steel"
+  },
+  {
+   "id": "faetouched:block/bronze_block",
+   "template": "block",
+   "palette": "bronze"
+  },
+  {
+   "id": "faetouched:block/bell_bronze_block",
+   "template": "block",
+   "palette": "bell_bronze"
+  },
+  {
+   "id": "faetouched:block/electrum_block",
+   "template": "block",
+   "palette": "electrum"
+  },
+  {
+   "id": "faetouched:block/pewter_block",
+   "template": "block",
+   "palette": "pewter"
+  },
+  {
+   "id": "faetouched:block/type_metal_block",
+   "template": "block",
+   "palette": "type_metal"
+  },
+  {
+   "id": "faetouched:block/tin_vein_overlay",
+   "template": "vein_overlay",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:item/spike",
+   "template": "spike",
+   "palette": "steel"
+  },
+  {
+   "id": "faetouched:block/tin_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "tin"
+  },
+  {
+   "id": "faetouched:block/galena_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "lead"
+  },
+  {
+   "id": "faetouched:block/nickel_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "nickel"
+  },
+  {
+   "id": "faetouched:block/cobalt_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "cobalt"
+  },
+  {
+   "id": "faetouched:block/stibnite_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "antimony"
+  },
+  {
+   "id": "faetouched:block/cinnabar_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "cinnabar"
+  },
+  {
+   "id": "faetouched:block/bog_ore_overlay",
+   "template": "ore_overlay",
+   "palette": "bog_iron"
+  },
+  {
+   "id": "faetouched:block/gas",
+   "template": "wisp",
+   "palette": "gas"
+  },
+  {
+   "id": "faetouched:block/gas_vent",
+   "template": "vent",
+   "palette": "copper_machine"
+  },
+  {
+   "id": "faetouched:block/gas_collector",
+   "template": "collector",
+   "palette": "copper_machine"
+  },
+  {
+   "id": "faetouched:item/beaked_mask",
+   "template": "mask",
+   "palette": "leather"
+  },
+  {
+   "id": "faetouched:item/safety_lamp",
+   "template": "lamp",
+   "palette": "brass_lamp"
+  },
+  {
+   "id": "faetouched:item/safety_lamp_blue",
+   "template": "lamp",
+   "palette": "brass_lamp_blue"
+  },
+  {
+   "id": "faetouched:item/gas_filter",
+   "template": "sheet",
+   "palette": "filter_paper"
+  },
+  {
+   "id": "faetouched:item/gas_filter_imprinted",
+   "template": "sheet",
+   "palette": "filter_imprinted"
+  },
+  {
+   "id": "faetouched:item/h11_fine_iron_ingot",
+   "template": "ingot",
+   "palette": "electrum"
+  },
+  {
+   "id": "faetouched:item/knack_swapper",
+   "template": "rod",
+   "palette": "electrum"
+  },
+  {
+   "id": "faetouched:item/cantrip_staff",
+   "template": "rod",
+   "palette": "cantrip_staff"
+  },
+  {
+   "id": "faetouched:item/cantrip_gem_j1",
+   "template": "gem",
+   "palette": "cantrip_j1"
+  },
+  {
+   "id": "faetouched:item/cantrip_gem_j2",
+   "template": "gem",
+   "palette": "cantrip_j2"
+  },
+  {
+   "id": "faetouched:item/cantrip_gem_j3",
+   "template": "gem",
+   "palette": "cantrip_j3"
+  },
+  {
+   "id": "faetouched:item/cantrip_gem_j4",
+   "template": "gem",
+   "palette": "cantrip_j4"
+  },
+  {
+   "id": "faetouched:item/cantrip_gem_j5",
+   "template": "gem",
+   "palette": "cantrip_j5"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s1",
+   "template": "nugget",
+   "palette": "cantrip_j1"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s2",
+   "template": "rod",
+   "palette": "cantrip_j2"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s3",
+   "template": "gem",
+   "palette": "cantrip_j3"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s4",
+   "template": "sheet",
+   "palette": "cantrip_j4"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s5",
+   "template": "ingot",
+   "palette": "cantrip_j5"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s6",
+   "template": "raw",
+   "palette": "cantrip_j5"
+  },
+  {
+   "id": "faetouched:cantrip/glyph/l1",
+   "template": "nugget",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:cantrip/glyph/l2",
+   "template": "rod",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:cantrip/glyph/l3",
+   "template": "gem",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:cantrip/glyph/l4",
+   "template": "sheet",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:cantrip/glyph/l5",
+   "template": "ingot",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:cantrip/glyph/l6",
+   "template": "raw",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:block/cantrip_workstation",
+   "template": "block",
+   "palette": "cantrip_staff"
+  },
+  {
+   "id": "faetouched:item/cantrip_raw_j1",
+   "template": "raw",
+   "palette": "cantrip_j1"
+  },
+  {
+   "id": "faetouched:item/cantrip_raw_j2",
+   "template": "raw",
+   "palette": "cantrip_j2"
+  },
+  {
+   "id": "faetouched:item/cantrip_raw_j3",
+   "template": "raw",
+   "palette": "cantrip_j3"
+  },
+  {
+   "id": "faetouched:item/cantrip_raw_j4",
+   "template": "raw",
+   "palette": "cantrip_j4"
+  },
+  {
+   "id": "faetouched:item/cantrip_raw_j5",
+   "template": "raw",
+   "palette": "cantrip_j5"
+  },
+  {
+   "id": "faetouched:item/cantrip_spellbook",
+   "template": "sheet",
+   "palette": "cantrip_glyph"
+  },
+  {
+   "id": "faetouched:item/cantrip_o1",
+   "template": "nugget",
+   "palette": "cantrip_source"
+  },
+  {
+   "id": "faetouched:item/cantrip_o2",
+   "template": "nugget",
+   "palette": "cantrip_source"
+  },
+  {
+   "id": "faetouched:item/cantrip_o3",
+   "template": "nugget",
+   "palette": "cantrip_source"
+  },
+  {
+   "id": "faetouched:item/cantrip_r1",
+   "template": "nugget",
+   "palette": "cantrip_result"
+  },
+  {
+   "id": "faetouched:item/cantrip_r2",
+   "template": "nugget",
+   "palette": "cantrip_result"
+  },
+  {
+   "id": "faetouched:item/cantrip_r3",
+   "template": "nugget",
+   "palette": "cantrip_result"
+  },
+  {
+   "id": "faetouched:item/cantrip_r4",
+   "template": "nugget",
+   "palette": "cantrip_result"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s7",
+   "template": "crushed",
+   "palette": "cantrip_j1"
+  },
+  {
+   "id": "faetouched:cantrip/spell/s8",
+   "template": "crushed",
+   "palette": "cantrip_j3"
+  }
+ ]
+}

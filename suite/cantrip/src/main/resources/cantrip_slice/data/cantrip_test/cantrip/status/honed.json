@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "stacking": "refresh",
+  "duration": 200,
+  "boon": {
+    "bonuses": [
+      {
+        "scope": "global",
+        "stat": "cantrip:damage",
+        "flat": 5
+      }
+    ]
+  }
+}

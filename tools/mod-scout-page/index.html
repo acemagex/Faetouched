@@ -1,0 +1,251 @@
+<title>Faetouched Mod Scout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* The digest page of tools/mod-scout.js (B-076). One run at a time, picked from data/index.json:
+   Claude's Consider and Maybe lines first, the scout's own record against the pack after, the rest folded. */
+:root {
+  --bg: #f5f6f2; --panel: #ffffff; --fg: #1c231f; --muted: #5b665f; --line: #dde2da;
+  --accent: #5b43a8; --accent-soft: #ece8f8;
+  --good: #2c7a4b; --good-soft: #e3f1e8; --warn: #9a6210; --warn-soft: #f7ecd9; --clash: #ad3434; --clash-soft: #f8e3e1;
+  --g-traction: #5b43a8; --g-care: #2c7a4b; --g-maint: #2f6f9a; --g-author: #9a6210;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a201d; --fg: #e5eae6; --muted: #9ba69f; --line: #2b332e;
+  --accent: #b6a1f2; --accent-soft: #2a2440;
+  --good: #6fcf97; --good-soft: #1d3326; --warn: #e2b062; --warn-soft: #3a2e19; --clash: #f08b84; --clash-soft: #3d2120;
+  --g-traction: #b6a1f2; --g-care: #6fcf97; --g-maint: #7db7e0; --g-author: #e2b062; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a201d; --fg: #e5eae6; --muted: #9ba69f; --line: #2b332e;
+  --accent: #b6a1f2; --accent-soft: #2a2440;
+  --good: #6fcf97; --good-soft: #1d3326; --warn: #e2b062; --warn-soft: #3a2e19; --clash: #f08b84; --clash-soft: #3d2120;
+  --g-traction: #b6a1f2; --g-care: #6fcf97; --g-maint: #7db7e0; --g-author: #e2b062; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important } /* the publish skeleton has it too; this keeps local previews the same */
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5 }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 32px }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.01em }
+h2 { font-size: 22px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
+h2 .count, .fold .count { font-family: var(--mono); font-size: 14px; color: var(--muted); font-weight: 400 }
+p { margin: 0; max-width: 72ch }
+section { display: grid; gap: 12px }
+.lede { color: var(--muted); display: grid; gap: 8px }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600 }
+a { color: var(--accent) }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+select, input { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); min-width: 0 }
+input { flex: 1 1 220px }
+.funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.funnel div { background: var(--panel); padding: 14px 16px; display: grid; gap: 2px; min-width: 0 }
+.funnel b { font-family: var(--mono); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums }
+.funnel span { font-size: 13px; color: var(--muted) }
+.funnel .hl b { color: var(--accent) }
+.list { display: grid; border-top: 1px solid var(--line) }
+.entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--line) }
+.score { display: grid; gap: 6px; align-content: start; justify-items: start }
+.score b { font-family: var(--mono); font-size: 26px; font-weight: 600; line-height: 1 }
+.bar { display: flex; width: 64px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--line) }
+.bar span { display: block; height: 100% }
+.main { display: grid; gap: 6px; min-width: 0 }
+.titleline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline }
+.titleline h3 { font-size: 18px; font-weight: 700 }
+.titleline h3 a { color: var(--fg); text-decoration: none }
+.titleline h3 a:hover { text-decoration: underline }
+.meta { font-size: 13px; color: var(--muted) }
+.desc { font-size: 14px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); border: 1px solid transparent; overflow-wrap: anywhere; min-width: 0 }
+.chip.good { background: var(--good-soft); color: var(--good) }
+.chip.warn { background: var(--warn-soft); color: var(--warn) }
+.chip.clash { background: var(--clash-soft); color: var(--clash) }
+.chip.cat { background: transparent; border-color: var(--line); color: var(--muted) }
+.chip.lane-port { background: var(--accent); color: var(--bg) }
+.chip.lane-new, .chip.kind { background: transparent; border-color: var(--accent); color: var(--accent) }
+.verdict { font-size: 14px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 6px 6px 0 }
+.verdict.yes { border-color: var(--good) } .verdict.no { border-color: var(--clash) } .verdict.maybe { border-color: var(--warn) }
+.verdict b { font-weight: 600 }
+details { font-size: 13px }
+details summary { cursor: pointer; color: var(--muted); width: fit-content }
+details.fold > summary { font-size: 16px; font-weight: 600; color: var(--fg); padding-block: 8px; font-family: var(--display) }
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 18px; margin-top: 8px }
+.parts div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dotted var(--line); padding-block: 2px; min-width: 0 }
+.parts div span:first-child { overflow-wrap: anywhere }
+.parts .neg { color: var(--clash) }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 8px }
+table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 680px }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 600; color: var(--muted); background: var(--panel) }
+td.num, th.num { text-align: right }
+.why { color: var(--clash) }
+.tier-consider { color: var(--good); font-weight: 600 } .tier-maybe { color: var(--warn) } .tier-offfit, .tier-below { color: var(--muted) }
+.empty { color: var(--muted); font-style: italic; padding-block: 10px }
+.note { font-size: 13px; color: var(--muted); max-width: 80ch }
+@media (max-width: 560px) { .entry { grid-template-columns: 1fr; gap: 8px } .score { grid-auto-flow: column; align-items: center; justify-content: start; gap: 12px } }
+</style>
+
+<div class="wrap">
+  <header class="lede">
+    <div class="eyebrow">New mods for 1.21.1 NeoForge, from Modrinth</div>
+    <h1>Faetouched Mod Scout</h1>
+    <div class="picker"><label for="run">Run</label><select id="run" aria-label="Pick a run"></select></div>
+    <p id="window">Loading…</p>
+    <p>News for our version only: a brand-new project with a 1.21.1 NeoForge build, or an older project with at least <span id="floor">10,000</span> downloads whose first 1.21.1 NeoForge build landed in the window (a port). Quality is scored out of 100 without AI; a fit gate sets aside mods that can't work in this pack; Claude writes the verdict lines from the author's rules.</p>
+  </header>
+
+  <section>
+    <h2>At a glance</h2>
+    <div class="funnel" id="funnel"></div>
+  </section>
+
+  <section>
+    <div class="picker"><input id="q" type="search" placeholder="Filter by name, author or tag" aria-label="Filter mods">
+      <select id="kind" aria-label="Content or QoL"><option value="">Content and QoL</option><option value="content">Content</option><option value="qol">QoL and client</option></select>
+      <select id="lane" aria-label="New or port"><option value="">New and ports</option><option value="new">New projects</option><option value="port">Ports</option></select></div>
+  </section>
+
+  <section>
+    <h2>Claude says consider <span class="count" id="c-yes"></span></h2>
+    <div class="list" id="l-yes"></div>
+  </section>
+  <section>
+    <h2>Maybe <span class="count" id="c-maybe"></span></h2>
+    <div class="list" id="l-maybe"></div>
+  </section>
+  <section id="s-installed">
+    <h2>Already in the pack <span class="count" id="c-installed"></span></h2>
+    <p class="note">Mods from this window that the pack has today: how the scout would have rated them, a check on the factors against the author's own picks.</p>
+    <div class="tablewrap"><table><thead><tr><th class="num">Score</th><th>Mod</th><th>Scout's tier</th><th>Lane</th><th class="num">Downloads</th><th class="num">Follows</th></tr></thead><tbody id="l-installed"></tbody></table></div>
+  </section>
+  <section>
+    <details class="fold"><summary>Claude says skip <span class="count" id="c-no"></span></summary><div class="list" id="l-no"></div></details>
+    <details class="fold"><summary>Shortlisted, no verdict yet <span class="count" id="c-none"></span></summary><div class="list" id="l-none"></div></details>
+    <details class="fold"><summary>Good, but not for this pack <span class="count" id="c-offfit"></span></summary>
+      <div class="tablewrap"><table><thead><tr><th class="num">Score</th><th>Mod</th><th>Why not</th><th class="num">Downloads</th><th class="num">Follows</th></tr></thead><tbody id="l-offfit"></tbody></table></div></details>
+    <details class="fold"><summary>Maybe tier (40 to 59) <span class="count" id="c-mtier"></span></summary>
+      <div class="tablewrap"><table><thead><tr><th class="num">Score</th><th>Mod</th><th>Lane</th><th class="num">Age</th><th class="num">Downloads</th><th class="num">Follows</th><th>Tags</th></tr></thead><tbody id="l-mtier"></tbody></table></div></details>
+    <details class="fold"><summary>Below the line <span class="count" id="c-below"></span></summary>
+      <div class="tablewrap"><table><thead><tr><th class="num">Score</th><th>Mod</th><th>Lane</th><th class="num">Age</th><th class="num">Downloads</th><th class="num">Follows</th><th>Tags</th></tr></thead><tbody id="l-below"></tbody></table></div></details>
+    <details class="fold"><summary>Dropped before scoring</summary><div class="tablewrap"><table><tbody id="l-drops"></tbody></table></div></details>
+  </section>
+  <p class="note">Modrinth only: CurseForge's search needs its official API key. Download and follow counts are as of the run, also for past windows. The rules for Claude's verdicts and the weights live in the pack's repository (the mod scout playbook and <code>tools/mod-scout.json</code>).</p>
+</div>
+
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const fmt = (n) => Number(n || 0).toLocaleString('en-US')
+const day = (s) => String(s || '').slice(0, 10)
+const GROUPS = [['traction', 'var(--g-traction)'], ['care', 'var(--g-care)'], ['maintenance', 'var(--g-maint)'], ['author', 'var(--g-author)']]
+let DATA = null
+
+const textOf = (m) => (m.title + ' ' + m.author + ' ' + m.fit.map((f) => f.tag).join(' ') + ' ' + m.categories.join(' ')).toLowerCase()
+const num = (x) => esc(Number(x) || 0) // numbers from the data, escaped all the same
+const bar = (m) => '<div class="bar" aria-hidden="true">' + GROUPS.map(([g, col]) => `<span style="width:${num(Math.max(0, m.groups[g] || 0))}%;background:${col}"></span>`).join('') + '</div>'
+function chips(m) {
+  const lane = m.lane === 'port' ? '<span class="chip lane-port">port</span>' : '<span class="chip lane-new">new</span>'
+  const kind = `<span class="chip kind">${m.kind === 'qol' ? 'QoL' : 'content'}</span>`
+  return lane + kind + m.fit.map((f) => `<span class="chip ${esc(f.kind)}">${esc(f.tag)}</span>`).join('')
+}
+function entry(m) {
+  const v = m.verdict
+  const verdict = v ? `<div class="verdict ${esc(v.call)}"><b>${esc(v.label)}.</b> ${esc(v.text)}</div>` : ''
+  const groups = GROUPS.map(([g]) => `${g} ${m.groups[g] || 0}`).join(' · ') + (m.groups.penalty ? ` · penalties ${m.groups.penalty}` : '')
+  const when = m.lane === 'port' ? `first 1.21.1 NeoForge build ${esc(day(m.first_1211))}` : `created ${esc(day(m.created))}`
+  const parts = m.parts ? `<details><summary>Why ${num(m.score)}: ${esc(groups)}</summary><div class="parts">${m.parts.map((p) => `<div><span>${esc(p.label)}</span><span class="num ${p.pts < 0 ? 'neg' : ''}">${p.pts > 0 ? '+' : ''}${num(p.pts)}</span></div>`).join('')}</div></details>` : ''
+  return `<article class="entry" data-lane="${esc(m.lane)}" data-kind="${esc(m.kind)}" data-text="${esc(textOf(m))}">
+    <div class="score"><b class="num">${num(m.score)}</b>${bar(m)}</div>
+    <div class="main">
+      <div class="titleline"><h3><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a></h3><span class="meta">by ${esc(m.author)} · ${when} · <span class="num">${fmt(m.downloads)}</span> downloads · <span class="num">${fmt(m.follows)}</span> follows</span></div>
+      <p class="desc">${esc(m.description)}</p>
+      <div class="chips">${chips(m)}</div>
+      ${verdict}${parts}
+    </div></article>`
+}
+const modCell = (m) => `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a><div class="meta">${esc((m.description || '').slice(0, 120))}</div>`
+const attrs = (m) => `data-lane="${esc(m.lane)}" data-kind="${esc(m.kind)}" data-text="${esc(textOf(m))}"`
+const row = (m) => `<tr ${attrs(m)}><td class="num">${num(m.score)}</td><td>${modCell(m)}</td><td>${esc(m.lane)}</td><td class="num">${num(m.age_days)}d</td><td class="num">${fmt(m.downloads)}</td><td class="num">${fmt(m.follows)}</td><td>${m.fit.filter((f) => f.kind !== 'cat').map((f) => esc(f.tag)).join(', ')}</td></tr>`
+const offRow = (m) => `<tr ${attrs(m)}><td class="num">${num(m.score)}</td><td>${modCell(m)}</td><td class="why">${m.fit.filter((f) => f.kind === 'clash').map((f) => esc(f.tag)).join('; ')}</td><td class="num">${fmt(m.downloads)}</td><td class="num">${fmt(m.follows)}</td></tr>`
+const TIER = { consider: 'shortlisted', maybe: 'maybe tier', offfit: 'set aside by the gate', below: 'below the line' }
+const instRow = (m) => `<tr ${attrs(m)}><td class="num">${num(m.score)}</td><td>${modCell(m)}${m.installed.enabled ? '' : '<div class="meta">disabled in the pack</div>'}</td><td class="tier-${esc(m.tier)}">${TIER[m.tier] || esc(m.tier)}</td><td>${esc(m.lane)}</td><td class="num">${fmt(m.downloads)}</td><td class="num">${fmt(m.follows)}</td></tr>`
+
+const out = (m) => !m.installed
+const LISTS = {
+  'l-yes': { c: 'c-yes', pick: (m) => out(m) && m.verdict && m.verdict.call === 'yes', draw: entry },
+  'l-maybe': { c: 'c-maybe', pick: (m) => out(m) && m.verdict && m.verdict.call === 'maybe', draw: entry },
+  'l-installed': { c: 'c-installed', pick: (m) => !!m.installed, draw: instRow },
+  'l-no': { c: 'c-no', pick: (m) => out(m) && m.verdict && m.verdict.call === 'no', draw: entry },
+  'l-none': { c: 'c-none', pick: (m) => out(m) && m.tier === 'consider' && !m.verdict, draw: entry },
+  'l-offfit': { c: 'c-offfit', pick: (m) => out(m) && m.tier === 'offfit', draw: offRow },
+  'l-mtier': { c: 'c-mtier', pick: (m) => out(m) && m.tier === 'maybe' && !m.verdict, draw: row },
+  'l-below': { c: 'c-below', pick: (m) => out(m) && m.tier === 'below' && !m.verdict, draw: row, limit: 150 },
+}
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase()
+  const lane = document.getElementById('lane').value
+  const kind = document.getElementById('kind').value
+  for (const [id, L] of Object.entries(LISTS)) {
+    const el = document.getElementById(id)
+    let n = 0
+    for (const child of el.children) {
+      if (child.classList.contains('empty')) continue
+      const show = (!lane || child.dataset.lane === lane) && (!kind || child.dataset.kind === kind) && (!q || child.dataset.text.includes(q))
+      child.hidden = !show
+      if (show) n++
+    }
+    const total = DATA.mods.filter(L.pick).length
+    const shown = Math.min(total, L.limit || total)
+    document.getElementById(L.c).textContent = n === shown ? (shown < total ? `${shown} of ${fmt(total)}` : fmt(total)) : `${n} of ${shown}`
+  }
+  document.getElementById('s-installed').hidden = !DATA.mods.some((m) => m.installed)
+}
+function show(d) {
+  DATA = d
+  const t = d.tally || {}
+  const range = `${day(d.since)} to ${day(d.until)}`
+  const stamp = (s) => String(s || '').slice(0, 16).replace('T', ' ') + ' UTC'
+  document.getElementById('window').innerHTML = d.kind === 'daily'
+    ? `Daily run of <b>${esc(stamp(d.until))}</b>: news since ${esc(stamp(d.since))}, plus watched new projects at 7, 14 or 30 days old.`
+    : `Window <b>${esc(range)}</b>, run ${esc(day(d.made))}.`
+  // Runs made before the floor was recorded (2026-11-28) all used 10,000.
+  document.getElementById('floor').textContent = fmt(d.port_floor || 10000)
+  const scored = d.mods.filter(out).length
+  const short = d.mods.filter((m) => out(m) && m.tier === 'consider').length
+  document.getElementById('funnel').innerHTML = [
+    [fmt(d.kind === 'daily' ? t.newly_watched : t.new_projects), d.kind === 'daily' ? 'new projects put on the watch list' : 'new projects'],
+    [fmt(t.older_above_port_floor), 'older projects checked for a first build'],
+    [fmt(scored), 'scored (not in the pack)'],
+    [fmt(short), 'shortlisted'],
+    [fmt(d.calls.yes), 'Claude says consider', 'hl'],
+  ].map(([b, s, c]) => `<div class="${c || ''}"><b>${b}</b><span>${s}</span></div>`).join('')
+  document.getElementById('l-drops').innerHTML = Object.entries(d.drops || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join('')
+  for (const [id, L] of Object.entries(LISTS)) {
+    const el = document.getElementById(id)
+    const html = d.mods.filter(L.pick).slice(0, L.limit || Infinity).map(L.draw).join('')
+    el.innerHTML = html || (el.tagName === 'DIV' ? '<p class="empty">None in this run.</p>' : '')
+  }
+  render()
+}
+function load(label) {
+  document.getElementById('window').textContent = 'Loading…'
+  fetch(`data/${encodeURIComponent(label)}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() }).then(show)
+    .catch((e) => { document.getElementById('window').textContent = `The run's data failed to load (${e.message}).` })
+}
+fetch('data/index.json').then((r) => r.json()).then((ix) => {
+  const sel = document.getElementById('run')
+  const runs = ix.runs || []
+  const group = (name, list) => list.length ? `<optgroup label="${name}">${list.map((r) => `<option value="${esc(r.label)}">${esc(r.kind === 'daily' ? String(r.until || '').slice(0, 16).replace('T', ' ') + ' UTC' : `${day(r.since)} to ${day(r.until)}`)} · ${num(r.consider)} to consider</option>`).join('')}</optgroup>` : ''
+  sel.innerHTML = group('Daily runs', runs.filter((r) => r.kind === 'daily')) + group('Past months', runs.filter((r) => r.kind !== 'daily'))
+  // The newest run opens first; the picker switches runs (artifact links carry no run, so none is routed).
+  const first = runs[0]
+  if (!first) { document.getElementById('window').textContent = 'No runs yet.'; return }
+  sel.value = first.label
+  load(first.label)
+  sel.addEventListener('change', () => load(sel.value))
+}).catch((e) => { document.getElementById('window').textContent = `The list of runs failed to load (${e.message}).` })
+for (const id of ['q', 'lane', 'kind']) document.getElementById(id).addEventListener(id === 'q' ? 'input' : 'change', () => DATA && render())
+</script>

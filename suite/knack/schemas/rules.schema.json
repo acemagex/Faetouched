@@ -1,0 +1,938 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle Rule (with Knack Types)",
+  "description": "A Heddle rule extended with Knack's six rule types (knack:has, knack:running, knack:charge, knack:grant, knack:remove, knack:swap), checked wherever they are nested (suite/knack/docs/rules.md). Built as Qualia's rules schema is.",
+  "allOf": [
+    {
+      "$ref": "../../heddle/schemas/rule.schema.json"
+    },
+    {
+      "if": {
+        "type": "array"
+      },
+      "then": {
+        "items": {
+          "$ref": "#/$defs/outcome"
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "if",
+              "heddle:if"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/quantity"
+              },
+              "else": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          },
+          {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/outcome"
+              },
+              "else": {
+                "$ref": "#/$defs/outcome"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "knack:has"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knackHas"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "knack:running"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knackRunning"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "knack:charge"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knackCharge"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "knack:grant"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knackGrant"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "knack:remove"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knackRemove"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "knack:swap"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knackSwap"
+      }
+    },
+    {
+      "$ref": "#/$defs/recurseConditionContainers"
+    },
+    {
+      "$ref": "#/$defs/recurseQuantityContainers"
+    },
+    {
+      "$ref": "#/$defs/recurseOutcomeContainers"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+    },
+    "slot": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,32}$"
+    },
+    "knackHas": {
+      "type": "object",
+      "properties": {
+        "knack": {
+          "$ref": "#/$defs/id"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "source": {
+          "enum": [
+            "innate",
+            "conferred",
+            "derived"
+          ]
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "knack"
+      ]
+    },
+    "knackRunning": {
+      "type": "object",
+      "properties": {
+        "knack": {
+          "$ref": "#/$defs/id"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false
+    },
+    "knackCharge": {
+      "type": "object",
+      "properties": {
+        "knack": {
+          "$ref": "#/$defs/id"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false
+    },
+    "knackGrant": {
+      "type": "object",
+      "properties": {
+        "knack": {
+          "$ref": "#/$defs/id"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "fixed": {
+          "type": "boolean"
+        },
+        "replace": {
+          "type": "boolean"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "knack"
+      ]
+    },
+    "knackRemove": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "knack": {
+          "$ref": "#/$defs/id"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "slot"
+          ]
+        },
+        {
+          "required": [
+            "knack"
+          ]
+        }
+      ]
+    },
+    "knackSwap": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "enum": [
+                "next",
+                "previous"
+              ]
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ]
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "slot"
+      ]
+    },
+    "recurseConditionContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "all",
+                  "heddle:all",
+                  "any",
+                  "heddle:any"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/condition"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "not",
+                  "heddle:not"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "compare",
+                  "heddle:compare"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/quantity"
+              },
+              "right": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "chance",
+                  "heddle:chance"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "probability": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "recurseQuantityContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "sum",
+                  "heddle:sum"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/quantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "product",
+                  "heddle:product"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "factors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/quantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "clamp",
+                  "heddle:clamp"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity"
+              },
+              "min": {
+                "$ref": "#/$defs/quantity"
+              },
+              "max": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "curve",
+                  "heddle:curve"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "min",
+                  "heddle:min",
+                  "max",
+                  "heddle:max"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "values": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/quantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "difference",
+                  "heddle:difference"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/quantity"
+              },
+              "right": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "quotient",
+                  "heddle:quotient"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "dividend": {
+                "$ref": "#/$defs/quantity"
+              },
+              "divisor": {
+                "$ref": "#/$defs/quantity"
+              },
+              "fallback": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "round",
+                  "heddle:round"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "random",
+                  "heddle:random"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "min": {
+                "$ref": "#/$defs/quantity"
+              },
+              "max": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "recurseOutcomeContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "sequence",
+                  "heddle:sequence"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/outcome"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "pick",
+                  "heddle:pick"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "weight": {
+                      "$ref": "#/$defs/quantity"
+                    },
+                    "outcome": {
+                      "$ref": "#/$defs/outcome"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "condition": {
+      "title": "Heddle Condition (with Knack)",
+      "description": "A Heddle condition, including knack:has and knack:running, checked at any depth.",
+      "allOf": [
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition"
+        },
+        {
+          "$ref": "#/$defs/recurseConditionContainers"
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "knack:has"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/knackHas"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "knack:running"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/knackRunning"
+          }
+        }
+      ]
+    },
+    "quantity": {
+      "title": "Heddle Quantity (with Knack)",
+      "description": "A Heddle quantity (or bare number), including knack:charge, checked at any depth.",
+      "allOf": [
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity"
+        },
+        {
+          "$ref": "#/$defs/recurseQuantityContainers"
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "if",
+                  "heddle:if"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/quantity"
+              },
+              "else": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "knack:charge"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/knackCharge"
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "title": "Heddle Outcome (with Knack)",
+      "description": "A Heddle outcome (or bare list), including knack:grant, knack:remove and knack:swap, checked at any depth.",
+      "allOf": [
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+        },
+        {
+          "if": {
+            "type": "array"
+          },
+          "then": {
+            "items": {
+              "$ref": "#/$defs/outcome"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/recurseOutcomeContainers"
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "if",
+                  "heddle:if"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/outcome"
+              },
+              "else": {
+                "$ref": "#/$defs/outcome"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "knack:grant"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/knackGrant"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "knack:remove"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/knackRemove"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "knack:swap"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/knackSwap"
+          }
+        }
+      ]
+    }
+  }
+}

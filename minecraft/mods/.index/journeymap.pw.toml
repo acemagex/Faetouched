@@ -1,0 +1,18 @@
+filename = 'journeymap-neoforge-1.21.1-6.0.11.jar'
+name = 'Journeymap-NeoForge'
+side = ''
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '1.21.1-6.0.11+neoforge'
+
+[download]
+hash = '0e8b530c9b3f9ef0bceb1b2fe2aff00c3d52b8bc1834e697f3bea926fc9d76463ed11f1ab15c6fc2ddcdb7e0010a3e9b7cb858bf56d811db768d318ff63ae7b5'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/lfHFW1mp/versions/qolm27Hq/journeymap-neoforge-1.21.1-6.0.11.jar'
+
+[update.modrinth]
+mod-id = 'lfHFW1mp'
+version = 'qolm27Hq'

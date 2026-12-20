@@ -1,0 +1,11 @@
+{
+  "note": "Files excluded when exporting a clean-history public repository via tools/prepare-public.js. All open-book design docs, story/lore (cast-and-places.json), ADRs, and archived design history STAY PUBLIC.",
+  "excludePaths": [
+    ".claude/routing-log.md",
+    ".claude/fable-week.md",
+    ".claude/agy-routes.json",
+    ".claude/settings.local.json",
+    "reference/sessions",
+    "reference/research/2026-12-11-rift-wizard-mechanics.md"
+  ]
+}

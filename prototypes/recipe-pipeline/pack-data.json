@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "namespace": "faetouched",
+  "crafting": "kubejs",
+
+  "classes": {
+    "metal": {
+      "forms": {
+        "ingot": { "kind": "item", "id": "{key}_ingot", "name": "{name} Ingot", "tags": ["+c:ingots/{key}"] },
+        "nugget": { "kind": "item", "id": "{key}_nugget", "name": "{name} Nugget", "tags": ["+c:nuggets/{key}"] },
+        "block": {
+          "kind": "block", "id": "{key}_block", "name": "Block of {name}",
+          "tags": ["+c:storage_blocks/{key}"],
+          "blockTags": ["minecraft:mineable/pickaxe", "minecraft:needs_stone_tool", "+c:storage_blocks/{key}"]
+        },
+        "sheet": { "kind": "item", "id": "{key}_sheet", "name": "{name} Sheet", "tags": ["+c:plates/{key}"] }
+      },
+      "defaultForms": ["ingot", "nugget", "block"],
+      "recipes": [
+        { "needs": ["ingot", "nugget"], "id": "metals/{key}/{key}_ingot_from_nuggets", "kind": "shaped", "out": "{key}_ingot", "pattern": ["NNN", "NNN", "NNN"], "key": { "N": "{key}_nugget" } },
+        { "needs": ["ingot", "nugget"], "id": "metals/{key}/{key}_nugget_from_ingot", "kind": "shapeless", "out": "9x {key}_nugget", "in": ["{key}_ingot"] },
+        { "needs": ["block", "ingot"], "id": "metals/{key}/{key}_block_from_ingots", "kind": "shaped", "out": "{key}_block", "pattern": ["III", "III", "III"], "key": { "I": "{key}_ingot" } },
+        { "needs": ["block", "ingot"], "id": "metals/{key}/{key}_ingot_from_block", "kind": "shapeless", "out": "9x {key}_ingot", "in": ["{key}_block"] },
+        { "needs": ["sheet", "ingot"], "id": "metals/{key}/{key}_sheet_pressing", "kind": "pressing", "out": "{key}_sheet", "in": "{key}_ingot" }
+      ],
+      "entries": {
+        "tin": { "name": "Tin", "forms": ["ingot", "nugget", "block", "sheet"] },
+        "lead": { "name": "Lead", "forms": ["ingot", "nugget", "block", "sheet"] },
+        "silver": { "name": "Silver", "forms": ["ingot", "nugget", "block", "sheet"] },
+        "nickel": { "name": "Nickel" },
+        "cobalt": { "name": "Cobalt" },
+        "antimony": { "name": "Antimony" },
+        "steel": { "name": "Steel", "forms": ["ingot", "nugget", "block", "sheet"] },
+        "bronze": { "name": "Bronze", "forms": ["ingot", "nugget", "block", "sheet"] },
+        "bell_bronze": { "name": "Bell Bronze" },
+        "electrum": { "name": "Electrum" },
+        "pewter": { "name": "Pewter" },
+        "type_metal": { "name": "Type Metal" },
+        "sidhe_silver": { "name": "Sidhe-silver", "forms": ["ingot", "nugget"] },
+        "argetlam": { "name": "Argetlam", "forms": ["ingot", "nugget"] },
+        "starfall_iron": { "name": "Starfall Iron", "forms": ["ingot", "nugget"] }
+      }
+    },
+
+    "ore": {
+      "forms": {
+        "stone": {
+          "kind": "block", "id": "{key}_ore", "name": "{name}",
+          "tags": ["+c:ores/{tag}", "c:ores_in_ground/stone"],
+          "blockTags": ["minecraft:mineable/pickaxe", "{tool}", "+c:ores/{tag}", "c:ores_in_ground/stone"]
+        },
+        "deepslate": {
+          "kind": "block", "id": "deepslate_{key}_ore", "name": "Deepslate {name}",
+          "tags": ["+c:ores/{tag}", "c:ores_in_ground/deepslate"],
+          "blockTags": ["minecraft:mineable/pickaxe", "{tool}", "+c:ores/{tag}", "c:ores_in_ground/deepslate"]
+        },
+        "raw": { "kind": "item", "id": "{raw}", "name": "{rawName}", "tags": ["+c:raw_materials/{tag}"] }
+      },
+      "recipes": [
+        { "if": "metal", "id": "metals/{metal}/{metal}_ingot_from_ore", "kind": "cook", "out": "{metal}_ingot", "in": "#c:ores/{tag}", "xp": 0.7 },
+        { "if": "metal", "id": "metals/{metal}/{metal}_ingot_from_raw", "kind": "cook", "out": "{metal}_ingot", "in": "{raw}", "xp": 0.7 },
+        { "if": "crushed", "id": "metals/{metal}/{metal}_ingot_from_crushed", "kind": "cook", "out": "{metal}_ingot", "in": "{crushed}", "xp": 0.1 }
+      ],
+      "entries": {
+        "tin": { "name": "Tinstone", "tag": "tin", "raw": "raw_tin", "rawName": "Raw Tin", "tool": "minecraft:needs_stone_tool", "metal": "tin", "crushed": "create:crushed_raw_tin" },
+        "galena": { "name": "Galena", "tag": "galena", "raw": "raw_galena", "rawName": "Raw Galena", "tool": "minecraft:needs_stone_tool", "metal": "lead", "crushed": "create:crushed_raw_lead" },
+        "nickel": { "name": "Kupfernickel", "tag": "nickel", "raw": "raw_nickel", "rawName": "Raw Kupfernickel", "tool": "minecraft:needs_iron_tool", "metal": "nickel", "crushed": "create:crushed_raw_nickel" },
+        "cobalt": { "name": "Kobold Ore", "tag": "cobalt", "raw": "raw_cobalt", "rawName": "Raw Kobold Ore", "tool": "minecraft:needs_iron_tool", "metal": "cobalt", "crushed": "crushed_raw_cobalt" },
+        "stibnite": { "name": "Stibnite", "tag": "antimony", "raw": "raw_stibnite", "rawName": "Raw Stibnite", "tool": "minecraft:needs_stone_tool", "metal": "antimony" },
+        "cinnabar": { "name": "Cinnabar Ore", "tag": "quicksilver", "raw": "cinnabar", "rawName": "Cinnabar", "tool": "minecraft:needs_stone_tool" }
+      }
+    }
+  },
+
+  "things": [
+    { "kind": "item", "id": "steel_rod", "name": "Steel Rod", "tags": ["+c:rods/steel"] },
+    { "kind": "item", "id": "crushed_raw_cobalt", "name": "Crushed Kobold Ore" },
+    { "kind": "block", "id": "bog_ore", "name": "Bog Ore", "tags": ["c:ores/iron"], "blockTags": ["minecraft:mineable/shovel", "c:ores/iron"] },
+    { "kind": "fluid", "id": "quicksilver", "name": "Quicksilver" }
+  ],
+
+  "recipes": [
+    { "id": "metals/silver/silver_ingot_from_crushed", "kind": "cook", "out": "silver_ingot", "in": "create:crushed_raw_silver", "xp": 0.1 },
+    { "id": "metals/iron/iron_ingot_from_bog_ore", "kind": "cook", "out": "minecraft:iron_ingot", "in": "bog_ore", "xp": 0.7 },
+    { "id": "metals/steel/steel_ingot_from_iron_ingot_blasting", "kind": "blasting", "out": "steel_ingot", "in": "minecraft:iron_ingot", "xp": 0.5 },
+
+    { "id": "metals/steel/steel_rod_cutting", "kind": "cutting", "out": "2x steel_rod", "in": "steel_ingot" },
+
+    { "id": "metals/lead/crushed_raw_lead_from_ore_crushing", "kind": "crushing", "in": "#c:ores/galena", "time": 400,
+      "out": ["create:crushed_raw_lead", "75% create:crushed_raw_lead", "30% create:crushed_raw_silver", "75% create:experience_nugget"] },
+    { "id": "metals/lead/crushed_raw_lead_from_raw_crushing", "kind": "crushing", "in": "raw_galena", "time": 400,
+      "out": ["create:crushed_raw_lead", "30% create:crushed_raw_silver", "75% create:experience_nugget"] },
+    { "id": "metals/cobalt/crushed_raw_cobalt_from_ore_crushing", "kind": "crushing", "in": "#c:ores/cobalt", "time": 400,
+      "out": ["crushed_raw_cobalt", "75% crushed_raw_cobalt", "75% create:experience_nugget"] },
+    { "id": "metals/cobalt/crushed_raw_cobalt_from_raw_crushing", "kind": "crushing", "in": "raw_cobalt", "time": 400,
+      "out": ["crushed_raw_cobalt", "75% create:experience_nugget"] },
+    { "id": "metals/iron/crushed_raw_iron_from_bog_ore_crushing", "kind": "crushing", "in": "bog_ore", "time": 250,
+      "out": ["create:crushed_raw_iron", "75% create:crushed_raw_iron", "75% create:experience_nugget"] },
+
+    { "id": "metals/bronze/bronze_ingot_mixing", "kind": "mixing", "out": "4x bronze_ingot", "in": ["3x minecraft:copper_ingot", "tin_ingot"] },
+    { "id": "metals/bell_bronze/bell_bronze_ingot_mixing", "kind": "mixing", "out": "4x bell_bronze_ingot", "in": ["3x bronze_ingot", "tin_ingot"] },
+    { "id": "metals/electrum/electrum_ingot_mixing", "kind": "mixing", "out": "2x electrum_ingot", "in": ["minecraft:gold_ingot", "silver_ingot"] },
+    { "id": "metals/pewter/pewter_ingot_mixing", "kind": "mixing", "out": "4x pewter_ingot", "in": ["3x tin_ingot", "antimony_ingot"] },
+    { "id": "metals/type_metal/type_metal_ingot_mixing", "kind": "mixing", "out": "6x type_metal_ingot", "in": ["4x lead_ingot", "tin_ingot", "antimony_ingot"] },
+    { "id": "metals/argetlam/argetlam_ingot_mixing", "kind": "mixing", "out": "4x argetlam_ingot", "in": ["2x silver_ingot", "sidhe_silver_ingot", "tin_ingot"] },
+    { "id": "metals/quicksilver/quicksilver_mixing", "kind": "mixing", "out": "250mb quicksilver", "in": ["create:crushed_raw_quicksilver"] }
+  ]
+}

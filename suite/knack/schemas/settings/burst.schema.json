@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "knack:burst settings",
+  "description": "Activation starts a flat multiplier on break speed for a duration, then a cooldown (suite/knack/docs/burst.md).",
+  "type": "object",
+  "properties": {
+    "multiplier": {
+      "description": "The multiplier on break speed while the run goes. Default 8.",
+      "type": "number",
+      "exclusiveMinimum": 1,
+      "maximum": 64
+    },
+    "duration_ticks": {
+      "description": "The run's stated duration (20 ticks are a second). Default 100.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 72000
+    },
+    "cooldown_ticks": {
+      "description": "The cooldown after the stated duration. Default 600.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 72000
+    }
+  },
+  "additionalProperties": false
+}

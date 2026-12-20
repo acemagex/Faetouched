@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:string"
+  ],
+  "effect": "cantrip_test:linger",
+  "do": [
+    {
+      "piece": "cantrip:damage",
+      "element": "cantrip:fire",
+      "amount": 3
+    }
+  ]
+}

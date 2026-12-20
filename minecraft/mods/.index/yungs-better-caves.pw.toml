@@ -1,0 +1,18 @@
+filename = 'YUNGs-Better-Caves-NeoForge-1.21.1-3.1.7.jar'
+name = "YUNG's Better Caves"
+side = ''
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '1.21.1-NeoForge-3.1.7'
+
+[download]
+hash = 'afab4959e66ae5ed51c7d2f5cc27614870596cd797f4514e4252bdea55b12c6bbb7436933ba97bcecffdbcf0787a70c5f6f22b3d30cc00fe1d1fd00c82131d49'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/Dfu00ggU/versions/YKDGe84F/YUNGs-Better-Caves-NeoForge-1.21.1-3.1.7.jar'
+
+[update.modrinth]
+mod-id = 'Dfu00ggU'
+version = 'YKDGe84F'

@@ -1,0 +1,35 @@
+package dev.acemagex.stint.api;
+
+import com.google.gson.JsonObject;
+import com.mojang.serialization.DataResult;
+import java.util.List;
+
+/**
+ * Where a {@code stint:trace} step's paths come from, and since 0.11.0 a {@code stint:chisel} step's line
+ * (since 0.7.0, docs/api-sketch-0.7.md, 5.2), registered under an ID
+ * in {@link RegisterStintEvent#tracePath} and named in a step's settings ({@code "path": { "type": <ID>, ... }}). Stint's
+ * own is {@code stint:points} (points in the target's frame); a system mod may add others (a vein's web over its faces).
+ * A system mod implements it; it only ever gains {@code default} methods.
+ */
+public interface TracePathSource {
+
+    /** Reads the source's settings: the {@code "path"} object less its {@code "type"}. Refuse keys you do not know. Any thread, at load. */
+    DataResult<Object> settings(JsonObject json);
+
+    /**
+     * The paths for this record now, in world coordinates, worked out once when the step begins (server thread): 1 to 16
+     * paths of 2 to 64 points, at most 256 points in all, every point within 63 blocks of the target's origin on each
+     * axis (a shown point is a short in 1/512 of a block); anything
+     * else refuses the step's beginning with a reason. Empty refuses it too (but see {@link #passesWithoutPaths}).
+     */
+    List<List<TracePoint>> paths(StepContext<?, ?> ctx, Object settings);
+
+    /**
+     * Whether a trace or a chisel this source gives no usable paths passes without a score instead of refusing to begin (since
+     * 0.8.0). For a source whose paths come from the world: a player must never be stuck on a target nothing can be
+     * traced on. False by default.
+     */
+    default boolean passesWithoutPaths(final Object settings) {
+        return false;
+    }
+}

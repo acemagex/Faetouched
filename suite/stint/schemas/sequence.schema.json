@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stint sequence file",
+  "description": "A sequence file: data/<namespace>/stint/sequence/<path>.json. Its steps in order (1 to 32, the last required), whether the target is harvested, the yield's outcomes and a hand-off (suite/stint/docs/data-formats.md). A step type's own settings go under its \"settings\"; what they may hold is on the step type's page.",
+  "type": "object",
+  "required": ["format", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/step" },
+      "description": "The steps in order; the last must be required (not checked here: the load refuses it)."
+    },
+    "harvest": { "type": "boolean", "description": "Default true: the kind's harvest takes the target at completion." },
+    "yield": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["run"],
+        "additionalProperties": false,
+        "properties": {
+          "score": {
+            "type": "object",
+            "description": "Step IDs to weights above 0: the weighted mean of those steps' scores is the outcome's context score.",
+            "propertyNames": { "pattern": "^[a-z0-9_]{1,32}$" },
+            "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "run": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome" }
+        }
+      }
+    },
+    "hand_off": { "$ref": "#/$defs/id", "description": "The target file every target the harvest hands off is recorded under." },
+    "remains": {
+      "type": "object",
+      "description": "Since Stint 0.7.0: what a stint that ends failed leaves. Refused on a sequence an ore target plays (a stint on ore never fails), and consume on a zone.",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array", "maxItems": 8,
+          "description": "Stacks given to the player whose act failed the stint (what does not fit at their feet), or dropped at the target with no player.",
+          "items": {
+            "type": "object", "required": ["id"], "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "count": { "type": "integer", "minimum": 1, "maximum": 64 } }
+          }
+        },
+        "run": { "$ref": "#/properties/yield", "description": "Heddle outcomes run over the stacks before they are given, each with an optional score." },
+        "consume": { "type": "boolean", "description": "True: the target is removed when the stint ends failed, with no drops." }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "description": "Since Stint 0.8.0: a clock over several steps, from when one opens until another resolves. Run out, the open steps before the last end with what they have, the last waits to be played, and the steps in zero count as 0. It never fails the stint.",
+      "required": ["from", "through", "length", "zero"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/step_id", "description": "The required step whose opening starts it." },
+        "through": { "$ref": "#/$defs/step_id", "description": "The required step, that one or a later, whose end stops it." },
+        "length": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity", "description": "Ticks, worked out when it starts (at least 1)." },
+        "zero": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "$ref": "#/$defs/step_id" }, "description": "The steps whose scores it costs when it runs out." }
+      }
+    },
+    "finish": {
+      "type": "object",
+      "description": "Since Stint 0.11.0: how the harvest goes. When the last step is done a light runs along a line, then the target's blocks go one by one in the order it reached them. Needs harvest; refused beside hand_off, and on a sequence a zone or an entity plays. For targets whose blocks stand alone.",
+      "required": ["along"],
+      "additionalProperties": false,
+      "properties": {
+        "along": { "$ref": "#/$defs/step_id", "description": "The stint:chisel or stint:trace step whose line the light follows." },
+        "light_ticks": { "type": "integer", "minimum": 0, "maximum": 200, "description": "How long the light takes over the whole line (default 40)." },
+        "pop_ticks": { "type": "integer", "minimum": 1, "maximum": 200, "description": "From the first block's going to the last's, about (default 40): the k-th of n goes k times this over n ticks after the light." },
+        "light_colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "The light's ARGB colour, signed or unsigned (default a warm near-white gold)." },
+        "pop_sound": { "$ref": "#/$defs/sound", "description": "Played once, as the first block goes." },
+        "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played at each prop as its block goes." }
+      }
+    }
+  },
+  "$defs": {
+    "live_session": {
+      "type": "object",
+      "description": "Since Stint 0.9.0: stint:live_session's settings. The step is the sequence's last, on a heddle:zone target, its length the session's on the world's clock.",
+      "required": ["mechanic"],
+      "additionalProperties": false,
+      "properties": {
+        "mechanic": { "$ref": "#/$defs/id", "description": "A registered live mechanic's ID." },
+        "mechanic_settings": { "type": "object", "description": "The mechanic's own settings." },
+        "changes_per_second": { "type": "integer", "minimum": 1, "maximum": 10, "description": "How many of the session's views its watchers are sent a second at most (default 4)." }
+      }
+    },
+    "id": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$", "maxLength": 64 },
+    "step": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+        "type": { "$ref": "#/$defs/id", "description": "A registered step type's ID (stint:mark only first)." },
+        "optional": { "type": "boolean" },
+        "length": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity", "description": "Ticks, worked out when the step opens (at least 1): a time-gated step." },
+        "on_fail": { "enum": ["count_as_missed", "end_with_score", "fail_stint"] },
+        "needs": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" },
+        "input": {
+          "type": "object",
+          "required": ["item", "count"],
+          "additionalProperties": false,
+          "properties": {
+            "item": { "type": "string", "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$" },
+            "count": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity" },
+            "returns": { "enum": ["never", "on_complete"] }
+          }
+        },
+        "ended_by": { "$ref": "#/$defs/step_id", "description": "Since Stint 0.8.0: the next required step; an act on it while this step is open ends this one with what it has, and goes on to that step." },
+        "settings": { "type": "object", "description": "The step type's own settings." }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "stint:set_props" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/set_props" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:live_session" } }, "required": ["type"] },
+          "then": { "required": ["settings", "length"], "properties": { "settings": { "$ref": "#/$defs/live_session" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:beat" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/beat" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:drive" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/drive" } } } },
+        { "if": { "properties": { "type": { "const": "stint:set_props" }, "settings": { "properties": { "draw": { "const": "each" } }, "required": ["draw"] } }, "required": ["type", "settings"] },
+          "then": { "required": ["input"] } },
+        { "if": { "properties": { "type": { "const": "stint:recall" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/recall" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:carve" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/carve" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:trace" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/trace" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:chisel" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/chisel" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } }
+      ]
+    },
+    "step_id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+    "sound": { "$ref": "#/$defs/id", "description": "A sound event ID." },
+    "prop_model": {
+      "description": "Heddle's prop model: exactly one of an item (vanilla's single-item form), a block state, or a model of the mod's own under models/heddle_prop/.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "item": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/id" } } },
+        "block": { "type": "object", "required": ["Name"], "properties": { "Name": { "$ref": "#/$defs/id" }, "Properties": { "type": "object" } } },
+        "model": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?heddle_prop/[a-z0-9_./-]+$" }
+      }
+    },
+    "set_props": {
+      "description": "stint:set_props (Stint 0.2.0; suite/stint/docs/data-formats.md): props set on the target's exposed faces, one a click. The step is never optional.",
+      "type": "object",
+      "required": ["prop"],
+      "additionalProperties": false,
+      "properties": {
+        "prop": { "$ref": "#/$defs/prop_model" },
+        "count": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity", "description": "How many props (at most 8); default the step's input count." },
+        "grid": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Cells a face edge (default 2)." },
+        "min_spacing": { "type": "number", "minimum": 0, "maximum": 8, "description": "Least distance between two props, in blocks (default 1.5)." },
+        "max_gap": { "type": "number", "minimum": 0, "maximum": 32, "description": "Longest path over exposed faces from the last prop to a new one, and from the last back to the first (default 12; 0 turns the check off)." },
+        "pose": { "type": "object", "description": "Heddle's PropPose form (offset, turn, scale, pivot)." },
+        "set_ticks": { "type": "integer", "minimum": 0, "maximum": 40, "description": "How long a prop takes to settle (default 6)." },
+        "sound": { "$ref": "#/$defs/sound" },
+        "draw": { "enum": ["at_begin", "each"], "description": "0.3.0: the step's input drawn all at begin (default) or one as each prop is set (each needs the step to name an input)." },
+        "take_back": { "type": "boolean", "description": "0.3.0: whether a click on a set prop takes it back (default true)." },
+        "min_count": { "type": "integer", "minimum": 0, "maximum": 8, "description": "0.3.0: the least props before the step may complete (default 0); with an input it needs draw each." },
+        "placement": { "enum": ["strict", "lenient"], "description": "0.3.0: strict refuses a prop too close or too far (default); lenient sets it all the same, scored by where it stands." },
+        "score": { "enum": ["set", "accuracy"], "description": "0.3.0: the step's score: 1 once set (default), or its props' mean accuracy against the ideal places." },
+        "accuracy_radius": { "type": "number", "minimum": 0.05, "maximum": 8, "description": "0.3.0: blocks from an ideal place at which a prop's accuracy falls to 0 (default 1)." },
+        "layout": { "enum": ["spread", "sphere"], "description": "0.8.0: where the ideal places lie: spread over the open faces (default), or evenly round the whole vein's outer shell, buried faces included." }
+      }
+    },
+    "beat": {
+      "description": "stint:beat (Stint 0.2.0; the pack's veins no longer use it since 0.3.0, kept on the shelf): the timed strike, on the vein or along the web of an earlier set_props step's props. Names count or along. The step is never optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [ { "required": ["count"] }, { "required": ["along"] } ],
+      "properties": {
+        "period": { "type": "integer", "minimum": 2, "maximum": 100, "description": "Ticks a beat (default 10)." },
+        "window": { "type": "number", "minimum": 0, "maximum": 50, "description": "Ticks either side of a beat, below half the period (default 2; the load checks the half)." },
+        "count": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity", "description": "Beats on the vein (1 to 120)." },
+        "along": { "$ref": "#/$defs/step_id", "description": "The earlier stint:set_props step whose props the web joins." },
+        "notches_per_gap": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Beats a gap of the web (default 3; at most 63 in all)." },
+        "aim": { "enum": ["vein", "notch"], "description": "Which block a hit must strike (default notch with along, else vein; notch needs along)." },
+        "crack": { "$ref": "#/$defs/id", "description": "A texture path for the crack at a notch hit." },
+        "sound": { "$ref": "#/$defs/sound" }
+      }
+    },
+    "recall": {
+      "description": "stint:recall (Stint 0.3.0; suite/stint/docs/data-formats.md): a sequence of flashes on the target, repeated in one attempt. Never optional.",
+      "type": "object",
+      "required": ["length"],
+      "additionalProperties": false,
+      "if": { "properties": { "from": { "enum": ["notches", "props"] } }, "required": ["from"] },
+      "then": { "required": ["along"] },
+      "properties": {
+        "from": { "enum": ["faces", "notches", "props"], "description": "What flashes: the target's exposed faces (default), the notches of an earlier set_props step's web, or its props." },
+        "along": { "$ref": "#/$defs/step_id", "description": "The earlier stint:set_props step (needed by notches and props)." },
+        "notches_per_gap": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Notches a gap of the web (default 2)." },
+        "length": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity", "description": "Flashes in the sequence (1 to 16)." },
+        "repeats": { "enum": ["never", "apart", "any"], "description": "Whether an anchor may flash again: never, not twice in a row (default), or any." },
+        "flash_ticks": { "type": "integer", "minimum": 2, "maximum": 40, "description": "Ticks a flash is lit (default 10)." },
+        "gap_ticks": { "type": "integer", "minimum": 2, "maximum": 40, "description": "Ticks between flashes (default 6; at least 2, so a repeat never reads as one long flash). The load also bounds lead_ticks + 16 x (flash_ticks + gap_ticks) at 600." },
+        "lead_ticks": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Ticks before the first flash (default 20)." },
+        "replays": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Times the holder may have it shown again before answering (default 0)." },
+        "on_miss": { "enum": ["end", "continue"], "description": "One shot: a miss ends the attempt (default), or the attempt continues to the end." },
+        "radius": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "Blocks from a notch or prop within which a hit is right (default 0.3)." },
+        "texture": { "$ref": "#/$defs/id", "maxLength": 64, "description": "A texture path for the flash, at most 64 characters (default minecraft:textures/block/white_concrete.png)." },
+        "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "The flash's ARGB colour, signed or unsigned (default white)." },
+        "hit_colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "A right answer's ARGB colour, signed or unsigned (default gold)." },
+        "miss_colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "A wrong answer's ARGB colour, signed or unsigned (default red)." },
+        "sound": { "$ref": "#/$defs/sound", "maxLength": 64, "description": "A sound event, at most 64 characters, played on each client as each flash lights." },
+        "loop": { "type": "boolean", "description": "0.4.0: the showing repeats, with loop_gap_ticks between passes, until the first answer (default false: once); with it, a right-click asks for no replay and says nothing." },
+        "loop_gap_ticks": { "type": "integer", "minimum": 2, "maximum": 200, "description": "0.4.0: the pause between a looping showing's passes (default 40)." },
+        "outline": {
+          "type": "object",
+          "description": "0.5.0: each flash also drawn as its block's outline (the 12 edges), seen through everything unless through is false. None by default.",
+          "required": ["colour"],
+          "additionalProperties": false,
+          "properties": {
+            "colour": {
+              "oneOf": [
+                { "type": "integer", "minimum": -2147483648, "maximum": 4294967295 },
+                { "const": "flash" }
+              ],
+              "description": "The outline's ARGB colour, signed or unsigned; 0.6.0: or \"flash\", drawn in each flash's own colour."
+            },
+            "width": { "enum": ["thin", "medium", "thick"], "description": "How wide its lines are, in fixed pixels (1.5, 2.5, 4); default medium." },
+            "through": { "type": "boolean", "description": "Seen through everything (default true); a player's outline_through setting may turn it off on their screen." }
+          }
+        },
+        "sound_pitch": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "0.6.0: the flash sound's pitch (default 1)." },
+        "answer_sound": {
+          "type": "object",
+          "description": "0.6.0: a note played by the server at a right answer, step semitones higher for each next right answer. None by default.",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "$ref": "#/$defs/sound", "maxLength": 64, "description": "A sound event, at most 64 characters." },
+            "pitch": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "The first right answer's pitch (default 1)." },
+            "step": { "type": "integer", "minimum": 0, "maximum": 12, "description": "Semitones higher each right answer (default 2); the pitch stops at 2." }
+          }
+        },
+        "fade_in": {
+          "type": "object",
+          "description": "0.6.0: each flash fades in as (t / (share x flash_ticks))^exponent. None by default (a flash lights at once).",
+          "additionalProperties": false,
+          "properties": {
+            "share": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "The share of the flash's ticks it fades in over (default 0.6)." },
+            "exponent": { "type": "number", "minimum": 1, "maximum": 8, "description": "The curve's exponent (default 3)." }
+          }
+        },
+        "spectrum": { "type": "boolean", "description": "0.6.0: the flashes run red to violet, evenly by the sequence's length, keeping colour's alpha (default false)." },
+        "highlight": {
+          "type": "object",
+          "description": "0.6.0: a right answer highlighted on every client: its block outlined (a face pool) or its spot drawn larger (a point pool), for ticks. None by default.",
+          "additionalProperties": false,
+          "properties": {
+            "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "Its ARGB colour (default hit_colour)." },
+            "ticks": { "type": "integer", "minimum": 4, "maximum": 60, "description": "How long it lasts (default 16)." }
+          }
+        },
+        "dots": {
+          "type": "object",
+          "description": "0.6.0: a dot on the web at each notch, every point a flash may use. None by default; drawn only where a web is.",
+          "required": ["colour"],
+          "additionalProperties": false,
+          "properties": {
+            "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "Its ARGB colour." },
+            "length": { "type": "number", "minimum": 0.04, "maximum": 0.5, "description": "How long a stretch of the web each dot is, in blocks (default 0.12)." }
+          }
+        }
+      }
+    },
+    "drive": {
+      "description": "stint:drive (Stint 0.2.0): an earlier set_props step's props driven in, staggered, then the split effect.",
+      "type": "object",
+      "required": ["props"],
+      "additionalProperties": false,
+      "properties": {
+        "props": { "$ref": "#/$defs/step_id", "description": "The earlier stint:set_props step whose props are driven." },
+        "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played when the drive ends." },
+        "stagger": { "type": "integer", "minimum": 0, "maximum": 20, "description": "Ticks between one prop starting in and the next (default 4)." },
+        "drive_ticks": { "type": "integer", "minimum": 1, "maximum": 40, "description": "Ticks one prop takes to go in (default 8)." },
+        "depth": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far a prop sinks, in blocks (default 0.35)." },
+        "sound": { "$ref": "#/$defs/sound" },
+        "effect_at": { "enum": ["props", "centre"], "description": "The effect at every prop (default) or once at the centre." }
+      }
+    },
+    "argb": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "An ARGB colour as a number, signed (-1) or unsigned (4294967295), never a hex string." },
+    "carve": {
+      "description": "stint:carve (Stint 0.7.0): chip a workpiece around a guide (docs/data-formats.md). Ranges the step checks when it begins (boxes inside the grid, a guide cell at the target) are not here.",
+      "type": "object",
+      "required": ["resolution", "guide"],
+      "additionalProperties": false,
+      "properties": {
+        "resolution": { "enum": [16, 1], "description": "16: one stint:workpiece block, its cells 1/16 of a block; 1: the target's own blocks are the cells." },
+        "guide": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "boxes": { "type": "array", "maxItems": 32, "items": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "integer", "minimum": 0, "maximum": 64 } }, "description": "The cells to keep: half-open boxes [x0, y0, z0, x1, y1, z1] in the grid's own cells." },
+            "blocks": { "type": "string", "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$", "description": "Resolution 1 only: a block ID or a #tag whose members are guide cells." },
+            "pattern": { "$ref": "#/$defs/id", "description": "Resolution 16 only, and alone: a saved pattern (data/<namespace>/stint/pattern/<path>.json), for a workpiece two blocks tall." },
+            "workpiece": { "const": true, "description": "Resolution 16 only, and alone: the pattern the workpiece itself names." }
+          },
+          "if": { "anyOf": [ { "required": ["pattern"] }, { "required": ["workpiece"] } ] },
+          "then": { "maxProperties": 1 }
+        },
+        "look": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Resolution 16 only: the drawn body's sprites and the guide's colour.",
+          "properties": {
+            "side": { "$ref": "#/$defs/id" },
+            "end": { "$ref": "#/$defs/id" },
+            "guide_colour": { "$ref": "#/$defs/argb" }
+          }
+        }
+      }
+    },
+    "line_path": {
+      "description": "What stint:trace follows and stint:chisel cuts: a path source and its settings.",
+      "type": "object", "required": ["type"], "properties": { "type": { "$ref": "#/$defs/id", "description": "A registered path source (stint:points, stint:web); its other keys are that source's settings." } },
+      "if": { "properties": { "type": { "const": "stint:web" } }, "required": ["type"] },
+      "then": {
+        "required": ["along"],
+        "propertyNames": { "enum": ["type", "along", "wrap", "max_gap"] },
+        "properties": {
+          "along": { "$ref": "#/$defs/step_id", "description": "0.8.0: the earlier stint:set_props step whose props the web passes." },
+          "wrap": { "type": "integer", "minimum": 0, "maximum": 9, "description": "0.8.0: points spread round the vein the web also passes (default 9; 0: the props alone)." },
+          "max_gap": { "type": "number", "minimum": 1, "maximum": 64, "description": "0.8.0: the longest path over the faces between two of its points, in blocks (default 32)." }
+        }
+      } },
+    "chisel": {
+      "description": "stint:chisel (Stint 0.11.0): a line cut by clicks of the use button, each cutting the stretch round it (docs/data-formats.md).",
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/line_path" },
+        "reach": { "type": "number", "minimum": 0.1, "maximum": 8, "description": "Blocks: the length of line a click cuts, centred on it (default 1)." },
+        "tolerance": { "type": "number", "minimum": 0.01, "maximum": 1, "description": "Blocks: how far from the line a click may land and still cut (default 0.25)." },
+        "complete": { "type": "number", "minimum": 0.1, "maximum": 1, "description": "The share of the line to cut (default 1: all of it)." },
+        "tool": { "type": "object", "required": ["mines"], "additionalProperties": false, "properties": { "mines": { "$ref": "#/$defs/id", "description": "A block: the hand's tool must be a right one for its drops." } }, "description": "What may cut; any hand when left out." },
+        "sound": { "$ref": "#/$defs/sound" },
+        "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played where a click cut." },
+        "look": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "guide_colour": { "$ref": "#/$defs/argb" },
+            "cut_colour": { "$ref": "#/$defs/argb" },
+            "cut_grain": { "type": "number", "minimum": 0, "maximum": 1, "description": "0.13.0: how far apart the brightest and the darkest of the cut rock are, cut_colour in their middle (default 0: even)." },
+            "width": { "type": "number", "minimum": 0.01, "maximum": 0.5, "description": "The line's width in blocks (default 0.06)." }
+          }
+        },
+        "spread": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "0.13.0: a click's cut goes dark outward from the place clicked, a chunk at a time; at once when left out. A click's spread may last at most 200 ticks.",
+          "properties": {
+            "chunk": { "type": "number", "minimum": 0.03125, "maximum": 8, "description": "Blocks of line a chunk takes, each way (default 0.125)." },
+            "ticks": { "type": "integer", "minimum": 1, "maximum": 20, "description": "From one chunk to the next (default 2)." },
+            "sound": { "$ref": "#/$defs/sound" },
+            "particles": { "type": "integer", "minimum": 0, "maximum": 8, "description": "Chips of the rock at each place a chunk darkens (default 0)." }
+          }
+        }
+      }
+    },
+    "trace": {
+      "description": "stint:trace (Stint 0.7.0): follow a path with the use button held (docs/data-formats.md).",
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/line_path" },
+        "tolerance": { "type": "number", "minimum": 0.01, "maximum": 1, "description": "Blocks: a sample farther than this from every path is off it (default 0.06)." },
+        "complete": { "type": "number", "minimum": 0.1, "maximum": 1, "description": "The share of the paths' length to cover (default 0.95)." },
+        "look": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "guide_colour": { "$ref": "#/$defs/argb" },
+            "stroke_colour": { "$ref": "#/$defs/argb" },
+            "width": { "type": "number", "minimum": 0.01, "maximum": 0.5, "description": "The ribbons' width in blocks." },
+            "area": { "type": "boolean", "description": "0.8.0: whether the holder sees an outline round the faces to trace (default true)." }
+          }
+        }
+      }
+    },
+    "hammer": {
+      "description": "stint:hammer (Stint 0.8.0): an earlier set_props step's props struck in by hand, one at a time, in any order; the last ends with the split (docs/data-formats.md).",
+      "type": "object",
+      "required": ["props"],
+      "additionalProperties": false,
+      "properties": {
+        "props": { "$ref": "#/$defs/step_id", "description": "The earlier stint:set_props step whose props are struck." },
+        "tool": { "type": "object", "required": ["mines"], "additionalProperties": false, "properties": { "mines": { "$ref": "#/$defs/id", "description": "A block: the striking hand's tool must be a right one for its drops." } }, "description": "What may strike; any hand when left out." },
+        "blows": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Blows a prop (default 1)." },
+        "depth": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far a prop sinks in all, in blocks (default 0.35)." },
+        "drive_ticks": { "type": "integer", "minimum": 1, "maximum": 40, "description": "Ticks one blow's sinking takes (default 8)." },
+        "blow_sound": { "$ref": "#/$defs/sound" },
+        "pop_sound": { "$ref": "#/$defs/sound" },
+        "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played when the last prop is home." },
+        "effect_at": { "enum": ["props", "centre"], "description": "The effect at every prop (default) or once at the centre." }
+      }
+    }
+  }
+}

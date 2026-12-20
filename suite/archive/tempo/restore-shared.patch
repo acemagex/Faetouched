@@ -1,0 +1,932 @@
+diff --git b/minecraft/kubejs/assets/faetouched/lang/en_us.json a/minecraft/kubejs/assets/faetouched/lang/en_us.json
+index bd055dd6..239f7f97 100644
+--- b/minecraft/kubejs/assets/faetouched/lang/en_us.json
++++ a/minecraft/kubejs/assets/faetouched/lang/en_us.json
+@@ -18,6 +18,7 @@
+   "quale.faetouched.vein_memory": "Recall (working name)",
+   "knack.faetouched.momentum": "Momentum",
+   "knack.faetouched.surge": "Surge",
++  "knack.faetouched.tempo": "Tempo striking",
+   "item.faetouched.knack_swapper": "Knack Swapper",
+   "message.faetouched.knack_swapper.now": "Knack: %s",
+   "message.faetouched.knack_swapper.off_hand": "Hold the Knack Swapper in your off hand",
+diff --git b/minecraft/kubejs/data/faetouched/knack/tool_type/pickaxe.json a/minecraft/kubejs/data/faetouched/knack/tool_type/pickaxe.json
+index 7eec3ed1..5e677e60 100644
+--- b/minecraft/kubejs/data/faetouched/knack/tool_type/pickaxe.json
++++ a/minecraft/kubejs/data/faetouched/knack/tool_type/pickaxe.json
+@@ -7,7 +7,7 @@
+       "id": "active",
+       "kind": "active",
+       "source": "conferred",
+-      "knacks": ["faetouched:momentum", "faetouched:surge"]
++      "knacks": ["faetouched:momentum", "faetouched:surge", "faetouched:tempo"]
+     }
+   ]
+ }
+diff --git b/minecraft/kubejs/server_scripts/test_world/tests/k4_knack_ramp_burst.js a/minecraft/kubejs/server_scripts/test_world/tests/k4_knack_ramp_burst.js
+index 92638948..f8b28e39 100644
+--- b/minecraft/kubejs/server_scripts/test_world/tests/k4_knack_ramp_burst.js
++++ a/minecraft/kubejs/server_scripts/test_world/tests/k4_knack_ramp_burst.js
+@@ -33,7 +33,7 @@ if (Platform.isLoaded('knack') && Java.loadClass('java.lang.Boolean').getBoolean
+     event.json('faetouched:knack/tool_type/k_pick', { format: 1, order: -999, stacks: { type: 'heddle:all', conditions: [
+       { type: 'heddle:tool_can', ability: 'pickaxe_dig' },
+       { type: 'heddle:not', condition: { type: 'qualia:quale_is', quale: 'faetouched:a_purity', at_least: 1 } }] },
+-      slots: [{ id: 'active', kind: 'active', source: 'conferred', knacks: ['faetouched:k_ramp', 'faetouched:k_burst'] }] })
++      slots: [{ id: 'active', kind: 'active', source: 'conferred', knacks: ['faetouched:k_ramp', 'faetouched:k_burst', 'faetouched:k_strike'] }] })
+   })
+ }
+ 
+diff --git b/minecraft/kubejs/server_scripts/test_world/tests/k6_pack_knacks.js a/minecraft/kubejs/server_scripts/test_world/tests/k6_pack_knacks.js
+index c9240deb..0fd84852 100644
+--- b/minecraft/kubejs/server_scripts/test_world/tests/k6_pack_knacks.js
++++ a/minecraft/kubejs/server_scripts/test_world/tests/k6_pack_knacks.js
+@@ -1,14 +1,14 @@
+-// The pack's own knacks (B-127; knowledge/apis/suite-knack.md, "Phase 2a in segments", segment 5): Momentum and Surge
+-// (Tempo striking is in suite/archive/tempo/ since B-181) on the pickaxe tool type faetouched:pickaxe (data/faetouched/knack/), and the Knack Swapper
++// The pack's own knacks (B-127; knowledge/apis/suite-knack.md, "Phase 2a in segments", segment 5): Momentum, Surge and
++// Tempo striking on the pickaxe tool type faetouched:pickaxe (data/faetouched/knack/), and the Knack Swapper
+ // (startup_scripts/ and server_scripts/faetouched_knack.js). Unlike K1 to K5's test knacks these are real pack data and
+ // load without any switch. The settings and the cost amounts are read from each loaded knack file, so tuning a number
+ // in play does not break a row (a cost rewritten as a different kind of rule would). The swap rows go through the server's own use of the off-hand item. The rows that mine, activate and
+-// press need a stand-in Knack counts as a player, so they need -Dknack.test=true and -Dheddle.test=true (skipped
++// strike need a stand-in Knack counts as a player, so they need -Dknack.test=true and -Dheddle.test=true (skipped
+ // without). Under -Dknack.test=true, K4's test tool type faetouched:k_pick (order -999) would take every pickaxe: K6
+ // marks its own with the test quale faetouched:a_purity, which k_pick excludes.
+-//   loaded       the two knacks and the pickaxe tool type load; nothing of the pack's is refused or warned about
+-//   resolves     a pickaxe is of faetouched:pickaxe, whose active slot allows the two in order
+-//   swap cycles  three uses of the swapper: momentum, surge, momentum (no empty step)
++//   loaded       the three knacks and the pickaxe tool type load; nothing of the pack's is refused or warned about
++//   resolves     a pickaxe is of faetouched:pickaxe, whose active slot allows the three in order
++//   swap cycles  four uses of the swapper: momentum, surge, tempo, momentum (no empty step)
+ //   swap needs   a main hand that is no tool (a stick; a shovel is a tool of K1's test type) is left alone
+ //   swap hand    the swapper used from the main hand changes nothing
+ //   momentum     mining raises the speed to the top and a block above 2 costs a point more; stopping drops it
+@@ -16,6 +16,12 @@
+ //                a block in a chunk the stand-in never loaded, which Stint 0.3.0 swallowed (B-167) and Heddle 0.11.1 and
+ //                Stint 0.3.1 leave to Knack (B-168): the press stays where it is, as that fix's test; K3's "loaded press"
+ //                row covers a real player's case
++//   tempo        a press starts the beat; a hit on it breaks stone; a second press ends it
++//   tempo orphan B-138, the author's case: the run outlives its deleted pickaxe; a fresh one reaches nothing until three
++//                swaps bring Tempo, then the same run strikes through it; /knack end ends it
++//   tempo fresh ends  B-157: a fresh pickaxe's right-click with the running mode's note ends it
++//   tempo tool gone   B-157: with nothing carrying it the mode is still on halfway through the file's tool_gone_seconds
++//                     and ended after it
+ var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
+ 
+ var K6_END = null
+@@ -30,7 +36,7 @@ if (Platform.isLoaded('knack') && Java.loadClass('java.lang.Boolean').getBoolean
+ 
+ TEST_WORLD_TESTS['K6'] = {
+   id: 'K6',
+-  title: 'The pack\'s knacks: Momentum and Surge, the pickaxe tool type and the swapper',
++  title: 'The pack\'s knacks: Momentum, Surge and Tempo striking, the pickaxe tool type and the swapper',
+   from: 'systems suite phase 2a, segment 5 (B-127)',
+   timeout: 40 * 20,
+   expect: 30,
+@@ -64,8 +70,9 @@ TEST_WORLD_TESTS['K6'] = {
+     function id(s) { return ResourceLocation.parse(s) }
+     var MOMENTUM = id('faetouched:momentum')
+     var SURGE = id('faetouched:surge')
++    var TEMPO = id('faetouched:tempo')
+     var PICKAXE = id('faetouched:pickaxe')
+-    var ORDER = ['faetouched:momentum', 'faetouched:surge']
++    var ORDER = ['faetouched:momentum', 'faetouched:surge', 'faetouched:tempo']
+ 
+     // a KubeJS class filter refuses LogicalSide, so the server side is passed by name (as K1)
+     var set = null
+@@ -118,7 +125,7 @@ TEST_WORLD_TESTS['K6'] = {
+         ORDER.concat(['faetouched:pickaxe']).forEach(function (ours) { if (text.indexOf(ours) >= 0) wrong.push('warned: ' + text) })
+       })
+       return wrong.length == 0 ? true : wrong.join('; ')
+-    }, 'faetouched:momentum and surge and the tool type faetouched:pickaxe load, with nothing of theirs refused or warned about')
++    }, 'faetouched:momentum, surge and tempo and the tool type faetouched:pickaxe load, with nothing of theirs refused or warned about')
+ 
+     check('resolves', function () {
+       var stack = pickaxe()
+@@ -128,7 +135,7 @@ TEST_WORLD_TESTS['K6'] = {
+       for (var i = 0; i < allowed.size(); i++) got.push(String(allowed.get(i)))
+       return String(type) == 'faetouched:pickaxe' && got.join() == ORDER.join() && activeKnack(stack) === null
+         ? true : 'tool type ' + type + ', allowed ' + got + ', carries ' + activeKnack(stack)
+-    }, 'an iron pickaxe is of faetouched:pickaxe, empty at first, its active slot allowing momentum, surge')
++    }, 'an iron pickaxe is of faetouched:pickaxe, empty at first, its active slot allowing momentum, surge, tempo')
+ 
+     fake.setPos(104.5, 150, 2.5)
+     fake.setGameMode(GameType.SURVIVAL)
+@@ -136,13 +143,13 @@ TEST_WORLD_TESTS['K6'] = {
+     check('swap cycles', function () {
+       hold(pickaxe())
+       var seen = []
+-      for (var i = 0; i < 3; i++) {
++      for (var i = 0; i < 4; i++) {
+         useSwapper(InteractionHand.OFF_HAND)
+         seen.push(activeKnack(held()))
+       }
+       var want = ORDER.concat([ORDER[0]])
+       return seen.join() == want.join() ? true : 'after each use: ' + seen
+-    }, 'each use of the swapper in the off hand moves the main-hand pickaxe on: momentum, surge, momentum')
++    }, 'each use of the swapper in the off hand moves the main-hand pickaxe on: momentum, surge, tempo, momentum')
+ 
+     check('swap needs', function () {
+       var before = hold(new ItemStack(Items.STICK)).copy()
+@@ -161,13 +168,15 @@ TEST_WORLD_TESTS['K6'] = {
+     fake.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+ 
+     if (!testRun || !Bool.getBoolean('heddle.test')) {
+-      ;['momentum', 'surge'].forEach(function (name) {
++      ;['momentum', 'surge', 'tempo', 'tempo orphan', 'tempo fresh ends', 'tempo tool gone'].forEach(function (name) {
+         t.row(name, 'skipped', 'the server needs -Dknack.test=true and -Dheddle.test=true for a stand-in to mine and activate')
+       })
+       t.fromRows()
+       return
+     }
+ 
++    var Hit = Java.loadClass('dev.acemagex.heddle.timed.TimedPayloads$Hit')
++    var Impl = Java.loadClass('dev.acemagex.heddle.timed.TimedInputsImpl')
+     var Service = Java.loadClass('dev.acemagex.heddle.input.UnusedUseService')
+     var Payload = Java.loadClass('dev.acemagex.heddle.input.UnusedUsePayload')
+     var Kind = Java.loadClass('dev.acemagex.heddle.input.UnusedUsePayload$Kind')
+@@ -184,18 +193,22 @@ TEST_WORLD_TESTS['K6'] = {
+     var BreakRequest = Java.loadClass('dev.acemagex.heddle.api.BreakRequest')
+     var SpeedGuard = Java.loadClass('dev.acemagex.knack.behaviour.speed.SpeedGuard')
+     var acts = HeddleApi.activities()
++    var timed = Impl.instance()
+     var service = Service.instance()
+     var running = KnackMod.running()
+     var PlayerActions = HeddleApi.actions()
+     var stone = Blocks.STONE.defaultBlockState()
+     var near = new BlockPos(104, 150, 0)
++    var stonePos = new BlockPos(104, 150, 4)
+     var tick = 500000
++    var nanos = 0
++    function later(ms) { nanos += ms * 1000000; return nanos }
+ 
+     function clean() {
+       fake.setGameMode(GameType.SURVIVAL)
+       NeoForge.EVENT_BUS.post(new LivingDeathEvent(fake, level.damageSources().generic()))
+       acts.list(fake).forEach(function (v) { acts.get(fake, v.kind(), v.key()).ifPresent(function (a) { a.end() }) })
+-      ;[MOMENTUM, SURGE].forEach(function (knack) { running.clearCooldown(fake, knack) })
++      ;[MOMENTUM, SURGE, TEMPO].forEach(function (knack) { running.clearCooldown(fake, knack) })
+       fake.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+       fake.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY)
+       NeoForge.EVENT_BUS.post(new PlayerTickPost(fake))
+@@ -297,7 +310,146 @@ TEST_WORLD_TESTS['K6'] = {
+             ? true : 'run ' + run + ', speed ' + during + ' over base ' + base + ', cost ' + cost + ', cooldown ' + cooldown + ' (want ' + whole + ')'
+               + ', run left ' + running.run(fake, SURGE).isPresent() + ', ended ' + K6_SEEN.ended.slice(mark) + ', speed after ' + speed()
+         }, 'a press starts the burst (the file\'s multiplier, activation cost and cooldown), and it runs out')
+-        t.fromRows()
++        tempo()
++      })
++    }
++
++    function input() {
++      var all = HeddleApi.timedInputs().all(fake)
++      for (var i = 0; i < all.size(); i++) if (String(all.get(i).kind()) == 'knack:timed_strike') return all.get(i)
++      return null
++    }
++
++    function tempo() {
++      clean()
++      var s = settings(TEMPO)
++      var mark = K6_SEEN.ended.length
++      carrying(TEMPO)
++      postTick()
++      level.setBlock(stonePos, stone, 3)
++      press(TEMPO)
++      var started = running.run(fake, TEMPO).isPresent() && input() != null && input().spec().beat().periodTicks() == s.period()
++      // the first beat falls one period after the start
++      t.after(Math.ceil(s.period()) + 1, function () {
++        check('tempo', function () {
++          if (!started) return 'no run or input at the file\'s period'
++          var before = held().getDamageValue()
++          var why = timed.receiveHit(fake, new Hit(timed.wireOf(input()), 1, 0.5, stonePos, Direction.UP), later(400))
++          var broken = level.getBlockState(stonePos).isAir()
++          var worn = held().getDamageValue() - before
++          press(TEMPO)
++          var ended = K6_SEEN.ended.slice(mark).indexOf('faetouched:tempo ACTIVATED_AGAIN') >= 0
++          return why == null && broken && worn == 1 + costAmount(TEMPO).getAsInt() && running.run(fake, TEMPO).isEmpty() && input() == null && ended
++            ? true : 'refused ' + why + ', broken ' + broken + ', worn ' + worn + ', run left ' + running.run(fake, TEMPO).isPresent() + ', ended ' + K6_SEEN.ended.slice(mark)
++        }, 'a press starts the beat at the file\'s period; a hit on it breaks stone for the strike\'s point and the game\'s; a second press ends it')
++        orphan()
++      })
++    }
++
++    // B-138, the author's case: Tempo striking on, its pickaxe deleted, a fresh pickaxe right-clicked (nothing), the
++    // swapper used until the fresh pickaxe carries Tempo (the same run then strikes through it), and /knack end
++    function orphan() {
++      clean()
++      var mark = K6_SEEN.ended.length
++      carrying(TEMPO)
++      postTick()
++      press(TEMPO)
++      var started = running.run(fake, TEMPO).isPresent() && input() != null
++      var wire = started ? timed.wireOf(input()) : -1
++      hold(ItemStack.EMPTY)                       // the pickaxe deleted
++      postTick()
++      var alive = running.run(fake, TEMPO).isPresent()
++      hold(pickaxe())                             // a fresh pickaxe: no knack on it at all
++      postTick()
++      var fresh = activeKnack(held())
++      // a real client sends no knack:activate note from a tool with no active knack, so the server's report has none
++      tick += 40
++      // null: Heddle posted the report (the click got through), and no knack took it (the run is left as it was)
++      var posted = service.receive(fake, new Payload(Kind.BLOCK, near, Direction.SOUTH, Vec3.atCenterOf(near), 0, fake.getInventory().selected, false, new HashMap()), tick)
++      var aliveAfterClick = running.run(fake, TEMPO).isPresent()
++      var refusedFresh = timed.receiveHit(fake, new Hit(wire, 2, 0.5, stonePos, Direction.UP), later(400))
++      var swaps = []
++      for (var i = 0; i < 3; i++) { useSwapper(InteractionHand.OFF_HAND); swaps.push(activeKnack(held())) }
++      fake.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY)
++      postTick()
++      var sameRun = input() != null && timed.wireOf(input()) == wire
++      level.setBlock(stonePos, stone, 3)
++      t.after(Math.ceil(settings(TEMPO).period()) * 2 + 1, function () {
++        check('tempo orphan', function () {
++          // beat 1: two periods and a tick in, the ledger is at beat 1 and takes up to beat 2 (so beat 3 is beyond the next
++          // beat); beat 1 is still open: unresolved, since results fall only on the stand-in's player tick, which the row posts
++          // by hand and last posted at the run's start, and unspent, since the fresh pickaxe's hit on beat 2 was refused
++          // before the ledger
++          var why = timed.receiveHit(fake, new Hit(wire, 1, 0.5, stonePos, Direction.UP), later(800))
++          var broken = level.getBlockState(stonePos).isAir()
++          var server = level.getServer()
++          server.getCommands().performPrefixedCommand(fake.createCommandSourceStack(), 'knack end faetouched:tempo')
++          var ended = K6_SEEN.ended.slice(mark).indexOf('faetouched:tempo STOPPED') >= 0
++          return started && alive && fresh === null && posted == null && aliveAfterClick && refusedFresh == 'not engaged'
++            && swaps.join(',') == 'faetouched:momentum,faetouched:surge,faetouched:tempo' && sameRun && why == null && broken
++            && running.run(fake, TEMPO).isEmpty() && ended
++            ? true : 'started ' + started + ', alive after the delete ' + alive + ', fresh pickaxe carries ' + fresh + ', the click ' + (posted == null ? 'posted' : 'dropped: ' + posted) + ', alive after the click ' + aliveAfterClick
++              + ', a hit with the fresh pickaxe ' + refusedFresh + ', swaps ' + swaps.join(',') + ', the same run ' + sameRun + ', a hit after ' + why
++              + ', broken ' + broken + ', run left after /knack end ' + running.run(fake, TEMPO).isPresent() + ', ended ' + K6_SEEN.ended.slice(mark)
++        }, 'the author\'s case: a run outlives its deleted pickaxe; a fresh pickaxe carries no knack, so a click with no knack note reaches nothing and a hit is not engaged; three swaps bring Tempo, and the same run strikes through the new pickaxe; /knack end ends it')
++        freshEnds()
++      })
++    }
++
++    // B-157, the author's answer: a fresh tool does not join a running mode, and a right-click with it ends the mode.
++    // Since 0.3.2 Knack's client sends the running mode's note from a fresh pickaxe (KnackClient.runningElsewhere); the
++    // row sends that same note, built with Knack's own code
++    function freshEnds() {
++      clean()
++      var mark = K6_SEEN.ended.length
++      carrying(TEMPO)
++      postTick()
++      press(TEMPO)
++      var started = running.run(fake, TEMPO).isPresent()
++      hold(pickaxe())                             // a fresh pickaxe: no knack on it
++      postTick()
++      var fresh = activeKnack(held())
++      var Activation = Java.loadClass('dev.acemagex.knack.act.Activation')
++      var notes = new HashMap()
++      notes.put(id('knack:activate'), Activation.noteFor('active', TEMPO))
++      tick += 40
++      var posted = service.receive(fake, new Payload(Kind.BLOCK, near, Direction.SOUTH, Vec3.atCenterOf(near), 0, fake.getInventory().selected, false, notes), tick)
++      var ended = K6_SEEN.ended.slice(mark).indexOf('faetouched:tempo ACTIVATED_AGAIN') >= 0
++      check('tempo fresh ends', function () {
++        return started && fresh === null && posted == null && running.run(fake, TEMPO).isEmpty() && input() == null && ended
++          ? true : 'started ' + started + ', fresh pickaxe carries ' + fresh + ', the click ' + (posted == null ? 'posted' : 'dropped: ' + posted)
++            + ', run left ' + running.run(fake, TEMPO).isPresent() + ', beat left ' + (input() != null) + ', ended ' + K6_SEEN.ended.slice(mark)
++      }, 'B-157: Tempo on, a fresh pickaxe\'s right-click with the mode\'s note ends the mode (ACTIVATED_AGAIN) and its beat')
++      toolGone()
++    }
++
++    // B-157, the author's answer: a running mode whose tool is gone for good ends after tool_gone_seconds (read from
++    // Tempo's file; the row needs it above 0) with nothing carrying it. The row looks as the server does once a second
++    // (ToolGone.tick, public for this: the stand-in is not ticked by the server) and the player's clock moves with the game
++    function toolGone() {
++      clean()
++      var mark = K6_SEEN.ended.length
++      var ToolGone = Java.loadClass('dev.acemagex.knack.behaviour.strike.ToolGone')
++      var seconds = settings(TEMPO).toolGoneSeconds()
++      carrying(TEMPO)
++      postTick()
++      press(TEMPO)
++      var started = running.run(fake, TEMPO).isPresent()
++      hold(ItemStack.EMPTY)                       // the pickaxe gone: nothing the stand-in keeps carries Tempo
++      ToolGone.tick(fake)                         // the count starts
++      t.after(seconds * 10, function () {
++        ToolGone.tick(fake)
++        var aliveHalfway = running.run(fake, TEMPO).isPresent()
++        t.after(seconds * 10 + 2, function () {
++          ToolGone.tick(fake)
++          var ended = K6_SEEN.ended.slice(mark).indexOf('faetouched:tempo STOPPED') >= 0
++          check('tempo tool gone', function () {
++            return seconds > 0 && started && aliveHalfway && running.run(fake, TEMPO).isEmpty() && input() == null && ended
++              ? true : 'seconds ' + seconds + ', started ' + started + ', alive halfway ' + aliveHalfway + ', run left ' + running.run(fake, TEMPO).isPresent()
++                + ', beat left ' + (input() != null) + ', ended ' + K6_SEEN.ended.slice(mark)
++          }, 'B-157: Tempo on, its pickaxe gone: still on halfway through the file\'s tool_gone_seconds, ended (STOPPED) with its beat after it')
++          t.fromRows()
++        })
+       })
+     }
+   }
+diff --git b/suite/knack/schemas/knack.schema.json a/suite/knack/schemas/knack.schema.json
+index 806ef19a..c5456f81 100644
+--- b/suite/knack/schemas/knack.schema.json
++++ a/suite/knack/schemas/knack.schema.json
+@@ -10,7 +10,7 @@
+     },
+     "behaviour": {
+       "$ref": "#/$defs/id",
+-      "description": "A registered behaviour's ID (knack:ramp, knack:burst, or another mod's)."
++      "description": "A registered behaviour's ID (knack:ramp, knack:burst, knack:timed_strike, or another mod's)."
+     },
+     "name": {
+       "description": "A translation key or a text component; left out, the key knack.<namespace>.<path>.",
+@@ -108,6 +108,26 @@
+         }
+       }
+     },
++    {
++      "if": {
++        "type": "object",
++        "properties": {
++          "behaviour": {
++            "const": "knack:timed_strike"
++          }
++        },
++        "required": [
++          "behaviour"
++        ]
++      },
++      "then": {
++        "properties": {
++          "settings": {
++            "$ref": "settings/timed_strike.schema.json"
++          }
++        }
++      }
++    },
+     {
+       "if": {
+         "type": "object",
+@@ -160,9 +180,10 @@
+         "when": {
+           "enum": [
+             "activation",
+-            "block"
++            "block",
++            "strike"
+           ],
+-          "description": "When it is taken: on activation, per block mined."
++          "description": "When it is taken: on activation, per block mined, per strike."
+         },
+         "amount": {
+           "$ref": "rules.schema.json#/$defs/quantity",
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/Knack.java a/suite/knack/src/main/java/dev/acemagex/knack/Knack.java
+index 48b44e79..233c8def 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/Knack.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/Knack.java
+@@ -119,6 +119,7 @@ public final class Knack {
+         e.activityKind(Kinds.RUN, Kinds.runRules(), listener);
+         e.activityKind(Kinds.MODE, Kinds.modeRules(), listener);
+         KnackRules.register(e, new RuleHost());
++        Builtins.registerHeddle(e);
+         channel = e.syncChannel(id("definitions"), DefinitionsValue.STREAM_CODEC, server -> DefinitionsValue.of(DEFINITIONS.get(LogicalSide.SERVER)));
+     }
+ 
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/act/CostsImpl.java a/suite/knack/src/main/java/dev/acemagex/knack/act/CostsImpl.java
+index efa4145a..e57e4897 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/act/CostsImpl.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/act/CostsImpl.java
+@@ -1,5 +1,7 @@
+ package dev.acemagex.knack.act;
+ 
++import dev.acemagex.heddle.api.BreakRequest;
++import dev.acemagex.heddle.api.BreakResult;
+ import dev.acemagex.heddle.api.Charge;
+ import dev.acemagex.heddle.api.PlayerActions;
+ import dev.acemagex.heddle.api.RuleContext;
+@@ -23,7 +25,8 @@ import net.minecraft.world.item.ItemStack;
+ 
+ /**
+  * Knack's {@link KnackCosts}: every cost through Heddle's {@code PlayerActions.charge}, which never takes a tool's last
+- * point (api-sketch-0.1.md, section 3.5; P8).
++ * point; a strike checks its own cost, the tool's per-block costs for that break and the game's wear together before it
++ * breaks anything (api-sketch-0.1.md, section 3.5; P8).
+  */
+ public final class CostsImpl implements KnackCosts {
+ 
+@@ -73,6 +76,31 @@ public final class CostsImpl implements KnackCosts {
+         return c;
+     }
+ 
++    @Override
++    public BreakResult strike(final KnackContext<?> knack, final BlockPos pos, final BreakRequest request) {
++        final ServerPlayer p = server(knack);
++        final java.util.List<Integer> blocks = new java.util.ArrayList<>();
++        for (final KnackContext<?> other : knacks.held(p)) blocks.add(amount(other, CostWhen.BLOCK));
++        // checked even at 0: Heddle's charge with the coming break counts the game's own wear, so a strike never breaks
++        // the tool's last point either
++        final Charge c = actions.get().charge(p, InteractionHand.MAIN_HAND, strikeTotal(amount(knack, CostWhen.STRIKE), blocks), pos, true);
++        if (c instanceof Charge.WouldBreak wb) {
++            refused(knack, CostWhen.STRIKE, wb, Optional.of(pos));
++            return new BreakResult.Refused(Component.translatable("knack.cost.would_break"));
++        }
++        final BreakResult r = actions.get().breakBlock(p, pos, request);
++        if (r instanceof BreakResult.Broken) take(knack, CostWhen.STRIKE, null);
++        return r;
++    }
++
++    /** What a strike must be able to pay before it breaks anything: its own cost and every per-block cost the tool's
++     *  knacks take inside that break (the strike knack's own included; the game's wear is Heddle's to add). */
++    public static int strikeTotal(final int strike, final java.util.List<Integer> perBlock) {
++        long total = Math.max(0, strike);
++        for (final int b : perBlock) total += Math.max(0, b);
++        return (int) Math.min(Integer.MAX_VALUE, total);
++    }
++
+     /** Tells the player (at most once a second) and the behaviour. */
+     private void refused(final KnackContext<?> knack, final CostWhen when, final Charge.WouldBreak wb, final Optional<BlockPos> pos) {
+         final ServerPlayer p = server(knack);
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/api/ActivationKind.java a/suite/knack/src/main/java/dev/acemagex/knack/api/ActivationKind.java
+index 0d33e6d0..19717a20 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/api/ActivationKind.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/api/ActivationKind.java
+@@ -7,6 +7,6 @@ public enum ActivationKind {
+     NONE,
+     /** Activation starts a run, which ends by itself or by death or a reload (the burst). */
+     START,
+-    /** Activation switches a run on, and the next one switches it off (a mode). */
++    /** Activation switches a run on, and the next one switches it off (the timed strike). */
+     TOGGLE
+ }
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/api/CostWhen.java a/suite/knack/src/main/java/dev/acemagex/knack/api/CostWhen.java
+index 04f778ea..3291dfe8 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/api/CostWhen.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/api/CostWhen.java
+@@ -3,10 +3,10 @@ package dev.acemagex.knack.api;
+ import java.util.Locale;
+ import java.util.Optional;
+ 
+-/** When a knack's cost is taken: written in data as {@code "activation"}, {@code "block"}. Not
+- *  frozen. Since 0.1.0; {@code "strike"} went with the timed strike in 0.4.0. */
++/** When a knack's cost is taken: written in data as {@code "activation"}, {@code "block"}, {@code "strike"}. Not
++ *  frozen. Since 0.1.0. */
+ public enum CostWhen {
+-    ACTIVATION, BLOCK;
++    ACTIVATION, BLOCK, STRIKE;
+ 
+     /** The word a file writes. */
+     public String id() {
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/api/KnackBehaviour.java a/suite/knack/src/main/java/dev/acemagex/knack/api/KnackBehaviour.java
+index 60562db3..79908c8f 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/api/KnackBehaviour.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/api/KnackBehaviour.java
+@@ -65,7 +65,7 @@ public interface KnackBehaviour<S> {
+     default void restored(final KnackChange<S> change) {
+     }
+ 
+-    /** Server: Knack did not take a cost because it would break the tool (a per-block cost or any other), and told the player. */
++    /** Server: Knack did not take a cost because it would break the tool (block or strike), and told the player. */
+     default void costRefused(final KnackCostRefused<S> refused) {
+     }
+ }
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/api/KnackCosts.java a/suite/knack/src/main/java/dev/acemagex/knack/api/KnackCosts.java
+index 3bee3637..c70d6c17 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/api/KnackCosts.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/api/KnackCosts.java
+@@ -1,5 +1,7 @@
+ package dev.acemagex.knack.api;
+ 
++import dev.acemagex.heddle.api.BreakRequest;
++import dev.acemagex.heddle.api.BreakResult;
+ import dev.acemagex.heddle.api.Charge;
+ import javax.annotation.Nullable;
+ import net.minecraft.core.BlockPos;
+@@ -18,4 +20,13 @@ public interface KnackCosts {
+     /** Takes it unless it would break the tool; on {@code WouldBreak} tells the player (at most once a second) and calls
+      *  the behaviour's {@code costRefused}. {@code Charge.Taken(0)} when the amount is 0. */
+     Charge take(KnackContext<?> knack, CostWhen when, @Nullable BlockPos breakingNext);
++
++    /**
++     * A strike, whole: checks the knack's {@code "strike"} cost together with every {@code "block"} cost the tool's
++     * knacks will take inside that break and the game's own wear for that block; if the sum would break the tool, breaks
++     * nothing, tells the player and answers {@code BreakResult.Refused}; otherwise breaks the block through Heddle's
++     * {@code PlayerActions.breakBlock} and, once broken, takes the strike cost. So a strike never breaks a block it
++     * cannot pay for.
++     */
++    BreakResult strike(KnackContext<?> knack, BlockPos pos, BreakRequest request);
+ }
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/api/KnackEndReason.java a/suite/knack/src/main/java/dev/acemagex/knack/api/KnackEndReason.java
+index 47936fe6..7700518b 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/api/KnackEndReason.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/api/KnackEndReason.java
+@@ -16,7 +16,7 @@ public enum KnackEndReason {
+     OUTRANKED,
+     /** Ended by code ({@code KnackRun.stop()}, a command, a script), or by Knack: when another mode replaced it, when an
+      *  outcome took its knack off the tool, or when its activation cost could not be taken after it began; and, since
+-     *  0.3.2, when the timed strike (gone since 0.4.0) outlived every stack carrying it for its {@code tool_gone_seconds} (B-157). */
++     *  0.3.2, when a strike mode outlived every stack carrying it for its {@code tool_gone_seconds} (B-157). */
+     STOPPED,
+     /** Its knack's file, or a behaviour that still runs it this way, no longer exists at login. */
+     GONE
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/behaviour/Builtins.java a/suite/knack/src/main/java/dev/acemagex/knack/behaviour/Builtins.java
+index 11171d6a..5e57bfe3 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/behaviour/Builtins.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/behaviour/Builtins.java
+@@ -1,8 +1,10 @@
+ package dev.acemagex.knack.behaviour;
+ 
++import dev.acemagex.heddle.api.RegisterHeddleEvent;
+ import dev.acemagex.knack.api.RegisterKnackEvent;
+ import dev.acemagex.knack.behaviour.burst.Burst;
+ import dev.acemagex.knack.behaviour.ramp.Ramp;
++import dev.acemagex.knack.behaviour.strike.TimedStrike;
+ 
+ /** Knack's own behaviours, each in files of its own (segments 3 and 4 fill them; this file stays as the core wrote it). */
+ public final class Builtins {
+@@ -13,5 +15,10 @@ public final class Builtins {
+     public static void register(final RegisterKnackEvent e) {
+         Ramp.register(e);
+         Burst.register(e);
++        TimedStrike.register(e);
++    }
++
++    public static void registerHeddle(final RegisterHeddleEvent e) {
++        TimedStrike.registerHeddle(e);
+     }
+ }
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/RampMining.java a/suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/RampMining.java
+index b676e121..0f314a21 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/RampMining.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/RampMining.java
+@@ -30,7 +30,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+ /**
+  * The ramp's mining, as the server sees it, and its step. Server-only bookkeeping in a map keyed by the player's UUID
+  * (never saved, cleared at logout, death and server stop): a streak per player and knack. NeoForge alone says when a
+- * player mines: {@code LeftClickBlock} START (not cancelled: a timed input that suppresses mining cancels it) begins a block, STOP and
++ * player mines: {@code LeftClickBlock} START (not cancelled: a strike's suppression cancels it) begins a block, STOP and
+  * ABORT end it, and a break counts as mined. The game pauses 6 ticks between blocks without telling the server, which
+  * the grace window (at least 7 ticks) covers.
+  */
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/client/KnackClient.java a/suite/knack/src/main/java/dev/acemagex/knack/client/KnackClient.java
+index 975f020b..10298f03 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/client/KnackClient.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/client/KnackClient.java
+@@ -80,7 +80,7 @@ public final class KnackClient {
+ 
+     /**
+      * B-138: an unused right-click with a tool whose active slot may carry a knack that is running for the player, while
+-     * the tool does not carry it (a fresh pickaxe while a mode runs on, its own pickaxe gone): the action bar says the
++     * the tool does not carry it (a fresh pickaxe while Tempo strikes on, its own pickaxe gone): the action bar says the
+      * knack is still on and acts only on a tool that carries it, instead of nothing at all. Since 0.3.2 (B-157, the
+      * author's answer: a right-click with a fresh tool ends the mode) a running <em>mode</em> is not named but ended: the
+      * click carries that mode's note (the slot and the mode's knack), which the server checks and ends the mode by
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/client/behaviour/ClientBuiltins.java a/suite/knack/src/main/java/dev/acemagex/knack/client/behaviour/ClientBuiltins.java
+index 4aab0021..172cbd6a 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/client/behaviour/ClientBuiltins.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/client/behaviour/ClientBuiltins.java
+@@ -4,6 +4,7 @@ import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
+ import dev.acemagex.knack.api.client.RegisterKnackClientEvent;
+ import dev.acemagex.knack.client.behaviour.burst.BurstClient;
+ import dev.acemagex.knack.client.behaviour.ramp.RampClient;
++import dev.acemagex.knack.client.behaviour.strike.TimedStrikeClient;
+ 
+ /** The client halves of Knack's own behaviours (segments 3 and 4 fill them; this file stays as the core wrote it). */
+ public final class ClientBuiltins {
+@@ -14,10 +15,12 @@ public final class ClientBuiltins {
+     public static void register(final RegisterKnackClientEvent e) {
+         RampClient.register(e);
+         BurstClient.register(e);
++        TimedStrikeClient.register(e);
+     }
+ 
+     public static void registerHeddle(final RegisterHeddleClientEvent e) {
+         RampClient.registerHeddle(e);
+         BurstClient.registerHeddle(e);
++        TimedStrikeClient.registerHeddle(e);
+     }
+ }
+diff --git b/suite/knack/src/main/java/dev/acemagex/knack/data/KnackReader.java a/suite/knack/src/main/java/dev/acemagex/knack/data/KnackReader.java
+index 08577fcf..4d4db72e 100644
+--- b/suite/knack/src/main/java/dev/acemagex/knack/data/KnackReader.java
++++ a/suite/knack/src/main/java/dev/acemagex/knack/data/KnackReader.java
+@@ -172,7 +172,7 @@ public final class KnackReader {
+             }
+             final JsonElement w = o.get("when");
+             final Optional<CostWhen> when = w != null && w.isJsonPrimitive() && w.getAsJsonPrimitive().isString() ? CostWhen.byId(w.getAsString()) : Optional.empty();
+-            if (when.isEmpty()) return DataResult.error(() -> "cost: \"when\" is activation or block, not " + w);
++            if (when.isEmpty()) return DataResult.error(() -> "cost: \"when\" is activation, block or strike, not " + w);
+             if (!spec.costs().contains(when.get())) {
+                 return DataResult.error(() -> "cost: " + behaviourId + " is " + costedWords(spec.costs()) + ", not " + words(when.get()));
+             }
+@@ -196,6 +196,7 @@ public final class KnackReader {
+         return switch (w) {
+             case ACTIVATION -> "on activation";
+             case BLOCK -> "per block";
++            case STRIKE -> "per strike";
+         };
+     }
+ 
+diff --git b/suite/knack/src/main/resources/assets/knack/lang/en_us.json a/suite/knack/src/main/resources/assets/knack/lang/en_us.json
+index cd904679..b27f1a00 100644
+--- b/suite/knack/src/main/resources/assets/knack/lang/en_us.json
++++ a/suite/knack/src/main/resources/assets/knack/lang/en_us.json
+@@ -1,6 +1,7 @@
+ {
+   "knack.running_elsewhere": "%s is still on, but acts only on a tool that carries it (/knack end %s ends it)",
+   "knack.ended": "%s ended",
++  "knack.timed_strike.tool_gone": "%s ended: nothing you carry holds it",
+   "knack.cost.would_break": "This would break your tool",
+ 
+   "knack.behaviour.ramp": "Speed that builds",
+@@ -12,6 +13,9 @@
+ 
+   "knack.tooltip.active": "Knack: %s",
+ 
++  "knack.behaviour.timed_strike": "A strike on the beat",
++  "knack.timed_strike.no_beat": "The beat could not start",
++
+   "knack.tooltip.inactive": "%s (inactive)",
+   "knack.stored.not_loaded": "its knack file is not loaded",
+   "knack.stored.not_allowed": "its slot no longer allows it",
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/TestEnv.java a/suite/knack/src/test/java/dev/acemagex/knack/TestEnv.java
+index 49c4ba87..b8e49b9c 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/TestEnv.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/TestEnv.java
+@@ -67,6 +67,7 @@ public final class TestEnv {
+         // Knack's own behaviours (segments 3 and 4), so their files are read as a pack's would be
+         b.behaviour(dev.acemagex.knack.behaviour.ramp.Ramp.ID, dev.acemagex.knack.behaviour.ramp.Ramp.INSTANCE);
+         b.behaviour(dev.acemagex.knack.behaviour.burst.Burst.ID, dev.acemagex.knack.behaviour.burst.Burst.INSTANCE);
++        b.behaviour(dev.acemagex.knack.behaviour.strike.TimedStrike.ID, dev.acemagex.knack.behaviour.strike.TimedStrike.INSTANCE);
+         b.freeze();
+         return b;
+     }
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/act/ActivationNoteTest.java a/suite/knack/src/test/java/dev/acemagex/knack/act/ActivationNoteTest.java
+index 2bf88ca0..8634cfcc 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/act/ActivationNoteTest.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/act/ActivationNoteTest.java
+@@ -49,7 +49,7 @@ class ActivationNoteTest {
+         final long note = Activation.noteFor("active", surge);
+         assertTrue(Activation.agrees(note, "active", surge), "the same slot and knack");
+         assertTrue(Activation.agrees(Activation.noteFor(LONGEST_SLOT, LONGEST_KNACK), LONGEST_SLOT, LONGEST_KNACK), "the longest IDs");
+-        assertFalse(Activation.agrees(note, "active", ResourceLocation.parse("faetouched:a_mode")), "another knack (the stack changed, a reload)");
++        assertFalse(Activation.agrees(note, "active", ResourceLocation.parse("faetouched:tempo")), "another knack (the stack changed, a reload)");
+         assertFalse(Activation.agrees(note, "other", surge), "another slot");
+         assertFalse(Activation.agrees(0L, "active", surge), "a note of nothing");
+         assertFalse(Activation.agrees(note ^ 1L, "active", surge), "one bit off in the knack's half");
+@@ -60,9 +60,9 @@ class ActivationNoteTest {
+     void thePacksKnacksGiveDifferentNotes() {
+         final long momentum = Activation.noteFor("active", ResourceLocation.parse("faetouched:momentum"));
+         final long surge = Activation.noteFor("active", ResourceLocation.parse("faetouched:surge"));
+-        final long aMode = Activation.noteFor("active", ResourceLocation.parse("faetouched:a_mode"));
++        final long tempo = Activation.noteFor("active", ResourceLocation.parse("faetouched:tempo"));
+         assertNotEquals(momentum, surge);
+-        assertNotEquals(surge, aMode);
+-        assertNotEquals(momentum, aMode);
++        assertNotEquals(surge, tempo);
++        assertNotEquals(momentum, tempo);
+     }
+ }
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/act/CostAndSpeedTest.java a/suite/knack/src/test/java/dev/acemagex/knack/act/CostAndSpeedTest.java
+index e57da91a..ee1e4c46 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/act/CostAndSpeedTest.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/act/CostAndSpeedTest.java
+@@ -15,7 +15,7 @@ import net.neoforged.fml.LogicalSide;
+ import org.junit.jupiter.api.Test;
+ 
+ /** The cost and the composition as far as plain tests reach (CostFilterTest, StrikeCostTest and CompositionTest of the
+- *  sketch): who is charged, and speeds composed in slot order. Activation and the strike with a
++ *  sketch): who is charged, what a strike must pay, and speeds composed in slot order. Activation and the strike with a
+  *  real tool are module K's. */
+ class CostAndSpeedTest {
+ 
+@@ -38,6 +38,14 @@ class CostAndSpeedTest {
+         assertFalse(Activation.costedPerBlock(knack("")));
+     }
+ 
++    @Test
++    void whatAStrikeMustPay() {
++        assertEquals(3, CostsImpl.strikeTotal(1, List.of(2)), "its own cost and the tool's per-block costs");
++        assertEquals(0, CostsImpl.strikeTotal(0, List.of()), "0, still checked: the game's wear is added by Heddle");
++        assertEquals(1, CostsImpl.strikeTotal(1, List.of(-4, 0)), "never below 0");
++        assertEquals(Integer.MAX_VALUE, CostsImpl.strikeTotal(Integer.MAX_VALUE, List.of(5)));
++    }
++
+     @Test
+     void aCostIsRoundedAndNeverBelowZero() {
+         assertEquals(2, CostsImpl.rounded(1.5));
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/act/ModeToEndTest.java a/suite/knack/src/test/java/dev/acemagex/knack/act/ModeToEndTest.java
+index 7198eb02..7a615655 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/act/ModeToEndTest.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/act/ModeToEndTest.java
+@@ -17,56 +17,56 @@ class ModeToEndTest {
+ 
+     private static final ResourceLocation MOMENTUM = ResourceLocation.parse("faetouched:momentum");
+     private static final ResourceLocation SURGE = ResourceLocation.parse("faetouched:surge");
+-    private static final ResourceLocation A_MODE = ResourceLocation.parse("faetouched:a_mode");
+-    private static final List<ResourceLocation> PICKAXE = List.of(MOMENTUM, SURGE, A_MODE);
+-    private static final long MODE_NOTE = Activation.noteFor("active", A_MODE);
++    private static final ResourceLocation TEMPO = ResourceLocation.parse("faetouched:tempo");
++    private static final List<ResourceLocation> PICKAXE = List.of(MOMENTUM, SURGE, TEMPO);
++    private static final long TEMPO_NOTE = Activation.noteFor("active", TEMPO);
+ 
+     @Test
+     void aFreshToolEndsTheRunningMode() {
+-        assertEquals(Optional.of(A_MODE), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, MODE_NOTE, Set.of(A_MODE)::contains));
++        assertEquals(Optional.of(TEMPO), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, TEMPO_NOTE, Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void aToolOnAKnackNeverActivatedEndsItToo() {
+-        // Momentum is never activated, so its tool's right-click is free to end the mode
+-        assertEquals(Optional.of(A_MODE), Activation.modeToEnd(PICKAXE, "active", Optional.of(MOMENTUM), false, MODE_NOTE, Set.of(A_MODE)::contains));
++        // Momentum is never activated, so its tool's right-click is free to end Tempo
++        assertEquals(Optional.of(TEMPO), Activation.modeToEnd(PICKAXE, "active", Optional.of(MOMENTUM), false, TEMPO_NOTE, Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void aToolOnAnActivatedKnackKeepsTheClickForItself() {
+-        // the control for the two above: Surge is activated, so its right-click is Surge's, and the mode stays
+-        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.of(SURGE), true, MODE_NOTE, Set.of(A_MODE)::contains));
++        // the control for the two above: Surge is activated, so its right-click is Surge's, and Tempo stays
++        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.of(SURGE), true, TEMPO_NOTE, Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void nothingRunningEndsNothing() {
+-        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, MODE_NOTE, k -> false));
++        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, TEMPO_NOTE, k -> false));
+     }
+ 
+     @Test
+     void aNoteForAnotherKnackOrSlotEndsNothing() {
+-        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, Activation.noteFor("active", SURGE), Set.of(A_MODE)::contains));
+-        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, Activation.noteFor("other", A_MODE), Set.of(A_MODE)::contains));
++        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, Activation.noteFor("active", SURGE), Set.of(TEMPO)::contains));
++        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.empty(), false, Activation.noteFor("other", TEMPO), Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void aSlotThatCannotCarryTheModeEndsNothing() {
+-        assertEquals(Optional.empty(), Activation.modeToEnd(List.of(MOMENTUM, SURGE), "active", Optional.empty(), false, MODE_NOTE, Set.of(A_MODE)::contains));
++        assertEquals(Optional.empty(), Activation.modeToEnd(List.of(MOMENTUM, SURGE), "active", Optional.empty(), false, TEMPO_NOTE, Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void theClientFindsTheModeEvenWithABurstRunningBesideIt() {
+-        // the review of b46837fe: Surge (a burst, no claim) can run beside a mode; the click must still end the mode
+-        final Set<ResourceLocation> modes = Set.of(A_MODE);
+-        assertEquals(Optional.of(A_MODE), Activation.modeElsewhere(PICKAXE, Optional.empty(), modes::contains));
++        // the review of b46837fe: Surge (a burst, no claim) can run beside Tempo; the click must still end Tempo
++        final Set<ResourceLocation> modes = Set.of(TEMPO);
++        assertEquals(Optional.of(TEMPO), Activation.modeElsewhere(PICKAXE, Optional.empty(), modes::contains));
+         // the control: what 0.3.1's naming rule picks, the first running activated knack, is Surge
+-        assertEquals(Optional.of(SURGE), Activation.runningElsewhere(PICKAXE, Optional.empty(), Set.of(SURGE, A_MODE)::contains));
+-        assertEquals(Optional.empty(), Activation.modeElsewhere(PICKAXE, Optional.of(A_MODE), modes::contains), "never from the tool carrying it");
++        assertEquals(Optional.of(SURGE), Activation.runningElsewhere(PICKAXE, Optional.empty(), Set.of(SURGE, TEMPO)::contains));
++        assertEquals(Optional.empty(), Activation.modeElsewhere(PICKAXE, Optional.of(TEMPO), modes::contains), "never from the tool carrying it");
+     }
+ 
+     @Test
+     void theToolCarryingTheModeIsNotThisPath() {
+         // its own right-click goes through the ordinary activation (and toggles it off there)
+-        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.of(A_MODE), false, MODE_NOTE, Set.of(A_MODE)::contains));
++        assertEquals(Optional.empty(), Activation.modeToEnd(PICKAXE, "active", Optional.of(TEMPO), false, TEMPO_NOTE, Set.of(TEMPO)::contains));
+     }
+ }
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/act/RunningElsewhereTest.java a/suite/knack/src/test/java/dev/acemagex/knack/act/RunningElsewhereTest.java
+index 2322b4df..a64472c0 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/act/RunningElsewhereTest.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/act/RunningElsewhereTest.java
+@@ -9,30 +9,30 @@ import net.minecraft.resources.ResourceLocation;
+ import org.junit.jupiter.api.Test;
+ 
+ /**
+- * B-138: which knack a right-click that activated nothing names. The author's case: a mode on, its pickaxe
++ * B-138: which knack a right-click that activated nothing names. The author's case: Tempo striking on, its pickaxe
+  * deleted, a fresh pickaxe right-clicked; before 0.3.1 nothing at all happened.
+  */
+ class RunningElsewhereTest {
+ 
+     private static final ResourceLocation MOMENTUM = ResourceLocation.parse("faetouched:momentum");
+     private static final ResourceLocation SURGE = ResourceLocation.parse("faetouched:surge");
+-    private static final ResourceLocation A_MODE = ResourceLocation.parse("faetouched:a_mode");
+-    private static final List<ResourceLocation> PICKAXE = List.of(MOMENTUM, SURGE, A_MODE);
++    private static final ResourceLocation TEMPO = ResourceLocation.parse("faetouched:tempo");
++    private static final List<ResourceLocation> PICKAXE = List.of(MOMENTUM, SURGE, TEMPO);
+ 
+     @Test
+     void aFreshToolNamesTheRunningMode() {
+-        assertEquals(Optional.of(A_MODE), Activation.runningElsewhere(PICKAXE, Optional.empty(), Set.of(A_MODE)::contains));
++        assertEquals(Optional.of(TEMPO), Activation.runningElsewhere(PICKAXE, Optional.empty(), Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void aToolCarryingAnotherKnackNamesItToo() {
+-        assertEquals(Optional.of(A_MODE), Activation.runningElsewhere(PICKAXE, Optional.of(MOMENTUM), Set.of(A_MODE)::contains));
++        assertEquals(Optional.of(TEMPO), Activation.runningElsewhere(PICKAXE, Optional.of(MOMENTUM), Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+     void theToolCarryingTheRunningKnackNamesNothing() {
+         // its own right-click reaches the knack; no hint
+-        assertEquals(Optional.empty(), Activation.runningElsewhere(PICKAXE, Optional.of(A_MODE), Set.of(A_MODE)::contains));
++        assertEquals(Optional.empty(), Activation.runningElsewhere(PICKAXE, Optional.of(TEMPO), Set.of(TEMPO)::contains));
+     }
+ 
+     @Test
+@@ -42,6 +42,6 @@ class RunningElsewhereTest {
+ 
+     @Test
+     void aKnackTheSlotCannotCarryIsNotNamed() {
+-        assertEquals(Optional.empty(), Activation.runningElsewhere(List.of(MOMENTUM, SURGE), Optional.empty(), Set.of(A_MODE)::contains));
++        assertEquals(Optional.empty(), Activation.runningElsewhere(List.of(MOMENTUM, SURGE), Optional.empty(), Set.of(TEMPO)::contains));
+     }
+ }
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/behaviour/burst/BurstTest.java a/suite/knack/src/test/java/dev/acemagex/knack/behaviour/burst/BurstTest.java
+index 167592e8..b384c803 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/behaviour/burst/BurstTest.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/behaviour/burst/BurstTest.java
+@@ -135,6 +135,8 @@ class BurstTest {
+                 + " \"sounds\": { \"start\": \"minecraft:block.beacon.power_select\", \"ready\": \"minecraft:block.note_block.bell\" },"
+                 + " \"cues\": { \"timer\": \"#FF8040\", \"cooldown\": \"#80FFFFFF\" } }"), TestEnv.env(LogicalSide.SERVER)).getOrThrow();
+         assertEquals(0x80FFFFFF, (int) d.cues().get("cooldown"));
++        assertTrue(KnackReader.read(ResourceLocation.parse("mypack:bad"), TestEnv.json("{ \"format\": 1, \"behaviour\": \"knack:burst\","
++                + " \"cost\": { \"when\": \"strike\", \"amount\": 1 } }"), TestEnv.env(LogicalSide.SERVER)).isError(), "no strike cost");
+         assertTrue(KnackReader.read(ResourceLocation.parse("mypack:bad"), TestEnv.json("{ \"format\": 1, \"behaviour\": \"knack:burst\","
+                 + " \"cost\": { \"when\": \"block\", \"amount\": 1 } }"), TestEnv.env(LogicalSide.SERVER)).isError(), "no per-block cost: activation only");
+     }
+diff --git b/suite/knack/src/test/java/dev/acemagex/knack/data/KnackReaderTest.java a/suite/knack/src/test/java/dev/acemagex/knack/data/KnackReaderTest.java
+index c9eb7029..11d75e60 100644
+--- b/suite/knack/src/test/java/dev/acemagex/knack/data/KnackReaderTest.java
++++ a/suite/knack/src/test/java/dev/acemagex/knack/data/KnackReaderTest.java
+@@ -59,8 +59,8 @@ class KnackReaderTest {
+                 { "format": 1, "behaviour": "knack:test_flat", "cost": [ { "when": "block", "amount": 1 }, { "when": "block", "amount": 2 } ] }""",
+                 "cost: two costs per block: a knack has at most one cost for each \"when\"");
+         refused("""
+-                { "format": 1, "behaviour": "knack:burst", "cost": { "when": "block", "amount": 1 } }""",
+-                "cost: knack:burst is costed on activation only, not per block");
++                { "format": 1, "behaviour": "knack:test_flat", "cost": { "when": "strike", "amount": 1 } }""",
++                "cost: knack:test_flat is costed on activation and per block, not per strike");
+         refused("""
+                 { "format": 1, "behaviour": "knack:test_mode", "cost": { "when": "activation", "amount": 1 } }""",
+                 "cost: knack:test_mode is never costed, not on activation");
+@@ -83,8 +83,8 @@ class KnackReaderTest {
+     @Test
+     void theRefusals() {
+         refused("{ \"behaviour\": \"knack:test_flat\" }", "\"format\"");
+-        refused("{ \"format\": 1 }", "no \"behaviour\": name one of the registered behaviours (knack:burst, knack:ramp, knack:test_flat, knack:test_mode, test:passive)");
+-        refused("{ \"format\": 1, \"behaviour\": \"knack:rampp\" }", "behaviour knack:rampp is not registered (registered: knack:burst, knack:ramp, knack:test_flat, knack:test_mode, test:passive)");
++        refused("{ \"format\": 1 }", "no \"behaviour\": name one of the registered behaviours (knack:burst, knack:ramp, knack:test_flat, knack:test_mode, knack:timed_strike, test:passive)");
++        refused("{ \"format\": 1, \"behaviour\": \"knack:rampp\" }", "behaviour knack:rampp is not registered (registered: knack:burst, knack:ramp, knack:test_flat, knack:test_mode, knack:timed_strike, test:passive)");
+         refused("{ \"format\": 1, \"behaviour\": \"knack:test_flat\", \"cooldown\": 5 }",
+                 "unknown key \"cooldown\": a knack file holds format, behaviour, name, settings, cost, sounds, cues, on_activate");
+         refused("{ \"format\": 1, \"behaviour\": \"knack:test_flat\", \"settings\": 4 }", "settings: an object");
+diff --git b/tools/headless-test.json a/tools/headless-test.json
+index 110e8693..96c52f13 100644
+--- b/tools/headless-test.json
++++ a/tools/headless-test.json
+@@ -53,12 +53,15 @@
+     "faetouched:k3_break": "a break cause K3 names for Heddle's acting as a player (server_scripts/test_world/tests/k3_knack_running.js); a cause, not a registry ID",
+     "faetouched:k_ramp": "a test knack K4 generates under -Dknack.test=true (B-125; server_scripts/test_world/tests/k4_knack_ramp_burst.js); no registry holds Knack's files, as faetouched:k_flat",
+     "faetouched:k_burst": "a test knack K4 generates under -Dknack.test=true, as faetouched:k_ramp",
++    "faetouched:k_strike": "a test knack K5 generates under -Dknack.test=true (B-126; server_scripts/test_world/tests/k5_knack_timed_strike.js), named by K4's tool type too, as faetouched:k_ramp",
+     "faetouched:k_pick": "a test tool type K4 generates under -Dknack.test=true, as faetouched:k_shovel",
+     "faetouched:knack/knack/k_ramp": "the data path of faetouched:k_ramp, as faetouched:knack/knack/k_flat",
+     "faetouched:knack/knack/k_burst": "the data path of faetouched:k_burst, as faetouched:knack/knack/k_flat",
++    "faetouched:knack/knack/k_strike": "the data path of faetouched:k_strike, as faetouched:knack/knack/k_flat",
+     "faetouched:knack/tool_type/k_pick": "the data path of faetouched:k_pick, as faetouched:knack/tool_type/k_shovel",
+     "faetouched:momentum": "one of the pack's three knacks (minecraft/kubejs/data/faetouched/knack/knack/momentum.json, B-127); knacks are Knack's own data files, which no game registry holds",
+     "faetouched:surge": "a knack of the pack, as faetouched:momentum",
++    "faetouched:tempo": "a knack of the pack, as faetouched:momentum",
+     "faetouched:pickaxe": "the pack's pickaxe tool type (data/faetouched/knack/tool_type/pickaxe.json), as faetouched:momentum",
+     "faetouched:k6_break": "a break cause K6 names for Heddle's acting as a player (server_scripts/test_world/tests/k6_pack_knacks.js); a cause, not a registry ID",
+     "faetouched:k4_break": "a break cause K4 names for Heddle's acting as a player (server_scripts/test_world/tests/k4_knack_ramp_burst.js); a cause, not a registry ID",
+@@ -78,6 +81,7 @@
+     "heddle:all": "Heddle's own joining condition type, named in H2's file; a rule type, not a registry ID",
+     "knack:ramp": "a behaviour Knack registers, named by knack files; not a registry ID",
+     "knack:burst": "a behaviour Knack registers, named by knack files; not a registry ID",
++    "knack:timed_strike": "a behaviour Knack registers, named by knack files and K5 and K6; not a registry ID",
+     "knack:charge": "Knack's quantity type, read in a knack file's cost (momentum.json); not a registry ID",
+     "knack:running": "Knack's condition type, named by K1; not a registry ID",
+     "knack:has": "Knack's condition type, named by K2; not a registry ID",
+diff --git b/tools/knack-mutants.js a/tools/knack-mutants.js
+index 180af6e0..0f1b43b8 100644
+--- b/tools/knack-mutants.js
++++ a/tools/knack-mutants.js
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ // Knack's behaviour mutants (B-125, B-126; suite/knack/docs/behaviours-plan-0.2.md, section 6): proves that the plain
+-// tests catch each rule of the ramp and the burst that could break silently, and that the activation
++// tests catch each rule of the ramp, the burst and the timed strike that could break silently, and that the activation
+ // note is exact and checked on the server (B-129; since Knack 0.3.0 on Heddle 0.9.0 a note is one long, the slot's and
+ // the knack's hashes in its two halves, and B-129's size-limit mutant is gone with the limit); and Heddle's own rules
+ // for the notes (B-130's three became B-136's five: the cap of 16, a throw costing only its note, the long on the wire),
+@@ -47,6 +47,8 @@ const MUTANTS = [
+     from: 'if (timing && !timingNow && running) out.add(Sound.END);', to: 'if (timing && !timingNow) out.add(Sound.END);', expect: 'BurstTest' },
+   { name: 'burst server plays end inside the margin', file: JAVA + 'behaviour/burst/Burst.java',
+     from: 'return statedEnd.isEmpty() || clock < statedEnd.getAsLong();', to: 'return true;', expect: 'BurstTest' },
++  { name: 'strike ignores the hardness limit', file: JAVA + 'behaviour/strike/TimedStrike.java',
++    from: 'return correctTool && hardness >= 0 && hardness <= maxHardness;', to: 'return correctTool && hardness >= 0;', expect: 'TimedStrikeTest' },
+   // B-136: the activation note as one long (Knack 0.3.0 on Heddle 0.9.0; B-129's size limit is gone with Heddle's tag notes)
+   { name: 'activation note of the knack alone', file: JAVA + 'act/Activation.java',
+     from: 'return ((long) slot.hashCode() << 32) | (knack.toString().hashCode() & 0xFFFF_FFFFL);', to: 'return knack.toString().hashCode();', expect: 'ActivationNoteTest' },
+@@ -132,6 +134,9 @@ const MUTANTS = [
+     from: 'if (kept.spread() > MAX_SPREAD_MS) {', to: 'if (false) {', expect: 'CalibrationTest' },
+   { name: 'running elsewhere names the tool\'s own knack', file: JAVA + 'act/Activation.java',
+     from: 'if (carried.isPresent() && carried.get().equals(k)) continue;', to: '', expect: 'RunningElsewhereTest' },
++  // B-157: Tempo striking on the author's answers
++  { name: 'tool gone forgets nothing when the tool comes back', file: JAVA + 'behaviour/strike/ToolGone.java',
++    from: 'if (carried || limitTicks <= 0) {', to: 'if (limitTicks <= 0) {', expect: 'ToolGoneTest' },
+   { name: 'a tool on an activated knack ends the running mode', file: JAVA + 'act/Activation.java',
+     from: 'if (carried.isPresent() && carriedActivated) return Optional.empty();', to: '', expect: 'ModeToEndTest' },
+ ];

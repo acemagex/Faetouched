@@ -1,0 +1,35 @@
+filename = 'mending-+-infinity-(by-uiinpui)-1.21-26.2.jar'
+name = 'Mending + Infinity'
+side = ''
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge', 'forge', 'quilt', 'fabric' ]
+x-prismlauncher-mc-versions = [
+    '1.21',
+    '1.21.1',
+    '1.21.2',
+    '1.21.3',
+    '1.21.4',
+    '1.21.5',
+    '1.21.6',
+    '1.21.7',
+    '1.21.8',
+    '1.21.9',
+    '1.21.10',
+    '1.21.11',
+    '26.1',
+    '26.1.1',
+    '26.1.2',
+    '26.2'
+]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '1.21-26.2'
+
+[download]
+hash = 'a6c534169e6ae30cb97db381210691356f92dca500e2d6ea9ca7190d2ae499d8a404432263fb5d9e72b43a5e2506247874864efb26db06b1af5e59928cfbaf7c'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/uINnzDDM/versions/ANrl2o3r/mending-%2B-infinity-%28by-uiinpui%29-1.21-26.2.jar'
+
+[update.modrinth]
+mod-id = 'uINnzDDM'
+version = 'ANrl2o3r'

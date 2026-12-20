@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "knack:test_flat settings",
+  "description": "The test behaviour, registered only under -Dknack.test=true.",
+  "type": "object",
+  "properties": {
+    "multiplier": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "duration_ticks": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cooldown_ticks": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

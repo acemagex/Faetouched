@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "spell": "cantrip_test:s3",
+  "glyph": "cantrip_test:l6",
+  "piece_settings": {
+    "cast/on_hit/1": {
+      "extra_duration": 60
+    }
+  }
+}

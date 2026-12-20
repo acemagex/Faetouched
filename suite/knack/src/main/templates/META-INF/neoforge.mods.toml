@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+# A placeholder until the author chooses a licence (suite/README.md).
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+# No [[mixins]]: Knack has no mixin (its tooltip line is an event, api-sketch-0.1.md K3).
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+# Optional: Knack's KubeJS plugin (KnackEvents and the read-only Knack object in server scripts) loads only with KubeJS.
+[[dependencies.${mod_id}]]
+modId="kubejs"
+type="optional"
+versionRange="[2101.7,)"
+ordering="NONE"
+side="BOTH"
+
+# The one suite mod Knack may depend on (tools/suite.js check: only Heddle, never another suite mod). 0.7.1 for the
+# arbiter, the unused right-click, timed input, cues and HUD pieces (0.7.0) and the cue on the face looked at (0.7.1).
+[[dependencies.${mod_id}]]
+modId="heddle"
+type="required"
+versionRange="[0.9,)"
+ordering="AFTER"
+side="BOTH"

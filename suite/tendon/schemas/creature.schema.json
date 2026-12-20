@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tendon creature file",
+  "description": "One creature: assets/<namespace>/tendon/<name>.json, read with the game's resources and again on F3+T (suite/tendon/docs/data-formats.md). Lengths in the model are in pixels; lengths in the world in blocks, for the creature at its normal size.",
+  "type": "object",
+  "required": [
+    "entity",
+    "top",
+    "lower",
+    "limbs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "entity": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The entity the file is for; one file for each."
+    },
+    "top": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The model's one bone with no parent. It must have no boxes of its own: they are drawn before the legs can be moved."
+    },
+    "lower": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The bones that sink with the body: the body, and each leg that hangs beside it rather than under it. None may carry another of them."
+    },
+    "crouch": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "default": 1.25,
+      "description": "The most the body may sink, in blocks, below where the higher planted foot puts it. It goes down freely for the first six tenths of it and nears the rest ever more slowly, so it never stops hard. Set it by what the creature's knees can fold without looking broken."
+    },
+    "plant": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 4,
+      "default": 0.26,
+      "description": "The height, in blocks above the model's floor, under which an animated foot counts as down."
+    },
+    "hold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "default": 0.35,
+      "description": "How far, in blocks, a planted foot may be kept from where the animation wants it; past that it is dragged along. 0: never held."
+    },
+    "limbs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/limb"
+      },
+      "description": "The limbs, each under a name of your own."
+    },
+    "off_during": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Animations during which the creature is left as it is animated (a leap, a stomp)."
+    }
+  },
+  "$defs": {
+    "limb": {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "arm"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/arm"
+      },
+      "else": {
+        "$ref": "#/$defs/leg"
+      }
+    },
+    "leg": {
+      "type": "object",
+      "required": [
+        "kind",
+        "upper",
+        "bend",
+        "points"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "leg"
+          ],
+          "description": "A leg: its foot is put on the ground."
+        },
+        "upper": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The bone that turns at the hip."
+        },
+        "bend": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The bone that turns at the knee; under the upper one."
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The foot, turning at the ankle; under the one before. Leave it out for a leg with none: its sole then tips with the shin."
+        },
+        "points": {
+          "enum": [
+            "forward",
+            "back"
+          ],
+          "description": "The side the knee points to."
+        },
+        "sole": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "The sole's toe and heel along the model's Z, in pixels as in Blockbench (the front is toward minus, so the toe comes first). The ground is read under the sole's middle and its four corners. Left out: under the middle alone."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 256,
+          "default": 0,
+          "description": "The sole's width in pixels. A foot stands on whatever is under any part of it, so a little less than the boot keeps it off ledges it barely touches."
+        }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "required": [
+        "kind",
+        "upper",
+        "bend",
+        "end",
+        "points",
+        "tips"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "arm"
+          ],
+          "description": "An arm: left as it is animated, and folded out of the way when its hand would go into the ground or a step."
+        },
+        "upper": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The bone that turns at the shoulder."
+        },
+        "bend": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The bone that turns at the elbow; under the upper one."
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The hand, turning at the wrist; under the one before. It keeps the turn its animation gives it."
+        },
+        "points": {
+          "enum": [
+            "forward",
+            "back"
+          ],
+          "description": "The side the elbow points to."
+        },
+        "tips": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "The hand's lowest points, each [x, y, z] in pixels as in Blockbench with every bone at rest: the ends of its claws. Each is kept out of the ground, and each costs a little time a frame."
+        },
+        "fold": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 170,
+          "default": 125,
+          "description": "The most the elbow may bend, in degrees (0 is straight); one the clip bends further stays as the clip has it. A lower number keeps the arm more open and lets the hand go into steep steps sooner."
+        },
+        "palm": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "For a hand that also carries weight: two opposite corners of the flat face it stands on, each [x, y, z] in pixels as in Blockbench with every bone at rest, alike in exactly one of the three. Whenever the animation turns that face down, the hand is a foot; otherwise it hangs free."
+        }
+      }
+    }
+  }
+}

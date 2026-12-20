@@ -1,0 +1,864 @@
+tree leshy.tree.json seed 7
+t=1 facts prey=none gap=999 held=none off=180 speed=0 going=idle ahead=open crossing=none offer=none taken_holds=no taken_rise=0 wall=none broken=no
+t=1 - -> calm because it begins
+t=60 facts prey=Player gap=26.96 off=11.45 speed=0.04 going=under_way wall=812,71,-340
+t=60 calm -> hunt.walk because has(prey (Player)) [calm.go[1]]
+t=61 facts gap=27.01 off=11.36
+t=62 facts gap=26.98 off=11.55 speed=0.05
+t=63 facts gap=26.9 off=12.67 speed=0.04
+t=64 facts gap=26.85 off=13.12
+t=65 facts gap=26.8 off=11.49 speed=0.05
+t=66 facts gap=26.82 off=12.14 speed=0.04
+t=67 facts gap=26.8 off=11.26 speed=0.05
+t=68 facts gap=26.83 off=9.61 speed=0.04
+t=68 hunt.walk -> hunt.jog because gap (26.83) > jog_beyond (6) and off (9.61) < 10 [hunt.walk.go[3]]
+t=69 facts gap=26.72 off=11.02 speed=0.16
+t=70 facts gap=26.57 off=12.92
+t=71 facts gap=26.36 off=13.42
+t=72 facts gap=26.2 off=15.02
+t=73 facts gap=26.12 off=16
+t=74 facts gap=25.95 off=14.26
+t=75 facts gap=25.92 off=15.05
+t=76 facts gap=25.85 off=14.52
+t=77 facts gap=25.75 off=12.44
+t=78 facts gap=25.69 off=11.98
+t=79 facts gap=25.46 off=12.85
+t=80 facts gap=25.35 off=13.64
+t=81 facts gap=25.29 off=13.33
+t=82 facts gap=25.26 off=13.03
+t=83 facts gap=25.14 off=11.98
+t=84 facts gap=24.92 off=13.49
+t=85 facts gap=24.77 off=13.67
+t=86 facts gap=24.64 off=12.04
+t=87 facts gap=24.45 off=12.53
+t=88 facts gap=24.41 off=11.04
+t=89 facts gap=24.38 off=12.48
+t=90 facts gap=24.23 off=14.06
+t=91 facts gap=24.1 off=13.17
+t=92 facts gap=23.93 off=15.05
+t=93 facts gap=23.88 off=13.38
+t=94 facts gap=23.85 off=14.13
+t=95 facts gap=23.79 off=13.47
+t=96 facts gap=23.66 off=13.48
+t=97 facts gap=23.45 off=14.65
+t=98 facts gap=23.28 off=15.49
+t=99 facts gap=23.23 off=14.9
+t=100 facts gap=23.01 off=12.8
+t=101 facts gap=22.84 off=14.11
+t=102 facts gap=22.74 off=15.95
+t=103 facts gap=22.67 off=14.25
+t=104 facts gap=22.54 off=13.09
+t=105 facts gap=22.41 off=13.62
+t=106 facts gap=22.25 off=13.54
+t=107 facts gap=22.05 off=14.03
+t=108 facts gap=21.92 off=14.16
+t=109 facts gap=21.85 off=13.53
+t=110 facts gap=21.74 off=13.05
+t=111 facts gap=21.61 off=14.78
+t=112 facts gap=21.42 off=15.91
+t=113 facts gap=21.34 off=14.49
+t=114 facts gap=21.16 off=13.57
+t=115 facts gap=21.07 off=13.78
+t=116 facts gap=20.95 off=13.48
+t=117 facts gap=20.73 off=14.6
+t=118 facts gap=20.5 off=15.54
+t=119 facts gap=20.4 off=13.25
+t=120 facts gap=20.37 off=14.85
+t=121 facts gap=20.18 off=14.1
+t=122 facts gap=20.15 off=14.99
+t=123 facts gap=19.96 off=15
+t=124 facts gap=19.94 off=14.01
+t=125 facts gap=19.8 off=15.75
+t=126 facts gap=19.59 off=15.7
+t=127 facts gap=19.54 off=15.34
+t=128 facts gap=19.35 off=16.69
+t=129 facts gap=19.15 off=16.4
+t=130 facts gap=19.05 off=17.3
+t=131 facts gap=18.94 off=18.19
+t=132 facts gap=18.87 off=16.1
+t=133 facts gap=18.79 off=16.79
+t=134 facts gap=18.71 off=17.66
+t=135 facts gap=18.55 off=17.02
+t=136 facts gap=18.34 off=16.57
+t=137 facts gap=18.31 off=16.21
+t=138 facts gap=18.26 off=15.26
+t=139 facts gap=18.13 off=15.61
+t=140 facts gap=18.07 off=13.84
+t=141 facts gap=17.85 off=13.07
+t=142 facts gap=17.76 off=14.85
+t=143 facts gap=17.54 off=12.66
+t=144 facts gap=17.31 off=12.81
+t=145 facts gap=17.19 off=12.83
+t=146 facts gap=17 off=14.1
+t=147 facts gap=16.79 off=15.58
+t=148 facts gap=16.75 off=14.65
+t=149 facts gap=16.7 off=13.56
+t=150 facts gap=16.56 off=12.68
+t=151 facts gap=16.45 off=11.28
+t=152 facts gap=16.35 off=12.17
+t=153 facts gap=16.15 off=10.85
+t=154 facts gap=16.09 off=11.96
+t=155 facts gap=15.96 off=11.68
+t=156 facts gap=15.93 off=10.38
+t=157 facts gap=15.88 off=12.14
+t=158 facts gap=15.67 off=11.97
+t=159 facts gap=15.58 off=13.14
+t=160 facts gap=15.41 off=12.63
+t=161 facts gap=15.31 off=13.06
+t=162 facts gap=15.18 off=13.89
+t=163 facts gap=15.03 off=14.96
+t=164 facts gap=14.9 off=15.22
+t=165 facts gap=14.79 off=16.05
+t=166 facts gap=14.66 off=17.43
+t=167 facts gap=14.46 off=16.72
+t=168 facts gap=14.4 off=15.88
+t=169 facts gap=14.31 off=16.46
+t=170 facts gap=14.1 off=15.28
+t=171 facts gap=13.92 off=14.05
+t=172 facts gap=13.87 off=12.21
+t=173 facts gap=13.72 off=12.14
+t=174 facts gap=13.49 off=14.03
+t=175 facts gap=13.28 off=13.29
+t=176 facts gap=13.07 off=14.05
+t=177 facts gap=12.93 off=14.59
+t=178 facts gap=12.83 off=13.89
+t=179 facts gap=12.8 off=14.81
+t=180 facts gap=12.61 off=12.65
+t=181 facts gap=12.38 off=11.14
+t=182 facts gap=12.29 off=12.33
+t=183 facts gap=12.19 off=10.53
+t=184 facts gap=12.01 off=12.02
+t=185 facts gap=11.94 off=13.43
+t=186 facts gap=11.77 off=15.04
+t=187 facts gap=11.56 off=13.96
+t=188 facts gap=11.34 off=13.67
+t=189 facts gap=11.28 off=15.37
+t=190 facts gap=11.09 off=16.27
+t=191 facts gap=10.96 off=16.64
+t=192 facts gap=10.93 off=15.29
+t=193 facts gap=10.75 off=16.58
+t=194 facts gap=10.68 off=17.79
+t=195 facts gap=10.65 off=15.49
+t=196 facts gap=10.51 off=13.58
+t=197 facts gap=10.43 off=13.68
+t=198 facts gap=10.33 off=14.74
+t=199 facts gap=10.29 off=13.59
+t=200 facts gap=10.12 off=11.67
+t=201 facts gap=10.07 off=12.53
+t=202 facts gap=9.88 off=13.26
+t=203 facts gap=9.75 off=13.84
+t=204 facts gap=9.7 off=15.63
+t=205 facts gap=9.56 off=14.58
+t=206 facts gap=9.41 off=13.74
+t=207 facts gap=9.28 off=15.28
+t=208 facts gap=9.12 off=15.81
+t=209 facts gap=9.07 off=16.46
+t=210 facts gap=8.92 off=14.32
+t=211 facts gap=8.88 off=13.05
+t=212 facts gap=8.82 off=14.16
+t=213 facts gap=8.79 off=15.54
+t=214 facts gap=8.63 off=15.79
+t=215 facts gap=8.59 off=14.7
+t=216 facts gap=8.42 off=13.5
+t=217 facts gap=8.21 off=15.21
+t=218 facts gap=8.14 off=16.56
+t=219 facts gap=7.93 off=14.87
+t=220 facts gap=7.85 off=13.94
+t=221 facts gap=7.71 off=13.71
+t=222 facts gap=7.64 off=15.48
+t=223 facts gap=7.51 off=14.12
+t=224 facts gap=7.38 off=13.3
+t=225 facts gap=7.27 off=13.06
+t=226 facts gap=7.08 off=14.23
+t=227 facts gap=6.94 off=14.38
+t=228 facts gap=6.88 off=12.96
+t=229 facts gap=6.76 off=12.15
+t=230 facts gap=6.62 off=11.63
+t=231 facts gap=6.41 off=10.67
+t=232 facts gap=6.37 off=10.92
+t=233 facts gap=6.32 off=12.13
+t=234 facts gap=6.24 off=13.79
+t=235 facts gap=6.04 off=14.2
+t=236 facts gap=5.85 off=13.11
+t=237 facts gap=5.64 off=12.49
+t=238 facts gap=5.58 off=13.71
+t=239 facts gap=5.51 off=14.7
+t=240 facts gap=5.31 off=13.52
+t=241 facts gap=5.22 off=13.89
+t=242 facts gap=5.06 off=14.17
+t=243 facts gap=4.88 off=14.84
+t=244 facts gap=4.71 off=15.26
+t=245 facts gap=4.67 off=12.99
+t=246 facts gap=4.58 off=14.7
+t=247 facts gap=4.39 off=13.24
+t=248 facts gap=4.24 off=14.55
+t=249 facts gap=4.08 off=14.36
+t=250 facts gap=4.02 off=15.81
+t=251 facts gap=3.98 off=13.67
+t=251 hunt.jog -> hunt.walk because gap (3.98) < jog_beyond (6) - 2 [hunt.jog.go[2]]
+t=252 facts gap=4 off=13.24 speed=0.05
+t=253 facts gap=4.06 off=12.5 speed=0.04
+t=254 facts gap=3.95 off=13.02 speed=0.05
+t=255 facts gap=3.97 off=12.69
+t=256 facts gap=3.98 off=13.59
+t=257 facts gap=3.9 off=13.98
+t=258 facts gap=3.81 off=15.85 speed=0.04
+t=259 facts gap=3.85 off=17.27 speed=0.05
+t=260 facts gap=3.82 off=17.42
+t=261 facts gap=3.83 off=17.66
+t=262 facts gap=3.79 off=16.01 speed=0.04
+t=263 facts gap=3.8 off=16.69 speed=0.05
+t=264 facts gap=3.86 off=17.5
+t=265 facts gap=3.77 off=17.11 speed=0.04
+t=266 facts gap=3.68 off=16.43 speed=0.05
+t=267 facts gap=3.73 off=15.48
+t=268 facts gap=3.68 off=14.29
+t=269 facts gap=3.56 off=14.65
+t=270 facts gap=3.62 off=15.4
+t=271 facts gap=3.67 off=15.63
+t=272 facts gap=3.65 off=15 speed=0.04
+t=273 facts gap=3.72 off=12.89 speed=0.05
+t=274 facts gap=3.65 off=13.35 speed=0.04
+t=275 facts gap=3.71 off=12.55 speed=0.05
+t=276 facts gap=3.67 off=10.81
+t=277 facts gap=3.63 off=12.3
+t=278 facts gap=3.52 off=13.29 speed=0.04
+t=279 facts gap=3.43 off=12.99
+t=280 facts gap=3.39 off=11.48 speed=0.05
+t=281 facts gap=3.32 off=10.21
+t=282 facts gap=3.35 off=11.59 speed=0.04
+t=283 facts gap=3.25 off=11.61 speed=0.05
+t=284 facts gap=3.22 off=13.23 speed=0.04
+t=285 facts gap=3.21 off=12.79
+t=286 facts gap=3.26 off=12.82 speed=0.05
+t=287 facts gap=3.18 off=13.84 speed=0.04
+t=288 facts gap=3.08 off=12.21 speed=0.05
+t=289 facts gap=3.15 off=13.23
+t=290 facts gap=3.18 off=14.19 speed=0.04
+t=291 facts gap=3.06 off=15.45
+t=292 facts gap=3 off=13.42 speed=0.05
+t=293 facts gap=3.02 off=12.79 speed=0.04
+t=294 facts gap=2.95 speed=0.05
+t=294 hunt.walk -> grab.reach because gap (2.95) < grab_range (3) and off (12.79) < 40 [hunt.walk.go[1]]
+t=295 facts gap=3.04 off=13.52 speed=0
+t=296 facts gap=3.06 off=11.67
+t=297 facts gap=3.05 off=12.19
+t=298 facts gap=3.11 off=12.47
+t=299 facts gap=3.1 off=13.39
+t=300 facts gap=3.06 off=12.23
+t=301 facts gap=2.99 off=12.67
+t=302 facts gap=3.05 off=11.92
+t=303 facts gap=3.06 off=12.71
+t=304 facts gap=3.05 off=11.41
+t=305 facts gap=3.1 off=11.63
+t=306 facts gap=3.08 off=11
+t=307 facts gap=3.16 off=12.85
+t=308 facts gap=3.09 off=13.57
+t=309 facts gap=3.02 off=14.48
+t=310 facts gap=3.1 off=13.59
+t=311 facts gap=3.14 off=13.75
+t=312 facts gap=3.17 off=14.14
+t=313 facts gap=3.11 off=14
+t=314 facts gap=3.03 off=15.11
+t=314 grab.reach -> grab.carry because play and reach_for done; has(throw_at (812,71,-340)) [grab.reach.then[1]]
+t=315 facts gap=1.6 held=Player off=16.42 speed=0.05
+t=316 facts off=14.17
+t=317 facts off=13.83 speed=0.04
+t=318 facts off=14.06
+t=319 facts off=14.86
+t=320 facts off=14.34 speed=0.05
+t=321 facts off=15.35 speed=0.04
+t=322 facts off=15.94
+t=323 facts off=14.77 speed=0.05
+t=324 facts off=13.59 speed=0.04
+t=325 facts off=13.19 speed=0.05
+t=326 facts off=14.35 speed=0.04
+t=327 facts off=14.77 speed=0.05
+t=328 facts off=15.43 speed=0.04
+t=329 facts off=13.78 speed=0.05
+t=330 facts off=15.54 speed=0.04
+t=331 facts off=16.87 speed=0.05
+t=332 facts off=15.52
+t=333 facts off=16.17 speed=0.04
+t=334 facts off=16 speed=0.05
+t=335 facts off=17.33
+t=336 facts off=17.21
+t=337 facts off=17.38 speed=0.04
+t=338 facts off=15.47 speed=0.05
+t=339 facts off=16.36
+t=340 facts off=17.72
+t=341 facts off=17.4
+t=342 facts off=15.54 speed=0.04
+t=343 facts off=15.06 speed=0.05
+t=344 facts off=15.45
+t=345 facts off=13.75 speed=0.04
+t=346 facts off=13.04
+t=347 facts off=12.1 speed=0.05
+t=348 facts off=11.49
+t=349 facts off=11.74
+t=350 facts off=11.78
+t=351 facts off=13.25
+t=352 facts off=15.09
+t=353 facts off=13.88
+t=354 facts off=12.63 speed=0.04
+t=355 facts off=12.7 speed=0.05
+t=356 facts off=11.47
+t=357 facts off=10.38 speed=0.04
+t=358 facts off=12.2 speed=0.05
+t=359 facts off=10.57
+t=360 facts off=11.88 speed=0.04
+t=361 facts off=13.9 speed=0.05
+t=362 facts off=13.18
+t=363 facts off=11.67 speed=0.04
+t=364 facts off=10.04
+t=365 facts off=11.69
+t=366 facts off=11.07
+t=367 facts off=11.79 speed=0.05
+t=368 facts off=11.61 speed=0.04
+t=369 facts off=12.37 speed=0.05
+t=370 facts off=11.32 speed=0.04
+t=371 facts off=13.24 speed=0.05
+t=372 facts off=12.73 speed=0.04
+t=373 facts off=10.98 speed=0.05
+t=374 facts off=10.59 speed=0.04
+t=375 facts off=11.97
+t=376 facts off=12.46 going=arrived
+t=376 grab.carry -> grab.throw because going (arrived) == 'arrived' [grab.carry.go[2]]
+t=377 facts gap=1.62 off=13.23 speed=0 going=under_way
+t=378 facts gap=1.72 off=12.3
+t=379 facts gap=1.75 off=10.91
+t=380 facts gap=1.68 off=11.48
+t=381 facts gap=1.76 off=10.67
+t=382 facts gap=1.72 off=9.65
+t=383 facts gap=1.77 off=9.14
+t=384 facts gap=1.73 off=11.75
+t=385 facts gap=1.83 off=11.08
+t=386 facts gap=1.84 off=9.66
+t=387 facts gap=1.78 off=11.84
+t=388 facts gap=1.77 off=11.91
+t=389 facts gap=1.8 off=13.7
+t=390 facts gap=1.83 off=12.57
+t=391 facts gap=1.84 off=12.45
+t=392 facts gap=1.79 off=11.86
+t=393 facts gap=1.74 off=11.65
+t=394 facts gap=1.7 off=13.12
+t=395 facts gap=1.66 off=11.69
+t=396 facts gap=1.61 off=12.52
+t=397 facts gap=1.67 off=10.91
+t=398 facts gap=1.77 off=11.25
+t=399 facts gap=1.73 off=10.29
+t=400 facts gap=1.7 off=8.89
+t=400 grab.throw -> recover because play done [grab.throw.then[1]]
+t=401 facts gap=17 held=none off=10.93
+t=402 facts gap=17.09 off=10.52
+t=403 facts gap=17.12 off=11.18
+t=404 facts gap=17.21 off=9.9
+t=405 facts gap=17.13 off=10.29
+t=406 facts gap=17.11 off=11.05
+t=407 facts gap=17.06 off=11.74
+t=408 facts gap=17.11 off=13.13
+t=409 facts gap=17.21 off=15.16
+t=410 facts gap=17.17 off=14.05
+t=411 facts gap=17.22 off=13.37
+t=412 facts gap=17.25 off=12.91
+t=413 facts gap=17.31 off=13.99
+t=414 facts gap=17.26 off=15.06
+t=415 facts gap=17.21 off=15.31
+t=416 facts gap=17.3 off=13.91
+t=417 facts gap=17.29 off=13.05
+t=418 facts gap=17.33 off=12.46
+t=419 facts gap=17.3 off=10.59
+t=420 facts off=12.67
+t=421 facts gap=17.21 off=12.04
+t=422 facts gap=17.2 off=13.69
+t=423 facts off=11.96
+t=424 facts gap=17.17 off=11.53
+t=424 recover -> hunt.walk because play done; has(prey (Player)) [recover.then[1]]
+t=425 facts gap=17.08 off=10.1 speed=0.05
+t=426 facts gap=17.15 off=8.62
+t=426 hunt.walk -> hunt.jog because gap (17.15) > jog_beyond (6) and off (8.62) < 10 [hunt.walk.go[3]]
+t=427 facts gap=17.1 off=9.47 speed=0.16
+t=428 facts gap=17 off=9.49
+t=429 facts gap=16.94 off=11.18
+t=430 facts gap=16.76 off=10.7
+t=431 facts gap=16.62 off=11.84
+t=432 facts gap=16.45 off=11.66
+t=433 facts gap=16.31 off=11.48
+t=434 facts gap=16.2 off=11.97
+t=435 facts gap=15.99 off=11.41
+t=436 facts gap=15.84 off=9.98
+t=437 facts gap=15.66 off=10.7
+t=438 facts gap=15.5 off=12.83
+t=439 facts gap=15.28 off=11.92
+t=440 facts gap=15.08 off=12.83
+t=441 facts gap=14.86 off=11.42
+t=442 facts gap=14.7 off=10.7
+t=443 facts gap=14.49 off=12.98
+t=444 facts gap=14.45 off=12.35
+t=445 facts gap=14.39 off=13.41
+t=446 facts gap=14.34 off=13.24
+t=447 facts gap=14.2 off=14.26
+t=448 facts gap=14.13 off=15.36
+t=449 facts gap=13.94 off=15.9
+t=450 facts gap=13.73 off=17.16
+t=451 facts gap=13.68 off=17.81
+t=452 facts gap=13.51 off=16.52
+t=453 facts gap=13.42 off=16.06
+t=454 facts gap=13.34 off=15.11
+t=455 facts gap=13.15 off=16.56
+t=456 facts gap=13.07 off=17.4
+t=457 facts gap=12.87 off=15.54
+t=458 facts gap=12.68 off=14.83
+t=459 facts gap=12.52 off=16.28
+t=460 facts gap=12.33 off=14.86
+t=461 facts gap=12.24 off=13.44
+t=462 facts gap=12.07 off=14.8
+t=463 facts gap=12 off=13.4
+t=464 facts gap=11.91 off=12.18
+t=465 facts gap=11.81 off=11.66
+t=466 facts gap=11.61 off=12.54
+t=467 facts gap=11.54 off=12.11
+t=468 facts gap=11.49 off=13.84
+t=469 facts gap=11.37 off=12.91
+t=470 facts gap=11.35 off=11.25
+t=471 facts gap=11.3 off=12.93
+t=472 facts gap=11.09 off=14.54
+t=473 facts gap=11.01 off=14.52
+t=474 facts gap=10.93 off=13.94
+t=475 facts gap=10.85 off=13.39
+t=476 facts gap=10.71 off=14.91
+t=477 facts gap=10.53 off=13.69
+t=478 facts gap=10.32 off=14.02
+t=479 facts gap=10.13 off=14.01
+t=480 facts gap=9.98 off=14.62
+t=481 facts gap=9.93 off=13.97
+t=482 facts gap=9.84 off=12.39
+t=483 facts gap=9.78 off=12.54
+t=484 facts gap=9.67 off=11.49
+t=485 facts gap=9.61 off=13.5
+t=486 facts gap=9.46 off=12.23
+t=487 facts gap=9.34 off=11.93
+t=488 facts gap=9.24 off=13.68
+t=489 facts gap=9.1 off=13.65
+t=490 facts gap=9.06 off=13.63
+t=491 facts gap=8.88 off=14.18
+t=492 facts gap=8.75 off=14.99
+t=493 facts gap=8.65 off=16.19
+t=494 facts gap=8.45 off=17.17
+t=495 facts gap=8.39 off=15.73
+t=496 facts gap=8.2 off=13.96
+t=497 facts gap=8.16 off=13.92
+t=498 facts gap=8.13 off=13.11
+t=499 facts gap=8.08 off=15.1
+t=500 facts gap=7.91 off=13.87
+t=501 facts gap=7.71 off=14.48
+t=502 facts gap=7.64 off=13.26
+t=503 facts gap=7.43 off=13.8
+t=504 facts gap=7.23 off=12.25
+t=505 facts gap=7.05 off=10.97
+t=506 facts gap=6.96 off=11.35
+t=507 facts gap=6.91 off=11.67
+t=508 facts gap=6.8 off=10.2
+t=509 facts gap=6.6 off=10.04
+t=510 facts gap=6.4 off=12.32
+t=511 facts gap=6.35 off=12.45
+t=512 facts gap=6.31 off=11.97
+t=513 facts gap=6.25 off=10.19
+t=514 facts gap=6.18 off=9.42
+t=515 facts gap=6.12 off=10.03
+t=516 facts gap=6 off=10.08
+t=517 facts gap=5.84 off=11.04
+t=518 facts gap=5.69 off=10.25
+t=519 facts gap=5.67 off=12.68
+t=520 facts gap=5.61 off=13.82
+t=521 facts gap=5.51 off=15.64
+t=522 facts gap=5.32 off=14.62
+t=523 facts gap=5.14 off=15.18
+t=524 facts gap=5.07 off=13.31
+t=525 facts gap=4.88 off=14.36
+t=526 facts gap=4.72 off=14.92
+t=527 facts gap=4.64 off=13.85
+t=528 facts gap=4.55 off=14.17
+t=529 facts gap=4.38 off=13.76
+t=530 facts gap=4.17 off=13.44
+t=531 facts gap=3.98 off=14.44
+t=531 hunt.jog -> hunt.walk because gap (3.98) < jog_beyond (6) - 2 [hunt.jog.go[2]]
+t=532 facts gap=3.95 off=15.58 speed=0.05
+t=533 facts gap=3.87 off=16.79
+t=534 facts gap=3.88 off=15.28
+t=535 facts gap=3.78 off=13.08 speed=0.04
+t=536 facts gap=3.85 off=12.77
+t=537 facts gap=3.76 off=13.17 speed=0.05
+t=538 facts gap=3.68 off=13.55
+t=539 facts gap=3.7 off=14.17
+t=540 facts gap=3.62 off=15.7 speed=0.04
+t=541 facts gap=3.63 off=14.95
+t=542 facts gap=3.64 off=16.29
+t=543 facts gap=3.68 off=15.62
+t=544 facts gap=3.56 off=14.75 speed=0.05
+t=545 facts gap=3.45 off=13.76 speed=0.04
+t=546 facts gap=3.47 off=11.83
+t=547 facts gap=3.45 off=10.53 speed=0.05
+t=548 facts gap=3.44 off=10.44
+t=549 facts gap=3.35 off=10.65
+t=550 facts gap=3.25 off=9.3 speed=0.04
+t=551 facts gap=3.23 off=8.65 speed=0.05
+t=552 facts gap=3.18 off=11.18 speed=0.04
+t=553 facts gap=3.24 off=11.57
+t=554 facts gap=3.29 off=12.11 speed=0.05
+t=555 facts gap=3.33 off=10.46 speed=0.04
+t=556 facts gap=3.39 off=9.6 speed=0.05
+t=557 facts gap=3.35 off=10.93 speed=0.04
+t=558 facts gap=3.25 off=11.41 speed=0.05
+t=559 facts gap=3.24 off=13.28 speed=0.04
+t=560 facts gap=3.15 off=12.74 speed=0.05
+t=561 facts gap=3.08 off=11.8
+t=562 facts gap=2.99 off=13.31
+t=562 hunt.walk -> grab.reach because gap (2.99) < grab_range (3) and off (13.31) < 40 [hunt.walk.go[1]]
+t=563 facts gap=2.95 off=15.2 speed=0
+t=564 facts gap=2.9 off=15.33
+t=565 facts gap=2.96 off=14.08
+t=566 facts gap=2.94 off=14.96
+t=567 facts gap=3 off=12.9
+t=568 facts gap=2.92 off=14.56
+t=569 facts gap=2.91 off=16.21
+t=570 facts gap=2.89 off=15.43
+t=571 facts gap=2.81 off=13.87
+t=572 facts gap=2.79 off=14.41
+t=573 facts gap=2.88 off=14.82
+t=574 facts gap=2.83 off=13.04
+t=575 facts gap=2.88 off=11.29
+t=576 facts gap=2.86 off=9.6
+t=577 facts gap=2.93 off=9.28
+t=578 facts gap=3 off=8.18
+t=579 facts gap=2.96 off=9.56
+t=580 facts gap=3.04 off=9.98
+t=581 facts gap=3.11 off=11.61
+t=582 facts gap=3.03 off=11.63
+t=582 grab.reach -> grab.carry because play and reach_for done; has(throw_at (812,71,-340)) [grab.reach.then[1]]
+t=583 facts gap=1.6 held=Player off=11.43 speed=0.05
+t=584 facts off=13.03 speed=0.04
+t=585 facts off=13.86
+t=586 facts off=15.24
+t=587 facts off=14.95 speed=0.05
+t=588 facts off=13.57 speed=0.04
+t=589 facts off=14.21 speed=0.05
+t=590 facts off=15.25 speed=0.04
+t=591 facts off=13.18 speed=0.05
+t=592 facts off=13.95
+t=593 facts off=13.47
+t=594 facts off=14.78 speed=0.04
+t=595 facts off=12.63
+t=596 facts off=12.75 speed=0.05
+t=597 facts off=14.11
+t=598 facts off=13.84
+t=599 facts off=13.46
+t=600 facts off=14.69 speed=0.04
+t=601 facts off=12.65 speed=0.05
+t=602 facts off=12.26
+t=603 facts off=14.11 speed=0.04
+t=604 facts off=14.28
+t=605 facts off=12.64 speed=0.05
+t=606 facts off=14.39 speed=0.04
+t=607 facts off=12.46 speed=0.05
+t=608 facts off=10.6 speed=0.04
+t=609 facts off=9.97 speed=0.05
+t=610 facts off=12.16
+t=611 facts off=10.88
+t=612 facts off=12.16
+t=613 facts off=11.76 speed=0.04
+t=614 facts off=12.66 speed=0.05
+t=615 facts off=13.03 speed=0.04
+t=616 facts off=14.8 speed=0.05
+t=617 facts off=15.75
+t=618 facts off=16.54
+t=619 facts off=16.05
+t=620 facts off=15.21
+t=621 facts off=16.46
+t=622 facts off=15.19
+t=623 facts off=14.48 speed=0.04
+t=624 facts off=13.55 speed=0.05
+t=625 facts off=15.1 speed=0.04
+t=626 facts off=13.83 speed=0.05
+t=627 facts off=15.68
+t=628 facts off=14.29
+t=629 facts off=15.98 speed=0.04
+t=630 facts off=16.49 speed=0.05
+t=631 facts off=15.91 speed=0.04
+t=632 facts off=14.93 speed=0.05
+t=633 facts off=12.86 speed=0.04
+t=634 facts off=13.22 speed=0.05
+t=635 facts off=14.94
+t=636 facts off=15.06 speed=0.04
+t=637 facts off=15.83 speed=0.05
+t=638 facts off=14 speed=0.04
+t=639 facts off=15.11
+t=640 facts off=14.03
+t=641 facts off=12.52
+t=642 facts off=12.59
+t=643 facts off=11.75
+t=644 facts off=10.37 going=arrived
+t=644 grab.carry -> grab.throw because going (arrived) == 'arrived' [grab.carry.go[2]]
+t=645 facts gap=1.71 off=9.97 speed=0 going=under_way
+t=646 facts gap=1.78 off=12.07
+t=647 facts gap=1.87 off=13.95
+t=648 facts gap=1.81 off=14.09
+t=649 facts gap=1.75 off=15.28
+t=650 facts gap=1.83 off=13.67
+t=651 facts gap=1.78 off=11.97
+t=652 facts off=12.02
+t=653 facts gap=1.77 off=13.5
+t=654 facts gap=1.86 off=15.2
+t=655 facts gap=1.94 off=16.32
+t=656 facts gap=2.02 off=17.14
+t=657 facts gap=2.1 off=15.82
+t=658 facts gap=2.09 off=13.74
+t=659 facts gap=2.12 off=13.96
+t=660 facts gap=2.13 off=11.97
+t=661 facts gap=2.23 off=11.73
+t=662 facts gap=2.33 off=10.92
+t=663 facts gap=2.27 off=12.91
+t=664 facts gap=2.35 off=12.66
+t=665 facts gap=2.4 off=14.07
+t=666 facts gap=2.46 off=14.38
+t=667 facts gap=2.53 off=12.73
+t=668 facts gap=2.45 off=14.45
+t=668 grab.throw -> recover because play done [grab.throw.then[1]]
+t=669 facts gap=17 held=none off=13.69
+t=670 facts gap=17.09 off=13.41
+t=671 facts gap=17.11 off=12.29
+t=672 facts gap=17.04 off=12.67
+t=673 facts gap=17.01 off=14.67
+t=674 facts off=14.33
+t=675 facts gap=17.1 off=14.14
+t=676 facts gap=17.11 off=16.02
+t=677 facts off=14.9
+t=678 facts gap=17.16 off=14.65
+t=679 facts gap=17.13 off=13.26
+t=680 facts gap=17.07 off=12.16
+t=681 facts gap=17.06 off=13.37
+t=682 facts gap=17.15 off=13.04
+t=683 facts gap=17.2 off=14.04
+t=684 facts gap=17.29 off=15.47
+t=685 facts gap=17.31 off=15.32
+t=686 facts gap=17.27 off=13.84
+t=687 facts gap=17.35 off=12.12
+t=688 facts gap=17.3 off=13.2
+t=689 facts gap=17.33 off=13.94
+t=690 facts gap=17.45 off=14.89
+t=691 facts gap=17.51 off=14.16
+t=692 facts gap=17.56 off=13.27
+t=692 recover -> hunt.walk because play done; has(prey (Player)) [recover.then[1]]
+t=693 facts gap=17.57 off=13.54 speed=0.05
+t=694 facts gap=17.62 off=13.5
+t=695 facts gap=17.6 off=13.68 speed=0.04
+t=696 facts gap=17.66 off=13.44
+t=697 facts gap=17.62 off=13.9
+t=698 facts gap=17.55 off=14.21 speed=0.05
+t=699 facts gap=17.43 off=13.05
+t=700 facts gap=17.35 off=14.63
+t=701 facts gap=17.4 off=12.86
+t=702 facts gap=17.32 off=10.97 speed=0.04
+t=703 facts gap=17.29 off=10.7
+t=704 facts gap=17.2 off=12.3
+t=705 facts off=10.68
+t=706 facts gap=17.21 off=9.86 speed=0.05
+t=706 hunt.walk -> hunt.jog because gap (17.21) > jog_beyond (6) and off (9.86) < 10 [hunt.walk.go[3]]
+t=707 facts gap=17.1 off=11.54 speed=0.16
+t=708 facts gap=16.9 off=10.83
+t=709 facts gap=16.67 off=9.82
+t=710 facts gap=16.6 off=9.45
+t=711 facts gap=16.4 off=8.89
+t=712 facts gap=16.29 off=11.06
+t=713 facts gap=16.17 off=12.21
+t=714 facts gap=16.08 off=13.95
+t=715 facts gap=15.95 off=13.76
+t=716 facts gap=15.92 off=14.12
+t=717 facts gap=15.72 off=12.65
+t=718 facts gap=15.69 off=13.08
+t=719 facts gap=15.53 off=13.78
+t=720 facts gap=15.47 off=14.41
+t=721 facts gap=15.44 off=13.82
+t=722 facts gap=15.3 off=14.88
+t=723 facts gap=15.21 off=13.11
+t=724 facts gap=15.09 off=11.28
+t=725 facts gap=14.96 off=11.6
+t=726 facts gap=14.85 off=12.38
+t=727 facts gap=14.82 off=12.89
+t=728 facts gap=14.68 off=11.75
+t=729 facts gap=14.47 off=10.96
+t=730 facts gap=14.25 off=12.88
+t=731 facts gap=14.22 off=13.29
+t=732 facts gap=14.19 off=11.47
+t=733 facts gap=14.07 off=12.3
+t=734 facts gap=14.02 off=10.97
+t=735 facts gap=13.97 off=11.06
+t=736 facts gap=13.83 off=11.84
+t=737 facts gap=13.8 off=12.02
+t=738 facts gap=13.7 off=13.19
+t=739 facts gap=13.59 off=14.45
+t=740 facts gap=13.41 off=13.82
+t=741 facts gap=13.31 off=13.91
+t=742 facts gap=13.12 off=12.41
+t=743 facts gap=12.94 off=11.47
+t=744 facts gap=12.79 off=12.24
+t=745 facts gap=12.65 off=11.18
+t=746 facts gap=12.6 off=13.39
+t=747 facts gap=12.41 off=15.29
+t=748 facts gap=12.3 off=16.68
+t=749 facts gap=12.08 off=17.35
+t=750 facts gap=11.99 off=17.26
+t=751 facts gap=11.79 off=18.64
+t=752 facts gap=11.74 off=17.4
+t=753 facts gap=11.52 off=15.49
+t=754 facts gap=11.44 off=13.37
+t=755 facts gap=11.34 off=11.62
+t=756 facts gap=11.26 off=13.39
+t=757 facts gap=11.14 off=11.38
+t=758 facts gap=11.09 off=13.12
+t=759 facts gap=11 off=13.51
+t=760 facts gap=10.9 off=14.75
+t=761 facts gap=10.75 off=14.72
+t=762 facts gap=10.61 off=13.74
+t=763 facts gap=10.54 off=15.31
+t=764 facts gap=10.48 off=15.68
+t=765 facts gap=10.34 off=15.95
+t=766 facts gap=10.31 off=14.53
+t=767 facts gap=10.16 off=12.84
+t=768 facts gap=10 off=12.25
+t=769 facts gap=9.79 off=13.24
+t=770 facts gap=9.64 off=12.52
+t=771 facts gap=9.47 off=12.18
+t=772 facts gap=9.39 off=10.47
+t=773 facts gap=9.19 off=10.23
+t=774 facts gap=9.09 off=12.07
+t=775 facts gap=9.03 off=13.06
+t=776 facts gap=8.85 off=13.74
+t=777 facts gap=8.8 off=11.87
+t=778 facts gap=8.73 off=12.51
+t=779 facts gap=8.67 off=14.08
+t=780 facts gap=8.48 off=12.92
+t=781 facts gap=8.43 off=11.03
+t=782 facts gap=8.33 off=12.93
+t=783 facts gap=8.3 off=12.74
+t=784 facts gap=8.27 off=13.95
+t=785 facts gap=8.14 off=13.31
+t=786 facts gap=7.98 off=13.66
+t=787 facts gap=7.77 off=14.76
+t=788 facts gap=7.62 off=15.03
+t=789 facts gap=7.55 off=14.45
+t=790 facts gap=7.33 off=12.98
+t=791 facts gap=7.15 off=11.78
+t=792 facts gap=7.09 off=12.99
+t=793 facts gap=6.91 off=11.39
+t=794 facts gap=6.74 off=10.15
+t=795 facts gap=6.64 off=8.77
+t=796 facts gap=6.49 off=9.74
+t=797 facts gap=6.33 off=12.07
+t=798 facts gap=6.12 off=14.07
+t=799 facts gap=6.01 off=15.06
+t=800 facts gap=5.97 off=15.73
+t=801 facts gap=5.83 off=14.18
+t=802 facts gap=5.61 off=13.56
+t=803 facts gap=5.5 off=14.34
+t=804 facts gap=5.35 off=15.41
+t=805 facts gap=5.31 off=15.39
+t=806 facts gap=5.25 off=15.44
+t=807 facts gap=5.03 off=14.81
+t=808 facts gap=4.92 off=16.3
+t=809 facts gap=4.82 off=16.14
+t=810 facts gap=4.7 off=14.38
+t=811 facts gap=4.48 off=13.2
+t=812 facts gap=4.26 off=11.6
+t=813 facts gap=4.06 off=12.28
+t=814 facts gap=3.99 off=13.07
+t=814 hunt.jog -> hunt.walk because gap (3.99) < jog_beyond (6) - 2 [hunt.jog.go[2]]
+t=815 facts gap=3.87 off=14.69 speed=0.04
+t=816 facts gap=3.83 off=13.88
+t=817 facts gap=3.74 off=15.62 speed=0.05
+t=818 facts gap=3.63 off=15.49 speed=0.04
+t=819 facts gap=3.57 off=15.08 speed=0.05
+t=820 facts gap=3.47 off=13.87 speed=0.04
+t=821 facts gap=3.41 off=14.9 speed=0.05
+t=822 facts gap=3.42 off=16.57
+t=823 facts gap=3.4 off=17.45 speed=0.04
+t=824 facts gap=3.3 off=17.93
+t=825 facts gap=3.34 off=17.29 speed=0.05
+t=826 facts off=16.7
+t=827 facts gap=3.25 off=17.18
+t=828 facts gap=3.3 off=16.36
+t=829 facts gap=3.32 off=14.08
+t=830 facts gap=3.31 off=14.01
+t=831 facts gap=3.22 off=15.06 speed=0.04
+t=832 facts gap=3.2 off=13.8
+t=833 facts gap=3.17 off=12.87 speed=0.05
+t=834 facts gap=3.09 off=13.65
+t=835 facts gap=3 off=12.26
+t=836 facts gap=3.08 off=11.01 speed=0.04
+t=837 facts gap=3.12 off=10.43 speed=0.05
+t=838 facts gap=3.06 off=10 speed=0.04
+t=839 facts gap=3.03 off=11.46 speed=0.05
+t=840 facts gap=3.02 off=10.03
+t=841 facts gap=2.98 off=10.46 speed=0.04
+t=841 hunt.walk -> grab.reach because gap (2.98) < grab_range (3) and off (10.46) < 40 [hunt.walk.go[1]]
+t=842 facts gap=3.02 off=12.88 speed=0
+t=843 facts off=14.87
+t=844 facts gap=2.96 off=12.69
+t=845 facts gap=2.89 off=14.11
+t=846 facts gap=2.9 off=12.29
+t=847 facts gap=2.92 off=13.92
+t=848 facts gap=2.84 off=14.34
+t=849 facts gap=2.94 off=14.09
+t=850 facts gap=3.05 off=14.71
+t=851 facts gap=3.01 off=13.61
+t=852 facts gap=2.98 off=15.02
+t=853 facts gap=3 off=13.5
+t=854 facts gap=2.94 off=13.58
+t=855 facts gap=2.89 off=12.69
+t=856 facts gap=2.96 off=11.88
+t=857 facts gap=3.01 off=13.08
+t=858 facts gap=3.1 off=12.65
+t=859 facts gap=3.09 off=12.96
+t=860 facts gap=3.03 off=13.62
+t=861 facts gap=3.06 off=12.16
+t=861 grab.reach -> grab.carry because play and reach_for done; has(throw_at (812,71,-340)) [grab.reach.then[1]]
+t=862 facts gap=1.6 held=Player off=12.54 speed=0.05
+t=863 facts off=13.6
+t=864 facts off=14.75 speed=0.04
+t=865 facts off=12.95
+t=866 facts off=14.53
+t=867 facts off=13.83
+t=868 facts off=13.03 speed=0.05
+t=869 facts off=11.34
+t=870 facts off=12.18
+t=871 facts off=11.15
+t=872 facts off=11.72
+t=873 facts off=12.26 speed=0.04
+t=874 facts off=14.36 speed=0.05
+t=875 facts off=12.21
+t=876 facts off=11.59
+t=877 facts off=12.55
+t=878 facts off=12.29
+t=879 facts off=13.66 speed=0.04
+t=880 facts off=12.09
+t=881 facts off=10.87
+t=882 facts off=11.57 speed=0.05
+t=883 facts off=11.98 speed=0.04
+t=884 facts off=11.26 speed=0.05
+t=885 facts off=12.95 speed=0.04
+t=886 facts off=11.98 speed=0.05
+t=887 facts off=13.98
+t=888 facts off=15.87 speed=0.04
+t=889 facts off=15.98
+t=890 facts off=13.67 speed=0.05
+t=891 facts off=11.85
+t=892 facts off=13.63 speed=0.04
+t=893 facts off=14.27 speed=0.05
+t=894 facts off=13.62
+t=895 facts off=11.8 speed=0.04
+t=896 facts off=13.11 speed=0.05
+t=897 facts off=13.04 speed=0.04
+t=898 facts off=12.73
+t=899 facts off=11.89 speed=0.05
+t=900 facts off=12.36
+t=900 end

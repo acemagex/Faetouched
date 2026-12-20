@@ -1,0 +1,184 @@
+package net.faetouched.fixes.core;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Every fix in the mod: the single list the mixin plugin, the log and the tests read.
+ * Adding a fix: one entry here, one package under {@code fix/} and {@code mixin/}, and its
+ * section in the playbook (knowledge/playbooks/faetouched-fixes.md).
+ */
+public final class Fixes {
+
+    public static final Fix CAELUS_FLIGHT_GATE = new Fix(
+            "caelus_flight_gate",
+            Fix.Side.CLIENT,
+            Map.of("caelus", List.of("7.0.1+1.21.1")),
+            List.of("caelus.CheckFlightMixin", "caelus.PlayerFallFlyingProbeMixin"),
+            "Caelus flight (Icarus wings) starts through Player.tryToStartFallFlying, so Do a Barrel Roll's "
+                    + "activation modes and Fabric's elytra events apply to it");
+
+    public static final Fix CREATEBETTERFPS_SODIUM_PUSH = new Fix(
+            "createbetterfps_sodium_push",
+            Fix.Side.CLIENT,
+            Map.of("createbetterfps", List.of("1.1.5"), "sodium", List.of("0.8.14-beta.3+mc1.21.1")),
+            List.of("createbetterfps.SodiumByteBufferPushMixin"),
+            "CreateBetterFps calls Sodium 0.8.14's renamed VertexBufferWriter.sodium$push instead of the removed push "
+                    + "(a NoSuchMethodError in Ponder and on Create parts drawn through it)");
+
+    public static final Fix REGISTRATE_LISTENER_DEDUPE = new Fix(
+            "registrate_listener_dedupe",
+            Fix.Side.BOTH,
+            Map.of("create", List.of("6.0.10"), "azimuth", List.of("1.4.10")),
+            List.of("registrate.OneTimeEventReceiverMixin"),
+            "Registrate (in Create) drops a mod listener it is asked to add twice, as Azimuth's per-registrate flush "
+                    + "can do (the intermittent duplicate client extensions launch crash on create:cardboard_helmet)");
+
+    public static final Fix EMI_ACCELERATOR_REGISTRY_KEY = new Fix(
+            "emi_accelerator_registry_key",
+            Fix.Side.CLIENT,
+            Map.of("emi_accelerator", List.of("1.1.4")),
+            List.of("emiaccelerator.EmiStackCacheMixin"),
+            "EMI Accelerator's cache key includes every item and block id, so KubeJS and MBD2 registrations show in "
+                    + "EMI without /emiacc reload");
+
+    public static final Fix EMI_SEARCH_ORDER = new Fix(
+            "emi_search_order",
+            Fix.Side.CLIENT,
+            Map.of("emi", List.of("1.1.24+1.21.1+neoforge"), "emixx", List.of("2.1.0")),
+            List.of("emi.SearchWorkerOrderMixin"),
+            "EMI's search threads run one at a time in keystroke order, so EMI++'s regrouping of a stale search "
+                    + "can't overwrite the newest result (fast typing left the index unfiltered)");
+
+    public static final Fix ATTRIBUTESETTER_APOTHIC_ID = new Fix(
+            "attributesetter_apothic_id",
+            Fix.Side.BOTH,
+            Map.of("attributesetter", List.of("2.3-neoforge")),
+            List.of("attributesetter.AttributesetterApothicMixin"),
+            "AttributeSetter's Apothic check also recognizes apothic_attributes (its 1.21.1 mod id), so its tooltip "
+                    + "merger stands down beside Apothic Attributes");
+
+    public static final Fix CITADEL_TICK_RATE = new Fix(
+            "citadel_tick_rate",
+            Fix.Side.BOTH,
+            Map.of("citadel", List.of("2.7.1")),
+            List.of("citadel.CitadelTickRateMixin"),
+            "Citadel puts the server's tick rate back only when a global tick-rate modifier of its own ends, so the "
+                    + "game's /tick rate holds (it was reset to 20 on every tick)");
+
+    public static final Fix ZOMBIEAWARENESS_DATA_LOCK = new Fix(
+            "zombieawareness_data_lock",
+            Fix.Side.BOTH,
+            Map.of("zombieawareness", List.of("1.21.0-1.13.2")),
+            List.of("zombieawareness.PersistentDataLockMixin"),
+            "Zombie Awareness reads and writes its mob data map under a lock, so a mob saved on a world-generation "
+                    + "thread can't get null back and fail its chunk (a new world hung at Preparing spawn area)");
+
+    public static final Fix COMMONNETWORKING_PACKET_QUEUE = new Fix(
+            "commonnetworking_packet_queue",
+            Fix.Side.BOTH,
+            Map.of("commonnetworking", List.of("1.0.21-1.21.1")),
+            List.of("commonnetworking.PacketQueueMixin"),
+            "Common Network queues early packet registrations in a concurrent map, so two mods constructed at once "
+                    + "can't lose one (the player then could not enter the world: packet not registered on the server)");
+
+    public static final Fix LITHO_PARAMETER_ORDER = new Fix(
+            "litho_parameter_order",
+            Fix.Side.BOTH,
+            Map.of("lithostitched", List.of("1.8.1")),
+            List.of("lithostitched.ParameterMapMixin", "lithostitched.ParameterMapVerifyMixin"),
+            "Lithostitched's biome injectors test their climate parameters before any density function, in a fixed "
+                    + "order instead of one drawn anew at every launch (chunk generation speed, B-111)");
+
+    /** B-231. Armed only when C2ME's OpenCL add-on is loaded; does nothing without it. */
+    public static final Fix C2ME_OPENCL_LITHOSTITCHED = new Fix(
+            "c2me_opencl_lithostitched",
+            Fix.Side.BOTH,
+            Map.of("c2me", List.of("0.4.0-alpha.0.124+1.21.1"),
+                    "c2me_opts_dfc", List.of("0.4.0-alpha.0.124+1.21.1"),
+                    "c2me_opts_accel_opencl", List.of("0.4.0-alpha.0.124+1.21.1"),
+                    "lithostitched", List.of("1.8.1")),
+            List.of("c2me.OpenCLCGenDataMixin", "c2me.McToAstMixin", "c2me.ChunkMapOpenClCoverageMixin",
+                    "c2me.NoiseFillInvokerVerifyMixin", "c2me.ChunkStatusTasksOpenClVerifyMixin"),
+            "C2ME's OpenCL add-on gets translators for Lithostitched's shift and cellular functions, so the overworld can "
+                    + "generate on the graphics card, and every node it still cannot translate is listed before a world is made");
+
+    /**
+     * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
+     * {@link #LITHO_PARAMETER_ORDER}, so it stays out of {@link #ALL} and its mixin is never listed. To use it
+     * again, add it to the list and to {@code B111_FIXES} in {@code prototypes/unium-bench/run.js}.
+     */
+    public static final Fix LITHO_DENSITY_MEMO = new Fix(
+            "litho_density_memo",
+            Fix.Side.BOTH,
+            Map.of("lithostitched", List.of("1.8.1")),
+            List.of("lithostitched.InjectorBiomeSourceMixin"),
+            "Lithostitched's biome injectors find a density function in their per-lookup memo by identity, instead of "
+                    + "hashing its whole definition for every condition of every injector (chunk generation speed, B-111)");
+
+    /**
+     * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
+     * {@link #LITHO_PARAMETER_ORDER}, so it stays out of {@link #ALL} and its mixin is never listed. It is a copy of
+     * Lithostitched's own sampling, so compare it again at a new version before using it.
+     */
+    public static final Fix LITHO_CELLULAR_CELLS = new Fix(
+            "litho_cellular_cells",
+            Fix.Side.BOTH,
+            Map.of("lithostitched", List.of("1.8.1")),
+            List.of("lithostitched.CellularDensityFunctionMixin"),
+            "Lithostitched's cellular density function remembers its cell points instead of drawing them again from a "
+                    + "new random source for every sample (chunk generation speed, B-111)");
+
+    /**
+     * Parked (B-111): run once in verify mode on 2026-12-13 and not exact (14 mismatches in 144,097
+     * lookups: the stored biome is not always what the biome source answers), so it stays out of
+     * {@link #ALL} and its mixins are never listed or applied; the options are the author's.
+     * {@code prototypes/unium-bench/B-111-RESUME.md} says where it stands.
+     */
+    public static final Fix SURFACE_STORED_BIOMES = new Fix(
+            "surface_stored_biomes",
+            Fix.Side.BOTH,
+            Map.of("minecraft", List.of("1.21.1"), "lithostitched", List.of("1.8.1"), "biomeswevegone", List.of("2.6.3")),
+            List.of("minecraft.ChunkStatusTasksMixin", "lithostitched.InjectorBiomeSourceStoredMixin"),
+            "Biome lookups made straight on the biome source during a chunk's surface step (Oh The Biomes We've Gone's "
+                    + "terrain extensions) are answered from the biomes the chunk and its neighbours already store "
+                    + "(chunk generation speed, B-111)");
+
+    public static final Fix UNIUM_DT_PREVIEW = new Fix(
+            "unium_dt_preview",
+            Fix.Side.BOTH, // previews are built by the server, which is inside the client in single player
+
+            Map.of("unium", List.of("2.1", "2.0.1"), "dynamictrees", List.of("1.7.2")),
+            List.of("unium.BiomePreviewCanopyMixin"),
+            "Unium's distant previews show Dynamic Trees' own trees: on the discs Dynamic Trees will grow them on, "
+                    + "with the biome's species and a stored shape of that size, instead of three stock crowns (B-230)");
+
+    /**
+     * B-233. No mixin classes: a Mixin extension ({@code fix/signature/SignatureRepairExtension}), registered by
+     * {@link FixesMixinPlugin#onLoad}, which runs after Mixin has written each class's signature. NeoForge 21.1.265
+     * names the Mixin it loads (Fabric's sponge-mixin 0.16.4, Mixin 0.8.7), whose signature parser loses the
+     * formals it mends, so the gate is NeoForge's version alone: any mod's generic mixin can trigger it. In the
+     * full pack two do (B-233's scan): Sparkweave 0.510.0 on NeoForge's DeferredHolder and Extended Wrenches 2.0.2 on
+     * Registrate's ItemProviderEntry (Create's item entries). Scripts meet it on Java 25 (a damaged class's
+     * interfaces throw); on Java 21 the damaged classes' subclasses already fail other reflection.
+     */
+    public static final Fix MIXIN_SIGNATURE_REPAIR = new Fix(
+            "mixin_signature_repair",
+            Fix.Side.BOTH,
+            Map.of("neoforge", List.of("21.1.265")),
+            List.of(),
+            "Classes keep the generic type parameters Mixin drops when it merges a mixin's signature into theirs, so "
+                    + "scripts and other reflection can read NeoForge's holders and Create's item entries again "
+                    + "(Sparkweave's mixin left DeferredHolder<R> using an undeclared T, Extended Wrenches' ItemProviderEntry)");
+
+    /** The fixes that work without mixin classes of their own (each says how it is applied). */
+    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
+
+    public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, CREATEBETTERFPS_SODIUM_PUSH, REGISTRATE_LISTENER_DEDUPE,
+            EMI_ACCELERATOR_REGISTRY_KEY, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
+            LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR);
+
+    private Fixes() {
+    }
+}

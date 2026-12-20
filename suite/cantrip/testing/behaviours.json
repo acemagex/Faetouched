@@ -1,0 +1,124 @@
+{
+  "behaviours": [
+    {
+      "name": "wall-stops-a-line",
+      "says": "a line ends at the first thing that collides, and what stands behind it is not hit",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "wall-shields-from-a-burst",
+      "says": "a burst reaches only whom its middle sees",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "dodged-bolt-flies-on",
+      "says": "a bolt another mod says was dodged goes on to the next",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
+    },
+    {
+      "name": "spell-opens-no-window",
+      "says": "a sword right after a spell lands whole: a spell's hit leaves no hurt cooldown",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/GameHits.java"
+    },
+    {
+      "name": "weapon-hits-count",
+      "says": "a player's weapon meets Physical resistance and fills the meter",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/GameHits.java"
+    },
+    {
+      "name": "not-every-hit-is-a-weapon",
+      "says": "thorns and thrown potions are no weapon's hits",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/GameHits.java"
+    },
+    {
+      "name": "refused-fills-nothing",
+      "says": "a hit the game refuses deals nothing and fills nothing",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/LivingCombatant.java"
+    },
+    {
+      "name": "kept-through-unloading",
+      "says": "a creature's statuses, wards and break wait with it in its unloaded chunk",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "kept-through-hiding",
+      "says": "and come back with one shown again with no event",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
+      "name": "kept-while-frozen",
+      "says": "a creature that came while time was frozen is saved with what it got since",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "summon-strikes-by-the-spell",
+      "says": "a summon's blow is its spell's hit, not the creature's own",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/GameHits.java"
+    },
+    {
+      "name": "summons-go-with-their-owner",
+      "says": "summons vanish when their owner leaves",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
+      "name": "summon-from-a-save-goes",
+      "says": "a summon no battle knows is taken away",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
+      "name": "presses-are-kept",
+      "says": "presses in the recovery wait their turn",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-claimed-place-first",
+      "says": "a place claimed above the spells' band is not cast at",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "nowhere-to-land-costs-nothing",
+      "says": "a spell with nowhere to land is refused before its charge is spent",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-held-spell-ends-when-let-go",
+      "says": "a held spell whose key is up does nothing more",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-stream-pulses",
+      "says": "a stream goes on for as long as it is held, again each pulse",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-stint-ends-a-held-spell",
+      "says": "a stint begun while a spell is held ends the spell",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-logout-keeps-the-waits",
+      "says": "logging out while holding a spell shortens neither its recovery nor its cooldown",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-station-only-within-reach",
+      "says": "a workstation's screen works only while its player can reach it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/Stations.java"
+    },
+    {
+      "name": "one-raw-gem-a-cut",
+      "says": "each cut gem taken uses up one raw gem, however it is taken",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationSlots.java"
+    },
+    {
+      "name": "only-known-cuts",
+      "says": "a raw gem is cut only into a spell the player knows",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationSession.java"
+    },
+    {
+      "name": "a-station-keeps-what-lies-in-it",
+      "says": "what lies in a workstation comes through a save and falls out when it is broken",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
+    }
+  ]
+}

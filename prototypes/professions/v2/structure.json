@@ -1,0 +1,96 @@
+{
+  "about": "Stage 1 of the professions redo: the milestones and the signature processes, rebuilt on the shared cores (palette.json). Milestone parts are palette materials each profession has by that tier, on either path. A signature process starts at its founding core; its primary modulators come with later cores of the same profession, so every player gets them. Pair and trio modulators are added in stages 2 and 3.",
+  "milestones": [
+    { "id": "M1", "after": 1, "opens": 2, "name": "The Veil Lantern", "story": "A lantern lit at the bog's edge draws the fae merchant.",
+      "parts": { "MET": "bog iron", "SMI": "rivets", "ART": "andesite alloy", "CUL": "rowan wood", "ALC": "tallow", "ENC": "glamour motes", "PRO": "revealed fae ore", "TAI": "linen cloth", "MAS": "glass" },
+      "how": "A bog-iron cage riveted together on an andesite-alloy turntable, rowan-oil and tallow for the flame, a linen wick, a glass chimney, a glamour mote to colour the light and a shard of revealed fae ore as the lure." },
+    { "id": "M2", "after": 2, "opens": 3, "name": "The First Consignment", "story": "The merchant's first order; one of the nobles hears of it and sends for the player.",
+      "parts": { "MET": "silver", "SMI": "wire", "ART": "lodestone needle", "CUL": "fae grain", "ALC": "naphtha", "ENC": "essence", "PRO": "bulk ore", "TAI": "canvas", "MAS": "firebrick" },
+      "how": "A canvas-wrapped crate: silver and bulk ore for the human world, fae grain and essence for the fae, naphtha in a firebrick-lined cask, and a wire-sprung compass on a lodestone needle as the merchant's own fee." },
+    { "id": "M3", "after": 3, "opens": 4, "name": "The Market Engine", "story": "The machine that sells goods unattended; building it opens the market (Stock Demand).",
+      "parts": { "MET": "blister steel", "SMI": "springs", "ART": "twinned hatches", "CUL": "latex", "ALC": "metal broth", "ENC": "exalted essence", "PRO": "ore liquor", "TAI": "felt", "MAS": "optical glass" },
+      "how": "A blister-steel frame on springs with twinned hatches for intake and payout, latex seals, felt pads, an optical-glass price lens, and an assay bath of metal broth and ore liquor sealed with exalted essence for fair dealing." },
+    { "id": "M4", "after": 4, "opens": 5, "name": "The Regalia", "story": "A gift worthy of the rulers; they answer with an offer of freedom and the price of a war.",
+      "parts": { "MET": "sidhe-silver", "SMI": "patterned billet", "ART": "automaton chassis", "CUL": "living timber", "ALC": "metal sponge", "ENC": "storm-charged gem", "PRO": "crust gems", "TAI": "patterned cloth", "MAS": "cast stone" },
+      "how": "A sidhe-silver crown set with crust gems and a storm-charged gem, a patterned-billet sceptre, a living-timber throne on a cast-stone dais under patterned cloth, and an automaton herald whose heart is a metal sponge." },
+    { "id": "M5", "after": 5, "opens": null, "name": "The Veil Gate", "story": "The gate home, built from the war's best work; the player is free, and chooses to stay.",
+      "parts": { "MET": "tatara steel", "SMI": "galvanized plate", "ART": "great frame core", "CUL": "blight cure", "ALC": "sublimed salts", "ENC": "warded work", "PRO": "starfall iron", "TAI": "gold thread", "MAS": "bastion stone" },
+      "how": "A great frame core in a bastion-stone arch faced with galvanized plate, its keystone of starfall iron and tatara steel, warded work at the hinges, a gold-thread curtain, and sublimed salts and blight cure for the threshold rite." }
+  ],
+  "signatures": [
+    { "id": "MET.bloom", "of": "MET", "name": "The Bloom", "core": 1, "makes": "bog iron", "from": "bog ore smelted to a bloom and hammered",
+      "modulators": [
+        { "core": 3, "kind": "process", "add": "a cementation chest packed with peat charcoal", "changes": "bog-iron bars become blister steel, the realm's own cold iron", "complication": "a long sealed soak; opening the chest resets it" },
+        { "core": 5, "kind": "structure", "add": "a tatara and basins at three exact heats", "changes": "the bloom charge becomes tatara steel in grades", "complication": "the tatara is broken open and rebuilt every run, and a skipped heat gives slag" } ] },
+    { "id": "MET.parting", "of": "MET", "name": "Parting the Silver", "core": 2, "makes": "silver", "from": "galena cupelled on a bone-ash bed",
+      "modulators": [
+        { "core": 4, "kind": "structure", "add": "a cold basin", "changes": "revealed fae ore parts into sidhe-silver, which hearth heat would ruin", "complication": "the cold blocks must be kept supplied and away from heat" } ] },
+    { "id": "SMI.strand", "of": "SMI", "name": "The Strand", "core": 2, "makes": "wire", "from": "rod looped through press and saw with a wearing draw-plate",
+      "modulators": [
+        { "core": 4, "kind": "process", "add": "two sheets welded and folded before drawing", "changes": "patterned wire with a fixed fold count", "complication": "each fold count needs its own recipe and input" },
+        { "core": 5, "kind": "process", "add": "a spout coat pressed on", "changes": "galvanized wire that resists rust and glamour", "complication": "the coating fluid is used up every pass" } ] },
+    { "id": "SMI.quench", "of": "SMI", "name": "The Quench", "core": 3, "makes": "springs", "from": "a quench poured onto a placed hot billet",
+      "modulators": [
+        { "core": 5, "kind": "process", "add": "a coat laid on before the quench", "changes": "galvanized springs for war engines", "complication": "a quench too cold cracks the coat" } ] },
+    { "id": "ART.line", "of": "ART", "name": "The Line", "core": 2, "makes": "machines", "from": "deployers and mechanical crafters assembling parts",
+      "modulators": [
+        { "core": 3, "kind": "module", "add": "twinned hatches", "changes": "two lines work as one across a gap", "complication": "a twin works only with its pair" },
+        { "core": 4, "kind": "process", "add": "graded parts on the automaton bench", "changes": "a machine's grade comes from its parts' grades", "complication": "one poor part lowers the whole" } ] },
+    { "id": "ART.frame", "of": "ART", "name": "The Frame", "core": 3, "makes": "a working factory", "from": "an MMR controller with kinetic hatches in a schematic frame",
+      "modulators": [
+        { "core": 4, "kind": "process", "add": "graded fillers", "changes": "a frame's grade comes from its fillers", "complication": "one low filler caps the frame" },
+        { "core": 5, "kind": "structure", "add": "a great frame core", "changes": "a whole chain inside one frame", "complication": "filler counts multiply" } ] },
+    { "id": "CUL.grove", "of": "CUL", "name": "The Grove", "core": 1, "makes": "rowan wood", "from": "Dynamic Trees grown from seed",
+      "modulators": [
+        { "core": 4, "kind": "condition", "add": "full sun on open ground (a sunlight heat for curing)", "changes": "living timber", "complication": "only by day, under open sky" },
+        { "core": 5, "kind": "process", "add": "a blight cure touched to one tree", "changes": "the cure spreads through the grove", "complication": "the catalyst wears down with every tree it reaches" } ] },
+    { "id": "CUL.bog", "of": "CUL", "name": "The Bog", "core": 1, "makes": "peat turf", "from": "cutting the bog",
+      "modulators": [
+        { "core": 3, "kind": "process", "add": "a bog culture beside stone", "changes": "stone turns slowly to peat and bog ore", "complication": "slow, and the colony needs room to spread" } ] },
+    { "id": "CUL.crop", "of": "CUL", "name": "The Bred Crop", "core": 2, "makes": "fae grain", "from": "AgriCraft cross-breeding on made soil",
+      "modulators": [
+        { "core": 3, "kind": "place", "add": "an ore block directly under the soil", "changes": "crops that take up the ore and burn to ore ash", "complication": "richer ores need a stronger block below" },
+        { "core": 4, "kind": "module", "add": "a deployer feeding the crop's own fertilizer", "changes": "crops that grow only while fed", "complication": "growth stops when the fertilizer runs out" } ] },
+    { "id": "ALC.amalgam", "of": "ALC", "name": "The Amalgam", "core": 1, "makes": "amalgam", "from": "a binder fluid wetting a crushed source",
+      "modulators": [
+        { "core": 4, "kind": "structure", "add": "a condenser beside the basin (retort heat)", "changes": "the binder comes back and the metal is left as a sponge", "complication": "without the condenser the binder escapes as gas" } ] },
+    { "id": "ALC.still", "of": "ALC", "name": "The Still", "core": 2, "makes": "naphtha", "from": "one mixed fluid split by height in the tower",
+      "modulators": [
+        { "core": 3, "kind": "process", "add": "a fermenting tank feeding the tower", "changes": "living cultures turn ore into broth for the still", "complication": "the tank needs warmth and gives off carbon dioxide" },
+        { "core": 5, "kind": "process", "add": "a spout over a cold block", "changes": "the still's vapours grow sublimed salt crystals", "complication": "the cold block must stay cold" } ] },
+    { "id": "ENC.glamour", "of": "ENC", "name": "Glamour", "core": 1, "makes": "glamour motes", "from": "motes caught at night",
+      "modulators": [
+        { "core": 2, "kind": "process", "add": "a soul fan", "changes": "essence drawn from any material", "complication": "husks pile up and need a use" },
+        { "core": 5, "kind": "structure", "add": "a sealed vapour chamber", "changes": "glamour as a vapour that wards whole objects", "complication": "the vapour escapes unless the room is sealed" } ] },
+    { "id": "ENC.infusion", "of": "ENC", "name": "The Infusion", "core": 3, "makes": "exalted essence", "from": "the altar with offerings, one grade at a time",
+      "modulators": [
+        { "core": 4, "kind": "condition", "add": "a thunderstorm and the storm frame's bolt", "changes": "storm-charged gems for the altar", "complication": "storms only" } ] },
+    { "id": "PRO.sluice", "of": "PRO", "name": "The Sluice", "core": 1, "makes": "revealed fae ore", "from": "glamoured ore crushed and washed in running water",
+      "modulators": [
+        { "core": 3, "kind": "process", "add": "an item drain", "changes": "laden ore bled of its liquor before washing", "complication": "the liquor must be tanked or it spills" },
+        { "core": 4, "kind": "place", "add": "two fluids meeting at an extruder", "changes": "an ore crust that grows back with no mining", "complication": "a fixed pair of fluids, and slow" } ] },
+    { "id": "PRO.vein", "of": "PRO", "name": "The Vein", "core": 2, "makes": "bulk ore", "from": "Ore Excavation veins drilled with a working fluid",
+      "modulators": [
+        { "core": 3, "kind": "process", "add": "draining the drilled ore", "changes": "ore liquor as a second yield", "complication": "the drill's fluid and the liquor must both be piped" },
+        { "core": 5, "kind": "material", "add": "a bloom seed", "changes": "adamant and starfall iron grown around the seed", "complication": "the bloom stops at its size and must be broken and reseeded" } ] },
+    { "id": "TAI.weave", "of": "TAI", "name": "The Weave", "core": 1, "makes": "linen cloth", "from": "retted flax spun and woven",
+      "modulators": [
+        { "core": 2, "kind": "structure", "add": "a mechanical crafter's lattice", "changes": "canvas, mesh and belting in bulk", "complication": "each lattice is a big recipe, so bulk needs many crafters" },
+        { "core": 3, "kind": "process", "add": "a compactor", "changes": "felt, and metal felt from salvaged scrap", "complication": "felt is only as good as its loosest fibre" },
+        { "core": 4, "kind": "tool", "add": "a stencil and reagent", "changes": "patterned cloth", "complication": "one recipe per stencil" } ] },
+    { "id": "TAI.hide", "of": "TAI", "name": "The Hide", "core": 1, "makes": "leather", "from": "hides in an oak-bark vat",
+      "modulators": [
+        { "core": 4, "kind": "tool", "add": "a stencil and reagent on leather", "changes": "tooled leather for harness and regalia", "complication": "the reagent eats untreated leather" },
+        { "core": 5, "kind": "process", "add": "laid leaf", "changes": "gilded leather", "complication": "the leaf is used up" } ] },
+    { "id": "MAS.kiln", "of": "MAS", "name": "The Kiln", "core": 1, "makes": "quicklime", "from": "limestone or chalk burned to quicklime",
+      "modulators": [
+        { "core": 4, "kind": "process", "add": "a compression mould", "changes": "lime-bound stone powder pressed into cast stone", "complication": "the mould takes only one shape per recipe" },
+        { "core": 5, "kind": "condition", "add": "a chill heat under the compactor", "changes": "a lime slurry set into bastion stone", "complication": "the chill must hold while it sets" } ] },
+    { "id": "MAS.glass", "of": "MAS", "name": "The Glass", "core": 1, "makes": "glass", "from": "sand fired in the kiln",
+      "modulators": [
+        { "core": 3, "kind": "structure", "add": "an annealing bed", "changes": "optical glass for lenses", "complication": "taken off early, it shatters" } ] },
+    { "id": "MAS.quarry", "of": "MAS", "name": "The Quarry", "core": 2, "makes": "stone wafers", "from": "stone sawn along the grain",
+      "modulators": [
+        { "core": 4, "kind": "process", "add": "sawdust and offcuts pressed in a mould", "changes": "cast stone from the quarry's waste", "complication": "the mould takes only one shape per recipe" } ] }
+  ]
+}

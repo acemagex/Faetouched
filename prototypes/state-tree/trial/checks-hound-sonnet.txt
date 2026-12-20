@@ -1,0 +1,10 @@
+check 1: refused
+  wrong  shake: can fail and has no "otherwise", nor has any state around it
+  wrong  hunt.howl: goes somewhere, and no door here or around it says what to do when it has arrived: going == 'arrived'
+  wrong  hunt.run: goes somewhere, and no door here or around it says what to do when it has arrived: going == 'arrived'
+  wrong  hunt.skid: goes somewhere, and no door here or around it says what to do when it has arrived: going == 'arrived'
+  look   prowl.back.go[1]: and prowl.round.go[1] can both be open at once: it would go to and fro every tick. Leave a gap between the two numbers, or ask for time_here in one
+  look   facts.off: is used nowhere
+check 2: refused
+  wrong  the file: not JSON: Expected double-quoted property name in JSON at position 1390 (line 23 column 1)
+check 3: good

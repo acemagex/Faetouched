@@ -1,0 +1,5 @@
+[
+  {"cmd": "locate structure minecraft:ancient_city", "waitFor": "Could not find|The nearest|is at", "timeoutMin": 20, "failOn": "Unknown or incomplete command|Unknown command|Incorrect argument for command"},
+  {"cmd": "locate biome minecraft:deep_dark", "waitFor": "Could not find|The nearest|is at", "timeoutMin": 20, "failOn": "Unknown or incomplete command|Unknown command|Incorrect argument for command"},
+  {"cmd": "caveshare", "waitFor": "\\[caveshare\\]", "timeoutMin": 45, "failOn": "An unexpected error occurred trying to execute that command|Unknown or incomplete command|Unknown command|Incorrect argument for command"}
+]

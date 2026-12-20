@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Qualia Breeding Rule",
+  "description": "Sets qualia on a newborn animal (or its parents) when breeding finishes (data/<namespace>/qualia/breeding/<path>.json). The file's namespace may not be minecraft or qualia.",
+  "type": "object",
+  "required": ["format", "entities"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "The file format version (1)."
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One or more entity type IDs or #tags matching the newborn child.",
+      "items": { "$ref": "common.schema.json#/$defs/namespacedIdOrTag" }
+    },
+    "inherit": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Optional list of entity quale IDs, each picked whole from parent_a or parent_b with equal chance and written to offspring.",
+      "items": { "$ref": "common.schema.json#/$defs/namespacedId" }
+    },
+    "carry": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional list of carry entries over parent_a, parent_b and offspring (each quale written at most once across inherit and carry).",
+      "items": { "$ref": "#/$defs/breedingEntry" }
+    },
+    "outcome": {
+      "$ref": "rules.schema.json#/$defs/outcome",
+      "description": "Optional Heddle outcome run after inherit and carry (subjects: parent_a, parent_b, offspring, and player when present)."
+    }
+  },
+  "anyOf": [
+    { "required": ["inherit"] },
+    { "required": ["carry"] },
+    { "required": ["outcome"] }
+  ],
+  "$defs": {
+    "breedingEntry": {
+      "title": "Breeding Carry Entry",
+      "description": "One entity quale written during breeding. Must provide exactly one of \"from\", \"value\" or \"number\".",
+      "type": "object",
+      "required": ["quale"],
+      "additionalProperties": false,
+      "properties": {
+        "quale": {
+          "$ref": "common.schema.json#/$defs/namespacedId",
+          "description": "The declared entity quale ID written by this entry."
+        },
+        "from": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Which parents to read from: one or more of \"parent_a\" and \"parent_b\" (subject names only, never selectors).",
+          "items": {
+            "type": "string",
+            "enum": ["parent_a", "parent_b"]
+          }
+        },
+        "aggregate": {
+          "$ref": "common.schema.json#/$defs/aggregate",
+          "description": "Optional rule combining the parents' values (only with \"from\"). Left out: the quale's own combine (required if it has none)."
+        },
+        "through": {
+          "$ref": "common.schema.json#/$defs/through",
+          "description": "Optional change to the reading (\"offset\" or \"points\"), with \"from\" or \"number\" only. Refused on labels."
+        },
+        "value": {
+          "description": "A fixed value to set, written as the quale's shape writes values (cannot be combined with from, number, aggregate or through)."
+        },
+        "number": {
+          "$ref": "rules.schema.json#/$defs/quantity",
+          "description": "A Heddle quantity evaluated over the breeding subjects and landed onto the quale's shape (refused on labels; cannot be combined with from, value or aggregate)."
+        },
+        "to": {
+          "type": "array",
+          "minItems": 1,
+          "default": ["offspring"],
+          "description": "Optional list of recipients from \"offspring\", \"parent_a\" and \"parent_b\" (defaults to [\"offspring\"]).",
+          "items": {
+            "type": "string",
+            "enum": ["offspring", "parent_a", "parent_b"]
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["from"],
+          "not": {
+            "anyOf": [
+              { "required": ["value"] },
+              { "required": ["number"] }
+            ]
+          }
+        },
+        {
+          "required": ["value"],
+          "not": {
+            "anyOf": [
+              { "required": ["from"] },
+              { "required": ["number"] },
+              { "required": ["aggregate"] },
+              { "required": ["through"] }
+            ]
+          }
+        },
+        {
+          "required": ["number"],
+          "not": {
+            "anyOf": [
+              { "required": ["from"] },
+              { "required": ["value"] },
+              { "required": ["aggregate"] }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

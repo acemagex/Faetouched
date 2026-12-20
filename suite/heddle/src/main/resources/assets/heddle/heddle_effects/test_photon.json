@@ -1,0 +1,2 @@
+{ "format": 1, "photon": "mbd2:test_machine_fx",
+  "particles": [ { "particle": { "type": "minecraft:crit" }, "count": 24, "spread": 0.2, "speed": 0.3 } ] }

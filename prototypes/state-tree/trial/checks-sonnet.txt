@@ -1,0 +1,10 @@
+check 1: 4 wrong, 1 to look at
+  wrong  stone.turning: could last for ever: give it "most" (the longest it may take, in ticks), or say "stays": true
+  wrong  demand.hold: "stays", but demand has a "most"
+  wrong  attack.walk: "stays", but attack has a "most"
+  wrong  demand.ask: goes somewhere, and no door here or around it asks whether going == 'no_way'
+  look   demand.go[1]: and wait.go[1] can both be open at once: it would go to and fro every tick. Leave a gap between the two numbers, or ask for time_here in one
+check 2: 1 wrong, 0 to look at
+  wrong  stone.turning: can run out of time and has no "otherwise", nor has any state around it
+check 3: 0 wrong, 0 to look at
+

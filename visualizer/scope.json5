@@ -1,0 +1,27 @@
+// What the pack's progression uses (decision 0010, "Scope").
+// The app shows recipes in scope by default; "Show everything" lifts it.
+// After editing: npm run data
+{
+  // Goal items: stage goals, factory outputs, contract deliveries. Everything
+  // needed to make them, transitively, is in scope. Item IDs, or "fluid:<id>".
+  // Example (confirmed in reference/dumps/item.txt): "create:andesite_alloy"
+  roots: [],
+
+  // Recipes with IDs in these namespaces are always in scope: give the pack's
+  // own KubeJS recipes explicit faetouched: IDs.
+  alwaysNamespaces: ["faetouched"],
+
+  exclude: {
+    // Decorative variants registered under these mods' own namespaces.
+    namespaces: ["everycomp", "stonezone", "chipped"],
+    // Recipe types never followed when tracing roots.
+    types: [],
+  },
+
+  mods: {
+    // The mods tab lists these under Functional: they register other mods'
+    // variants (wood, stone) under their own namespace, so having items there
+    // doesn't make them content mods. Their grid still opens.
+    variants: ["everycomp", "stonezone"],
+  },
+}

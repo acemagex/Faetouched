@@ -1,0 +1,5 @@
+{
+  "$comment": "Read by tools/suite-typings.js (B-144): the KubeJS globals this mod binds, each with the interface of typings/heddle.d.ts it is checked against; callsChecked: the server globals whose calls in the test world scripts are checked and counted (none counted fails the check).",
+  "server": { "Heddle": "HeddleBinding", "HeddleEvents": "HeddleEventsGroup" },
+  "callsChecked": ["Heddle", "HeddleEvents"]
+}

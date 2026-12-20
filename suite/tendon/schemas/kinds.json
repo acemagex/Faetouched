@@ -1,0 +1,9 @@
+{
+  "$comment": "Read by tools/suite-schemas.js (B-144): Tendon's kinds of data file, each with its schema in this folder and the folder whose files are checked against it. No world marks (rule 8): Tendon changes only what a client draws.",
+  "kinds": {
+    "tendon_creature": {
+      "schema": "creature.schema.json",
+      "pack": "minecraft/kubejs/assets/faetouched/tendon"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{ "chance": 6, "size": { "min": 7, "typical": 20, "max": 40 }, "height": { "min": 8, "max": 80 }, "biomes": "#minecraft:is_overworld", "hosts": [ { "host": "#minecraft:stone_ore_replaceables", "vein": "mypack:tin_vein" } ] }

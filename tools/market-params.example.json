@@ -1,0 +1,17 @@
+{
+  "comment": "Placeholder numbers for tools/market-sim.js (--params). They are the simulator's defaults written out, not a design decision. Rates are items per second, times are seconds.",
+  "baseRate": 1,
+  "rate": { "type": "geometric", "factor": 2 },
+  "price": { "type": "geometric", "factor": 1.25 },
+  "maxStep": 8,
+  "holdSeconds": 600,
+  "holdGrowth": 1,
+  "windowSeconds": 30,
+  "tolerance": 0.1,
+  "floor": "previous",
+  "onMiss": "reset",
+  "gap": "pause",
+  "gapSeconds": 0,
+  "decaySeconds": 600,
+  "saturation": { "shape": "none", "quota": 0, "floor": 0.25 }
+}

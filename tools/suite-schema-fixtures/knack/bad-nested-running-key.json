@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "behaviour": "mypack:pulse",
+  "cost": {
+    "when": "block",
+    "amount": {
+      "type": "if",
+      "condition": {
+        "type": "knack:running",
+        "knak": "mypack:pulse"
+      },
+      "then": 1
+    }
+  }
+}

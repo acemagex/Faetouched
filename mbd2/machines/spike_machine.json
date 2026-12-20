@@ -1,0 +1,28 @@
+{
+  "kind": "machine",
+  "name": "spike_machine",
+  "comment": "Spike tier B, test B2 (B-089; prototypes/suite-spike/tier-b.md): a throwaway test machine with one item input, one item output and one fluid output. Its recipe type faetouched:spike_run comes from minecraft/kubejs/startup_scripts/spike_tier_b.js, its recipe and its stamping script from minecraft/kubejs/server_scripts/test_world/spike_tier_b.js, all behind the gate file minecraft/local/spike.json. The generator skips this spec while the gate file is shut (the gate key below), so it writes and checks spike_machine.sm only with the gate open; the generated .sm is git-ignored, and switching off means recycling it too. Remove this spec when the spike ends. Model: vanilla's furnace, no art.",
+  "gate": "local/spike.json",
+  "definition": {
+    "id": "faetouched:spike_machine",
+    "blockProperties": { "rotationState": "NON_Y_AXIS" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "children": [],
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/furnace" } } }
+      }
+    },
+    "machineSettings": {
+      "hasUI": true,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        { "type": "item_slot", "name": "in_item", "slotSize": 1, "recipeHandlerIO": "IN", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } },
+        { "type": "item_slot", "name": "out_item", "slotSize": 1, "recipeHandlerIO": "OUT", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } },
+        { "type": "fluid_tank", "name": "out_fluid", "tankSize": 1, "capacity": 4000, "recipeHandlerIO": "OUT", "guiIO": "BOTH", "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "BOTH" } }
+      ]
+    },
+    "recipeLogicSettings": { "_enable": true, "recipeType": "faetouched:spike_run" },
+    "partSettings": { "_enable": false }
+  }
+}

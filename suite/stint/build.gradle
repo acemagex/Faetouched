@@ -1,0 +1,30 @@
+// Stint: depends on Heddle, and may name only Heddle's api package (tools/suite.js check enforces it on the built
+// classes). Shared settings are in suite/build.gradle; this file holds only what is Stint's own.
+
+// Plain Java tests of the logic that needs no game (sequences and their load checks, the floor, the record's stored
+// form, deadlines in game time, the summary's cap): run by every build, so
+// `node tools/suite.js check` runs them. They use Minecraft's classes without starting the game, so they get the same
+// classpath as the mod's own code (suite/README.md, the pitfalls).
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+// Optional compile-only dependencies: resolved via Modrinth Maven or local Prism jars when passed via -P<id>Jar.
+dependencies {
+    implementation project(':heddle')
+    compileOnly modDep('kubejsJar', kubejs_modrinth_coord)
+    compileOnly modDep('rhinoJar', rhino_modrinth_coord)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    // 0.7.1 (B-189): SceneRegistrationTest reads the sources; tests run in build/test-run, not here
+    systemProperty 'stint.sources', file('src/main/java').absolutePath
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

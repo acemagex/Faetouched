@@ -1,0 +1,703 @@
+{
+ "jar": "kubejs-neoforge-2101.7.2-build.381.jar",
+ "builtBy": "node tools/kubejs-lint.js --build-table",
+ "mixins": 85,
+ "entries": [
+  {
+   "name": "append",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.network.chat.MutableComponent"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableComponentMixin"
+  },
+  {
+   "name": "applyComponents",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.neoforged.neoforge.common.MutableDataComponentHolder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableDataComponentHolderMixin"
+  },
+  {
+   "name": "applyComponents",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.neoforged.neoforge.common.MutableDataComponentHolder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableDataComponentHolderMixin"
+  },
+  {
+   "name": "closeContainer",
+   "params": 0,
+   "action": "renamed",
+   "to": "closeMenu",
+   "classes": [
+    "net.minecraft.world.entity.player.Player"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.PlayerMixin"
+  },
+  {
+   "name": "dimension",
+   "params": 0,
+   "action": "renamed",
+   "to": "getDimensionKey",
+   "classes": [
+    "net.minecraft.world.level.Level"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.LevelMixin"
+  },
+  {
+   "name": "distanceTo",
+   "params": 1,
+   "action": "renamed",
+   "to": "distanceToEntity",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin",
+   "replaced": true
+  },
+  {
+   "name": "distanceToSqr",
+   "params": 1,
+   "action": "renamed",
+   "to": "distanceToEntitySqr",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "enchant",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.item.ItemStack"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ItemStackMixin",
+   "replaced": true
+  },
+  {
+   "name": "extinguishFire",
+   "params": 0,
+   "action": "renamed",
+   "to": "extinguish",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "get2DDataValue",
+   "params": 0,
+   "action": "renamed",
+   "to": "getHorizontalIndex",
+   "classes": [
+    "net.minecraft.core.Direction"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DirectionMixin"
+  },
+  {
+   "name": "get3DDataValue",
+   "params": 0,
+   "action": "renamed",
+   "to": "getIndex",
+   "classes": [
+    "net.minecraft.core.Direction"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DirectionMixin"
+  },
+  {
+   "name": "getDirectEntity",
+   "params": 0,
+   "action": "renamed",
+   "to": "getImmediate",
+   "classes": [
+    "net.minecraft.world.damagesource.DamageSource"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DamageSourceMixin"
+  },
+  {
+   "name": "getDirection",
+   "params": 0,
+   "action": "renamed",
+   "to": "getHorizontalFacing",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "getEnchantments",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.item.ItemStack"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ItemStackMixin",
+   "replaced": true
+  },
+  {
+   "name": "getEntities",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.level.Level"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.LevelMixin",
+   "replaced": true
+  },
+  {
+   "name": "getEntities",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.server.level.ServerLevel"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ServerLevelMixin",
+   "replaced": true
+  },
+  {
+   "name": "getEntity",
+   "params": 0,
+   "action": "renamed",
+   "to": "getActual",
+   "classes": [
+    "net.minecraft.world.damagesource.DamageSource"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DamageSourceMixin"
+  },
+  {
+   "name": "getEntity",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.server.level.ServerLevel"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ServerLevelMixin"
+  },
+  {
+   "name": "getGameTime",
+   "params": 0,
+   "action": "renamed",
+   "to": "getTime",
+   "classes": [
+    "net.minecraft.world.level.Level"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.LevelMixin"
+  },
+  {
+   "name": "getItems",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.item.crafting.Ingredient"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.IngredientMixin"
+  },
+  {
+   "name": "getMsgId",
+   "params": 0,
+   "action": "renamed",
+   "to": "getType",
+   "classes": [
+    "net.minecraft.world.damagesource.DamageSource"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DamageSourceMixin"
+  },
+  {
+   "name": "getPassengers",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin",
+   "replaced": true
+  },
+  {
+   "name": "getPersistentData",
+   "params": 0,
+   "action": "renamed",
+   "to": "getForgePersistentData",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin",
+   "replaced": true
+  },
+  {
+   "name": "getStats",
+   "params": 0,
+   "action": "renamed",
+   "to": "getStatsCounter",
+   "classes": [
+    "net.minecraft.client.player.LocalPlayer"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.LocalPlayerMixin",
+   "replaced": true
+  },
+  {
+   "name": "getStats",
+   "params": 0,
+   "action": "renamed",
+   "to": "getStatsCounter",
+   "classes": [
+    "net.minecraft.server.level.ServerPlayer"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ServerPlayerMixin",
+   "replaced": true
+  },
+  {
+   "name": "getStepX",
+   "params": 0,
+   "action": "renamed",
+   "to": "getX",
+   "classes": [
+    "net.minecraft.core.Direction"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DirectionMixin"
+  },
+  {
+   "name": "getStepY",
+   "params": 0,
+   "action": "renamed",
+   "to": "getY",
+   "classes": [
+    "net.minecraft.core.Direction"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DirectionMixin"
+  },
+  {
+   "name": "getStepZ",
+   "params": 0,
+   "action": "renamed",
+   "to": "getZ",
+   "classes": [
+    "net.minecraft.core.Direction"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DirectionMixin"
+  },
+  {
+   "name": "getStringUUID",
+   "params": 0,
+   "action": "renamed",
+   "to": "getStringUuid",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "getTags",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.item.ItemStack"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ItemStackMixin",
+   "replaced": true
+  },
+  {
+   "name": "getType",
+   "params": 0,
+   "action": "renamed",
+   "to": "getEntityType",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin",
+   "replaced": true
+  },
+  {
+   "name": "getUUID",
+   "params": 0,
+   "action": "renamed",
+   "to": "getUuid",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "getVisualRotationYInDegrees",
+   "params": 0,
+   "action": "renamed",
+   "to": "getBodyYaw",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "getXRot",
+   "params": 0,
+   "action": "renamed",
+   "to": "getPitch",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "getYRot",
+   "params": 0,
+   "action": "renamed",
+   "to": "getYaw",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "hurt",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "is",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.core.Holder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.HolderMixin"
+  },
+  {
+   "name": "is",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.core.Holder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.HolderMixin"
+  },
+  {
+   "name": "is",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.core.Holder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.HolderMixin"
+  },
+  {
+   "name": "is",
+   "params": 1,
+   "action": "renamed",
+   "to": "test",
+   "classes": [
+    "net.minecraft.core.Holder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.HolderMixin"
+  },
+  {
+   "name": "isAlliedTo",
+   "params": 1,
+   "action": "renamed",
+   "to": "isOnSameTeam",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "isCurrentlyGlowing",
+   "params": 0,
+   "action": "renamed",
+   "to": "isGlowing",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "isDedicatedServer",
+   "params": 0,
+   "action": "renamed",
+   "to": "isDedicated",
+   "classes": [
+    "net.minecraft.server.MinecraftServer"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MinecraftServerMixin"
+  },
+  {
+   "name": "level",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "moveTo",
+   "params": 5,
+   "action": "renamed",
+   "to": "setPositionAndRotation",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "moveTo",
+   "params": 3,
+   "action": "renamed",
+   "to": "moveToBlockPos",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "players",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.client.multiplayer.ClientLevel"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ClientLevelMixin"
+  },
+  {
+   "name": "players",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.level.EntityGetter"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityGetterMixin"
+  },
+  {
+   "name": "players",
+   "params": 0,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.server.level.ServerLevel"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.ServerLevelMixin"
+  },
+  {
+   "name": "push",
+   "params": 3,
+   "action": "renamed",
+   "to": "addMotion",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "putByteArray",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.nbt.CompoundTag"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.CompoundTagMixin"
+  },
+  {
+   "name": "putIntArray",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.nbt.CompoundTag"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.CompoundTagMixin"
+  },
+  {
+   "name": "putLongArray",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.nbt.CompoundTag"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.CompoundTagMixin"
+  },
+  {
+   "name": "remove",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.neoforged.neoforge.common.MutableDataComponentHolder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableDataComponentHolderMixin",
+   "replaced": true
+  },
+  {
+   "name": "remove",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.neoforged.neoforge.common.MutableDataComponentHolder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableDataComponentHolderMixin",
+   "replaced": true
+  },
+  {
+   "name": "sendSuccess",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.commands.CommandSourceStack"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.CommandSourceStackMixin",
+   "replaced": true
+  },
+  {
+   "name": "set",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.core.component.DataComponentMap$Builder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DataComponentMapBuilderMixin",
+   "replaced": true
+  },
+  {
+   "name": "set",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.core.component.DataComponentPatch$Builder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DataComponentPatchBuilderMixin",
+   "replaced": true
+  },
+  {
+   "name": "set",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.neoforged.neoforge.common.MutableDataComponentHolder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableDataComponentHolderMixin",
+   "replaced": true
+  },
+  {
+   "name": "set",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.neoforged.neoforge.common.MutableDataComponentHolder"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MutableDataComponentHolderMixin",
+   "replaced": true
+  },
+  {
+   "name": "setDeltaMovement",
+   "params": 3,
+   "action": "renamed",
+   "to": "setMotion",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "setGlowingTag",
+   "params": 1,
+   "action": "renamed",
+   "to": "setGlowing",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "setXRot",
+   "params": 1,
+   "action": "renamed",
+   "to": "setPitch",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "setYBodyRot",
+   "params": 1,
+   "action": "renamed",
+   "to": "setBodyYaw",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "setYRot",
+   "params": 1,
+   "action": "renamed",
+   "to": "setYaw",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "spawnAtLocation",
+   "params": 1,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "spawnAtLocation",
+   "params": 2,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "stopServer",
+   "params": 0,
+   "action": "renamed",
+   "to": "stop",
+   "classes": [
+    "net.minecraft.server.MinecraftServer"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.MinecraftServerMixin"
+  },
+  {
+   "name": "teleportTo",
+   "params": 3,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin",
+   "replaced": true
+  },
+  {
+   "name": "teleportTo",
+   "params": 7,
+   "action": "hidden",
+   "classes": [
+    "net.minecraft.world.entity.Entity"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.EntityMixin"
+  },
+  {
+   "name": "toYRot",
+   "params": 0,
+   "action": "renamed",
+   "to": "getYaw",
+   "classes": [
+    "net.minecraft.core.Direction"
+   ],
+   "mixin": "dev.latvian.mods.kubejs.core.mixin.DirectionMixin"
+  }
+ ]
+}

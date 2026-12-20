@@ -1,0 +1,13 @@
+{
+  "chance": 1,
+  "count": 1,
+  "size": { "min": 8, "typical": 8, "max": 8 },
+  "height": { "min": -48, "max": -46 },
+  "biomes": "#minecraft:is_overworld",
+  "hosts": [
+    { "host": "minecraft:andesite", "vein": "minecraft:quartz_block" }
+  ],
+  "spacing": 3,
+  "cover": 1,
+  "tries": 64
+}

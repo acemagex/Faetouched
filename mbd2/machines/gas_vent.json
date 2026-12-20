@@ -1,0 +1,84 @@
+{
+  "kind": "create_machine",
+  "name": "gas_vent",
+  "comment": "The kinetic gas vent (B-034, prototypes/gases/specs/spec-kinetic-vent.md section 2): a Create shaft consumer through its front and back, with the gas tank and the tank view's one-slot screen inventory. Its release logic is in minecraft/kubejs/server_scripts/faetouched_gases.js (MBDMachineEvents.onTick). Sounds: vanilla's SoundType.COPPER ids, confirmed in the 1.21.1 client jar (2026-11-21).",
+  "definition": {
+    "id": "faetouched:gas_vent",
+    "kineticMachineSettings": {
+      "isGenerator": false,
+      "torque": { "f": 4 },
+      "frontRotation": "FRONT",
+      "hasBackRotation": true,
+      "maxRPM": 256,
+      "connectionType": "SHAFT"
+    },
+    "blockProperties": {
+      "rotationState": "NON_Y_AXIS",
+      "destroyTime": { "f": 3 },
+      "explosionResistance": { "f": 6 },
+      "blockSound": {
+        "volumeIn": { "f": 1 },
+        "pitchIn": { "f": 1 },
+        "breakSound": "minecraft:block.copper.break",
+        "stepSound": "minecraft:block.copper.step",
+        "placeSound": "minecraft:block.copper.place",
+        "hitSound": "minecraft:block.copper.hit",
+        "fallSound": "minecraft:block.copper.fall"
+      }
+    },
+    "itemProperties": {
+      "creativeTab": { "_enable": true, "value": "minecraft:redstone_blocks" }
+    },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "children": [],
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "faetouched:block/gas_vent_kinetic" } } },
+        "rotationRenderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "create:block/shaft" } } }
+      }
+    },
+    "machineSettings": {
+      "hasUI": true,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        { "type": "!create_rotation" },
+        {
+          "type": "fluid_tank",
+          "name": "gas",
+          "tankSize": 1,
+          "capacity": 4000,
+          "recipeHandlerIO": "NONE",
+          "capabilityIO": {
+            "internal": "BOTH",
+            "frontIO": "NONE",
+            "backIO": "NONE",
+            "leftIO": "BOTH",
+            "rightIO": "BOTH",
+            "topIO": "BOTH",
+            "bottomIO": "BOTH"
+          },
+          "fluidFilterSettings": { "_enable": true, "isWhitelist": true, "filterTags": ["faetouched:gases"] }
+        },
+        {
+          "type": "item_slot",
+          "name": "view",
+          "slotSize": 1,
+          "recipeHandlerIO": "NONE",
+          "guiIO": "NONE",
+          "capabilityIO": {
+            "internal": "NONE",
+            "frontIO": "NONE",
+            "backIO": "NONE",
+            "leftIO": "NONE",
+            "rightIO": "NONE",
+            "topIO": "NONE",
+            "bottomIO": "NONE"
+          },
+          "itemFilterSettings": { "_enable": true, "isWhitelist": true }
+        }
+      ]
+    },
+    "recipeLogicSettings": { "_enable": false },
+    "partSettings": { "_enable": false }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "items": [
+    "minecraft:flint"
+  ],
+  "effect": "a:e",
+  "on": "hit",
+  "do": [
+    {
+      "piece": "cantrip:damage",
+      "element": "cantrip:fire",
+      "amount": 1
+    }
+  ]
+}

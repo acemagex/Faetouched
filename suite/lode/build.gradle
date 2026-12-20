@@ -1,0 +1,25 @@
+// Lode: depends on Heddle by the suite's rule, and may name only Heddle's api package (tools/suite.js check enforces it
+// on the built classes). 0.1.0 names nothing of Heddle's. Shared settings are in suite/build.gradle; this file holds
+// only what is Lode's own.
+
+// Plain Java tests of the planner and the data file's checks: run by every build, so `node tools/suite.js check` runs
+// them. They use Minecraft's classes without starting the game (no bootstrap), so they get the mod's own classpath
+// (suite/README.md, the pitfalls).
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+dependencies {
+    implementation project(':heddle')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

@@ -1,0 +1,7 @@
+[
+  { "cmd": "heddle eval quantity {\"type\":\"faetouched:h3_stamp\"}", "waitFor": "\\[heddle\\] eval quantity ->", "timeoutMin": 2 },
+  { "cmd": "kubejs reload server-scripts", "waitFor": "Heddle: \\d+ script types loaded", "timeoutMin": 3 },
+  { "cmd": "heddle eval quantity {\"type\":\"faetouched:h3_stamp\"}", "waitFor": "\\[heddle\\] eval quantity ->", "timeoutMin": 2 },
+  { "cmd": "reload", "waitFor": "Heddle: \\d+ script types loaded", "timeoutMin": 5 },
+  { "cmd": "heddle eval quantity {\"type\":\"faetouched:h3_stamp\"}", "waitFor": "\\[heddle\\] eval quantity ->", "timeoutMin": 2 }
+]
