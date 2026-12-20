@@ -100,7 +100,7 @@ function cmdNew(id, cwd) {
     `task: ${hasBranch ? 'reopened' : 'made'} branch ${branch} in its own folder:`,
     `  ${wt}`,
     `Work and commit there with absolute paths or git -C, not a cd into it (a cd moves the session's folder there). Commits on ${branch} skip the 8-file gate and are queued for review;`,
-    `after each commit start a background model-router:reviewer with the review-queue brief in knowledge/maintainer/task-branches.md ("A task, step by step"), naming ${wt} and ${branch}.`,
+    `after each commit start a background model-router:reviewer with the review-queue brief in knowledge/guides/git-and-prs.md ("A task, step by step"), naming ${wt} and ${branch}.`,
     `The game still runs from ${main} on ${MAIN}: changes reach it only after node tools/task.js merge ${id}.`,
     'Ignored files (mod jars, reference/source, node_modules) exist only in the main folder: read them there.',
   ].join('\n'));
@@ -349,7 +349,7 @@ function cmdMerge(id, rest, cwd) {
   //    along instead (B-081, see carryAlong).
   const carry = carryPlan(main, tip);
   if (carry.problem) {
-    console.log(`task: ${MAIN} was not moved: ${carry.problem}\nWait for that session's commit, then merge again (knowledge/playbooks/git-basics.md, "Working beside another session").`);
+    console.log(`task: ${MAIN} was not moved: ${carry.problem}\nWait for that session's commit, then merge again (knowledge/guides/git-and-prs.md, "Working beside another session").`);
     return 1;
   }
   const ff = carry.files.length ? carryAlong(main, tip, carry) : run(['merge', '--ff-only', '--no-overwrite-ignore', tip], main);
@@ -359,7 +359,7 @@ function cmdMerge(id, rest, cwd) {
     return 1;
   }
   if (ff.code !== 0) {
-    console.log(`task: ${MAIN} was not moved. If git named files with local changes, another session is editing them: wait for its commit, or see knowledge/playbooks/git-basics.md "Working beside another session".`);
+    console.log(`task: ${MAIN} was not moved. If git named files with local changes, another session is editing them: wait for its commit, or see knowledge/guides/git-and-prs.md "Working beside another session".`);
     return 1;
   }
   console.log(`task: ${MAIN} now includes ${branch}. Pushing to GitHub stays the author's call.`);

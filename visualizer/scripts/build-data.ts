@@ -13,7 +13,8 @@
 //         public/data/raw/<namespace>.json, the recipes' own JSON for the detail panel, and
 //         public/data/mods/<namespace>.json, each namespace's items and blocks for the mods tab, and
 //         public/data/textures/, the fallback icons' texture layers.
-//         Also reads knowledge/mods/*.md (the Mod concepts' frontmatter) for the mods tab.
+//         Also reads knowledge/technical/mods/**/*.md, suite/*/docs/index.md, and
+//         reference/testpack-tiers.json for the mods tab.
 //         biomes.json (scripts/lib/biomes.ts) comes from the export's biomes, features, loot and entities.
 //
 // Run: npm run data
@@ -118,41 +119,89 @@ function loadMods(): Map<string, JarMod> {
 }
 
 /**
- * The Mod concepts in knowledge/mods/, by every mod ID in their `mods` key
- * (file names don't always match: modular_machinery_reborn is in
- * modular-machinery-reborn.md). Reads the flat frontmatter the okf-knowledge
- * profile allows: `key: value`, one-line `[...]` and `{...}`.
+ * Loads curated mod docs from knowledge/technical/mods/<group>/*.md (plus suite/*/docs/index.md
+ * and fixes/docs/index.md) and merges test-pack tiers from reference/testpack-tiers.json.
+ * Stores repo-relative doc paths in `file` so GitHub links resolve directly.
  */
 function loadConcepts(): Map<string, ModConcept> {
-  const dir = path.join(REPO, 'knowledge', 'mods')
   const byMod = new Map<string, ModConcept>()
-  /** IDs some concept lists first: a later listing elsewhere never takes them. */
   const firstOf = new Set<string>()
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'index.md')) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8')
+  const tiersPath = path.join(REPO, 'reference', 'testpack-tiers.json')
+  const tiersMap: Record<string, { title?: string; tier?: string; reason?: string }> = fs.existsSync(tiersPath)
+    ? (JSON.parse(fs.readFileSync(tiersPath, 'utf8')).mods ?? {})
+    : {}
+
+  const unquote = (s = '') => s.replace(/^["'](.*)["']$/, '$1')
+  const list = (s = '') => s.replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter(Boolean)
+
+  const readDoc = (absFile: string, relFile: string, fallbackId: string, fallbackTag?: string) => {
+    const text = fs.readFileSync(absFile, 'utf8')
     const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1]
-    if (!front) continue
+    if (!front) return
     const fields = new Map<string, string>()
     for (const line of front.split(/\r?\n/)) {
       const m = /^(\w+):\s*(.*)$/.exec(line)
       if (m) fields.set(m[1], m[2].trim())
     }
-    const unquote = (s = '') => s.replace(/^"(.*)"$/, '$1')
-    const list = (s = '') => s.replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter(Boolean)
-    const concept: ModConcept = {
-      file,
-      description: unquote(fields.get('description')),
-      status: fields.get('status') ?? '',
-      ...(fields.get('testpack') ? { testpack: fields.get('testpack') } : {}),
-      tags: list(fields.get('tags')),
-    }
-    // A concept is its first mod ID's; a later ID (a bundled addon, kubejs_create in kubejs.md)
-    // only fills a gap, whichever file is read first.
     const ids = [...(fields.get('mods') ?? '').matchAll(/([\w.-]+)\s*:/g)].map((m) => m[1])
+    if (ids.length === 0) ids.push(fallbackId)
+    const primary = ids[0]
+    const tier = fields.get('testpack') || tiersMap[primary]?.tier
+    const parsedTags = list(fields.get('tags'))
+    const concept: ModConcept = {
+      file: relFile,
+      description: unquote(fields.get('summary') ?? fields.get('description')),
+      status: fields.get('status') ?? '',
+      ...(tier ? { testpack: tier } : {}),
+      tags: parsedTags.length ? parsedTags : (fallbackTag ? [fallbackTag] : []),
+    }
     ids.forEach((id, i) => {
       if (i === 0) firstOf.add(id)
       if (i === 0 || !firstOf.has(id)) byMod.set(id, concept)
     })
+  }
+
+  const walk = (dir: string, groupTag?: string) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(abs, entry.name)
+      else if (entry.name.endsWith('.md') && entry.name !== 'index.md') {
+        const rel = path.relative(REPO, abs).split(path.sep).join('/')
+        readDoc(abs, rel, path.basename(entry.name, '.md'), groupTag)
+      }
+    }
+  }
+
+  const v2ModsDir = path.join(REPO, 'knowledge', 'technical', 'mods')
+  if (fs.existsSync(v2ModsDir)) walk(v2ModsDir)
+  else walk(path.join(REPO, 'knowledge', 'mods'))
+
+  const suiteDir = path.join(REPO, 'suite')
+  if (fs.existsSync(suiteDir)) {
+    for (const d of fs.readdirSync(suiteDir, { withFileTypes: true })) {
+      if (!d.isDirectory()) continue
+      const idx = path.join(suiteDir, d.name, 'docs', 'index.md')
+      if (fs.existsSync(idx)) readDoc(idx, `suite/${d.name}/docs/index.md`, d.name, 'suite')
+    }
+  }
+  const fixesIdx = path.join(REPO, 'fixes', 'docs', 'index.md')
+  if (fs.existsSync(fixesIdx)) readDoc(fixesIdx, 'fixes/docs/index.md', 'faetouched_fixes', 'suite')
+
+  // Ensure every enabled mod in reference/testpack-tiers.json gets its testpack tier even without a curated note.
+  for (const [id, entry] of Object.entries(tiersMap)) {
+    const existing = byMod.get(id)
+    if (existing) {
+      if (!existing.testpack && entry.tier) existing.testpack = entry.tier
+    } else {
+      byMod.set(id, {
+        file: 'knowledge/generated/mod-catalog.md',
+        description: entry.reason ?? '',
+        status: 'active',
+        ...(entry.tier ? { testpack: entry.tier } : {}),
+        tags: [],
+      })
+    }
   }
   return byMod
 }

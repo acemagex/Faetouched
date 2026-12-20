@@ -12,12 +12,12 @@ relates_to:
   - knowledge/vision/pack-vision.md
   - knowledge/gameplay/story/cast-and-plotline.md
   - knowledge/gameplay/progression/stage-mechanics-reference.md
-  - knowledge/playbooks/custom-npcs.md
+  - knowledge/guides/custom-npcs/index.md
 ---
 
 # Merchant & Story Delivery
 
-> **Implementation status:** The NPC and quest mods are installed and Easy NPC text presets work in game (`example_greeter.npc.snbt`, tested 2026-11-21; see [Custom NPCs Playbook](../../playbooks/custom-npcs.md)). Zero Merchant, Noble, or Ruler NPCs or FTB Quests chapters are authored yet.
+> **Implementation status:** The NPC and quest mods are installed and Easy NPC text presets work in game (`example_greeter.npc.snbt`, tested 2026-11-21; see [Custom NPCs Playbook](../../guides/custom-npcs/index.md)). Zero Merchant, Noble, or Ruler NPCs or FTB Quests chapters are authored yet.
 
 ## The Merchant's Role (Stage 2)
 
@@ -30,7 +30,7 @@ Settled by the author (2026-10-24 & 2026-12-20): the fae Merchant is the player'
 
 Earlier v1 proposals ([archived merchant.md](../../archive/wave3-v1-systems/merchant.md), [archived story-delivery.md](../../archive/proposals/story-delivery.md)) predated the NPC/quest mod additions and pitched a KubeJS vanilla-villager prototype and Numismatics Vendors (Numismatics was removed 2026-12-17). The active pack stack is now:
 
-- **Talking NPCs:** **Easy NPC** (`7.22.2` + `easy_npc_bundle`, `easy_npc_config_ui`) paired with **Easy Model Entities** (`2.7.0`) and **EasyNPC × FTB Quests Compat** (`1.0.2`), authored as version-controlled `.npc.snbt` text presets under `minecraft/kubejs/data/faetouched/easy_npc/preset/` ([Custom NPCs Playbook](../../playbooks/custom-npcs.md)). All `easy_npc:*` entities are already spared from spell collateral damage via `minecraft/kubejs/data/cantrip/tags/entity_type/spared.json`.
+- **Talking NPCs:** **Easy NPC** (`7.22.2` + `easy_npc_bundle`, `easy_npc_config_ui`) paired with **Easy Model Entities** (`2.7.0`) and **EasyNPC × FTB Quests Compat** (`1.0.2`), authored as version-controlled `.npc.snbt` text presets under `minecraft/kubejs/data/faetouched/easy_npc/preset/` ([Custom NPCs Playbook](../../guides/custom-npcs/index.md)). All `easy_npc:*` entities are already spared from spell collateral damage via `minecraft/kubejs/data/cantrip/tags/entity_type/spared.json`.
   - Capabilities verified from jars & playtest: branching dialogue with conditions (`PLAYER_TAG`, `SCOREBOARD`, `EXECUTION_LIMIT` — verified once-per-player lock 2026-11-21), up to 25 trades with restock, command/dialog/trade actions, and quest-linked dialog tasks/rules.
   - Known Easy NPC caveats: skins live in `minecraft/config/easy_npc/skin/` (tracked in git) rather than the resource pack; one player trades at a time; trade stock limits are per-offer and shared per entity; invulnerability against Create contraptions and EMI trade display remain unconfirmed.
 - **Contracts & story text:** **FTB Quests** (`2101.1.41`, native `M1` exclusive branches) optionally paired with a Patchouli ledger if in-world book tone is preferred alongside quests.

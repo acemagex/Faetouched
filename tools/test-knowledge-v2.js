@@ -134,6 +134,13 @@ test('integration: covers-drift pinpoints exact affected docs + transitive used_
   assert.ok(dMbd2.direct.map((x) => x.doc).includes('knowledge/technical/mbd2/mbd2-file-format.md'));
   const dBetterEnd = detectDrift(map, ['minecraft/config/betterend/structures_toggle.json']);
   assert.ok(dBetterEnd.direct.map((x) => x.doc).includes('knowledge/technical/mods/worldgen/betterend.md'));
+
+  // Scenario H (Wave 5): Editing headless-test.js & board-lib.js triggers guides/testing, lessons/suite-and-testing & maintainer/job-board
+  const dHeadless = detectDrift(map, ['tools/headless-test.js']);
+  assert.ok(dHeadless.direct.map((x) => x.doc).includes('knowledge/guides/testing/headless-server.md'));
+  assert.ok(dHeadless.direct.map((x) => x.doc).includes('knowledge/lessons/suite-and-testing.md'));
+  const dBoard = detectDrift(map, ['tools/board-lib.js']);
+  assert.ok(dBoard.direct.map((x) => x.doc).includes('knowledge/maintainer/job-board.md'));
 });
 
 test('benchmark: v2 fractal retrieval reads far fewer bytes than v1 monoliths for 6 real tasks', () => {

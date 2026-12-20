@@ -11,7 +11,7 @@ covers:
 depends_on:
   - knowledge/world/structures/placement-and-terrain.md
 relates_to:
-  - knowledge/playbooks/structure-dev.md
+  - knowledge/guides/structure-dev/index.md
   - knowledge/technical/mods/worldgen/structurify.md
 ---
 

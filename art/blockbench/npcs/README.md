@@ -1,6 +1,6 @@
 # Profession NPC models
 
-One Blockbench model per profession, for Easy NPC through Easy Model Entities (EME). The author's Midjourney pictures in `reference/` set each character's look. This file is the brief for the sessions that build the models (the author's request, 2026-11-21) and the record of where each one stands. The pipeline's rules (bone names, limits, export) are in [custom NPCs](../../../knowledge/playbooks/custom-npcs.md). Blockbench itself is covered in the [Blockbench playbook](../../../knowledge/playbooks/blockbench.md).
+One Blockbench model per profession, for Easy NPC through Easy Model Entities (EME). The author's Midjourney pictures in `reference/` set each character's look. This file is the brief for the sessions that build the models (the author's request, 2026-11-21) and the record of where each one stands. The pipeline's rules (bone names, limits, export) are in [custom NPCs](../../../knowledge/guides/custom-npcs/index.md). Blockbench itself is covered in the [Blockbench playbook](../../../knowledge/guides/blockbench/index.md).
 
 ## The cast
 
@@ -71,7 +71,7 @@ Animations, the export into `kubejs`, and glow or translucency (EME sets those p
 
 1. Read this file and the playbook sections it links. (The first round's sessions also read the `.bbmodel` files already finished; the B-072 candidates see no other cast model, by the author's call of 2026-11-25.)
 2. Look at the reference closely and write a short plan: the silhouette, which details to keep and which to simplify, the bone tree, and your ambition for this model.
-3. Build in Blockbench through the MCP tools. Block out the whole figure and fill base colours first (a blank texture renders every cube invisible), and make the first review about silhouette and proportions only. Then add detail. Check with offscreen views (front, back, side and three-quarter) after each major step, against your plan (in the first round, also next to the earlier models), with the reference as a guide. Review each render as the [Blockbench playbook](../../../knowledge/playbooks/blockbench.md) "Modelling lessons" says: describe, fix defects, check against your plan's aims, stop when nothing hurts readability. After resizing painted cubes, run `node tools/bbmodel-uv-check.js` on the model.
+3. Build in Blockbench through the MCP tools. Block out the whole figure and fill base colours first (a blank texture renders every cube invisible), and make the first review about silhouette and proportions only. Then add detail. Check with offscreen views (front, back, side and three-quarter) after each major step, against your plan (in the first round, also next to the earlier models), with the reference as a guide. Review each render as the [Blockbench playbook](../../../knowledge/guides/blockbench/index.md) "Modelling lessons" says: describe, fix defects, check against your plan's aims, stop when nothing hurts readability. After resizing painted cubes, run `node tools/bbmodel-uv-check.js` on the model.
 4. Save, then close the project so Blockbench is clean for the next session. If a save prompt appears, stop and say so rather than answering it blind.
 5. Update your row in the table above (state `rough model done`, plus height, cube and bone counts, and a one-line note) and add your notes below.
 6. Commit nothing. The session that started you checks the model and commits it.
@@ -145,7 +145,7 @@ So the body is 14 px to the shoulders, the head 9 px, and hats and hair go on to
 - Not checked in game (export and animations are later passes).
 - The flip script left `mirror_uv: true` on all 45 cubes (the others have none), and the texture's own UV size reads 16 x 16 where the others have 128 x 64. Both are likely harmless for EME 2.6.0 (a review, 2026-11-22), but check the Smith's texture faces in game at export.
 
-**Tool notes:** the Smith session's notes on painting, textures, the UV size, modes and saving are now in the [Blockbench playbook](../../../knowledge/playbooks/blockbench.md) "Tool quirks". Read them before building.
+**Tool notes:** the Smith session's notes on painting, textures, the UV size, modes and saving are now in the [Blockbench playbook](../../../knowledge/guides/blockbench/index.md) "Tool quirks". Read them before building.
 
 ### Mason, B-072 draft (2026-11-25)
 

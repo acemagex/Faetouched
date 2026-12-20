@@ -10,7 +10,7 @@ depends_on:
 relates_to:
   - knowledge/world/structures/tools-and-rules.md
   - knowledge/world/worldgen/fae-glades.md
-  - knowledge/playbooks/structure-dev.md
+  - knowledge/guides/structure-dev/index.md
 ---
 
 # Custom Structure Candidates

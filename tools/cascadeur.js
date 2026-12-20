@@ -12,7 +12,7 @@
 //
 // It starts the bridge's own stdio proxy, says what an MCP client says, prints the answer and stops the proxy again. The
 // bridge itself lives in Cascadeur and goes on running. Cascadeur must be open, with Scripts > MCP > Start script server.
-// The tools and their arguments: tools_manifest.json beside the proxy. The method and its traps: knowledge/playbooks/cascadeur.md.
+// The tools and their arguments: tools_manifest.json beside the proxy. The method and its traps: knowledge/guides/cascadeur/index.md.
 // Exit 1: the call failed, or a script raised. Exit 2: wrong use, or no bridge.
 
 const fs = require('fs');

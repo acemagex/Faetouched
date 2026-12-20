@@ -11,7 +11,7 @@ covers:
 depends_on:
   - knowledge/decisions/0004-mod-manifest-from-prism-index.md
 relates_to:
-  - knowledge/playbooks/tester-pack.md
+  - knowledge/guides/tester-pack.md
 ---
 
 # 0014 Self-Updating Tester Pack on Packwiz
@@ -25,7 +25,7 @@ Playtest friends need a Prism Launcher copy of Faetouched that syncs incremental
 - **Prism pre-launch sync via `packwiz-installer-bootstrap`:** Friends import a small instance zip once; its pre-launch command compares published `index.toml` against installed files and downloads only deltas directly from Modrinth, CurseForge, and GitHub (no third-party mod jars hosted in git). Runs with its GUI window (no `-g`) so friends can see progress, quit cleanly, or play offline on errors.
 - **Commit-pinned builds (`tools/testpack.js`):** Always builds from a git commit (never dirty working tree), reading enabled mods from `minecraft/mods/.index/*.pw.toml` + `reference/modlist.csv` and pack files from `tools/testpack.json`. Dev mods ship in test builds.
 - **Metafile sanitization:** Rewrites Prism's empty `side = ''` to `side = "both"` (for single-player + broken CurseForge side tags) and removes CurseForge `url = ''` (packwiz-installer #77); redirects CurseForge mods to Modrinth whenever SHA-1 matches.
-- **Public release repo (`acemagex/faetouched-testpack`):** Hosts only release configs, scripts, and download metafiles (read unauthenticated from `raw.githubusercontent.com`; credentials stay local/git-ignored). Publishing happens only on explicit author go-ahead ([tester pack](../playbooks/tester-pack.md)).
+- **Public release repo (`acemagex/faetouched-testpack`):** Hosts only release configs, scripts, and download metafiles (read unauthenticated from `raw.githubusercontent.com`; credentials stay local/git-ignored). Publishing happens only on explicit author go-ahead ([tester pack](../guides/tester-pack.md)).
 - **Preserve player settings:** `saves/`, `options.txt`, JourneyMap data, and client-preference configs (`preserve = true`) are never overwritten.
 
 ## Consequences

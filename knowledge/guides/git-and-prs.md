@@ -1,0 +1,79 @@
+---
+title: Git, Branches & Pull Requests
+summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - tools/task.js
+  - tools/verify.js
+  - tools/kubejs-lint.js
+  - .githooks/pre-commit
+  - .gitattributes
+relates_to:
+  - knowledge/decisions/0019-equal-agent-parity.md
+  - knowledge/guides/testing/index.md
+---
+
+# Git, Branches & Pull Requests
+
+Faetouched is a public repository at [github.com/acemagex/Faetouched](https://github.com/acemagex/Faetouched). Human contributors, Claude Code, and Antigravity all follow the exact same branch-and-PR workflow ([ADR 0019](../decisions/0019-equal-agent-parity.md)). Direct commits and local merges onto `main` are retired; GitHub Branch Protection and GitHub Actions CI enforce the merge gate uniformly.
+
+## What Is Tracked
+
+Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minecraft/kubejs/`, `minecraft/config/`, `minecraft/defaultconfigs/`, `minecraft/mods/.index/*.pw.toml`, `reference/modlist.csv`, `reference/dumps/`, `reference/sources.json`, `reference/testpack-tiers.json`, `structures/`, `art/`, `tools/`, and `visualizer/` source. Saves, logs, caches, third-party mod jars, `reference/source/`, and `node_modules/` are ignored (`.gitignore`).
+
+## Task & Pull Request Workflow
+
+1. **Claim an issue and create an isolated worktree:**
+   ```bash
+   node tools/task.js gh-new <issue#>
+   ```
+   Fetches `origin/main`, creates `.tasks/gh-<N>` on branch `task/gh-<N>-<slug>`, applies `status:in-progress`, and syncs Project #1. For standalone maintenance without an issue, create a worktree on `feat/`, `fix/`, `docs/`, `chore/`, or `refactor/<slug>` branched from `main`.
+2. **Work inside the worktree without `cd`:**
+   Use absolute paths or `git -C "<worktree>"` so your shell never holds an open directory handle on `.tasks/gh-<N>` (which blocks later cleanup) and never leaks edits into the live Prism instance (`main`).
+3. **Run verification before pushing:**
+   ```bash
+   node tools/verify.js --changed
+   ```
+   When modifying `suite/` or `fixes/`, also build and test with JDK 21:
+   ```bash
+   ./suite/gradlew -p suite build
+   ./fixes/gradlew -p fixes build
+   ```
+4. **Push and open a Pull Request:**
+   ```bash
+   node tools/task.js gh-pr <issue#>
+   ```
+   Checks for a clean working tree, runs `tools/verify.js --changed`, pushes the branch, and opens a PR containing `Closes #<issue#>`. (For non-issue branches, push with `git -C "<worktree>" push -u origin <branch>` and open a PR with `gh pr create`.)
+5. **CI & merge:**
+   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci --public`) and **Build & test suite + fixes (JDK 21)**.
+   - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
+   - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
+6. **Sync `main` and remove the worktree after merge:**
+   Fast-forward `main` in the live Prism instance (`git pull --ff-only`), then remove the merged worktree:
+   ```bash
+   node tools/task.js gh-remove <issue#> --yes
+   ```
+   Check active worktrees, open PRs, and `agent-ready` / `status:in-progress` issues anytime with `node tools/task.js gh-status`.
+
+## KubeJS Linter
+
+`tools/kubejs-lint.js` catches vanilla Java methods renamed or hidden by KubeJS 7 using `reference/kubejs-remaps.json` (rebuild via `node tools/kubejs-lint.js --build-table` after a KubeJS update).
+
+- Runs automatically in `.githooks/pre-commit` on staged scripts and inside `node tools/verify.js`.
+- Silence a verified false positive inline with `// kubejs-lint-ignore <name>: <reason>`.
+
+## Safety, Hygiene & Worktree Gotchas
+
+- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically; never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
+- **Never link to git-ignored files in markdown:** Reference git-ignored files (logs, local visualizer data, `reference/source/`) in inline backticks, never markdown links, or CI link checks fail.
+- **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
+- **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.
+- **Transient Windows `git status` hiccups:** If `git status` briefly prints `"warning: could not open directory"` and marks untouched files deleted, rerun `git status` before restoring or staging anything.
+- **Ignored runtime files in worktrees:** Mod jars (`minecraft/mods/`), `reference/source/`, and `node_modules/` live only in the main instance checkout. `tools/jar.js` falls back to the main checkout's `minecraft/mods/` automatically; Gradle resolves dependencies from Modrinth Maven with zero local jars required. Run `<worktree>/tools/verify.js` by absolute path so you execute the branch's tools rather than `main`'s.
+- **Retired direct-to-`main` commands:** Legacy `tools/task.js merge` and `tools/commit-lines.js` refuse on `acemagex/Faetouched` by default (`--legacy` / `--allow-main` remain only for offline unit tests).
+
+## Sources
+
+- Archived pre-PR workflow snapshots: [git-basics-v1.md](../archive/v1-snapshots/playbooks/git-basics-v1.md), [task-branches-legacy.md](../archive/playbooks/task-branches-legacy.md).

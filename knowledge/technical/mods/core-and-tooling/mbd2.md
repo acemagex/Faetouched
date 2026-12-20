@@ -23,7 +23,7 @@ covers:
 
 ## Role in the pack
 
-The engine for [Factories](../../../gameplay/factories.md) ([ADR 0013](../../../decisions/0013-factories-use-mbd2.md)) chosen for state-driven models and animation. Machine models are authored in Blockbench ([Blockbench playbook](../../../playbooks/blockbench.md)).
+The engine for [Factories](../../../gameplay/factories.md) ([ADR 0013](../../../decisions/0013-factories-use-mbd2.md)) chosen for state-driven models and animation. Machine models are authored in Blockbench ([Blockbench playbook](../../../guides/blockbench/index.md)).
 
 ## Dependencies
 

@@ -58,6 +58,12 @@ const OWN = {
   faetouched_fixes: 'own mod: fixes/ in this repository',
   heddle: 'own mod: suite/heddle/ in this repository',
   qualia: 'own mod: suite/qualia/ in this repository',
+  knack: 'own mod: suite/knack/ in this repository',
+  stint: 'own mod: suite/stint/ in this repository',
+  cantrip: 'own mod: suite/cantrip/ in this repository',
+  lode: 'own mod: suite/lode/ in this repository',
+  trellis: 'own mod: suite/trellis/ in this repository',
+  tendon: 'own mod: suite/tendon/ in this repository',
 };
 
 // ---------- small helpers ----------

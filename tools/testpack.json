@@ -1,5 +1,5 @@
 {
-  "_comment": "Settings for tools/testpack.js, the friends' self-updating test pack (B-050). See knowledge/playbooks/tester-pack.md.",
+  "_comment": "Settings for tools/testpack.js, the friends' self-updating test pack (B-050). See knowledge/guides/tester-pack.md.",
   "name": "Faetouched (test)",
   "author": "acemagex",
   "packUrl": "https://raw.githubusercontent.com/acemagex/faetouched-testpack/main/pack.toml",

@@ -48,7 +48,7 @@ The sun and moon button in the header switches light, dark and the system's choi
 | `src/tabs/` | One file per tab: machines, the recipe tree, mods, biomes, ratios, professions, mobs, cast and places, commands |
 | `commands.json` | The pack's command reference, hand-kept (B-201): the source of the Commands tab (`src/tabs/commands.tsx`, `/commands`) and of `COMMANDS.md` at the repository's root; `node tools/commands.js` writes that file and `--check` compares both with the code that registers commands (it runs in `tools/check-knowledge.ps1`) |
 | `src/tabs/cast.tsx` | The Cast & places tab (`/cast`): structured planning sheets per faction, rule, boss, mob, NPC, structure, biome and feature |
-| `src/tabs/board.tsx`, `src/shared/board.ts` | The Board tab (`/board`, B-215): the jobs that the author, Claude and Antigravity give each other. Data and actions come from `tools/board-page.js` at `/__board`; what is done there is the author's word, so agents only look ([playbook](../knowledge/playbooks/job-board.md)) |
+| `src/tabs/board.tsx`, `src/shared/board.ts` | The Board tab (`/board`, B-215): the jobs that the author, Claude and Antigravity give each other. Data and actions come from `tools/board-page.js` at `/__board`; what is done there is the author's word, so agents only look ([job board guide](../knowledge/maintainer/job-board.md)) |
 | `src/shared/cast.ts` | Entry kinds, stable field definitions, Zod schemas, progress rules and mutation helpers for Cast & places |
 | `src/lib/cast-store.ts` | Per-entry serialized auto-save queue, conflict detection and unload flush for Cast & places |
 | `cast-and-places.json` | The author's cast and places entries and answers (in git; saved atomically by the dev server) |
@@ -119,7 +119,7 @@ Pick an item, a rate and a rotation speed; it sizes every step of the item's rec
 
 ## The professions tab
 
-The [professions](../knowledge/systems/profession-principles.md) design (set aside as a plan on 2026-11-21, kept as reusable principles), theorycraft with nothing in game yet (B-040, decision 0010). Its data is `public/data/professions.json`, built from `prototypes/professions/` by `npm run data`, or alone, without the game's export, by:
+The [professions](../knowledge/gameplay/professions/index.md) design (set aside as a plan on 2026-11-21, kept as reusable principles), theorycraft with nothing in game yet (B-040, decision 0010). Its data is `public/data/professions.json`, built from `prototypes/professions/` by `npm run data`, or alone, without the game's export, by:
 
 ```
 npm --prefix visualizer run data:professions

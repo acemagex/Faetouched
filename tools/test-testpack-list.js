@@ -20,7 +20,7 @@ function jar(id, file) { return { name: id, mod_ids: [id], enabled: true, file, 
 function jsonFixture(modsObj, jars, curatedDocs = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'testpack-list-'));
   made.push(root);
-  for (const d of ['tools', 'knowledge/technical/mods/core-and-tooling', 'knowledge/playbooks', 'reference']) {
+  for (const d of ['tools', 'knowledge/technical/mods/core-and-tooling', 'knowledge/generated', 'reference']) {
     fs.mkdirSync(path.join(root, d), { recursive: true });
   }
   fs.copyFileSync(SCRIPT, path.join(root, 'tools', 'testpack-list.ps1'));
@@ -29,7 +29,7 @@ function jsonFixture(modsObj, jars, curatedDocs = {}) {
   }
   fs.writeFileSync(path.join(root, 'reference/testpack-tiers.json'), JSON.stringify({ schemaVersion: 1, mods: modsObj }, null, 2));
   fs.writeFileSync(path.join(root, 'reference/mod-meta.json'), JSON.stringify(jars));
-  fs.writeFileSync(path.join(root, 'knowledge/playbooks/test-pack.md'), PLAYBOOK);
+  fs.writeFileSync(path.join(root, 'knowledge/generated/testpack-drop-lists.md'), PLAYBOOK);
   return root;
 }
 
@@ -38,7 +38,7 @@ function run(root, ...flags) {
   const lines = (r.stdout || '').split(/\r?\n/).filter((l) => l.trim());
   return { code: r.status, lines, last: lines[lines.length - 1] || '', err: r.stderr || '' };
 }
-const playbookOf = (root) => fs.readFileSync(path.join(root, 'knowledge/playbooks/test-pack.md'), 'utf8');
+const playbookOf = (root) => fs.readFileSync(path.join(root, 'knowledge/generated/testpack-drop-lists.md'), 'utf8');
 const made = [];
 process.on('exit', () => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 

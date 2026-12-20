@@ -9,7 +9,7 @@ covers:
   - visualizer/package.json
   - minecraft/kubejs/server_scripts/zz_dump_visualizer.js
 relates_to:
-  - knowledge/playbooks/pack-visualizer.md
+  - knowledge/guides/pack-visualizer.md
   - knowledge/lessons/visualizer.md
 ---
 
@@ -32,7 +32,7 @@ Build a **local, developer-facing web application** in `visualizer/` (Vite, Reac
 
 - Fast offline inspection of 23k+ recipes, biome balance/shots, mob 3D models, ratios, commands, and design matrices without launching Minecraft.
 - Public GitHub Pages publishes the Markdown Docs Portal and `/llms.txt` separately while the Visualizer stays local (scheduled for a rework).
-- Refresh runtime dumps in-game after mod changes ([refresh-reference.md](../playbooks/refresh-reference.md)) to keep local Visualizer data current.
+- Refresh runtime dumps in-game after mod changes ([refresh-reference.md](../guides/refresh-reference.md)) to keep local Visualizer data current.
 
 ## Revisit If
 
@@ -40,4 +40,4 @@ Build a **local, developer-facing web application** in `visualizer/` (Vite, Reac
 
 ## Sources
 
-- Operational guide: [Pack visualizer](../playbooks/pack-visualizer.md); Phases 1–6 build diary: [0010-pack-visualizer-build-log.md](../archive/decisions/0010-pack-visualizer-build-log.md).
+- Operational guide: [Pack visualizer](../guides/pack-visualizer.md); Phases 1–6 build diary: [0010-pack-visualizer-build-log.md](../archive/decisions/0010-pack-visualizer-build-log.md).

@@ -1,0 +1,63 @@
+---
+title: Pack Visualizer Guide
+summary: Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - visualizer/README.md
+  - visualizer/package.json
+  - visualizer/scope.json5
+  - visualizer/commands.json
+relates_to:
+  - knowledge/decisions/0010-pack-visualizer.md
+  - knowledge/maintainer/job-board.md
+---
+
+# Pack Visualizer Guide
+
+The visualizer (`visualizer/`) is a local-only React/Vite explorer (not deployed publicly; see [ADR 0010](../decisions/0010-pack-visualizer.md)). It consumes live in-game dumps from `minecraft/local/visualizer/` and `minecraft/local/dumps/` (written automatically on world load or `/reload` by `zz_dump_visualizer.js` and `zz_dump_registries.js`).
+
+## Running Locally
+
+Requires Node.js 24+ (used for native TypeScript stripping in `scripts/build-data.ts`):
+
+```bash
+npm --prefix visualizer install            # First time only
+npm --prefix visualizer run data           # Build normalized JSON into visualizer/public/data/
+npm --prefix visualizer run data:professions  # Rebuild professions.json alone (no game export needed)
+npm --prefix visualizer run dev            # Start Vite dev server at http://localhost:5178
+npm --prefix visualizer run typecheck      # Verify TypeScript cleanly
+npm --prefix visualizer run build          # Verify production Vite bundle
+```
+
+In dev mode, the header's data-age indicator turns brass whenever the game has exported newer data; its **Rebuild** button calls `/__data/rebuild` (`vite.config.ts`) and reloads automatically.
+
+## Routes & Data Sources
+
+| Tab | Route | Primary Source |
+|---|---|---|
+| Recipe Tree | `/tree` | `visualizer/public/data/` + `visualizer/scope.json5` (ELK web-worker layout, made-from & used-in graphs) |
+| Biomes | `/biomes` | Local biome dumps, `visualizer/biome-picks.json`, local biome screenshots (`minecraft/screenshots/`) |
+| Biome Shots | `/biome-shots` | Dev-server review and framing UI for `/biome shots` screenshots (writes `visualizer/biome-picks.json`) |
+| Machines | `/machines` | Normalized recipes grouped by recipe type, highlight mode (`/machines?hl=<key>`) |
+| Ratios | `/ratios` | `src/shared/create-rates.ts` + `src/shared/ratio-plan.ts` (machine counts, RPM, SU stress) |
+| Mods | `/mods` | `reference/modlist.csv`, `minecraft/mods/` jars, curated docs in `knowledge/technical/mods/`, and `reference/testpack-tiers.json` |
+| Professions | `/quests` | `prototypes/professions/` (reference design viewer for FTB Quests layouts, pair matrix, ladders, materials) |
+| Mobs | `/mobs` | Local mob catalog and baked 3D geometry (local-only, git-ignored) |
+| Cast & Places | `/cast` | `visualizer/cast-and-places.json` (open-book worldbuilding/NPC sheets; saved atomically via `/__cast/mutate`) |
+| Magic | `/magic` | `src/tabs/magic.tsx` & `src/shared/magic.ts` (Cantrip/magic design explorer) |
+| Commands | `/commands` | `visualizer/commands.json` (single source shared with root `COMMANDS.md`) |
+| Board | `/board` | Maintainer-only local `.board/` viewer (`tools/board-page.js` at `/__board`; see [Job Board](../maintainer/job-board.md)) |
+
+## Maintenance Rules
+
+- **Commands sync:** Edit `visualizer/commands.json` and run `node tools/commands.js` to regenerate `COMMANDS.md`. `node tools/verify.js` fails if `COMMANDS.md`, `commands.json`, or server command registrations drift.
+- **Editing `cast-and-places.json` directly:** Increment both the edited entry's `rev` and the file's top-level `revision`, or an open browser tab will overwrite the edit without seeing a conflict.
+- **No third-party asset commits:** Keep `minecraft/icon-exports-x32/`, `visualizer/public/data/`, `visualizer/node_modules/`, and `visualizer/dist/` out of git.
+- **Build-data source paths:** `visualizer/scripts/build-data.ts` reads curated mod metadata recursively from `knowledge/technical/mods/` and test-pack tiers from `reference/testpack-tiers.json`.
+
+## Sources
+
+- Full visualizer usage, shortcuts, and tab mechanics: [visualizer/README.md](../../visualizer/README.md).
+- Historical Phase 1–6 build diary: [0010-pack-visualizer-build-log.md](../archive/decisions/0010-pack-visualizer-build-log.md).

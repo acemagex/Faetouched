@@ -16,6 +16,6 @@
 # (B-081). Never for files whose sections get rewritten (now.md, backlog.md).
 knowledge/log.md merge=union
 knowledge/ideas.md merge=union
-knowledge/lessons-archive.md merge=union
+knowledge/lessons/archive/*.md merge=union
 knowledge/reserve-archive.md merge=union
 .claude/routing-log.md merge=union

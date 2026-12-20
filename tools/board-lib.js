@@ -134,7 +134,7 @@ function packPath(b, f) {
   let p = String(f).trim().split('\\').join('/');
   const root = b.main.split('\\').join('/').replace(/\/+$/, '') + '/';
   if (p.toLowerCase().startsWith(root.toLowerCase())) p = p.slice(root.length);
-  p = p.replace(/\/{2,}/g, '/').split('/').filter((x) => x !== '.').join('/').replace(/\/+$/, '').replace(/^\.tasks\/B-[0-9]{3,4}\//i, '');
+  p = p.replace(/\/{2,}/g, '/').split('/').filter((x) => x !== '.').join('/').replace(/\/+$/, '').replace(/^\.tasks\/(?:B-[0-9]{3,4}|gh-[0-9]+)\//i, '');
   if (!p || /^[A-Za-z]:|^\//.test(p) || p.split('/').includes('..') || /[*?<>|"]/.test(p)) no(`${f}: name a file or folder of the pack, from its main folder`);
   return p;
 }
@@ -177,8 +177,9 @@ function post(b, s, now = Date.now()) {
   const root = parent ? parent.root : null;
   if (to !== 'author' && root && all.filter((j) => j.root === root && j.to !== 'author').length >= MAX_CHAIN) no(`${root} has led to ${MAX_CHAIN} jobs already: tell the author instead`);
   if (from !== 'author' && to !== 'author') {
-    if (!item && !served) no('say what it serves: --item B-NNN, or --word "what the author said". If it serves neither, ask him: post author ...');
-    if (item && !(parent && item === parent.item) && !(/^B-[0-9]{3,4}$/.test(item) && backlogOpen(b, item))) no(`${item} is no open item of the backlog`);
+    if (!item && !served) no('say what it serves: --item #<N> (or gh-<N> / B-NNN), or --word "what the author said". If it serves neither, ask him: post author ...');
+    const isGhIssue = item && /^(?:#|gh-)[0-9]+$/i.test(item);
+    if (item && !isGhIssue && !(parent && item === parent.item) && !(/^B-[0-9]{3,4}$/.test(item) && backlogOpen(b, item))) no(`${item} is no open item of the backlog`);
   }
 
   // Claude says whether a new job comes of one it is doing: a chain must not lose its count.
@@ -197,7 +198,7 @@ function post(b, s, now = Date.now()) {
   if (!(Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_MINUTES)) no(`--minutes is from 1 to ${MAX_MINUTES}`);
   const model = s.model || cfg.model;
   if (!modelOk(model)) no(`${model} is no model name`);
-  if (s.task && !(/^B-[0-9]{3,4}$/.test(s.task) && fs.existsSync(path.join(b.main, '.tasks', s.task)))) no(`${s.task} has no task folder`);
+  if (s.task && !(/^(?:B-[0-9]{3,4}|gh-[0-9]+)$/.test(s.task) && fs.existsSync(path.join(b.main, '.tasks', s.task)))) no(`${s.task} has no task folder`);
   if ([title, text, word || '', files.join(' ')].some((t) => keyless(t) !== t)) no('this looks like a password, key or token: no secrets on the board');
 
   let id = null;

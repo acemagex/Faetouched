@@ -23,7 +23,7 @@ const { execFileSync } = require('child_process');
 const stripBom = (s) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s);
 
 const DEFAULT_PATHS = ['minecraft/kubejs/startup_scripts', 'minecraft/kubejs/server_scripts', 'minecraft/kubejs/client_scripts', 'minecraft/kubejs/data', 'minecraft/datapacks'];
-const DEFAULT_EXTS = new Set(['.js', '.json', '.mcfunction']);
+const DEFAULT_EXTS = new Set(['.js', '.json', '.mcfunction', '.snbt']);
 const ALWAYS_ALLOWED_NS = new Set([
   'minecraft', 'c', 'neoforge', 'forge', 'kubejs', 'faetouched',
   'heddle', 'qualia', 'knack', 'stint', 'cantrip', 'lode', 'trellis', 'tendon', 'faetouched_fixes',

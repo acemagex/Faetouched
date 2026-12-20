@@ -2,7 +2,7 @@
 'use strict'
 // Mod scout (B-076): finds Modrinth mods that became available for Minecraft 1.21.1 on NeoForge,
 // scores them without AI, and leaves the shortlist for Claude's verdict lines (the rules are in
-// knowledge/playbooks/mod-scout.md). "New for our version" means a new project, or an older one
+// knowledge/maintainer/mod-scout.md). "New for our version" means a new project, or an older one
 // whose FIRST 1.21.1 NeoForge build landed in the window (a port); plain updates are dropped.
 //
 //   node tools/mod-scout.js window --since 2026-09-28 --until 2026-10-28 [--label 2026-10]

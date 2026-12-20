@@ -5,7 +5,7 @@
 //   node tools/npc-check.js --selftest   run the checker on built-in broken presets; each must be caught
 //   node tools/npc-check.js --ids        print each preset's import ID (for /easy_npc preset import_new data <id>)
 //
-// What it checks (playbook: knowledge/playbooks/custom-npcs.md, "Writing NPCs as text"):
+// What it checks (playbook: knowledge/guides/custom-npcs/index.md, "Writing NPCs as text"):
 //   - the file parses as SNBT, is named lower_case.npc.snbt and has PresetMetadata and data
 //   - data.id is an entity type in reference/dumps/entity_type.txt, and PresetMetadata.entityTypeId matches it
 //   - PresetUUID, when present (it's optional), is four ints and no two presets share one

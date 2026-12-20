@@ -90,6 +90,8 @@ function renderLlmsPilot(map) {
     else if (isSuiteBridge) g = 'Faetouched Pack Integration Bridges (Suite APIs)';
     else if (n.id.startsWith('knowledge/technical/')) g = 'Technical Reference Routers (read index.md for leaves)';
     else if (n.id.startsWith('knowledge/generated/')) g = 'Generated Reference Router';
+    else if (n.id.startsWith('knowledge/guides/')) g = 'Contributor & Workflow Guide Routers (read index.md for leaves)';
+    else if (n.id.startsWith('knowledge/maintainer/')) g = 'Maintainer Operations Router';
     else if (n.id.startsWith('knowledge/vision/')) g = 'Vision Router';
     else if (n.id.startsWith('knowledge/gameplay/')) g = 'Gameplay & Systems Routers (read index.md for leaves)';
     else if (n.id.startsWith('knowledge/decisions/')) g = 'Decisions Router';

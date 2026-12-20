@@ -18,12 +18,12 @@ okf_version: "0.2"
 # Reference & Decisions
 
 * [Decisions](decisions/index.md) - Active immutable Architectural Decision Records (ADRs): what was chosen and why.
-* [Generated Mod Catalog](generated/mod-catalog.md) - Auto-generated table of every enabled and disabled mod in the pack ([index](generated/index.md)).
-* [Playbooks](playbooks/) - Contributor how-to guides (testing, Blockbench, Cascadeur, Structure Dev, releases).
+* [Generated Reference](generated/index.md) - Auto-generated [Mod Catalog](generated/mod-catalog.md) and [Test Pack Drop Lists](generated/testpack-drop-lists.md).
+* [Contributor & Workflow Guides](guides/index.md) - Git/PRs, testing, Blockbench, Cascadeur, Custom NPCs, Structure Dev, Visualizer, reference refreshes, and mod inspection.
 
 # History & Maintainer
 
 * [Archive](archive/index.md) - Cold storage: archived proposals, set-aside professions design, historical v1 snapshots, logs, legacy backlog, and `timeline.json`.
-* [Maintainer Ops](maintainer/) - Personal multi-agent routing, Claude Code plugins, local job board, and reserve automation.
+* [Maintainer Ops](maintainer/index.md) - Maintainer verification tools, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scout.
 * [Backlog (compatibility stub)](backlog.md) - Active tasks migrated to GitHub Issues (kept as stub for `okf-knowledge`).
 * [Reserve](reserve.md) - Unattended maintenance queue ([archive](reserve-archive.md), [ideas](ideas.md)).

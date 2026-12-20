@@ -101,14 +101,14 @@ What `bbmodel-to-cascadeur-gltf.js` does automatically in default `--rig-mode ca
 
 ```python
 import sys, importlib
-sys.path.insert(0, r"C:\Users\Ace\AppData\Roaming\PrismLauncher\instances\Faetouched\tools")
+sys.path.insert(0, r"<repo>\tools")
 rig_mod = importlib.import_module("cascadeur-minecraft-rig")
 importlib.reload(rig_mod)
 
 result = rig_mod.build_minecraft_biped_rig(
     scene, view_scene, app,
-    qrig_path=r"C:\Users\Ace\AppData\Roaming\PrismLauncher\instances\Faetouched\art\blockbench\mobs\<mob>.cascadeur.qrigcasc",
-    texture_path="C:/Users/Ace/AppData/Roaming/PrismLauncher/instances/Faetouched/minecraft/kubejs/assets/faetouched/textures/entity/<mob>.png",
+    qrig_path=r"<repo>\art\blockbench\mobs\<mob>.cascadeur.qrigcasc",
+    texture_path="<repo>/minecraft/kubejs/assets/faetouched/textures/entity/<mob>.png",
     arms_down=True,  # False only if the .bbmodel rests in a T-pose
     profile="walk",  # "walk" (Test C defaults), "jog", or "quadruped_sprint"
 )
@@ -315,7 +315,7 @@ Run inside Cascadeur via `run_python` — scans **every single frame `[first_fra
 ```python
 AUDIT_LOOP = True
 AUDIT_REST_SHOULDERS = {"left_arm": [81.25, 68.75, 0.0], "right_arm": [-81.25, 68.75, 0.0]}
-exec(open(r"C:\Users\Ace\AppData\Roaming\PrismLauncher\instances\Faetouched\tools\cascadeur-rig-audit.py", encoding="utf-8").read())
+exec(open(r"<repo>\tools\cascadeur-rig-audit.py", encoding="utf-8").read())
 ```
 
 The result's `skipped` lists every check that could not run because the rig names a joint differently, and `ok` is then False (verified live in Cascadeur 2026-12-16 on `leshy_feet_walk.casc`: `ok: True`, `0` violations, `skipped: []`).

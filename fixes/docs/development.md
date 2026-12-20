@@ -12,7 +12,7 @@ covers:
 depends_on:
   - fixes/docs/architecture.md
 relates_to:
-  - knowledge/playbooks/tester-pack.md
+  - knowledge/guides/tester-pack.md
 ---
 
 # Development, Building & Testing

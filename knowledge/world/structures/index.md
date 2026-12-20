@@ -8,13 +8,13 @@ depends_on:
   - knowledge/decisions/0016-structure-keep-list.md
 relates_to:
   - knowledge/world/index.md
-  - knowledge/playbooks/structure-dev.md
+  - knowledge/guides/structure-dev/index.md
   - knowledge/world/folklore/index.md
 ---
 
 # Structures
 
-Covers what structures generate in Faetouched, how 1.21.1 jigsaw structures meet terrain without visual jank, and what custom fae structures are planned to replace disabled vanilla/mod structures. For hands-on building commands and NBT export steps, see [Structure Dev](../../playbooks/structure-dev.md).
+Covers what structures generate in Faetouched, how 1.21.1 jigsaw structures meet terrain without visual jank, and what custom fae structures are planned to replace disabled vanilla/mod structures. For hands-on building commands and NBT export steps, see [Structure Dev](../../guides/structure-dev/index.md).
 
 ## Invariants
 

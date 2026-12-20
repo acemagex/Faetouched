@@ -366,30 +366,28 @@ function checkDocs(root, opts = {}) {
       }
     }
 
-    // 8. Link & `files:` existence checks.
-    if (!isMaintainer) {
-      for (const href of extractLinks(body)) {
-        if (isRuntimeOnlyPath(href)) {
-          if (!opts.ci) {
-            const target = resolveDocLink(href, abs, knowledgeRoot, root);
-            if (target && !fs.existsSync(target)) {
-              warnings.push(`${rel}: runtime link not present in this checkout: ${href}`);
-            }
+    // 8. Link & `files:` existence checks (all live domains, including maintainer/).
+    for (const href of extractLinks(body)) {
+      if (isRuntimeOnlyPath(href)) {
+        if (!opts.ci) {
+          const target = resolveDocLink(href, abs, knowledgeRoot, root);
+          if (target && !fs.existsSync(target)) {
+            warnings.push(`${rel}: runtime link not present in this checkout: ${href}`);
           }
-          continue;
         }
-        const target = resolveDocLink(href, abs, knowledgeRoot, root);
-        if (target && !fs.existsSync(target)) {
-          errors.push(`${rel}: broken link -> ${href}`);
-        }
+        continue;
       }
+      const target = resolveDocLink(href, abs, knowledgeRoot, root);
+      if (target && !fs.existsSync(target)) {
+        errors.push(`${rel}: broken link -> ${href}`);
+      }
+    }
 
-      for (const fEntry of parseInlineList(fields.files)) {
-        if (isRuntimeOnlyPath(fEntry)) continue;
-        const target = path.resolve(path.dirname(abs), fEntry);
-        if (!fs.existsSync(target) && !isPublicExcluded(target)) {
-          errors.push(`${rel}: files entry not found -> ${fEntry}`);
-        }
+    for (const fEntry of parseInlineList(fields.files)) {
+      if (isRuntimeOnlyPath(fEntry)) continue;
+      const target = path.resolve(path.dirname(abs), fEntry);
+      if (!fs.existsSync(target) && !isPublicExcluded(target)) {
+        errors.push(`${rel}: files entry not found -> ${fEntry}`);
       }
     }
   }

@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-20",
-  "doc_count": 270,
-  "total_kb": 1617.6,
+  "doc_count": 304,
+  "total_kb": 1830.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -37,7 +37,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6064,
+      "bytes": 6061,
       "kb": 5.9,
       "depth": 2,
       "covers": [
@@ -50,7 +50,7 @@
         "fixes/docs/architecture.md"
       ],
       "relates_to": [
-        "knowledge/playbooks/tester-pack.md"
+        "knowledge/guides/tester-pack.md"
       ],
       "used_by": [],
       "related_by": [
@@ -267,7 +267,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/decisions/0019-equal-agent-parity.md"
+        "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/maintainer/model-routing.md"
       ]
     },
     "knowledge/decisions/0009-session-integrity.md": {
@@ -292,7 +293,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+        "knowledge/maintainer/knowledge-tools.md"
       ]
     },
     "knowledge/decisions/0010-pack-visualizer.md": {
@@ -302,7 +304,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2765,
+      "bytes": 2756,
       "kb": 2.7,
       "depth": 1,
       "covers": [
@@ -312,11 +314,13 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/playbooks/pack-visualizer.md",
+        "knowledge/guides/pack-visualizer.md",
         "knowledge/lessons/visualizer.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/guides/pack-visualizer.md"
+      ]
     },
     "knowledge/decisions/0011-fae-and-fantasy-mobs.md": {
       "id": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
@@ -411,7 +415,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2912,
+      "bytes": 2906,
       "kb": 2.8,
       "depth": 1,
       "covers": [
@@ -423,13 +427,14 @@
         "knowledge/decisions/0004-mod-manifest-from-prism-index.md"
       ],
       "relates_to": [
-        "knowledge/playbooks/tester-pack.md"
+        "knowledge/guides/tester-pack.md"
       ],
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0004-mod-manifest-from-prism-index.md",
         "knowledge/decisions/0017-faetouched-fixes.md",
-        "knowledge/gameplay/progression/stage-mechanics-reference.md"
+        "knowledge/gameplay/progression/stage-mechanics-reference.md",
+        "knowledge/guides/tester-pack.md"
       ]
     },
     "knowledge/decisions/0016-structure-keep-list.md": {
@@ -545,7 +550,10 @@
       ],
       "related_by": [
         "knowledge/decisions/0008-commit-gate-and-session-meter.md",
-        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+        "knowledge/guides/git-and-prs.md",
+        "knowledge/maintainer/antigravity-delegation.md",
+        "knowledge/maintainer/model-routing.md"
       ]
     },
     "knowledge/decisions/index.md": {
@@ -1223,7 +1231,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1626,
+      "bytes": 1629,
       "kb": 1.6,
       "depth": 2,
       "covers": [],
@@ -1239,7 +1247,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6120,
+      "bytes": 6129,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1252,12 +1260,13 @@
         "knowledge/vision/pack-vision.md",
         "knowledge/gameplay/story/cast-and-plotline.md",
         "knowledge/gameplay/progression/stage-mechanics-reference.md",
-        "knowledge/playbooks/custom-npcs.md"
+        "knowledge/guides/custom-npcs/index.md"
       ],
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/economy.md",
         "knowledge/gameplay/story/cast-and-plotline.md",
+        "knowledge/guides/custom-npcs/presets-and-behavior.md",
         "knowledge/world/creatures/candidates.md"
       ]
     },
@@ -1439,12 +1448,12 @@
     "knowledge/generated/index.md": {
       "id": "knowledge/generated/index.md",
       "title": "Generated Reference",
-      "summary": "Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js.",
+      "summary": "Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js and tools/testpack-list.ps1.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 649,
-      "kb": 0.6,
+      "bytes": 929,
+      "kb": 0.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1466,7 +1475,625 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
+      "related_by": [
+        "knowledge/guides/curated-mod-notes.md"
+      ]
+    },
+    "knowledge/generated/testpack-drop-lists.md": {
+      "id": "knowledge/generated/testpack-drop-lists.md",
+      "title": "Test Pack Drop Lists",
+      "summary": "Auto-generated lists of enabled mods disabled for the test and light pack tiers, produced from reference/testpack-tiers.json by tools/testpack-list.ps1.",
+      "kind": "generated",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 39296,
+      "kb": 38.4,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/testing/test-packs.md"
+      ]
+    },
+    "knowledge/guides/blockbench/index.md": {
+      "id": "knowledge/guides/blockbench/index.md",
+      "title": "Blockbench Modeling",
+      "summary": "Setup, editor-sharing rules, parallel MCP copies, and Java block, GeckoLib, creature, and NPC model pipelines in Blockbench.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1173,
+      "kb": 1.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/creatures/leshy-design.md"
+      ]
+    },
+    "knowledge/guides/blockbench/models-and-exports.md": {
+      "id": "knowledge/guides/blockbench/models-and-exports.md",
+      "title": "Blockbench Models, Exports & Modeling Discipline",
+      "summary": "File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7549,
+      "kb": 7.4,
+      "depth": 2,
+      "covers": [
+        "tools/mob-export.js",
+        "tools/blockbench/geckolib_glowmask.js",
+        "art/blockbench/README.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/blockbench/setup-and-mcp.md",
+        "knowledge/guides/cascadeur/index.md",
+        "knowledge/technical/mbd2/mbd2-machine-design.md",
+        "knowledge/world/creatures/leshy-design.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/blockbench/setup-and-mcp.md"
+      ]
+    },
+    "knowledge/guides/blockbench/setup-and-mcp.md": {
+      "id": "knowledge/guides/blockbench/setup-and-mcp.md",
+      "title": "Blockbench Setup, MCP & Editor Sharing",
+      "summary": "Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8462,
+      "kb": 8.3,
+      "depth": 2,
+      "covers": [
+        ".mcp.json",
+        "art/blockbench/README.md",
+        "tools/bbmodel-uv-check.js",
+        "tools/bbmodel-rebone-check.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/blockbench/models-and-exports.md",
+        "knowledge/guides/custom-npcs/bodies-and-eme.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/blockbench/models-and-exports.md",
+        "knowledge/guides/custom-npcs/bodies-and-eme.md"
+      ]
+    },
+    "knowledge/guides/cascadeur/audits-and-failure-modes.md": {
+      "id": "knowledge/guides/cascadeur/audits-and-failure-modes.md",
+      "title": "Cascadeur Audit Gates, Failure Modes & Repair",
+      "summary": "Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8859,
+      "kb": 8.7,
+      "depth": 2,
+      "covers": [
+        "tools/cascadeur-rig-audit.py",
+        "tools/cascadeur-leshy-audit.py",
+        "tools/cascadeur-sheet.js",
+        "tools/cascadeur-show.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/cascadeur/setup-and-rigging.md",
+        "knowledge/guides/cascadeur/posing-physics-and-export.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/cascadeur/posing-physics-and-export.md",
+        "knowledge/guides/cascadeur/setup-and-rigging.md"
+      ]
+    },
+    "knowledge/guides/cascadeur/index.md": {
+      "id": "knowledge/guides/cascadeur/index.md",
+      "title": "Cascadeur Mob Animation",
+      "summary": "Authoring blocky Minecraft GeckoLib mob animations in Cascadeur 2026.3+ via glTF, Test C biped rigging, AutoPosing + AutoPhysics, one-shot moves, and audit gates.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1578,
+      "kb": 1.5,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/blockbench/models-and-exports.md",
+        "knowledge/maintainer/job-board.md",
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/creatures/leshy-design.md"
+      ]
+    },
+    "knowledge/guides/cascadeur/posing-physics-and-export.md": {
+      "id": "knowledge/guides/cascadeur/posing-physics-and-export.md",
+      "title": "Cascadeur Posing, AutoPhysics, Moves & GeckoLib Export",
+      "summary": "Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9240,
+      "kb": 9,
+      "depth": 2,
+      "covers": [
+        "tools/gltf-to-geckolib.js",
+        "tools/test-cascadeur-bridge.js",
+        "tools/mob-overlay.js",
+        "tools/cascadeur-leshy-walk.py",
+        "tools/cascadeur-leshy-jog.py",
+        "tools/cascadeur-leshy-sprint.py",
+        "tools/cascadeur-leshy-moves.py",
+        "tools/cascadeur-leshy-reel.py"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/cascadeur/setup-and-rigging.md",
+        "knowledge/guides/cascadeur/audits-and-failure-modes.md",
+        "knowledge/world/creatures/leshy-design.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/cascadeur/audits-and-failure-modes.md",
+        "knowledge/guides/cascadeur/setup-and-rigging.md"
+      ]
+    },
+    "knowledge/guides/cascadeur/setup-and-rigging.md": {
+      "id": "knowledge/guides/cascadeur/setup-and-rigging.md",
+      "title": "Cascadeur Setup, Bridge & Test C Rigging",
+      "summary": "Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7702,
+      "kb": 7.5,
+      "depth": 2,
+      "covers": [
+        "tools/bbmodel-to-cascadeur-gltf.js",
+        "tools/cascadeur-minecraft-rig.py",
+        "tools/cascadeur.js",
+        "tools/test-cascadeur-client.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/cascadeur/posing-physics-and-export.md",
+        "knowledge/guides/cascadeur/audits-and-failure-modes.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/cascadeur/audits-and-failure-modes.md",
+        "knowledge/guides/cascadeur/posing-physics-and-export.md"
+      ]
+    },
+    "knowledge/guides/curated-mod-notes.md": {
+      "id": "knowledge/guides/curated-mod-notes.md",
+      "title": "Curated Mod Notes",
+      "summary": "When and how to write or update curated third-party mod docs under knowledge/technical/mods/ alongside the auto-generated Mod Catalog.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3869,
+      "kb": 3.8,
+      "depth": 1,
+      "covers": [
+        "knowledge/technical/mods/index.md",
+        "tools/gen-docs-index.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/refresh-reference.md",
+        "knowledge/generated/mod-catalog.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/refresh-reference.md"
+      ]
+    },
+    "knowledge/guides/custom-npcs/bodies-and-eme.md": {
+      "id": "knowledge/guides/custom-npcs/bodies-and-eme.md",
+      "title": "NPC Bodies, Skins & Easy Model Entities",
+      "summary": "Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6706,
+      "kb": 6.5,
+      "depth": 2,
+      "covers": [
+        "art/blockbench/npcs/README.md",
+        "minecraft/config/easy_npc/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/custom-npcs/presets-and-behavior.md",
+        "knowledge/guides/blockbench/setup-and-mcp.md",
+        "knowledge/technical/mods/core-and-tooling/easy_npc.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/blockbench/setup-and-mcp.md",
+        "knowledge/guides/custom-npcs/presets-and-behavior.md"
+      ]
+    },
+    "knowledge/guides/custom-npcs/index.md": {
+      "id": "knowledge/guides/custom-npcs/index.md",
+      "title": "Custom NPCs (Easy NPC & EME)",
+      "summary": "Choosing NPC bodies, authoring Easy Model Entities Blockbench models, writing SNBT presets in KubeJS data, and wiring dialogs, trades, and actions.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1022,
+      "kb": 1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/story/merchant-and-delivery.md",
+        "knowledge/world/creatures/roster-and-spawns.md",
+        "knowledge/world/worldgen/fae-glades.md"
+      ]
+    },
+    "knowledge/guides/custom-npcs/presets-and-behavior.md": {
+      "id": "knowledge/guides/custom-npcs/presets-and-behavior.md",
+      "title": "NPC Presets, Behavior & Config",
+      "summary": "Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7176,
+      "kb": 7,
+      "depth": 2,
+      "covers": [
+        "tools/npc-check.js",
+        "minecraft/kubejs/data/faetouched/easy_npc/preset/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/custom-npcs/bodies-and-eme.md",
+        "knowledge/technical/mods/core-and-tooling/easy_npc.md",
+        "knowledge/gameplay/story/merchant-and-delivery.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/custom-npcs/bodies-and-eme.md"
+      ]
+    },
+    "knowledge/guides/git-and-prs.md": {
+      "id": "knowledge/guides/git-and-prs.md",
+      "title": "Git, Branches & Pull Requests",
+      "summary": "Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6130,
+      "kb": 6,
+      "depth": 1,
+      "covers": [
+        "tools/task.js",
+        "tools/verify.js",
+        "tools/kubejs-lint.js",
+        ".githooks/pre-commit",
+        ".gitattributes"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/guides/testing/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/tester-pack.md",
+        "knowledge/guides/testing/dev-loop-and-author-checks.md",
+        "knowledge/lessons/shells-and-git.md"
+      ]
+    },
+    "knowledge/guides/index.md": {
+      "id": "knowledge/guides/index.md",
+      "title": "Contributor & Workflow Guides",
+      "summary": "Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2542,
+      "kb": 2.5,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
+    },
+    "knowledge/guides/pack-visualizer.md": {
+      "id": "knowledge/guides/pack-visualizer.md",
+      "title": "Pack Visualizer Guide",
+      "summary": "Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4242,
+      "kb": 4.1,
+      "depth": 1,
+      "covers": [
+        "visualizer/README.md",
+        "visualizer/package.json",
+        "visualizer/scope.json5",
+        "visualizer/commands.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0010-pack-visualizer.md",
+        "knowledge/maintainer/job-board.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0010-pack-visualizer.md",
+        "knowledge/maintainer/job-board.md"
+      ]
+    },
+    "knowledge/guides/reading-mod-jars.md": {
+      "id": "knowledge/guides/reading-mod-jars.md",
+      "title": "Reading Mod Jars & Sources",
+      "summary": "Inspecting installed mod jars, nested archives, bytecode, mixin annotations, vanilla libraries, and reference/source/ clones with tools/jar.js.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4447,
+      "kb": 4.3,
+      "depth": 1,
+      "covers": [
+        "tools/jar.js",
+        "tools/test-jar.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/refresh-reference.md",
+        "knowledge/lessons/shells-and-git.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/refresh-reference.md"
+      ]
+    },
+    "knowledge/guides/refresh-reference.md": {
+      "id": "knowledge/guides/refresh-reference.md",
+      "title": "Refreshing Reference Data",
+      "summary": "Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6898,
+      "kb": 6.7,
+      "depth": 1,
+      "covers": [
+        "tools/modlist.ps1",
+        "tools/mod-meta.ps1",
+        "tools/import-dumps.ps1",
+        "tools/sources.js",
+        "tools/test-sources.js",
+        "reference/modlist.csv",
+        "reference/sources.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/reading-mod-jars.md",
+        "knowledge/guides/curated-mod-notes.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/curated-mod-notes.md",
+        "knowledge/guides/reading-mod-jars.md",
+        "knowledge/guides/testing/test-packs.md",
+        "knowledge/maintainer/mod-scout.md"
+      ]
+    },
+    "knowledge/guides/structure-dev/authoring-and-spec.md": {
+      "id": "knowledge/guides/structure-dev/authoring-and-spec.md",
+      "title": "Structure Authoring & Spec Rules",
+      "summary": "File layout, Structure Dev world commands, spec.json connector and orientation rules, and piece-building guidelines for clean terrain seating.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6368,
+      "kb": 6.2,
+      "depth": 2,
+      "covers": [
+        "structures/**",
+        "minecraft/kubejs/server_scripts/structure_dev.js",
+        "minecraft/config/paxi/datapacks/faetouched_structure_dev/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/structure-dev/wiring-and-testing.md",
+        "knowledge/world/structures/tools-and-rules.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/structure-dev/wiring-and-testing.md"
+      ]
+    },
+    "knowledge/guides/structure-dev/index.md": {
+      "id": "knowledge/guides/structure-dev/index.md",
+      "title": "Structure Dev & Jigsaw Wiring",
+      "summary": "Authoring jigsaw structure pieces in the Structure Dev world, maintaining spec.json, wiring level pools, and verifying terrain placement.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1173,
+      "kb": 1.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/structures/candidates.md",
+        "knowledge/world/structures/index.md",
+        "knowledge/world/structures/placement-and-terrain.md",
+        "knowledge/world/structures/tools-and-rules.md"
+      ]
+    },
+    "knowledge/guides/structure-dev/wiring-and-testing.md": {
+      "id": "knowledge/guides/structure-dev/wiring-and-testing.md",
+      "title": "Structure Pool Wiring, Testing & Roadmap",
+      "summary": "CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6310,
+      "kb": 6.2,
+      "depth": 2,
+      "covers": [
+        "tools/structure-dev.js",
+        "tools/test-structure-dev.js",
+        "minecraft/kubejs/data/faetouched/worldgen/structure/fae_treehouse_village.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/structure-dev/authoring-and-spec.md",
+        "knowledge/world/structures/tools-and-rules.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/structure-dev/authoring-and-spec.md"
+      ]
+    },
+    "knowledge/guides/tester-pack.md": {
+      "id": "knowledge/guides/tester-pack.md",
+      "title": "Tester Pack Releases",
+      "summary": "Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5405,
+      "kb": 5.3,
+      "depth": 1,
+      "covers": [
+        "tools/testpack.js",
+        "tools/testpack.json",
+        "tools/test-testpack.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0014-tester-pack-on-packwiz.md",
+        "knowledge/guides/git-and-prs.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "fixes/docs/development.md",
+        "knowledge/decisions/0014-tester-pack-on-packwiz.md"
+      ]
+    },
+    "knowledge/guides/testing/dev-loop-and-author-checks.md": {
+      "id": "knowledge/guides/testing/dev-loop-and-author-checks.md",
+      "title": "Dev Loop & Author Playtest Rules",
+      "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4714,
+      "kb": 4.6,
+      "depth": 2,
+      "covers": [
+        "prototypes/test-world/README.md",
+        "prototypes/suite-plan/author-test-list.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/git-and-prs.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/testing/headless-server.md"
+      ]
+    },
+    "knowledge/guides/testing/headless-server.md": {
+      "id": "knowledge/guides/testing/headless-server.md",
+      "title": "Headless Server & Slots",
+      "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8438,
+      "kb": 8.2,
+      "depth": 2,
+      "covers": [
+        "tools/headless-test.js",
+        "tools/headless-slots.js",
+        "tools/headless-test.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/dev-loop-and-author-checks.md",
+        "knowledge/guides/testing/test-packs.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/testing/dev-loop-and-author-checks.md",
+        "knowledge/guides/testing/test-packs.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ]
+    },
+    "knowledge/guides/testing/index.md": {
+      "id": "knowledge/guides/testing/index.md",
+      "title": "Testing & Verification",
+      "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1212,
+      "kb": 1.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/git-and-prs.md"
+      ]
+    },
+    "knowledge/guides/testing/test-packs.md": {
+      "id": "knowledge/guides/testing/test-packs.md",
+      "title": "Test Pack Tiers",
+      "summary": "Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5087,
+      "kb": 5,
+      "depth": 2,
+      "covers": [
+        "reference/testpack-tiers.json",
+        "tools/testpack-list.ps1",
+        "tools/test-testpack-list.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/generated/testpack-drop-lists.md",
+        "knowledge/guides/refresh-reference.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/refresh-reference.md",
+        "knowledge/guides/testing/headless-server.md"
+      ]
     },
     "knowledge/lessons/agent-tools.md": {
       "id": "knowledge/lessons/agent-tools.md",
@@ -1515,7 +2142,7 @@
       "kind": "lexicon",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 19500,
+      "bytes": 19498,
       "kb": 19,
       "depth": 2,
       "covers": [],
@@ -1533,8 +2160,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2535,
-      "kb": 2.5,
+      "bytes": 2657,
+      "kb": 2.6,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1552,6 +2179,7 @@
         "knowledge/lessons/pack.md",
         "knowledge/lessons/powershell.md",
         "knowledge/lessons/shells-and-git.md",
+        "knowledge/lessons/suite-and-testing.md",
         "knowledge/lessons/visualizer.md",
         "knowledge/lessons/worldgen.md"
       ]
@@ -1586,7 +2214,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13715,
+      "bytes": 13709,
       "kb": 13.4,
       "depth": 1,
       "covers": [
@@ -1668,17 +2296,46 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8551,
-      "kb": 8.4,
+      "bytes": 8720,
+      "kb": 8.5,
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md",
-        "knowledge/playbooks/git-basics.md"
+        "knowledge/guides/git-and-prs.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/guides/reading-mod-jars.md"
+      ]
+    },
+    "knowledge/lessons/suite-and-testing.md": {
+      "id": "knowledge/lessons/suite-and-testing.md",
+      "title": "Lessons: Suite Builds & Headless Testing",
+      "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4010,
+      "kb": 3.9,
+      "depth": 1,
+      "covers": [
+        "suite/**",
+        "fixes/**",
+        "tools/headless-test.js",
+        "tools/suite.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/guides/testing/headless-server.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/maintainer/delegation-and-briefs.md"
+      ]
     },
     "knowledge/lessons/visualizer.md": {
       "id": "knowledge/lessons/visualizer.md",
@@ -1734,6 +2391,231 @@
       ],
       "used_by": [],
       "related_by": []
+    },
+    "knowledge/maintainer/antigravity-delegation.md": {
+      "id": "knowledge/maintainer/antigravity-delegation.md",
+      "title": "Antigravity Delegation & Guard",
+      "summary": "Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6757,
+      "kb": 6.6,
+      "depth": 1,
+      "covers": [
+        "AGENTS.md",
+        ".agents/rules/antigravity.md",
+        ".agents/hooks.json",
+        ".agents/guard-failed.json",
+        "tools/agents-rules.js",
+        "tools/agy.js",
+        "tools/agy-guard.js",
+        "tools/agy-guard-run.js",
+        "tools/agy-live.js",
+        "tools/agy-watch.js",
+        "tools/ask-claude.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/maintainer/model-routing.md",
+        "knowledge/maintainer/job-board.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/maintainer/delegation-and-briefs.md",
+        "knowledge/maintainer/job-board.md",
+        "knowledge/maintainer/knowledge-tools.md",
+        "knowledge/maintainer/model-routing.md"
+      ]
+    },
+    "knowledge/maintainer/delegation-and-briefs.md": {
+      "id": "knowledge/maintainer/delegation-and-briefs.md",
+      "title": "Delegation, Budgets & Briefs",
+      "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7221,
+      "kb": 7.1,
+      "depth": 1,
+      "covers": [
+        "tools/out-file.js",
+        "tools/test-out-file.js",
+        "tools/knowledge-edit.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/maintainer/model-routing.md",
+        "knowledge/maintainer/antigravity-delegation.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/maintainer/mod-scout.md"
+      ]
+    },
+    "knowledge/maintainer/index.md": {
+      "id": "knowledge/maintainer/index.md",
+      "title": "Maintainer Operations",
+      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scouting.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2146,
+      "kb": 2.1,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/maintainer/job-board.md": {
+      "id": "knowledge/maintainer/job-board.md",
+      "title": "The Job Board",
+      "summary": "Asynchronous cross-app job queue (tools/board.js, .board/, visualizer /board) letting the author, Claude Code, and Antigravity hand off tasks safely.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7206,
+      "kb": 7,
+      "depth": 1,
+      "covers": [
+        "tools/board.js",
+        "tools/board-lib.js",
+        "tools/board-page.js",
+        "tools/test-board.js",
+        "tools/test-board-mutants.js",
+        "visualizer/src/tabs/board.tsx",
+        "visualizer/src/shared/board.ts"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/pack-visualizer.md",
+        "knowledge/maintainer/antigravity-delegation.md",
+        "knowledge/guides/cascadeur/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/pack-visualizer.md",
+        "knowledge/maintainer/antigravity-delegation.md"
+      ]
+    },
+    "knowledge/maintainer/knowledge-tools.md": {
+      "id": "knowledge/maintainer/knowledge-tools.md",
+      "title": "Knowledge & Session Tools",
+      "summary": "Canonical doc/repo verification (verify.js, check-knowledge-v2.js), where-said and open-items drift tools, ID guard, command checks, and Claude Code plugins.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6804,
+      "kb": 6.6,
+      "depth": 1,
+      "covers": [
+        ".claude/knowledge.json",
+        "tools/where-said.js",
+        "tools/open-items.js",
+        "tools/mods-guard.js",
+        "tools/mods-restart.js",
+        "tools/spare-watch.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/maintainer/session-analytics.md",
+        "knowledge/maintainer/antigravity-delegation.md",
+        "knowledge/decisions/0009-session-integrity.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0006-knowledge-and-companion-mods.md",
+        "knowledge/decisions/0009-session-integrity.md",
+        "knowledge/lessons/agent-tools.md",
+        "knowledge/lessons/index.md",
+        "knowledge/maintainer/session-analytics.md"
+      ]
+    },
+    "knowledge/maintainer/mod-scout.md": {
+      "id": "knowledge/maintainer/mod-scout.md",
+      "title": "Mod Scout",
+      "summary": "Automated Modrinth 1.21.1 NeoForge mod discovery (tools/mod-scout.js), v3.1 scoring weights, verdict rules, digest publishing, and scheduled runs.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6802,
+      "kb": 6.6,
+      "depth": 1,
+      "covers": [
+        "tools/mod-scout.js",
+        "tools/mod-scout.json",
+        "tools/test-mod-scout.js",
+        "tools/mod-scout-page/index.html"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/refresh-reference.md",
+        "knowledge/maintainer/delegation-and-briefs.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/maintainer/model-routing.md": {
+      "id": "knowledge/maintainer/model-routing.md",
+      "title": "Model Routing & Review Tiers",
+      "summary": "Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, optional local commit gate, session meter, and config updates.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6200,
+      "kb": 6.1,
+      "depth": 1,
+      "covers": [
+        ".claude/routing.json",
+        ".claude/routing-policy.md",
+        ".claude/commit-gate.json",
+        "tools/commit-gate.ps1"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
+        "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/maintainer/antigravity-delegation.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
+        "knowledge/lessons/agent-tools.md",
+        "knowledge/maintainer/antigravity-delegation.md",
+        "knowledge/maintainer/delegation-and-briefs.md"
+      ]
+    },
+    "knowledge/maintainer/session-analytics.md": {
+      "id": "knowledge/maintainer/session-analytics.md",
+      "title": "Session Analytics & Timeline",
+      "summary": "Extracting Claude Code session transcripts with session-digest.js, running batch knowledge audits, and serving the /timeline activity chart via histogram.js.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5050,
+      "kb": 4.9,
+      "depth": 1,
+      "covers": [
+        "tools/session-digest.js",
+        "tools/test-session-digest.js",
+        "tools/histogram.js",
+        "tools/histogram-page.html",
+        "tools/test-histogram.js",
+        ".claude/commands/timeline.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/maintainer/knowledge-tools.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/maintainer/knowledge-tools.md"
+      ]
     },
     "knowledge/technical/index.md": {
       "id": "knowledge/technical/index.md",
@@ -1858,7 +2740,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7994,
+      "bytes": 7995,
       "kb": 7.8,
       "depth": 2,
       "covers": [],
@@ -1874,6 +2756,7 @@
       "related_by": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/factories.md",
+        "knowledge/guides/blockbench/models-and-exports.md",
         "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md"
       ]
     },
@@ -1964,7 +2847,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7693,
+      "bytes": 7696,
       "kb": 7.5,
       "depth": 3,
       "covers": [
@@ -2096,14 +2979,17 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4079,
+      "bytes": 4082,
       "kb": 4,
       "depth": 3,
       "covers": [],
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/guides/custom-npcs/bodies-and-eme.md",
+        "knowledge/guides/custom-npcs/presets-and-behavior.md"
+      ]
     },
     "knowledge/technical/mods/core-and-tooling/emi.md": {
       "id": "knowledge/technical/mods/core-and-tooling/emi.md",
@@ -2162,7 +3048,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2180,
+      "bytes": 2183,
       "kb": 2.1,
       "depth": 3,
       "covers": [],
@@ -2263,7 +3149,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4679,
+      "bytes": 4682,
       "kb": 4.6,
       "depth": 3,
       "covers": [
@@ -2952,7 +3838,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3010,
+      "bytes": 3013,
       "kb": 2.9,
       "depth": 3,
       "covers": [],
@@ -3439,7 +4325,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2885,
+      "bytes": 2891,
       "kb": 2.8,
       "depth": 2,
       "covers": [],
@@ -3450,8 +4336,8 @@
       "relates_to": [
         "knowledge/world/index.md",
         "knowledge/world/folklore/index.md",
-        "knowledge/playbooks/cascadeur.md",
-        "knowledge/playbooks/blockbench.md"
+        "knowledge/guides/cascadeur/index.md",
+        "knowledge/guides/blockbench/index.md"
       ],
       "used_by": [],
       "related_by": [
@@ -3465,7 +4351,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6513,
+      "bytes": 6519,
       "kb": 6.4,
       "depth": 2,
       "covers": [
@@ -3482,11 +4368,13 @@
         "suite/tendon/docs/index.md"
       ],
       "relates_to": [
-        "knowledge/playbooks/cascadeur.md",
-        "knowledge/playbooks/blockbench.md"
+        "knowledge/guides/cascadeur/index.md",
+        "knowledge/guides/blockbench/index.md"
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/guides/blockbench/models-and-exports.md",
+        "knowledge/guides/cascadeur/posing-physics-and-export.md",
         "knowledge/world/creatures/custom-mob-engineering.md",
         "knowledge/world/creatures/guardians.md",
         "knowledge/world/creatures/leshy-rig-and-ik.md"
@@ -3531,7 +4419,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5004,
+      "bytes": 5007,
       "kb": 4.9,
       "depth": 2,
       "covers": [
@@ -3543,7 +4431,7 @@
       ],
       "relates_to": [
         "knowledge/world/worldgen/dimensions.md",
-        "knowledge/playbooks/custom-npcs.md"
+        "knowledge/guides/custom-npcs/index.md"
       ],
       "used_by": [],
       "related_by": [
@@ -3728,7 +4616,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6395,
+      "bytes": 6398,
       "kb": 6.2,
       "depth": 2,
       "covers": [],
@@ -3739,7 +4627,7 @@
       "relates_to": [
         "knowledge/world/structures/tools-and-rules.md",
         "knowledge/world/worldgen/fae-glades.md",
-        "knowledge/playbooks/structure-dev.md"
+        "knowledge/guides/structure-dev/index.md"
       ],
       "used_by": [],
       "related_by": [
@@ -3757,7 +4645,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2443,
+      "bytes": 2449,
       "kb": 2.4,
       "depth": 2,
       "covers": [],
@@ -3766,7 +4654,7 @@
       ],
       "relates_to": [
         "knowledge/world/index.md",
-        "knowledge/playbooks/structure-dev.md",
+        "knowledge/guides/structure-dev/index.md",
         "knowledge/world/folklore/index.md"
       ],
       "used_by": [],
@@ -3781,14 +4669,14 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5310,
+      "bytes": 5313,
       "kb": 5.2,
       "depth": 2,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "knowledge/world/structures/tools-and-rules.md",
-        "knowledge/playbooks/structure-dev.md"
+        "knowledge/guides/structure-dev/index.md"
       ],
       "used_by": [
         "knowledge/world/structures/tools-and-rules.md"
@@ -3802,7 +4690,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7433,
+      "bytes": 7436,
       "kb": 7.3,
       "depth": 2,
       "covers": [
@@ -3814,11 +4702,13 @@
         "knowledge/world/structures/placement-and-terrain.md"
       ],
       "relates_to": [
-        "knowledge/playbooks/structure-dev.md",
+        "knowledge/guides/structure-dev/index.md",
         "knowledge/technical/mods/worldgen/structurify.md"
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/guides/structure-dev/authoring-and-spec.md",
+        "knowledge/guides/structure-dev/wiring-and-testing.md",
         "knowledge/world/structures/candidates.md",
         "knowledge/world/structures/placement-and-terrain.md",
         "knowledge/world/worldgen/fae-glades.md",
@@ -3900,7 +4790,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6369,
+      "bytes": 6372,
       "kb": 6.2,
       "depth": 2,
       "covers": [],
@@ -3908,7 +4798,7 @@
         "knowledge/world/worldgen/biomes-and-injectors.md"
       ],
       "relates_to": [
-        "knowledge/playbooks/custom-npcs.md",
+        "knowledge/guides/custom-npcs/index.md",
         "knowledge/world/structures/tools-and-rules.md"
       ],
       "used_by": [],

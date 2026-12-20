@@ -65,7 +65,7 @@
         "source": "github",
         "repo": "acemagex/claude-mods"
       },
-      "autoUpdate": true
+      "autoUpdate": false
     }
   },
   "ultracode": false

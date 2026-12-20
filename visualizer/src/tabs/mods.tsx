@@ -24,7 +24,7 @@ import { EmptyState, Loading } from '@/components/states'
 import { EntryHeader } from '@/components/entry-header'
 
 /** Where the concepts are read: the repository on GitHub (the author is signed in), as last pushed. */
-const CONCEPT_URL = 'https://github.com/acemagex/Faetouched/blob/main/knowledge/mods/'
+const CONCEPT_URL = 'https://github.com/acemagex/Faetouched/blob/main/'
 
 function useModsSearch() {
   const search = useSearch({ from: '/mods' }) as ModsSearch
@@ -47,7 +47,7 @@ const TIER_CLASS: Record<string, string> = {
 function TierBadge({ tier }: { tier?: string }) {
   if (!tier) return null
   return (
-    <span className={cn('rounded px-1 text-[10px] font-medium', TIER_CLASS[tier] ?? TIER_CLASS.full)} title={`Test pack tier: ${tier} (knowledge/playbooks/test-pack.md)`}>
+    <span className={cn('rounded px-1 text-[10px] font-medium', TIER_CLASS[tier] ?? TIER_CLASS.full)} title={`Test pack tier: ${tier} (knowledge/guides/testing/test-packs.md)`}>
       {tier}
     </span>
   )

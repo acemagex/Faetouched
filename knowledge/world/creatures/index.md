@@ -10,8 +10,8 @@ depends_on:
 relates_to:
   - knowledge/world/index.md
   - knowledge/world/folklore/index.md
-  - knowledge/playbooks/cascadeur.md
-  - knowledge/playbooks/blockbench.md
+  - knowledge/guides/cascadeur/index.md
+  - knowledge/guides/blockbench/index.md
 ---
 
 # Creatures
