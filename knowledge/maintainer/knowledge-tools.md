@@ -6,6 +6,7 @@ status: active
 updated: 2026-12-20
 covers:
   - .claude/knowledge.json
+  - tools/check-mods.js
   - tools/where-said.js
   - tools/open-items.js
   - tools/mods-guard.js
@@ -23,11 +24,11 @@ relates_to:
 
 Every contributor and CI check relies on cross-platform Node verifiers ([ADR 0018](../decisions/0018-knowledge-v2-fractal-architecture.md)):
 
-- **`node tools/verify.js [--changed] [--ci --public]`:** Full verification suite covering docs, indexes, repo hygiene, secrets, registry IDs, KubeJS lint, commands sync, suite schemas/typings, and Antigravity rule twins.
-- **`node tools/check-knowledge-v2.js`:** Strict validator enforcing bounded-fractal v2 frontmatter, byte budgets, max directory depth `<= 3`, folder `index.md` coverage, live `covers:` globs, zero deprecated live docs, and standalone `suite/` purity.
+- **`node tools/verify.js [--changed] [--ci --public]`:** Full 11-check verification suite covering strict docs (`check-docs.js --strict`), Knowledge v2 invariants (`check-knowledge-v2.js`), generated indexes, mod dependencies/tiers/`.pw.toml` (`check-mods.js`), repo hygiene, secrets, registry IDs, KubeJS lint, commands sync, suite schemas/typings, and Antigravity rule twins.
+- **`node tools/check-knowledge-v2.js`:** Strict validator (also run inside `verify.js`) enforcing bounded-fractal v2 frontmatter, byte budgets, max directory depth `<= 3`, folder `index.md` coverage, live `covers:` globs, zero deprecated live docs, and standalone `suite/` purity.
 - **`node tools/where-said.js <term>... [--all] [--expect-none]`:** Searches `knowledge/` (excluding `archive/` and `lessons/archive/` unless `--history`), `.claude/rules/`, `AGENTS.md`, `CLAUDE.md`, and companion plugin docs when a decision changes wording. Also `git grep` `suite/` and `minecraft/kubejs/` on code renames (`where-said.js` intentionally scopes to docs/rules).
 - **`node tools/open-items.js list|match|mark`:** Tracks open GitHub Issues (`--kind issue`), `now.md` items, `Open questions` bullets, and pending markers (`untested`, `unconfirmed`) with `git blame` dates, matching them against post-dated session digests.
-- **Local legacy `tools/check-knowledge.ps1`:** Kept temporarily on Windows for legacy Claude Code hook/version checks (such as untracked `.pw.toml` and missing-dependency checks queued for porting into `verify.js`). Do not treat it as the canonical CI gate; `verify.js` + `check-knowledge-v2.js` are authoritative.
+- **Local legacy `tools/check-knowledge.ps1`:** Kept only for backwards compatibility with older local Claude Code plugin hooks; all repository verification checks (including missing required dependencies, `testpack-tiers.json` parity, `sources.json` lag, and untracked `.pw.toml` files) now run cross-platform inside `node tools/verify.js`.
 
 ## ID Guard & Command Checks (`.claude/knowledge.json`)
 

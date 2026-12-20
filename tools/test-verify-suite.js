@@ -13,6 +13,7 @@ const { checkDocs } = require('./check-docs');
 const { generateAll, run: runGen, shortSummary } = require('./gen-docs-index');
 const { scanText } = require('./id-check');
 const { checkHygiene } = require('./check-repo-hygiene');
+const { checkMods } = require('./check-mods');
 const { exportRef } = require('./prepare-public');
 
 function mkTmp() {
@@ -181,6 +182,32 @@ function runTests() {
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
       fs.rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  test('check-mods catches missing/disabled dependencies, missing tier entries, and untracked .pw.toml', () => {
+    const d = mkTmp();
+    try {
+      execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: d });
+      write(d, 'reference/modlist.csv', [
+        '"name","mod_ids","version","enabled","file"',
+        '"Alpha","alpha","1.0","True","alpha-1.0.jar"',
+        '"Beta","beta","1.0","False","beta-1.0.jar"',
+      ].join('\n'));
+      write(d, 'reference/mod-meta.json', JSON.stringify([
+        { name: 'Alpha', mod_ids: ['alpha'], enabled: true, file: 'alpha-1.0.jar', requires: ['beta', 'gamma'], bundled_ids: [] },
+        { name: 'Beta', mod_ids: ['beta'], enabled: false, file: 'beta-1.0.jar', requires: [], bundled_ids: [] },
+      ]));
+      write(d, 'reference/testpack-tiers.json', JSON.stringify({ schemaVersion: 1, mods: {} }));
+      write(d, 'minecraft/mods/.index/new-mod.pw.toml', 'name = "New"\n');
+      const res = checkMods(d, { ci: false });
+      assert.strictEqual(res.ok, false);
+      assert(res.errors.some((e) => e.includes("requires 'beta', which is disabled")), 'should catch disabled dep');
+      assert(res.errors.some((e) => e.includes("requires 'gamma', which is missing")), 'should catch missing dep');
+      assert(res.errors.some((e) => e.includes('missing entry in reference/testpack-tiers.json')), 'should catch missing tier');
+      assert(res.warnings.some((w) => w.includes('untracked .pw.toml')), 'should warn on untracked .pw.toml');
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
     }
   });
 

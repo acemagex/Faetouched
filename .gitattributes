@@ -17,5 +17,5 @@
 knowledge/log.md merge=union
 knowledge/ideas.md merge=union
 knowledge/lessons/archive/*.md merge=union
-knowledge/reserve-archive.md merge=union
+knowledge/archive/reserve-archive.md merge=union
 .claude/routing-log.md merge=union

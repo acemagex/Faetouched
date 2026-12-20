@@ -41,8 +41,8 @@ No Minecraft launcher or modpack install is required to build and test:
 
 ### Path C: Knowledge, Docs & Design Proposals (`knowledge/`)
 - Read [knowledge/AGENTS.md](knowledge/AGENTS.md).
-- Keep live docs **present-tense**, concise (≤ 12 KB target, 20 KB cap; ADRs ≤ 10 KB; `summary` ≤ 160 chars), and single-home.
-- Run `node tools/gen-docs-index.js --write` and `node tools/check-docs.js --changed` before committing.
+- Follow Knowledge v2 (`ADR 0018`): keep live docs **present-tense**, concise (leaves ≤ 12 KB target, 16 KB cap; ADRs ≤ 6.5 KB; routers ≤ 6 KB; max depth 3; `summary` ≤ 160 chars), and single-home.
+- Run `node tools/gen-docs-index.js --write`, `node tools/gen-knowledge-v2-map.js --write`, and `node tools/verify.js` before committing.
 
 ### Path D: Art, Models & Structures (`art/`, `structures/`)
 - Discuss style and direction on the linked Issue first; custom art assets are covered by [LICENSE-ASSETS](LICENSE-ASSETS).

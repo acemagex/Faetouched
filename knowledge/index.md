@@ -26,4 +26,4 @@ okf_version: "0.2"
 * [Archive](archive/index.md) - Cold storage: archived proposals, set-aside professions design, historical v1 snapshots, logs, legacy backlog, and `timeline.json`.
 * [Maintainer Ops](maintainer/index.md) - Maintainer verification tools, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scout.
 * [Backlog (compatibility stub)](backlog.md) - Active tasks migrated to GitHub Issues (kept as stub for `okf-knowledge`).
-* [Reserve](reserve.md) - Unattended maintenance queue ([archive](reserve-archive.md), [ideas](ideas.md)).
+* [Reserve](reserve.md) - Unattended maintenance queue ([archive](archive/reserve-archive.md), [ideas](ideas.md)).

@@ -89,8 +89,9 @@
 ## Lessons (Categorized)
 
 - [Lessons: Agent Tools & Workflows](knowledge/lessons/agent-tools.md): Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.
+- [Lessons: Gas Prototype Stubs & Controls](knowledge/lessons/gases-prototype.md): Path-scoped lessons for testing the prototypes/gases/ KubeJS simulation stubs, multi-seed checks, and mutant controls.
 - [Lessons: Knowledge Base & Verification](knowledge/lessons/knowledge.md): Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.
-- [Lessons: KubeJS 7 & Gas Stubs](knowledge/lessons/kubejs.md): Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and gas stub test traps.
+- [Lessons: KubeJS 7 & Rhino](knowledge/lessons/kubejs.md): Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.
 - [Lessons: Node Tools & Scripts](knowledge/lessons/node-tools.md): Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.
 - [Lessons: Modpack & Registry Traps](knowledge/lessons/pack.md): Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.

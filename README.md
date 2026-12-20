@@ -19,7 +19,7 @@
 | `fixes/` | **Faetouched Fixes** — targeted runtime compatibility patches for installed mods | [MIT](LICENSE) |
 | `minecraft/` | Pack configs, KubeJS 7 scripts, datapacks, global resource overrides, and Prism `.pw.toml` mod metadata (no mod `.jar` files are stored in git) | [MIT](LICENSE) (scripts/data) / [ARR](LICENSE-ASSETS) (custom art) |
 | `knowledge/` | Open-book design docs, pack systems, architectural decisions (ADRs), contributor guides, and structured change history (`timeline.json`) | Open-book reference |
-| `tools/` | Cross-platform Node verification scripts (`verify.js`, `check-docs.js`, `id-check.js`, `suite.js`, `kubejs-lint.js`, `testpack.js`) | [MIT](LICENSE) |
+| `tools/` | Cross-platform Node verification scripts (`verify.js`, `check-docs.js`, `check-knowledge-v2.js`, `check-mods.js`, `id-check.js`, `suite.js`, `kubejs-lint.js`, `testpack.js`) | [MIT](LICENSE) |
 | `art/` & `structures/` | Source Blockbench models, Cascadeur animations, and Structure Dev specs | [LICENSE-ASSETS](LICENSE-ASSETS) |
 | `visualizer/` | Local Vite/React developer explorer for recipes, biomes, mobs, commands, and lore | [MIT](LICENSE) |
 

@@ -55,7 +55,7 @@ function analyze(root) {
     const relK = path.relative(kRoot, abs).replace(/\\/g, '/');
     const bytes = fs.statSync(abs).size;
 
-    if (relK.startsWith('archive/')) {
+    if (relK.startsWith('archive/') || relK.startsWith('lessons/archive/')) {
       archiveBytes += bytes;
       archiveCount++;
       continue;
@@ -63,7 +63,7 @@ function analyze(root) {
     liveBytes += bytes;
     liveCount++;
 
-    if (path.basename(relK) === 'index.md' || relK.startsWith('reference/')) continue;
+    if (path.basename(relK) === 'index.md' || relK.startsWith('reference/') || relK.startsWith('generated/')) continue;
     const raw = fs.readFileSync(abs, 'utf8');
     const { fields } = parseFrontmatter(raw);
     const desc = fields.summary || fields.description || '';

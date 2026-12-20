@@ -48,12 +48,22 @@ function main() {
     {
       name: 'docs',
       script: 'tools/check-docs.js',
-      args: [...(strict ? ['--strict'] : []), ...(changed ? ['--changed'] : []), ...(ci ? ['--ci'] : [])],
+      args: ['--strict', ...(changed ? ['--changed'] : []), ...(ci ? ['--ci'] : [])],
+    },
+    {
+      name: 'knowledge-v2',
+      script: 'tools/check-knowledge-v2.js',
+      args: [],
     },
     {
       name: 'docs-index',
       script: 'tools/gen-docs-index.js',
       args: ['--check'],
+    },
+    {
+      name: 'mods',
+      script: 'tools/check-mods.js',
+      args: [...(ci ? ['--ci'] : [])],
     },
     {
       name: 'repo-hygiene',

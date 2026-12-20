@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-20",
-  "doc_count": 304,
-  "total_kb": 1830.9,
+  "doc_count": 305,
+  "total_kb": 1831.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2153,6 +2153,29 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/lessons/gases-prototype.md": {
+      "id": "knowledge/lessons/gases-prototype.md",
+      "title": "Lessons: Gas Prototype Stubs & Controls",
+      "summary": "Path-scoped lessons for testing the prototypes/gases/ KubeJS simulation stubs, multi-seed checks, and mutant controls.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4266,
+      "kb": 4.2,
+      "depth": 1,
+      "covers": [
+        "prototypes/gases/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/kubejs.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/lessons/kubejs.md"
+      ]
+    },
     "knowledge/lessons/index.md": {
       "id": "knowledge/lessons/index.md",
       "title": "Lessons",
@@ -2160,8 +2183,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2657,
-      "kb": 2.6,
+      "bytes": 2723,
+      "kb": 2.7,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2173,6 +2196,7 @@
         "knowledge/decisions/0009-session-integrity.md",
         "knowledge/lessons/agent-tools.md",
         "knowledge/lessons/archive/index.md",
+        "knowledge/lessons/gases-prototype.md",
         "knowledge/lessons/knowledge.md",
         "knowledge/lessons/kubejs.md",
         "knowledge/lessons/node-tools.md",
@@ -2209,13 +2233,13 @@
     },
     "knowledge/lessons/kubejs.md": {
       "id": "knowledge/lessons/kubejs.md",
-      "title": "Lessons: KubeJS 7 & Gas Stubs",
-      "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and gas stub test traps.",
+      "title": "Lessons: KubeJS 7 & Rhino",
+      "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13709,
-      "kb": 13.4,
+      "bytes": 10151,
+      "kb": 9.9,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2223,10 +2247,13 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/lessons/index.md"
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/gases-prototype.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/lessons/gases-prototype.md"
+      ]
     },
     "knowledge/lessons/node-tools.md": {
       "id": "knowledge/lessons/node-tools.md",
@@ -2509,11 +2536,12 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6804,
-      "kb": 6.6,
+      "bytes": 7041,
+      "kb": 6.9,
       "depth": 1,
       "covers": [
         ".claude/knowledge.json",
+        "tools/check-mods.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",

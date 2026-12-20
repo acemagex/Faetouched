@@ -6,7 +6,7 @@
     "rules": [
       { "tier": "deep", "paths": ["knowledge/gameplay/**", "knowledge/vision/**", "knowledge/world/**", "knowledge/technical/**", "knowledge/decisions/**", "reference/research/**"] },
       { "tier": "deep", "minLines": 400 },
-      { "tier": "light", "paths": ["knowledge/now.md", "knowledge/log.md", "knowledge/backlog.md", "knowledge/reserve.md", "knowledge/reserve-archive.md", "knowledge/**/index.md", ".claude/routing-log.md", "reference/dumps/**", "reference/modlist.csv", "reference/mod-meta.json", "minecraft/mods/.index/**"] }
+      { "tier": "light", "paths": ["knowledge/now.md", "knowledge/log.md", "knowledge/backlog.md", "knowledge/reserve.md", "knowledge/archive/reserve-archive.md", "knowledge/**/index.md", ".claude/routing-log.md", "reference/dumps/**", "reference/modlist.csv", "reference/mod-meta.json", "minecraft/mods/.index/**"] }
     ],
     "default": "standard",
     "tiers": {
