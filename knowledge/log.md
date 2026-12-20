@@ -4,10 +4,11 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-20
 
-- **Knowledge v2 Rollout — Waves 1–3 (`ADR 0018`, `ADR 0019`):**
+- **Knowledge v2 Rollout — Waves 1–4 (`ADR 0018`, `ADR 0019`):**
   - **Wave 1 (`PR #73`):** Built bounded-fractal `knowledge/world/`, active-only `knowledge/decisions/`, categorized `knowledge/lessons/` (mirrored to `.agents/rules/` + `.claude/rules/` via `tools/agents-rules.js`), and `tools/check-knowledge-v2.js` (`36 → 26` grandfathered).
   - **Wave 2 (`PR #74`):** Refactored all 8 `suite/*/docs/`, pruned inert fixes (`fixes 1.17.0` + `fixes/docs/`), consolidated `knowledge/apis/suite-*.md`, and wired GitHub Pages + tester-pack custom-mod completeness guards (`26 → 21` grandfathered).
-  - **Wave 3 (`refactor/knowledge-v2-wave-3`):** Migrated `design/`, `systems/`, and `proposals/` into `knowledge/vision/` and `knowledge/gameplay/` (`198` v2 docs, `5,264` `covers:` bindings, `0` errors), added `apis/suite-tendon.md`, reunited the 4-part set-aside professions archive and retired `palette.js`/`check2.js` `--write` modes, deleted 4 orphaned `numismatics*.toml` configs, and updated Pages sidebar, `llms.txt`, and `timeline.json` (`21 → 11` grandfathered).
+  - **Wave 3 (`PR #75`):** Migrated `design/`, `systems/`, and `proposals/` into `knowledge/vision/` and `knowledge/gameplay/` (`198` v2 docs, `5,264` `covers:` bindings, `0` errors), reunited the set-aside professions archive, deleted 4 orphaned `numismatics*.toml` configs, and updated Pages sidebar, `llms.txt`, and `timeline.json` (`21 → 11` grandfathered).
+  - **Wave 4 (`refactor/knowledge-v2-wave-4`):** Migrated `apis/`, `mods/`, and `reference/` into `knowledge/technical/` (`scripting/`, `mbd2/`, `suite-bridges/`, `mods/<group>/` — 51 curated mods across 5 groups; 7 thin stubs archived to `archive/mods-legacy/`, `mmr-structures.md` archived to `archive/apis/`, v1 monolith snapshots preserved in `archive/v1-snapshots/`) and `knowledge/generated/mod-catalog.md`; extracted all 280 enabled mods' tiers into canonical `reference/testpack-tiers.json` for `tools/testpack-list.ps1`; retired `tools/mods-index.ps1` and `tools/check-mod-coverage.ps1`; reconciled stale mod/API facts (`11 → 8` grandfathered).
 
 ## 2026-12-19
 

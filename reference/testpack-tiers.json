@@ -1,0 +1,2218 @@
+{
+  "schemaVersion": 1,
+  "description": "Authoritative test-pack tier assignments (light, test, full) for every enabled mod in Faetouched, consumed by tools/testpack-list.ps1.",
+  "updated": "2026-12-20",
+  "counts": {
+    "light": 35,
+    "test": 124,
+    "full": 121
+  },
+  "mods": {
+    "addonslib": {
+      "title": "Addons Lib",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "agcraftcompat": {
+      "title": "AgriCraft Create Compat",
+      "tier": "test",
+      "integrates": [
+        "agricraft",
+        "create"
+      ],
+      "reason": "`test`: it needs AgriCraft, which is in `test`."
+    },
+    "agricraft": {
+      "title": "AgriCraft ReReloaded",
+      "tier": "test",
+      "integrates": [
+        "biomesoplenty",
+        "create",
+        "emi",
+        "farmersdelight",
+        "jade",
+        "jei"
+      ],
+      "reason": "`test`: adds blocks and items."
+    },
+    "aiimprovements": {
+      "title": "AI Improvements",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "aileron": {
+      "title": "Aileron",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 2 enchantments (data-driven content, not in the registry counts)."
+    },
+    "alexscaves": {
+      "title": "Alex's Caves Neo",
+      "tier": "test",
+      "integrates": [
+        "bettercombat",
+        "create",
+        "jei"
+      ],
+      "reason": "`test`: adds 555 items, 352 blocks, 4 fluids, 83 entity types and worldgen; its recipe type `alexscaves:nuclear_furnace` is not on the closed light list."
+    },
+    "almanac": {
+      "title": "Almanac",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: a library with no blocks, items, fluids, entities or worldgen; Let Me Despawn, which requires it, is `full` too."
+    },
+    "amendments": {
+      "title": "Amendments",
+      "tier": "light",
+      "integrates": [
+        "alexscaves",
+        "create",
+        "farmersdelight",
+        "supplementaries",
+        "suppsquared"
+      ],
+      "reason": "`light`: registers the `amendments:cauldron_crafting` recipe type (cauldron crafting)."
+    },
+    "amplified_nether": {
+      "title": "Amplified Nether",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "apothic_attributes": {
+      "title": "Apothic Attributes",
+      "tier": "full",
+      "integrates": [
+        "curios",
+        "jei"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (a gameplay change with no content)."
+    },
+    "appleskin": {
+      "title": "AppleSkin",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: food, utility)."
+    },
+    "architectury": {
+      "title": "Architectury",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Critters and Companions](/mods/crittersandcompanions.md), which is in the test pack."
+    },
+    "astages": {
+      "title": "Astages",
+      "tier": "light",
+      "integrates": [
+        "emi",
+        "incontrol",
+        "jade",
+        "jei",
+        "kubejs"
+      ],
+      "reason": "`light`: KubeJS plugin; stage gating may use its bindings ([the vision](/vision/pack-vision.md))."
+    },
+    "astages_ftbquests": {
+      "title": "AStages FTB Quests",
+      "tier": "full",
+      "integrates": [
+        "astages",
+        "ftbquests",
+        "ftbteams"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids or entities."
+    },
+    "athena": {
+      "title": "Athena",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: connected textures only; no enabled mod requires it."
+    },
+    "attributefix": {
+      "title": "AttributeFix",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "attributesetter": {
+      "title": "AttributeSetter",
+      "tier": "full",
+      "integrates": [
+        "curios"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, mobs, utility)."
+    },
+    "azimuth": {
+      "title": "Azimuth API",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 1 item, 1 block, no recipe types."
+    },
+    "badoptimizations": {
+      "title": "BadOptimizations",
+      "tier": "full",
+      "integrates": [
+        "biomeswevegone",
+        "twilightforest"
+      ],
+      "reason": "`full`: a client optimization with no blocks, items, fluids, entities or worldgen."
+    },
+    "baguettelib": {
+      "title": "BaguetteLib",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Gravestone Curios Compatibility](/mods/gravestonecurioscompat.md), which is in the test pack."
+    },
+    "balm": {
+      "title": "Balm",
+      "tier": "test",
+      "integrates": [
+        "curios",
+        "jade",
+        "jei"
+      ],
+      "reason": "`test`: required by [Waystones](/mods/waystones.md), which is in the test pack."
+    },
+    "bclib": {
+      "title": "BCLib: New Dawn",
+      "tier": "test",
+      "integrates": [
+        "emi"
+      ],
+      "reason": "`test`: adds 1 entity type; its 2 recipe types (`bclib:alloying`, `bclib:smithing`) are not on the closed light list, and neither is BetterEnd's `betterend:infusion`, and they stay off it since the author's call (2026-11-18) is to disable and hide those machines (not done yet), so these recipe types won't feed pack chains; also required by BetterEnd and BetterNether, which are in the test pack."
+    },
+    "beautify": {
+      "title": "Beautify!",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 53 items, 53 blocks, worldgen, no recipe types."
+    },
+    "bellsandwhistles": {
+      "title": "Create: Bells & Whistles",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 36 items, 36 blocks, no recipe types."
+    },
+    "better_climbing": {
+      "title": "Better Climbing",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, transportation, utility)."
+    },
+    "betterbiomereblend": {
+      "title": "Better Biome Reblend",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "bettercaves": {
+      "title": "YUNG's Better Caves",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "bettercombat": {
+      "title": "Better Combat",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: adventure, equipment, library)."
+    },
+    "betterdays": {
+      "title": "Better Days",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, utility)."
+    },
+    "betterend": {
+      "title": "BetterEnd: New Dawn",
+      "tier": "test",
+      "integrates": [
+        "emi",
+        "jade",
+        "jei",
+        "patchouli"
+      ],
+      "reason": "`test`: adds 826 items, 715 blocks, 6 entity types and worldgen; its recipe type `betterend:infusion` is not on the closed light list."
+    },
+    "betterendisland": {
+      "title": "YUNG's Better End Island",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "betterf3": {
+      "title": "BetterF3",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration, game-mechanics, utility)."
+    },
+    "betterfortresses": {
+      "title": "YUNG's Better Nether Fortresses",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "betternether": {
+      "title": "BetterNether: New Dawn",
+      "tier": "test",
+      "integrates": [
+        "emi",
+        "jade",
+        "jei",
+        "patchouli"
+      ],
+      "reason": "`test`: adds 687 items, 648 blocks, 7 entity types, worldgen, no recipe types."
+    },
+    "biomesoplenty": {
+      "title": "Biomes O' Plenty",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 434 items, 429 blocks, 4 fluids, 2 entity types, worldgen, no recipe types."
+    },
+    "biomeswevegone": {
+      "title": "Oh The Biomes We've Gone",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 934 items, 1016 blocks, 6 entity types, worldgen, no recipe types."
+    },
+    "bits_n_bobs": {
+      "title": "Create Bits 'n' Bobs",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 111 items, 148 blocks, 2 entity types, worldgen, no recipe types."
+    },
+    "bookshelf": {
+      "title": "Bookshelf",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, utility)."
+    },
+    "bwncr": {
+      "title": "Bad Wither No Cookie Reloaded",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics)."
+    },
+    "c2me": {
+      "title": "Concurrent Chunk Management Engine",
+      "tier": "full",
+      "integrates": [
+        "twilightforest"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "caelus": {
+      "title": "Caelus API",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Icarus](/mods/icarus.md), which is in the test pack."
+    },
+    "cantrip": {
+      "title": "Cantrip",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: adds custom suite items, spells, and world interactions."
+    },
+    "chimes": {
+      "title": "Chimes",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 6 items, 6 blocks, no recipe types."
+    },
+    "chunksfadein": {
+      "title": "Chunks Fade In",
+      "tier": "full",
+      "integrates": [
+        "iris",
+        "sodium"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: cursed, decoration, utility)."
+    },
+    "chunky": {
+      "title": "Chunky",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids or entities. Optional on both client and server.[^meta]"
+    },
+    "citadel": {
+      "title": "Citadel",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 5 items and 1 block, no recipe types."
+    },
+    "climaterivers": {
+      "title": "Climate Rivers",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "cloth_config": {
+      "title": "Cloth Config API",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "clumps": {
+      "title": "Clumps",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: storage, utility)."
+    },
+    "cobweb": {
+      "title": "Cobweb",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "collective": {
+      "title": "Collective",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "comforts": {
+      "title": "Comforts",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 33 items, 33 blocks, no recipe types."
+    },
+    "command_structures": {
+      "title": "Command Structures",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (commands only)."
+    },
+    "commonnetworking": {
+      "title": "Common Network",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Icarus](/mods/icarus.md), which is in the test pack."
+    },
+    "configurable": {
+      "title": "Configurable",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: a library with no blocks, items, fluids, entities or worldgen; Neruina, which requires it, is `full` too."
+    },
+    "configured": {
+      "title": "Configured",
+      "tier": "full",
+      "integrates": [
+        "jei"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "connectivity": {
+      "title": "Connectivity Mod",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "connector": {
+      "title": "Sinytra Connector",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: cursed, library, utility)."
+    },
+    "controlling": {
+      "title": "Controlling",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "copycats": {
+      "title": "Create: Copycats+",
+      "tier": "test",
+      "integrates": [
+        "athena",
+        "create",
+        "emi",
+        "jei"
+      ],
+      "reason": "`test`: adds 45 items, 46 blocks, no recipe types."
+    },
+    "corgilib": {
+      "title": "CorgiLib",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Oh The Biomes We've Gone](/mods/biomeswevegone.md), which is in the test pack."
+    },
+    "coroutil": {
+      "title": "CoroUtil",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Zombie Awareness](/mods/zombieawareness.md), which is in the test pack."
+    },
+    "cosmeticarmoursmod": {
+      "title": "CosmeticArmours",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 684 items, 1 block, no recipe types."
+    },
+    "craftingtweaks": {
+      "title": "Crafting Tweaks",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, utility)."
+    },
+    "create": {
+      "title": "Create",
+      "tier": "light",
+      "integrates": [
+        "biomesoplenty",
+        "biomeswevegone",
+        "curios",
+        "dynamictrees",
+        "farmersdelight",
+        "framedblocks",
+        "jei",
+        "journeymap",
+        "regions_unexplored",
+        "sodium",
+        "supplementaries"
+      ],
+      "reason": "`light`: registers Create's recipe types and machines, the base of the factories."
+    },
+    "create_better_belt": {
+      "title": "Create: Better Belt",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 1 block."
+    },
+    "create_heat_js": {
+      "title": "Create Heat JS",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "jei",
+        "kubejs",
+        "kubejs_create"
+      ],
+      "reason": "`light`: a scripting plugin with no content of its own."
+    },
+    "create_mechanical_extruder": {
+      "title": "Create Mechanical Extruder",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "jei",
+        "kubejs"
+      ],
+      "reason": "`light`: registers the extruding recipe type (Mechanical Extruder) and a KubeJS plugin."
+    },
+    "create_mobile_packages": {
+      "title": "Create: Mobile Packages",
+      "tier": "test",
+      "integrates": [
+        "create",
+        "curios",
+        "jade",
+        "jei"
+      ],
+      "reason": "`test`: adds 4 items, 1 block, 1 entity type, no recipe types."
+    },
+    "create_power_loader": {
+      "title": "Create: Power Loader",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 4 items, 4 blocks, no recipe types."
+    },
+    "create_trimmed": {
+      "title": "Create: Trimmed",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 4 armour trim materials (data-driven content)."
+    },
+    "createbetterfps": {
+      "title": "CreateBetterFps",
+      "tier": "full",
+      "integrates": [
+        "create",
+        "iris"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "createcobblestone": {
+      "title": "Create cobblestone",
+      "tier": "light",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`light`: a factory machine (the generator), data-driven rather than recipe-driven; see [recipe types](/apis/recipe-types.md)."
+    },
+    "createdeco": {
+      "title": "Create Deco",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 402 items, 389 blocks, no recipe types."
+    },
+    "createdieselgenerators": {
+      "title": "Create Diesel Generators",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "farmersdelight",
+        "jei",
+        "kubejs",
+        "struts"
+      ],
+      "reason": "`light`: registers recipe types (fermenting, distillation, molding and more) and a KubeJS plugin."
+    },
+    "createliquidfuel": {
+      "title": "Create: Liquid Fuel",
+      "tier": "light",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`light`: blaze burner liquid fuel for factories, a data map; see [recipe types](/apis/recipe-types.md)."
+    },
+    "createoreexcavation": {
+      "title": "Create Ore Excavation",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "jei",
+        "journeymap",
+        "kubejs",
+        "kubejs_create"
+      ],
+      "reason": "`light`: registers the drilling, extracting and vein recipe types and a KubeJS plugin."
+    },
+    "creativecore": {
+      "title": "CreativeCore",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Spice of Life Onion](/mods/solonion.md), which is in the test pack."
+    },
+    "creeperoverhaul": {
+      "title": "Creeper Overhaul",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 17 items, 2 blocks, 16 entity types, no recipe types."
+    },
+    "cupboard": {
+      "title": "Cupboard mod",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "curios": {
+      "title": "Curios API",
+      "tier": "test",
+      "integrates": [
+        "emi",
+        "jei"
+      ],
+      "reason": "`test`: required by [Icarus](/mods/icarus.md) and [CosmeticArmours](/archive/mods-legacy/cosmeticarmoursmod.md), which are in the test pack."
+    },
+    "cutthrough": {
+      "title": "Cut Through",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics)."
+    },
+    "cyclopscore": {
+      "title": "Cyclops Core",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: its jar has a `data/cyclopscore/structure/` folder, which the rules count, though the one file in it is an empty game-test placeholder rather than worldgen."
+    },
+    "defaultoptions": {
+      "title": "Default Options",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, utility)."
+    },
+    "dg_js": {
+      "title": "KubeJS Diesel Generators",
+      "tier": "light",
+      "integrates": [
+        "create_heat_js",
+        "createdieselgenerators",
+        "jei",
+        "kubejs",
+        "kubejs_create"
+      ],
+      "reason": "`light`: KubeJS plugin with schemas for Create Diesel Generators."
+    },
+    "ding": {
+      "title": "Ding",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, utility)."
+    },
+    "do_a_barrel_roll": {
+      "title": "Do a Barrel Roll",
+      "tier": "full",
+      "integrates": [
+        "yet_another_config_lib_v3"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: equipment, transportation)."
+    },
+    "doubledoors": {
+      "title": "Double Doors",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, utility)."
+    },
+    "dramaticdoors": {
+      "title": "Dramatic Doors",
+      "tier": "test",
+      "integrates": [
+        "biomesoplenty",
+        "biomeswevegone",
+        "create",
+        "createdeco",
+        "framedblocks",
+        "mcwdoors",
+        "regions_unexplored",
+        "supplementaries"
+      ],
+      "reason": "`test`: adds 593 items, 593 blocks, no recipe types."
+    },
+    "drippyloadingscreen": {
+      "title": "Drippy Loading Screen",
+      "tier": "full",
+      "integrates": [
+        "fancymenu"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "dtbetterend": {
+      "title": "Dynamic Trees - BetterEnd",
+      "tier": "test",
+      "integrates": [
+        "betterend",
+        "dynamictrees",
+        "dynamictreesplus"
+      ],
+      "reason": "`test`: adds 23 items, 51 blocks, no recipe types."
+    },
+    "dtbetternether": {
+      "title": "Dynamic Trees - BetterNether",
+      "tier": "test",
+      "integrates": [
+        "betternether",
+        "dynamictrees",
+        "dynamictreesplus"
+      ],
+      "reason": "`test`: adds 25 items, 56 blocks, no recipe types."
+    },
+    "dtbop": {
+      "title": "Dynamic Trees - Biomes O' Plenty",
+      "tier": "test",
+      "integrates": [
+        "biomesoplenty",
+        "dynamictrees",
+        "dynamictreesplus"
+      ],
+      "reason": "`test`: adds 37 items, 101 blocks, no recipe types."
+    },
+    "dtbwg": {
+      "title": "Dynamic Trees - Oh The Biomes We've Gone",
+      "tier": "test",
+      "integrates": [
+        "biomeswevegone",
+        "dynamictrees",
+        "dynamictreesplus",
+        "ohthetreesyoullgrow"
+      ],
+      "reason": "`test`: adds 97 items, 239 blocks, no recipe types."
+    },
+    "dtru": {
+      "title": "Dynamic Trees for Regions Unexplored",
+      "tier": "test",
+      "integrates": [
+        "dynamictrees",
+        "dynamictreesplus",
+        "regions_unexplored"
+      ],
+      "reason": "`test`: adds 64 items, 188 blocks, no recipe types."
+    },
+    "dtterralith": {
+      "title": "Dynamic Trees - Terralith",
+      "tier": "test",
+      "integrates": [
+        "terralith",
+        "dynamictrees",
+        "dynamictreesplus"
+      ],
+      "reason": "`test`: adds Dynamic Trees content."
+    },
+    "dttwilightforest": {
+      "title": "Dynamic Trees for The Twilight Forest",
+      "tier": "test",
+      "integrates": [
+        "twilightforest",
+        "dynamictrees",
+        "dynamictreesplus"
+      ],
+      "reason": "`test`: adds Dynamic Trees content."
+    },
+    "dynamic_fps": {
+      "title": "Dynamic FPS",
+      "tier": "full",
+      "integrates": [
+        "cloth_config"
+      ],
+      "reason": "`full`: client only, with no blocks, items, fluids, entities or worldgen."
+    },
+    "dynamictrees": {
+      "title": "Dynamic Trees",
+      "tier": "test",
+      "integrates": [
+        "create",
+        "jade",
+        "jei",
+        "patchouli"
+      ],
+      "reason": "`test`: adds 31 items, 93 blocks, 2 entity types, worldgen, no recipe types."
+    },
+    "dynamictreesplus": {
+      "title": "Dynamic Trees Plus",
+      "tier": "test",
+      "integrates": [
+        "dynamictrees",
+        "patchouli"
+      ],
+      "reason": "`test`: adds 7 items, 14 blocks, no recipe types."
+    },
+    "easy_model_entities": {
+      "title": "Easy Model Entities",
+      "tier": "test",
+      "integrates": [
+        "entityculling"
+      ],
+      "reason": "`test`: it adds entity types and blocks."
+    },
+    "easy_npc": {
+      "title": "Easy NPC: Core",
+      "tier": "test",
+      "integrates": [
+        "iris",
+        "easy_model_entities"
+      ],
+      "reason": "`test`: adds entities."
+    },
+    "easy_npc_bundle": {
+      "title": "Easy NPC",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids or entities."
+    },
+    "easy_npc_config_ui": {
+      "title": "Easy NPC: Config UI",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds items."
+    },
+    "easyanvils": {
+      "title": "Easy Anvils",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 3 blocks, no recipe types."
+    },
+    "easynpc_ftbq_compat": {
+      "title": "EasyNPC x FTB Quests Compat",
+      "tier": "full",
+      "integrates": [
+        "easy_npc",
+        "easy_npc_config_ui",
+        "ftbquests"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids or entities."
+    },
+    "effortlessbuilding": {
+      "title": "Effortless Building",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 1 item, no recipe types."
+    },
+    "effortlessbuildingexpanded": {
+      "title": "Effortless Building Expanded",
+      "tier": "test",
+      "integrates": [
+        "curios",
+        "sophisticatedbackpacks",
+        "sophisticatedcore"
+      ],
+      "reason": "`test`: adds 16 items, no recipe types."
+    },
+    "emi": {
+      "title": "EMI",
+      "tier": "light",
+      "integrates": [
+        "sodium"
+      ],
+      "reason": "`light`: recipe viewer for checking recipes and Multiblocked2 previews in the light pack. Pinned, pending the author's confirmation."
+    },
+    "emi_enchanting": {
+      "title": "EMI Enchanting",
+      "tier": "full",
+      "integrates": [
+        "emi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, management, utility)."
+    },
+    "emi_loot": {
+      "title": "EMI Loot",
+      "tier": "full",
+      "integrates": [
+        "emi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, management, utility)."
+    },
+    "emi_ores": {
+      "title": "EMI Ores",
+      "tier": "full",
+      "integrates": [
+        "emi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility, worldgen)."
+    },
+    "emiffect": {
+      "title": "EMIffect",
+      "tier": "full",
+      "integrates": [
+        "emi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: magic, utility)."
+    },
+    "emixx": {
+      "title": "EMI++",
+      "tier": "full",
+      "integrates": [
+        "emi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "enchdesc": {
+      "title": "EnchantmentDescriptions",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: magic, utility)."
+    },
+    "entityculling": {
+      "title": "EntityCulling",
+      "tier": "full",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "entityjs": {
+      "title": "EntityJS",
+      "tier": "light",
+      "integrates": [
+        "kubejs"
+      ],
+      "reason": "`light`: KubeJS plugin (`kubejs.plugins.txt`), so pack scripts that use EntityJS still load in the light pack."
+    },
+    "explorerscompass": {
+      "title": "Explorer's Compass Enhance",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 1 item, no recipe types."
+    },
+    "extendedwrenches": {
+      "title": "Extended Wrenches",
+      "tier": "test",
+      "integrates": [
+        "create",
+        "jei"
+      ],
+      "reason": "`test`: adds 6 items, no recipe types."
+    },
+    "extra_mod_integrations": {
+      "title": "EMI Addon: Extra Mod Integrations",
+      "tier": "full",
+      "integrates": [
+        "emi",
+        "farmersdelight"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "fabric_api": {
+      "title": "Forgified Fabric API",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "faetouched_fixes": {
+      "title": "Faetouched Fixes",
+      "tier": "test",
+      "integrates": [
+        "citadel",
+        "lithostitched",
+        "unium"
+      ],
+      "reason": "`test`: override (2026-12-12, B-164) so citadel_tick_rate keeps /tick rate holding on headless runs."
+    },
+    "fairylights": {
+      "title": "Fairy Lights",
+      "tier": "test",
+      "integrates": [
+        "emi",
+        "jei"
+      ],
+      "reason": "`test`: adds 25 items, 20 blocks, 1 entity type, no recipe types."
+    },
+    "fancymenu": {
+      "title": "FancyMenu",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "farmersdelight": {
+      "title": "Farmer's Delight",
+      "tier": "light",
+      "integrates": [
+        "bettercombat",
+        "create",
+        "emi",
+        "jei",
+        "supplementaries"
+      ],
+      "reason": "`light`: registers the cooking and cutting recipe types (Cooking Pot, Cutting Board)."
+    },
+    "fastipping": {
+      "title": "Fast IP Ping",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "fcbop": {
+      "title": "Farmer's Cutting: Biomes O' Plenty",
+      "tier": "test",
+      "integrates": [
+        "biomesoplenty",
+        "farmersdelight"
+      ],
+      "reason": "`test`: data-only: Cutting Board recipes for Biomes O' Plenty, a test-pack mod."
+    },
+    "featurerecycler": {
+      "title": "Feature Recycler",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: prevents feature-order crashes between worldgen mods, which the test pack keeps."
+    },
+    "ferritecore": {
+      "title": "Ferrite Core",
+      "tier": "light",
+      "integrates": [],
+      "reason": "`light`: cuts memory use and load time."
+    },
+    "forgivingvoid": {
+      "title": "Forgiving Void",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: adventure, game-mechanics, magic)."
+    },
+    "framedblocks": {
+      "title": "FramedBlocks",
+      "tier": "light",
+      "integrates": [
+        "amendments",
+        "athena",
+        "create",
+        "emi",
+        "jade",
+        "jei",
+        "searchables"
+      ],
+      "reason": "`light`: registers the `framedblocks:frame` recipe type (Framing Saw)."
+    },
+    "ftblibrary": {
+      "title": "FTB Library",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [FTB Quests](/mods/ftbquests.md), which is in the test pack."
+    },
+    "ftbquests": {
+      "title": "FTB Quests",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds blocks and items."
+    },
+    "ftbteams": {
+      "title": "FTB Teams",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [FTB Quests](/mods/ftbquests.md), which is in the test pack; it adds no content of its own."
+    },
+    "ftbxmodcompat": {
+      "title": "FTB XMod Compat",
+      "tier": "full",
+      "integrates": [
+        "ftbquests",
+        "ftbteams",
+        "jade",
+        "jei",
+        "kubejs",
+        "patchouli"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids or entities."
+    },
+    "fzzy_config": {
+      "title": "Fzzy Config",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Immersive Paintings](/mods/immersive_paintings.md), which is in the test pack."
+    },
+    "gbf": {
+      "title": "GeckoBetterFPS",
+      "tier": "full",
+      "integrates": [
+        "iris",
+        "sodium"
+      ],
+      "reason": "`full`: a client optimization with no blocks, items, fluids, entities or worldgen."
+    },
+    "geckolib": {
+      "title": "GeckoLib 4",
+      "tier": "light",
+      "integrates": [],
+      "reason": "`light`: required by [EntityJS](/mods/entityjs.md), which is in the light pack."
+    },
+    "glitchcore": {
+      "title": "GlitchCore",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Biomes O' Plenty](/mods/biomesoplenty.md), which is in the test pack."
+    },
+    "gravestone": {
+      "title": "Gravestone Mod",
+      "tier": "test",
+      "integrates": [
+        "jade"
+      ],
+      "reason": "`test`: adds 2 items, 1 block, 1 entity type, no recipe types."
+    },
+    "gravestonecurioscompat": {
+      "title": "Gravestone Curios Compatibility",
+      "tier": "test",
+      "integrates": [
+        "curios",
+        "gravestone"
+      ],
+      "reason": "`test`: glue between Gravestone and Curios, both test-pack mods."
+    },
+    "hangglider": {
+      "title": "Hang Glider",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 4 items, no recipe types."
+    },
+    "harvest_with_ease": {
+      "title": "Harvest with ease",
+      "tier": "full",
+      "integrates": [
+        "farmersdelight"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: food, game-mechanics, utility)."
+    },
+    "heddle": {
+      "title": "Heddle",
+      "tier": "light",
+      "integrates": [
+        "kubejs"
+      ],
+      "reason": "`light`: suite foundation required by light-tier suite mods."
+    },
+    "highlight": {
+      "title": "Highlight",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration)."
+    },
+    "hugestructureblocks": {
+      "title": "Huge Structure Blocks",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (only a creative tab)."
+    },
+    "icarus": {
+      "title": "Icarus",
+      "tier": "test",
+      "integrates": [
+        "curios"
+      ],
+      "reason": "`test`: adds 83 items, no recipe types."
+    },
+    "icarusrewinged": {
+      "title": "Icarus: Re-Winged",
+      "tier": "test",
+      "integrates": [
+        "curios",
+        "icarus"
+      ],
+      "reason": "`test`: adds 75 items, no recipe types."
+    },
+    "ichunutil": {
+      "title": "iChunUtil",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "iconexporter": {
+      "title": "Icon Exporter",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen; a client-side export tool."
+    },
+    "immediatelyfast": {
+      "title": "ImmediatelyFast",
+      "tier": "full",
+      "integrates": [
+        "appleskin",
+        "iris",
+        "journeymap"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "immersive_melodies": {
+      "title": "Immersive Melodies",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 11 items, no recipe types."
+    },
+    "immersive_paintings": {
+      "title": "Immersive Paintings",
+      "tier": "test",
+      "integrates": [
+        "xercapaint"
+      ],
+      "reason": "`test`: adds 4 items, 4 entity types, no recipe types."
+    },
+    "incontrol": {
+      "title": "InControl",
+      "tier": "full",
+      "integrates": [
+        "kubejs"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, mobs, utility)."
+    },
+    "inventoryessentials": {
+      "title": "Inventory Essentials",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, utility)."
+    },
+    "iris": {
+      "title": "Iris",
+      "tier": "full",
+      "integrates": [
+        "sodium"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration, optimization)."
+    },
+    "item_obliterator": {
+      "title": "Item Obliterator",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management)."
+    },
+    "jade": {
+      "title": "Jade",
+      "tier": "full",
+      "integrates": [
+        "jei"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "jadeaddons": {
+      "title": "Jade Addons",
+      "tier": "full",
+      "integrates": [
+        "create",
+        "curios",
+        "jade",
+        "supplementaries"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "jei": {
+      "title": "Just Enough Items (JEI)",
+      "tier": "light",
+      "integrates": [],
+      "reason": "`light`: Create and other mods ship JEI plugins only, so EMI shows their recipes only with JEI. Pinned, pending the author's confirmation."
+    },
+    "journeymap": {
+      "title": "Journeymap-NeoForge",
+      "tier": "full",
+      "integrates": [
+        "biomesoplenty",
+        "c2me",
+        "create",
+        "geckolib"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: adventure, utility)."
+    },
+    "justenoughbreeding": {
+      "title": "Just Enough Breeding",
+      "tier": "full",
+      "integrates": [
+        "creeperoverhaul",
+        "emi",
+        "jei",
+        "supplementaries",
+        "yungscavebiomes"
+      ],
+      "reason": "`full`: its recipe types only feed the recipe viewer; adds no content."
+    },
+    "justenoughstructures": {
+      "title": "Just Enough Structures",
+      "tier": "full",
+      "integrates": [
+        "cloth_config",
+        "emi",
+        "emi_loot",
+        "explorerscompass",
+        "ftbquests",
+        "jei"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (a viewer)."
+    },
+    "keeper_wisps": {
+      "title": "Keeper Wisps",
+      "tier": "test",
+      "integrates": [
+        "curios"
+      ],
+      "reason": "`test`: adds 1 entity type."
+    },
+    "kiwi": {
+      "title": "Kiwi Library",
+      "tier": "test",
+      "integrates": [
+        "cloth_config",
+        "emi",
+        "jade",
+        "jei"
+      ],
+      "reason": "`test`: required by [Lighting Wand](/mods/lightingwand.md), which is in the test pack."
+    },
+    "knack": {
+      "title": "Knack",
+      "tier": "light",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`light`: suite skill/technique primitives used by pack scripts."
+    },
+    "konkrete": {
+      "title": "Konkrete",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "kotlin-for-forge": {
+      "title": "Kotlin for Forge",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Create Jetpack](/mods/create_jetpack.md), which is in the test pack."
+    },
+    "ksyxis": {
+      "title": "Ksyxis",
+      "tier": "full",
+      "integrates": [
+        "modernfix"
+      ],
+      "reason": "`full`: an optimization with no blocks, items, fluids, entities or worldgen (only modernfix and ferritecore are pinned to light for launch time)."
+    },
+    "kubejs": {
+      "title": "KubeJS",
+      "tier": "light",
+      "integrates": [
+        "architectury",
+        "emi",
+        "jade",
+        "jei"
+      ],
+      "reason": "`light`: the scripting mod itself."
+    },
+    "kubejs_create": {
+      "title": "KubeJS Create",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "kubejs"
+      ],
+      "reason": "`light`: KubeJS plugin with schemas for Create's recipe types."
+    },
+    "lambdynlights": {
+      "title": "LambDynamicLights",
+      "tier": "full",
+      "integrates": [
+        "curios",
+        "sodium"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: adventure, decoration, utility)."
+    },
+    "ldlib2": {
+      "title": "LDLib2",
+      "tier": "light",
+      "integrates": [
+        "emi",
+        "jei",
+        "kubejs"
+      ],
+      "reason": "`light`: required by [Multiblocked2](/mods/mbd2.md), which is in the light pack."
+    },
+    "leavesbegone": {
+      "title": "Leaves Be Gone",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "letmedespawn": {
+      "title": "Let Me Despawn",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: a gameplay tweak with no blocks, items, fluids, entities or worldgen."
+    },
+    "lightingwand": {
+      "title": "Lighting Wand",
+      "tier": "test",
+      "integrates": [
+        "jei"
+      ],
+      "reason": "`test`: adds 1 item, 2 blocks, 1 entity type, no recipe types."
+    },
+    "lithium": {
+      "title": "Lithium",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "lithostitched": {
+      "title": "Lithostitched",
+      "tier": "test",
+      "integrates": [
+        "terrablender"
+      ],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "lmft": {
+      "title": "Load My F***ing Tags",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "lode": {
+      "title": "Lode",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: adds suite ore/vein worldgen primitives."
+    },
+    "lolmcv": {
+      "title": "More Chests Variants (MCV)",
+      "tier": "test",
+      "integrates": [
+        "create",
+        "yet_another_config_lib_v3"
+      ],
+      "reason": "`test`: adds 22 items, 22 blocks, no recipe types."
+    },
+    "longwings": {
+      "title": "Longwings",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 25 items, 21 blocks, 2 entity types, no recipe types."
+    },
+    "mbd2": {
+      "title": "Multiblocked2",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "emi",
+        "geckolib",
+        "jade",
+        "jei",
+        "kubejs",
+        "photon"
+      ],
+      "reason": "`light`: the factory multiblocks: machine definitions, recipes and the KubeJS plugin."
+    },
+    "mcqoy": {
+      "title": "McQoy",
+      "tier": "full",
+      "integrates": [
+        "yet_another_config_lib_v3"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, management, utility)."
+    },
+    "mcwbridges": {
+      "title": "Macaw's Bridges",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 146 items, 145 blocks, no recipe types."
+    },
+    "mcwdoors": {
+      "title": "Macaw's Doors",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 257 items, 245 blocks, no recipe types."
+    },
+    "mcwfences": {
+      "title": "Macaw's Fences and Walls",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 180 items, 180 blocks, no recipe types."
+    },
+    "mcwlights": {
+      "title": "Macaw's Lights and Lamps",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 140 items, 140 blocks, no recipe types."
+    },
+    "mcwroofs": {
+      "title": "Macaw's Roofs",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 607 items, 605 blocks, no recipe types."
+    },
+    "mcwstairs": {
+      "title": "Macaw's Stairs",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 224 items, 224 blocks, no recipe types."
+    },
+    "mcwwindows": {
+      "title": "Macaw's Windows",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 315 items, 310 blocks, no recipe types."
+    },
+    "mechanicals": {
+      "title": "Mechanicals Lib",
+      "tier": "light",
+      "integrates": [
+        "create",
+        "jade",
+        "jei",
+        "kubejs"
+      ],
+      "reason": "`light`: KubeJS plugin; library for the Mechanical Extruder."
+    },
+    "melody": {
+      "title": "Melody",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "mezzconfig": {
+      "title": "MezzConfig",
+      "tier": "light",
+      "integrates": [],
+      "reason": "`light`: required by [Just Enough Items (JEI)](/mods/jei.md), which is in the light pack."
+    },
+    "modelfix": {
+      "title": "Model Gap Fix",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization, utility)."
+    },
+    "modernfix": {
+      "title": "ModernFix",
+      "tier": "light",
+      "integrates": [
+        "patchouli",
+        "terrablender"
+      ],
+      "reason": "`light`: cuts launch and load time."
+    },
+    "moonlight": {
+      "title": "Moonlight Lib",
+      "tier": "light",
+      "integrates": [
+        "biomesoplenty",
+        "biomeswevegone",
+        "configured",
+        "create",
+        "farmersdelight",
+        "iris",
+        "modernfix"
+      ],
+      "reason": "`light`: required by [Amendments](/mods/amendments.md), which is in the light pack."
+    },
+    "moreculling": {
+      "title": "More Culling",
+      "tier": "full",
+      "integrates": [
+        "modernfix",
+        "sodium"
+      ],
+      "reason": "`full`: client only, with no blocks, items, fluids, entities or worldgen."
+    },
+    "mousetweaks": {
+      "title": "Mouse Tweaks",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: storage, utility)."
+    },
+    "mr_farmers_cuttingohthebiomeswevegone": {
+      "title": "Farmer's Cutting: Oh The Biomes We've Gone",
+      "tier": "test",
+      "integrates": [
+        "biomeswevegone",
+        "farmersdelight"
+      ],
+      "reason": "`test`: data-only: Cutting Board recipes for Oh The Biomes We've Gone, a test-pack mod."
+    },
+    "mr_farmers_cuttingregionsunexplored": {
+      "title": "Farmer's Cutting: Regions Unexplored",
+      "tier": "test",
+      "integrates": [
+        "farmersdelight",
+        "regions_unexplored"
+      ],
+      "reason": "`test`: data-only: Cutting Board recipes for Regions Unexplored, a test-pack mod."
+    },
+    "mr_mending_infinitybyuiinpui": {
+      "title": "Mending + Infinity",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: equipment, utility)."
+    },
+    "mr_no_villagertrades": {
+      "title": "No Villager Trades",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, mobs)."
+    },
+    "multibeds": {
+      "title": "MultiBeds",
+      "tier": "light",
+      "integrates": [
+        "jade"
+      ],
+      "reason": "`light`: registers the `multibeds:spooling` recipe type."
+    },
+    "necronomicon": {
+      "title": "Necronomicon API",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "neruina": {
+      "title": "Neruina",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: a crash guard with no blocks, items, fluids, entities or worldgen."
+    },
+    "netherportalfix": {
+      "title": "NetherPortalFix",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, social, utility)."
+    },
+    "ohthetreesyoullgrow": {
+      "title": "Oh The Trees You'll Grow",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "oilcanister": {
+      "title": "Create: Gas canisters",
+      "tier": "test",
+      "integrates": [
+        "create",
+        "createdieselgenerators"
+      ],
+      "reason": "`test`: adds items and blocks."
+    },
+    "particlerain": {
+      "title": "Particle Rain",
+      "tier": "full",
+      "integrates": [
+        "iris"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration)."
+    },
+    "patchouli": {
+      "title": "Patchouli",
+      "tier": "test",
+      "integrates": [
+        "jei"
+      ],
+      "reason": "`test`: adds 1 item, no recipe types."
+    },
+    "paxi": {
+      "title": "Paxi",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, utility)."
+    },
+    "photon": {
+      "title": "Photon",
+      "tier": "full",
+      "integrates": [
+        "iris"
+      ],
+      "reason": "`full`: an optional effects library; no enabled mod requires it."
+    },
+    "placebo": {
+      "title": "Placebo",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: required by [Apothic Attributes](/mods/apothic_attributes.md), which is `full`; adds no blocks, items, fluids, entities or worldgen itself."
+    },
+    "platform": {
+      "title": "Platform",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Rotten Creatures](/mods/rottencreatures.md), which is in the test pack."
+    },
+    "playeranimator": {
+      "title": "playerAnimator",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "polymorph": {
+      "title": "Polymorph",
+      "tier": "full",
+      "integrates": [
+        "emi",
+        "jei"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "ponderjs": {
+      "title": "Ponder for KubeJS",
+      "tier": "light",
+      "integrates": [
+        "kubejs"
+      ],
+      "reason": "`light`: KubeJS plugin (ponder scenes from scripts); scripts using it need it loaded."
+    },
+    "prickle": {
+      "title": "Prickle",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "puzzleslib": {
+      "title": "Puzzles Lib",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Climate Rivers](/mods/climaterivers.md), which is in the test pack."
+    },
+    "quad": {
+      "title": "Quad",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [More Chests Variants (MCV)](/mods/lolmcv.md), which is in the test pack."
+    },
+    "qualia": {
+      "title": "Qualia",
+      "tier": "light",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`light`: suite quality/tag primitives used by scripts and MBD2 recipes."
+    },
+    "regions_unexplored": {
+      "title": "Regions Unexplored",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 726 items, 830 blocks, 3 entity types, worldgen, no recipe types."
+    },
+    "reliable_recipes": {
+      "title": "Reliable Recipes",
+      "tier": "light",
+      "integrates": [
+        "emi",
+        "jei",
+        "yet_another_config_lib_v3"
+      ],
+      "reason": "`light`: registers `minecraft:brewing` and `minecraft:crafting_transmute` and edits recipes and tags."
+    },
+    "reliable_recount": {
+      "title": "Reliable Recount",
+      "tier": "full",
+      "integrates": [
+        "cloth_config",
+        "emi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "reliable_remover": {
+      "title": "Reliable Remover",
+      "tier": "full",
+      "integrates": [
+        "emi",
+        "emi_loot",
+        "jei",
+        "reliable_recipes",
+        "yet_another_config_lib_v3"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "resourcefulconfig": {
+      "title": "Resourceful Config",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Creeper Overhaul](/mods/creeperoverhaul.md), which is in the test pack."
+    },
+    "resourcefullib": {
+      "title": "Resourceful Lib",
+      "tier": "light",
+      "integrates": [],
+      "reason": "`light`: required by [Chipped](/mods/chipped.md), which is in the light pack."
+    },
+    "rhino": {
+      "title": "Rhino",
+      "tier": "light",
+      "integrates": [],
+      "reason": "`light`: required by [KubeJS](/mods/kubejs.md), which is in the light pack."
+    },
+    "rolling_down_in_the_deep": {
+      "title": "Rolling Down in the Deep",
+      "tier": "full",
+      "integrates": [
+        "do_a_barrel_roll",
+        "yet_another_config_lib_v3"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: cursed, game-mechanics, transportation)."
+    },
+    "scalablelux": {
+      "title": "ScalableLux",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "searchables": {
+      "title": "Searchables",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, utility)."
+    },
+    "shetiphiancore": {
+      "title": "ShetiPhianCore",
+      "tier": "light",
+      "integrates": [
+        "jade"
+      ],
+      "reason": "`light`: required by [MultiBeds](/mods/multibeds.md), which is in the light pack."
+    },
+    "smoothloadingscreen": {
+      "title": "Smooth Loading Screen",
+      "tier": "full",
+      "integrates": [
+        "fancymenu",
+        "iris",
+        "sodium"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (client-side look only)."
+    },
+    "smoothswapping": {
+      "title": "Smooth Swapping",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration)."
+    },
+    "sodium": {
+      "title": "Sodium",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization)."
+    },
+    "solonion": {
+      "title": "Spice of Life Onion",
+      "tier": "test",
+      "integrates": [
+        "farmersdelight"
+      ],
+      "reason": "`test`: adds 4 items, no recipe types."
+    },
+    "sophisticatedbackpacks": {
+      "title": "Sophisticated Backpacks",
+      "tier": "test",
+      "integrates": [
+        "configured",
+        "create",
+        "curios",
+        "emi",
+        "farmersdelight",
+        "jei",
+        "mcwroofs",
+        "mcwwindows"
+      ],
+      "reason": "`test`: adds 78 items, 6 blocks, 1 entity type, no recipe types."
+    },
+    "sophisticatedcore": {
+      "title": "Sophisticated Core",
+      "tier": "test",
+      "integrates": [
+        "configured",
+        "craftingtweaks",
+        "create",
+        "curios",
+        "emi",
+        "jei",
+        "mousetweaks",
+        "sophisticatedbackpacks",
+        "trashslot"
+      ],
+      "reason": "`test`: adds 2 items, 2 fluids, no recipe types."
+    },
+    "sound_physics_remastered": {
+      "title": "Sound Physics Remastered",
+      "tier": "full",
+      "integrates": [
+        "cloth_config"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: adventure, utility)."
+    },
+    "soundculling": {
+      "title": "Dynamic Sound Culling",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: optimization, utility)."
+    },
+    "spark": {
+      "title": "spark",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids or entities. Optional on both client and server.[^meta]"
+    },
+    "sparkweave": {
+      "title": "Sparkweave Engine",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Icarus](/mods/icarus.md), which is in the test pack."
+    },
+    "steppy": {
+      "title": "Steppy",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, transportation, utility)."
+    },
+    "stint": {
+      "title": "Stint",
+      "tier": "light",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`light`: suite task/contract primitives used by pack scripts."
+    },
+    "stonycliffs": {
+      "title": "Stony Cliffs Are Cool",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "streamsreflowing": {
+      "title": "Streams Reflowing",
+      "tier": "test",
+      "integrates": [
+        "biomeswevegone",
+        "c2me",
+        "create",
+        "dynamictrees",
+        "iris",
+        "sodium",
+        "waystones"
+      ],
+      "reason": "`test`: adds 1 block, 2 fluids, worldgen, no recipe types."
+    },
+    "structure_generation_improver": {
+      "title": "Structure Generation Improver (SGI: Foundations!)",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: it changes what worldgen produces."
+    },
+    "structure_layout_optimizer": {
+      "title": "Structure Layout Optimizer",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (an optimization mod; only modernfix and ferritecore are light)."
+    },
+    "structurify": {
+      "title": "Structurify",
+      "tier": "full",
+      "integrates": [
+        "lithostitched",
+        "yungsapi"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, utility, worldgen)."
+    },
+    "struts": {
+      "title": "Strut Your Stuff (Struts)",
+      "tier": "test",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`test`: adds 1 block, no recipe types."
+    },
+    "supplementaries": {
+      "title": "Supplementaries",
+      "tier": "test",
+      "integrates": [
+        "amendments",
+        "bettercombat",
+        "biomesoplenty",
+        "create",
+        "curios",
+        "doubledoors",
+        "dynamictreesplus",
+        "emi",
+        "farmersdelight",
+        "framedblocks",
+        "immediatelyfast",
+        "jade",
+        "jei",
+        "sodium",
+        "suppsquared",
+        "waystones",
+        "xercapaint"
+      ],
+      "reason": "`test`: adds 427 items, 247 blocks, 1 fluid, 16 entity types, worldgen, no recipe types."
+    },
+    "suppsquared": {
+      "title": "Supplementaries Squared",
+      "tier": "test",
+      "integrates": [
+        "supplementaries"
+      ],
+      "reason": "`test`: adds 119 items, 118 blocks, no recipe types."
+    },
+    "surveyor": {
+      "title": "Surveyor Map Framework",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, utility)."
+    },
+    "tendon": {
+      "title": "Tendon",
+      "tier": "full",
+      "integrates": [
+        "geckolib"
+      ],
+      "reason": "`full`: client-only procedural IK animation mod."
+    },
+    "terrablender": {
+      "title": "TerraBlender",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "terralith": {
+      "title": "Terralith",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: its jar has worldgen data."
+    },
+    "terralith_no_structures": {
+      "title": "Terralith: No Structures",
+      "tier": "test",
+      "integrates": [
+        "terralith"
+      ],
+      "reason": "`test`: its jar has worldgen data, and it's a data-only add-on to a test-pack mod."
+    },
+    "terrastorage": {
+      "title": "Terrastorage",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (no Modrinth categories)."
+    },
+    "tooltipoverhaul": {
+      "title": "Tooltip Overhaul",
+      "tier": "full",
+      "integrates": [
+        "emi",
+        "glitchcore",
+        "jei",
+        "modernfix"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration, game-mechanics, utility)."
+    },
+    "trashslot": {
+      "title": "TrashSlot",
+      "tier": "full",
+      "integrates": [
+        "jei"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, management, utility)."
+    },
+    "trellis": {
+      "title": "Trellis",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: adds suite gardening and plant primitives."
+    },
+    "twilightforest": {
+      "title": "The Twilight Forest",
+      "tier": "test",
+      "integrates": [
+        "create",
+        "curios",
+        "emi",
+        "farmersdelight",
+        "jade",
+        "jei"
+      ],
+      "reason": "`test`: adds 660 items, 523 blocks, 80 entity types and worldgen; its 2 recipe types are not on the closed light list."
+    },
+    "underground_rivers": {
+      "title": "Underground Rivers",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "unium": {
+      "title": "Unium",
+      "tier": "full",
+      "integrates": [
+        "c2me",
+        "chunky",
+        "modernfix",
+        "balm",
+        "lithium",
+        "sodium",
+        "journeymap"
+      ],
+      "reason": "`full`: performance only, no content, blocks or recipes."
+    },
+    "walljump": {
+      "title": "Wall-Jump TXF",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, transportation)."
+    },
+    "watut": {
+      "title": "What Are They Up To (Watut)",
+      "tier": "full",
+      "integrates": [
+        "farmersdelight",
+        "iris"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: social, utility)."
+    },
+    "waystones": {
+      "title": "Waystones",
+      "tier": "test",
+      "integrates": [
+        "jade",
+        "journeymap",
+        "lithostitched"
+      ],
+      "reason": "`test`: adds 55 items, 44 blocks, worldgen, no recipe types."
+    },
+    "wits": {
+      "title": "WITS",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility)."
+    },
+    "world_preview": {
+      "title": "World Preview NeoForged",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids or entities. Its `data/c/worldgen/` files are preview colours and icons, not worldgen registries, so the worldgen rule for `test` is not meant to catch it; the author may decide otherwise."
+    },
+    "wover": {
+      "title": "WorldWeaver: New Dawn",
+      "tier": "test",
+      "integrates": [
+        "betternether",
+        "lithostitched",
+        "regions_unexplored",
+        "terrablender"
+      ],
+      "reason": "`test`: required by [BCLib](/mods/bclib.md), [BetterEnd](/mods/betterend.md) and [BetterNether](/mods/betternether.md), which are in the test pack."
+    },
+    "wunderlib": {
+      "title": "WunderLib: New Dawn",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [BCLib](/mods/bclib.md), [BetterEnd](/mods/betterend.md), [BetterNether](/mods/betternether.md) and [WorldWeaver](/mods/wover.md), which are in the test pack."
+    },
+    "xercapaint": {
+      "title": "Joy of Painting",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 10 items, 2 entity types, no recipe types."
+    },
+    "yeetusexperimentus": {
+      "title": "Yeetus Experimentus",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: utility, worldgen)."
+    },
+    "yet_another_config_lib_v3": {
+      "title": "YetAnotherConfigLib",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [Critters and Companions](/mods/crittersandcompanions.md), which is in the test pack."
+    },
+    "yungsapi": {
+      "title": "YUNG's API",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: required by [YUNG's Better Caves](/archive/mods-legacy/bettercaves.md), which is in the test pack."
+    },
+    "yungsbridges": {
+      "title": "YUNG's Bridges",
+      "tier": "test",
+      "integrates": [
+        "biomesoplenty"
+      ],
+      "reason": "`test`: adds worldgen, no recipe types."
+    },
+    "yungscavebiomes": {
+      "title": "YUNG's Cave Biomes",
+      "tier": "test",
+      "integrates": [
+        "jei"
+      ],
+      "reason": "`test`: adds 30 items, 26 blocks, 3 entity types, worldgen, no recipe types."
+    },
+    "zfastnoise": {
+      "title": "Fast Noise",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: adds no blocks, items, fluids or entities."
+    },
+    "zombieawareness": {
+      "title": "Zombie Awareness",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: adds 1 entity type (the invisible scent marker), no blocks, items or recipe types."
+    }
+  }
+}

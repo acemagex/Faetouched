@@ -242,7 +242,7 @@ function checkDocs(root, opts = {}) {
     const base = path.basename(relInK);
     const inArchive = relInK.startsWith('archive/') || relInK.startsWith('lessons/archive/');
     const isMaintainer = relInK.startsWith('maintainer/');
-    const isGeneratedCatalog = relInK.startsWith('reference/');
+    const isGeneratedCatalog = relInK.startsWith('reference/') || relInK.startsWith('generated/');
     const isIndex = base === 'index.md';
     const isLog = relInK === 'log.md';
     const isAgentsGuide = base === 'AGENTS.md';

@@ -5,22 +5,22 @@ description: The template and rules for a Mod concept, and how to add one when a
 tags: [knowledge, mods, maintenance]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T20:26:25Z }
-files: [../../tools/mod-meta.ps1, ../../tools/mods-index.ps1, ../../tools/check-mod-coverage.ps1, ../../reference/mod-meta.json]
+files: [../../tools/mod-meta.ps1, ../../tools/gen-docs-index.js, ../../tools/check-knowledge-v2.js, ../../reference/mod-meta.json]
 ---
 
 # The rule
 
-Every mod in [reference/modlist.csv](../../reference/modlist.csv), enabled or disabled, has its own Mod concept in [knowledge/mods/](/mods/index.md). Check it with:
+Every mod in [reference/modlist.csv](../../reference/modlist.csv), enabled or disabled, has its own Mod concept in [knowledge/mods/](/technical/mods/index.md). Check it with:
 
     powershell -ExecutionPolicy Bypass -File tools\check-mod-coverage.ps1
 
-A mod counts as covered when a concept's `resource` names its Modrinth or CurseForge project, or the first key of the concept's `mods` is one of its mod IDs. Some concepts also describe a group, e.g. [EMI](/mods/emi.md) covers JEI's role as well. The group member still has its own concept, which links back.
+A mod counts as covered when a concept's `resource` names its Modrinth or CurseForge project, or the first key of the concept's `mods` is one of its mod IDs. Some concepts also describe a group, e.g. [EMI](/technical/mods/core-and-tooling/emi.md) covers JEI's role as well. The group member still has its own concept, which links back.
 
 # Adding a mod
 
 1. Install it, then refresh the reference data ([refresh reference](/playbooks/refresh-reference.md)): `tools\modlist.ps1`, the dumps, then `tools\mod-meta.ps1`.
 2. Write `knowledge/mods/<primary-mod-id>.md` from the template below, using the mod's entry in [reference/mod-meta.json](../../reference/mod-meta.json). For a mixin mod, read its mixin targets with the Prism JDK's `javap -v -p -cp <jar> <class>` (`%APPDATA%\PrismLauncher\java\java-runtime-delta\bin\javap.exe`): `node tools/jar.js class` leaves out annotations, so `@Inject` targets and `cancellable` flags don't show (a researcher, 2026-11-26).
-3. Regenerate [the mods index](/mods/index.md): `powershell -ExecutionPolicy Bypass -File tools\mods-index.ps1`. It groups concepts by category tag (deprecated ones under Disabled) and reuses each `description`; never edit the index by hand.
+3. Regenerate [the mods index](/technical/mods/index.md): `powershell -ExecutionPolicy Bypass -File tools\mods-index.ps1`. It groups concepts by category tag (deprecated ones under Disabled) and reuses each `description`; never edit the index by hand.
 4. Run `check-knowledge.ps1` and `check-mod-coverage.ps1`.
 
 When a mod is **disabled**, set its concept's `status` to `deprecated` and add a `# Why it's disabled` section. Don't delete it. When it's **removed**, do the same and note the removal.
@@ -125,7 +125,7 @@ Body sections, in this order:
 - `# Role in the pack`: only what the knowledge base already decides. Read [the vision](/vision/pack-vision.md), [systems](/gameplay/index.md) and [decisions](/decisions/index.md).
   - For a library, say which pack mods need it.
   - If nothing is decided, write exactly: "No pack-specific role decided yet." Never invent design.
-  - Mods covered by a group concept link back to it: jei → [EMI](/mods/emi.md); kubejs_create and ponderjs → [KubeJS](/mods/kubejs.md); numismaticsutils → [Numismatics](/archive/mods-legacy/numismatics.md); mmrcreate → [MMR](/archive/mods-legacy/modular-machinery-reborn.md) (both disabled 2026-11-20).
+  - Mods covered by a group concept link back to it: jei → [EMI](/technical/mods/core-and-tooling/emi.md); kubejs_create and ponderjs → [KubeJS](/technical/mods/core-and-tooling/kubejs.md); numismaticsutils → [Numismatics](/archive/mods-legacy/numismatics.md); mmrcreate → [MMR](/archive/mods-legacy/modular-machinery-reborn.md) (both disabled 2026-11-20).
 - `# Dependencies`:
   - **Requires**, **Required by** and **Optional / integrates with**, each linking the other mod's concept (`/mods/<key>.md`).
   - An ID that's bundled in the jar (`nested_jars`) or not in the pack is written in plain text with that note.

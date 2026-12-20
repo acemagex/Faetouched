@@ -7,7 +7,7 @@ updated: 2026-12-20
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
-  - knowledge/apis/suite-cantrip.md
+  - knowledge/technical/suite-bridges/suite-cantrip.md
 relates_to:
   - suite/cantrip/docs/index.md
   - knowledge/gameplay/enchanting-and-mining.md
@@ -16,7 +16,7 @@ relates_to:
 
 # Magic (Faetouched Pack Design)
 
-Faetouched's pack-level magic gameplay design built over **Cantrip `0.5.0`** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../apis/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
+Faetouched's pack-level magic gameplay design built over **Cantrip `0.5.0`** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
 
 ## Alignment With Built `Cantrip 0.5.0` (Staff Redesign, 2026-12-15/16)
 
@@ -36,7 +36,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 - **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at `#cantrip:recharge_sites` (workstations/shrines), or via items/triggers.
 - **Unforgiving sandbox combat ethos (author call, 2026-12-10/11):**
   - **Zero-charge hard lockout:** An empty spell simply cannot cast until recharged (no weak fallback attack).
-  - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Keeper Wisps and Easy NPCs ([Cantrip Pack Integration](../apis/suite-cantrip.md)).
+  - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Keeper Wisps and Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
   - **Full scope (`A + B + C`):** Combat spells, exploration/builder utility spells, and block-moving/breaking world spells are all in scope.
   - **Hurt invulnerability:** Spell damage can bypass vanilla i-frames where needed for multi-hit builds.
 - **Rift Wizard 3 clean-room IP policy (mandatory):** Magic is mechanically inspired by *Rift Wizard 3* (build-defining upgrades, synergistic triggers, counter-play enemy archetypes), **never copied**.

@@ -49,4 +49,4 @@ body:
       options:
         - label: Confirmed whether the mod (or an equivalent) is already listed in `reference/modlist.csv`
         - label: Checked for recipe, loot, or worldgen overlaps with existing pack systems
-        - label: Noted any required `knowledge/mods/<mod>.md` update if this is a pillar or configured mod
+        - label: Noted any required `knowledge/technical/mods/<group>/<mod>.md` update if this is a pillar or configured mod (and `reference/testpack-tiers.json` tier)

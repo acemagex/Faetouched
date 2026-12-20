@@ -96,7 +96,7 @@ sources:
 
 # Two model kinds for Multiblocked2
 
-Each machine state takes a block model or a GeckoLib model ([MBD2 machines](/apis/mbd2-machines.md) "Rendering").
+Each machine state takes a block model or a GeckoLib model ([MBD2 machines](/technical/mbd2/mbd2-machine-design.md) "Rendering").
 
 **Java block models** (baked, cheap; for parts and machines players build many of):
 - Elements must stay inside -16..32 on every axis,[^mcp] and an element rotates on one axis by -45, -22.5, 0, 22.5 or 45 degrees only (the game rejects other angles).[^nf] Larger formed-state models get split into one model per block (Group Exporter, below).
@@ -109,7 +109,7 @@ Each machine state takes a block model or a GeckoLib model ([MBD2 machines](/api
 - GeckoLib 4.9.3 has no bezier easing: don't use bezier keyframes, or turn on the plugin's "Bake in bezier keyframes". The blockbench-mcp GeckoLib validator follows GeckoLib 5.5, so its pass doesn't prove a model loads on 4.9.3.[^gl][^mcp]
 - GeckoLib takes one texture per model; Texture Stitcher merges several.
 - Glow: MBD2's "Use Glowing Layer" reads a second texture `<texture>_glowmask.png` beside the main one, which the author draws.[^gl][^mbd2]
-- With MBD2's "Schedule State Animation" on, each animation is named exactly like its machine state. Instruction keyframes fire MBD2's custom keyframe event on the client, the likely hook for [Photon](/mods/photon.md) effects (untested).[^mbd2]
+- With MBD2's "Schedule State Animation" on, each animation is named exactly like its machine state. Instruction keyframes fire MBD2's custom keyframe event on the client, the likely hook for [Photon](/technical/mods/content-and-qol/photon.md) effects (untested).[^mbd2]
 
 **Creatures without Blockbench open:** `node tools/mob-export.js <mob>` writes a creature's geometry, animations and glow from its `.bbmodel` and `<mob>.mob.json` (the manifest's fields are at the top of the tool), and `--check` compares them with the files on disk. Its walk is the same, value for value, as the one Blockbench's GeckoLib plugin compiled from the Leshy (`node tools/test-mob-export.js`). It writes box UVs and cubes only, and refuses bezier keys and Molang.
 
@@ -138,7 +138,7 @@ From the B-054 benchmark (2026-11-24 and 25): 16 runs of the Tailor from one bri
 
 # Stave patterns
 
-The author models the staff designs himself (his word, 2026-12-14). A stave pattern is the mask of cells `stint:carve` keeps ([Stint's contract](/apis/suite-stint.md), "The workpiece is a mask of cells"), 16 cells to a block, and a guide's boxes are half-open `{x0, y0, z0, x1, y1, z1}` in cells, which is a Blockbench cube's `from` and `to` as they stand. So a pattern is a Java Block/Item project of unrotated cubes on whole numbers.
+The author models the staff designs himself (his word, 2026-12-14). A stave pattern is the mask of cells `stint:carve` keeps ([Stint's contract](/technical/suite-bridges/suite-stint.md), "The workpiece is a mask of cells"), 16 cells to a block, and a guide's boxes are half-open `{x0, y0, z0, x1, y1, z1}` in cells, which is a Blockbench cube's `from` and `to` as they stand. So a pattern is a Java Block/Item project of unrotated cubes on whole numbers.
 
 - **The template:** `art/blockbench/staves/stave-template.bbmodel`, written by a script in the 5.0 file shape of the NPC projects: one example shaft, and a locked, unexported frame of thin bars round a 16 by 32 by 16 log with a ring at one block. Its rules for the author are in [the folder's README](../../art/blockbench/staves/README.md).
 - **The check:** `node tools/stave-boxes.js <file.bbmodel> [--size x,y,z]` fails on a cube off the whole numbers, rotated, inflated, outside the log, or a pattern in more than one piece, and otherwise prints `{"boxes": [...]}` for a guide. Cubes that are not exported, or sit under a group that is not, are left out.
@@ -171,7 +171,7 @@ The same repository has a stdio server that edits `.bbmodel` files without Block
 
 - Does MBD2 load a GeckoLib model from `kubejs/assets` when its resource location is typed in? Its file picker only browses `minecraft/ldlib2/assets/<namespace>/`, which is outside git.
 - Do Sodium and Iris (with shaders) honour `neoforge_data` light on block-model faces?
-- Does MBD2's GeckoLib renderer work on GeckoLib 4.9.3 (built against 4.8.4)? Shared with [Multiblocked2](/mods/mbd2.md).
+- Does MBD2's GeckoLib renderer work on GeckoLib 4.9.3 (built against 4.8.4)? Shared with [Multiblocked2](/technical/mods/core-and-tooling/mbd2.md).
 - Does Blockbench's own Flip rename left and right parts (a session's note, 2026-11-22), or could it replace a mirror script?
 
 [^mcp]: blockbench-mcp README, `headless/README.md` (tools, limits, rendering) and `server/net.ts`/`net-security.ts` (loopback listen and Host checks) at v1.10.1; GeckoLib tool conditions and the 5.5 basis from a research subagent's read of the source, 2026-11-20.

@@ -1,0 +1,53 @@
+---
+title: "Lode (Faetouched Pack Integration)"
+summary: "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/lode/gradle.properties
+  - minecraft/kubejs/data/faetouched/lode/**
+  - minecraft/kubejs/server_scripts/faetouched_dowsing.js
+depends_on:
+  - suite/lode/docs/index.md
+---
+
+# Lode (Pack Integration)
+
+Lode (`lode`, package `dev.acemagex.lode`, version `0.2.3`, requiring Heddle `>= 0.10.0`) replaces vanilla ore features for Faetouched's stint-worked veins and provides attuned dowsing rods.
+
+> **Canonical standalone technical docs:** [suite/lode/docs/index.md](../../../suite/lode/docs/index.md) ([README](../../../suite/lode/README.md)).
+> **Archived v1 build diary & playtest log:** [archive/suite-v1-mods/lode.md](../../archive/suite-v1-mods/lode.md) and [archive/suite-v1-testing/lode/testing.md](../../archive/suite-v1-testing/lode/testing.md).
+
+## Canonical Documentation Map (`suite/lode/docs/`)
+
+| Area | Canonical Docs |
+|---|---|
+| Architecture & rod mechanics | [architecture.md](../../../suite/lode/docs/architecture.md) |
+| Data formats & testing | [data-formats.md](../../../suite/lode/docs/data-formats.md), [testing.md](../../../suite/lode/docs/testing.md) |
+
+## Faetouched Pack Ore & Rod Files
+
+- **Ore veins (`minecraft/kubejs/data/faetouched/lode/vein/`):**
+  - `tin.json` — `faetouched:tin_vein` in `#minecraft:stone_ore_replaceables`, `1` chunk in `6`, Y `8`–`80`, `8`–`48` blocks (typical `28`), `#minecraft:is_overworld`.
+  - `deepslate_tin.json` — `faetouched:deepslate_tin_vein` in `#minecraft:deepslate_ore_replaceables`, `1` chunk in `8`, Y `-48`–`0`, `8`–`48` blocks (typical `28`), `#minecraft:is_overworld`.
+- **Dowsing rod (`minecraft/kubejs/data/faetouched/lode/rod/tin.json`):** Attunes `lode:dowsing_rod` to both tin vein files at horizontal `range: 64`, `close: 8`, `blend: 6` (ignoring depth; dropping worked veins).
+- **Placeholder recipe (`minecraft/kubejs/server_scripts/faetouched_dowsing.js`):** `faetouched:lode/dowsing_rod_tin` — shapeless, `2` sticks + `1` tin ingot. Both the attuned tin rod and bare `lode:dowsing_rod` appear in EMI (EMI applies removals after additions).
+
+## Measured Rarity & Generation Cost (2,304 New Chunks)
+
+| Seed & Tier | Veins / Chunk (`0.292` target) | Mean / Chunk | Worst Chunk |
+|---|---|---|---|
+| `1166` (test, ocean + Abyssal Chasm) | `0.153` (`52%`) | `84–87 µs` | `7.4–11.8 ms` |
+| `2024` (test, land) | `0.291` (`100%`) | `90 µs` | `15.3 ms` |
+| `31337` (test) | `0.279` (`96%`) | `88 µs` | `31.5 ms` |
+| `2024` (full + C2ME) | `0.291` (`100%`) | `122 µs` | `23.9 ms` |
+
+- **Ocean & Alex's Caves shortfall (`seed 1166`):** Measured on author call — `65%` ocean (`47%` water in the tin band) and `40%` Alex's Caves Abyssal Chasm rock (excluded from `#minecraft:is_overworld` and stone hosts). Author decision (2026-12-13): keep current rates and add cave-biome host-rock ores later rather than forcing starts inside sparse columns.
+- **Author calls:** Veins spawn sealed in solid rock (`cover: 1`) so players dig for ores; Enderman Overhaul cave endermen opening veins after placement is accepted; `tries: 20` search budget kept.
+
+## Placeholder Art to Replace (Author-Owned)
+
+Under `suite/lode/src/main/resources/assets/lode/`:
+- `textures/item/dowsing_rod.png`, `textures/item/dowsing_rod_held.png`
+- `models/item/dowsing_rod.json`, `models/item/dowsing_rod_held.json`

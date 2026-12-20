@@ -83,7 +83,7 @@ For a cell of `L` layers ("ahead" = up for rising, down for sinking):
 
 - **`faetouched:gas_permeable`:** Defined in server tags as `#minecraft:leaves`, `#minecraft:fences`, `#c:chains`, `#c:glass_panes` (glass panes leak), `minecraft:iron_bars`, and `minecraft:scaffolding`. Cached per state.
 - **Unlimited runs (safety cap 64):** Straight moves, spreads, density swaps, flow searches, pressure BFS, and wake-ups all cross runs up to `GAS_PERMEABLE_MAX = 64` blocks in one step. Diagonal moves treat permeable blocks as solid.
-- **Host-block gaslogging & crops:** Settling gas inside host blocks is **unbuilt in KubeJS and remains open for Phase 3a [Effluvia](../suite-roadmap/effluvia.md)** (author call, 2026-12-20). Liquid crops use AgriCraft's fluidlogging with settled condensate fluids; gases affect [AgriCraft](../../mods/agricraft.md) crops from beneath the soil.
+- **Host-block gaslogging & crops:** Settling gas inside host blocks is **unbuilt in KubeJS and remains open for Phase 3a [Effluvia](../suite-roadmap/effluvia.md)** (author call, 2026-12-20). Liquid crops use AgriCraft's fluidlogging with settled condensate fluids; gases affect [AgriCraft](../../technical/mods/content-and-qol/agricraft.md) crops from beneath the soil.
 
 ## Sources
 

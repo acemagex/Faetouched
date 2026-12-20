@@ -7,8 +7,8 @@ supersedes: knowledge/archive/decisions/0003-factories-use-mmr.md
 updated: 2026-12-20
 relates_to:
   - knowledge/gameplay/factories.md
-  - knowledge/apis/mbd2-machines.md
-  - knowledge/apis/mbd2-file-format.md
+  - knowledge/technical/mbd2/mbd2-machine-design.md
+  - knowledge/technical/mbd2/mbd2-file-format.md
 ---
 
 # 0013 Factories Use Multiblocked2
@@ -26,7 +26,7 @@ Factory machines need state-driven custom models and animations ([factories](../
 ## Consequences
 
 - Animated GeckoLib models draw every frame, so reserve full animation for showpiece machines rather than dozens of duplicate blocks.
-- Filler-block tier bonuses fire on block counts (not tags), and three former MMR built-ins (block edits, XP outputs, loot/command outputs) move to KubeJS scripts ([MBD2 machines](../apis/mbd2-machines.md)).
+- Filler-block tier bonuses fire on block counts (not tags), and three former MMR built-ins (block edits, XP outputs, loot/command outputs) move to KubeJS scripts ([MBD2 machines](../technical/mbd2/mbd2-machine-design.md)).
 - LDLib2 is now installed as a hard dependency.
 
 ## Revisit If

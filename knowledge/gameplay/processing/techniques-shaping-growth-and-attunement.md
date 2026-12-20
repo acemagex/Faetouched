@@ -8,7 +8,7 @@ depends_on:
   - knowledge/gameplay/processing/index.md
 relates_to:
   - knowledge/gameplay/processing/techniques-extraction-and-thermal.md
-  - knowledge/apis/suite-qualia.md
+  - knowledge/technical/suite-bridges/suite-qualia.md
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
 ---
 
@@ -42,11 +42,11 @@ Part of [Processing Techniques](index.md). Continues from [Extraction, Binding &
 ## Charging & Attunement (6)
 
 38. **Magnetization:** Imparting pull to one placed block by contact with an attraction source. *Chain:* **`create:item_application` with `keep_held_item`** onto a placed block (Deployer automates in world; distinct from Catalyst Multiplication's cluster spread). *Hand:* right-clicking source block with item (block right-click script).
-39. **Lunar Activation:** Works strictly by clear moonlight. *Chain:* **MBD2 recipe with KubeJS condition checking night time (`getDayTime() % 24000`), clear weather, and `level.moonPhase`** (or `Hand and Hearth` process site). *Yields:* moon phase / full-moon grade stamped via MBD2 output / [Qualia](../../apis/suite-qualia.md).
+39. **Lunar Activation:** Works strictly by clear moonlight. *Chain:* **MBD2 recipe with KubeJS condition checking night time (`getDayTime() % 24000`), clear weather, and `level.moonPhase`** (or `Hand and Hearth` process site). *Yields:* moon phase / full-moon grade stamped via MBD2 output / [Qualia](../../technical/suite-bridges/suite-qualia.md).
 40. **Solar Activation:** Works strictly under open daytime sky. *Chain:* **any basin recipe requiring a `"sunlight"` heat** (daytime + open sky via Create Heat JS).
 41. **Storm Charging:** Charged by lightning during thunderstorms. *Chain:* **MBD2 recipe requiring thunder weather + lightning rod in structure**, spawning a bolt via KubeJS (`level.spawnLightning`) on completion. *World:* bolt strikes the rod. *Hand:* work placed beside a lightning rod charges on natural lightning (`EntityEvents.spawned`).
 42. **Sympathetic Resonance:** Linked twins crafted together act on one another. *Chain:* **KubeJS crafting recipe producing a pair (`replaceIngredient` leaves twin) stamped with a shared link ID (`modifyResult`)**; MBD2 KubeJS recipe script validates matched pairs.
-43. **Synthesis Inheritance:** Input qualities propagate and stack across multi-step chains. *Chain:* **[Qualia](../../apis/suite-qualia.md) (`0.9.1`) carry rules + MBD2 / KubeJS `modifyResult` / `minecraft:crafting_transmute` / smithing table** (plus future [Create Compatibility Mod](../suite-roadmap/deferred-and-compat.md) carry hooks for Create machines). *Hand:* smithing table.
+43. **Synthesis Inheritance:** Input qualities propagate and stack across multi-step chains. *Chain:* **[Qualia](../../technical/suite-bridges/suite-qualia.md) (`0.9.1`) carry rules + MBD2 / KubeJS `modifyResult` / `minecraft:crafting_transmute` / smithing table** (plus future [Create Compatibility Mod](../suite-roadmap/deferred-and-compat.md) carry hooks for Create machines). *Hand:* smithing table.
 
 ## Shared Machines at a Glance
 

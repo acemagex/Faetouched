@@ -18,7 +18,7 @@ Faetouched-specific gameplay designs for Metallurgy/Smithing, Equipment Care & C
 
 ## 1. Metallurgy & Smithing
 
-- **Metal Qualia (no artificial 2-axis cap):** Metal stock and forged parts carry variable [Qualia](../../apis/suite-qualia.md) modeled on Textiles' depth:
+- **Metal Qualia (no artificial 2-axis cap):** Metal stock and forged parts carry variable [Qualia](../../technical/suite-bridges/suite-qualia.md) modeled on Textiles' depth:
   - **Stock axes:** `Purity` and `Origin` (with mixing collapsing to the lowest grade via Qualia combine rules).
   - **Forged-part axes:** `Temper` (visually read from oxide surface colour, with text accessibility parity), `Work` (`cast` / `wrought` / `folded`), and `Infusion`.
 - **The Iron Shadow (spatial factory puzzle):** Cold-iron blocks radiate a spatial field (via planned Heddle rooms/fields in Phase 4) that **stills nearby fae processes**, splitting late-game bases into a hard cold-iron side and a soft fae side.

@@ -24,7 +24,7 @@ node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java s
 
 ## Documentation Home
 
-Each suite mod's **canonical technical documentation** lives inside `suite/<mod>/README.md` and `suite/<mod>/docs/` alongside its code and schemas. Do not create duplicate API docs under `knowledge/apis/`; update `suite/<mod>/docs/` directly and link to it from `knowledge/`.
+Each suite mod's **canonical technical documentation** lives inside `suite/<mod>/README.md` and `suite/<mod>/docs/` alongside its code and schemas. Do not duplicate API docs under `knowledge/technical/`; keep only thin pack-integration bridges in `knowledge/technical/suite-bridges/` and link to `suite/<mod>/docs/`.
 
 ## Testing Pitfall
 

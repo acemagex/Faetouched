@@ -13,8 +13,8 @@ depends_on:
 relates_to:
   - knowledge/vision/pack-vision.md
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
-  - knowledge/apis/mbd2-machines.md
-  - knowledge/apis/mbd2-file-format.md
+  - knowledge/technical/mbd2/mbd2-machine-design.md
+  - knowledge/technical/mbd2/mbd2-file-format.md
 ---
 
 # Factories
@@ -46,18 +46,18 @@ Settled by the author (2026-10-22 & 2026-10-23):
 
 Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 2026-12-19):
 
-- **Use [Multiblocked2](../mods/mbd2.md) (`21.1.3` + LDLib2 `2.2.51` + Photon `2.2.13`)** for any machine that is **recipe-shaped and only needs to run while chunk-loaded** — including both large factory modules and smaller animated kinetic machines (such as textile scutchers, hacklers, fulling mills, and Jacquard looms).
+- **Use [Multiblocked2](../technical/mods/core-and-tooling/mbd2.md) (`21.1.3` + LDLib2 `2.2.51` + Photon `2.2.13`)** for any machine that is **recipe-shaped and only needs to run while chunk-loaded** — including both large factory modules and smaller animated kinetic machines (such as textile scutchers, hacklers, fulling mills, and Jacquard looms).
 - **Use planned [Hand and Hearth](suite-roadmap/hand-and-hearth.md)** for interactive or world-process blocks needing **multiple clickable parts, player-read physical states, or progression while unloaded**.
 
 ## Implementation Architecture (`Multiblocked2` + `Create`)
 
 > **Build status:** Four single-block MBD2 JSON specs exist in `mbd2/machines/` (`gas_vent.json` live, plus 3 test-world specs `h4_machine`, `h12_machine`, `spike_machine`). **No multiblock factory module has been built yet** (`B-004` vertical slice unbuilt), and `tools/mbd2-gen.js` currently generates `.cm` (Create kinetic single-block) and `.sm` (plain single-block) files only — `.mb` multiblock pattern serialization is not yet implemented.
 
-- **Text-generated specs:** Machine definitions live as JSON specs in git compiled to MBD2 plain-NBT files by `tools/mbd2-gen.js`, never hand-edited in the in-game GUI ([MBD2 file format](../apis/mbd2-file-format.md), [MBD2 kinetic machines](../apis/mbd2-kinetic.md)).
+- **Text-generated specs:** Machine definitions live as JSON specs in git compiled to MBD2 plain-NBT files by `tools/mbd2-gen.js`, never hand-edited in the in-game GUI ([MBD2 file format](../technical/mbd2/mbd2-file-format.md), [MBD2 kinetic machines](../technical/mbd2/mbd2-kinetic.md)).
 - **Fillers & tier modifiers:** Filler slots match tags (any block state counts). Tier thresholds use block-count recipe modifiers with explicit block lists generated ahead of time from tag dumps (since MBD2 loads before tags). Fixed thresholds (e.g., *"8 tier-2 fillers: +20% speed"*) need no runtime script; continuous per-slot bonuses need a KubeJS recipe-modify script.
 - **Core machines, layers & power:** Real logistics blocks and the core machine match by block alone (so running millstones and full hoppers stay formed). Bigger frames use repeatable layers; throughput scales via `max_parallel`; power runs natively on Create stress and RPM.
-- **Block requirements & world effects:** Unlike retired MMR, MBD2 has no built-in structure block edits, XP outputs, or command/loot outputs — a shared data-driven KubeJS recipe-event script handles them ([MBD2 machines](../apis/mbd2-machines.md)).
-- **Data-component & Qualia outputs (verified):** Default MBD2 recipe builders strip item components unless copied, but **KubeJS MBD2 hooks and live [Qualia](../apis/suite-qualia.md) (`0.9.1`) MBD2 carry rules reliably write components onto both item and fluid outputs** (verified in `b2_machine_stamps_output.js` and `h4_machine.json`).
+- **Block requirements & world effects:** Unlike retired MMR, MBD2 has no built-in structure block edits, XP outputs, or command/loot outputs — a shared data-driven KubeJS recipe-event script handles them ([MBD2 machines](../technical/mbd2/mbd2-machine-design.md)).
+- **Data-component & Qualia outputs (verified):** Default MBD2 recipe builders strip item components unless copied, but **KubeJS MBD2 hooks and live [Qualia](../technical/suite-bridges/suite-qualia.md) (`0.9.1`) MBD2 carry rules reliably write components onto both item and fluid outputs** (verified in `b2_machine_stamps_output.js` and `h4_machine.json`).
 - **Additive frame + filler looks:** While formed, filler slots swap to proxies rendering each filler's formed model synchronized to controller state (GeckoLib animations + Photon VFX supported), so required models add (`frames + fillers × roles`) instead of multiplying. Cross-filler connected textures are not possible this way.
 - **Create schematics & previews:** Create `6.0.10` loads server schematics from `schematics/uploaded/` and client files from `schematics/`. Previews can use MBD2's LDLib2 in-world preview + EMI plugin, Patchouli multiblock ghosts (`StringStateMatcher$TagMatcher`), or PonderJS `structureName` scenes.
 

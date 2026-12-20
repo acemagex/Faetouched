@@ -98,6 +98,32 @@
 - [Lessons: Pack Visualizer](knowledge/lessons/visualizer.md): Path-scoped Vite, ELK worker, d3-zoom, React Flow, Tailwind watch, and worktree type-checking traps.
 - [Lessons: Worldgen & Biomes](knowledge/lessons/worldgen.md): Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps.
 
+## Technical Reference (v2)
+
+- [Create & Mod Scripting Hooks](knowledge/technical/scripting/create-and-mod-hooks.md): KubeJS Create, Diesel Generators, Create Heat JS functional heat API, MBD2 hook summary, Amendments/PonderJS/AgriCraft/Fan APIs, and world-interaction...
+- [KubeJS Events & Recipes](knowledge/technical/scripting/kubejs-events-and-recipes.md): Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.
+- [KubeJS GUIs & Block Entities](knowledge/technical/scripting/kubejs-gui-and-blocks.md): KubeJS 7 block builders, scripted block entities, openInventoryGUI vs openChestGUI, screen sweeps, and InventoryAttachment registration traps.
+- [Live Pack Recipe Types](knowledge/technical/scripting/recipe-types.md): Every live recipe type in Faetouched, machine ownership, KubeJS schema vs event.custom support, disabled-station flags, and non-recipe-driven machines.
+- [MBD2 File Format & Generator](knowledge/technical/mbd2/mbd2-file-format.md): Plain-NBT container rules for .sm/.mb/.cm/.rt files, LDLib2 persistence traps, tools/mbd2-gen.js validation checks, and minimal .cm template.
+- [MBD2 Kinetic Machines](knowledge/technical/mbd2/mbd2-kinetic.md): Create kinetic .cm machines in Multiblocked2: kineticMachineSettings, shaft faces, wrenching, stress/RPM, Flywheel rotating models, and KubeJS ticking.
+- [MBD2 KubeJS & Testing](knowledge/technical/mbd2/mbd2-kubejs-and-testing.md): Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
+- [MBD2 Machine Design](knowledge/technical/mbd2/mbd2-machine-design.md): Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
+- [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
+- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
+- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.
+- [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
+- [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
+- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.
+- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
+- [Tendon (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-tendon.md): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.
+- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
+- [Curated Third-Party Mods](knowledge/technical/mods/index.md): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
+- [Core & Tooling Mods](knowledge/technical/mods/core-and-tooling/index.md): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).
+- [Worldgen Mods](knowledge/technical/mods/worldgen/index.md): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
+- [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
+- [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
+- [Performance & Rendering Mods](knowledge/technical/mods/performance/index.md): Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).
+
 ## Custom Mod Suite Docs
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
@@ -128,7 +154,8 @@
 
 ## Reference & Machine-Readable Data
 
-- [Mod Catalog](knowledge/reference/mod-catalog.md): Complete list of installed and disabled mods with versions and links to curated mod docs.
+- [Mod Catalog](knowledge/generated/mod-catalog.md): Complete list of installed and disabled mods with versions and links to curated mod docs.
 - [Decision & Change Timeline (JSON)](knowledge/timeline.json): Machine-readable chronological ledger of architectural decisions, proposals, and milestones.
 - [Mod Manifest CSV](reference/modlist.csv): Authoritative CSV of every mod ID, version, and enabled state.
+- [Test-Pack Tier Assignments (JSON)](reference/testpack-tiers.json): Authoritative light/test/full tier assignments for all enabled mods.
 - [Confirmed Extra Registry IDs](reference/dumps/extra-ids.txt): Hand-confirmed IDs supplementing the game registry dumps.

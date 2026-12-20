@@ -53,7 +53,7 @@ Settled author principle (2026-11-18): *"Start by making `x` with `y`. Later, un
 - Rather than obsoleting early machines with flat tier-2 replacements, later tiers and cross-craft chains attach **modulators** to those standing processes.
 - Every modulator specifies three elements:
   1. **Kind (7 types):** `material`, `structure`, `module`, `process`, `place`, `condition`, or `tool`.
-  2. **Mechanical change:** New output, better yield ratio, higher [Qualia](../../apis/suite-qualia.md) band, or altered product form.
+  2. **Mechanical change:** New output, better yield ratio, higher [Qualia](../../technical/suite-bridges/suite-qualia.md) band, or altered product form.
   3. **New complication:** A gas byproduct to vent/scrub, a consumed vessel, a strict timing window, an environmental condition, or a secondary reagent supply.
 
 ## Automated Graph & Chain Invariants (`prototypes/professions/`)

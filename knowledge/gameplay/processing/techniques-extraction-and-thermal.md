@@ -9,8 +9,8 @@ depends_on:
 relates_to:
   - knowledge/gameplay/gases/index.md
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
-  - knowledge/apis/create-heat-js.md
-  - knowledge/apis/kubejs-hooks.md
+  - knowledge/technical/scripting/create-and-mod-hooks.md
+  - knowledge/technical/scripting/kubejs-events-and-recipes.md
 ---
 
 # Processing — Extraction, Binding & Thermal (24 Techniques)
@@ -49,7 +49,7 @@ Processes that *are* their machine's native function and may remain plain recipe
 
 ## Heat & Cold (5)
 
-20. **Graded Heating:** Material steps through several exact temperature bands in sequence. *Chain:* **multiple basin steps, each requiring one exact heat level** (Create Heat JS exact-match heats) with transitional intermediates. *Yields:* skipped steps yield slag; each step outputs its fixed grade data (or [Qualia](../../apis/suite-qualia.md) band).
+20. **Graded Heating:** Material steps through several exact temperature bands in sequence. *Chain:* **multiple basin steps, each requiring one exact heat level** (Create Heat JS exact-match heats) with transitional intermediates. *Yields:* skipped steps yield slag; each step outputs its fixed grade data (or [Qualia](../../technical/suite-bridges/suite-qualia.md) band).
 21. **Cold Metal Processing:** Material worked cold where heat ruins it. *Chain:* crushing → **mixing needing a `"cold"` heat** (cold blocks or pooled live `rime` gas; smelting/blasting gives slag). *Hand:* Diesel Generators cold-hammering (`createdieselgenerators:hammering`).
 22. **Annealing:** Slow heating and controlled cooling softens hard material. *Chain:* bulk fan smoking → **warm piece rests on an annealing bed (`Hand and Hearth` / script block releasing annealed work after cooldown)**. *Requires:* bed kept dry; early removal yields brittle work. *Hand:* `minecraft:campfire_cooking` → annealing bed.
 23. **Cementation:** Material packed in reagent inside a sealed heated vessel absorbs it through the surface. *Chain:* milling packing → **sealed heated vessel (`Hand and Hearth` / script host) converting slowly**. *Requires:* heat below; opening early resets timer.

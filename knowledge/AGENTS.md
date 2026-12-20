@@ -21,10 +21,9 @@ node tools/doc-health.js               # Wiki lint report (oversized docs, stale
 | `world/` | Worldgen, dimensions, structures, creatures, boss guardians, folklore | Living v2 (`covers:` drift-bound) | ≤ 12 KB (cap 16 KB) |
 | `decisions/` | Active Architectural Decision Records (**why**) | **Immutable** (superseded ADRs move to `archive/decisions/`) | 1–5 KB (cap 6.5 KB) |
 | `lessons/` | Categorized core & path-scoped agent traps (source of `.agents/rules/` + `.claude/rules/`) | Living v2 (`tools/agents-rules.js`) | ≤ 12 KB (cap 16 KB) |
-| `apis/` | Scripting hooks, MBD2 formats, thin pack bridges to `suite/*/docs/` | Migrating to `technical/` in Wave 4 | 3–12 KB |
-| `mods/` | Curated notes for **pillar/customized 3rd-party mods only** | Migrating to `technical/` in Wave 4 | 2–6 KB |
+| `technical/` | Scripting APIs (`scripting/`), Multiblocked2 (`mbd2/`), suite pack bridges (`suite-bridges/`), and 51 curated third-party mods (`mods/<group>/`) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 2–12 KB |
+| `generated/` | Auto-generated manifests (`mod-catalog.md`) written by `tools/gen-docs-index.js` | Generated (`kind: generated`) | Generated |
 | `playbooks/` | Contributor how-to guides | Migrating to `guides/` in Wave 5 | 3–12 KB |
-| `reference/` | Auto-generated catalogs (`mod-catalog.md`) | Generated (`gen-docs-index.js`) | Generated |
 | `maintainer/` | Maintainer-local tooling & multi-agent ops | Maintainer-only | Separate from contributor docs |
 | `archive/` | Cold storage: archived proposals, set-aside designs, historical logs, v1 snapshots | Append-only, **never auto-loaded**, preserved publicly for history & `timeline.json` | Unlimited |
 
@@ -33,5 +32,5 @@ node tools/doc-health.js               # Wiki lint report (oversized docs, stale
 1. **Present tense only in live docs:** Never append `# Phase 3 built (2026-10-28)` build diaries to specs or ADRs. Refactor the canonical page in place; git history and `archive/` keep the past.
 2. **Concise frontmatter:** Keep `summary` / `description` to **one sentence (≤ 160 chars)**. Put `date: YYYY-MM-DD` (and `supersedes` / `superseded_by` when applicable) on decisions and proposals so `knowledge/timeline.json` stays complete.
 3. **No citation walls at the top:** Keep YAML frontmatter lean; link detailed jar/bytecode forensics in `reference/research/` or a footer section instead of 70-line `sources:` headers.
-4. **One canonical home:** Suite mod specs belong in `suite/<mod>/docs/`, not duplicated in `knowledge/apis/` or `knowledge/mods/`.
+4. **One canonical home:** Suite mod specs belong in `suite/<mod>/docs/`, linked via thin bridges in `knowledge/technical/suite-bridges/`; do not duplicate them into curated mod notes.
 5. **Tasks live on GitHub Issues, not `backlog.md`:** Use GitHub Issues and the Project board for active work tracking. `now.md` stays a ≤ 30-line executive focus snapshot.

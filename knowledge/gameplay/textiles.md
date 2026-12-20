@@ -24,7 +24,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
 1. **Layered processing:** Every stage works in **layers** — up to 8 layers condense into one full block.
 2. **Specialty harvest:** Items are obtained only by harvesting layers or blocks with **shears** or another specialty tool.
 3. **Direct machine handoff:** One machine's output can feed straight into a compatible next machine, skipping manual shearing.
-4. **Graded products:** Every textile product carries a **grade** and a **quality** (implemented via [Qualia](../apis/suite-qualia.md)), stacking only when identical.
+4. **Graded products:** Every textile product carries a **grade** and a **quality** (implemented via [Qualia](../technical/suite-bridges/suite-qualia.md)), stacking only when identical.
 
 ## The Six Fibre Chains
 
@@ -62,7 +62,7 @@ Variety lives in Qualia/item data rather than thousands of registry IDs:
 | Axis | Representation | Registry Cost |
 |---|---|---|
 | Material (`flax`, `wool`, `thistledown`, `moon silk`, `sea silk`, `gold`) × Stage (`fibre`, `tow`, `thread`, `fabric`) | Real items + 1 layer block per material | ~24 items, 6 layer blocks |
-| Grade & quality | [Qualia](../apis/suite-qualia.md) discrete levels | None |
+| Grade & quality | [Qualia](../technical/suite-bridges/suite-qualia.md) discrete levels | None |
 | Rune pattern, thread type, magical dye | Item data on 1 fabric item/material + blockstate/host data on 1 placed cloth block/material | None extra |
 | Visual appearance | Layered tinted models (base + pattern overlay + dye/effect overlay) | Generated JSON only |
 
@@ -75,7 +75,7 @@ Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled
 - **Multiblocked2 (`21.1.3`, built):** Owns recipe-shaped animated kinetic machines (scutchers, hacklers, spinning frame, rope plyer, fulling mill, Jacquard loom, magical woad vat; [ADR 0013](../decisions/0013-factories-use-mbd2.md)).
 - **Create Compatibility Mod (Phase 3b):** Supplies Qualia carry hooks on Create washing, heated basin mixing, sequenced assembly, and spout filling — **no 3×3 generated recipe variants** (rejected 2026-11-30).
 - **Effluvia (Phase 3a):** Supplies the 18th gas (`thistledown`), gas-coupled chunk-hold ticking for retting/clams/moths, steam cocoon-drop sensing, and glimmermist + sky/day Qualia-preserving cloth bleaching.
-- **Trellis boundary:** [Trellis](../apis/suite-trellis.md) live-session gardening uses plain species properties; if flax/thistle ever come from Trellis, fibre grade/quality enters at harvest or retting.
+- **Trellis boundary:** [Trellis](../technical/suite-bridges/suite-trellis.md) live-session gardening uses plain species properties; if flax/thistle ever come from Trellis, fibre grade/quality enters at harvest or retting.
 
 ## Open Questions
 

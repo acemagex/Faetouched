@@ -1,0 +1,66 @@
+---
+title: Dynamic Trees
+summary: Trees that grow over time and forests that spread.
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - minecraft/config/dynamictrees-common.toml
+  - minecraft/config/dynamictrees-server.toml
+---
+
+# Dynamic Trees
+
+**Mod ID:** `dynamictrees` `1.7.2` (`dynamictrees-neoforge-1.21.1-1.7.2.jar`)
+
+## What it adds
+
+- Trees that grow, and forests that spread.
+- Registers 31 items, 93 blocks and 2 entity types.
+- Addons such as Dynamic Trees Plus and the biome compat mods build on it.
+
+## Role in the pack
+
+It grows most of the pack's trees; which species grow in which biome is set by `tools/apply-tree-hosts.js` in `minecraft/trees/dynamictrees/world_gen/default.json` ([tree hosts](../../../archive/proposals/tree-hosts.md)).
+
+### Around structures
+
+How its trees meet structures matters for the pack's own structures; details and the fix are in [Structure placement](../../../world/structures/tools-and-rules.md), "Trees and features around structures":
+
+- It adds two placed features to vegetal decoration: `dynamictrees:dynamic_tree` (the forest, empty placement list, run once per chunk at the chunk's minimum corner at the world's bottom, discs of radius 2-8) and `dynamictrees:cave_rooted_tree`.
+- **Branches overwrite `#minecraft:logs`, any block holding fluid and leaves; its leaves overwrite `#minecraft:leaves`** (`JoCode.isFreeToSetBlock`). A DT tree beside a log-built or leaf-crowned structure (the fae treehouse village) can fuse into it, which vanilla trees can't.
+- No structure check and no config key for one; structures that cut trees leave floating parts.
+- `dynamictrees:tree_pool_element` plants a DT sapling from a jigsaw pool; with `cancelVanillaVillageTrees = true` (the pack's setting) vanilla village trees become such saplings.
+- `debug = true` marks each tree attempt with a concrete circle, useful when testing a structure's clearing.
+- The no-Java fix: override its placed feature with a `lithostitched:in_structure` filter (untested, including whether a KubeJS data file overrides DT's own).
+
+## Dependencies
+
+- **Required by:** [Dynamic Trees - BetterEnd](../../../archive/mods-legacy/dtbetterend.md), [Dynamic Trees - BetterNether](../../../archive/mods-legacy/dtbetternether.md), [Dynamic Trees - Biomes O' Plenty](../../../archive/mods-legacy/dtbop.md), [Dynamic Trees for Regions Unexplored](dtru.md), [Dynamic Trees - Terralith](dtterralith.md), [Dynamic Trees for The Twilight Forest](../../../archive/mods-legacy/dttwilightforest.md), [Dynamic Trees Plus](../../../archive/mods-legacy/dynamictreesplus.md).
+
+## Config
+
+- [minecraft/config/dynamictrees-common.toml](../../../../minecraft/config/dynamictrees-common.toml) - common settings
+- [minecraft/config/dynamictrees-server.toml](../../../../minecraft/config/dynamictrees-server.toml) - server settings
+
+## Integration points
+
+- [Create](../core-and-tooling/create.md): Dynamic Trees' own `dynamictrees:enhanced_fertilizer` item tag lists Create's tree fertilizer.
+- [Jade](../../../archive/mods-legacy/jade.md): a Jade plugin (`compat/waila/WailaCompat`, built on Jade's `IWailaPlugin` API) adds tooltip handlers for branches, fruit, pods and rooty soil.
+- [Patchouli](../../../archive/mods-legacy/patchouli.md): ships a Patchouli guide book (`assets/dynamictrees/patchouli_books/guide/`); Patchouli is not required, so the book appears only when it is installed.
+- [JEI](../../../archive/mods-legacy/jei.md): a JEI plugin class (`DTJeiPlugin`), including a subtype interpreter.
+- Also has a season provider for Serene Seasons, which is not in the pack.
+
+## Test pack
+
+`test`: adds 31 items, 93 blocks, 2 entity types, worldgen, no recipe types.
+
+## Open questions
+
+- With the pack's worldgen mods: every surface biome mod with trees has its Dynamic Trees addon (Biomes O' Plenty, Oh The Biomes We've Gone, Regions Unexplored, Terralith, Twilight Forest, BetterEnd, BetterNether); Alex's Caves' pewen and thornwood trees have none. `tools/apply-tree-hosts.js` places species in 49 host biomes ([tree hosts](../../../archive/proposals/tree-hosts.md)), one checked in game by the author (2026-11-19). Open: the other 48 hosts in a new world, and the Nether and End (see [dtbetterend](../../../archive/mods-legacy/dtbetterend.md) and [dtbetternether](../../../archive/mods-legacy/dtbetternether.md)).
+- latest.log: 1 "ColorMultiplier resource 'birch' could not be found". Still possible.
+
+## Sources
+
+- Installed jar `dynamictrees-neoforge-1.21.1-1.7.2.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Tracked pack files: `minecraft/config/dynamictrees-common.toml`, `minecraft/config/dynamictrees-server.toml`.

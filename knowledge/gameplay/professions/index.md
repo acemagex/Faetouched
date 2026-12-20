@@ -37,6 +37,6 @@ All four artifacts of the set-aside 9-profession mega-design live together in co
 
 ## Open NPC & Questline Questions
 
-- Can [FTB Quests](../../mods/ftbquests.md) (`2101.1.41`) link one quest across two profession chapters? (Unchecked.)
+- Can [FTB Quests](../../technical/mods/core-and-tooling/ftbquests.md) (`2101.1.41`) link one quest across two profession chapters? (Unchecked.)
 - One shared Easy NPC per profession in multiplayer, or per-player NPC instances? (Tied to [Stage Gating](../progression/stage-gating.md).)
 - Who are the craft masters in-story (fae artisans or other figures), where are they met, and do all ten appear in Tier 1?

@@ -28,4 +28,4 @@ Canonical home for Faetouched's metals, ores, coal-less overworld rules, Lode/St
 
 - [Processing Techniques](../processing/index.md) — The 43 active techniques that chains draw from.
 - [Enchanting & Mining](../enchanting-and-mining.md) — Vein skill stints, Builder's Floor, and upcoming `B-236` rock-sounding/wedge mining.
-- [Lode](../../apis/suite-lode.md), [Stint](../../apis/suite-stint.md), and [Qualia](../../apis/suite-qualia.md) — Pack integration contracts for live ore veins and ore qualia.
+- [Lode](../../technical/suite-bridges/suite-lode.md), [Stint](../../technical/suite-bridges/suite-stint.md), and [Qualia](../../technical/suite-bridges/suite-qualia.md) — Pack integration contracts for live ore veins and ore qualia.
