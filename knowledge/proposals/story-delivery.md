@@ -1,7 +1,7 @@
 ---
 type: Proposal
 title: What carries the merchant, nobles and contracts
-description: Stages 2 to 4 had no quest or NPC mod behind them when this was written (2026-11-04); FTB Quests 2101.1.38 with the AStages addon and Easy NPC 7.18.0 with the FTB Quests compat are installed now. Compares a KubeJS-only prototype, FTB Quests with Easy NPC, and a block-based board with no NPC; recommends running the prototype first.
+description: Compares KubeJS-only, FTB Quests + Easy NPC, and block-board delivery for Stages 2–4 story progression (written before FTB Quests was installed).
 tags: [story, npc, quests, trading]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-25T21:38:22Z }

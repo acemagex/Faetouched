@@ -1,7 +1,7 @@
 ---
 type: Scripting API
 title: The first vein stint, written as data
-description: Deprecated 2026-12-10 (B-133), overtaken by the tiered vein in Stint's contract. Phase 0 paper test of the Qualia and Stint contracts against the one stint already agreed, an ore vein mined on a steady beat, with the two qualia the author chose for ore (Richness, a percentage, and Cut, levels). The data as it would be written, and ten things the exercise found that the contracts did not say, three of them questions the author has since answered; and the same data rewritten for phase 2b (B-132, 2026-12-10) against what Heddle, Qualia and Knack built, with the target as a file of its own. Nothing is built. A statement marked [author] quotes the author, one marked [plan] is in the gameplan, and anything unmarked is the session's proposal.
+description: Deprecated (2026-12-10, B-133) Phase 0 paper test of a single-beat ore vein stint; superseded by tiered veins in suite/stint/docs/veins.md.
 tags: [stint, qualia, mining, ore, architecture]
 status: deprecated
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-11T04:43:33Z }

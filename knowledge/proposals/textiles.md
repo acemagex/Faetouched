@@ -1,7 +1,7 @@
 ---
 type: Proposal
 title: Textiles, from fibre to magical cloth
-description: The author's textile design (2026-11-29), from a menu of 24 ideas. Every stage builds up layers of up to 8 into a block that only shears or other special tools harvest, unless a machine feeds the next machine directly. It covers water retting that sheds bog miasma, scutching and hackling multiblocks, thistledown blown off by fans as a gas, moon moths and silkworms on leaf-lined bamboo frames, fae clams growing sea silk and pearls on gas, spinning to graded thread, a rope plyer, spinning gold, warp and weft by sequenced assembly, a rune Jacquard loom, fan-washed wool and a fulling mill, glimmermist grass bleaching, and a magical woad vat whose dyes carry effects. Grade and quality ride on every product as data, not as new items. Nothing is built.
+description: Author textile-processing design (2026-11-29) covering layered retting, scutching, silkworms, sea silk, Jacquard looms, bleaching, and graded cloth data.
 tags: [textiles, tailor, create, kubejs, mbd2, gases, data-components]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T02:20:10Z }

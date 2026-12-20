@@ -1,7 +1,7 @@
 ---
 type: Mod
 title: Cantrip
-description: The pack's own magic mod, built to 0.4.0, the first playable staff: a staff and cut gems the pack registers, spells cast by a click, four keys or the wheel, the engine over real levels (bolts, lines, bursts, zones, summons, blinks), creatures that keep what magic did to them, and the test world's pens and ready staves; a workstation, curios and channelled spells come later.
+description: Pack magic mod (suite/cantrip/) with carved four-faced staves, swappable spell gems, permanent glyphs, break meters, curios, and LDLib2 workstation.
 tags: [pack-own, systems-suite, magic]
 mods: { cantrip: "0.5.0", heddle: "0.20.0" }
 integrates: []

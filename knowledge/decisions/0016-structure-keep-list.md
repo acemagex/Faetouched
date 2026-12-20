@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: 0016 Structure keep list
-description: Every structure in the pack is disabled except the author's keep list (40 structures across Alex's Caves, BetterEnd, BetterNether, Hearths, BWG and vanilla's nether fossil), structure-like features go too, there is no stronghold and no way into the End until a player-earned route replaces it, and every resource that dies with a structure gets an alternative route later.
+description: Disables all pack structures except the 40-structure keep list and removes strongholds until a player-earned End route replaces them.
 tags: [worldgen, structures, progression]
 status: stable
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T00:54:59Z }

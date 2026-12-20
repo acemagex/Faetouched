@@ -301,7 +301,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/proposals/gas-mod.md",
-      "summary": "Parked (2026-11-27), then reopened by the author on 2026-11-30 (the gas system is to move to its own mod, to link with the pack's other mods)."
+      "summary": "Evaluates three ways to integrate gases with AgriCraft crops; keeps KubeJS gases acting through soil while using AgriCraft fluid logging for liquid crops."
     },
     {
       "id": "nether-end-twilight-uses",
@@ -361,7 +361,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/proposals/textiles.md",
-      "summary": "The author's textile design (2026-11-29), from a menu of 24 ideas."
+      "summary": "Author textile-processing design (2026-11-29) covering layered retting, scutching, silkworms, sea silk, Jacquard looms, bleaching, and graded cloth data."
     },
     {
       "id": "worldgen-tuning",
@@ -409,7 +409,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/systems/mobs.md",
-      "summary": "The catalogue of every mob in the pack (432 non-misc entity types from 20 mods in the 2026-11-22 export): counts by mod and category, where they spawn..."
+      "summary": "Catalogue of 432 non-misc pack mob entity types across 20 mods with dimension spawns, overlaps, and visualizer 3D model/animation extraction (B-042)."
     },
     {
       "id": "0017-faetouched-fixes",
@@ -421,7 +421,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/decisions/0017-faetouched-fixes.md",
-      "summary": "Pack-specific compat patches that no config, script or datapack can make go into Faetouched Fixes, the pack's own NeoForge mod in fixes/; each fix..."
+      "summary": "Houses pack-specific compat mixins in fixes/ (Faetouched Fixes), each gated to tested target mod versions with its own toggle."
     },
     {
       "id": "systems-suite",
@@ -445,7 +445,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/systems/materials.md",
-      "summary": "The pack's materials and components: the cold-iron spine, a 184-entry catalogue, eight backbone chains, Ore Growth and Ore Excavation plans; the..."
+      "summary": "Pack metals and material chains: cold-iron spine, 184-entry catalogue, eight backbone chains, and the first 15-metal / 13-ore pack slice (B-017)."
     },
     {
       "id": "0005-model-routing-mod",
@@ -493,7 +493,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/systems/professions.md",
-      "summary": "The pack's profession questline as decided now: the author set the full nine-profession design aside as a whole on 2026-11-21 as too large; a smaller..."
+      "summary": "Current profession questline direction: incremental quests built from catalogued parts (archived B-065 visualizer tab), keeping reusable rules in..."
     },
     {
       "id": "0016-structure-keep-list",
@@ -505,7 +505,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/decisions/0016-structure-keep-list.md",
-      "summary": "Every structure in the pack is disabled except the author's keep list (40 structures across Alex's Caves, BetterEnd, BetterNether, Hearths, BWG and..."
+      "summary": "Disables all pack structures except the 40-structure keep list and removes strongholds until a player-earned End route replaces them."
     },
     {
       "id": "custom-structures",
@@ -541,7 +541,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/proposals/recipe-pipeline.md",
-      "summary": "One data file that generates the pack's recipes, tags and names with faetouched IDs (F9), proven on the metal chain."
+      "summary": "Data-driven recipe, tag, and name generator (F9) proven on all 105 metal chain recipes with faetouched: IDs; awaiting one in-game round trip."
     },
     {
       "id": "merchant",
@@ -601,7 +601,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/decisions/0015-creative-work-on-gemini.md",
-      "summary": "Work with no ground truth that wants creative taste (story and dialogue, a second opinion on proposals built from layers of creative decisions, true..."
+      "summary": "Routes ground-truth-free creative work (story, dialogue, creative proposal reviews, art drafts) to Gemini Neon XHigh via tools/agy.js creative."
     },
     {
       "id": "progression-gating",
@@ -625,7 +625,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/proposals/story-delivery.md",
-      "summary": "Stages 2 to 4 had no quest or NPC mod behind them when this was written (2026-11-04); FTB Quests 2101.1.38 with the AStages addon and Easy NPC 7.18.0..."
+      "summary": "Compares KubeJS-only, FTB Quests + Easy NPC, and block-board delivery for Stages 2–4 story progression (written before FTB Quests was installed)."
     },
     {
       "id": "processing-techniques",
@@ -673,7 +673,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/systems/stock-demand.md",
-      "summary": "A rotating market that asks for goods and pays currency for them, with prices that fall as an item is oversupplied; the market proposal (F2) shows it..."
+      "summary": "Rotating market system paying Numismatics currency for demanded goods with oversupply price decay, built via a KubeJS intake block."
     },
     {
       "id": "worldgen",
@@ -685,7 +685,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/systems/worldgen.md",
-      "summary": "Terrain and biomes for the three dimensions as parts of Faerie (the Nether and End mapping is proposed); candidate mods, conflicts and the test plan."
+      "summary": "Overworld, Nether, and End terrain/biome mapping for Faerie, including applied overworld biome picks (decision 0012), mod conflicts, and test plan."
     },
     {
       "id": "0004-mod-manifest-from-prism-index",

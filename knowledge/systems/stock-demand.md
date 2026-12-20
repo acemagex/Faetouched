@@ -1,7 +1,7 @@
 ---
 type: Pack System
 title: Stock Demand
-description: A rotating market that asks for goods and pays currency for them, with prices that fall as an item is oversupplied; the market proposal (F2) shows it can be built from installed mods, a KubeJS intake block paying into Numismatics accounts, awaiting the author's verdict.
+description: Rotating market system paying Numismatics currency for demanded goods with oversupply price decay, built via a KubeJS intake block.
 tags: [economy]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-25T21:27:01Z }

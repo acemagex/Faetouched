@@ -1,7 +1,7 @@
 ---
 type: Pack System
 title: Materials
-description: The pack's materials and components: the cold-iron spine, a 184-entry catalogue, eight backbone chains, Ore Growth and Ore Excavation plans; the author's 2026-10-28 choices, and the first slice in the pack (B-017): 15 metals, 13 ores, quicksilver, a coal-less overworld and placeholder art.
+description: Pack metals and material chains: cold-iron spine, 184-entry catalogue, eight backbone chains, and the first 15-metal / 13-ore pack slice (B-017).
 tags: [materials, progression, recipes, worldgen]
 status: draft
 files: [../../minecraft/kubejs/startup_scripts/faetouched_metals.js, ../../minecraft/kubejs/server_scripts/faetouched_metals.js, ../../minecraft/kubejs/startup_scripts/faetouched_veins.js, ../../minecraft/kubejs/server_scripts/faetouched_veins.js, ../../minecraft/kubejs/data/faetouched, ../../minecraft/kubejs/assets/faetouched, ../../minecraft/kubejs/placeholders-faetouched.md, ../../tools/placeholder-art.mjs, ../../tools/placeholder-art.json]

@@ -1,7 +1,7 @@
 ---
 type: Pack System
 title: Mobs
-description: The catalogue of every mob in the pack (432 non-misc entity types from 20 mods in the 2026-11-22 export): counts by mod and category, where they spawn by dimension, the mods that bring them, overlaps, and how the visualizer's Mobs tab gets each mob's stats, 3D model and built-in animations (a one-off dump mod for Java-coded models, GeckoLib's own files for the rest) (B-042).
+description: Catalogue of 432 non-misc pack mob entity types across 20 mods with dimension spawns, overlaps, and visualizer 3D model/animation extraction (B-042).
 tags: [mobs, catalogue, visualizer, spawns]
 status: draft
 mods: { alexsmobs: "1.22.10", alexscaves: "2.0.4", twilightforest: "4.8.3345", creeperoverhaul: "4.0.6", crittersandcompanions: "2.7.1", betterend: "21.0.44", betternether: "21.0.35", easy_npc: "7.22.2", easy_model_entities: "2.7.0", longwings: "0.9.5", biomeswevegone: "2.6.4", supplementaries: "1.21.1-4.1.7", yungscavebiomes: "1.21.1-NeoForge-3.1.1", gravestone: "1.21.1-1.0.40", regions_unexplored: "0.6.3", geckolib: "4.9.6", citadel: "2.7.1" }

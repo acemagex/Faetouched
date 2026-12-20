@@ -1,7 +1,7 @@
 ---
 type: Pack System
 title: Professions
-description: The pack's profession questline as decided now: the author set the full nine-profession design aside as a whole on 2026-11-21 as too large; a smaller questline is to be built quest by quest from catalogued parts, each marked catalogue or archive in a visualizer tab on an unmerged branch (merging it is B-065). The old design's reusable work is kept in Profession principles; nothing built.
+description: Current profession questline direction: incremental quests built from catalogued parts (archived B-065 visualizer tab), keeping reusable rules in profession-principles.
 tags: [quests, progression, professions, npc, design]
 status: draft
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T08:48:56Z }

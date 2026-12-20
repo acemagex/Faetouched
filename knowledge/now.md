@@ -3,7 +3,7 @@ type: Status
 title: Now
 summary: Executive snapshot of Faetouched's current focus; live task tracking lives on GitHub Issues and the Project board.
 status: active
-generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:37:09Z }
+generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 ---
 
 # Current Focus
@@ -13,20 +13,20 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:37:09Z }
 
 ## Active Pillars
 
-- **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven. Next gameplay areas: Cantrip workstation/spells, Stint woodcutting/felling/blacksmithing/bow-making (`B-237`–`B-240`), Tendon stages 2+, and Trellis visuals.
-- **Pack Content (`minecraft/`):** Gases (`systems/gases.md`), biomes & structure remapping (`decisions/0012-disabling-biomes.md`, `0016-structure-keep-list.md`), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` ready to merge).
-- **Project Infrastructure & Knowledge Refactor:** Cross-platform `tools/verify.js`, Linux GitHub Actions CI, clean-start public repository, GitHub Issues/Projects v2 migration, GitHub Pages Docs Portal, and Wave 3 monolith doc splits.
+- **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. Next gameplay areas: Cantrip enemies/survival (`Segments 5–7`), Stint woodcutting/felling/blacksmithing/bow-making (`B-237`–`B-240`), Tendon stages 2+, and Trellis client visuals.
+- **Pack Content (`minecraft/`):** Gases ([systems/gases.md](/systems/gases.md)), biomes & structure remapping ([0012](/decisions/0012-disabling-biomes.md), [0016](/decisions/0016-structure-keep-list.md)), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` archived for fresh PR).
+- **Project Infrastructure & Knowledge Refactor:** Cross-platform `tools/verify.js`, Linux GitHub Actions CI (Node 24-native actions), clean-start public repository, GitHub Issues/Projects v2 board, live GitHub Pages Docs Portal, and Wave 3 monolith doc splits (`#56`–`#61`) complete.
 - **Visualizer Rework (Upcoming):** Local React/Vite pack explorer (`visualizer/`) scheduled for rework separately from the public Docs Portal.
 
 ## Repository State
 
-- The maintainer's Prism instance is the one live workspace, on the public `acemagex/Faetouched` (clean history, since 2026-12-19). `main` is protected: changes enter by pull request passing both required CI checks (`verify` + `gradle`, with `required_approving_review_count: 0` for solo-maintainer parity; external fork PRs require maintainer merge).
-- The public [GitHub Project #1](https://github.com/users/acemagex/projects/1) (*Faetouched Roadmap & Work Board*) tracks all 61 migrated issues across 5 views (`Roadmap`, `In Progress`, `Ready for Contributors`, `Agent-Ready`, `Needs Playtest`), and the Docs Portal + Decision Timeline are live on [GitHub Pages](https://acemagex.github.io/Faetouched/).
-- The pre-refactor history and earlier branches are archived in private `acemagex/Faetouched-archive`; parked work (`B-064`, `B-228`, `B-065`) comes across as fresh pull requests.
-- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`). Remaining legacy migration: updating local `claude-mods` (`okf-knowledge`) to read GitHub Issues natively.
+- The maintainer's Prism instance is the live workspace on public `acemagex/Faetouched`. `main` is protected: changes enter by PR passing both required CI checks (`Verify` + `Gradle`, `required_approving_review_count: 0` for solo-maintainer parity; external fork PRs require maintainer merge).
+- The public [GitHub Project #1](https://github.com/users/acemagex/projects/1) (*Faetouched Roadmap & Work Board*) tracks all open issues across 5 views (`Roadmap`, `In Progress`, `Ready for Contributors`, `Agent-Ready`, `Needs Playtest`), and the Docs Portal + Decision Timeline deploy automatically on [GitHub Pages](https://acemagex.github.io/Faetouched/).
+- Pre-refactor history and parked work (`B-064`, `B-228`, `B-065`) live in private `acemagex/Faetouched-archive` to port across as fresh PRs when ready.
+- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`).
 
 ## Open Maintenance Follow-Ups
 
-- Split remaining grandfathered monoliths tracked in `tools/check-docs-baseline.json` (`suite-cantrip`, `suite-stint`, `gases`, `suite-garden`, `suite-qualia`, `suite-heddle`) via individual PRs.
-- Update `D:/Modding/claude-mods` (`okf-knowledge`) to read GitHub Issues natively instead of relying on the compatibility stub in `knowledge/backlog.md`.
-- Review `task/B-228` (Instinct 0.1.0 WIP — paused with an open NPE finding) and `claude/quest-catalogue-885577` (`B-065`) before merging.
+- Split remaining 36 oversized (> 20 KB) grandfathered docs in `tools/check-docs-baseline.json` opportunistically or in a future Wave 4.
+- Upgrade `D:/Modding/claude-mods` (`okf-knowledge`) to read GitHub Issues natively and wire `.claude/knowledge.json` to it.
+- Review parked archive branches (`task/B-064` ward block, `task/B-228` Instinct 0.1.0 WIP with an open NPE finding, `claude/quest-catalogue-885577` for the upcoming visualizer rework) before porting.
