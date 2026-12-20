@@ -36,7 +36,8 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 
 | File | Covers |
 |---|---|
-| [KubeJS 7 & Gas Stubs](kubejs.md) | `minecraft/kubejs/**`, `prototypes/**/kubejs/**` |
+| [KubeJS 7 & Rhino](kubejs.md) | `minecraft/kubejs/**`, `prototypes/**/kubejs/**` |
+| [Gas Prototype Stubs](gases-prototype.md) | `prototypes/gases/**` |
 | [Worldgen & Biomes](worldgen.md) | Lithostitched injectors, biome configs, `knowledge/world/worldgen/**` |
 | [Node Tools & Scripts](node-tools.md) | `tools/**/*.js`, `tools/**/*.mjs`, `prototypes/**/*.js` |
 | [PowerShell 5.1 & Git Hooks](powershell.md) | `**/*.ps1`, `.githooks/**` |
