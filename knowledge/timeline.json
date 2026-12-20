@@ -1,8 +1,68 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 62,
+  "count": 66,
   "entries": [
+    {
+      "id": "gases",
+      "category": "system",
+      "date": "2026-12-20",
+      "title": "Gases",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/systems/gases.md",
+      "summary": "Dual-form KubeJS gas system (17 fluids + replaceable cloud blocks) with density simulation, 40 reactions, Create airflow, and Heddle medium bridge."
+    },
+    {
+      "id": "catalog-and-simulation",
+      "category": "system",
+      "date": "2026-12-20",
+      "title": "Gases — Catalog & Simulation",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/systems/gases/catalog-and-simulation.md",
+      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
+      "id": "machines-and-gear",
+      "category": "system",
+      "date": "2026-12-20",
+      "title": "Gases — Machines, Airflow, Gear & Heddle Bridge",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/systems/gases/machines-and-gear.md",
+      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, Heddle medium bridge, and art list."
+    },
+    {
+      "id": "reactions",
+      "category": "system",
+      "date": "2026-12-20",
+      "title": "Gases — Reactions, Bleaching & Vibrations",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/systems/gases/reactions.md",
+      "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
+    },
+    {
+      "id": "testing-and-open-items",
+      "category": "system",
+      "date": "2026-12-20",
+      "title": "Gases — Testing & Open Items",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/systems/gases/testing-and-open-items.md",
+      "summary": "In-game /gas and /gas debug test rig reference, stub mutant-control workflow, remaining in-game verifications, and open design questions."
+    },
     {
       "id": "biome-distribution",
       "category": "proposal-archived",
@@ -326,18 +386,6 @@
       "superseded_by": null,
       "path": "knowledge/systems/contracts.md",
       "summary": "Deals with the fae as FTB Quests quests that grant AStages stages, with mutually exclusive questlines; what the mods support, the exploits and their..."
-    },
-    {
-      "id": "gases",
-      "category": "system",
-      "date": "2026-12-18",
-      "title": "Gases",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/systems/gases.md",
-      "summary": "Gases as KubeJS fluids for pipes, tanks and machines that also exist in the world as layered cloud blocks; seventeen gases (six rising, eleven sinking)..."
     },
     {
       "id": "leshy",
