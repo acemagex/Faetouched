@@ -1,16 +1,21 @@
 ---
-type: Pack System
 title: Gases — Catalog & Simulation
 summary: Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
-tags: [gases, kubejs, simulation, density, fluids]
+kind: spec
 status: active
-files: [../../../minecraft/kubejs/startup_scripts/faetouched_gases.js, ../../../minecraft/kubejs/server_scripts/faetouched_gases.js]
-generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:52:42Z }
+updated: 2026-12-20
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_gases.js
+  - minecraft/kubejs/server_scripts/faetouched_gases.js
+depends_on:
+  - knowledge/gameplay/gases/index.md
+relates_to:
+  - knowledge/gameplay/suite-roadmap/effluvia.md
 ---
 
 # Gases — Catalog & Simulation
 
-Part of the [Gases](../gases.md) pack system. Full historical build logs and stub metrics live in [archive/systems/gases-legacy.md](/archive/systems/gases-legacy.md).
+Part of the [Gases](index.md) pack system. Full historical build logs and stub metrics live in [archive/systems/gases-legacy.md](../../archive/systems/gases-legacy.md).
 
 ## Two Forms, One Quantity
 
@@ -78,4 +83,8 @@ For a cell of `L` layers ("ahead" = up for rising, down for sinking):
 
 - **`faetouched:gas_permeable`:** Defined in server tags as `#minecraft:leaves`, `#minecraft:fences`, `#c:chains`, `#c:glass_panes` (glass panes leak), `minecraft:iron_bars`, and `minecraft:scaffolding`. Cached per state.
 - **Unlimited runs (safety cap 64):** Straight moves, spreads, density swaps, flow searches, pressure BFS, and wake-ups all cross runs up to `GAS_PERMEABLE_MAX = 64` blocks in one step. Diagonal moves treat permeable blocks as solid.
-- **No gaslogging:** Settling gas inside blocks stays unbuilt ([gas-mod.md](/proposals/gas-mod.md)). Liquid crops use AgriCraft's fluid-logging with settled condensate fluids; gases affect [AgriCraft](/mods/agricraft.md) crops from beneath the soil.
+- **Host-block gaslogging & crops:** Settling gas inside host blocks is **unbuilt in KubeJS and remains open for Phase 3a [Effluvia](../suite-roadmap/effluvia.md)** (author call, 2026-12-20). Liquid crops use AgriCraft's fluidlogging with settled condensate fluids; gases affect [AgriCraft](../../mods/agricraft.md) crops from beneath the soil.
+
+## Sources
+
+- Live KubeJS scripts (`startup_scripts/faetouched_gases.js`, `server_scripts/faetouched_gases.js`) and [gases-legacy.md](../../archive/systems/gases-legacy.md).

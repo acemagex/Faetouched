@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checker for the professions design set aside on 2026-11-21 (knowledge/systems/profession-principles.md), stages 1 to 3: the 90 fork paths, the 144 pair chains and the 84 trio chains, against the palette.
-//   node prototypes/professions/v2/check2.js            check and print the report
+// Checker for the archived professions design set aside on 2026-11-21 (knowledge/archive/professions/profession-principles.md), stages 1 to 3: the 90 fork paths, the 144 pair chains and the 84 trio chains, against the palette.
+//   node prototypes/professions/v2/check2.js            check and print the report (--write retired 2026-12-20)
 //   node prototypes/professions/v2/check2.js --verbose  also list every material's uses
 // Data: ../palette.json (cores, materials) and every v2/primaries-*.json file:
 //   { "additions": [palette-style materials], "tiers": [ { of, tier, title, question,
@@ -20,7 +20,7 @@ const codes = Object.keys(roles);
 const errors = [], warnings = [];
 const verbose = process.argv.includes('--verbose');
 
-const techFile = path.join(root, 'knowledge', 'systems', 'processing-techniques.md');
+const techFile = path.join(root, 'knowledge', 'archive', 'wave3-v1-systems', 'processing-techniques.md');
 const techniques = [...fs.readFileSync(techFile, 'utf8').matchAll(/^- \*\*([^*]+)\*\*.*\*Chain:\*/gm)].map(m => m[1]);
 if (techniques.length !== 44) errors.push(`read ${techniques.length} techniques, expected 44`);
 
@@ -374,8 +374,11 @@ for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('ERROR: ' + e);
 if (errors.length) process.exit(1);
 console.log(`Stage 1 ok${pairs.length ? `; ${pairs.length} pair chains ok` : ''}${trios.length ? `; ${trios.length} trio chains ok` : ''}.`);
-if (!process.argv.includes('--write')) process.exit(0);
-if (tiers.length !== 45) { console.log('Not writing: all 45 tiers must be written first.'); process.exit(1); }
+if (process.argv.includes('--write')) {
+  console.error('--write is retired (2026-12-20): the 2026-11-21 professions design is frozen in knowledge/archive/professions/.');
+  process.exit(1);
+}
+process.exit(0);
 
 // --- render knowledge/systems/profession-questlines.md --------------------------------------
 const out = path.join(root, 'knowledge', 'systems', 'profession-questlines.md');

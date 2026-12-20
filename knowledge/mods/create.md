@@ -29,7 +29,7 @@ sources:
 
 # Role in the pack
 
-The core tech mod. [Factories](/systems/factories.md) take Create stress as power, and Create products are likely goods for the [Stock Demand](/systems/stock-demand.md) market.
+The core tech mod. [Factories](/gameplay/factories.md) take Create stress as power, and Create products are likely goods for the [Stock Demand](/gameplay/economy.md) market.
 
 # Dependencies
 

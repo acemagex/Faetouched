@@ -45,7 +45,7 @@ files: [../../minecraft/config/mbd2-common.toml]
 
 # Role in the pack
 
-The engine for [Factories](/systems/factories.md), chosen in [decision 0013](/decisions/0013-factories-use-mbd2.md) over [Modular Machinery Reborn](/archive/mods-legacy/modular-machinery-reborn.md) for its state-driven models and animation.[^decision] Machine models are co-authored in Blockbench with Claude ([Blockbench playbook](/playbooks/blockbench.md)).
+The engine for [Factories](/gameplay/factories.md), chosen in [decision 0013](/decisions/0013-factories-use-mbd2.md) over [Modular Machinery Reborn](/archive/mods-legacy/modular-machinery-reborn.md) for its state-driven models and animation.[^decision] Machine models are co-authored in Blockbench with Claude ([Blockbench playbook](/playbooks/blockbench.md)).
 
 # Dependencies
 
@@ -74,7 +74,7 @@ The engine for [Factories](/systems/factories.md), chosen in [decision 0013](/de
 
 # Open questions
 
-- It loads beside the full pack and a world opens (2026-11-20),[^log] and an editor test machine registers and can be given (the author, 2026-11-21), and the first pack machine, the kinetic gas vent `faetouched:gas_vent` (generated from `mbd2/machines/gas_vent.json`, 2026-11-21), is built but not yet run in game. First check: it loads, connects to a shaft and renders ([gases](/systems/gases.md) lists the checks).
+- It loads beside the full pack and a world opens (2026-11-20),[^log] and an editor test machine registers and can be given (the author, 2026-11-21), and the first pack machine, the kinetic gas vent `faetouched:gas_vent` (generated from `mbd2/machines/gas_vent.json`, 2026-11-21), is built but not yet run in game. First check: it loads, connects to a shaft and renders ([gases](/gameplay/gases/index.md) lists the checks).
 - Whether its GeckoLib renderer works with GeckoLib 4.9.3; it was built against 4.8.4.
 - The open questions in [MBD2 machines](/apis/mbd2-machines.md) (output components, formed-structure recheck cost, entity inputs, KubeJS builder coverage).
 

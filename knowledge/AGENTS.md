@@ -6,23 +6,27 @@
 
 ```bash
 node tools/check-docs.js --changed     # Strictly validate edited docs (frontmatter, budgets, links)
+node tools/check-knowledge-v2.js       # Strictly validate Knowledge v2 domains (0 grandfathered)
+node tools/gen-knowledge-v2-map.js --write # Regenerate v2 routing map & covers-drift index
 node tools/gen-docs-index.js --write   # Regenerate llms.txt, mod-catalog.md, and knowledge/timeline.json
-node tools/doc-health.js               # Wiki lint report (oversized docs, stale links, decided proposals)
+node tools/doc-health.js               # Wiki lint report (oversized docs, stale links)
 ```
 
 ## Folder Roles & Lifecycles
 
 | Folder | Role (One Job) | Lifecycle | Size Target |
 |---|---|---|---|
-| `design/` | Vision, pillars, progression, lore/world | Living (present tense) | 2–8 KB |
-| `systems/` | How pack mechanics work **today** | Living (refactored in place) | ≤ 12 KB (split into folder if bigger) |
-| `decisions/` | Architectural Decision Records (**why**) | **Immutable** (never append build logs; link `superseded_by:`) | 1–6 KB (cap 10 KB) |
-| `mods/` | Curated notes for **pillar/customized mods only** | Living (pruned if mod removed) | 2–6 KB |
-| `playbooks/` | Contributor how-to guides | Living | 3–10 KB |
-| `proposals/` | **Active, undecided** RFCs & change deltas only | **Temporary** — fold adopted changes into live docs and move to `archive/proposals/` | 3–15 KB |
+| `vision/` | Pack pitch, pillars, audience, decorative guidelines | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB) | 2–8 KB |
+| `gameplay/` | Progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, suite roadmap | Living v2 (`active` specs & `draft` proposals; max depth 3) | ≤ 12 KB (cap 16 KB) |
+| `world/` | Worldgen, dimensions, structures, creatures, boss guardians, folklore | Living v2 (`covers:` drift-bound) | ≤ 12 KB (cap 16 KB) |
+| `decisions/` | Active Architectural Decision Records (**why**) | **Immutable** (superseded ADRs move to `archive/decisions/`) | 1–5 KB (cap 6.5 KB) |
+| `lessons/` | Categorized core & path-scoped agent traps (source of `.agents/rules/` + `.claude/rules/`) | Living v2 (`tools/agents-rules.js`) | ≤ 12 KB (cap 16 KB) |
+| `apis/` | Scripting hooks, MBD2 formats, thin pack bridges to `suite/*/docs/` | Migrating to `technical/` in Wave 4 | 3–12 KB |
+| `mods/` | Curated notes for **pillar/customized 3rd-party mods only** | Migrating to `technical/` in Wave 4 | 2–6 KB |
+| `playbooks/` | Contributor how-to guides | Migrating to `guides/` in Wave 5 | 3–12 KB |
 | `reference/` | Auto-generated catalogs (`mod-catalog.md`) | Generated (`gen-docs-index.js`) | Generated |
 | `maintainer/` | Maintainer-local tooling & multi-agent ops | Maintainer-only | Separate from contributor docs |
-| `archive/` | Cold storage: adopted proposals, historical logs, set-aside designs, old sketches | Append-only, **never auto-loaded**, preserved publicly for history & `timeline.json` | Unlimited |
+| `archive/` | Cold storage: archived proposals, set-aside designs, historical logs, v1 snapshots | Append-only, **never auto-loaded**, preserved publicly for history & `timeline.json` | Unlimited |
 
 ## Rules Every Doc Must Follow
 

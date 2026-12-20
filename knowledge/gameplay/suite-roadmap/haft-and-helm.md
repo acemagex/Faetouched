@@ -1,0 +1,55 @@
+---
+title: Haft and Helm (Planned Phase 5 Equipment Mod)
+summary: Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.
+kind: proposal
+status: draft
+updated: 2026-12-20
+depends_on:
+  - knowledge/gameplay/suite-roadmap/index.md
+relates_to:
+  - knowledge/gameplay/professions/craft-designs.md
+  - knowledge/gameplay/enchanting-and-mining.md
+  - knowledge/gameplay/magic.md
+  - knowledge/gameplay/textiles.md
+---
+
+# Haft and Helm (Planned Phase 5 Equipment Mod)
+
+**Mod ID:** `haftandhelm` (tracked in `PLANNED_IDS` in `tools/suite.js`; **unbuilt**).
+
+## Goal & Scope
+
+Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, physically wearing equipment** that feels as novel as early Tinkers' Construct without a part-builder/stat-matrix GUI ([Pack Craft Designs](../professions/craft-designs.md)). Vanilla tools remain available as crude 1-click tools, and decorative items stay exempt.
+
+## Core Mechanics
+
+1. **Nested real item stacks (via deferred Heddle service):** An assembled tool or armor piece stores its constituent real item stacks (working metal head + wooden haft or Tailor cloth lining + binding) via Heddle's deferred nested-stack service (*"this stack contains these named stacks"*), so [Qualia](../../apis/suite-qualia.md) tooltips, [Knack](../../apis/suite-knack.md) nested carrier resolution, and Jade see every part directly.
+2. **Verb-based pack items & per-stack rules:** Pack KubeJS registers ~10 generic verb items backed by Haft and Helm's item class; **haft geometry decides tool function**.
+   - Mining speed, correct-tool checks, and tool actions answer per stack from NeoForge's tool component.
+   - **Hidden durability:** Because NeoForge routes damage callbacks only to stacks carrying durability components, assembled items keep a hidden durability component that never displays a vanilla bar and **never deletes the item at zero**.
+   - **Better Combat (`2.4.0`):** Jar-verified to check a per-stack weapon preset component before item registry ID, so weapon movesets follow how a tool is assembled (fallback if an edge case appears: 12–15 geometry-registered items).
+   - **Knack wear integration:** Knack damage flows through Heddle's `PlayerActions` (*acting on the world as a player* with the real tool stack), so wear tracks automatically without separate hand listeners.
+3. **Named per-part wear states & physical symptoms:** Each part wears independently and manifests tangible symptoms (e.g., dull edge, loose head that rattles then flies off; regrinding spends metal; repairs can leave visible marks such as gold-filled cracks).
+4. **Mending bench & gentle care:** Replaces `Easy Anvils` once enchanting is retired ([Enchanting & Mining](../enchanting-and-mining.md)), paired with field maintenance (rag + whetstone) and the EntityJS brownie gentle repair path.
+5. **Tier-2 cross-craft data vocabularies:**
+   - **Tailor cloth linings & magical woad dyes:** Fibre determines armor protection trait (wool = blunt, sea silk = dry, moon silk = magic), cloth Qualia governs damage absorbed before metal wears, and magical woad dyes confer equipment effects ([Textiles](../textiles.md)).
+   - **Carpenter wood joints & Alchemy treatments:** Joinery, quench media, fluxes, and alchemical coatings modify wear, balance, and resilience strictly through data rules.
+6. **Non-staff typed weapons (author call, 2026-12-14):** Assembled weapons interface with [Cantrip](../magic.md)'s weapon-hit hooks so smithing, enchanting, and engraving can impart typed elemental damage and effect triggers against Cantrip resistances and Break Meters.
+
+## Phased Rollout (Wear Slice First)
+
+Composite item rendering is the highest-cost piece (4–6 weeks, mostly rendering/art) and must **not** gate gameplay validation:
+
+1. **Wear slice (before Phase 4/5 drawing):** Implement physical wear states, symptoms, and the mending bench on **2–3 fixed existing tools** first. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
+2. **Phase 5 full assembly & composite drawing:** Roll out Heddle nested stacks, the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
+3. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
+
+## Pending Spikes & Open Questions
+
+- **Deployer spike:** Confirm whether Create Deployers accept an assembled tool that is not a vanilla tool subclass (handler checks no tool class in jar, untested in game).
+- **Hidden-durability audit:** Confirm which other installed mods inspect vanilla durability bars/values and how they react to hidden durability.
+- **Assembly loop & open craft calls:** Exact in-world assembly interaction; whether regrinding permanently shrinks blades over repeated repairs; whether Deployers may hold assembled tools; and plain item renaming's new home once anvil screens retire.
+
+## Sources
+
+- Extracted from archived [systems-suite.md](../../archive/proposals/systems-suite.md), [systems-suite-components.md](../../archive/proposals/systems-suite-components.md), and [systems-suite-gameplan.md](../../archive/proposals/systems-suite-gameplan.md).

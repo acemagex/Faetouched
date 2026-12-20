@@ -119,6 +119,15 @@ test('integration: covers-drift pinpoints exact affected docs + transitive used_
   // Scenario E (Wave 2): Editing a Knack schema triggers suite/knack/docs/knack-files.md
   const dKnack = detectDrift(map, ['suite/knack/schemas/knack.schema.json']);
   assert.ok(dKnack.direct.map((x) => x.doc).includes('suite/knack/docs/knack-files.md'));
+
+  // Scenario F (Wave 3): Editing live gases & metals scripts triggers gameplay/gases/* and gameplay/materials/metals-and-ores.md
+  const dGas = detectDrift(map, ['minecraft/kubejs/server_scripts/faetouched_gases.js']);
+  assert.ok(dGas.direct.map((x) => x.doc).includes('knowledge/gameplay/gases/reactions.md'));
+  assert.ok(dGas.direct.map((x) => x.doc).includes('knowledge/gameplay/gases/catalog-and-simulation.md'));
+  const dMetals = detectDrift(map, ['minecraft/kubejs/server_scripts/faetouched_metals.js']);
+  assert.ok(dMetals.direct.map((x) => x.doc).includes('knowledge/gameplay/materials/metals-and-ores.md'));
+  const dTendonAsset = detectDrift(map, ['minecraft/kubejs/assets/faetouched/tendon/leshy.json']);
+  assert.ok(dTendonAsset.direct.map((x) => x.doc).includes('knowledge/apis/suite-tendon.md'));
 });
 
 test('benchmark: v2 fractal retrieval reads far fewer bytes than v1 monoliths for 6 real tasks', () => {

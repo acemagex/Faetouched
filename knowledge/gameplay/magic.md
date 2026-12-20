@@ -1,0 +1,78 @@
+---
+title: Magic (Faetouched Pack Design)
+summary: Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
+kind: proposal
+status: draft
+updated: 2026-12-20
+covers:
+  - prototypes/magic/pack-slice.js
+depends_on:
+  - knowledge/apis/suite-cantrip.md
+relates_to:
+  - suite/cantrip/docs/index.md
+  - knowledge/gameplay/enchanting-and-mining.md
+  - knowledge/gameplay/professions/craft-designs.md
+---
+
+# Magic (Faetouched Pack Design)
+
+Faetouched's pack-level magic gameplay design built over **Cantrip `0.5.0`** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../apis/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
+
+## Alignment With Built `Cantrip 0.5.0` (Staff Redesign, 2026-12-15/16)
+
+The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/suite-magic.md)) envisioned separate inscription, capstone enchantments, variable 2–4 sockets, and Qualia-backed statuses. The 2026-12-15/16 redesign (`B-203`, shipped in `Cantrip 0.5.0`) replaced that model cleanly:
+
+- **Fixed four-face staff:** Every staff has **4 faces** combining a **Frame** (playstyle stat profile), **Wood** (element bonuses), a re-socketable **Cut Gem** (which **is** the spell itself), a permanent carved **Glyph** modifying that face via explicit `(spell, glyph)` pair effects, an **Enchantment** (solely the **break effect**), and **Curios** linking `curio_source` + `curio_result` through shared `named_effect` triggers.
+- **Native elements & statuses:** Cantrip ships all **8 elements** (`Fire`, `Ice`, `Lightning`, `Arcane`, `Physical`, `Dark`, `Holy`, `Poison`) with 1:1 damage types, `cantrip:statuses` (with CC Clarity), Kind/Type/Species, 5-step resistances (`99%` Physical ceiling), and Break Meters natively in Java — using optional pack Heddle outcomes (`show`, `resistance_display`, `break_display`) only where the pack wants Qualia display.
+- **Casting priority & storage:** Spells live in Heddle arbiter band **`10–19` (below Stint's `20–29`)** with Stint holding `InputClaims` priority (`20 > 10`) so aiming at a stint never miscasts. Gem stacks live inside `cantrip:staff` (not deferred Heddle nested stacks). Active staff swaps and spell changes happen **strictly at the LDLib2 workstation with the spellbook** (known spells stored on player `PlayerData`).
+
+## Pack Schools, Combat Ethos & Clean-Room IP Policy
+
+- **Four playstyle schools (author call, 2026-12-11):**
+  - **Summoning:** summon damage, health, duration, range, quantity, charges.
+  - **Sorcery:** projectile damage, range, radius, target count, charges.
+  - **Ritualism:** channel/windup time, damage, radius, charges.
+  - **Enchanting:** duration, radius, damage, charges.
+- **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at `#cantrip:recharge_sites` (workstations/shrines), or via items/triggers.
+- **Unforgiving sandbox combat ethos (author call, 2026-12-10/11):**
+  - **Zero-charge hard lockout:** An empty spell simply cannot cast until recharged (no weak fallback attack).
+  - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Keeper Wisps and Easy NPCs ([Cantrip Pack Integration](../apis/suite-cantrip.md)).
+  - **Full scope (`A + B + C`):** Combat spells, exploration/builder utility spells, and block-moving/breaking world spells are all in scope.
+  - **Hurt invulnerability:** Spell damage can bypass vanilla i-frames where needed for multi-hit builds.
+- **Rift Wizard 3 clean-room IP policy (mandatory):** Magic is mechanically inspired by *Rift Wizard 3* (build-defining upgrades, synergistic triggers, counter-play enemy archetypes), **never copied**.
+  1. All pack schools, spells, gems, glyphs, curios, and enemies draw exclusively from Faetouched's own themes (Seelie/Unseelie fae, cold iron, gases, seasons, folklore).
+  2. Zero Rift Wizard names, flavor text, icons, art, or spell/item lists may enter `suite/cantrip/`, pack data, or public docs.
+  3. Final Segment 7 content passes a clean-room audit against the author's design only.
+
+## Survival Progression, Dungeons & Solo Versatility Towers
+
+- **NPC unlock questlines (author call, 2026-12-11):** Appropriate pack NPCs grant the questlines that introduce each school/system of magic.
+- **Gem & stave crafting loops:**
+  - Find and mine raw gems from Lode/Stint **gem veins** (with Qualia clarity/cut grades).
+  - Cut gems via recipe first, upgrading to a Stint refining loop later.
+  - Carve staff frames from felled/stripped logs (`stint:carve` chipping around a highlighted staff silhouette; broken staves drop as kindling) and trace permanent face glyphs (`stint:trace` at a future tracing station).
+- **Once-per-player counter-build dungeons (author call, 2026-12-11):** Spells are revealed **once per player** inside authored dungeons of scaling difficulty whose layouts and enemy Kind/Type/Species rosters counter specific playstyles — rewarding players for rebuilding a staff at the workstation to solve each dungeon.
+- **Late-game solo versatility towers (author call, 2026-12-14, `ideas.md`):** Alongside counter-build dungeons, late-game **solo-only towers** test how versatile a single build is against varied counters across floors (open: server solo enforcement, floor structure, and rewards).
+- **Non-staff typed weapons (author call, 2026-12-14):** Future smithing, enchanting, and engraving systems ([Craft Designs](professions/craft-designs.md)) will let non-staff weapons deal typed elemental damage and trigger Cantrip combat effects against enemy resistances and Break Meters.
+
+## Unbuilt Pack Content Roadmap (Segments 5–7)
+
+Built Cantrip `0.5.0` covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
+
+- **Segment 5 (Enemies & feel):** Species Java behaviours; real pack Kinds (`construct`, `living`, `undead`, `elemental`) with author-settled immunity profiles; Jade resistance/break describers; per-spell Photon/vanilla VFX & audio; client-predicted bolt visuals.
+- **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; Stint stave carving + tracing station handoffs (wood-type & glyph-describer integration); glyph & break-enchantment acquisition; EMI pages.
+- **Segment 7 (Final pack roster & balance):** Replace `prototypes/magic/pack-slice.js` placeholders with the real pack roster (initial target ~16 spells, 10 gems, 12 curios, 4 enemy Kinds, scaling up as tested), audited with `node tools/suite.js staves`.
+
+### Author-Owned Art & Audio Checklist (Pending Final Roster)
+
+Staff models (by wood & carved faces), raw & cut gem textures, workstation block/screen & spellbook textures, HUD/codex spell & glyph icons, projectile visuals, Photon effects & particle textures per element/spell, cast/travel/hit/break audio cues, curio textures, EntityJS/GeckoLib summon & enemy models, and veiled spell site structures.
+
+## Open Pack Questions
+
+1. Final immunity profiles for the four pack enemy Kinds (`construct`, `living`, `undead`, `elemental`) and `bypasses_enchantments` policy.
+2. Overlap with `Artifacts` (`13.2.5`, still enabled) — `Modest Magic` was already disabled on 2026-12-17; decide whether `Artifacts` stays as distinct loot rewards or yields trinket roles to Cantrip curios ([Enchanting & Mining](enchanting-and-mining.md)).
+3. Solo-tower rules: how "solo only" is enforced on multiplayer servers, floor cadence, and tower rewards.
+
+## Sources
+
+- Extracted from archived [suite-magic.md](../archive/proposals/suite-magic.md) (B-134, 2026-12-08..16), [systems-suite.md](../archive/proposals/systems-suite.md#L256), `knowledge/ideas.md` (lines 64, 70), and synced with [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md).

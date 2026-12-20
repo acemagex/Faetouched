@@ -23,7 +23,7 @@ sources:
 
 # Summary
 
-Read from the source at the installed version on 2026-11-20 for [decision 0013](/decisions/0013-factories-use-mbd2.md). Multiblocked2 loads with the pack and a world opens (2026-11-20, `minecraft/logs/latest.log`); one editor test machine (`mbd2:new_machine`, 2026-11-21) registers and can be given (the author, in game), and the first pack machine, the kinetic gas vent (2026-11-21), is generated but not yet run in game, so nothing below is tested in game, and KubeJS syntax is read from the binding classes, not from running scripts. Java paths are relative to `src/main/java/com/lowdragmc/mbd2/` in the source.[^src] [Multiblocked2](/mods/mbd2.md) is the engine for [factories](/systems/factories.md); it requires LDLib2 and bundles KilaGraph for its node-graph logic.[^jar]
+Read from the source at the installed version on 2026-11-20 for [decision 0013](/decisions/0013-factories-use-mbd2.md). Multiblocked2 loads with the pack and a world opens (2026-11-20, `minecraft/logs/latest.log`); one editor test machine (`mbd2:new_machine`, 2026-11-21) registers and can be given (the author, in game), and the first pack machine, the kinetic gas vent (2026-11-21), is generated but not yet run in game, so nothing below is tested in game, and KubeJS syntax is read from the binding classes, not from running scripts. Java paths are relative to `src/main/java/com/lowdragmc/mbd2/` in the source.[^src] [Multiblocked2](/mods/mbd2.md) is the engine for [factories](/gameplay/factories.md); it requires LDLib2 and bundles KilaGraph for its node-graph logic.[^jar]
 
 # Where machines live
 
@@ -69,7 +69,7 @@ Confirmed from the source on 2026-11-22 (the author's question): no recipe conte
 
 # Frame and filler looks
 
-The factory design ([factories](/systems/factories.md)) wants a formed frame with its own model whose look may change with the fillers inside, which could mean a model for every frame and filler mix. MBD2 avoids that (read 2026-11-22; untested in game):
+The factory design ([factories](/gameplay/factories.md)) wants a formed frame with its own model whose look may change with the fillers inside, which could mean a model for every frame and filler mix. MBD2 avoids that (read 2026-11-22; untested in game):
 
 - **Each filler draws itself.** When a structure forms, every matched block whose predicate has proxy-while-formed on is swapped for a proxy block (`ProxyPartBlock.replaceOriginalBlock`). The proxy draws from **its predicate's own state machine** (states `formed` > `working` > `waiting`, `suspend`, `unformed` by default), picks the state by the **controller's current state name** and faces the controller's front. When the structure breaks, the original block comes back with its block entity data (`common/machine/MBDMultiblockMachine.java:411-440, 495-498`; `api/blockentity/ProxyPartBlockEntity.java:147-183`; `api/pattern/predicates/PatternPredicate.java:397-441`). A slot can hold several predicates, so each filler type in a slot has its own formed look, and corner, edge and core positions can use different predicates.
 - **So models add up instead of multiplying:**
@@ -142,7 +142,7 @@ What GTNH learned about machine lag ([the GTNH research](../../reference/researc
 
 # Open questions
 
-- Do item outputs keep data components? Several [processing techniques](/systems/processing-techniques.md) depend on it.
+- Do item outputs keep data components? Several [processing techniques](/gameplay/processing/index.md) depend on it.
 - What does a formed structure cost with hoppers, funnels and belts changing state inside it?
 - Do entity inputs use up the entity?
 - How `.mb` pattern predicates are stored, so the generator can write multiblocks (see [file format](/apis/mbd2-file-format.md)).

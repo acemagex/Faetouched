@@ -64,7 +64,7 @@ files: [../../minecraft/config/createoreexcavation-common.toml, ../../minecraft/
 
 # Role in the pack
 
-None of the mod's default veins are used (the author's call, 2026-10-29): [faetouched_ore_excavation.js](../../minecraft/kubejs/server_scripts/faetouched_ore_excavation.js) removes every `createoreexcavation:vein` recipe and the `drilling` and `extracting` recipes that read them, so the coal and iron veins no longer reach the overworld. The pack's own veins come with the train outposts (B-012, [factories](/systems/factories.md)); the machines keep their crafting recipes.
+None of the mod's default veins are used (the author's call, 2026-10-29): [faetouched_ore_excavation.js](../../minecraft/kubejs/server_scripts/faetouched_ore_excavation.js) removes every `createoreexcavation:vein` recipe and the `drilling` and `extracting` recipes that read them, so the coal and iron veins no longer reach the overworld. The pack's own veins come with the train outposts (B-012, [factories](/gameplay/factories.md)); the machines keep their crafting recipes.
 
 The removal is `e.remove({ type: ... })` on the mod's three recipe types (`createoreexcavation:vein`, `drilling`, `extracting`), at `faetouched_ore_excavation.js` lines 10 to 12. Removing a whole type also catches recipes another mod adds later, and any vein a datapack adds, `kubejs/data` JSON included, so B-012's own veins need the filter to spare them (or a check that script-added ones survive).
 

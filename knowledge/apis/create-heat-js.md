@@ -14,7 +14,7 @@ sources:
 
 # Where it's used
 
-Not yet. Meant for heat tiers by stage ([materials](/systems/materials.md)); the mod is described in [Create Heat JS](/archive/mods-legacy/create_heat_js.md).
+Not yet. Meant for heat tiers by stage ([materials](/gameplay/materials/index.md)); the mod is described in [Create Heat JS](/archive/mods-legacy/create_heat_js.md).
 
 # API (read from the 0.0.6 jar, untested in game)
 

@@ -206,15 +206,14 @@ function layoutHtml({ title, rootPrefix, bodyHtml, rawMdRel, repo, metaPills = [
     <a href="https://github.com/${repo}/issues" target="_blank" rel="noopener">GitHub Issues &amp; Board ↗</a>
     <div class="group">Knowledge</div>
     <a href="${rp}knowledge/now.html">Current Focus</a>
-    <a href="${rp}knowledge/design/index.html">Design &amp; Vision</a>
+    <a href="${rp}knowledge/vision/index.html">Vision &amp; Pillars</a>
+    <a href="${rp}knowledge/gameplay/index.html">Gameplay &amp; Systems</a>
     <a href="${rp}knowledge/world/index.html">World Domain</a>
-    <a href="${rp}knowledge/systems/index.html">Pack Systems</a>
     <a href="${rp}knowledge/decisions/index.html">Decisions (ADRs)</a>
     <a href="${rp}knowledge/lessons/index.html">Lessons</a>
     <a href="${rp}knowledge/mods/index.html">Curated Mods</a>
     <a href="${rp}knowledge/reference/mod-catalog.html">Full Mod Catalog</a>
     <a href="${rp}knowledge/playbooks/index.html">Playbooks &amp; Guides</a>
-    <a href="${rp}knowledge/proposals/index.html">Active Proposals</a>
     <a href="${rp}knowledge/archive/index.html">Archive (History)</a>
     <div class="group">Systems Suite &amp; Fixes</div>
     <a href="${rp}suite/README.html">Suite Overview</a>
@@ -273,10 +272,11 @@ function timelinePageHtml(repo) {
     <div class="filters" id="filters">
       <button class="on" data-cat="all">All</button>
       <button data-cat="decision">Decisions (ADRs)</button>
-      <button data-cat="proposal">Active Proposals</button>
-      <button data-cat="proposal-archived">Adopted / Archived Proposals</button>
-      <button data-cat="design">Design</button>
-      <button data-cat="system">Systems</button>
+      <button data-cat="vision">Vision</button>
+      <button data-cat="gameplay">Gameplay &amp; Systems</button>
+      <button data-cat="world">World Domain</button>
+      <button data-cat="proposal-archived">Archived Proposals</button>
+      <button data-cat="decision-archived">Archived Decisions</button>
     </div>
     <div id="tl-list">Loading timeline...</div>
     <script>

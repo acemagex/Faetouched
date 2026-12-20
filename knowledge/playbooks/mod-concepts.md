@@ -122,7 +122,7 @@ Edge cases:
 Body sections, in this order:
 
 - `# What it adds`: 2–6 bullets on what the mod does. Mention registry counts when they're notable ("about 640 blocks"). Every claim needs a footnote to a source.
-- `# Role in the pack`: only what the knowledge base already decides. Read [the vision](/design/vision.md), [systems](/systems/index.md) and [decisions](/decisions/index.md).
+- `# Role in the pack`: only what the knowledge base already decides. Read [the vision](/vision/pack-vision.md), [systems](/gameplay/index.md) and [decisions](/decisions/index.md).
   - For a library, say which pack mods need it.
   - If nothing is decided, write exactly: "No pack-specific role decided yet." Never invent design.
   - Mods covered by a group concept link back to it: jei → [EMI](/mods/emi.md); kubejs_create and ponderjs → [KubeJS](/mods/kubejs.md); numismaticsutils → [Numismatics](/archive/mods-legacy/numismatics.md); mmrcreate → [MMR](/archive/mods-legacy/modular-machinery-reborn.md) (both disabled 2026-11-20).

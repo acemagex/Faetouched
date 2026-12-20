@@ -23,7 +23,7 @@ sources:
     resource: ../../reference/mod-meta.json
     title: Generated mod metadata (dependencies, required_by, compat folders, Modrinth summary)
   - id: choices
-    resource: /proposals/exclusive-choices.md
+    resource: /gameplay/progression/contracts-and-choices.md
     title: How exclusive choices would work (Fable week F5), Easy NPC Core read in the installed jar 2026-11-12
   - id: cl
     resource: https://modrinth.com/mod/Epm6R3P2/changelog
@@ -40,7 +40,7 @@ sources:
 
 # Role in the pack
 
-The candidate for the story's NPCs (the Merchant, the nobles), with [EasyNPC x FTB Quests Compat](/archive/mods-legacy/easynpc_ftbq_compat.md) tying their dialogs to [FTB Quests](/mods/ftbquests.md); see [story delivery](/proposals/story-delivery.md) and [exclusive choices](/proposals/exclusive-choices.md). Nothing decided. How to build and ship them: [custom NPCs](/playbooks/custom-npcs.md).
+The candidate for the story's NPCs (the Merchant, the nobles), with [EasyNPC x FTB Quests Compat](/archive/mods-legacy/easynpc_ftbq_compat.md) tying their dialogs to [FTB Quests](/mods/ftbquests.md); see [story delivery](/gameplay/story/merchant-and-delivery.md) and [exclusive choices](/gameplay/progression/contracts-and-choices.md). Nothing decided. How to build and ship them: [custom NPCs](/playbooks/custom-npcs.md).
 
 # Dependencies
 
@@ -70,5 +70,5 @@ Its configs live in `minecraft/config/easy_npc/`, in git since `2533dbf`:[^tree]
 [^tree]: `git ls-tree HEAD minecraft/config/easy_npc/`, 2026-11-20: the eleven `.cfg` files and the `skin` folder.
 [^dump]: `reference/dumps/entity_type.txt`: 76 entries in the `easy_npc` namespace since Easy Model Entities came in (2026-11-21), the 76th being `easy_npc:easy_model_entities_npc`, with the item `easy_npc:easy_model_entities_npc_spawn_egg`.
 [^meta]: `reference/mod-meta.json`: required_by, compat folders and Modrinth summary.
-[^choices]: [How exclusive choices would work](/proposals/exclusive-choices.md), "Asking the question (Easy NPC)" and its `[^easynpc]` footnote.
+[^choices]: [How exclusive choices would work](/gameplay/progression/contracts-and-choices.md), "Asking the question (Easy NPC)" and its `[^easynpc]` footnote.
 [^cl]: Easy NPC 7.19.0 to 7.21.0 changelogs on Modrinth, read 2026-11-26; config entries as written by the first launch on the new version.

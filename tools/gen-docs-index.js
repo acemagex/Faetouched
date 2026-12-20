@@ -190,14 +190,13 @@ function buildLlmsTxt(root) {
       { rel: 'COMMANDS.md', title: 'COMMANDS.md', summary: 'Complete reference of custom in-game commands registered by Faetouched and its suite mods.' },
       { rel: 'knowledge/now.md', title: 'Current Focus (now.md)', summary: 'Short executive snapshot of active milestones and pointer to GitHub Issues/Projects.' },
     ].filter((i) => fs.existsSync(path.join(root, i.rel))) },
-    { heading: 'Design & Vision', items: collectDocs(root, 'knowledge/design') },
+    { heading: 'Vision & Pillars (v2)', items: collectDocs(root, 'knowledge/vision') },
+    { heading: 'Gameplay & Systems (v2)', items: collectDocs(root, 'knowledge/gameplay') },
     { heading: 'World Domain (v2)', items: collectDocs(root, 'knowledge/world') },
-    { heading: 'Pack Systems', items: collectDocs(root, 'knowledge/systems') },
     { heading: 'Architectural Decisions (ADRs)', items: collectDocs(root, 'knowledge/decisions') },
     { heading: 'Lessons (Categorized)', items: collectDocs(root, 'knowledge/lessons').filter((d) => !d.rel.startsWith('knowledge/lessons/archive/')) },
     { heading: 'Custom Mod Suite Docs', items: [] },
     { heading: 'Contributor Guides & Playbooks', items: collectDocs(root, 'knowledge/playbooks') },
-    { heading: 'Active Proposals & RFCs', items: collectDocs(root, 'knowledge/proposals') },
     { heading: 'Reference & Machine-Readable Data', items: [
       { rel: 'knowledge/reference/mod-catalog.md', title: 'Mod Catalog', summary: 'Complete list of installed and disabled mods with versions and links to curated mod docs.' },
       { rel: 'knowledge/timeline.json', title: 'Decision & Change Timeline (JSON)', summary: 'Machine-readable chronological ledger of architectural decisions, proposals, and milestones.' },
@@ -286,11 +285,11 @@ function buildTimeline(root) {
   };
 
   addGroup('knowledge/decisions', 'decision');
-  addGroup('knowledge/proposals', 'proposal');
+  addGroup('knowledge/vision', 'vision');
+  addGroup('knowledge/gameplay', 'gameplay');
+  addGroup('knowledge/world', 'world');
   addGroup('knowledge/archive/proposals', 'proposal-archived');
   addGroup('knowledge/archive/decisions', 'decision-archived');
-  addGroup('knowledge/design', 'design');
-  addGroup('knowledge/systems', 'system');
 
   // Sort chronologically (newest first, nulls last, deterministic tiebreak by path).
   entries.sort((a, b) => {

@@ -14,8 +14,8 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 ## Active Pillars
 
 - **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. Next gameplay areas: Cantrip enemies/survival (`Segments 5–7`), Stint woodcutting/felling/blacksmithing/bow-making (`B-237`–`B-240`), Tendon stages 2+, and Trellis client visuals.
-- **Pack Content (`minecraft/`):** Gases ([systems/gases.md](/systems/gases.md)), biomes & structure remapping ([0012](/decisions/0012-disabling-biomes.md), [0016](/decisions/0016-structure-keep-list.md)), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` archived for fresh PR).
-- **Project Infrastructure & Knowledge Refactor:** Cross-platform `tools/verify.js`, Linux GitHub Actions CI (Node 24-native actions), clean-start public repository, GitHub Issues/Projects v2 board, live GitHub Pages Docs Portal, and Wave 3 monolith doc splits (`#56`–`#61`) complete.
+- **Pack Content (`minecraft/`):** Gases ([gameplay/gases/index.md](/gameplay/gases/index.md)), biomes & structure remapping ([0012](/decisions/0012-disabling-biomes.md), [0016](/decisions/0016-structure-keep-list.md)), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` archived for fresh PR).
+- **Project Infrastructure & Knowledge v2 Rollout:** Cross-platform `tools/verify.js`, Linux GitHub Actions CI, public GitHub Pages Docs Portal, and Knowledge v2 Waves 1–3 complete (`world/`, `decisions/`, `lessons/`, `suite/*/docs/`, `fixes/docs/`, `vision/`, `gameplay/`; grandfathered baseline reduced `36 → 11`).
 - **Visualizer Rework (Upcoming):** Local React/Vite pack explorer (`visualizer/`) scheduled for rework separately from the public Docs Portal.
 
 ## Repository State
@@ -27,5 +27,5 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 
 ## Open Maintenance Follow-Ups
 
-- Split remaining 36 oversized (> 20 KB) grandfathered docs in `tools/check-docs-baseline.json` opportunistically or in a future Wave 4.
+- Migrate remaining 11 oversized (> 20 KB) grandfathered docs in `tools/check-docs-baseline.json` across Waves 4–5 (`apis/` + `mods/` → `technical/`, `playbooks/` → `guides/`, `maintainer/`).
 - Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR), `#45` (`task/B-228` Instinct 0.1.0 WIP paused mid-Step-1 with open NPE), and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).

@@ -304,6 +304,8 @@ function validateV2({ root, targets, legacyForbidden = [] }) {
 }
 
 const DEFAULT_PILOT_TARGETS = [
+  'knowledge/vision',
+  'knowledge/gameplay',
   'knowledge/world',
   'knowledge/decisions',
   'knowledge/lessons',
@@ -323,6 +325,7 @@ const DEFAULT_PILOT_TARGETS = [
   'knowledge/apis/suite-cantrip.md',
   'knowledge/apis/suite-lode.md',
   'knowledge/apis/suite-trellis.md',
+  'knowledge/apis/suite-tendon.md',
 ];
 
 const DEFAULT_LEGACY_FORBIDDEN = [
@@ -350,6 +353,30 @@ const DEFAULT_LEGACY_FORBIDDEN = [
   'knowledge/playbooks/faetouched-fixes.md',
   'knowledge/apis/suite-first-vein-stint.md',
   'knowledge/apis/suite-garden.md',
+  'knowledge/design/vision.md',
+  'knowledge/systems/contracts.md',
+  'knowledge/systems/factories.md',
+  'knowledge/systems/gases.md',
+  'knowledge/systems/materials.md',
+  'knowledge/systems/merchant.md',
+  'knowledge/systems/processing-techniques.md',
+  'knowledge/systems/profession-palette.md',
+  'knowledge/systems/profession-principles.md',
+  'knowledge/systems/professions.md',
+  'knowledge/systems/stock-demand.md',
+  'knowledge/proposals/branching-plotline.md',
+  'knowledge/proposals/builder-track.md',
+  'knowledge/proposals/exclusive-choices.md',
+  'knowledge/proposals/gas-mod.md',
+  'knowledge/proposals/progression-gating.md',
+  'knowledge/proposals/recipe-pipeline.md',
+  'knowledge/proposals/stock-demand-market.md',
+  'knowledge/proposals/story-delivery.md',
+  'knowledge/proposals/suite-magic.md',
+  'knowledge/proposals/systems-suite.md',
+  'knowledge/proposals/systems-suite-components.md',
+  'knowledge/proposals/systems-suite-gameplan.md',
+  'knowledge/proposals/textiles.md',
 ];
 
 if (require.main === module) {

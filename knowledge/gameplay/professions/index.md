@@ -1,0 +1,42 @@
+---
+title: Professions
+summary: Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.
+kind: router
+status: draft
+updated: 2026-12-20
+relates_to:
+  - knowledge/gameplay/textiles.md
+  - knowledge/gameplay/suite-roadmap/index.md
+  - knowledge/gameplay/processing/index.md
+---
+
+# Professions
+
+Active direction for Faetouched's craft professions, reusable questline design patterns, and pack-level craft gameplay specs.
+
+| Doc | Kind | Status | Read when you need... |
+|---|---|---|---|
+| [Reusable Structural Patterns](reusable-patterns.md) | reference | draft | Evergreen structural rules from the 2026-11-21 design (shared cores vs forks, signature processes & 7 modulators, reward taxonomy, pair/trio balance, graph checks) |
+| [Pack Craft Designs](craft-designs.md) | proposal | draft | Pack-level craft gameplay designs at Textiles' complexity baseline: Metallurgy/Smithing (Iron Shadow, `B-238`), Equipment Care & Cloth Lining, Carpenter (`B-237`/`B-240`), and Alchemy Great Work |
+
+## Settled Direction
+
+- **Incremental build (author call, 2026-11-21):** The 1,460-quest mega-plan of 2026-11-17..21 was set aside as too large to build wholesale. Professions are built incrementally quest by quest from curated reusable parts (the archived visualizer catalogue branch `#28` preserves 610 entry descriptions in `catalogue-descriptions.json` as reference for the upcoming visualizer rework).
+- **Ten professions (author call, 2026-11-30):** Adds the **Carpenter** as a 10th profession alongside the 9 original craft roles (`Metallurgist`, `Smith`, `Artificer`, `Cultivator`, `Alchemist`, `Enchanter`, `Prospector`, `Tailor`, `Mason`), splitting felled timber and charcoal away from the Cultivator (rejected roles from 2026-11-17: rancher, cook, power/logistics engineer, merchant, wayfinder, warden, envoy).
+- **Professions are data, not Java jars (author call, 2026-11-30):** Professions are authored as pack datapacks, KubeJS scripts, and MBD2 specs over the [Systems Suite](../suite-roadmap/index.md) (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`, plus planned `effluvia`, `handandhearth`, `haftandhelm`), spawning a Stint system mod only when custom Java mechanics are genuinely needed (e.g., Trellis and Woodcutting).
+- **Complexity baseline (author call, 2026-11-30):** [Textiles](../textiles.md) sets the target mechanical depth for every craft branch, especially Alchemy, Metallurgy/Smithing, and Carpentry.
+
+## Reunited 2026-11-21 Set-Aside Archive (`knowledge/archive/professions/`)
+
+All four artifacts of the set-aside 9-profession mega-design live together in cold storage (`palette.js` and `v2/check2.js` `--write` modes retired 2026-12-20; read-only checks remain for `prototypes/professions/`):
+
+- [profession-principles.md](../../archive/professions/profession-principles.md) — Original structure, rules, gas asks, and build plan.
+- [profession-palette.md](../../archive/professions/profession-palette.md) — Stage 0 snapshot (45 cores, 141 materials; pre-MBD2/Suite/Mod-Revamp).
+- [profession-questlines.md](../../archive/professions/profession-questlines.md) — Stage 1 snapshot (90 primary paths, 5 milestones, 20 signature processes).
+- [profession-crossings.md](../../archive/professions/profession-crossings.md) — Stages 2–3 snapshot (144 pair chains + 84 trio chains).
+
+## Open NPC & Questline Questions
+
+- Can [FTB Quests](../../mods/ftbquests.md) (`2101.1.41`) link one quest across two profession chapters? (Unchecked.)
+- One shared Easy NPC per profession in multiplayer, or per-player NPC instances? (Tied to [Stage Gating](../progression/stage-gating.md).)
+- Who are the craft masters in-story (fae artisans or other figures), where are they met, and do all ten appear in Tier 1?

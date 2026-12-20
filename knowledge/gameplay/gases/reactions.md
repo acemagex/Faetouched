@@ -1,23 +1,29 @@
 ---
-type: Pack System
 title: Gases — Reactions, Bleaching & Vibrations
 summary: Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
-tags: [gases, reactions, kubejs, sculk, bleaching]
+kind: spec
 status: active
-files: [../../../minecraft/kubejs/startup_scripts/faetouched_gases.js, ../../../minecraft/kubejs/server_scripts/faetouched_gases.js]
-generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:52:42Z }
+updated: 2026-12-20
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_gases.js
+  - minecraft/kubejs/server_scripts/faetouched_gases.js
+depends_on:
+  - knowledge/gameplay/gases/index.md
+relates_to:
+  - knowledge/gameplay/textiles.md
+  - knowledge/gameplay/suite-roadmap/effluvia.md
 ---
 
 # Gases — Reactions, Bleaching & Vibrations
 
-Part of the [Gases](../gases.md) pack system. Full historical build logs and stub metrics live in [archive/systems/gases-legacy.md](/archive/systems/gases-legacy.md).
+Part of the [Gases](index.md) pack system. Full historical build logs live in [archive/systems/gases-legacy.md](../../archive/systems/gases-legacy.md).
 
 ## Reaction Engine & Schema
 
 Rules live in `global.faetouchedGasReactions` (startup script) and are indexed per gas on load (gas-gas rules index under both gases). Rules evaluate in table order; first firing ends the update and wakes neighbours via Rule E. Failed chance rolls with a matching partner retry after `max(interval, 10)` ticks.
 
 - **Fields:** `gas`, `with` (`{ gas }`, `{ block: id|#tag, state, growing }`, `{ fluid: id|#tag, source }`, or `{ condition }`), `minLayers` (default `1`), `chance` (default `1`), `consume` (`n` or `'all'`), `consumeOther`, `result`, `effect` (`explode` or `particles`), `skipUltraWarm`, `bleach`, `vibration`.
-- **Product placement:** When the reacting cell empties, gas products write in place (up to 8 layers; excess spills via `gasAdd`). Rules with `at: 'partner'` place via `gasAdd` at the partner cell only when all layers fit — unless `whenFull: 'flip'` (`R5`, `R7`), which flips the whole reacting cell layer-for-layer to keep spreading while conserving mass.
+- **Product placement:** When the reacting cell empties, gas products write in place (up to 8 layers; excess spills via `gasAdd`). Rules with `at: 'partner'` place via `gasAdd` at the partner cell only when all layers fit — unless `whenFull: 'flip'` (`R5`, `R7`), which flips the whole reacting cell layer-for-layer while conserving mass.
 - **Conditions (`GAS_CONDITION_TESTS`):** Evaluated at the reacting cell, ANDed cheapest-first (`always` → `ultrawarm`, `day` → `storm` → `warm`, `snowy` → `sky`) and cached per cell update. False conditions let the cell settle until woken by a random tick (~68s):
   - `always`: constant decay timer (`R38`).
   - `ultrawarm`: `dimensionType().ultraWarm()` (Nether).
@@ -26,11 +32,11 @@ Rules live in `global.faetouchedGasReactions` (startup script) and are indexed p
   - `storm`: `level.isThundering()` AND `level.isRainingAt(pos)` (glass, panes, iron bars, and leaves shelter the cell; deserts and snow biomes never trigger).
   - `warm`: biome base temperature `≥ 1.0` (desert, savanna, badlands; not jungle `0.95` or plains `0.8`).
   - `snowy`: `Biome.coldEnoughToSnow(pos)` (height-adjusted `< 0.15`; used by rime intakes).
-- **Block results (`K1`):** Reactions never drop items directly (each firing is one `setBlock` flags `3` or one `randomTick`; vanilla neighbour pop-offs like torches on melted ice or lily pads on converted water are accepted). Forms: `{ block, at: 'partner'|'self' }`, `{ state: { prop: val }, at: 'partner' }`, `{ tick: n, at: 'partner' }` (skips lava-logged AgriCraft crop sticks), `{ fluid, at: 'partner' }` (water in ultrawarm becomes air). Partner filters: `source: true` matches only pure fluid source blocks (never waterlogged blocks or water plants); `growing: true` checks `isValidBonemealTarget` AND raw light `≥ GAS_GROW_LIGHT (9)`.
+- **Block results (`K1`):** Reactions never drop items directly (one `setBlock` flags `3` or one `randomTick`; vanilla neighbour pop-offs accepted). Forms: `{ block, at: 'partner'|'self' }`, `{ state: { prop: val }, at: 'partner' }`, `{ tick: n, at: 'partner' }` (skips lava-logged AgriCraft crop sticks), `{ fluid, at: 'partner' }` (water in ultrawarm becomes air). Partner filters: `source: true` matches pure fluid source blocks only; `growing: true` checks `isValidBonemealTarget` AND raw light `≥ GAS_GROW_LIGHT (9)`.
 
 ### Shared Partner Lists
 
-- **`GAS_OPEN_FLAME`** (shared by `R2`, `R13`, `R16`, `R17`, `R40`; extinguished by `R29`/`R30`): `#minecraft:fire`, lit `#minecraft:campfires`, lit `#minecraft:candles`, and `#minecraft:lava`. Never torches, lanterns, furnaces, or blaze burners.
+- **`GAS_OPEN_FLAME`** (`R2`, `R13`, `R16`, `R17`, `R40`; extinguished by `R29`/`R30`): `#minecraft:fire`, lit `#minecraft:campfires`, lit `#minecraft:candles`, `#minecraft:lava`. Never torches, lanterns, furnaces, or blaze burners.
 - **`GAS_COLD_IRON`** (`R25`): `minecraft:iron_block`, `minecraft:iron_bars`, `minecraft:chain`, `minecraft:iron_door`, `minecraft:iron_trapdoor`, `faetouched:steel_block`.
 
 ## Complete 40-Rule Reaction Tables
@@ -94,34 +100,26 @@ Placed last in each gas's rule list so partner rules run first.
 
 | Rule | Gas + Conditions | Result | Used | Chance |
 |---|---|---|---|---|
-| **R34** `sublimation` | `rime` + `warm` | `1` layer → `steam` (~30s mean) | `1` | `0.02` |
+| **R34** `sublimation` | `rime` + `warm` | `1` layer → `steam` (~25–30s mean) | `1` | `0.02` |
 | **R35** `fading` | `glimmermist` + `day`, `sky` | `-1` layer | `1` | `0.2` |
 | **R36** `thunder_flash` | `firedamp` + `storm` | As R16 flash + `carbon_dioxide` 2:1; primes nearby explosives | `all` | `0.02` |
 | **R38** `slow_cooling` | `scalding_steam` + `always` (not ultrawarm) | Whole cell → `steam` (~10s settled, ~7s rising) | `all` | `0.05` |
 
-- **Explosions & chains:** Calls vanilla's 9-argument `level.explode(null, null, null, x, y, z, strength, fire, mode)` (reaches `ServerLevel`'s packet-sending override). Capped at `GAS_IGNITIONS_PER_TICK = 2` per tick. `ExplosionEvents.after` removes explosive gas cells from blast destruction and primes them for chained ignition.
+- **Explosions & chains:** Calls 9-arg `level.explode(null, null, null, x, y, z, strength, fire, mode)`, capped at `GAS_IGNITIONS_PER_TICK = 2`. `ExplosionEvents.after` strips explosive gas cells from blast destruction and primes them for chained ignition.
 
 ## Bleaching (`R24`)
 
-Each firing of `R24` scans a sphere of radius `2` (`dx² + dy² + dz² ≤ 4`, 33 cells) around the glimmermist cell and converts matching porous dyed blocks (`GAS_BLEACH`, cached per state, skipping already-plain blocks and all block entities):
+Each firing of `R24` scans radius `2` (`dx² + dy² + dz² ≤ 4`, 33 cells) around the glimmermist cell and converts matching porous dyed blocks (`GAS_BLEACH`, cached per state, skipping already-plain blocks and **all block entities**): `#minecraft:wool` → `white_wool`, `#minecraft:wool_carpets` → `white_carpet` (Twilight coronation carpet included; BWG cattail thatch carpet excepted), `#minecraft:terracotta` → `terracotta`, `#c:concretes` → `white_concrete`, `#minecraft:concrete_powder` → `white_concrete_powder`. Glazed terracotta, glass, metals, and candles never bleach.
 
-| Source Tag | Plain Form | Notes |
-|---|---|---|
-| `#minecraft:wool` | `minecraft:white_wool` | 16 wools |
-| `#minecraft:wool_carpets` | `minecraft:white_carpet` | 16 carpets + Twilight Forest coronation carpet (BWG cattail thatch carpet excepted) |
-| `#minecraft:terracotta` | `minecraft:terracotta` | 16 stained terracottas |
-| `#c:concretes` | `minecraft:white_concrete` | 16 concretes |
-| `#minecraft:concrete_powder` | `minecraft:white_concrete_powder` | 16 concrete powders |
-
-Glazed terracotta, glass, metals, and candles are never bleached.
+> **Textile cloth bleaching (settled 2026-12-20):** Because `R24` skips block entities and needs chlorine, [Textiles](../textiles.md) grass bleaching will be implemented separately in [Effluvia](../suite-roadmap/effluvia.md) / [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) as **glimmermist + sky/day on placed cloth while preserving Qualia**.
 
 ## Vibrations (Sculk Sensors)
 
-Every fired reaction and every condensate settle emits one vanilla `GameEvent` via `new GameEventDispatcher(level).post(holder, center, context)` (never on movement, swaps, or failed rolls):
+Every fired reaction and condensate settle posts one vanilla `GameEvent` via `new GameEventDispatcher(level).post(...)` (never on movement, swaps, or failed rolls):
 
-| Shape (priority order) | Rules | GameEvent | Frequency |
+| Shape (priority) | Rules | GameEvent | Freq |
 |---|---|---|---|
-| **explode** | `R2`, `R16`, `R36` | vanilla `explode` (nothing extra) | `15` |
+| **explode** | `R2`, `R16`, `R36` | vanilla `explode` | `15` |
 | **block** (`K1`) | `R8`, `R29`–`R33`, `R39` | `block_activate` | `10` |
 | **fluid** / **settle** | custom fluid rules; all 5 condensates settling | `fluid_place` | `13` |
 | **gas** | `R1`, `R5`–`R7`, `R9`–`R14`, `R17`, `R19`–`R20`, `R22`–`R23`, `R26`, `R28`, `R34`, `R37`–`R38`, `R40` | `block_change` | `11` |
@@ -133,3 +131,7 @@ Rules may override via `vibration: 'minecraft:<event>'` or `vibration: false`.
 
 - Registered KubeJS fluids (with blocks and buckets; **not** in `#faetouched:gases`): `faetouched:vitriol` (`thin`, `0xC8D86A`), `faetouched:moonwater` (`thin`, `0xD8D0FF`), `faetouched:vermilion` (`thick`, `0xC8302C`). `faetouched:quicksilver` comes from the metals script.
 - **Vermilion compacting (`faetouched:gases/vermilion_compacting`):** Create compactor presses `1,000 mB` `faetouched:vermilion` → `1` `faetouched:cinnabar` (~250 mB quicksilver recovery).
+
+## Sources
+
+- Live scripts (`startup_scripts/faetouched_gases.js`, `server_scripts/faetouched_gases.js`) and [gases-legacy.md](../../archive/systems/gases-legacy.md).
