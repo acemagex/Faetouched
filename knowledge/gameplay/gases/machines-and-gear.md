@@ -1,21 +1,30 @@
 ---
-type: Pack System
 title: Gases — Machines, Airflow, Gear & Heddle Bridge
-summary: Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, Heddle medium bridge, and art list.
-tags: [gases, create, mbd2, curios, heddle, kubejs]
+summary: Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.
+kind: spec
 status: active
-files: [../../../minecraft/kubejs/startup_scripts/faetouched_gases.js, ../../../minecraft/kubejs/server_scripts/faetouched_gases.js, ../../../mbd2/machines/gas_vent.json, ../../../minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm]
-generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:52:42Z }
+updated: 2026-12-20
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_gases.js
+  - minecraft/kubejs/server_scripts/faetouched_gases.js
+  - mbd2/machines/gas_vent.json
+  - minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm
+depends_on:
+  - knowledge/gameplay/gases/index.md
+  - knowledge/apis/suite-heddle.md
+relates_to:
+  - knowledge/gameplay/suite-roadmap/effluvia.md
+  - knowledge/apis/mbd2-kinetic.md
 ---
 
 # Gases — Machines, Airflow, Gear & Heddle Bridge
 
-Part of the [Gases](../gases.md) pack system. Full historical build logs and bytecode citations live in [archive/systems/gases-legacy.md](/archive/systems/gases-legacy.md).
+Part of the [Gases](index.md) pack system. Full historical build logs and bytecode citations live in [archive/systems/gases-legacy.md](../../archive/systems/gases-legacy.md).
 
 ## Pipe-to-World Outlets & Collectors
 
 - **Create open pipe ends:** `CreateEvents.pipeFluidEffect` handles `#faetouched:gases`, banking mB per cell and releasing whole `125 mB` layers via `gasAdd`. Create caps fluids with an effect handler and no fluid block at **`~1 mB/tick`** (`1` layer every `125` ticks) regardless of pump speed; open ends intentionally stay slow leaks while the Gas Vent is the true outlet. Because clouds are replaceable, open ends now top up existing gas cells.
-- **Gas Vent (`faetouched:gas_vent`):** A generated [Multiblocked2](/mods/mbd2.md) Create kinetic machine (`mbd2/machines/gas_vent.json` → `gas_vent.cm`; see [MBD2 kinetic machines](/apis/mbd2-kinetic.md)):
+- **Gas Vent (`faetouched:gas_vent`):** A generated [Multiblocked2](../../mods/mbd2.md) Create kinetic machine (`mbd2/machines/gas_vent.json` → `gas_vent.cm`; see [MBD2 kinetic machines](../../apis/mbd2-kinetic.md)):
   - **Tank & faces:** `4,000 mB` `gas` trait filtered to `#faetouched:gases`, accessible on the 4 non-shaft sides and null side (Jade). Front and back are spinning shaft faces (`4 su/RPM`, Gearshift textures).
   - **Output rate (every 10 offset ticks):** Places on the gas's buoyancy side first (up for rising, down for sinking), else the first open non-shaft side; drains strictly via `FluidStack` (never `int`, avoiding Rhino overload ambiguity). Unpowered: `1` layer/action (`12.5 mB/t`). Powered: earns `max(125, 5 × |RPM|)` mB/action (`~2.6` layers at 64 RPM, `~5.1` at 128, `~10.2` at 256; max `40`, carrying fractional remainder).
   - **Wrenching:** Right-clicking any face with a Create or Extended Wrench turns the front a quarter turn the same way (side clicks proxy to `onWrenched` as top clicks so `NON_Y_AXIS` does not half-flip; respects `mayBuild()`).
@@ -43,23 +52,24 @@ Create's `EncasedFanBlockEntity` (`airCurrent.direction`, `pushing`, `maxDistanc
   - `rime_packed_ice`: `minecraft:packed_ice`, `every: 800` (`1.25%`, ~1 layer / `40s`), condition `snowy`.
   - Ice is never consumed; rime goes straight into the collector tank if compatible and not full.
 - **Gas-Reading Blocks (`GAS_SENSORS`, K2):** `gasSense(level, pos, spec)` reads up to 6 configured faces and returns `{ met, faces, layers, spent }`, optionally spending layers fullest-first. `GAS_SENSORS` is currently empty (populated as profession machines are built; requires ticking KubeJS block entities, minimum `every: 20`, writing `faetouched_gas_sense_<id>` / `faetouched_gas_layers_<id>` and optional boolean blockstate property). Planned consumers: cold/chill heats, ice/loam moulds, annealing beds, Arbor Dianae jar, steam hood & curing yard (**normal `steam` only** — never `scalding_steam`), vapour chambers, baghouse/brimstone sacks, casting pit, white-lead stack, wind-loft bench, swan loom.
-- **Beaked Mask (`faetouched:beaked_mask`, K5):** Plain stack-1 item tagged `curios:head` (Curios head slot only, no armor value). Blocks mob effects and damage from `bog_miasma` and `chlorine` (`GAS_MASKS`, cached `10` ticks per entity/gas; existing effects run out). No recipe yet (quest reward).
+- **Beaked Mask (`faetouched:beaked_mask`, K5):** Plain stack-1 non-armor item tagged `curios:head` (generic `GAS_MASKS` engine checks head armor slot then Curios; because `beaked_mask` is non-armor, it equips strictly in the Curios head slot). Blocks mob effects and damage from `bog_miasma` and `chlorine` (cached `10` ticks per entity/gas; existing effects run out). No recipe yet (quest reward).
 - **Sapper's Safety Lamp (`faetouched:safety_lamp`, K5):** Plain stack-1 item checked every `20` ticks while held in either hand across a `3×3×5` box (`45` cells: `y-1..y+3` around feet). Signals `blue` (`custom_model_data: 1`, action bar warning) in `firedamp` and `gutter` (smoke particles + action bar) in `carbon_dioxide` (`GAS_DETECTORS`). Never ignites firedamp. No recipe yet (quest reward).
 
-## Heddle Medium Bridge
+## AgriCraft Crops & Heddle Medium Bridge
 
-A 30-line adapter at the end of `server_scripts/faetouched_gases.js` registers `faetouched:gases` on [Heddle](/apis/suite-heddle.md)'s medium interface (no-op when Heddle is absent):
-
-- Emissions place whole `125 mB` layers via `gasAdd` and return accepted mB (`< 125 mB` refused whole).
-- Readings return cell contents from `gasCell` marked as **not stored** (script engine stores no component data on clouds).
-- `"Is anything simulating here?"` checks whether the cell's chunk is ticking. Replaced transparently when Effluvia's Java port takes over.
+- **AgriCraft crops (settled via [archived gas-mod.md](../../archive/proposals/gas-mod.md)):** Liquid crops use [AgriCraft](../../mods/agricraft.md) `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`816` blockstates per registered fluid — never register raw gas clouds there). Gas-fed crops sense gases from **beneath the soil** (`block_conditions` 2 blocks below crop sticks or via `R31` fertilizing above).
+- **Heddle medium bridge:** A 30-line adapter at the end of `server_scripts/faetouched_gases.js` registers `faetouched:gases` on [Heddle](../../apis/suite-heddle.md)'s `Medium` interface (no-op when Heddle is absent):
+  - Emissions place whole `125 mB` layers via `gasAdd` and return accepted mB (`< 125 mB` refused whole).
+  - Readings return cell contents from `gasCell` marked as **not stored** (script engine stores no component data on clouds).
+  - `"Is anything simulating here?"` checks whether the cell's chunk is ticking. Replaced transparently when [Effluvia](../suite-roadmap/effluvia.md) takes over.
 
 ## Placeholder Art (Final Author Art Pending)
 
 Tracked in `minecraft/kubejs/placeholders-faetouched.md` (generated by `tools/placeholder-art.mjs`):
 
-- `minecraft/kubejs/assets/faetouched/textures/block/gas.png` (shared greyscale cloud wisp)
-- `minecraft/kubejs/assets/faetouched/textures/block/gas_vent.png`, `gas_collector.png` (optional: `argent.png`)
-- `minecraft/kubejs/assets/faetouched/textures/item/beaked_mask.png`
-- `minecraft/kubejs/assets/faetouched/textures/item/safety_lamp.png`, `safety_lamp_blue.png` (models `models/item/safety_lamp.json`, `safety_lamp_blue.json`)
-- `minecraft/kubejs/assets/faetouched/textures/item/gas_filter.png`, `gas_filter_imprinted.png`
+- `minecraft/kubejs/assets/faetouched/textures/block/gas.png`, `gas_vent.png`, `gas_collector.png`
+- `minecraft/kubejs/assets/faetouched/textures/item/beaked_mask.png`, `safety_lamp.png`, `safety_lamp_blue.png` (models `safety_lamp.json`, `safety_lamp_blue.json`), `gas_filter.png`, `gas_filter_imprinted.png`
+
+## Sources
+
+- Live scripts (`faetouched_gases.js`), `mbd2/machines/gas_vent.json`, [gases-legacy.md](../../archive/systems/gases-legacy.md), and [gas-mod.md](../../archive/proposals/gas-mod.md).

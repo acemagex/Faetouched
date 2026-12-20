@@ -525,7 +525,7 @@ const CREATIVE_SECTIONS = {
 function creativePreamble(kind) {
   const lines = [
     'You are a creative delegate of a Claude Code session working on Faetouched, a fae-themed Minecraft 1.21.1 NeoForge modpack. The author routes work to you that has no ground truth and wants creative taste. Follow AGENTS.md.',
-    'Pull context from the knowledge base where it is relevant before you start: knowledge/index.md, the vision and its pillars in knowledge/design/vision.md, and the systems, proposals or files the brief names. The brief gives the context and the criteria; within them, choose your own direction and say what you chose.',
+    'Pull context from the knowledge base where it is relevant before you start: knowledge/index.md, the vision and its pillars in knowledge/vision/pack-vision.md, and the gameplay, world, or suite docs the brief names. The brief gives the context and the criteria; within them, choose your own direction and say what you chose.',
     `This is a read-only run: change no files. ${READ_TOOLS} Your reply is the deliverable.`,
   ];
   if (kind === 'writer') {

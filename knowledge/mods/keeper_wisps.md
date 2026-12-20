@@ -82,7 +82,7 @@ One of the author's picks from the November mod-scout dry run, as a possible rep
 
 - Seen in game: it loads and its Curios compat switches on (2026-11-27).[^log] No death has been tried with it.
 - The level gate is the main thing to judge: with defaults a player under level 8 loses items to the ground as in vanilla, where Gravestone kept everything at any level. `first_wisp_level` and `levels_per_wisp` can lower it (whether 0 is accepted was not read).
-- To test, as the scout pick asked: Curios items returning to their slots; a death in lava or the void; a death inside a [ward](/systems/index.md)'s column or under a gas cloud; wisps against the pack's mob mods (the page says only players can hurt them); what happens to the wisps of a player who dies again before collecting.
+- To test, as the scout pick asked: Curios items returning to their slots; a death in lava or the void; a death inside a [ward](/gameplay/index.md)'s column or under a gas cloud; wisps against the pack's mob mods (the page says only players can hurt them); what happens to the wisps of a player who dies again before collecting.
 - The wisp is an entity that never despawns: whether it counts toward mob caps or shows in the visualizer's Mobs tab is unknown.
 - The author still has Gravestone's and its Curios addon's jars and configs (disabled); remove or keep is the author's call.
 

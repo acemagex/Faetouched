@@ -32,7 +32,7 @@ files: [../../minecraft/config/astages/astages-client.toml, ../../minecraft/conf
 
 # Role in the pack
 
-The progression gate: [contracts](/systems/contracts.md) are FTB Quests quests that grant AStages stages (the author's choice, 2026-10-24). Its recipe gating covers vanilla recipe types only.[^recipes]
+The progression gate: [contracts](/gameplay/progression/contracts-and-choices.md) are FTB Quests quests that grant AStages stages (the author's choice, 2026-10-24). Its recipe gating covers vanilla recipe types only.[^recipes]
 
 # Config
 
@@ -54,11 +54,11 @@ The progression gate: [contracts](/systems/contracts.md) are FTB Quests quests t
 
 # Test pack
 
-`light`: KubeJS plugin; stage gating may use its bindings ([the vision](/design/vision.md)).
+`light`: KubeJS plugin; stage gating may use its bindings ([the vision](/vision/pack-vision.md)).
 
 # Open questions
 
-- See [contracts](/systems/contracts.md) for what it can gate, its limits and open questions.
+- See [contracts](/gameplay/progression/contracts-and-choices.md) for what it can gate, its limits and open questions.
 - Astages logs errors on `/reload` (seen 2026-10-09). They're taken to be the mod's own problem, not the pack's; the cause isn't checked.
 
 [^classes]: `node tools/jar.js class` on `com/alessandro/astages/AStages`: the strings `astages/astages-common.toml` and `astages/astages-client.toml`.

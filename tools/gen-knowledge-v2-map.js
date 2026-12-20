@@ -78,7 +78,7 @@ function renderLlmsPilot(map) {
   ];
   const groups = {};
   for (const n of Object.values(map.nodes)) {
-    // Keep the entry map compact & fractal: list all World domain docs + every folder router across Decisions, Lessons, Fixes, and Suite mods.
+    // Keep the entry map compact & fractal: list all World domain docs + every folder router across Vision, Gameplay, Decisions, Lessons, Fixes, and Suite mods.
     const isWorld = n.id.startsWith('knowledge/world/');
     const isRouter = n.kind === 'router';
     const isSuiteBridge = n.id.startsWith('knowledge/apis/suite-');
@@ -88,6 +88,8 @@ function renderLlmsPilot(map) {
     if (n.id.startsWith('suite/')) g = 'Custom Suite Mod Routers (read index.md for leaves)';
     else if (n.id.startsWith('fixes/')) g = 'Faetouched Fixes Router';
     else if (isSuiteBridge) g = 'Faetouched Pack Integration Bridges (Suite APIs)';
+    else if (n.id.startsWith('knowledge/vision/')) g = 'Vision Router';
+    else if (n.id.startsWith('knowledge/gameplay/')) g = 'Gameplay & Systems Routers (read index.md for leaves)';
     else if (n.id.startsWith('knowledge/decisions/')) g = 'Decisions Router';
     else if (n.id.startsWith('knowledge/lessons/')) g = 'Lessons Routers';
     else g = 'World: ' + (n.id.split('/')[2] === 'index.md' ? '(Domain Root)' : n.id.split('/')[2]);

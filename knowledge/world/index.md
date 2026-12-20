@@ -5,7 +5,7 @@ kind: router
 status: active
 updated: 2026-12-20
 relates_to:
-  - knowledge/design/vision.md
+  - knowledge/vision/pack-vision.md
   - suite/tendon/docs/index.md
 ---
 

@@ -1,5 +1,5 @@
 {
-  "note": "Legacy oversized docs grandfathered during the Knowledge v2 rollout. Any new or edited doc is checked strictly; remove entries as each wave completes (36 -> 26 after Wave 1 -> 21 after Wave 2).",
+  "note": "Legacy oversized docs grandfathered during the Knowledge v2 rollout. Any new or edited doc is checked strictly; remove entries as each wave completes (36 -> 26 after Wave 1 -> 21 after Wave 2 -> 11 after Wave 3).",
   "updated": "2026-12-20",
   "exempt": [
     "knowledge/apis/kubejs-hooks.md",
@@ -12,16 +12,6 @@
     "knowledge/playbooks/cascadeur.md",
     "knowledge/playbooks/custom-npcs.md",
     "knowledge/playbooks/test-pack.md",
-    "knowledge/playbooks/testing-loop.md",
-    "knowledge/proposals/branching-plotline.md",
-    "knowledge/proposals/exclusive-choices.md",
-    "knowledge/proposals/stock-demand-market.md",
-    "knowledge/proposals/suite-magic.md",
-    "knowledge/proposals/systems-suite-components.md",
-    "knowledge/proposals/systems-suite-gameplan.md",
-    "knowledge/proposals/systems-suite.md",
-    "knowledge/systems/processing-techniques.md",
-    "knowledge/systems/profession-palette.md",
-    "knowledge/systems/profession-principles.md"
+    "knowledge/playbooks/testing-loop.md"
   ]
 }

@@ -1,16 +1,19 @@
 ---
-type: Pack System
 title: Gases — Testing & Open Items
-summary: In-game /gas and /gas debug test rig reference, stub mutant-control workflow, remaining in-game verifications, and open design questions.
-tags: [gases, testing, commands, debug, kubejs]
+summary: In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.
+kind: guide
 status: active
-files: [../../../minecraft/kubejs/server_scripts/faetouched_gases.js, ../../../prototypes/gases/tests/control-par.js]
-generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:52:42Z }
+updated: 2026-12-20
+covers:
+  - prototypes/gases/tests/control-par.js
+  - minecraft/kubejs/server_scripts/faetouched_gases.js
+depends_on:
+  - knowledge/gameplay/gases/index.md
 ---
 
 # Gases — Testing & Open Items
 
-Part of the [Gases](../gases.md) pack system. Full historical test logs and stub runs live in [archive/systems/gases-legacy.md](/archive/systems/gases-legacy.md).
+Part of the [Gases](index.md) pack system. Full historical test logs and stub runs live in [archive/systems/gases-legacy.md](../../archive/systems/gases-legacy.md).
 
 ## In-Game Commands & Test Rig
 
@@ -57,3 +60,7 @@ Still unchecked in game:
 - **Reaction balance:** (1) `R20` rolls on both `argent` and `reek` updates (~44% vs `R11`, not 25%) — keep or restrict to `argent`? (2) Thin firedamp cells (`2`–`3` layers) flash too weakly to chain neighbours — keep or always prime neighbours? (3) Keep lava-under-packed-ice reflux loop (`R1`/`R28`) and `R37` cooling in the Nether? (4) `R31` keeps ticking full-grown BWG oddion crops in light (`isValidBonemealTarget` stays true until hatching) — accept or special-case?
 - **Fans & gear tuning:** Slow nozzle minimum (`1` layer/step = `10.4`–`11.4 mB/t` at 1–22 RPM), nozzle `256`-cell search radius, overlapping fan currents, whether held gas should drift, whether putting on the Beaked Mask should clear existing effects, Safety Lamp detection box (`3×3×5`) and `custom_model_data: 0` strict-match quirk, and quest recipes for the Beaked Mask and Safety Lamp.
 - **Collector & fire wake:** Keep shared tank for cloud + ice rime intake? Should placing fire beside dormant hydrogen wake it immediately?
+
+## Sources
+
+- Live `server_scripts/faetouched_gases.js`, `prototypes/gases/tests/control-par.js`, and [gases-legacy.md](../../archive/systems/gases-legacy.md).

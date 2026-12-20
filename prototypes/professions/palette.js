@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Checks the stage-0 palette (palette.json) and renders it for the author's review.
-//   node prototypes/professions/palette.js           check only
-//   node prototypes/professions/palette.js --write   also write knowledge/systems/profession-palette.md
+// Checks the archived stage-0 palette (palette.json) for the 2026-11-21 professions design.
+//   node prototypes/professions/palette.js   check only (--write retired 2026-12-20; see knowledge/archive/professions/)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +14,7 @@ const codes = Object.keys(roles);
 const tierNames = { 1: 'Foothold', 2: 'Bargain', 3: 'Court', 4: 'Market', 5: 'Muster' };
 const errors = [], warnings = [];
 
-const techFile = path.join(root, 'knowledge', 'systems', 'processing-techniques.md');
+const techFile = path.join(root, 'knowledge', 'archive', 'wave3-v1-systems', 'processing-techniques.md');
 // A technique entry is a bold-named bullet that carries a *Chain:* line (rules and palette bullets don't).
 const techniques = [...fs.readFileSync(techFile, 'utf8').matchAll(/^- \*\*([^*]+)\*\*.*\*Chain:\*/gm)].map(m => m[1]);
 if (techniques.length !== 44) errors.push(`read ${techniques.length} techniques from processing-techniques.md, expected 44`);
@@ -68,7 +67,11 @@ for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('ERROR: ' + e);
 if (errors.length) process.exit(1);
 console.log('Palette ok.');
-if (!process.argv.includes('--write')) process.exit(0);
+if (process.argv.includes('--write')) {
+  console.error('--write is retired (2026-12-20): the 2026-11-21 professions design is frozen in knowledge/archive/professions/.');
+  process.exit(1);
+}
+process.exit(0);
 
 // --- render ---
 const at = new Date().toISOString().replace(/\.\d+Z$/, 'Z');

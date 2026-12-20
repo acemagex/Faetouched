@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-20",
-  "doc_count": 161,
-  "total_kb": 1073.3,
+  "doc_count": 198,
+  "total_kb": 1299.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -148,7 +148,9 @@
         "suite/cantrip/docs/index.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/magic.md"
+      ],
       "related_by": []
     },
     "knowledge/apis/suite-heddle.md": {
@@ -158,7 +160,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4466,
+      "bytes": 4473,
       "kb": 4.4,
       "depth": 1,
       "covers": [
@@ -169,8 +171,12 @@
         "suite/heddle/docs/index.md"
       ],
       "relates_to": [],
-      "used_by": [],
-      "related_by": []
+      "used_by": [
+        "knowledge/gameplay/gases/machines-and-gear.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/gases/index.md"
+      ]
     },
     "knowledge/apis/suite-knack.md": {
       "id": "knowledge/apis/suite-knack.md",
@@ -190,7 +196,9 @@
         "suite/knack/docs/index.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/enchanting-and-mining.md"
+      ],
       "related_by": []
     },
     "knowledge/apis/suite-lode.md": {
@@ -212,7 +220,10 @@
         "suite/lode/docs/index.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ],
       "related_by": []
     },
     "knowledge/apis/suite-qualia.md": {
@@ -233,8 +244,12 @@
         "suite/qualia/docs/index.md"
       ],
       "relates_to": [],
-      "used_by": [],
-      "related_by": []
+      "used_by": [
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md"
+      ]
     },
     "knowledge/apis/suite-stint.md": {
       "id": "knowledge/apis/suite-stint.md",
@@ -254,6 +269,33 @@
         "suite/stint/docs/index.md"
       ],
       "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/apis/suite-tendon.md": {
+      "id": "knowledge/apis/suite-tendon.md",
+      "title": "Tendon (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2739,
+      "kb": 2.7,
+      "depth": 1,
+      "covers": [
+        "suite/tendon/gradle.properties",
+        "minecraft/kubejs/assets/faetouched/tendon/**"
+      ],
+      "depends_on": [
+        "suite/tendon/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/custom-mob-engineering.md",
+        "knowledge/world/creatures/leshy-rig-and-ik.md"
+      ],
       "used_by": [],
       "related_by": []
     },
@@ -515,6 +557,7 @@
         "knowledge/world/worldgen/biomes-and-injectors.md"
       ],
       "related_by": [
+        "knowledge/vision/pack-vision.md",
         "knowledge/world/worldgen/index.md"
       ]
     },
@@ -525,18 +568,27 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2695,
+      "bytes": 2697,
       "kb": 2.6,
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
-        "knowledge/systems/factories.md",
+        "knowledge/gameplay/factories.md",
         "knowledge/apis/mbd2-machines.md",
         "knowledge/apis/mbd2-file-format.md"
       ],
-      "used_by": [],
-      "related_by": []
+      "used_by": [
+        "knowledge/gameplay/factories.md",
+        "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/suite-roadmap/index.md",
+        "knowledge/gameplay/textiles.md"
+      ],
+      "related_by": [
+        "knowledge/vision/pack-vision.md"
+      ]
     },
     "knowledge/decisions/0014-tester-pack-on-packwiz.md": {
       "id": "knowledge/decisions/0014-tester-pack-on-packwiz.md",
@@ -562,7 +614,8 @@
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0004-mod-manifest-from-prism-index.md",
-        "knowledge/decisions/0017-faetouched-fixes.md"
+        "knowledge/decisions/0017-faetouched-fixes.md",
+        "knowledge/gameplay/progression/stage-mechanics-reference.md"
       ]
     },
     "knowledge/decisions/0016-structure-keep-list.md": {
@@ -670,7 +723,9 @@
         "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/suite-roadmap/index.md"
+      ],
       "related_by": [
         "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
@@ -691,6 +746,873 @@
       "relates_to": [],
       "used_by": [],
       "related_by": []
+    },
+    "knowledge/gameplay/economy.md": {
+      "id": "knowledge/gameplay/economy.md",
+      "title": "Economy & Stock Demand (Parked)",
+      "summary": "Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 5561,
+      "kb": 5.4,
+      "depth": 1,
+      "covers": [
+        "tools/market-sim.js",
+        "tools/test-market-sim.js",
+        "prototypes/stock-demand/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/vision/pack-vision.md",
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/gameplay/story/merchant-and-delivery.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/enchanting-and-mining.md": {
+      "id": "knowledge/gameplay/enchanting-and-mining.md",
+      "title": "Enchanting Removal & Skill Mining",
+      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236 stints.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6270,
+      "kb": 6.1,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/apis/suite-knack.md",
+        "knowledge/apis/suite-stint.md",
+        "knowledge/apis/suite-lode.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/materials/metals-and-ores.md",
+        "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
+      ]
+    },
+    "knowledge/gameplay/factories.md": {
+      "id": "knowledge/gameplay/factories.md",
+      "title": "Factories",
+      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
+      "kind": "spec",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 7271,
+      "kb": 7.1,
+      "depth": 1,
+      "covers": [
+        "mbd2/README.md",
+        "mbd2/machines/*.json",
+        "tools/mbd2-gen.js"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0013-factories-use-mbd2.md"
+      ],
+      "relates_to": [
+        "knowledge/vision/pack-vision.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/apis/mbd2-machines.md",
+        "knowledge/apis/mbd2-file-format.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0013-factories-use-mbd2.md",
+        "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ]
+    },
+    "knowledge/gameplay/gases/catalog-and-simulation.md": {
+      "id": "knowledge/gameplay/gases/catalog-and-simulation.md",
+      "title": "Gases — Catalog & Simulation",
+      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 10369,
+      "kb": 10.1,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/gases/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/gases/index.md": {
+      "id": "knowledge/gameplay/gases/index.md",
+      "title": "Gases",
+      "summary": "Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4625,
+      "kb": 4.5,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "mbd2/machines/gas_vent.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/apis/suite-heddle.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/gases/catalog-and-simulation.md",
+        "knowledge/gameplay/gases/machines-and-gear.md",
+        "knowledge/gameplay/gases/reactions.md",
+        "knowledge/gameplay/gases/testing-and-open-items.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md"
+      ]
+    },
+    "knowledge/gameplay/gases/machines-and-gear.md": {
+      "id": "knowledge/gameplay/gases/machines-and-gear.md",
+      "title": "Gases — Machines, Airflow, Gear & Heddle Bridge",
+      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9989,
+      "kb": 9.8,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "mbd2/machines/gas_vent.json",
+        "minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/gases/index.md",
+        "knowledge/apis/suite-heddle.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/apis/mbd2-kinetic.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/gases/reactions.md": {
+      "id": "knowledge/gameplay/gases/reactions.md",
+      "title": "Gases — Reactions, Bleaching & Vibrations",
+      "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11750,
+      "kb": 11.5,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/gases/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/textiles.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/textiles.md"
+      ]
+    },
+    "knowledge/gameplay/gases/testing-and-open-items.md": {
+      "id": "knowledge/gameplay/gases/testing-and-open-items.md",
+      "title": "Gases — Testing & Open Items",
+      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7051,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [
+        "prototypes/gases/tests/control-par.js",
+        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/gases/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/index.md": {
+      "id": "knowledge/gameplay/index.md",
+      "title": "Gameplay & Systems",
+      "summary": "Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2925,
+      "kb": 2.9,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/vision/pack-vision.md"
+      ]
+    },
+    "knowledge/gameplay/magic.md": {
+      "id": "knowledge/gameplay/magic.md",
+      "title": "Magic (Faetouched Pack Design)",
+      "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 8305,
+      "kb": 8.1,
+      "depth": 1,
+      "covers": [
+        "prototypes/magic/pack-slice.js"
+      ],
+      "depends_on": [
+        "knowledge/apis/suite-cantrip.md"
+      ],
+      "relates_to": [
+        "suite/cantrip/docs/index.md",
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/professions/craft-designs.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
+      ]
+    },
+    "knowledge/gameplay/materials/chains-and-catalogue.md": {
+      "id": "knowledge/gameplay/materials/chains-and-catalogue.md",
+      "title": "Backbone Chains & Material Catalogue",
+      "summary": "Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 5817,
+      "kb": 5.7,
+      "depth": 2,
+      "covers": [
+        "reference/research/2026-10-24-materials-draft.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/materials/metals-and-ores.md",
+        "knowledge/world/worldgen/dimensions.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/apis/create-heat-js.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/materials/index.md": {
+      "id": "knowledge/gameplay/materials/index.md",
+      "title": "Materials & Ores",
+      "summary": "Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2378,
+      "kb": 2.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/processing/index.md"
+      ]
+    },
+    "knowledge/gameplay/materials/metals-and-ores.md": {
+      "id": "knowledge/gameplay/materials/metals-and-ores.md",
+      "title": "Metals, Ores & Live Veins",
+      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8317,
+      "kb": 8.1,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_metals.js",
+        "minecraft/kubejs/server_scripts/faetouched_metals.js",
+        "minecraft/kubejs/startup_scripts/faetouched_veins.js",
+        "minecraft/kubejs/server_scripts/faetouched_veins.js",
+        "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js",
+        "minecraft/kubejs/server_scripts/faetouched_dowsing.js",
+        "minecraft/kubejs/data/faetouched/worldgen/placed_feature/ore_*.json",
+        "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/*ore*.json",
+        "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/remove_coal_and_iron.json",
+        "minecraft/kubejs/data/faetouched/qualia/quale/cut.json",
+        "minecraft/kubejs/data/faetouched/qualia/quale/richness.json",
+        "minecraft/kubejs/data/faetouched/qualia/quale/vein_memory.json"
+      ],
+      "depends_on": [
+        "knowledge/apis/suite-lode.md",
+        "knowledge/apis/suite-stint.md",
+        "knowledge/apis/suite-qualia.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/materials/chains-and-catalogue.md"
+      ]
+    },
+    "knowledge/gameplay/processing/index.md": {
+      "id": "knowledge/gameplay/processing/index.md",
+      "title": "Processing Techniques",
+      "summary": "Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques.",
+      "kind": "router",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 4661,
+      "kb": 4.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/decisions/0013-factories-use-mbd2.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/materials/index.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/gameplay/gases/index.md",
+        "knowledge/apis/kubejs-hooks.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+        "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/professions/index.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ]
+    },
+    "knowledge/gameplay/processing/techniques-extraction-and-thermal.md": {
+      "id": "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+      "title": "Processing — Extraction, Binding & Thermal (24)",
+      "summary": "First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques.",
+      "kind": "reference",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 8090,
+      "kb": 7.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/processing/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/gases/index.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/apis/create-heat-js.md",
+        "knowledge/apis/kubejs-hooks.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md"
+      ]
+    },
+    "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md": {
+      "id": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
+      "title": "Processing — Shaping, Surfaces, Growth & Attunement (19)",
+      "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.",
+      "kind": "reference",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 9837,
+      "kb": 9.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/processing/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+        "knowledge/apis/suite-qualia.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/professions/craft-designs.md": {
+      "id": "knowledge/gameplay/professions/craft-designs.md",
+      "title": "Pack Craft Designs (Suite-Backed)",
+      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 8191,
+      "kb": 8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/professions/index.md",
+        "knowledge/gameplay/textiles.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ]
+    },
+    "knowledge/gameplay/professions/index.md": {
+      "id": "knowledge/gameplay/professions/index.md",
+      "title": "Professions",
+      "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
+      "kind": "router",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 3859,
+      "kb": 3.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/textiles.md",
+        "knowledge/gameplay/suite-roadmap/index.md",
+        "knowledge/gameplay/processing/index.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/textiles.md"
+      ]
+    },
+    "knowledge/gameplay/professions/reusable-patterns.md": {
+      "id": "knowledge/gameplay/professions/reusable-patterns.md",
+      "title": "Reusable Profession Structural Patterns",
+      "summary": "Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and graph checks.",
+      "kind": "reference",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 7094,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [
+        "prototypes/professions/palette.js",
+        "prototypes/professions/v2/check2.js"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/professions/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/gameplay/progression/contracts-and-choices.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/progression/contracts-and-choices.md": {
+      "id": "knowledge/gameplay/progression/contracts-and-choices.md",
+      "title": "Contracts & Exclusive Choices",
+      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6874,
+      "kb": 6.7,
+      "depth": 2,
+      "covers": [
+        "prototypes/exclusive-choices/**",
+        "minecraft/config/ftbteams-server.snbt"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/progression/stage-mechanics-reference.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/progression/stage-gating.md",
+        "knowledge/gameplay/story/choice-matrix.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/story/cast-and-plotline.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/economy.md",
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/progression/stage-gating.md",
+        "knowledge/gameplay/progression/stage-mechanics-reference.md",
+        "knowledge/gameplay/story/choice-matrix.md"
+      ]
+    },
+    "knowledge/gameplay/progression/index.md": {
+      "id": "knowledge/gameplay/progression/index.md",
+      "title": "Progression & Contracts",
+      "summary": "Stage gating models, exclusive contract choices (M1-M7), exploit mitigations, open multiplayer/EMI decisions, and jar-verified FTB Quests/AStages internals.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1524,
+      "kb": 1.5,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/progression/stage-gating.md": {
+      "id": "knowledge/gameplay/progression/stage-gating.md",
+      "title": "Stage Gating & Progression Scope",
+      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode, and EMI.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6298,
+      "kb": 6.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/progression/stage-mechanics-reference.md"
+      ],
+      "relates_to": [
+        "knowledge/vision/pack-vision.md",
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/gameplay/story/cast-and-plotline.md",
+        "knowledge/apis/create-heat-js.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/gameplay/progression/stage-mechanics-reference.md",
+        "knowledge/vision/builder-guidelines.md"
+      ]
+    },
+    "knowledge/gameplay/progression/stage-mechanics-reference.md": {
+      "id": "knowledge/gameplay/progression/stage-mechanics-reference.md",
+      "title": "Stage & Quest Mechanics Reference",
+      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8272,
+      "kb": 8.1,
+      "depth": 2,
+      "covers": [
+        "minecraft/config/astages/astages-*.toml",
+        "minecraft/config/ftbxmodcompat.snbt",
+        "minecraft/config/create-server.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/gameplay/progression/stage-gating.md",
+        "knowledge/decisions/0014-tester-pack-on-packwiz.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/gameplay/progression/stage-gating.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/story/merchant-and-delivery.md"
+      ]
+    },
+    "knowledge/gameplay/story/cast-and-plotline.md": {
+      "id": "knowledge/gameplay/story/cast-and-plotline.md",
+      "title": "Cast & Branching Plotline",
+      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 8006,
+      "kb": 7.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/progression/contracts-and-choices.md"
+      ],
+      "relates_to": [
+        "knowledge/vision/pack-vision.md",
+        "knowledge/gameplay/story/choice-matrix.md",
+        "knowledge/gameplay/story/merchant-and-delivery.md",
+        "knowledge/world/creatures/candidates.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/story/choice-matrix.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/progression/stage-gating.md",
+        "knowledge/gameplay/story/merchant-and-delivery.md",
+        "knowledge/world/creatures/candidates.md"
+      ]
+    },
+    "knowledge/gameplay/story/choice-matrix.md": {
+      "id": "knowledge/gameplay/story/choice-matrix.md",
+      "title": "Choice Matrix (C1-C10)",
+      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 5973,
+      "kb": 5.8,
+      "depth": 2,
+      "covers": [
+        "tools/recipe-graph-pairs.json"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/story/cast-and-plotline.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/progression/contracts-and-choices.md",
+        "knowledge/gameplay/story/cast-and-plotline.md"
+      ]
+    },
+    "knowledge/gameplay/story/index.md": {
+      "id": "knowledge/gameplay/story/index.md",
+      "title": "Story & Cast",
+      "summary": "The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1626,
+      "kb": 1.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/story/merchant-and-delivery.md": {
+      "id": "knowledge/gameplay/story/merchant-and-delivery.md",
+      "title": "Merchant & Story Delivery",
+      "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6120,
+      "kb": 6,
+      "depth": 2,
+      "covers": [
+        "minecraft/config/easy_npc/dialog_options.cfg",
+        "minecraft/config/easy_npc/security.cfg",
+        "minecraft/kubejs/data/faetouched/easy_npc/preset/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/vision/pack-vision.md",
+        "knowledge/gameplay/story/cast-and-plotline.md",
+        "knowledge/gameplay/progression/stage-mechanics-reference.md",
+        "knowledge/playbooks/custom-npcs.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/economy.md",
+        "knowledge/gameplay/story/cast-and-plotline.md",
+        "knowledge/world/creatures/candidates.md"
+      ]
+    },
+    "knowledge/gameplay/suite-roadmap/deferred-and-compat.md": {
+      "id": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, parked Instinct, and shelved ideas.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 7202,
+      "kb": 7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/suite-roadmap/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/world/creatures/custom-mob-engineering.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/suite-roadmap/effluvia.md": {
+      "id": "knowledge/gameplay/suite-roadmap/effluvia.md",
+      "title": "Effluvia (Planned Phase 3a Gas Mod)",
+      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6381,
+      "kb": 6.2,
+      "depth": 2,
+      "covers": [
+        "reference/research/2026-11-27-gas-mod-plans/compared.md"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/gases/index.md",
+        "knowledge/decisions/0013-factories-use-mbd2.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/textiles.md",
+        "knowledge/mods/agricraft.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/gases/catalog-and-simulation.md",
+        "knowledge/gameplay/gases/index.md",
+        "knowledge/gameplay/gases/machines-and-gear.md",
+        "knowledge/gameplay/gases/reactions.md",
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/textiles.md"
+      ]
+    },
+    "knowledge/gameplay/suite-roadmap/haft-and-helm.md": {
+      "id": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
+      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 5393,
+      "kb": 5.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/suite-roadmap/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/textiles.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/materials/chains-and-catalogue.md",
+        "knowledge/gameplay/professions/craft-designs.md"
+      ]
+    },
+    "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
+      "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 5909,
+      "kb": 5.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/decisions/0013-factories-use-mbd2.md",
+        "knowledge/gameplay/suite-roadmap/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/factories.md",
+        "knowledge/gameplay/textiles.md",
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/factories.md",
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+        "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/textiles.md"
+      ]
+    },
+    "knowledge/gameplay/suite-roadmap/index.md": {
+      "id": "knowledge/gameplay/suite-roadmap/index.md",
+      "title": "Systems Suite Roadmap",
+      "summary": "Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5472,
+      "kb": 5.3,
+      "depth": 2,
+      "covers": [
+        "suite/README.md",
+        "tools/suite.js"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0013-factories-use-mbd2.md",
+        "knowledge/decisions/0019-equal-agent-parity.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/professions/index.md"
+      ]
+    },
+    "knowledge/gameplay/textiles.md": {
+      "id": "knowledge/gameplay/textiles.md",
+      "title": "Textiles (Fibre to Magical Cloth)",
+      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 8456,
+      "kb": 8.3,
+      "depth": 1,
+      "covers": [
+        "prototypes/textiles/plan.md"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0013-factories-use-mbd2.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/index.md",
+        "knowledge/gameplay/gases/reactions.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/gases/reactions.md",
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/index.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ]
     },
     "knowledge/lessons/agent-tools.md": {
       "id": "knowledge/lessons/agent-tools.md",
@@ -787,8 +1709,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6238,
-      "kb": 6.1,
+      "bytes": 6344,
+      "kb": 6.2,
       "depth": 1,
       "covers": [
         "knowledge/**",
@@ -959,6 +1881,74 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/vision/builder-guidelines.md": {
+      "id": "knowledge/vision/builder-guidelines.md",
+      "title": "Decorative & Builder Guidelines",
+      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 3590,
+      "kb": 3.5,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/vision/pack-vision.md",
+        "knowledge/gameplay/progression/stage-gating.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/vision/pack-vision.md"
+      ]
+    },
+    "knowledge/vision/index.md": {
+      "id": "knowledge/vision/index.md",
+      "title": "Vision & Pillars",
+      "summary": "Core pack pitch, four-stage story premise, target and publicizable audience, five design pillars, and decorative carve-out guidelines.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1412,
+      "kb": 1.4,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/vision/pack-vision.md": {
+      "id": "knowledge/vision/pack-vision.md",
+      "title": "Faetouched Vision",
+      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7797,
+      "kb": 7.6,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/vision/builder-guidelines.md",
+        "knowledge/gameplay/index.md",
+        "knowledge/world/index.md",
+        "knowledge/decisions/0012-disabling-biomes.md",
+        "knowledge/decisions/0013-factories-use-mbd2.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/economy.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/gameplay/progression/stage-gating.md",
+        "knowledge/gameplay/story/cast-and-plotline.md",
+        "knowledge/gameplay/story/merchant-and-delivery.md",
+        "knowledge/vision/builder-guidelines.md",
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/index.md"
+      ]
+    },
     "knowledge/world/creatures/candidates.md": {
       "id": "knowledge/world/creatures/candidates.md",
       "title": "Custom Creature Candidates",
@@ -966,7 +1956,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5991,
+      "bytes": 6015,
       "kb": 5.9,
       "depth": 2,
       "covers": [],
@@ -976,11 +1966,12 @@
       ],
       "relates_to": [
         "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
-        "knowledge/proposals/branching-plotline.md",
-        "knowledge/systems/merchant.md"
+        "knowledge/gameplay/story/cast-and-plotline.md",
+        "knowledge/gameplay/story/merchant-and-delivery.md"
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/story/cast-and-plotline.md",
         "knowledge/world/creatures/custom-mob-engineering.md",
         "knowledge/world/folklore/creatures-celtic-british.md",
         "knowledge/world/folklore/creatures-europe-and-world.md",
@@ -1012,7 +2003,10 @@
       "used_by": [
         "knowledge/world/creatures/candidates.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/apis/suite-tendon.md",
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md"
+      ]
     },
     "knowledge/world/creatures/guardians.md": {
       "id": "knowledge/world/creatures/guardians.md",
@@ -1123,7 +2117,9 @@
       "used_by": [
         "knowledge/world/creatures/leshy-design.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/apis/suite-tendon.md"
+      ]
     },
     "knowledge/world/creatures/roster-and-spawns.md": {
       "id": "knowledge/world/creatures/roster-and-spawns.md",
@@ -1216,7 +2212,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4378,
+      "bytes": 4383,
       "kb": 4.3,
       "depth": 2,
       "covers": [],
@@ -1224,7 +2220,7 @@
       "relates_to": [
         "knowledge/world/creatures/candidates.md",
         "knowledge/world/structures/candidates.md",
-        "knowledge/design/vision.md"
+        "knowledge/vision/pack-vision.md"
       ],
       "used_by": [
         "knowledge/world/creatures/candidates.md",
@@ -1305,17 +2301,18 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2565,
+      "bytes": 2570,
       "kb": 2.5,
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
-        "knowledge/design/vision.md",
+        "knowledge/vision/pack-vision.md",
         "suite/tendon/docs/index.md"
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/vision/pack-vision.md",
         "knowledge/world/creatures/index.md",
         "knowledge/world/structures/index.md",
         "knowledge/world/worldgen/index.md"
@@ -1485,6 +2482,8 @@
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/gameplay/materials/chains-and-catalogue.md",
+        "knowledge/gameplay/story/choice-matrix.md",
         "knowledge/world/creatures/roster-and-spawns.md"
       ]
     },
@@ -1692,7 +2691,9 @@
       "used_by": [
         "knowledge/apis/suite-cantrip.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/magic.md"
+      ]
     },
     "suite/cantrip/docs/playable-core.md": {
       "id": "suite/cantrip/docs/playable-core.md",
@@ -3485,6 +4486,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "knowledge/apis/suite-tendon.md",
         "knowledge/world/creatures/index.md",
         "knowledge/world/creatures/leshy-design.md"
       ],

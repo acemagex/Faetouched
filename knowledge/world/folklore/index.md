@@ -7,7 +7,7 @@ updated: 2026-12-20
 relates_to:
   - knowledge/world/creatures/candidates.md
   - knowledge/world/structures/candidates.md
-  - knowledge/design/vision.md
+  - knowledge/vision/pack-vision.md
 ---
 
 # Folklore Reference

@@ -12,9 +12,38 @@
 - [COMMANDS.md](COMMANDS.md): Complete reference of custom in-game commands registered by Faetouched and its suite mods.
 - [Current Focus (now.md)](knowledge/now.md): Short executive snapshot of active milestones and pointer to GitHub Issues/Projects.
 
-## Design & Vision
+## Vision & Pillars (v2)
 
-- [Faetouched vision](knowledge/design/vision.md): Pitch, story, stages, audience and pillars from the vision interview (B-003): an engineer trapped in the realm of the fae, a builder track and an...
+- [Decorative & Builder Guidelines](knowledge/vision/builder-guidelines.md): Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes.
+- [Faetouched Vision](knowledge/vision/pack-vision.md): Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions.
+
+## Gameplay & Systems (v2)
+
+- [Economy & Stock Demand (Parked)](knowledge/gameplay/economy.md): Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways.
+- [Enchanting Removal & Skill Mining](knowledge/gameplay/enchanting-and-mining.md): Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236...
+- [Factories](knowledge/gameplay/factories.md): Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open...
+- [Gases — Catalog & Simulation](knowledge/gameplay/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
+- [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/gameplay/gases/machines-and-gear.md): Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.
+- [Gases — Reactions, Bleaching & Vibrations](knowledge/gameplay/gases/reactions.md): Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
+- [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.
+- [Magic (Faetouched Pack Design)](knowledge/gameplay/magic.md): Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo...
+- [Backbone Chains & Material Catalogue](knowledge/gameplay/materials/chains-and-catalogue.md): Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.
+- [Metals, Ores & Live Veins](knowledge/gameplay/materials/metals-and-ores.md): Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
+- [Processing — Extraction, Binding & Thermal (24)](knowledge/gameplay/processing/techniques-extraction-and-thermal.md): First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques.
+- [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
+- [Pack Craft Designs (Suite-Backed)](knowledge/gameplay/professions/craft-designs.md): Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
+- [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and...
+- [Contracts & Exclusive Choices](knowledge/gameplay/progression/contracts-and-choices.md): Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.
+- [Stage Gating & Progression Scope](knowledge/gameplay/progression/stage-gating.md): Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,...
+- [Stage & Quest Mechanics Reference](knowledge/gameplay/progression/stage-mechanics-reference.md): Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges.
+- [Cast & Branching Plotline](knowledge/gameplay/story/cast-and-plotline.md): Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.
+- [Choice Matrix (C1-C10)](knowledge/gameplay/story/choice-matrix.md): Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut.
+- [Merchant & Story Delivery](knowledge/gameplay/story/merchant-and-delivery.md): Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes.
+- [Deferred Suite Features, Compat Mods & Parked Work](knowledge/gameplay/suite-roadmap/deferred-and-compat.md): Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, parked Instinct, and shelved ideas.
+- [Effluvia (Planned Phase 3a Gas Mod)](knowledge/gameplay/suite-roadmap/effluvia.md): Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.
+- [Haft and Helm (Planned Phase 5 Equipment Mod)](knowledge/gameplay/suite-roadmap/haft-and-helm.md): Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.
+- [Hand and Hearth (Planned Phase 3b/4 Mod)](knowledge/gameplay/suite-roadmap/hand-and-hearth.md): Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand...
+- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
 
 ## World Domain (v2)
 
@@ -37,23 +66,6 @@
 - [Dimensions](knowledge/world/worldgen/dimensions.md): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.
 - [Fae Glades & Wandering Side Quests](knowledge/world/worldgen/fae-glades.md): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 - [Worldgen Tuning Ladder](knowledge/world/worldgen/tuning-ladder.md): 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise.
-
-## Pack Systems
-
-- [Contracts](knowledge/systems/contracts.md): Deals with the fae as FTB Quests quests that grant AStages stages, with mutually exclusive questlines; what the mods support, the exploits and their...
-- [Factories](knowledge/systems/factories.md): Factory modules: schematic-placed frames filled with tiered filler blocks around a real core machine, which look like large plants while only a few...
-- [Gases](knowledge/systems/gases.md): Dual-form KubeJS gas system (17 fluids + replaceable cloud blocks) with density simulation, 40 reactions, Create airflow, and Heddle medium bridge.
-- [Gases — Catalog & Simulation](knowledge/systems/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
-- [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/systems/gases/machines-and-gear.md): Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, Heddle medium bridge, and art list.
-- [Gases — Reactions, Bleaching & Vibrations](knowledge/systems/gases/reactions.md): Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
-- [Gases — Testing & Open Items](knowledge/systems/gases/testing-and-open-items.md): In-game /gas and /gas debug test rig reference, stub mutant-control workflow, remaining in-game verifications, and open design questions.
-- [Materials](knowledge/systems/materials.md): Pack metals and material chains: cold-iron spine, 184-entry catalogue, eight backbone chains, and the first 15-metal / 13-ore pack slice (B-017).
-- [The merchant](knowledge/systems/merchant.md): The fae merchant of stage 2, who ferries human-world components for the player's products: NPC implementation options, calling and dismissing him,...
-- [Processing techniques](knowledge/systems/processing-techniques.md): The author's catalogue of 44 processing techniques for material chains: each a chain of recipe types and scripted steps with its own requirements,...
-- [Profession palette](knowledge/systems/profession-palette.md): The palette of the professions design set aside on 2026-11-21, kept for reuse (see Profession principles): the shared core of all 45 primary tiers (the...
-- [Profession principles](knowledge/systems/profession-principles.md): The reusable work of the professions design of 2026-11-17 to 21, kept to be cited after the author set it aside as a plan (2026-11-21): its rules...
-- [Professions](knowledge/systems/professions.md): Current profession questline direction: incremental quests built from catalogued parts (archived B-065 visualizer tab), keeping reusable rules in...
-- [Stock Demand](knowledge/systems/stock-demand.md): Rotating market system paying Numismatics currency for demanded goods with oversupply price decay, built via a KubeJS intake block.
 
 ## Architectural Decisions (ADRs)
 
@@ -113,22 +125,6 @@
 - [Test packs](knowledge/playbooks/test-pack.md): The tier rules for the lighter "test" and "light" test instances, and the generated lists of mods each one disables.
 - [Tester pack](knowledge/playbooks/tester-pack.md): How to publish an update to the friends' self-updating test pack, how friends install it, and what to check when a sync fails.
 - [Testing loop](knowledge/playbooks/testing-loop.md): How a change goes from script to tested in game, and how to keep headless server runs cheap.
-
-## Active Proposals & RFCs
-
-- [The branching plotline](knowledge/proposals/branching-plotline.md): A full plot inside the vision's four stages (F6): a cast of five nobles and two rulers with wants, and ten choice points where the player takes one...
-- [What the builder track is in play](knowledge/proposals/builder-track.md): Pillar 1 has no system concept.
-- [How exclusive choices would work](knowledge/proposals/exclusive-choices.md): How to build "choose A or B, never both, many times, then everything at the end" (F5).
-- [Gas logging and a gas mod](knowledge/proposals/gas-mod.md): Evaluates three ways to integrate gases with AgriCraft crops; keeps KubeJS gases acting through soil while using AgriCraft fluid logging for liquid crops.
-- [How the player moves between stages](knowledge/proposals/progression-gating.md): What gates each of the vision's four stages, and whether progress is world-wide, per player or per team.
-- [A data-driven recipe pipeline](knowledge/proposals/recipe-pipeline.md): Data-driven recipe, tag, and name generator (F9) proven on all 105 metal chain recipes with faetouched: IDs; awaiting one in-game round trip.
-- [The market, defined and buildable](knowledge/proposals/stock-demand-market.md): Every Stock Demand mechanic specified against the installed jars (F2), with a simulator and a prototype.
-- [What carries the merchant, nobles and contracts](knowledge/proposals/story-delivery.md): Compares KubeJS-only, FTB Quests + Easy NPC, and block-board delivery for Stages 2–4 story progression (written before FTB Quests was installed).
-- [A magic system as a suite mod, and where each piece is built](knowledge/proposals/suite-magic.md): The author's gem-and-staff magic design (2026-12-08, B-134) cut into pieces and placed in the systems suite.
-- [The systems suite, part by part: library or separate mod](knowledge/proposals/systems-suite-components.md): Every feature proposed for the systems suite broken into its implementation parts, with each contested part argued for the shared library and for a...
-- [The systems suite: the gameplan](knowledge/proposals/systems-suite-gameplan.md): The pack's own mods as the author settled them on 2026-11-30, converged over two rounds of independent analysis by Gemini Neon XHigh and Claude Fable...
-- [The systems suite: enchanting, metal qualia, repair and lining, alchemy, the Carpenter, equipment building](knowledge/proposals/systems-suite.md): The author's request of 2026-11-30 merged from two independent research proposals (Gemini Neon XHigh, Claude Fable 5.2).
-- [Textiles, from fibre to magical cloth](knowledge/proposals/textiles.md): Author textile-processing design (2026-11-29) covering layered retting, scutching, silkworms, sea silk, Jacquard looms, bleaching, and graded cloth data.
 
 ## Reference & Machine-Readable Data
 

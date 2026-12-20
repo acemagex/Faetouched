@@ -17,10 +17,10 @@ sources:
     resource: ../../reference/mod-meta.json
     title: Generated mod metadata (dependencies, required_by)
   - id: choices
-    resource: /proposals/exclusive-choices.md
+    resource: /gameplay/progression/contracts-and-choices.md
     title: How exclusive choices would work (Fable week F5), FTB Quests read in the installed jar 2026-11-12
   - id: market
-    resource: /proposals/stock-demand-market.md
+    resource: /archive/proposals/stock-demand-market.md
     title: The market, defined and buildable (Fable week F2)
   - id: cl
     resource: https://www.curseforge.com/minecraft/mc-mods/ftb-quests-forge/files/9650792
@@ -37,7 +37,7 @@ sources:
 
 # Role in the pack
 
-Installed on 2026-11-04 (in the mod list since commit `c745df2`) for the contracts and the story's choices. [Contracts](/systems/contracts.md) and [exclusive choices](/proposals/exclusive-choices.md) build on it; nothing is decided yet.
+Installed on 2026-11-04 (in the mod list since commit `c745df2`) for the contracts and the story's choices. [Contracts](/gameplay/progression/contracts-and-choices.md) and [exclusive choices](/gameplay/progression/contracts-and-choices.md) build on it; nothing is decided yet.
 
 # Dependencies
 
@@ -66,7 +66,7 @@ Its client config lives in the main folder's `minecraft/config/`, not in git yet
 
 [^jar]: Installed jar `ftb-quests-neoforge-2101.1.38.jar`, read 2026-11-17.
 [^meta]: `reference/mod-meta.json`: dependencies and required_by.
-[^choices]: [How exclusive choices would work](/proposals/exclusive-choices.md), "The three stage stores" and its FTB Quests footnotes.
-[^choices-branches]: [How exclusive choices would work](/proposals/exclusive-choices.md), "Exclusive branches (FTB Quests)".
-[^market]: [The market, defined and buildable](/proposals/stock-demand-market.md).
+[^choices]: [How exclusive choices would work](/gameplay/progression/contracts-and-choices.md), "The three stage stores" and its FTB Quests footnotes.
+[^choices-branches]: [How exclusive choices would work](/gameplay/progression/contracts-and-choices.md), "Exclusive branches (FTB Quests)".
+[^market]: [The market, defined and buildable](/archive/proposals/stock-demand-market.md).
 [^cl]: FTB Quests 2101.1.39 (CurseForge file 9650792) changelog, read 2026-11-26.

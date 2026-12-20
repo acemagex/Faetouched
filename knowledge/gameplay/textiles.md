@@ -1,0 +1,90 @@
+---
+title: Textiles (Fibre to Magical Cloth)
+summary: Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
+kind: proposal
+status: draft
+updated: 2026-12-20
+covers:
+  - prototypes/textiles/plan.md
+depends_on:
+  - knowledge/decisions/0013-factories-use-mbd2.md
+relates_to:
+  - knowledge/gameplay/professions/index.md
+  - knowledge/gameplay/gases/reactions.md
+  - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
+  - knowledge/gameplay/suite-roadmap/effluvia.md
+---
+
+# Textiles (Fibre to Magical Cloth)
+
+No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). Zero live textile scripts exist yet; implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
+
+## Core Principles (Author Spec, 2026-11-29)
+
+1. **Layered processing:** Every stage works in **layers** — up to 8 layers condense into one full block.
+2. **Specialty harvest:** Items are obtained only by harvesting layers or blocks with **shears** or another specialty tool.
+3. **Direct machine handoff:** One machine's output can feed straight into a compatible next machine, skipping manual shearing.
+4. **Graded products:** Every textile product carries a **grade** and a **quality** (implemented via [Qualia](../apis/suite-qualia.md)), stacking only when identical.
+
+## The Six Fibre Chains
+
+- **Flax (water retting only):** Uses `supplementaries:flax` / `supplementaries:flax_seeds`. Submerged retting gradually emits `bog_miasma` — if the miasma has nowhere to vent, the batch fouls and is destroyed. Once started from a block or partial layers, retting cannot be interrupted or harvested early.
+- **Scutching & hackling:** Small animated Create-powered multiblocks ([Multiblocked2](factories.md)) accepting stalks of any fibre to output fibre and tow. Without a receiving machine on the output, output piles into a shear-harvested layered block (up to 8 layers).
+- **Thistledown:** Growing thistle drops back to stage 1 and releases collectible **thistledown gas** (planned **18th gas**, rising, density `-600` in [Effluvia](suite-roadmap/effluvia.md)) when blown by a Create fan at full maturity. Blowing a fan during a growth tick **kills** the plant, so automation must time full maturity. A loom weaves thistledown gas into thistledown silk.
+- **Moon moths & moon silk:**
+  - Wild moon moths periodically eat a specific plant to lay eggs, laying strictly on one leaf type.
+  - Using that leaf on a horizontal bamboo frame creates a **leaf-lined frame** holding up to **16 eggs**, each on an independent timer.
+  - Eggs hatch into visible moon silkworms that eat leaves and spin cocoons. Cocoons harvest by right-click or drop through the frame when **steam** passes through (`GAS_SENSORS` / Effluvia hook).
+  - Heated basin mixing boils cocoons into sterile cocoons (name TBD); a custom reeling machine spins thread, and a loom weaves moon silk.
+- **Fae clams & sea silk:**
+  - Fragile, waterloggable underwater clam clusters generated as world features (cannot be harvested or moved).
+  - Fed the right gas from an air pocket beneath their supporting block, clams grow an unharvestable underwater strand upward like kelp; where it touches air at the surface, it converts into a single harvestable layer of **byssus**.
+  - Fed a more expensive gas, a clam instead grows a valuable **pearl** periodically and opens to display it.
+- **Wool:** Washed with a Create fan into washed wool + **lanolin** (also an Alchemy input for enfleurage; see [Craft Designs](professions/craft-designs.md)), then follows the standard thread/weaving sequence.
+
+## Thread, Weaving & Finishing
+
+- **Thread:** A **spinning wheel** (hand station) progressing to a **spinning frame** (powered) with variable thread grain; a **rope plyer** machine; and **spinning gold** (endgame straw into gold thread, linked to fae debts — exact contract link open).
+- **Weaving:** **Warp and weft** via Create sequenced assembly, plus a **Jacquard loom** multiblock whose rune cards select patterns — **every pattern applies with every thread type to every fabric type**.
+- **Finishing & magical colour:**
+  - **Fulling mill:** Dedicated animated MBD2 multiblock.
+  - **Grass bleaching (settled 2026-12-20):** Specific cloth laid out under **glimmermist + sky/day** bleaches in place while **preserving its Qualia (`grade` / `quality`)** — implemented in [Effluvia](suite-roadmap/effluvia.md) / [Hand and Hearth](suite-roadmap/hand-and-hearth.md) separately from live gas rule `R24` (which needs chlorine and skips block entities; see [Gases Reactions](gases/reactions.md)).
+  - **Magical woad vat:** The sole dye system — specific fluid mixtures yield magical dyes restricted to pack textiles. On equipment/linings ([Haft and Helm](suite-roadmap/haft-and-helm.md)) dyes grant real gameplay effects; on placed cloth blocks they trigger dynamic visuals (animated texture overlays or sparkle particles).
+
+### Explicit Author Cuts (2026-11-29)
+
+Cut from scope: **teaseling / shearing the nap**, **felt (for now)**, **the rope walk**, **Habetrot / moonthread**, and **dew retting**.
+
+## Data-Driven Registry Footprint
+
+Variety lives in Qualia/item data rather than thousands of registry IDs:
+
+| Axis | Representation | Registry Cost |
+|---|---|---|
+| Material (`flax`, `wool`, `thistledown`, `moon silk`, `sea silk`, `gold`) × Stage (`fibre`, `tow`, `thread`, `fabric`) | Real items + 1 layer block per material | ~24 items, 6 layer blocks |
+| Grade & quality | [Qualia](../apis/suite-qualia.md) discrete levels | None |
+| Rune pattern, thread type, magical dye | Item data on 1 fabric item/material + blockstate/host data on 1 placed cloth block/material | None extra |
+| Visual appearance | Layered tinted models (base + pattern overlay + dye/effect overlay) | Generated JSON only |
+
+## Systems Suite Implementation Alignment
+
+Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled Systems Suite decisions (2026-11-30+):
+
+- **Qualia (`0.9.1`, built):** Replaces `minecraft:custom_data` hacks for grade/quality storage, tooltips, Jade, EMI display, and MBD2 carry rules.
+- **Hand and Hearth (Phase 3b, Tailor is first client):** Owns real-shape 8-layer blocks, sealed/settled retting vats, 16-slot moon-moth bamboo frames with visible silkworms/cocoons, underwater clam hosts, and the hand spinning wheel — eliminating KubeJS `noCollision` / no-BER workarounds.
+- **Multiblocked2 (`21.1.3`, built):** Owns recipe-shaped animated kinetic machines (scutchers, hacklers, spinning frame, rope plyer, fulling mill, Jacquard loom, magical woad vat; [ADR 0013](../decisions/0013-factories-use-mbd2.md)).
+- **Create Compatibility Mod (Phase 3b):** Supplies Qualia carry hooks on Create washing, heated basin mixing, sequenced assembly, and spout filling — **no 3×3 generated recipe variants** (rejected 2026-11-30).
+- **Effluvia (Phase 3a):** Supplies the 18th gas (`thistledown`), gas-coupled chunk-hold ticking for retting/clams/moths, steam cocoon-drop sensing, and glimmermist + sky/day Qualia-preserving cloth bleaching.
+- **Trellis boundary:** [Trellis](../apis/suite-trellis.md) live-session gardening uses plain species properties; if flax/thistle ever come from Trellis, fibre grade/quality enters at harvest or retting.
+
+## Open Questions
+
+1. Author questions `Q1`–`Q10` in `prototypes/textiles/plan.md` §5 (updated for Suite hosts).
+2. Exact count of discrete grade and quality bands (fewer bands curb inventory fragmentation).
+3. EMI discoverability (Pillar 5) for failure/world mechanics (fouled retting, fan-killed thistle, steam-dropped cocoons).
+4. Exact gases for sea-silk growth vs pearl production; exact leaf, host plant, and moon-phase rules for moon moths.
+5. Full magical woad dye list (fluid recipes, equipment effects, and placed-block visual effects) and spinning gold's fae-debt link.
+
+## Sources
+
+- Refactored from archived [textiles.md](../archive/proposals/textiles.md) (2026-11-29) and aligned with `ADR 0013`, [systems-suite-gameplan.md](../archive/proposals/systems-suite-gameplan.md), and 2026-12-20 grass-bleaching call.

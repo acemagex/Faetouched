@@ -24,7 +24,7 @@ verified: { by: human:acemagex, at: 2026-10-09T18:38:22Z }
 
 # Role in the pack
 
-The recipe viewer, and a hard requirement (see the [vision](/design/vision.md)). A mod that breaks EMI doesn't go in.
+The recipe viewer, and a hard requirement (see the [vision](/vision/pack-vision.md)). A mod that breaks EMI doesn't go in.
 
 # Setup
 

@@ -1,0 +1,31 @@
+---
+title: Materials & Ores
+summary: Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
+kind: router
+status: active
+updated: 2026-12-20
+---
+
+# Materials & Ores
+
+Canonical home for Faetouched's metals, ores, coal-less overworld rules, Lode/Stint ore veins, and long-term material backbone chains.
+
+| Doc | Kind | Status | Read when you need... |
+|---|---|---|---|
+| [Metals, Ores & Live Veins](metals-and-ores.md) | spec | active | Live 15-metal / 13-ore B-017 slice, 105 recipes, coal-less overworld, 151-biome worldgen, Lode/Stint tin veins + Qualia (`cut`, `richness`, `vein_memory`), dowsing rod, deprecated loose tin ore, and KubeJS 7 traps |
+| [Backbone Chains & Catalogue](chains-and-catalogue.md) | proposal | draft | Cold-iron folklore spine, 7-step tool ladder, 8 backbone chains, 184-entry catalogue summary, dropped Ore Growth note, Create Heat JS tiers, and open rework questions |
+
+## Settled Material Invariants
+
+- **Folklore-first palette:** Fae folklore first, then classical/adjacent myth — nothing science fiction.
+- **Cold-iron spine & bog iron:** The realm's native iron is soft bog iron; true iron and steel are human-world cold iron (author calls, 2026-10-24 & 2026-10-28).
+- **Coal-less overworld:** Vanilla coal and iron `underground_ores` are removed from `#minecraft:is_overworld`.
+- **Start barebones, deepen incrementally:** Existing items keep vanilla names for now; steel starts as a plain blast-furnace step before expanding later.
+- **No third-party Ore Growth:** Third-party `oregrowth` was dropped (2026-12-20); Faetouched will build its own ore-growth system if needed.
+- **Cross-dimension materials stay open:** BetterNether and BetterEnd crafting stations are disabled, while all their items, materials, crops, and mobs remain open for pack chains ([Dimensions](../../world/worldgen/dimensions.md)).
+
+## Related Docs
+
+- [Processing Techniques](../processing/index.md) — The 43 active techniques that chains draw from.
+- [Enchanting & Mining](../enchanting-and-mining.md) — Vein skill stints, Builder's Floor, and upcoming `B-236` rock-sounding/wedge mining.
+- [Lode](../../apis/suite-lode.md), [Stint](../../apis/suite-stint.md), and [Qualia](../../apis/suite-qualia.md) — Pack integration contracts for live ore veins and ore qualia.

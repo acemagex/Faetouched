@@ -6,7 +6,7 @@ status: active
 supersedes: knowledge/archive/decisions/0003-factories-use-mmr.md
 updated: 2026-12-20
 relates_to:
-  - knowledge/systems/factories.md
+  - knowledge/gameplay/factories.md
   - knowledge/apis/mbd2-machines.md
   - knowledge/apis/mbd2-file-format.md
 ---
@@ -15,7 +15,7 @@ relates_to:
 
 ## Context
 
-Factory machines need state-driven custom models and animations ([factories](../systems/factories.md)). [Archived ADR 0003](../archive/decisions/0003-factories-use-mmr.md) chose Modular Machinery Reborn (MMR), but source inspection (2026-11-20) showed MMR only swaps static controller models with no animation support, while Custom Machinery still lacked EMI support.
+Factory machines need state-driven custom models and animations ([factories](../gameplay/factories.md)). [Archived ADR 0003](../archive/decisions/0003-factories-use-mmr.md) chose Modular Machinery Reborn (MMR), but source inspection (2026-11-20) showed MMR only swaps static controller models with no animation support, while Custom Machinery still lacked EMI support.
 
 ## Decision
 

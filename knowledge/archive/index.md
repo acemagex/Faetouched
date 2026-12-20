@@ -2,8 +2,9 @@
 
 Immutable historical records preserved publicly for transparency, context, and timeline visualization (`knowledge/timeline.json`). Never auto-loaded into active agent prompts.
 
-* [Adopted proposals](proposals/) - Proposals folded into live specs and builds
-* [Professions (set aside)](professions/) - Set-aside profession questline/crossing tables (2026-11-21)
+* [Archived Proposals](proposals/) - Historical proposals folded into live specs, parked, or retired (including `systems-suite*.md`, `suite-magic.md`, `stock-demand-market.md`, `recipe-pipeline.md`)
+* [Professions (set aside)](professions/) - Reunited 4-part set-aside professions design (2026-11-21: principles, palette, questlines, crossings)
+* [Archived Wave 3 v1 Systems](wave3-v1-systems/) - Pre-v2 snapshots of `design/vision.md` and `systems/*.md` replaced by `knowledge/vision/` and `knowledge/gameplay/`
 * [Legacy mod concepts](mods-legacy/) - Retired/boilerplate mod concepts replaced by [reference/mod-catalog.md](../reference/mod-catalog.md)
 * [Historical decisions & build logs](decisions/) - Detailed build diaries extracted from immutable ADRs
 * [2026 Q4 Log](log-2026-q4.md) - Full session log from October–December 2026

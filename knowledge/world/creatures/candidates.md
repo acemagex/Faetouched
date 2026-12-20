@@ -9,8 +9,8 @@ depends_on:
   - knowledge/world/creatures/custom-mob-engineering.md
 relates_to:
   - knowledge/decisions/0011-fae-and-fantasy-mobs.md
-  - knowledge/proposals/branching-plotline.md
-  - knowledge/systems/merchant.md
+  - knowledge/gameplay/story/cast-and-plotline.md
+  - knowledge/gameplay/story/merchant-and-delivery.md
 ---
 
 # Custom Creature Candidates

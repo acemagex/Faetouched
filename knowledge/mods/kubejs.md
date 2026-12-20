@@ -32,7 +32,7 @@ sources:
 
 # Role in the pack
 
-The main tool for custom behaviour: recipes, a candidate for the [Stock Demand](/systems/stock-demand.md) logic, and tutorials for [Factories](/systems/factories.md).
+The main tool for custom behaviour: recipes, a candidate for the [Stock Demand](/gameplay/economy.md) logic, and tutorials for [Factories](/gameplay/factories.md).
 
 # Installed pieces
 
@@ -42,7 +42,7 @@ The main tool for custom behaviour: recipes, a candidate for the [Stock Demand](
 
 # Folders
 
-All under `minecraft/kubejs/`.[^readme] They hold the pack's own scripts, such as the gas engine ([gases](/systems/gases.md)), metals and ore excavation.
+All under `minecraft/kubejs/`.[^readme] They hold the pack's own scripts, such as the gas engine ([gases](/gameplay/gases/index.md)), metals and ore excavation.
 
 | Folder | Used for | Reload with |
 |---|---|---|

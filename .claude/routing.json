@@ -4,7 +4,7 @@
   "meterLogs": ["D:/Modding/claude-mods"],
   "reviewTiers": {
     "rules": [
-      { "tier": "deep", "paths": ["knowledge/systems/**", "knowledge/decisions/**", "knowledge/design/**", "knowledge/mods/**", "knowledge/apis/**", "reference/research/**"] },
+      { "tier": "deep", "paths": ["knowledge/gameplay/**", "knowledge/vision/**", "knowledge/world/**", "knowledge/decisions/**", "knowledge/mods/**", "knowledge/apis/**", "reference/research/**"] },
       { "tier": "deep", "minLines": 400 },
       { "tier": "light", "paths": ["knowledge/now.md", "knowledge/log.md", "knowledge/backlog.md", "knowledge/reserve.md", "knowledge/reserve-archive.md", "knowledge/**/index.md", ".claude/routing-log.md", "reference/dumps/**", "reference/modlist.csv", "reference/mod-meta.json", "minecraft/mods/.index/**"] }
     ],
