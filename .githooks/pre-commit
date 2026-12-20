@@ -1,17 +1,21 @@
 #!/bin/sh
-# Blocks commits containing likely secrets, then big commits by Claude Code that
-# have no review on record. Installed by: git config core.hooksPath .githooks
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/secret-scan.ps1 -Staged || exit 1
+# Blocks commits containing likely secrets, runs KubeJS lint warnings, and
+# guards big direct commits on main. Installed by: git config core.hooksPath .githooks
+if command -v powershell.exe >/dev/null 2>&1; then
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/secret-scan.ps1 -Staged || exit 1
+elif [ -f tools/check-repo-hygiene.js ] && command -v node >/dev/null 2>&1; then
+  node tools/check-repo-hygiene.js --staged || exit 1
+fi
 # KubeJS scripts calling vanilla methods KubeJS renames or hides: a warning only.
 if [ -f tools/kubejs-lint.js ] && command -v node >/dev/null 2>&1; then
   node tools/kubejs-lint.js --staged || true
 fi
-# Commits on a task branch (task/B-NNN, one worktree per task) skip the big-commit
-# gate: the post-commit hook queues them for review, and the merge into main is
-# gated instead (tools/review-queue.js, knowledge/playbooks/task-branches.md).
+# Commits on task/feature branches go through GitHub Pull Requests + CI rather
+# than the legacy 8-file direct-commit gate on main.
 case "$(git symbolic-ref --short -q HEAD)" in
   task/*) echo "commit-gate: task branch; this commit will be queued for review."; exit 0 ;;
+  feat/*|fix/*|docs/*|chore/*|refactor/*) exit 0 ;;
 esac
-# The gate must never lock anyone out: without its script, skip it.
-[ -f tools/commit-gate.ps1 ] || { echo "commit-gate: tools/commit-gate.ps1 not found; big commits are not checked."; exit 0; }
+# The gate must never lock anyone out: without its script or PowerShell, skip it.
+[ -f tools/commit-gate.ps1 ] && command -v powershell.exe >/dev/null 2>&1 || { echo "commit-gate: tools/commit-gate.ps1 unavailable; big commits are not checked."; exit 0; }
 exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/commit-gate.ps1

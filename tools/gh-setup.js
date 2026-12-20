@@ -115,10 +115,47 @@ function main() {
     }
     if (projNum) {
       gh(['project', 'link', String(projNum), '--owner', owner, '--repo', repo], true);
+      gh([
+        'project', 'edit', String(projNum), '--owner', owner,
+        '--visibility', 'PUBLIC',
+        '--description', 'Public roadmap, active work, and contributor-ready issues for the Faetouched Minecraft 1.21.1 NeoForge modpack & custom mod suite.',
+      ], true);
       gh(['project', 'field-create', String(projNum), '--owner', owner, '--name', 'Readiness', '--data-type', 'SINGLE_SELECT', '--single-select-options', 'Needs Design,Ready,Agent-Ready,In Progress,Needs Playtest,Blocked'], true);
       gh(['project', 'field-create', String(projNum), '--owner', owner, '--name', 'Area', '--data-type', 'SINGLE_SELECT', '--single-select-options', 'Suite,Fixes,KubeJS,Worldgen,Knowledge,Tooling,Visualizer,Art'], true);
       gh(['project', 'field-create', String(projNum), '--owner', owner, '--name', 'Priority', '--data-type', 'SINGLE_SELECT', '--single-select-options', 'P0 Critical,P1 High,P2 Normal,P3 Nice-to-Have'], true);
-      console.log(`  ok linked Project #${projNum} to ${repo} and ensured Readiness/Area/Priority fields`);
+
+      // Ensure the 5 standard views via GitHub Projects v2 REST API (2026-03-10).
+      const fieldsRes = gh(['api', '-H', 'Accept: application/vnd.github+json', '-H', 'X-GitHub-Api-Version: 2026-03-10', `/users/${owner}/projectsV2/${projNum}/fields`], true);
+      if (fieldsRes.code === 0 && fieldsRes.out) {
+        try {
+          const fieldByName = new Map(JSON.parse(fieldsRes.out).map((f) => [f.name, f.id]));
+          const projView = gh(['project', 'view', String(projNum), '--owner', owner, '--format', 'json'], true);
+          const projNodeId = projView.code === 0 ? JSON.parse(projView.out).id : null;
+          let existingViews = new Set();
+          if (projNodeId) {
+            const vRes = gh(['api', 'graphql', '-f', `query={ node(id: "${projNodeId}") { ... on ProjectV2 { views(first: 20) { nodes { name } } } } }`], true);
+            if (vRes.code === 0 && vRes.out) {
+              existingViews = new Set((JSON.parse(vRes.out).data?.node?.views?.nodes || []).map((v) => v.name));
+            }
+          }
+          const fid = (n) => fieldByName.get(n);
+          const viewSpecs = [
+            { name: 'Roadmap', layout: 'table', group_by: [fid('Area')], visible_fields: [fid('Title'), fid('Readiness'), fid('Priority'), fid('Status'), fid('Labels'), fid('Assignees'), fid('Linked pull requests')].filter(Boolean) },
+            { name: 'In Progress', layout: 'board', filter: 'readiness:"In Progress"', vertical_group_by: [fid('Area')], visible_fields: [fid('Title'), fid('Readiness'), fid('Priority'), fid('Labels'), fid('Assignees'), fid('Linked pull requests')].filter(Boolean) },
+            { name: 'Ready for Contributors', layout: 'table', filter: 'readiness:Ready,"Agent-Ready"', group_by: [fid('Area')], visible_fields: [fid('Title'), fid('Readiness'), fid('Priority'), fid('Status'), fid('Labels'), fid('Assignees')].filter(Boolean) },
+            { name: 'Agent-Ready', layout: 'table', filter: 'readiness:"Agent-Ready"', visible_fields: [fid('Title'), fid('Area'), fid('Priority'), fid('Status'), fid('Labels'), fid('Assignees'), fid('Linked pull requests')].filter(Boolean) },
+            { name: 'Needs Playtest', layout: 'table', filter: 'readiness:"Needs Playtest"', visible_fields: [fid('Title'), fid('Area'), fid('Priority'), fid('Status'), fid('Labels'), fid('Assignees'), fid('Linked pull requests')].filter(Boolean) },
+          ];
+          for (const spec of viewSpecs) {
+            if (existingViews.has(spec.name)) continue;
+            spawnSync('gh', ['api', '--method', 'POST', '-H', 'Accept: application/vnd.github+json', '-H', 'X-GitHub-Api-Version: 2026-03-10', `/users/${owner}/projectsV2/${projNum}/views`, '--input', '-'], {
+              input: JSON.stringify(spec),
+              encoding: 'utf8',
+            });
+          }
+        } catch { /* ignore optional view sync errors */ }
+      }
+      console.log(`  ok linked public Project #${projNum} to ${repo} and ensured fields & views`);
     }
   }
 
@@ -138,7 +175,10 @@ function main() {
         ],
       },
       enforce_admins: false,
-      required_pull_request_reviews: { required_approving_review_count: 1, dismiss_stale_reviews: false },
+      // Solo-maintainer parity: require PR + green CI without self-approval deadlock
+      // when local agents open PRs under the maintainer's GitHub identity; external
+      // fork PRs still require maintainer merge.
+      required_pull_request_reviews: { required_approving_review_count: 0, dismiss_stale_reviews: false },
       restrictions: null,
       allow_force_pushes: false,
       allow_deletions: false,

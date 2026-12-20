@@ -3,7 +3,7 @@ type: Status
 title: Now
 summary: Executive snapshot of Faetouched's current focus; live task tracking lives on GitHub Issues and the Project board.
 status: active
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-20T02:04:43Z }
+generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T02:37:09Z }
 ---
 
 # Current Focus
@@ -20,9 +20,10 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-20T02:04:43Z }
 
 ## Repository State
 
-- The maintainer's Prism instance is the one live workspace, on the public `acemagex/Faetouched` (clean history, since 2026-12-19). `main` is protected: changes enter by pull request with one approving review and both CI checks.
-- The pre-refactor history, with every earlier task branch, is in the private `acemagex/Faetouched-archive`; parked work (`B-064`, `B-228`, `B-065`) comes across as fresh pull requests.
-- Open: the GitHub Project board (waits for the maintainer's `project` token scope), and the local tools and Claude Code mods that still expect the old task-branch and backlog workflow.
+- The maintainer's Prism instance is the one live workspace, on the public `acemagex/Faetouched` (clean history, since 2026-12-19). `main` is protected: changes enter by pull request passing both required CI checks (`verify` + `gradle`, with `required_approving_review_count: 0` for solo-maintainer parity; external fork PRs require maintainer merge).
+- The public [GitHub Project #1](https://github.com/users/acemagex/projects/1) (*Faetouched Roadmap & Work Board*) tracks all 61 migrated issues across 5 views (`Roadmap`, `In Progress`, `Ready for Contributors`, `Agent-Ready`, `Needs Playtest`), and the Docs Portal + Decision Timeline are live on [GitHub Pages](https://acemagex.github.io/Faetouched/).
+- The pre-refactor history and earlier branches are archived in private `acemagex/Faetouched-archive`; parked work (`B-064`, `B-228`, `B-065`) comes across as fresh pull requests.
+- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`). Remaining legacy migration: updating local `claude-mods` (`okf-knowledge`) to read GitHub Issues natively.
 
 ## Open Maintenance Follow-Ups
 

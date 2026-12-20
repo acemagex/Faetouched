@@ -70,6 +70,8 @@
 /reference/vanilla/
 # Session digests written by tools/session-digest.js (B-063): they can hold text the author pasted
 /reference/sessions/
+# Private local research note excluded from the public repository (tools/public-exclude.json)
+/reference/research/2026-12-11-rift-wizard-mechanics.md
 
 # --- Prototypes: generated test output ---
 # Gas stub controls write one broken script copy per mutant here and leave them (about 500 files)
@@ -82,6 +84,10 @@
 
 # --- Claude Code personal settings and session worktrees ---
 /.claude/settings.local.json
+/.claude/routing-log.md
+/.claude/fable-week.md
+/.claude/agy-routes.json
+/.claude/scheduled_tasks.lock
 /.claude/worktrees/
 # The pack's own task folders (tools/task.js, B-103): one git worktree per task
 /.tasks/
