@@ -145,7 +145,7 @@ function cmdEnqueue(args, cwd) {
   });
   const entries = fold(readEvents(dir));
   const pending = [...entries.values()].filter((e) => e.branch === branch && !CLEARED.has(stateOf(e, entries)) && onBranch(e, cwd)).length;
-  console.log(`review-queue: ${info.hash.slice(0, 9)} queued for review on ${branch} (${pending} not yet cleared). Start a background model-router:reviewer with the review-queue brief in knowledge/playbooks/task-branches.md ("A task, step by step"), naming this worktree (${cwd}) and ${branch}.`);
+  console.log(`review-queue: ${info.hash.slice(0, 9)} queued for review on ${branch} (${pending} not yet cleared). Start a background model-router:reviewer with the review-queue brief in knowledge/maintainer/task-branches.md ("A task, step by step"), naming this worktree (${cwd}) and ${branch}.`);
   return 0;
 }
 

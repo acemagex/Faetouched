@@ -3,9 +3,9 @@
 // author) and what the author said about them later, so lines don't outlive the answer (B-068, from the
 // B-063 audit: 194 pending items were answered or partly answered in later sessions and never updated).
 //
-//   node tools/open-items.js list [--kind k,k] [--older-than DAYS] [--json]
+//   node tools/open-items.js list [--kind k,k] [--older-than DAYS] [--no-github] [--json]
 //       Every pending item with its file:line, kind and date (git blame of the line; uncommitted = today).
-//   node tools/open-items.js match [--since YYYY-MM-DD] [--out FILE] [--per-item N]
+//   node tools/open-items.js match [--since YYYY-MM-DD] [--out FILE] [--per-item N] [--no-github]
 //       Matches the items against the author's messages in the session digests (tools/session-digest.js)
 //       dated after both the item's own date and --since (default: the last `mark`, else 7 days ago).
 //       Writes the items that have such messages to FILE (default reference/sessions/open-items/match-<date>.jsonl)
@@ -16,9 +16,10 @@
 //   Options: --root DIR (the checkout; default the one holding this script), --mods DIR (claude-mods,
 //   default D:/Modding/claude-mods), --digests DIR (default reference/sessions/digests of the main checkout).
 //
-// Items: open backlog and reserve lines, every now.md list line, bullets under "Open questions" or
-// "Questions for the author", and other lines with a pending marker (MARK below); history files,
-// lessons.md and ideas.md are skipped. A message matches an item when they share three rare words, or two
+// Items: open backlog items (from GitHub Issues when `.claude/knowledge.json` configures `githubBacklog.repo`,
+// plus legacy `knowledge/backlog.md` lines when present), open reserve lines, every now.md list line, bullets
+// under "Open questions" or "Questions for the author", and other lines with a pending marker (MARK below);
+// `knowledge/archive/`, history files, lessons.md and ideas.md are skipped. A message matches an item when they share three rare words, or two
 // of which one is an identifier (a word with _ : / . or a B-/R- number); rare = in at most RARE_SHARE of
 // all the author's messages (old ones too). Messages repeated word for word (a fork copies its parent's) count once.
 // The full B-063 audit's claim-based version stays in reference/sessions/open-collect.js (git-ignored).
@@ -29,7 +30,7 @@ const { execFileSync } = require('node:child_process')
 
 const DEFAULT_MODS = 'D:/Modding/claude-mods'
 const MARK = /\b(untested|not yet (seen|tested|checked|run|confirmed|verified)|not (seen|tested|checked|run) (in game|live)|unconfirmed|unverified|waits? (on|for) the author|open question|to check in game|still to (run|check|test)|not confirmed|needs? (a|an) (test|check)|awaiting)\b/i
-const SKIP = /knowledge\/(log|lessons-archive|reserve-archive|ideas|lessons)\.md$/
+const SKIP = /(?:^|\/)knowledge\/(?:archive\/|(?:log|lessons-archive|reserve-archive|ideas|lessons)\.md$)/
 const RARE_SHARE = 0.02
 const STOP = new Set('about after again also because been before being both could does done each from have here into just more most much must never only other over same should since some such than that their them then there these they this those through under until very want were what when where which while will with would your'.split(' '))
 const today = () => new Date().toISOString().slice(0, 10)
@@ -61,8 +62,44 @@ function blameDates(gitDir, rel) {
 
 const sentences = (t) => t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) || [t]
 
+/** Parse `gh issue list --json number,title,createdAt` output into open-item records. */
+function parseGithubIssues(jsonText) {
+  if (!jsonText || !String(jsonText).trim()) return []
+  let arr
+  try { arr = JSON.parse(jsonText) } catch { return [] }
+  if (!Array.isArray(arr)) return []
+  const out = []
+  for (const iss of arr) {
+    if (!iss || typeof iss.number !== 'number' || typeof iss.title !== 'string') continue
+    const date = typeof iss.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iss.createdAt) ? iss.createdAt.slice(0, 10) : today()
+    out.push({ where: 'github:#' + iss.number, kind: 'backlog', date, text: '#' + iss.number + ' ' + iss.title.trim() })
+  }
+  return out
+}
+
+/** Read open GitHub Issues when `.claude/knowledge.json` configures `githubBacklog.repo`. Fails silently if `gh` is unavailable. */
+function githubBacklogItems(root) {
+  const cfgPath = path.join(root, '.claude', 'knowledge.json')
+  if (!fs.existsSync(cfgPath)) return []
+  let repo = ''
+  try {
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'))
+    repo = (cfg.githubBacklog && cfg.githubBacklog.repo) || (cfg.backlog && cfg.backlog.github) || ''
+  } catch { return [] }
+  if (!repo || typeof repo !== 'string') return []
+  try {
+    const out = execFileSync('gh', ['issue', 'list', '--repo', repo, '--state', 'open', '--limit', '200', '--json', 'number,title,createdAt'], {
+      encoding: 'utf8',
+      timeout: 8000,
+      maxBuffer: 8 << 20,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    return parseGithubIssues(out)
+  } catch { return [] }
+}
+
 /** The pending items: { where, kind, date, text }. */
-function collect({ root, mods }) {
+function collect({ root, mods, github = true }) {
   const files = walk(path.join(root, 'knowledge'), []).map((f) => ({ abs: f, rel: path.relative(root, f).split(path.sep).join('/'), gitDir: root, label: null }))
   if (mods && fs.existsSync(mods)) for (const f of ['CLAUDE.md', 'ARCHITECTURE.md']) if (fs.existsSync(path.join(mods, f))) files.push({ abs: path.join(mods, f), rel: f, gitDir: mods, label: 'claude-mods/' + f })
   const items = []
@@ -86,6 +123,7 @@ function collect({ root, mods }) {
       if (MARK.test(t)) add(where, 'marker', sentences(t).filter((s) => MARK.test(s)).join(' ').trim() || t.trim(), date)
     })
   }
+  if (github) for (const it of githubBacklogItems(root)) add(it.where, it.kind, it.text, it.date)
   return items
 }
 
@@ -164,11 +202,12 @@ function mainCheckout(root) {
 }
 
 function parseArgs(argv) {
-  const o = { cmd: argv[0], root: path.resolve(__dirname, '..'), mods: DEFAULT_MODS, json: false, kinds: null, olderThan: 0, perItem: 3 }
+  const o = { cmd: argv[0], root: path.resolve(__dirname, '..'), mods: DEFAULT_MODS, json: false, github: true, kinds: null, olderThan: 0, perItem: 3 }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     const value = () => { if (i + 1 >= argv.length) throw new Error(a + ' needs a value'); return argv[++i] }
     if (a === '--json') o.json = true
+    else if (a === '--no-github') o.github = false
     else if (a === '--kind') o.kinds = value().split(',')
     else if (a === '--older-than') { o.olderThan = Number(value()); if (!(o.olderThan >= 0)) throw new Error('--older-than takes a number of days') }
     else if (a === '--since') { o.since = value(); if (!/^\d{4}-\d{2}-\d{2}$/.test(o.since)) throw new Error('--since takes YYYY-MM-DD') }
@@ -219,5 +258,5 @@ function main(argv) {
   return 0
 }
 
-module.exports = { collect, authorMessages, words, match, parseArgs, main, MARK }
+module.exports = { collect, parseGithubIssues, authorMessages, words, match, parseArgs, main, MARK }
 if (require.main === module) process.exitCode = main(process.argv.slice(2))

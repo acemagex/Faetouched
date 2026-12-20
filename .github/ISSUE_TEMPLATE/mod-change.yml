@@ -1,0 +1,52 @@
+name: Mod Addition / Removal / Update
+description: Propose adding, removing, updating, or reconfiguring a third-party mod in the pack
+title: "[Mod]: "
+labels: ["type:proposal", "status:needs-design"]
+body:
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Change Type
+      options:
+        - Add new mod
+        - Remove existing mod
+        - Version update
+        - Config or compatibility change
+    validations:
+      required: true
+  - type: input
+    id: mod_name
+    attributes:
+      label: Mod Name & Project URL
+      description: CurseForge or Modrinth page (plus source repo if available).
+      placeholder: e.g. Create — https://modrinth.com/mod/create
+    validations:
+      required: true
+  - type: input
+    id: version_deps
+    attributes:
+      label: NeoForge 1.21.1 Version & Dependencies
+      description: Confirm Minecraft 1.21.1 + NeoForge 21.1.265 support and list any required library mods.
+      placeholder: e.g. v6.0.x (requires Flywheel, Ponder)
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Gameplay & Pillar Rationale
+      description: Which Faetouched pillar, progression tier, or problem does this serve? Why is an existing mod or custom suite hook not enough?
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Licence, Stability & Performance Impact
+      description: Note licence/redistribution terms, known mod conflicts, worldgen or tick-time impact, and whether removing it affects existing worlds.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Integration Checklist
+      options:
+        - label: Confirmed whether the mod (or an equivalent) is already listed in `reference/modlist.csv`
+        - label: Checked for recipe, loot, or worldgen overlaps with existing pack systems
+        - label: Noted any required `knowledge/mods/<mod>.md` update if this is a pillar or configured mod

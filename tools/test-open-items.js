@@ -20,6 +20,7 @@ put(path.join(root, 'knowledge/now.md'), '---\ntype: Status\n---\n\n# In progres
 put(path.join(root, 'knowledge/mods/c2me.md'), '---\ntype: Mod\n---\n\n# Open questions\n\n- Is asyncSerialization behind the network protocol error disconnects?\n\n# Notes\n\nThe glimmer_lamp is not yet tested in game. Another sentence without it.\n- An ordinary bullet.\n')
 put(path.join(root, 'knowledge/log.md'), '- 2026-11-01: something untested was logged.\n')
 put(path.join(root, 'knowledge/lessons.md'), '- A lesson whose cause is unconfirmed.\n')
+put(path.join(root, 'knowledge/archive/old-spec.md'), '# Open questions\n\n- Archived question that is not yet tested in game.\n')
 git('init', '-q'); git('add', '.'); git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'seed')
 fs.appendFileSync(path.join(root, 'knowledge/mods/c2me.md'), '- Uncommitted open question about render distance?\n')
 
@@ -50,8 +51,23 @@ test('collect: open-question bullets, and only the marked sentence of a marker l
   assert.equal(find('knowledge/mods/c2me.md:12'), undefined, 'a bullet outside an open-questions section with no marker')
 })
 
-test('collect: history files and lessons.md are skipped', () => {
+test('collect: history files, lessons.md and knowledge/archive/ are skipped', () => {
   assert.ok(!items().some((i) => /knowledge\/(log|lessons)\.md/.test(i.where)))
+  assert.ok(!items().some((i) => i.where.startsWith('knowledge/archive/')))
+})
+
+test('parseGithubIssues: extracts open issues and ignores invalid JSON', () => {
+  const parsed = tool.parseGithubIssues(JSON.stringify([
+    { number: 42, title: 'Fix gas vent leak', createdAt: '2026-12-18T14:00:00Z' },
+    { number: 43, title: '  Split monolith spec  ', createdAt: '2026-12-19T08:30:00Z' },
+    { bad: true },
+  ]))
+  assert.deepEqual(parsed, [
+    { where: 'github:#42', kind: 'backlog', date: '2026-12-18', text: '#42 Fix gas vent leak' },
+    { where: 'github:#43', kind: 'backlog', date: '2026-12-19', text: '#43 Split monolith spec' },
+  ])
+  assert.deepEqual(tool.parseGithubIssues('not json'), [])
+  assert.deepEqual(tool.parseGithubIssues(''), [])
 })
 
 test('collect: dates come from git blame, uncommitted lines are today', () => {

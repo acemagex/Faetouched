@@ -88,7 +88,7 @@ try {
         '  1. Hand the work to a session started with start_session (it loads the mods), and commit there after its reviewer passes.'
         '  2. Split the change into smaller commits.'
         '  3. The author commits it themselves (GitHub Desktop or a terminal, where the gate does not apply).'
-        'Details: knowledge/playbooks/knowledge-tools.md, "The Claude Code mods".'
+        'Details: knowledge/maintainer/knowledge-tools.md, "The Claude Code mods".'
         exit 1
     }
 
