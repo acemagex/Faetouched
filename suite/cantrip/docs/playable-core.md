@@ -1,0 +1,78 @@
+# Cantrip Playable Core & Client UX
+
+The playable core (`0.4.0`–`0.5.0`) bridges the pure rules engine to Minecraft levels, items, input handling, client prediction, entities, HUD rendering, and LDLib2 workstation screens.
+
+## Staff, Cut Gem & Attunement
+
+Packs register their own item IDs using Cantrip's public item classes (`api.item.StaffItem`, `CutGemItem`, `SpellbookItem`):
+
+- **One active staff:** A player may be attuned to only one staff UUID at a time (stored in `cantrip:caster` `PlayerData`). Unattuned staves are inert (`"Not attuned"` tooltip). Attunement switches **only at a workstation** (or via operator command in testing).
+- **Unique spells per staff:** A spell can occupy at most one of a staff's four faces (workstation refuses duplicates; command-built duplicates cast only the first). The same glyph may occupy multiple faces.
+- **Losing a staff:** Known cuts remain on the player; the lost staff's gems, glyphs, enchantment, and spent charge book are lost with it.
+- **Melee stab:** `StaffItem` carries attack damage (compatible with melee-combat mods' one-handed wand presets; avoid `battlestaff` in pack item IDs so two-handed presets do not block the off hand).
+- **Tooltips:** Cantrip registers a Heddle describer for `cantrip:staff` displaying frame, wood, enchantment, all four faces (dimming inactive glyphs), and nested gem stack descriptions via Heddle describers without naming Qualia.
+
+## Casting Controls, Prediction & Stint Priority
+
+- **Right-click (item use):** Casts the currently selected face (`0`–`3`) when held in the clicking hand. Vanilla block interaction runs first (opening chests); sneaking skips blocks and casts.
+  - A cast refused for **no charges** or a **long cooldown** returns `PASS` so off-hand items (shield, food, torch) work normally.
+  - A cast hitting **recovery** holds the click instead of passing so continuous casting does not flash an off-hand shield.
+- **Keys & scrolling:** Four optional direct cast keys (cast faces 1–4 regardless of selection, ignoring blocks/off-hand; works with staff in either hand), a cycle key, and **sneak + scroll** while holding the attuned staff.
+- **Input buffering (`cast_buffer`, default `10` ticks):** Presses arriving during recovery or the final ticks of a cooldown queue cleanly (one per face in press order) and re-validate when their turn arrives; putting the staff away clears buffered presses.
+- **Client prediction:** On press, the client immediately plays cast sound, hand swing, local line/burst visuals, and tentative charge deduction, reconciling against the server's `cantrip:cast_answer`. Hits are **never** decided on clients.
+- **Zero charges:** Hard refusal—no fallback attack, no cooldown touched, quiet refusal sound, and one action-bar notice per press.
+- **Creative mode:** Casts without spending charges when enabled in `cantrip-server.toml`. Fake players never cast.
+
+### Stints Take Priority Over Spells
+
+Player inputs aimed at a stint target go to the stint and never miscast a spell:
+
+1. Heddle's picker consumes presses on hovered stint pick volumes first.
+2. Staff item use queries `InputClaims.under(player, USE)` and passes when a higher-priority claim (band `> 10`) holds the target, letting Stint's unused-use mark proceed.
+3. Direct cast keys query `InputClaims.atHit(player, hit, button)` and suppress casting with a quiet action-bar notice (`"Aimed at a stint"`). Free trigger casts are unaffected.
+4. **Channelled/held spells** run a Heddle activity in **band `10–19`** (claiming `Claims.USE`, below stints' `20–29`). Starting a stint ends an active channel; casting never interrupts a stint.
+
+### Held Spells (`0.5.0`)
+
+Any spell with `cast_time > 0` (base or via glyph) is a held spell driven independently of vanilla `useItem` so direct keys can hold casts while applying the same movement slowdown. Taking damage interrupts neither mode:
+
+- **`windup` (default):** Held for `cast_time` ticks, then fires and spends its charge on completion (releasing early cancels for free).
+- **`stream`:** Spends one charge immediately, fires an ordinary hit on the first pulse, then repeats every `pulse` ticks as **periodic** hits until `cast_time` ends or released. Streams reject `zone`, `summon`, `blink`, and `cast` at load.
+
+## Targeting & Built-In Effect Pieces
+
+All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by `aim_assist` (`0.3` default; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; zones, summons, and blinks ground-snap up to 4 blocks down. **Spells with no valid landing point refuse before spending a charge.**
+
+| Piece | Kind | Behaviour & Key Tuning |
+|---|---|---|
+| `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit` |
+| `cantrip:line` | Delivery | Instant raycast stopped by collision shapes; hits every entity along `width` in distance order (`range`, `num_targets`) |
+| `cantrip:burst` | Delivery | LoS-checked sphere (`radius`, `range`, `needs_surface`, `who`) |
+| `cantrip:zone` | Delivery | Non-saved ground entity (`cantrip:spell_zone`) pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`) |
+| `cantrip:summon` | Delivery | Spawns data-named entity owned by caster within 8 blocks (`num_summons`, `minion_*`, `max_active`) |
+| `cantrip:chain` | Delivery | Trigger/named-effect hop from initial target to nearest enemies within `range` (`targets`, default jump `5`) |
+| `cantrip:blink` | Delivery | Ground-snapped teleport with space check (`range`), firing `cantrip:moved` |
+| `cantrip:self` | Delivery | Runs child pieces on caster |
+| `cantrip:damage` | Effect | Routes hit(s) through damage function (`damage`/`amount`, `element`, `knockback`, `from`) |
+| `cantrip:status`, `remove_status` | Effect | Applies or clears statuses (never removes `blocks`/clarity statuses) |
+| `cantrip:ward`, `heal` | Effect | Adds wards (optionally capped with `up_to`) or restores health up to missing HP |
+| `cantrip:cast` | Effect | Free cast of a named spell (`nearest_enemy`, `away`, `random`) |
+| `cantrip:restore_charges` | Effect | Restores spell charges honoring `triggers` recharge permission |
+| `cantrip:outcome`, `modify_hit` | Effect | Runs any Heddle outcome (using Heddle player-action guards for blocks); `modify_hit` adjusts/cancels `hit_pre` |
+
+- **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and PvP-enabled players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
+- **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
+- **Per-dimension battles:** Each dimension maintains its own battle instance so coordinates never collide across levels.
+
+## Workstation, Codex, Curios & HUD (`0.5.0`)
+
+- **Workstation (`WorkstationBlock` on LDLib2):** Compact single-screen layout (`station-mockup.html`) with persistent inventory. Supports:
+  - Attuning a staff and recharging attuned staves (alongside any `#cantrip:recharge_sites` block).
+  - Stonecutter-style **gem cutting** from raw gems into spells the player has learned (`/cantrip learn|forget` in testing; dungeon finds in survival).
+  - Socketing and swapping cut gems (unreadable gems are never overwritten).
+  - **Two-staff side-by-side live preview** computed server-side (`cantrip:preview` pushed on every change, excluding temporary caster statuses).
+  - **Glyph compatibility list:** Shows every gem type a glyph supports, total matching cuts (`"3 of 5"`), full pair details for known cuts, and unnamed count placeholders for unlearned cuts.
+  - **Non-blocking warnings:** Sleeping glyph on a face, frame/wood bonus reaching `0` faces, and unpaired worn curios.
+- **Codex & Spellbook:** Lists learned cuts grouped by gem type with compatible glyphs and pair effects (auto-generated from pair files if no custom prose is provided). Opens from the workstation or reading-only `SpellbookItem`.
+- **Worn curios:** Read via `HeddleApi.worn()` and invalidated via `WornChangeEvent` (Curios slots only, never armour; no-op if Curios is absent). Tooltips name the curio's named effect and matching worn partner curios.
+- **HUD:** Cantrip GUI layer beside the hotbar (position/scale in `cantrip-client.toml`) showing 4 faces, charges, cooldown sweeps, selected outline, dimmed inactive glyphs, recovery bar, and dropped-action flicker. Channel progress renders on Heddle's HUD row above the crosshair.
