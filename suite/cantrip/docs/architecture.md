@@ -1,3 +1,12 @@
+---
+title: "Cantrip Architecture & Invariants"
+summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/**
+---
 # Cantrip Architecture, Bounds & Storage
 
 Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.5.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.11.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
@@ -36,7 +45,7 @@ Cantrip separates hard engine invariants from authoring discipline: a flaw visib
 
 ## Stored Forms, Sync & Config
 
-Every stored form and datapack file carries `"format": 1` with JSON Schemas shipped under `META-INF/cantrip/schemas/` (see [data-formats.md](data-formats.md)). Unknown fields are preserved on save; a newer format version on disk makes a staff inert rather than wiping data.
+Every stored form and datapack file carries `"format": 1` with JSON Schemas shipped under `META-INF/cantrip/schemas/` (see [data-formats.md](data-formats-spells.md)). Unknown fields are preserved on save; a newer format version on disk makes a staff inert rather than wiping data.
 
 | Form | Storage | Persistence & Sync |
 |---|---|---|

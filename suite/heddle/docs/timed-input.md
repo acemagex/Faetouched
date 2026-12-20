@@ -1,3 +1,14 @@
+---
+title: "Heddle Timed Input"
+summary: "Beat-based timed input sessions with real-time client frame judging, server rate bounds, and mining suppression."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/timed/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Timed input
 
 A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the design is `api-sketch-0.7.md`, section 7). The client judges every fresh press of the attack button at a block the owner says it applies to, from the press's own time; the server bounds the hits, keeps every beat's result and hands them to the owner; while engaged, ordinary mining is suppressed on the blocks it applies to. Knack's timed strike and Stint's vein beat are built on it.
@@ -14,7 +25,7 @@ A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the
 | server | `BeatResult(beat, kind, offsetTicks)` | `HIT`, `MISTIMED` or `NOT_PLAYED`; the offset (negative: early) is empty when not played |
 | client | `TimedInputClientHandler` | the owner's client half: `engaged`, `applies`, `started`, `stopped`, `paused`, `resumed`, `tick`, `beat`, `judged` |
 | client | `ClientTimedInput` (`HeddleClientApi.timedInput()`) | what the client knows: `kind`, `ownerKey`, `beat`, `data`, `paused`, `phase(partialTick)` |
-| client | `new BeatCue(input, colours)` | a cue colour keeping time with the running input ([client](client.md)) |
+| client | `new BeatCue(input, colours)` | a cue colour keeping time with the running input ([client](client-cues-and-hud.md)) |
 
 Both halves register under one ID, in the registering mod's namespace:
 

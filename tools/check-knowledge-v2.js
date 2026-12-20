@@ -215,8 +215,8 @@ function validateV2({ root, targets, legacyForbidden = [] }) {
       }
     }
 
-    // Standalone suite/ purity check
-    if (rel.startsWith('suite/')) {
+    // Standalone suite/ purity check (individual mod folders suite/<mod>/**; root suite/README.md & suite/AGENTS.md exempt)
+    if (/^suite\/[^/]+\//.test(rel)) {
       const m = raw.match(FORBIDDEN_SUITE_RE);
       if (m) errors.push(`${rel}: standalone suite doc leaks pack-specific term '${m[0]}'`);
     }
@@ -285,6 +285,21 @@ function validateV2({ root, targets, legacyForbidden = [] }) {
     }
   }
 
+  // 4. Standalone purity check on individual suite/<mod>/README.md files too
+  const suiteRoot = path.join(root, 'suite');
+  if (fs.existsSync(suiteRoot)) {
+    for (const e of fs.readdirSync(suiteRoot, { withFileTypes: true })) {
+      if (!e.isDirectory() || e.name === 'archive' || e.name.startsWith('.')) continue;
+      const readmeRel = `suite/${e.name}/README.md`;
+      const readmeAbs = path.join(root, readmeRel);
+      if (fs.existsSync(readmeAbs)) {
+        const raw = fs.readFileSync(readmeAbs, 'utf8');
+        const m = raw.match(FORBIDDEN_SUITE_RE);
+        if (m) errors.push(`${readmeRel}: standalone suite README leaks pack-specific term '${m[0]}'`);
+      }
+    }
+  }
+
   return { ok: errors.length === 0, errors, warnings, stats };
 }
 
@@ -292,7 +307,22 @@ const DEFAULT_PILOT_TARGETS = [
   'knowledge/world',
   'knowledge/decisions',
   'knowledge/lessons',
+  'fixes/docs',
+  'suite/heddle/docs',
+  'suite/qualia/docs',
+  'suite/knack/docs',
+  'suite/stint/docs',
+  'suite/cantrip/docs',
+  'suite/lode/docs',
+  'suite/trellis/docs',
   'suite/tendon/docs',
+  'knowledge/apis/suite-heddle.md',
+  'knowledge/apis/suite-qualia.md',
+  'knowledge/apis/suite-knack.md',
+  'knowledge/apis/suite-stint.md',
+  'knowledge/apis/suite-cantrip.md',
+  'knowledge/apis/suite-lode.md',
+  'knowledge/apis/suite-trellis.md',
 ];
 
 const DEFAULT_LEGACY_FORBIDDEN = [
@@ -309,6 +339,17 @@ const DEFAULT_LEGACY_FORBIDDEN = [
   'knowledge/proposals/fae-places.md',
   'knowledge/lessons.md',
   'knowledge/lessons-archive.md',
+  'knowledge/mods/heddle.md',
+  'knowledge/mods/qualia.md',
+  'knowledge/mods/knack.md',
+  'knowledge/mods/stint.md',
+  'knowledge/mods/cantrip.md',
+  'knowledge/mods/lode.md',
+  'knowledge/mods/trellis.md',
+  'knowledge/mods/faetouched_fixes.md',
+  'knowledge/playbooks/faetouched-fixes.md',
+  'knowledge/apis/suite-first-vein-stint.md',
+  'knowledge/apis/suite-garden.md',
 ];
 
 if (require.main === module) {

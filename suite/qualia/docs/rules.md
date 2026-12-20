@@ -1,6 +1,17 @@
+---
+title: "Qualia Heddle Rule Types"
+summary: "Schema-validated Heddle conditions, quantities, and outcomes registered by Qualia for reading, testing, and setting qualia."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/schemas/rules.schema.json
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Rules over qualia
 
-For a pack maker, and for a mod author whose mod reads rules through Heddle. Qualia registers five rule types and a merger into [Heddle](../../heddle/docs/rules.md), so any data a suite mod reads as Heddle rules can read, test and set qualia, and no mod has to name Qualia.
+For a pack maker, and for a mod author whose mod reads rules through Heddle. Qualia registers five rule types and a merger into [Heddle](../../heddle/docs/rules-writing.md), so any data a suite mod reads as Heddle rules can read, test and set qualia, and no mod has to name Qualia.
 
 ## Which thing a rule reads or writes
 
@@ -15,7 +26,7 @@ Every rule below takes an optional `"carrier": "item"`, `"fluid"` or `"entity"` 
 - **The outcomes**, with `carrier` left out, write the outputs of every stack kind the quale lists, **and also the context's entity** when the context has one and the quale lists `entity`. Focused on an entity, an outcome has no stack outputs and writes the entity alone. `"carrier": "entity"` writes the entity alone.
 - **`outputs`** (a list of positions: `[0]`) picks which stack outputs; for a quale on both items and fluids it needs `carrier` named. **It names stack outputs only:** it is refused together with `"carrier": "entity"`.
 
-**A loot table is the case to watch.** In a loot table the context holds whatever entity the table hands over as `this_entity` (a dying mob, a player breaking a block, and so on) as well as the drops. An unfocused outcome on a quale that lists both items and entities writes **both**; name `"carrier": "item"` to write only the drops (Heddle 0.5.0's `heddle:outcome` loot function, [Heddle's rules](../../heddle/docs/rules.md#a-loot-table-uses-a-rule-heddlerule-and-heddleoutcome)):
+**A loot table is the case to watch.** In a loot table the context holds whatever entity the table hands over as `this_entity` (a dying mob, a player breaking a block, and so on) as well as the drops. An unfocused outcome on a quale that lists both items and entities writes **both**; name `"carrier": "item"` to write only the drops (Heddle 0.5.0's `heddle:outcome` loot function, [Heddle's rules](../../heddle/docs/rules-writing.md#a-loot-table-uses-a-rule-heddlerule-and-heddleoutcome)):
 
 <!-- schema: rule#/$defs/outcome at /outcome -->
 ```json

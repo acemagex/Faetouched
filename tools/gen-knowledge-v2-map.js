@@ -72,17 +72,25 @@ function buildMap(root, targets = DEFAULT_PILOT_TARGETS) {
 
 function renderLlmsPilot(map) {
   const lines = [
-    '# Faetouched Knowledge v2 Pilot Map (World + Tendon + Decisions)',
-    `> ${map.doc_count} canonical docs (${map.total_kb} KB total). Read this 1 file first, then open only the exact leaf needed.`,
+    '# Faetouched Knowledge v2 Fractal Map',
+    `> ${map.doc_count} canonical v2 docs (${map.total_kb} KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.`,
     '',
   ];
   const groups = {};
   for (const n of Object.values(map.nodes)) {
-    const g = n.id.startsWith('suite/')
-      ? 'Suite: Tendon (Standalone Engine)'
-      : n.id.startsWith('knowledge/decisions/')
-        ? 'Decisions (ADRs)'
-        : 'World: ' + (n.id.split('/')[2] === 'index.md' ? '(Domain Root)' : n.id.split('/')[2]);
+    // Keep the entry map compact & fractal: list all World domain docs + every folder router across Decisions, Lessons, Fixes, and Suite mods.
+    const isWorld = n.id.startsWith('knowledge/world/');
+    const isRouter = n.kind === 'router';
+    const isSuiteBridge = n.id.startsWith('knowledge/apis/suite-');
+    if (!isWorld && !isRouter && !isSuiteBridge) continue;
+
+    let g;
+    if (n.id.startsWith('suite/')) g = 'Custom Suite Mod Routers (read index.md for leaves)';
+    else if (n.id.startsWith('fixes/')) g = 'Faetouched Fixes Router';
+    else if (isSuiteBridge) g = 'Faetouched Pack Integration Bridges (Suite APIs)';
+    else if (n.id.startsWith('knowledge/decisions/')) g = 'Decisions Router';
+    else if (n.id.startsWith('knowledge/lessons/')) g = 'Lessons Routers';
+    else g = 'World: ' + (n.id.split('/')[2] === 'index.md' ? '(Domain Root)' : n.id.split('/')[2]);
     (groups[g] = groups[g] || []).push(n);
   }
   for (const [g, list] of Object.entries(groups).sort()) {

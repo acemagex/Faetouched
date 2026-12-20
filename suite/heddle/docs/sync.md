@@ -1,3 +1,14 @@
+---
+title: "Heddle Sync Channels"
+summary: "Registering server-to-client definition sync channels with reload broadcasts and disconnect clear hooks."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/sync/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Sync: data loaded on the server, sent to clients
 
 The one way a suite mod sends data it loaded on the server (definitions from a datapack, say) to clients, in single-player and on a dedicated server alike.

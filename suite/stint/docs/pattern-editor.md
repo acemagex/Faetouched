@@ -1,6 +1,17 @@
+---
+title: "Stint In-Game Pattern Editor"
+summary: "Controls and /stint pattern commands for sculpting, selecting, transforming, and saving 16x32x16 stave patterns in stint:pattern_editor."
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
+depends_on:
+  - suite/stint/docs/carving-and-tracing.md
+---
 # The pattern editor (0.12.0)
 
-A block that holds a stave's pattern while it is shaped, for the author of a pack: placed by command, never made or found. The design record is [api-sketch-patterns.md](api-sketch-patterns.md); the file it writes is in [data-formats.md](data-formats.md).
+A block that holds a stave's pattern while it is shaped, for the author of a pack: placed by command, never made or found. The file it writes is documented in [data-formats-carving-and-patterns.md](data-formats-carving-and-patterns.md).
 
 ## Commands
 

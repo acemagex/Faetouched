@@ -1,3 +1,15 @@
+---
+title: "Knack Data Formats: Knacks & Tool Types"
+summary: "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/schemas/knack.schema.json
+  - suite/knack/schemas/tool_type.schema.json
+depends_on:
+  - suite/knack/docs/behaviours.md
+---
 # Knack files and tool types
 
 A pack declares its knacks and tool types as data, in its own namespace (`mypack` below). Knack reads both on every data load (`/reload` included): knack files first, then tool types. A file that fails is refused whole, with one log line naming it and the reason; the rest load. Every file carries `"format": 1`, and **any key a file does not know is refused**, so a typo is caught when the file loads. The namespaces `minecraft` (the game's) and `knack` (Knack's own) are refused: write your pack's.

@@ -1,3 +1,14 @@
+---
+title: "Stint Tiered Ore Vein Mechanics"
+summary: "Outer-shell recall, wireframe reveal outlines, sphere spikes, stint:chisel spread/grain, manual hammering, clocks, and lit-web finish."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/src/main/java/dev/acemagex/stint/step/**
+depends_on:
+  - suite/stint/docs/architecture.md
+---
 # Tiered Ore Veins & Vein Mechanics
 
 Ore mining in Stint requires zero custom Java per ore: a pack defines unbreakable vein blocks and composes target and sequence files from Stint's built-in step types (`stint:recall`, `stint:set_props`, `stint:chisel`, `stint:trace`, `stint:hammer`, `stint:beat`, `stint:drive`) plus progressive `finish` harvesting.

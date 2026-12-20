@@ -1,3 +1,14 @@
+---
+title: "Heddle Activities & Player Clock"
+summary: "Player activity arbitration, claim exclusivity, priority bands (0-9, 10-19, 20-29), lifecycle rules, and logout-paused player clock."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/activity/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # One arbiter of what a player is doing (0.7.0)
 
 For mod authors. `HeddleApi.activities()` keeps, for each player, the set of things they are doing that could exclude each other or must end at moments in their life: a running knack, a knack's strike mode, a stint's session. A mod registers **kinds** of activity with their rules, **begins** activities, and is **told** what the arbiter pauses, resumes and ends. The arbiter also keeps **the player's own clock**. The design record is `api-sketch-0.7.md`, section 5.

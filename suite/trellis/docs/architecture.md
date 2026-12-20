@@ -1,3 +1,12 @@
+---
+title: "Trellis Architecture & Stint Wiring"
+summary: "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/trellis/src/main/java/dev/acemagex/trellis/**
+---
 # Trellis Architecture & Stint Integration
 
 Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.0`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.

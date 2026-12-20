@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds, checks and installs Faetouched Fixes, the pack's own NeoForge fix mod (B-079,
-// decision 0017, playbook knowledge/playbooks/faetouched-fixes.md). Its source is fixes/.
+// decision 0017, docs fixes/docs/development.md). Its source is fixes/.
 //
 //   node tools/fixes.js build [--java <path>]   build fixes/build/libs/faetouched_fixes-<version>.jar (runs the JUnit tests)
 //   node tools/fixes.js check [--java <path>]   build, then read the jar: metadata, mixin config, every mixin class,

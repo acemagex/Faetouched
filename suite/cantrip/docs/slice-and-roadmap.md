@@ -1,3 +1,14 @@
+---
+title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
+summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint carving/tracing Heddle outcomes, and segments 5-7."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/cantrip/src/main/resources/cantrip_slice/**
+depends_on:
+  - suite/cantrip/docs/architecture.md
+---
 # Vertical Slice, Stint Handoffs & Roadmap
 
 Cantrip ships an isolated test datapack (`-Dcantrip.test=true`) containing structural placeholder content to verify engine math, multiplayer rules, and balance limits before final pack authoring. **None of the slice's parts, names, or numbers carry over by default**—final content is authored from the ground up per pack.

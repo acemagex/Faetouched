@@ -1,3 +1,14 @@
+---
+title: "Cantrip Enemies, Break Meter & Reactions"
+summary: "Kind/Type/Species taxonomy, 5-step resistance order with 99% Physical ceiling, break meters, enchantment break effects, and weapon hits."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
+depends_on:
+  - suite/cantrip/docs/rules-engine.md
+---
 # Enemies, Break Meter & State Alchemy
 
 Cantrip's enemy model (`0.3.0`) assigns every non-player, non-player-summon living entity a structured resistance and reaction profile plus a universal **break meter**. Players and player summons have no Kind, Types, Species, or break meter; enemy-owned summons count as enemies.

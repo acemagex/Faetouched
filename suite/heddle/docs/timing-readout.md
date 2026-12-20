@@ -1,3 +1,14 @@
+---
+title: "Heddle Timing Readout & Calibration"
+summary: "Client timing diagnostics, CSV logging, sound_on_frame clock alignment, and /heddle calibrate sound|sight workflow."
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/client/TimedClient.java
+depends_on:
+  - suite/heddle/docs/timed-input.md
+---
 # The timing readout and the calibration (Heddle 0.9.1, B-138)
 
 A debug readout for timed input (Knack's Tempo striking; Stint's beat later): for each press on a beat, how far it was from each moment the player times against, on the player's own client, and what the server made of it. Off in ordinary play. Settings to shift each moment let you tune by feel and report the numbers. And a calibration any player can run, `/heddle calibrate`, which sets the sound's and the cue's leads from their own taps.

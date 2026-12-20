@@ -1,3 +1,14 @@
+---
+title: "Heddle KubeJS TypeScript Typings"
+summary: "Using META-INF/heddle/typings/heddle.d.ts for KubeJS editor autocomplete and automated Java signature verification."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/typings/**
+depends_on:
+  - suite/heddle/docs/scripts-rules.md
+---
 # Script typings
 
 Heddle's source holds a standalone TypeScript declaration file for its KubeJS script objects in its `typings/` folder, so an editor such as VS Code can give completion, hover descriptions and parameter-count checks while you write KubeJS scripts. The jar also carries it, byte for byte, at `META-INF/heddle/typings/heddle.d.ts` (B-161): take it from the jar you run, or from the source.

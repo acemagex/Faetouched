@@ -1,3 +1,14 @@
+---
+title: "Heddle Component Mergers & Remainders"
+summary: "Multi-portion DataComponentType merging with MergeContext and holder-carried rational remainder tags."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/merge/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Merging carriers' data
 
 When a suite mod is about to put together amounts of the same item, fluid or gas whose data differ (a tank taking a second fluid, a vessel blending, two gas cells evening out), it asks Heddle. Heddle walks the components; each mod that owns a component type registers the **merger** that knows how that component's values become one. So a mod can blend without depending on the mod that owns the data. A merge carries no random source.

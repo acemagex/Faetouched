@@ -1,3 +1,14 @@
+---
+title: "Qualia KubeJS Scripting"
+summary: "Using the Qualia global, recipe ingredient helpers, Qualia.carry, read-only client Qualia, and QualiaEvents in KubeJS scripts."
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/main/java/dev/acemagex/qualia/compat/kubejs/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Qualia in scripts
 
 For a pack maker. With [KubeJS](https://kubejs.com) installed (7, `2101.7` or later; Qualia runs without it), server scripts get one object, **`Qualia`**, to read, set and test values. For editor completion and hover docs in VS Code, see [script typings](typings.md).
@@ -38,9 +49,9 @@ ServerEvents.modifyRecipeResult('mypack:refine_ore', event => {
 | `Qualia.declared()` | the IDs of every declared quale |
 | `Qualia.setFromNumber(carrier, quale, n)` | (since 0.4.0) sets a value from any finite number, landed by the shape: rounded down and held in its bounds (12.7 on a number from 0 to 10 with one decimal stores 10.0); refused on labels; returns the carrier |
 | `Qualia.carry(target, inputs, outputs)` | carries a recipe's qualia from these inputs to these outputs: runs the [carry rule](carry-rules.md) whose target is `target`. `inputs`: a crafting grid (`event.grid`: each non-empty slot one unit), a list of item and fluid stacks (each with its own count or amount), one stack, or (since 0.4.0) an object of names to stacks, `{ ore: stack, brine: fluid }`, whose names a rule's `number` formula reads ([named inputs](carry-rules.md#running-a-rule-from-a-script-with-named-inputs)). `outputs`: one stack or a list, changed in place. Returns `outputs`; with no rule for the target nothing changes |
-| `Qualia.breed(parentA, parentB, child[, options])` | (since 0.4.0) runs every [breeding rule](breeding-spawning.md) for the child's type, as a birth would; `options`: `player` (the player who caused it), `seed` (a whole number: the run repeats). Returns how many entries and outcomes ran |
-| `Qualia.spawned(entity[, options])` | (since 0.4.0) runs every [spawn rule](breeding-spawning.md#spawn-files) for the entity's type, as a spawn would; `options`: `player` (the subject `player`; no nearest player is searched for), `seed`, and `type` (the spawn type the rules are matched against, `command` by default). Returns how many outcomes ran |
-| `Qualia.refreshEffects(entity)` | (since 0.5.0) reconciles the entity's [effect files](effects.md) now, for a script that changed something a formula reads that is not a quale (a score, the time); returns how many modifiers and effects it put on, took off or changed (0 on a client) |
+| `Qualia.breed(parentA, parentB, child[, options])` | (since 0.4.0) runs every [breeding rule](breeding.md) for the child's type, as a birth would; `options`: `player` (the player who caused it), `seed` (a whole number: the run repeats). Returns how many entries and outcomes ran |
+| `Qualia.spawned(entity[, options])` | (since 0.4.0) runs every [spawn rule](breeding.md#spawn-files) for the entity's type, as a spawn would; `options`: `player` (the subject `player`; no nearest player is searched for), `seed`, and `type` (the spawn type the rules are matched against, `command` by default). Returns how many outcomes ran |
+| `Qualia.refreshEffects(entity)` | (since 0.5.0) reconciles the entity's [effect files](effects-attributes.md) now, for a script that changed something a formula reads that is not a quale (a score, the time); returns how many modifiers and effects it put on, took off or changed (0 on a client) |
 | `Qualia.hasEffects(quale)` | (since 0.5.0) `true` when a loaded effect file is driven by the quale |
 | `Qualia.hasCarry(target)` | `true` when a carry rule for the target is loaded |
 | `Qualia.ingredient(items, require)` | since 0.8.0: a recipe ingredient (`qualia:quale`) taking the items named (an ID, a `'#tag'` or an array) and requiring a grade of each (one requirement, `{quale: 'mypack:purity', at_least: 90}`, or an array); for any recipe a script writes ([Qualia in recipes](recipes.md#in-a-kubejs-script)). Throws on a bad argument |
@@ -64,7 +75,7 @@ Since 0.6.0 startup and client scripts get a smaller, **read-only** `Qualia`: th
 | `Qualia.written(carrier, quale)` | the value as data writes it (`'silver'`, `'70'`, a labels list as text) |
 | `Qualia.isStored(carrier, quale)` | whether a value is stored |
 | `Qualia.test(carrier, quale, test, value)` | whether a test the shape offers holds |
-| `Qualia.recoloured(texture, mode, colourOrDegrees)` | a recoloured copy of a texture, as its location: `mode` is `'multiply'` (since 0.7.0) or `'colourise'` with `'#RRGGBB'`, or `'hue_shift'` with a whole number of degrees from -360 to 360 ([which mode](look.md#which-mode-do-i-want)); the texture unchanged when it cannot be made |
+| `Qualia.recoloured(texture, mode, colourOrDegrees)` | a recoloured copy of a texture, as its location: `mode` is `'multiply'` (since 0.7.0) or `'colourise'` with `'#RRGGBB'`, or `'hue_shift'` with a whole number of degrees from -360 to 360 ([which mode](look-tints.md#which-mode-do-i-want)); the texture unchanged when it cannot be made |
 
 - **A carrier** is an entity, an item stack or a fluid stack (not an item ID as text, which only the server object reads). An entity is read with the definitions of its own side (a client entity with the definitions the server sent); a stack with those of the thread that asks. No level is taken and no rule is computed: these reads only look at what is stored.
 - **They never throw.** Before the definitions have arrived (a startup script runs before any world), or for a quale not declared, one not carried by that kind of carrier, a carrier that is neither, a value the shape cannot read (NaN and infinity among them) or a test it does not offer, or anything else that fails on the way (a shape another mod adds that throws), the answer is 0, an empty string or false, and the log gets one line per quale or problem per session. A script that draws per frame keeps drawing.
@@ -73,7 +84,7 @@ Since 0.6.0 startup and client scripts get a smaller, **read-only** `Qualia`: th
 - **`Qualia.recoloured`** works only on a client's render thread, where a renderer asks for a texture; anywhere else (a server, a script's load) it answers the texture unchanged, as it does with `look = false`, `tint = false` or `recolour = false` in `config/qualia-client.toml`, for a texture it cannot read (no resource behind it, or `blur` or `clamp` in its `.mcmeta`) and for a bad argument. There is no stand-in (a creature's renderer is not the game's living renderer, which the colour route needs): it is drawn with the texture it would have had. The recoloured textures share the look files' cache (made at most 4 a frame, kept up to 256), and scripts may ask for at most 1,024 different ones in a run of the game (a reload or a new world does not reset it); past that it answers unchanged. Use a few fixed colours, not one computed from a value.
 - Nothing writes: there is no `set`, `add`, `carry` or `lines` here. Server scripts keep the full object above.
 
-An EntityJS creature, which no look file reaches, chooses its texture from the value ([how a quale looks](look.md#entityjs-creatures-the-script-reads-the-value)):
+An EntityJS creature, which no look file reaches, chooses its texture from the value ([how a quale looks](look-tints.md#entityjs-creatures-the-script-reads-the-value)):
 
 ```js
 // startup_scripts: EntityJS's registry event

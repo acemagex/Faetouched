@@ -1,3 +1,14 @@
+---
+title: "Heddle Data Formats & Version Checks"
+summary: "Using DataFormat to enforce integer format versions across suite datapack and resource-pack JSON files."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # Data formats: one version on every file
 
 Every data file a suite mod reads carries one whole number, `"format"`, and the mod checks it with Heddle's `DataFormat`, so every refusal reads the same and names the file.

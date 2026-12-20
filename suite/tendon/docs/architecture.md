@@ -55,4 +55,4 @@ Available to all players client-side:
 
 ## Sources
 
-- Consolidated from `suite/tendon/README.md` and archived [tendon.md](../../../knowledge/archive/pilot-v1-world/tendon.md) (pack-specific references stripped for standalone publishability).
+- Standalone technical specification for `suite/tendon/` (`0.3.1`).

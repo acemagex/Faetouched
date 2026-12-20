@@ -1,3 +1,14 @@
+---
+title: "Knack Heddle Rule Types"
+summary: "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap)."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/schemas/rules.schema.json
+depends_on:
+  - suite/knack/docs/behaviours.md
+---
 # Rules over knacks
 
 Knack gives Heddle six rule types, so a pack's data, a stint's step, a loot table or a script can ask about knacks and change them **without naming Knack**. They read and write like any Heddle rule (`suite/heddle/docs/rules.md`): a rule's `subject` and `reason` work as Heddle's. Schema: `suite/knack/schemas/rules.schema.json` (Heddle's rule schema, widened by these six).

@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parseFrontmatter } = require('./check-docs');
+const { SUITE_MODS } = require('./suite');
 
 const ROOT = path.resolve(__dirname, '..');
 const stripBom = (s) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s);
@@ -201,6 +202,7 @@ function layoutHtml({ title, rootPrefix, bodyHtml, rawMdRel, repo, metaPills = [
     <a href="${rp}COMMANDS.html">Commands Reference</a>
     <a href="${rp}AGENTS.html">AI Agent Guide</a>
     <a href="${rp}llms.txt">llms.txt (Raw Index)</a>
+    <a href="https://github.com/acemagex/faetouched-testpack" target="_blank" rel="noopener">Install Tester Pack (Prism) ↗</a>
     <a href="https://github.com/${repo}/issues" target="_blank" rel="noopener">GitHub Issues &amp; Board ↗</a>
     <div class="group">Knowledge</div>
     <a href="${rp}knowledge/now.html">Current Focus</a>
@@ -214,16 +216,10 @@ function layoutHtml({ title, rootPrefix, bodyHtml, rawMdRel, repo, metaPills = [
     <a href="${rp}knowledge/playbooks/index.html">Playbooks &amp; Guides</a>
     <a href="${rp}knowledge/proposals/index.html">Active Proposals</a>
     <a href="${rp}knowledge/archive/index.html">Archive (History)</a>
-    <div class="group">Systems Suite</div>
+    <div class="group">Systems Suite &amp; Fixes</div>
     <a href="${rp}suite/README.html">Suite Overview</a>
-    <a href="${rp}suite/heddle/README.html">Heddle</a>
-    <a href="${rp}suite/qualia/README.html">Qualia</a>
-    <a href="${rp}suite/knack/README.html">Knack</a>
-    <a href="${rp}suite/stint/README.html">Stint</a>
-    <a href="${rp}suite/cantrip/README.html">Cantrip</a>
-    <a href="${rp}suite/lode/README.html">Lode</a>
-    <a href="${rp}suite/trellis/README.html">Trellis</a>
-    <a href="${rp}suite/tendon/README.html">Tendon</a>
+    ${SUITE_MODS.map((m) => `<a href="${rp}suite/${m.id}/README.html">${escHtml(m.name)}</a>`).join('\n    ')}
+    <a href="${rp}fixes/README.html">Faetouched Fixes</a>
   `;
 
   const pillsHtml = metaPills.length
@@ -326,8 +322,24 @@ function build(outDir, repo) {
     const rel = path.relative(ROOT, f).replace(/\\/g, '/');
     return !rel.startsWith('suite/archive/');
   });
+  const fixesDocs = walkMd(path.join(ROOT, 'fixes'));
 
-  const allMd = [...rootDocs, ...kDocs, ...suiteDocs];
+  // Completeness guard: every active suite mod and Faetouched Fixes must have both README.md and docs/index.md.
+  const missingCustomDocs = [];
+  for (const m of SUITE_MODS) {
+    if (m.notInstalled) continue;
+    for (const rel of [`suite/${m.id}/README.md`, `suite/${m.id}/docs/index.md`]) {
+      if (!fs.existsSync(path.join(ROOT, rel))) missingCustomDocs.push(rel);
+    }
+  }
+  for (const rel of ['fixes/README.md', 'fixes/docs/index.md']) {
+    if (!fs.existsSync(path.join(ROOT, rel))) missingCustomDocs.push(rel);
+  }
+  if (missingCustomDocs.length) {
+    throw new Error(`build-pages: missing required custom mod docs -> ${missingCustomDocs.join(', ')}`);
+  }
+
+  const allMd = [...rootDocs, ...kDocs, ...suiteDocs, ...fixesDocs];
   const searchIndex = [];
 
   for (const abs of allMd) {

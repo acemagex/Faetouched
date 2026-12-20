@@ -1,3 +1,13 @@
+---
+title: "Lode Data Formats: Veins & Dowsing Rods"
+summary: "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/lode/schemas/vein.schema.json
+  - suite/lode/schemas/rod.schema.json
+---
 # Lode's data files
 
 Lode reads two kinds of file: an ore, `data/<namespace>/lode/vein/<path>.json`, and since 0.2.0 a dowsing rod's

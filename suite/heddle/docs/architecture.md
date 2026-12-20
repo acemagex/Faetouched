@@ -1,3 +1,12 @@
+---
+title: "Heddle Architecture & Settled Invariants"
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.20.0."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
+---
 # Heddle Architecture & Settled Invariants
 
 Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.20.0`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
@@ -20,7 +29,7 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.20.0`, netwo
 - **Client evaluation policy:** Every rule type is **server-only by default** (`answersOnClient(JsonObject)` defaults to `false`). A rule evaluates on the client only when every type in its tree declares client safety; otherwise the client returns a stand-in (`heddle.rule.server_only` / `0`) logged once per rule. A server-backed rule-watch service is deferred until its first caller needs it.
 - **Vanilla bridge:** `predicate` and `loot_number` delegate world, entity, and item checks to vanilla predicates and number providers (loop guard at depth 16; loot parameter names are the public subject names; `Subject.entityUntilRemoved` preserves dying entities during loot rolls). Heddle adds only what vanilla predicates cannot express (`light`, `time_of_day`, `moon_phase`, `health`, `fluid_is`).
 
-See [rules.md](rules.md), [scripts.md](scripts.md), [schemas.md](schemas.md), and [typings.md](typings.md).
+See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](schemas.md), and [typings.md](typings.md).
 
 ## Cross-Mod Data Hooks
 
@@ -31,16 +40,16 @@ See [rules.md](rules.md), [scripts.md](scripts.md), [schemas.md](schemas.md), an
 
 ## World Actions, Activities & Input
 
-- **Player actions & guards:** `PlayerActions` routes block breaks (including optional `BreakRequest.noTool()` + `allowUnbreakable`) and non-breaking tool damage through standard game events and `TouchGuard`s (queried for suite actions and `GAME` break/explosion/place/fluid-formed events). Server-side fluid-spread mixins are intentionally excluded. See [actions.md](actions.md).
+- **Player actions & guards:** `PlayerActions` routes block breaks (including optional `BreakRequest.noTool()` + `allowUnbreakable`) and non-breaking tool damage through standard game events and `TouchGuard`s (queried for suite actions and `GAME` break/explosion/place/fluid-formed events). Server-side fluid-spread mixins are intentionally excluded. See [actions.md](actions-and-guards.md).
 - **Zone watches:** Disturbing a watched held zone notifies `ZoneWatchListener` with a `DisturbanceCause` (`PLAYER`, `EXPLOSION`, `FLUID`, `PISTON`, `MOB`, `OTHER`, `UNKNOWN`) rather than blocking fluid spread. Watches read via `getChunkNow` so watched zones never keep chunks loaded and catch up on reload. Entities are not zone intrusions; `mob_guess_yields` defaults to `false`.
 - **Activities & input claims:** `Activities` arbitrate claims, priorities, life rules, and a logout-paused player clock (fake/machine players refused). `InputClaims` resolve crosshair and ray-hit input priority by band (Stint band `20` overrides Spell band `10` on claimed blocks by kind and on entities while a stint runs; `Claims.USE` lets a stint stop a spell channel). See [activities.md](activities.md) and [claims.md](claims.md).
 - **Unused right-clicks:** Reported once per fresh press (no hold spam) carrying one `OptionalLong` note per mod. Controlled by `config/heddle-server.toml` (`input.while_mining`, `sneaking_at_usable`).
 - **Timed input:** First beat falls one period after start; client judges press timing on a real-time frame clock (`sound_on_frame = true`), server enforces real-time and player-clock bounds so slow server ticks never drop honest hits. Players calibrate delays with `/heddle calibrate sound|sight`. See [timed-input.md](timed-input.md) and [timing-readout.md](timing-readout.md).
-- **Worn equipment:** `Worn` inspects armour plus optional Curios slots via `compat/curios/CuriosWorn` with `WornChangeEvent`. See [actions.md](actions.md).
+- **Worn equipment:** `Worn` inspects armour plus optional Curios slots via `compat/curios/CuriosWorn` with `WornChangeEvent`. See [actions.md](actions-and-guards.md).
 
 ## Scenes, Carving & Client Rendering Invariants
 
-- **Scenes & picking:** Scenes (`≤ 64 KiB` wire cap) group posed props (optional GeckoLib hook), drawings (decals, ribbons, meters, cell bodies), pick volumes (`Boxes`, `Cells`, `Faces` up to 512 faces), and effect calls/runs (`EffectRun` up to 12,000 ticks, optional Photon hook with `photon_colour` and `photon_beams` enabled by default). Picks fire once per key press, never pick through nearer solid blocks, and route presses to the nearest pick volume accepting that button. See [scenes.md](scenes.md).
+- **Scenes & picking:** Scenes (`≤ 64 KiB` wire cap) group posed props (optional GeckoLib hook), drawings (decals, ribbons, meters, cell bodies), pick volumes (`Boxes`, `Cells`, `Faces` up to 512 faces), and effect calls/runs (`EffectRun` up to 12,000 ticks, optional Photon hook with `photon_colour` and `photon_beams` enabled by default). Picks fire once per key press, never pick through nearer solid blocks, and route presses to the nearest pick volume accepting that button. See [scenes.md](scenes-props-and-drawings.md).
 - **Cell carving & planing:** `CellGrid` (up to `128^3`, `65,536` cells, `32`/block) syncs via `CellSnapshot` and `CellChanges` (cap `16,384` cells), replayed server-side by `CellReplay` with exact `CellShapes.blockShape`. Planing uses a single `CellChip` tag expanding to `CellGrid.layer(axis, at)` (`≤ 16,384` cells).
 - **Draw order & settled visual defaults:**
   - HUD row draws at `hud_offset = -12` (above crosshair, clear of attack indicator).
@@ -50,7 +59,7 @@ See [rules.md](rules.md), [scripts.md](scripts.md), [schemas.md](schemas.md), an
   - See-through pass uses explicit `SeenThrough.STATE` in fixed order: **face-set outlines → block outlines → chip outlines → x-ray guides**.
   - Face-set outlines default to `FaceOutline.Edges.NEAR` and cut out visible scene props/drawings/bodies so outlines never draw over spikes or ribbons.
   - Carving x-ray guides show through their own body only (`xray_layer = "target"`, `xray_alpha = 0.25`, `guide_wireframe = true`, `guide_wireframe_edges = "near"`).
-  - See [client.md](client.md).
+  - See [client.md](client-cues-and-hud.md).
 - **Test switch:** `/heddle test on|off` (permission level 4) writes `local/heddle-test.json` for the next launch; `TestSwitch.on()` reads either that file or `-Dheddle.test=true` (fake-player activities remain JVM-property / debug-config only). See [commands.md](commands.md) and [testing.md](testing.md).
 
 ## Service Status & Roadmap

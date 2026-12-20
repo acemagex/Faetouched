@@ -1,0 +1,59 @@
+---
+title: "Faetouched Fixes Architecture & Gate Rules"
+summary: "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java
+  - fixes/src/main/java/net/faetouched/fixes/core/**
+  - fixes/src/main/resources/faetouched_fixes.mixins.json
+depends_on:
+  - knowledge/decisions/0017-faetouched-fixes.md
+---
+
+# Architecture & Gate Rules
+
+`faetouched_fixes` ships no blocks, items, or settings screens and has no runtime dependencies beyond NeoForge (`21.1.265`). Every target mod is optional at runtime: a fix whose target is absent or at an untested version is skipped cleanly before its mixins load.
+
+## Package Layout
+
+```text
+fixes/src/main/java/net/faetouched/fixes/
+  FaetouchedFixes.java        @Mod entry: logs armed/total fix count
+  core/                       Fix record, Fixes registry, FixesConfig, FixGate, FixSwitches, VerifyCounter, FixesMixinPlugin
+  fix/<target>/               Plain helper classes (may use Minecraft and target mod classes; fix/signature/ repairs Mixin output)
+  mixin/<target>/             Mixin classes only (never referenced directly from non-mixin code)
+fixes/src/main/resources/faetouched_fixes.mixins.json   Empty mixin arrays; FixesMixinPlugin supplies active mixins
+```
+
+**Core boundary:** `core/` never imports Minecraft or target-mod classes, allowing full plain-JUnit testing of `FixGate`, `FixesConfig`, and `FixesListTest` without bootstrapping Minecraft.
+
+## Gating & Logging (`FixGate` + `FixesMixinPlugin`)
+
+`Fixes.ALL` is the single list read by `FixesMixinPlugin`, startup logging, and `FixesListTest`. For each fix, `FixGate` checks in order:
+
+1. **Toggle enabled:** Not turned off via `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`.
+2. **Side match:** `Fix.Side.CLIENT` skips on dedicated servers; `Fix.Side.BOTH` runs on both sides.
+3. **Exact target versions:** Every target mod ID in `Fix.testedVersions()` must be loaded at one of its declared FML version strings.
+
+At startup, the plugin logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` for every entry in `Fixes.ALL`, then logs `Applied <mixin> to <class>` when each target class loads. `FaetouchedFixes` logs `Faetouched Fixes: N of M fixes armed`.
+
+## Config & System Properties
+
+- **Optional config file:** `config/faetouched_fixes.properties` (never created or overwritten by the mod). Add `<fix_id>=false` to disable a fix. Unknown keys or invalid values emit warnings and leave fixes enabled.
+- **JVM property overrides:** `-Dfaetouched.fixes.<fix_id>=false|true` overrides the properties file in either direction, enabling single-jar A/B runs on headless servers (logs `skipped (turned off by -D...)`).
+- **Verify mode:** `-Dfaetouched.fixes.<fix_id>.verify=true` enables side-by-side verification on exactness-critical speed/repair fixes (`FixSwitches.verify(id)` + `VerifyCounter`). Mixins whose class name ends in `VerifyMixin` are supplied by `FixGate.activeMixins` **only** when verify mode is on, so normal play pays zero overhead. Mismatches log as `Fix <id> verify MISMATCH ...` (first 10) and summarize at shutdown (`Fix <id> verify: N checks, M mismatches`).
+
+## Mixin-Free Fixes (`Fixes.WITHOUT_MIXINS`)
+
+Fixes that transform Mixin's own output rather than injecting into a single target class (currently `mixin_signature_repair`) declare `List.of()` for mixins and register in `Fixes.WITHOUT_MIXINS` (enforced by `FixesListTest`). `FixesMixinPlugin.onLoad` attaches an `IExtension` directly to Mixin's transformer `Extensions` while Mixin selects configs — before Mixin chooses active extensions — so `postApply` executes **after** Mixin writes merged generic signatures (`TargetClassContext.applyMixins`: apply → `applySignature` → extensions).
+
+## Test Pack Tier & Upstream Policy
+
+- **Test tier override (`test`):** Placed in the headless `test` tier (overriding the zero-content `full` default) because `citadel_tick_rate` is required for `/tick rate` to hold beside Citadel during headless test runs.
+- **Upstream reporting:** Do not send patches to mod developers fix by fix during development; batch verified diagnoses and patches once the pack publishes ([ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md)).
+
+## Sources
+
+- [Fixes.java](../src/main/java/net/faetouched/fixes/core/Fixes.java), [FixGate.java](../src/main/java/net/faetouched/fixes/core/FixGate.java), [FixesConfig.java](../src/main/java/net/faetouched/fixes/core/FixesConfig.java), [FixesMixinPlugin.java](../src/main/java/net/faetouched/fixes/core/FixesMixinPlugin.java).

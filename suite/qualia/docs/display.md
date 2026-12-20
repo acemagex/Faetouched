@@ -1,3 +1,14 @@
+---
+title: "Qualia Display, Tooltips & Jade"
+summary: "Unified QualiaApi.lines formatter, colourblind bands and triangles, F3+H loss warning, and Jade tank/item/entity display."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/main/java/dev/acemagex/qualia/compat/jade/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # How qualia are shown
 
 For a pack maker reading the lines, and for a mod author drawing them. Every value a thing carries is shown: no quale is hidden. The lines come from one place in Qualia, the formatter, which the item tooltip, Qualia's Jade lines, `/qualia lines` and the script binding all call, so they never disagree.

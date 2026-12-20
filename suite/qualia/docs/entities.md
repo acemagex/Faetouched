@@ -1,6 +1,17 @@
+---
+title: "Qualia on Entities"
+summary: "Entity carrier storage, sync, death/respawn on_death policies, conversion/dimension survival, and QualeChangedEvent."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/main/java/dev/acemagex/qualia/life/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Qualia on entities
 
-For a pack maker, with a short part for a mod author at the end. Since 0.4.0 a quale can sit on an **entity**: a mob, an animal, a player, any entity. A cow can carry a coat, a zombie a toughness, a player an attunement. Breeding and spawning rules that set them from data: [breeding and spawning](breeding-spawning.md).
+For a pack maker, with a short part for a mod author at the end. Since 0.4.0 a quale can sit on an **entity**: a mob, an animal, a player, any entity. A cow can carry a coat, a zombie a toughness, a player an attunement. Breeding and spawning rules that set them from data: [breeding and spawning](breeding.md).
 
 ## Declaring a quale on entities
 
@@ -12,7 +23,7 @@ List `entity` in the quale's `carriers`:
 ```
 
 - A quale may list `entity` with the others: `["item", "entity"]`.
-- **A quale on entities only needs no `combine`.** Nothing merges two entities' values. A rule that reads several entities (a breeding rule over two parents) names an `aggregate` ([breeding and spawning](breeding-spawning.md)).
+- **A quale on entities only needs no `combine`.** Nothing merges two entities' values. A rule that reads several entities (a breeding rule over two parents) names an `aggregate` ([breeding and spawning](breeding.md)).
 - Everything else in the file is as for any quale ([declaring a quale](qualia-files.md)). `on_death` is the one key that is only for entities ([below](#players-and-death)).
 
 ## How values are kept
@@ -37,7 +48,7 @@ List `entity` in the quale's `carriers`:
 
 (Every value of a quale on entities, and the value of a quale that is not declared, kept untouched as on stacks; a declared quale whose file no longer lists `entity` is not carried over.) A conversion keeps every value because the creature continues: a drowned that was a tough zombie stays tough. **The copy happens only on paths that post NeoForge's `LivingConversionEvent.Post`.** Vanilla's conversions do (the test world checks a villager struck by lightning, which becomes a witch). `Mob.convertTo` called alone does not, so a mod that converts a mob that way gives a plain mob.
 
-A pack that wants a conversion to reset or change a value writes a spawn rule for `conversion` ([breeding and spawning](breeding-spawning.md#spawn-files)). It runs after the copy: its subject `entity` is the new mob, already carrying the old one's values.
+A pack that wants a conversion to reset or change a value writes a spawn rule for `conversion` ([breeding and spawning](breeding.md#spawn-files)). It runs after the copy: its subject `entity` is the new mob, already carrying the old one's values.
 
 ## Players and death
 
@@ -82,7 +93,7 @@ Qualia's rule types ([rules over qualia](rules.md)) read and write an entity the
 - **`"subject": "parent_a"`** on any rule focuses it on that entity, with no other key: `{ "type": "qualia:quale", "quale": "mypack:vigour", "subject": "parent_a" }`. Under a focus on an entity the item and the fluid are empty, so a quale on entities reads the entity.
 - **An outcome with `carrier` left out** writes the outputs of every stack kind the quale lists, and also the context's entity when there is one and the quale lists `entity`. Focused on an entity, it writes the entity alone. `"carrier": "entity"` writes the entity alone.
 
-**Loot.** In a loot table the context holds whatever entity the table hands over as `this_entity` (a dying mob, a player breaking a block, and so on) as well as the drops. In this example it is a dying mob, and the function grades a drop by the mob's own toughness (Heddle 0.5.0's `heddle:outcome` loot function, [Heddle's rules](../../heddle/docs/rules.md#a-loot-table-uses-a-rule-heddlerule-and-heddleoutcome); `mypack:purity` lists `item` and `entity`, `mypack:toughness` lists `entity`):
+**Loot.** In a loot table the context holds whatever entity the table hands over as `this_entity` (a dying mob, a player breaking a block, and so on) as well as the drops. In this example it is a dying mob, and the function grades a drop by the mob's own toughness (Heddle 0.5.0's `heddle:outcome` loot function, [Heddle's rules](../../heddle/docs/rules-writing.md#a-loot-table-uses-a-rule-heddlerule-and-heddleoutcome); `mypack:purity` lists `item` and `entity`, `mypack:toughness` lists `entity`):
 
 <!-- schema: rule#/$defs/outcome at /functions/0/outcome -->
 ```json
@@ -136,7 +147,7 @@ QualiaApi.clear(cow, vigour);
   | `wasStored()`, `isStored()` | whether a value was stored before and after (false when it was at the default) |
 
   A conversion's copy, a respawn's kept values and a breeding or spawn rule's write post it too, since each goes through Qualia's writer. Scripts get it as [`QualiaEvents.entityChanged`](scripts.md).
-- **`QualiaApi.breed` and `QualiaApi.spawned`** run the breeding and spawn rules by hand, server side, each returning how many entries and outcomes ran ([breeding and spawning](breeding-spawning.md#by-hand)). The optional last argument is a built `RuleContext` (copied internally with `toBuilder()`, so the caller's context is never changed; its random source is shared, so pass a fresh context made from the same seed per call for repeatability). A context whose level is not the level given is refused with an `IllegalArgumentException`:
+- **`QualiaApi.breed` and `QualiaApi.spawned`** run the breeding and spawn rules by hand, server side, each returning how many entries and outcomes ran ([breeding and spawning](breeding.md#by-hand)). The optional last argument is a built `RuleContext` (copied internally with `toBuilder()`, so the caller's context is never changed; its random source is shared, so pass a fresh context made from the same seed per call for repeatability). A context whose level is not the level given is refused with an `IllegalArgumentException`:
 
   ```java
   int ran = QualiaApi.breed(level, parentA, parentB, child, player, RuleContext.of(level).seed(42).build());

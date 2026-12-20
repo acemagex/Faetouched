@@ -352,7 +352,22 @@ function fixesJarEntry(file, ref, modsDir) {
   return { path: 'mods/' + file, data: buf, name: 'Faetouched Fixes' };
 }
 
-// A systems suite jar (B-094) as a release entry: refused unless its source stamp equals <ref>'s suite/ tree
+// Completeness guard: ensures a pack release can never silently drop an active suite mod or Faetouched Fixes.
+function checkRequiredCustomMods(entries, suiteMods = suite.SUITE_MODS) {
+  const bundledFiles = entries.map((e) => path.posix.basename(e.path));
+  const missingSuite = suiteMods
+    .filter((m) => !m.notInstalled)
+    .filter((m) => !bundledFiles.some((f) => { const mod = suite.suiteModOfJar(f); return mod && mod.id === m.id; }))
+    .map((m) => m.id);
+  if (missingSuite.length) {
+    throw new Error(`release is missing active systems suite mod(s): ${missingSuite.join(', ')} (run node tools/suite.js check, install, and commit reference/modlist.csv)`);
+  }
+  if (!bundledFiles.some(isFixesJar)) {
+    throw new Error('release is missing Faetouched Fixes (run node tools/fixes.js check, install, and commit reference/modlist.csv)');
+  }
+}
+
+// The systems suite's mods (B-094) likewise: plain files, only when built from this release's suite/.
 // without suite/spike/ (tools/suite.js sourceTree), the same rule as Faetouched Fixes'.
 function suiteJarEntry(file, ref, modsDir) {
   const mod = suite.suiteModOfJar(file);
@@ -416,6 +431,7 @@ async function build({ ref, outDir, dryRun, offline }) {
   for (const f of [...enabled].filter(f => suite.suiteModOfJar(f))) {
     entries.push(suiteJarEntry(f, ref, path.join(ROOT, 'minecraft', 'mods')));
   }
+  checkRequiredCustomMods(entries);
   const modCount = entries.length;
   const missing = [...enabled].filter(f => !isFixesJar(f) && !suite.suiteModOfJar(f) && !entries.some(x => x.data.toString().includes(tomlString(f))));
   if (missing.length) throw new Error(`enabled jars with no metadata in mods/.index (no download source): ${missing.join(', ')}`);
@@ -508,4 +524,4 @@ async function main() {
 
 if (require.main === module) main().catch(e => { console.error('testpack: ' + e.message); process.exit(1); });
 
-module.exports = { parseToml, tomlString, parseCsvLine, matches, metafile, indexToml, packToml, zipFiles, instanceCfg, fixesJarEntry, suiteJarEntry };
+module.exports = { parseToml, tomlString, parseCsvLine, matches, metafile, indexToml, packToml, zipFiles, instanceCfg, fixesJarEntry, suiteJarEntry, checkRequiredCustomMods };

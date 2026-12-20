@@ -111,6 +111,14 @@ test('integration: covers-drift pinpoints exact affected docs + transitive used_
     'knowledge/lessons/kubejs.md',
     'knowledge/world/creatures/leshy-design.md',
   ]);
+
+  // Scenario D (Wave 2): Editing a Faetouched Fixes worldgen class triggers fixes/docs/worldgen-and-c2me.md
+  const dFixes = detectDrift(map, ['fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/ParameterOrder.java']);
+  assert.ok(dFixes.direct.map((x) => x.doc).includes('fixes/docs/worldgen-and-c2me.md'));
+
+  // Scenario E (Wave 2): Editing a Knack schema triggers suite/knack/docs/knack-files.md
+  const dKnack = detectDrift(map, ['suite/knack/schemas/knack.schema.json']);
+  assert.ok(dKnack.direct.map((x) => x.doc).includes('suite/knack/docs/knack-files.md'));
 });
 
 test('benchmark: v2 fractal retrieval reads far fewer bytes than v1 monoliths for 6 real tasks', () => {

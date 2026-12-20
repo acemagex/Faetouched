@@ -38,7 +38,7 @@ files: [../../minecraft/config/sodium-fingerprint.json, ../../minecraft/config/s
 
 Required by [CreateBetterFps](/mods/createbetterfps.md). No pack-specific role decided yet.
 
-**On a beta since 2026-11-26:** the update moved it from the 0.8.13 release to 0.8.14-beta.2, which prefixes its mixin members with `sodium$`, a change its developers warn can break other mods. [Iris](/mods/iris.md) stayed on 1.8.14-beta.1. The author's call that day: it seems fine, so it stays.[^cl] That rename does break [CreateBetterFps](/mods/createbetterfps.md) 1.1.5 (a `NoSuchMethodError` on `VertexBufferWriter.push`, seen in Ponder on 2026-11-28; beta.3 still has only `sodium$push`): see its concept; [Faetouched Fixes](/mods/faetouched_fixes.md) patches it for beta.3 (B-080; works in game, the author, 2026-11-29).
+**On a beta since 2026-11-26:** the update moved it from the 0.8.13 release to 0.8.14-beta.2, which prefixes its mixin members with `sodium$`, a change its developers warn can break other mods. [Iris](/mods/iris.md) stayed on 1.8.14-beta.1. The author's call that day: it seems fine, so it stays.[^cl] That rename does break [CreateBetterFps](/mods/createbetterfps.md) 1.1.5 (a `NoSuchMethodError` on `VertexBufferWriter.push`, seen in Ponder on 2026-11-28; beta.3 still has only `sodium$push`): see its concept; [Faetouched Fixes](../../fixes/docs/index.md) patches it for beta.3 (B-080; works in game, the author, 2026-11-29).
 
 # Dependencies
 

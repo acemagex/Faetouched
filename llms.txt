@@ -89,21 +89,21 @@
 ## Custom Mod Suite Docs
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
-- [Suite Mod: cantrip](suite/cantrip/README.md): Overview, API, schemas, and docs for the cantrip NeoForge mod.
-- [Suite Mod: heddle](suite/heddle/README.md): Overview, API, schemas, and docs for the heddle NeoForge mod.
-- [Suite Mod: knack](suite/knack/README.md): Overview, API, schemas, and docs for the knack NeoForge mod.
-- [Suite Mod: lode](suite/lode/README.md): Overview, API, schemas, and docs for the lode NeoForge mod.
-- [Suite Mod: qualia](suite/qualia/README.md): Overview, API, schemas, and docs for the qualia NeoForge mod.
-- [Suite Mod: stint](suite/stint/README.md): Overview, API, schemas, and docs for the stint NeoForge mod.
-- [Suite Mod: tendon](suite/tendon/README.md): Overview, API, schemas, and docs for the tendon NeoForge mod.
-- [Suite Mod: trellis](suite/trellis/README.md): Overview, API, schemas, and docs for the trellis NeoForge mod.
+- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.5.0), the carved-staff real-time magic and enemy-break mod.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.20.0), the shared library beneath the systems suite.
+- [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.0), data-driven tool abilities with unused-right-click activation.
+- [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
+- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.9.1), data-driven properties on items, fluids, gases, and entities.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.13.0), the library for in-world physical crafting and gathering stints.
+- [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
+- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod.
+- [Faetouched Fixes](fixes/docs/index.md): Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.
 
 ## Contributor Guides & Playbooks
 
 - [Blockbench](knowledge/playbooks/blockbench.md): Co-authoring models in Blockbench with Claude through the Blockbench MCP plugin: setup, how the editor is shared, which plugins to use, the Java...
 - [Cascadeur](knowledge/playbooks/cascadeur.md): Co-authoring Minecraft GeckoLib mob animations in Cascadeur 2026.3+ via glTF and cascadeur-mcp-plus: setup, the settled AutoPosing + AutoPhysics +...
 - [Custom NPCs](knowledge/playbooks/custom-npcs.md): How to build the pack's NPCs on Easy NPC: picking a body (built-in type, custom skin, or a Blockbench model through Easy Model Entities), the...
-- [Faetouched Fixes](knowledge/playbooks/faetouched-fixes.md): How to add a fix to the pack's own NeoForge mod, build and check it, test it headless and in game, install it, re-test after a target mod updates, and...
 - [Git basics](knowledge/playbooks/git-basics.md): What git does in this project, the few commands you might use, and how Claude commits beside another session's uncommitted work.
 - [Mod concepts](knowledge/playbooks/mod-concepts.md): The template and rules for a Mod concept, and how to add one when a mod is installed.
 - [Mod scout](knowledge/playbooks/mod-scout.md): The daily mod scout (tools/mod-scout.js): how it finds Modrinth mods new to 1.21.1 NeoForge and scores them without AI, the author's rules for Claude's...

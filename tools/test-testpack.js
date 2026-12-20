@@ -1,6 +1,6 @@
 // Tests tools/testpack.js's pieces on small inputs. Run with: node tools/test-testpack.js
 const assert = require('assert');
-const { parseToml, tomlString, parseCsvLine, matches, metafile, indexToml, packToml, zipFiles, instanceCfg } = require('./testpack');
+const { parseToml, tomlString, parseCsvLine, matches, metafile, indexToml, packToml, zipFiles, instanceCfg, checkRequiredCustomMods } = require('./testpack');
 const { readEntries, readEntry } = require('./jar');
 
 let passed = 0;
@@ -142,6 +142,35 @@ test('instance.cfg runs the bootstrap before launch with the pack URL', () => {
   // Qt INI quoting: the value is quoted and its inner quotes escaped.
   assert.ok(cfg.includes('PreLaunchCommand="\\"$INST_JAVA\\" -jar packwiz-installer-bootstrap.jar https://example.invalid/pack.toml"'));
   assert.ok(cfg.includes('MaxMemAlloc=8192'));
+});
+
+test('checkRequiredCustomMods passes when every active suite mod and Faetouched Fixes are bundled', () => {
+  const sampleMods = [
+    { id: 'heddle', name: 'Heddle' },
+    { id: 'qualia', name: 'Qualia' },
+    { id: 'effluvia', name: 'Effluvia', notInstalled: 'unbuilt' },
+  ];
+  checkRequiredCustomMods([
+    { path: 'mods/heddle-0.20.0.jar' },
+    { path: 'mods/qualia-0.9.1.jar' },
+    { path: 'mods/faetouched_fixes-1.17.0.jar' },
+  ], sampleMods);
+});
+
+test('checkRequiredCustomMods rejects a release missing an active suite mod', () => {
+  const sampleMods = [{ id: 'heddle', name: 'Heddle' }, { id: 'lode', name: 'Lode' }];
+  assert.throws(
+    () => checkRequiredCustomMods([{ path: 'mods/heddle-0.20.0.jar' }, { path: 'mods/faetouched_fixes-1.17.0.jar' }], sampleMods),
+    /missing active systems suite mod\(s\): lode/
+  );
+});
+
+test('checkRequiredCustomMods rejects a release missing Faetouched Fixes', () => {
+  const sampleMods = [{ id: 'heddle', name: 'Heddle' }];
+  assert.throws(
+    () => checkRequiredCustomMods([{ path: 'mods/heddle-0.20.0.jar' }], sampleMods),
+    /missing Faetouched Fixes/
+  );
 });
 
 console.log(`${passed} tests passed`);

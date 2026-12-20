@@ -112,7 +112,15 @@ function buildModCatalog(root) {
   const formatRow = (r) => {
     const ids = (r.mod_ids || '').split(/\s+/).filter(Boolean);
     const primary = ids[0] || '';
-    const link = primary && curated.has(primary) ? `[${r.name || primary}](../mods/${primary}.md)` : (r.name || primary);
+    const display = r.name || primary;
+    let link = display;
+    if (primary && fs.existsSync(path.join(root, 'suite', primary, 'docs', 'index.md'))) {
+      link = `[${display}](../../suite/${primary}/docs/index.md)`;
+    } else if (primary === 'faetouched_fixes' && fs.existsSync(path.join(root, 'fixes', 'docs', 'index.md'))) {
+      link = `[${display}](../../fixes/docs/index.md)`;
+    } else if (primary && curated.has(primary)) {
+      link = `[${display}](../mods/${primary}.md)`;
+    }
     const ver = (r.version || '').replace(/\|/g, '\\|');
     const idCol = ids.map((i) => `\`${i}\``).join(', ');
     const src = r.source || '';
@@ -123,7 +131,7 @@ function buildModCatalog(root) {
     '---',
     'type: Reference',
     'title: Mod catalog',
-    'summary: Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes.',
+    'summary: Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.',
     'status: stable',
     '---',
     '',
@@ -131,9 +139,9 @@ function buildModCatalog(root) {
     '',
     '# Mod catalog',
     '',
-    `Enabled mods: **${enabled.length}** | Disabled mods: **${disabled.length}** | Curated deep-dive notes: **${curated.size}**`,
+    `Enabled mods: **${enabled.length}** | Disabled mods: **${disabled.length}** | Curated third-party notes: **${curated.size}**`,
     '',
-    'Mods with bespoke pack configuration, KubeJS integration, or custom mechanics link to their curated notes in `knowledge/mods/`.',
+    'Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/mods/`.',
     '',
     '## Enabled mods',
     '',
@@ -198,7 +206,7 @@ function buildLlmsTxt(root) {
     ].filter((i) => fs.existsSync(path.join(root, i.rel)) || i.rel.startsWith('knowledge/reference/') || i.rel === 'knowledge/timeline.json') },
   ];
 
-  // Add top-level READMEs for each custom mod in suite/.
+  // Add top-level docs routers for each custom mod in suite/ and fixes/.
   const suiteDir = path.join(root, 'suite');
   if (fs.existsSync(suiteDir)) {
     const suiteItems = [];
@@ -207,14 +215,31 @@ function buildLlmsTxt(root) {
     }
     for (const e of fs.readdirSync(suiteDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (!e.isDirectory() || e.name === 'archive' || e.name.startsWith('.')) continue;
+      const docsIdx = path.join(suiteDir, e.name, 'docs', 'index.md');
       const readme = path.join(suiteDir, e.name, 'README.md');
-      if (fs.existsSync(readme)) {
+      if (fs.existsSync(docsIdx)) {
+        const { fields } = parseFrontmatter(fs.readFileSync(docsIdx, 'utf8'));
+        suiteItems.push({
+          rel: `suite/${e.name}/docs/index.md`,
+          title: fields.title || `Suite Mod: ${e.name}`,
+          summary: shortSummary(fields.summary || `Canonical docs for the ${e.name} NeoForge mod.`, 155),
+        });
+      } else if (fs.existsSync(readme)) {
         suiteItems.push({
           rel: `suite/${e.name}/README.md`,
           title: `Suite Mod: ${e.name}`,
           summary: `Overview, API, schemas, and docs for the ${e.name} NeoForge mod.`,
         });
       }
+    }
+    const fixesIdx = path.join(root, 'fixes', 'docs', 'index.md');
+    if (fs.existsSync(fixesIdx)) {
+      const { fields } = parseFrontmatter(fs.readFileSync(fixesIdx, 'utf8'));
+      suiteItems.push({
+        rel: 'fixes/docs/index.md',
+        title: fields.title || 'Faetouched Fixes',
+        summary: shortSummary(fields.summary || 'Runtime compatibility and performance patches for Faetouched.', 155),
+      });
     }
     sections.find((s) => s.heading === 'Custom Mod Suite Docs').items = suiteItems;
   }

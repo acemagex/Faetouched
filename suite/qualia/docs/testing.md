@@ -1,348 +1,38 @@
-# How Qualia is tested
-
-By the pack's four rules for tests (`knowledge/playbooks/testing-loop.md`): automated, only what is unsure, fewest steps, finished modules switched off.
-
-## Plain Java tests (no game)
-
-In `src/test/java`, run by every `node tools/suite.js build`, so `check` and `mutants` run them too (74 in 0.2.0, 104 in 0.3.0, 123 in 0.4.0, 136 in 0.5.0, 221 in 0.6.0 and 0.6.1, 219 in 0.7.0, 239 in 0.8.0 and 0.8.1, 262 annotated in 0.8.2, 293 in 0.9.0). They use Minecraft's classes without starting the game, so nothing in them reaches a registry (`suite/README.md`, the pitfalls): no item or fluid stacks, which is why the rule types' answers are tested in the game instead.
-
-| Test | What it holds |
-|---|---|
-| `ShapesTest` | Each shape's stored form, order, reading, way back, score and written form; even thresholds at their edges (0.3333 is the first step's, 1/3 the second's, 0.72 the third's); floors toward the lower number below zero; the floating point guard (0.29 and 0.57 times 100; checked to fail with the guard off), and that it never rounds to nearest near the int bounds; every refusal of each shape's settings; `parse(written(v)) == v` and `fromNumber(read(v)) == v` for every stored value; `namedValues()` and unstyled `summary(quale)` for levels (including over eight steps), labels, percentage, number (at eight vs nine values) and unordered `test:origin` (B-114, H7) |
-| `CombineTest` | `Combines` over any number of portions: `weighted` rounding once (three inputs: 2, where a pairwise fold gives 1), floored below zero, amounts past a `long`, every amount 0; `lowest` and `highest` with a side just under and exactly at a 10 % share, and several small sides together reaching it; `meetsShare` exact past a `long`; a share refused on `weighted` and outside 1 to 50 |
-| `LabelsTest` | The labels shape: its stored and written forms both ways (unknown labels and two of a group refused), reading as a count, no way back from a number; landing by groups; `union` and `shared` with a plain side, a group's strongest under each, each with a side under and at a share and small sides together; `has` and `exactly`; `replace`, `add` (strong to weak leaves strong) and `remove` (both of a group); the empty set's text; 30 labels accepted and the 31st refused naming the cap |
-| `QualeReaderTest` | Each shape's file accepted; every loading refusal, each starting with the file's name; an unordered shape refused on fluids by its allowed combines; a shape offering a test or write mode named `subject`, `heddle_x`, `type` or `reason` refused (`Shape.reserved`, B-114 H2) |
-| `ValuesTest` | A default never stored, an empty set removed, clamping, undeclared values kept; setting and clearing; the merge's cases (equal, a missing side at the default, combined, refused for no combine or undeclared, all defaults giving a plain stack); the saved form with its format number, a newer one refused, DFU's map codec keeping the other entries; the network form; order by ID; H1 many-portion merger and holder remainders: the tank (1,000 mB at 70 + 200 pours of 10 mB at 90 -> 83 with remainders, 70 without), 64 cells evened pairwise 6,000 times on a fixed seed (all store 70, exact-figure drift under 64,000; below 70 without remainders), 2,000 drain-and-pour cycles (19,000 mB at 89, 7-digit bounded total, compact tag, close to exact rational), three levels 1, 2, 3 giving 2 in all six orders with no remainder, unusable remainders (mismatched `shown`, newer `format`, malformed tags, undeclared, non-`weighted`) ignored without error, no equal-values shortcut when a usable remainder is present (including default-landed `Merged.Absent`), reading `MergeContext.side()` rather than the calling thread, a taken-out stack carrying only the stored value merging back to the same stored value, minimum share judged once over three portions, negative `NumberShape` totals, and a mod's own `Shape` keeping its own `weighted` with no remainder (B-114, H1); small parts of one holder never merging above what it shows (1 to 100 mB, near and at the top, below zero), sixteen cells with pours and vents keeping the carried total within a unit per cell over 20,000 steps, and a 1 mB part poured back 4,000 times losing at most half a unit of carried mean (the Fable last pass); the bound near the top, under dilution, below zero and in 64 thin cells of a levels quale (Gemini's last pass) |
-| `DefinitionsTest` | The sync value's round trip and its reading back; the client's set following the channel's value, the same set for the same value, emptied when the value is (as after leaving a world); a definition the client cannot read left out |
-| `ReloadCommandsTest` | Which commands open the reload window: `/reload`, `/datapack enable` and `disable`, typed or through `/execute ... run`, and not `/datapack list` or others |
-| `RuleReadTest` | The rule types' refusals when read against a declared quale: `at_least` on an unordered shape and on labels, `has` on levels, no test or two, a value the shape cannot read, `outputs` positions with no `carrier` on a quale of both kinds, `add` with two of a group, a mode levels does not offer, a score on labels; no check against the old set while a reload is under way or after the server stops; `qualia:quale_is` with a `heddle_` key or `subject` beside `at_least` reads with `at_least` as its one test while non-condition reserved names are refused (B-114 H2); `qualia:quale` and `qualia:quale_is` declare `answersOnClient` true (directly and through Heddle's `Reader`) while Qualia's three outcomes stay false (B-114 H8) |
-| `CarryReaderTest` | A carry file with every key read; the aggregate defaulting to the quale's combine; `mean` and a share; every refusal, each starting with the file's name: the file itself (not an object, no format, an unknown key, no target, no entries, the `minecraft` namespace), an entry's keys, an undeclared quale, `from` and `value` both or neither, `aggregate` or `through` with `value`, empty or missing selectors, a malformed selector, an unregistered item, a selector of a kind the quale does not list, a value the shape cannot read, a quale written twice; a quale with no combine and no aggregate, an aggregate or share the shape does not allow, `mean` on labels, `through` on labels, malformed `through`; one rule per target, the later ID refused naming the first |
-| `CarryRunTest` | A rule run on stand-in stacks: `lowest`, `highest` and `weighted` over three inputs (rounding once); amounts counted by `weighted`, not by `mean`; an input storing none at the default; no input matched writing nothing and warning; an input matching two selectors counted once; `through` offset and points (between points, beyond each end, landing at the bounds, rounding down); `union` and `shared` on labels with a group; a small side under a share; `value` setting and its default clearing; outputs no entry names left as they are; a value on every matching output with other qualia kept; empty stacks skipped |
-| `EntitiesFilesTest` (0.4.0) | The files of 0.4.0 that need no game. A quale on entities: `entity` accepted alone and with others, with no `combine` on an entity-only quale, `on_death` defaulting to clear; `on_death` in each form (`"keep"`, `"clear"`, the object with `keep` and `then`, `keep: false`); its refusals (on a quale without `entity`, an unknown word, no `keep`, no `then`, an unknown key, a number); `pick` and `pick_each` refused as a combine, with the reason. The death copy (`DeathCopy`): `keep` stays, `clear` and `keep: false` go, an undeclared quale's value is kept untouched, nothing kept gives no values. Breeding files: `inherit` as `pick_each` from both parents, entries (`mean` as weighted, `number`, `to`, an `outcome`, `pick` over entities as `pick_each`) and the main refusals, each naming its file. Spawn files: `spawn_types`, `player_within` (its default and bounds), the main refusals (world generation included), and whether an outcome may read a player. The other refusals are `LifeRefusalsTest`'s |
-| `LifeRefusalsTest` (0.4.0) | Every refusal of the breeding and spawn files that `EntitiesFilesTest` does not show, one case each, each naming its file: the namespace, the file not an object, `entities`, `inherit` and `carry` malformed, `spawn_types` and `player_within` malformed, an outcome that does not read; an entry not an object, with an unknown key, with none of `from`, `value` and `number`, `aggregate` without `from`, `through` with `value`, on labels or malformed, `to` or `from` empty, `to` naming another subject (`from` naming one is `EntitiesFilesTest`'s), a value or a number that does not read, a malformed quale ID, `inherit` naming one quale twice, an aggregate the shape does not allow, and the aggregate object's refusals (an unknown key, no rule, a share outside 1 to 50, a share on a pick, on `mean` or on `weighted`). And the quale file refused for an `on_death` outcome that does not read (`QualeLoader.deathOutcomeRefusal`) |
-| `CarryFormulaTest` (0.4.0) | The carry additions of 0.4.0 with no game. Reading: `inputs` (names in file order), a `number` entry, `pick` and `pick_each` (on labels too), the `slot` selector, and a rule with no `inputs` reading as in 0.3.0; refusals (a bad name, a slot selector in `inputs` or `from`, empty `inputs`, `number` with `value`, with `from` or with `aggregate`, `number` on labels or not a quantity, a `min_share` on a pick). Running, on stand-ins: a `number` landing by the shape (12.7 stores the top, 3.79 stores 3.7, the default is not stored) and then put through `through` (3.7 less 1.5: 2.2); each name bound to the first unbound input matching its selector, and a name matching nothing left unbound; `pick` taking one input whole at the edges of the draw; a slot selector reaching only the named output, and item selectors never a named slot |
-| `EffectReaderTest` (0.5.0) | The [effect file](effects.md)'s reader: an entity file and an item file with every key read and every optional key's default, every operation and amplifier form; every refusal, each starting with the file's name: not an object, the format (missing or newer), `on` with both or neither, `effects` or `particles` on an item file, `slots` missing or unknown on an item file, an unknown key (`refresh` among them, on the file and on an entry), `number` and `through` together, a quantity under `number` that does not read (naming its path), an operation no one has, an amplifier out of range or not whole, an unknown cure, `every` below 1, an unregistered attribute, mob effect, particle type or entity type, no entry list, the `minecraft` namespace; and the checks against the quale definitions (an undeclared quale, a carrier the quale does not list, a `when` its shape refuses as `qualia:quale_is` would, two tests in one `when`). Through a second `EffectReader` backed by Heddle's `Reader` (built-ins, `qualia:quale`, `qualia:quale_is`, and a stand-in server-only quantity type rather than `loot_number`): `answersOnClient()` and `EffectPlan.clientFormulaSummary` for item formulas (`sum` of `qualia:quale` and a constant, `if` over `qualia:quale_is`, `sum` naming `random` or a server-only type, entity/curve-only files, and multi-formula files; B-114 H8). The wrapping of a bare particle ID is the loader's, shown in the game by H10's cow |
-| `EffectPlanTest` (0.5.0) | The reconciler's plan as pure functions: wanted modifiers against present ones, which hold only Qualia's ids (a stray `qualia:effect/` id removed, an unchanged one left alone, a changed amount updated, a new one put on); when an entry applies (with no `when`, an attribute entry always, an effect entry only on a stored value); ids from file, entry, carrier and slot, one per concrete slot, an `Equipable`'s single slot under `armor` and `any` (and vanilla's `armor` group holding `body`); the health share (spawn, mid-fight, lowering, a first join, a file added after a save), a pending kept value put back and held to the new maximum, and no change of maximum leaving health alone; amplifiers rounded down and held at 0 to 255; an item's `number` entry named at amount 0 and a `through` entry not; which files a change of one quale reconciles; the mob effect steps (applied when wanted and absent, taken off when on top, a potion on top left alone with the record kept, the record dropped only when nothing in the hidden chain matches, the higher amplifier of two files); the hidden chain read from the saved form, an amplifier past 127 read unsigned; `EffectPlan.itemModifier` on stand-ins (computes client-safe formulas on a client, skips server-only ones without evaluating while recording each file once, still computes them on the server, and skips `NOT_ON_CLIENT` or failing `when` without logging; B-114 H8) |
-| `LookReaderTest` (0.6.0) | The [look file](look.md)'s reader: every list read (tint, overlays, glow, particles, name) and every optional key's default; `by` refused with 0.7.0's hint; every form refusal, each starting with the file's name; an unregistered particle; the refusals against the definitions (an undeclared quale, one not on entities, a `when` its shape refuses, an unregistered entity type); Qualia's own namespaces refused; the form check run with no definitions, as the resource reload runs it. Text components through a stand-in reader, since the game's component codec needs a bootstrapped game; the tint modes (section 18 of [the sketch](api-sketch-0.6.md)): `mode` defaulting to `multiply`, `colourise` needing a colour, `hue_shift` needing whole `degrees` from -360 to 360 read modulo 360 and taking an optional stand-in colour, `degrees` refused outside its modes, `colorize` refused with its hint |
-| `LookPlanTest` (0.6.0) | The look's plan as pure functions: nothing stored, nothing applies; entries with and without `when`; files across in ID order, the first holding entry winning; the glow entry and the glow snapshot (the first holding file's colour per mob, a colourless entry kept as "no colour", no entry for a mob where nothing holds); the colour arithmetic (channel multiply, the see-through alpha kept); when the name is shown; the recolour marks for one mob, nested mobs whichever layer comes first, an unmarked inner mob, unpaired pushes above and below a match, the shadow pass, the cap; the index matching by ID and by tag; the first holding texture mode winning beside the multiplies; 0.7.0's route (api-sketch-0.7.md section 2): the cache key for a multiply alone, a texture mode alone and both together, no key with no tint, and the colour route's multiply only when the texture was not recoloured (never both), none for a `hue_shift` with no colour, multiplied with the multiplies that hold; the texture route off with `tint = false` or `recolour = false` |
-| `ItemPropertyTest` (0.6.0) | One item property per item quale and per label; each shape's reading (a percentage's 0 to 100, a level's position, a number, a label's 1 or 0); the default when none is stored; an undeclared quale reading negative infinity; a stand-in `Shape` offering `has` and `namedValues()` (no `LabelsShape` dependency) getting properties named from `written(v)` rather than `display`, with invalid resource paths skipped (B-114, H7) |
-| `ClientReadTest` (0.6.0) | The read-only script object on stand-in carriers: reads and tests on a stack and an entity, the default when none is stored; the parsed-test cache reused for the same quale, test and value, cleared when the definitions object changes and held to 256; the quiet answers (an undeclared quale, a quale the carrier does not carry, a carrier it cannot read, a refused test, before the definitions arrive, before Qualia exists); `Qualia.recoloured` through the holder (the texture unchanged with none set, as on a server), its arguments checked before the holder is reached (0.7.0's `multiply` mode taking a colour), quiet on a holder that throws |
-| `SavedFormsTest` (0.8.2) | `qualia:effects` and `qualia:health` saved with `format: 1`; the bare forms of 0.5.0 to 0.8.1 still load; a newer format refused (effects: no partial record) or holding nothing (health) |
-| `ScriptJsonTest` (0.8.2) | A script value turned into the JSON a file holds: a Boolean stays a Boolean, in a list too; numbers and text as before |
-| `RecolourTest` (0.6.0) | The texture modes' arithmetic on pixel arrays: grey (128, 128, 128) colourised to exactly the colour over a spread of colours and every 97th 8-bit colour; black and white kept; a grey colour giving greys; alpha kept and alpha-0 pixels untouched; a hue shift of 0 the identity over every 61st colour; greys fixed under any shift; red turned to green and blue; the sketch's cow table pixel for pixel, the multiply's column too; 0.7.0's texture multiply against the colour route's arithmetic (`LookPlan.multiplyChannel`) over all 65,536 channel pairs, alpha kept and alpha-0 pixels untouched; a texture mode and a multiply made in one pass |
-| `RecolourCacheTest` (0.6.0) | The recolour cache's bookkeeping with fake handles: a held texture not made again; the budget of 4 textures or 262,144 pixels a frame, one texture always allowed, a spent budget deferring without reading anything, the size asked before a texture is made (two of 200,000 pixels: the second waits, unmade); a failure remembered until `releaseAll`, from sizing or from making; the entry cap and the pixel cap dropping the least recently used but never one used in this frame or the last, released at the next frame's start; a dropped key asked for again before its release taken back, not made anew (its location is its own); the entry count back within the cap after take-backs; a cache full of textures in use refusing a new one; every handle released exactly once; the 1,024 script keys, kept across `releaseAll`; locations named by key |
-| `MixinSwitchTest` (0.6.0) | How the mixin plugin reads `mixins` from `config/qualia-client.toml` before any config system runs: no file, no key, `true`, a trailing comment and odd spacing leave them on or read; `false` turns them off; a commented-out line, a key inside a section and an unreadable value leave them on |
-| `ClientConfigTest` (0.6.0) | `config/qualia-client.toml` loaded as FML 4.0.45's `ConfigTracker` loads it: a first launch (the spec corrects an empty config, a TomlWriter writes it, it reads back correct, and the mixin plugin finds `mixins` on), an empty file, a wrong or missing `tint` corrected to the default with right values kept (0.7.0: `tint` a boolean, 0.6's strings `"model"`, `"wash"` and `"off"` corrected to `true`), a half-saved file (`recolour = f`) recreated with the defaults and its text kept in the backup, `refresh()` reading loaded values and never throwing with none loaded, and a guarded listener never throwing. The headless server never registers a client config, so this is the only check of these steps before a player's game: 0.6.0's first build crashed the author's first launch here (`tint` defined with `List.of`, whose `contains(null)` throws in `correct`) |
-| `LinesTest` | The formatter's lines as text and style: each band's colour and mark (green ▲, yellow none, red ▼), the root unstyled and the name in the quale's colour, a quale with no colour drawing its name grey with its value still banded, a part a shape colours itself keeping its colour, a value in no range plain, each shape (levels, number with its band, labels, the empty set), declared lines in order and unknown ones last in dark grey, no values no lines, the kept line; `shapeSummary` delegating to `Shape.summary` with `LineStyle.PLAIN` (unordered `test:origin` as "0, 1, 2", a custom `summary` override keeping its own colour, and wide-bounds / largest-int cases failing fast through `Shape.summary`: B-114, H7) |
-| `RecipeDemandTest` | A requirement's reading and refusals (missing/refused namespaces, reserved keys `type`, `reason`, `subject` and `heddle_` refused while `stored` stays: B-114 H2), the marker's JSON/NBT/network codecs, carrier checks, `DemandWalker` ignoring Heddle quantities, `lacks`, demand lines and a quale's `description` |
-| `EffectsTest` (0.9.0) | `Effects.clearClient()` drops the client's cached item effect files and their channel source, leaving the view empty after leaving a world (B-114, H5); `Effects`'s once-per-file server-only tooltip log set records a server-only item formula once without evaluating it, is emptied by `onClientUpdate()` and `clearClient()`, and leaves client-safe formulas and server evaluation running (B-114, H8) |
-| `ClientCarryTest` (0.9.0) | `ClientCarry.clearClient()` drops the client's cached carry rules and their channel source, leaving the view empty after leaving a world (B-114, H5) |
-| `LifeContextTest` (0.9.0) | `Life.copyBase` and `Life.requireLevel` on stand-in levels: copying a `RuleContext` via `toBuilder()` leaves the caller's context untouched while preserving extra subjects and the shared random source, two fresh contexts from the same seed repeat while reusing one advances the stream, a null base starts a fresh context, and a context of another level is refused with `IllegalArgumentException` (B-114, H6) |
-| `InstallTest` (0.9.0) | `QualiaApi.install` refuses callers from another package (`dev.acemagex.qualia.outside`, including a null argument before null-checking `impl`, leaving Qualia unloaded) and accepts a caller in `dev.acemagex.qualia`, with a second call from the same package throwing the already-installed message (B-114) |
-
-0.8.2 (B-114, the review round) also adds, in the classes in this table: the network form of `qualia:values` pinned as bytes beside `NETWORK_FORMAT` and the saved form as text, an empty entity set never saved, labels landed and merges read landed through `Values`, an entry at the default counted as not stored (`ValuesTest`); a pick entry drawing once (`CarryRunTest`); a summary of a shape wider than an int, and one ending at the largest int (`LinesTest`); a demand's refused namespaces, a quale not on the ingredient's kind, a Heddle quantity in a recipe not counted (`RecipeDemandTest`); a hidden effect looked at again when its potion ends, and a join with nothing to do (`EffectPlanTest`); the client's set dropped on leaving a world (`DefinitionsTest`); the item EMI's "kept by" goes on (`EmiPluginFirstLoadTest`). Each of the review's surviving mutants (labels landing, a merge's landing, a pick drawing twice, the network and saved forms) now fails one of them.
-
-## In the game: the test world's H3
-
-`minecraft/kubejs/server_scripts/test_world/tests/h3_qualia_core.js`, in module H (phase 1's module: it stays on while segments 7 and 8 build on Heddle 0.4.0 and Qualia 0.4.0, and is switched off after, as `modules.js` says). One fact per row, all through `/qualia` and `/heddle` ([commands](commands.md)), read through Brigadier. The test quales are the pack's, in `minecraft/kubejs/data/faetouched/qualia/quale/`: `faetouched:h3_purity` (a percentage on items and fluids, weighted), `faetouched:h3_cut` (three levels on items) and `faetouched:h3_marks` (labels a, b, weak, strong, group [weak, strong], union with a 10 % share). They are not in the test world's Paxi datapack, because the headless tool's test tier drops Paxi. A fourth, `faetouched:h3_generated`, is declared by H3's script through KubeJS's `ServerEvents.generateData`, the route the [scripts page](scripts.md) gives.
-
-Rows: the quales declared (four, `faetouched:h3_marks` a labels quale with `union` and a 10 % share among them); the generated quale declared; a bad definition refused (`/qualia check`; that the refusal names its file is a JUnit fact); a value set on an item, and the saved form read back; an item set to the default is plain; a plain item and one at 70 blend to 35; a fluid set, and set to the default; `qualia:quale` and `qualia:quale_is` through `/heddle eval`; `qualia:set_quale_from_score` (0.72 gives clean) and `qualia:set_quale` on a fluid output; two fluids blending by the weighted combine (50); two fluids with different labels joining to both (500 against 1000); a side under the share bringing no label (50 against 1000); adding `strong` to an item holding `weak` leaving `strong` alone (through the `set_quale` rule with mode `add`, which reads the result back; `/qualia set` answers only a count); `/qualia set ... remove` taking the only label off, leaving a plain stack; the server side of the sync; the client side; the `Qualia` script binding.
-
-**The client side of the sync** can only be answered with a client: on a dedicated server (the headless runs) H3 records that row as `skipped` with the reason, and the verdict leaves it out. Segment 5's single-player run of module H answers it.
-
-Run it headless with `node tools/headless-test.js run --test-world H3` (from a task folder add `--pack <task folder> --mods <main folder>/minecraft/mods`), or in a test world with `/testworld start H3`.
-
-## In the game: H4, carry rules and the display
-
-`minecraft/kubejs/server_scripts/test_world/tests/h4_qualia_carry_display.js`, module H. One fact a row: the carry rules load and a bad one is refused (`/qualia carry list`, `check`); a made notice carries the value (`/qualia carry run`: 80 in, 75 out); the crafting route (the recipe's own `assemble` on two raw iron at 80 and 40 gives an ingot at 35); the Multiblocked2 route (one raw iron at 80 in, an ingot at 80 out); the output the rule does not name, the run's water, plain; the lines' text through `Qualia.lines` (a command hands back only a number); the tooltip path through `getTooltipLines` with no player, the call Jade's dropped-item view makes; a Create fluid tank's lines (`/qualia lines block`). The test data: the carry rules `minecraft/kubejs/data/faetouched/qualia/carry/h4_refine.json` and `h4_machine.json`, H3's quales (with literal names, so their lines read the same on a dedicated server, where a pack's lang files never load), the number quale `h4_grit.json`.
-
-**The crafting and machine rows need a gate.** The test recipe `faetouched:h4_refine`, the test machine `faetouched:h4_machine` (`mbd2/machines/h4_machine.json`), its recipe type `faetouched:h4_run` (`startup_scripts/suite_test.js`) and its recipe and script (`server_scripts/test_world/h4_suite_test.js`) exist only while the file `minecraft/local/suite-test.json` exists, so none of them is in a normal world. **It is closed by default and never created in the author's instance,** with one named exception: H12's play stop (0.8.0, and its second look after 0.8.1), for which the author allowed it (2026-12-03), created before it and removed when the author says (below). A headless run opens it through `--overlay` with the generated machine file. Without it the two rows say `skipped`, with the reason. With the gate open in a game, EMI shows the new recipe type only after `/emiacc reload --force`.
-
-To make the overlay: copy `tools/mbd2-gen.js`, `mbd2/machines/h4_machine.json`, `reference/dumps/` (from the main folder, whose `extra-ids.txt` confirms the H4 IDs; a task branch has them only after it takes main), `reference/modlist.csv`, `.claude/knowledge.json` and `.gitignore` into a scratch folder with `minecraft/local/suite-test.json` (`{"on": true}`), run the generator there, and put `local/suite-test.json` and `ldlib2/assets/mbd2/machine/h4_machine.sm` in the overlay folder. Then, from a task folder:
-
-    node tools/headless-test.js run --test-world H3,H4 --pack <task folder> --mods <main folder>/minecraft/mods --overlay <overlay folder>
-
-## For the eye: H5, the play stop's setup
-
-`tests/h5_qualia_display_look.js`, module H. What only eyes can judge (the colours, the triangles, the lines' place under Tooltip Overhaul, Jade's lines) is set up so the author builds nothing: a chest holding the cases, the same stacks as dropped items that never despawn or get picked up, each under a floating label, and a Create fluid tank of graded water. It ends with a judgment question (`needs your judgment`), never a pass. Run it with `/testworld watch start H5`; it needs no gate.
-
-Not tested again here, since the spike showed it (tier A, B and C): how the game treats a data component on a stack (stacking, furnaces, Create's belts, crafting, Multiblocked2 outputs).
-
-## In the game: H8, entities (0.4.0)
-
-`tests/h8_qualia_entities.js`, module H. What needs no game is the plain Java tests' (the quale file's `entity` and `on_death`, the death copy, the breeding and spawn files, carry inputs, `number`, `pick` and the slot selector). An entity cannot be made in a plain Java test, so every fact about a real entity is here, one per row. The rows read `/qualia` and `/heddle` numbers through Brigadier, as H3 does, and use the `Qualia` object and the game's own calls (breeding, spawning, conversion). The entities sit in the overworld at y 150 beside the world spawn (whose chunks stay loaded), held in place, and are discarded at the end.
-
-| Row | The fact |
-|---|---|
-| set reads back | a value set on an entity reads back (70) |
-| saved | the entity's saved data holds Qualia's attachment with its format number |
-| default plain | set to the default, the entity carries nothing: no stored value, no attachment in its data |
-| quale on subject | `qualia:quale` focused on an entity subject reads it (70) |
-| quale_is on subject | `qualia:quale_is` focused on an entity subject says yes |
-| set_quale on subject | `qualia:set_quale` focused on an entity subject writes it (55) |
-| from score | `qualia:set_quale_from_score` focused on an entity subject: 0.72 gives 72 |
-| from number | `qualia:set_quale_from_number` on an entity lands by the shape: 3.79 stores 3.7 |
-| from number top | `/qualia set ... from_number 12.7` on a number from 0 to 10 lands at the top, 10.0 |
-| breeding | two silver cows bred by the game's own `Animal.spawnChildFromBreeding` give their calf silver |
-| mutation repeats | the mutation example (`h8_cow`), run by `/qualia breed` over seeds 1 to 32 twice, gives the same sequence both times (a breed that ignored its seed would agree by luck about once in 230,000 runs: each seed agrees with probability 0.2² + 0.8² = 0.68) |
-| mutation varies | over those seeds the chance gives both results |
-| spawn rule | an endermite summoned with no data (spawn type `command`) gets toughness from progress 40: 3.2 |
-| dispensed spawn | an endermite spawned by `EntityType.spawn` with type `dispenser` gets toughness from progress 100: 8.0. The test makes the call vanilla's dispenser makes (`DispenseItemBehavior$1` passes `MobSpawnType.DISPENSER`, read in 1.21.1 by a reviewer) rather than firing a dispenser |
-| conversion keeps | a villager with vigour 50 struck by lightning (`Villager.thunderHit`) becomes a witch with vigour 50 |
-| conversion rule | and the witch's `conversion` spawn rule ran after the copy: toughness 5.0 |
-| dimension | a pig with vigour 30 moved to the nether by the game's own change of dimension (`Entity.changeDimension`, as a portal does) still has vigour 30 |
-| computed carry | a carry entry's formula over inputs the script names: 0.6 x ore purity 70 + 0.4 x brine purity 50 = 62 |
-| carry by file names | an unnamed list (the route of the crafting grid, a machine's script, the made notice) is named by the rule's own `inputs`: 62 again |
-| caller name wins | a name the script gives wins over the rule's binding: 26, not 62 |
-| pick whole | `pick_each` over purity 30 and 90 gives 30 or 90, never a blend, and both appear over 12 runs |
-| lines | `Qualia.lines` on an entity gives the formatter's line ("Vigour: 55%") |
-| change event | `QualiaEvents.entityChanged` hears a write on an entity, with the old and the new value (55 to 61) |
-| context untouched | `QualiaApi.breed` and `QualiaApi.spawned` leave the caller's `RuleContext` with no position, entity, actor or subjects, give identical draws across two fresh contexts from the same seed (seeds 1 to 32), and refuse a context of another level with `IllegalArgumentException` (0.9.0, B-114 H6) |
-
-**The test data** is the pack's, in `minecraft/kubejs/data/faetouched/qualia/`, and held by no registry (`tools/headless-test.json`'s `ignoreIds` lists the IDs):
-
-- the quales, all on entities only: `quale/h8_vigour.json` (a percentage, weighted, with bands, and `"on_death": "keep"`), `h8_coat.json` (labels `silver`, `dusk`, `moonlit`) and `h8_toughness.json` (a number from 0 to 10 with one decimal, bad from 7);
-- `breeding/h8_cow.json`: the mutation example, with `inherit` for the coat and the vigour;
-- `spawn/h8_endermite.json` (spawn types `command` and `dispenser`: toughness from a curve over `faetouched:h8_progress`) and `spawn/h8_witch.json` (spawn type `conversion`: toughness 5 when vigour is at least 1);
-- `carry/h8_alembic.json` (the formula over named inputs `ore` and `brine`) and `carry/h8_pick.json` (`pick_each`), which reuse H3's `faetouched:h3_purity`;
-- `faetouched:h8_progress`, a Heddle quantity the test's own script registers, standing in for a player's progress: it answers a number the test puts in the server's persistent data.
-
-**It needs no gate:** it registers nothing at startup, so it is in every world, unlike H4's crafting and machine rows. Run it headless with:
-
-    node tools/headless-test.js run --test-world H8 --pack <task folder> --mods <a mods folder with the built Qualia>
-
-The mods folder is a private one: the pack's jars plus the Heddle and Qualia built from the task (`suite.js install` is not used, so the main folder's mods stay as they are).
-
-**A player's death and respawn cannot happen on a headless server** (no player joins it), so no H8 row covers them: the death copy is the plain Java tests' (`DeathCopy`), and H9 checks it once by eye.
-
-## For the eye: H9, the play stop for entities
-
-`tests/h9_qualia_entities_look.js`, module H. What only eyes can judge about entities, set up so the author builds nothing. On its plot it places three mobs that never move, despawn or take damage, each with its name shown above it:
-
-- a cow with vigour 85 (good: green, an up triangle) and coat silver (labels: grey);
-- a cow with vigour 10 (bad: red, a down triangle) and coat silver and moonlit;
-- an iron golem with toughness 7.5 (in its bad band: red, a down triangle) and vigour 50 (middle: yellow, no mark); a golem because a hostile mob is removed at once in Peaceful.
-
-**The death check.** The player watching gets vigour 60 (its file says `"on_death": "keep"`) and coat dusk (no `on_death`, so it is cleared at a death). The author dies once (`/kill`) and respawns, and the chat then says which values the new player carries (`[H9] After your respawn you carry: vigour ... (expected 60, kept), coat ... (expected none, cleared).`).
-
-It ends asking for the author's judgment of Jade's lines on the three mobs and of the respawn result: `needs your judgment`, never a pass or a fail. It needs a player, so with none its setup reports an error: run it in single-player, with `/testworld watch start H9`.
-
-## In the game: H10, effects (0.5.0)
-
-`tests/h10_qualia_effects.js`, module H. What needs no game (the effect file's reader, the reconciler's plan, the health share, the mob effect steps, ids by slot) is `EffectReaderTest`'s and `EffectPlanTest`'s; every fact about a real entity is here, one per row. Attributes are read with vanilla's `/attribute ... get` and Qualia's holdings with `/qualia effects`, both through Brigadier. The entities sit in one overworld chunk (x 4096, z 4096) at y 150, forceloaded for the run so they tick (the game reads equipment in a tick) and area searches see them (the test waits until the chunk ticks entities before adding any), held in place, and discarded at the end, however the test ends (its `cleanup`); a restore list takes the forceload off if the run is cut off.
-
-| Row | The fact |
-|---|---|
-| files | the eight effect files load, none is refused, `/qualia effect check` accepts a good file given as text and refuses one with an unknown key |
-| health follows | a zombie given toughness 100 has maximum health 40 |
-| share kept | and stands at 40 of 40 |
-| damage follows | its attack damage is 7 (3 + 4) |
-| cleared | toughness cleared: maximum 20, health 20, damage 3 |
-| saved | a zombie with toughness 100 hurt to 33: its saved data holds `qualia:health` at 33 and none of Qualia's modifiers |
-| loaded | a zombie made from that data (`EntityType.create`, so `Entity.load` clamps its health to 20) stands at 33 of 40 with damage 7 after joining |
-| stray removed | a zombie made from data holding a saved Qualia modifier (+5 maximum health) and no toughness: maximum 20, no modifier held |
-| conversion | a villager with toughness 100 struck by lightning (`Villager.thunderHit`, the difficulty raised from Peaceful for the call) becomes a witch with the witch file's armour 5 |
-| default curve at spawn | a husk with no stored frailty, under a file giving +10 maximum health at the default: 30 of 30 |
-| merged live | a live zombie at 40 of 40 changed by `/data merge`, then hurt to 25: its saved data holds `qualia:health` at 25 (no stale pending value) |
-| formula | a skeleton whose maximum health is toughness x 0.2 + vigour x 0.1 over its 20: 40, then 50 once vigour 100 is set |
-| item | a zombie holding an iron sword with edge 100 hits 6 harder than one holding a plain iron sword |
-| two pieces | a helmet and a chestplate with plating 100 give 8 more armour than plain ones (one modifier per slot); helmets off, 4 |
-| formula, item | a golden sword whose damage is edge x 0.1 + temper x 0.05 of the held stack: +5 once edge 50 is written on it, +10 once temper 100 is (each read four ticks later) |
-| effect on | a cow with vigour 85 has regeneration, infinite, amplifier 0, saved with no `neoforge:cures` |
-| particles | it holds one live particle entry |
-| milk | `removeEffectsCuredBy(milk)` leaves it on |
-| merged cures | a cow already under a weaker regeneration potion, given vigour 85: the game merges Qualia's effect into the potion's instance, keeping the potion's cures; Qualia resets them, so milk leaves it on |
-| effect off | vigour cleared: regeneration gone, Qualia's record empty |
-| potion on top | vigour 85 again, a stronger regeneration (amplifier 1, 2 seconds) given by `/effect` over it, then vigour cleared: the potion stays, and so does Qualia's record |
-| potion ends | three seconds later Qualia's infinite regeneration, cleared while hidden, is gone by itself and the record empty (0.8.2: the reconcile looks again when the potion ends; before, it resurfaced until `/qualia effects refresh`) |
-| reload | the reload pass, run by `/qualia effects reload` (a real `/reload` cuts the test world's runner off, and posting the reload's `TagsUpdatedEvent` runs every other mod's listener too: one threw in a headless run, before Qualia's), leaves a zombie's modifiers the same in number and value and a held sword's bonus counted once |
-
-**The test data**, in `minecraft/kubejs/data/faetouched/qualia/`, held by no registry (`tools/headless-test.json`'s `ignoreIds`):
-
-- six quales, percentages: `quale/h10_toughness.json`, `h10_vigour.json` and `h10_frail.json` on entities, `h10_edge.json`, `h10_temper.json` and `h10_plating.json` on items;
-- eight effect files: `effect/h10_zombie.json` (maximum health and attack damage from toughness, on zombies only), `h10_witch.json` (armour), `h10_husk.json` (+10 maximum health at frailty 0, falling to 0 at 100), `h10_skeleton.json` (the two-quale formula), `h10_sword.json` (iron sword, main hand), `h10_sword_formula.json` (golden sword, the item formula), `h10_armour.json` (iron helmet and chestplate, `armor`) and `h10_cow.json` (regeneration from 80, a glow from 95, a bare-ID particle with `on_gain`).
-
-It needs no gate. Run it headless with:
-
-    node tools/headless-test.js run --test-world H10 --pack <task folder> --mods <a mods folder without the installed Qualia> --extra-mod <the built qualia jar>
-
-**A player's respawn at full health cannot happen on a headless server** (no player): it is a step of segment 8b's play stop. Not tested in the game either: the item tooltip's text on a client (vanilla draws it from the same event), and whether particles reach a client (vanilla's `sendParticles`).
-
-## For the eye: H11, the play stop for the look (0.6.0, rows and steps brought to 0.7.0)
-
-`tests/h11_qualia_look.js`, module H. Everything a look file does happens on a client, so none of it can run on a headless server; what needs no game is the plain Java tests' (`LookReaderTest`, `LookPlanTest`, `ItemPropertyTest`, `ClientReadTest`, `MixinSwitchTest`, `RecolourTest`, `RecolourCacheTest`), and what a server can show is `server --bare` and `server` (Qualia loads with its client code on a dedicated server and applies no mixin there). H11 sets up the rest so the author builds nothing, and ends asking for the author's judgment, never a pass. Run it in single-player, in a test world, with `/testworld watch start H11`.
-
-On its plot it places mobs that never move, despawn or take damage, each under a floating label (no custom name: a named mob keeps its name over a look file's). The front row is five cows; the back row other mods' mobs, each only when its mod is loaded (the results file names any left out); between them, the tint modes side by side (rows 10 to 14), with row 15 behind the back row:
-
-The coat's `silver` entries tint in magenta, `#E040C0` (the look files' colour; the label keeps its name): the first silver, `#C8CCD8`, was too subtle to judge by (the author, 2026-12-03).
-
-| # | Mob | Carries | Expected, by eye |
-|---|---|---|---|
-| 1 | cow | coat silver | the true tint in magenta (`#E040C0`): white patches pink-magenta, browns dark red-purple, its own pattern showing through, no film; "Silver Cow" above it while the crosshair is on it |
-| 2 | cow | coat moonlit | pale blue stripes drawn over its body, following its legs and head as it moves, shining at night (`emissive`): the placeholder sheet `textures/entity/h11_cow_moonlit.png` |
-| 3 | cow, behind a wall | vigour 96 | a gold outline, seen through the wall; green sparkles every two seconds |
-| 4 | cow | shine 96 (an effect file's `minecraft:glowing`) | a white outline: the server's glow |
-| 5 | cow | shine 96 and vigour 96 | a gold outline: the look file's colour wins over the server's white |
-| 6 | `alexsmobs:bison` | coat silver and moonlit | a magenta body with the bison's pale stripes over it, the stripes untinted: an overlay over a body whose texture is already tinted |
-| 7 | `alexsmobs:kangaroo` | coat silver | magenta like cow 1, by its texture: its model drops the colour it is passed, and 0.7.0 tints the texture instead |
-| 7b | `alexsmobs:tiger` | coat silver | magenta like cow 1, by its texture: a true tint, though its renderer never makes the wrapped call (0.6's half-strength film, the wash, is gone) |
-| 8 | `mowziesmobs:sculptor` (GeckoLib) | coat silver, vigour 96 | no tint (GeckoLib is not reached), but the gold outline and sparkles; its green boss bar shows while it is in sight (Mowzie's own, `has_boss_bar` in `mowziesmobs-common.toml`) |
-| 9 | `kubejs:smoke_flyer` (EntityJS) | coat silver, vigour 96 | vanilla's iron block texture stretched over its model, chosen by its startup script through the read-only `Qualia`; the gold outline and sparkles |
-| 10 | cow | mode `multiply` | darkened and blued (`#3A7BD5`): its white patches mid blue, its browns near black (by its texture since 0.7.0; it reads the same) |
-| 11 | cow | mode `colourise` | a blue cow with its shading kept: dark blue where it was dark brown, pale blue where it was white |
-| 12 | cow | mode `hue_shift` | a grey-blue cow (190 degrees) whose white patches stay white |
-| 13 | `alexsmobs:kangaroo` | mode `colourise` | blue, though its model drops the colour |
-| 14 | `alexsmobs:tiger` | mode `colourise` | blue, though the tint's wrap never runs on a tiger |
-| 15 | `kubejs:smoke_flyer` | mode `colourise` | its own texture colourised in `#3A7BD5`, by its startup script's `Qualia.recoloured` |
-
-**Row 8 is the sculptor, not the lantern the sketch first named nor the bluff that replaced it:** Mowzie's Mobs 1.8.2 draws the lantern with a vanilla `MobRenderer`, so the tint reaches it, and the bluff leaves in Peaceful ([the sketch](api-sketch-0.6.md), section 14). **Peaceful:** none of the mobs H11 places leaves. Mowzie's Mobs 1.8.2's GeckoLib mobs mostly leave in Peaceful, the test world's difficulty: `EntityBluff.tick()` discards the bluff, `EntityUmvuthana` and `EntityUmvuthi` check for Peaceful too, and `EntityElokosa` answers `shouldDespawnInPeaceful` true; `EntitySculptor` (a `MowzieGeckoEntity`, so a `PathfinderMob`) has no Peaceful check, no discard and no such override (installed jar, read with `tools/jar.js class`). **Missing mods:** each mod's mobs have their own look files, so a missing mod refuses only those (a look file naming an unregistered entity type is refused whole), never the cows'.
-
-The player watching gets two iron ingots at purity 95 (the placeholder fine ingot, through `models/item/iron_ingot.json`'s override) and 10 (vanilla's); a golden sword with edge 50 and temper 100 under H10's formula file (a gold bonus line in the tooltip) and a plain one (the plain green line: Qualia's zero bonus is left out); an iron sword with edge 100 under H10's sword file; and life 100 (`on_death: keep`, an effect file giving +10 maximum health and regeneration, which milk does not cure). After a death and respawn H11's chat line gives the health, the maximum and the kept value. The steps (in the results file too):
-
-1. Walk the plot by day and at night (`/time set night`), and again with a shader pack if one is installed: does each row look as its label says?
-2. `/qualia look status`: three mixins applied and every mechanism drawn. `/qualia look at` on cow 1, the kangaroo and the tiger: each "texture: multiply #E040C0, recoloured (`qualia:recoloured/multiply/e040c0/...`)", and the tint "not needed: the texture was recoloured" (on the tiger, "the wrap did not run: its renderer skips the wrapped call"); on the sculptor "not reached: its renderer is not a LivingEntityRenderer".
-3. **The tint modes** (the middle row): do cows 10, 11 and 12 read as multiply, colourise and hue shift should, and is colourise what was meant by colourising? `/qualia look at` on 10 ("multiply #3A7BD5, recoloured"), 11 and 12 ("texture: ... recoloured", with a `qualia:recoloured/...` location), 13 and 14 ("recoloured"); `/qualia look status`, under "Recoloured textures": "recoloured textures held now" gives a handful, and no "recolour failed" line appears (one shows only when a recolour failed).
-4. Set `recolour = false`, save: within a second every tint goes by the colour route. Cows 1 and 10 and the bison stay tinted (their models pass the colour on); the kangaroo (7) and the tiger (7b) go plain (the kangaroo's model drops the colour, the tiger's renderer skips the wrapped call); rows 11 and 12 show their stand-ins in `#3A7BD5`; rows 13 and 14 go plain for the same reasons as 7 and 7b; row 15 goes back to its own texture. Set `recolour = true` again.
-5. `/qualia look status`, under "Recoloured textures", note two lines: "recoloured textures held now" and "recoloured textures released since the game started". Leave the world and come back, and run it again: the "released" line has grown by at least the "held" number noted (the cache is released on leaving; "held" alone cannot show it, since the rows refill it within a frame or two).
-6. Set `look = false`, save: within a second every look goes; cow 4 keeps its white outline, cow 5's turns from gold to white, the fine ingot turns plain; flyer 9 keeps its iron texture (its own script's read, which `look` does not cover), and flyer 15 goes back to its own texture (`Qualia.recoloured` makes a look, which `look` does cover). Set `look = true` again.
-7. Hover the items.
-8. Drink milk (regeneration stays), then `/kill` and respawn: every heart full at the raised maximum, regeneration back, and H11's line. Optionally `/qualia set entity @s faetouched:h11_life_clear 100` and `/kill` again: after the respawn `h11_life_clear` is gone and its +10 with it.
-9. Anything wrong: seams, flicker, a mob drawn oddly, a frame-rate drop near the plot (and when the middle row first comes into sight)? A mob whose model drops the colour, or whose renderer skips the wrapped call, may be drawn plain for a frame or three when it first comes into sight, until its texture is made (the plan's session's answer for the author, 2026-12-03: acceptable).
-
-**Not checked by anyone:** that the recolour cache is released at a resource reload (F3 + T is not used in this pack: it runs the heap out). `RecolourCacheTest` checks the bookkeeping; the client's call into the texture manager at a reload is unchecked.
-
-**What the author is not asked:** whether client scripts get the read-only `Qualia`. H11's client script (`client_scripts/test_world/h11_look.js`) writes it to the client log (`[H11 client]` lines: the object present, and what it reads on each H11 mob), and the session reads the log afterwards.
-
-**The test data**, held by no registry (`reference/dumps/extra-ids.txt`, `tools/headless-test.json`'s `ignoreIds`):
-
-- seven quales in `minecraft/kubejs/data/faetouched/qualia/quale/`: `h11_coat.json` (labels `silver`, `moonlit`), `h11_mode.json` (labels `multiply`, `colourise`, `hue_shift`), `h11_vigour.json`, `h11_shine.json`, `h11_life.json` (`on_death: keep`) and `h11_life_clear.json` (`on_death: clear`) on entities, `h11_purity.json` on items;
-- three effect files in `effect/`: `h11_shine.json` (the server glow on cows), `h11_life.json` and `h11_life_clear.json` (on players);
-- nine look files in `minecraft/kubejs/assets/faetouched/qualia/look/`: `h11_cow_coat.json` (tint, overlay and name on cows), `h11_vigour.json` (glow and particles on cows), `h11_vigour_sculptor.json` and `h11_vigour_flyer.json` (the same on the sculptor and the flyer, a file per mod), `h11_bison.json`, `h11_am_coat.json` (the coat's tint on the kangaroo and the tiger; 0.6's `h11_vertex.json` without its `by`), `h11_sculptor.json` (the tint that does not reach), `h11_modes.json` (the three modes on cows) and `h11_modes_am.json` (`colourise` on the kangaroo and the tiger, a file of its own);
-- the item model `assets/faetouched/models/item/h11_fine_iron_ingot.json` and the override copy of vanilla's `assets/minecraft/models/item/iron_ingot.json` (`faetouched:h11_purity` at 90);
-- the placeholder `assets/faetouched/textures/item/h11_fine_iron_ingot.png`, made by `tools/placeholder-art.mjs` (the `ingot` template in the `electrum` palette) and listed in `placeholders-faetouched.md`;
-- the two placeholder stripe sheets `assets/faetouched/textures/entity/h11_cow_moonlit.png` (64 x 32) and `h11_bison_moonlit.png` (128 x 128), drawn by `prototypes/test-world/placeholders.js` (the author's call, 2026-12-03: "Yes, script them"; nothing copied from any texture; a lock keeps an author's replacement safe);
-- H11's `textureResource` call in `startup_scripts/smoke_entities.js`, marked as H11's (rows 9 and 15).
-
-## In the game: H12, qualia in recipes (0.8.0)
-
-`tests/h12_qualia_recipes.js`, module H. What needs no game is the plain Java tests' (`RecipeDemandTest`: a requirement's reading and refusals, the marker's codecs through JSON, the network and NBT, the opposite tests covering every stack once, the demand lines' words, a quale's `description`; `EmiPluginFirstLoadTest`: the EMI plugin's first load with a stand-in registry, the `recipe_viewer` switch, faults caught, the recipe walk; `ClientConfigTest`: `recipe_viewer` written at a first launch; `MarkPlaceTest`, 0.8.1: where the mark goes, off every slot). H12 checks, one fact a row, that each recipe type the [recipes page](recipes.md) names parses a Qualia ingredient and matches through its test on a dedicated server, read with the recipe manager's `getRecipesFor` (every recipe that matches: the pack has other recipes on the same items, and the first match follows a hash map's order), Create's real basin match and the spout's amount, and the Multiblocked2 test machine running.
-
-Rows: `check` and `check undeclared` (`/qualia ingredient check`); `carry channel` (the channel holds `faetouched:h12_block`); `description` (`h12_purity.json`'s, through `QualiaApi.quale`) and `description refused` (a quale given as text); `json` (a JSON recipe file); `tag, json` (`#c:ingots/iron` in a JSON file, its examples marked); `tag, empty` (an empty tag gives NeoForge's own empty-tag stand-in, which counts as no items, so KubeJS drops such a recipe as it drops a vanilla one; the test asks the ingredient rather than writing a recipe, whose dropping KubeJS logs as an error that would fail the run); then, behind the suite test gate, `shaped`, `shapeless`, `smelting`, `smithing`, `stonecutting`, `index, shaped`, `index, twin`, `index, fluid` and `index, all` (0.8.1: `/qualia recipe demands ... network` and `/qualia recipe index network`, the recipe viewer's index on copies passed through the network codec, as a client builds it: 0.8.0's index lost every shaped recipe there), `twin` (95, 90, 89 and a plain ingot: exactly one of the pair matches each), `labels` and `labels, quale_is` (`has` and `lacks`), `stored`, `tag, script`, `create press`, `create mix` (a real basin, Create's `BasinRecipe.match`), `create fill` (`FillingBySpout.getRequiredAmountForItem`), `script helpers` (three bad calls throw), `examples` (marked, no value), `marker not saved`, `tooltip line`, and `mbd2` (the test machine `faetouched:h12_machine` waits with plain water, runs with graded). With the gate open H12 also sets up the machine step for the eye, which no row reads: a second test machine with a chest beside it holding raw iron at purity 95, a plain raw iron and a water bucket, and the steps in chat. The test machine has no screen on purpose: a right-click with raw iron puts it in, with a water bucket sets the tank (plain, then purity 85 on the next click), with an empty hand takes the output; any other item is refused, and each player's first click says so.
-
-**The gate and the overlay** are H4's: the overlay also carries `ldlib2/assets/mbd2/machine/h12_machine.sm`, generated with H4's from `mbd2/machines/h12_machine.json` (copy both specs into the scratch folder with the generator). Then, from a task folder:
-
-    node tools/headless-test.js run --test-world H12 --pack <task folder> --mods <main folder>/minecraft/mods --overlay <overlay folder>
-
-The headless tool copies only committed versions of tracked files (it pins them to HEAD): commit a change to a test before running it.
-
-**For the eye: the play stop** (EMI's mark and info pages, the slot tooltips, the marker staying in the viewer (EMI gives no stack from a recipe's slots, seen 2026-12-04), the recipe book's limit, the switch, the index's log line, the glyph) is in the building session's report and [the sketch](api-sketch-0.8.md) section 12. Most of its recipes (the graded block and its twin, the Create mixing recipe, the test machine) exist only behind the gate file `minecraft/local/suite-test.json`, which is read once at launch for the whole instance. **The author allowed it for this play stop only** (2026-12-03): with the game closed, a session creates the file and copies the generated `h12_machine.sm` into `minecraft/ldlib2/assets/mbd2/machine/` (both git-ignored); while the gate is open, the test recipes exist in every world (vanilla's iron block recipe is replaced by H12's two). The author's later word (2026-12-03, after the first look): no world of theirs needs protecting, every world made for the pack so far being temporary. The play stop finished on 2026-12-04; the gate files are the author's to keep or remove: they stay through the phase 1 review round (the author, 2026-12-04: they may test again) and are taken out, recycled with the game closed, when the author says so. Otherwise the gate stays off in the author's instance, as above.
-
-## For the eye: H13, what only a client shows (0.9.0)
-
-`tests/h13_client_view.js`, module H (B-114). Every fix in Heddle 0.6.0 and Qualia 0.9.0 is covered by plain Java tests and headless server runs, except what a client draws or receives: tooltips of item formulas (client-safe against server-only, `time_of_day`, zero-bonus skip), EMI info pages and recipe marks for carry rules written with `"*"` and a tag, a labels shape's summary on a page, an item model override by label, and client state clearing on leaving a world. H13 places no mobs; it gives the watching player the items and ends asking for the author's judgment, never a pass. Run it in single-player, in a test world, with `/testworld watch start H13`. Its two crafting recipes (`faetouched:h13_star` and `faetouched:h13_tag`) sit behind the same `minecraft/local/suite-test.json` gate as H4 and H12 (rows 1 to 6, `/qualia effect list` and row 10's item model work even with the gate shut; rows 7, 8 and row 10's EMI info page need the gate open before launch).
-
-### Rows and expectations
-
-Rows 1 to 6 are six item effect files all driving `faetouched:h13_edge` (a percentage on items, given at 50 on each tool) on `minecraft:generic.attack_damage` (`add_value`, `mainhand`). In Faetouched (with Apothic Attributes), a non-zero Qualia bonus merges into a gold Attack Damage line raised by that amount, while no Qualia modifier (or a skipped 0 modifier) leaves the weapon's plain green Attack Damage line untouched. Vanilla player base attack damage is 1, so the totals in parentheses are vanilla base + bonus.
-
-| # | File / Recipe | Item | Rule / Setup | Answers on client | Expected in tooltip / EMI / look | Expected real bonus (`/attribute`) |
-|---|---|---|---|---|---|---|
-| 1 | `effect/h13_plain.json` | wooden sword | `edge × 0.1` | yes | gold Attack Damage line raised by +5 (vanilla 4 -> 9) | +5 (9) |
-| 2 | `effect/h13_loot.json` | stone sword | `edge × 0.1` + `loot_number` (`provider: 0`) | no (`loot_number` is server-only) | **no** bonus line (plain green; vanilla 5) | +5 (10) |
-| 3 | `effect/h13_light_default.json` | diamond sword | `edge × 0.1` + `light` (no `kind`, defaults to `combined`) | no (default `combined` is server-only) | **no** bonus line (plain green; vanilla 7) | +5 (12; `light` reads 0 with no position) |
-| 4 | `effect/h13_light_sky.json` | netherite sword | `edge × 0.1` + `light` (`kind: "sky"`) | yes | gold Attack Damage line raised by +5 (vanilla 8 -> 13) | +5 (13; `light` reads 0 with no position) |
-| 5 | `effect/h13_clock.json` | wooden axe | `if` `time_of_day >= 13000` then 6 else 2, only on an axe carrying `faetouched:h13_edge` (`"when": {"at_least": 1}`) | yes | +2 by day, +6 at night, updating within a second or two of `/time set` (vanilla 7 -> 9 / 13) | sampled when taken in hand (stays +2 after `/time set night` until put away and held again) |
-| 6 | `effect/h13_zero.json` | stone axe | `edge × 0` | yes | **no** bonus line; plain green Attack Damage line untouched (vanilla 9) | 0 (9) |
-| 7 | `faetouched:h13_star` (`carry/h13_star.json`, gated) | gold ingot (+ clay ball -> gold ingot) | carries `faetouched:h13_finish` (`union`) with `{"item": "*"}` in both `from` and `to` | — | Gold Ingot's EMI info page lists `H13 finish`, `rough, polished`, and `Gold Ingot (faetouched:h13_star)`; the recipe's `◆` mark shows `Keeps` / `H13 finish: every label of any input` | — |
-| 8 | `faetouched:h13_tag` (`carry/h13_tag.json`, gated) | compass (+ clay ball -> compass); recovery compass | carries `faetouched:h13_edge` (`lowest`) from `minecraft:compass` to `#minecraft:compasses` | — | Compass's EMI info page lists `H13 edge`, `from 0% to 100%`, and `Compass (faetouched:h13_tag)`; Recovery Compass (the other item in `#minecraft:compasses`) has **no** Qualia info page and no `faetouched:h13_tag` line | — |
-| 10 | `quale/h13_finish.json`, `models/item/gold_ingot.json` | gold ingots (`rough` and `polished`) | labels `rough`, `polished`; override `faetouched:h13_finish/polished` at 1 -> `h13_polished_gold_ingot` (`minecraft:item/gold_nugget`) | — | `rough` draws as a vanilla gold ingot; `polished` draws as a vanilla gold nugget; both label names (`rough, polished`) appear on Gold Ingot's EMI info page (row 7) | — |
-
-Row 7 puts `{"item": "*"}` in **both** `from` and `to`: `QualiaEmiPlugin.keptItems` attaches the info page and "kept by" line by inspecting `to` (`Selector.Match.ANY` -> recipe result), while `CarryLines` displays `from` as `"any input"` on the recipe's `◆` mark. Row 9 (a slot selector in `to`) is left out — see "What H13 cannot show".
-
-### Steps
-
-1. **Tooltips (rows 1 to 4 and 6):** Hover the wooden sword (+5 bonus, gold Attack Damage line), stone sword (no bonus, plain green), diamond sword (no bonus, plain green), netherite sword (+5 bonus, gold line) and stone axe (no bonus, plain green untouched). Hovering the stone sword and diamond sword several times should not flood the log (checked afterwards).
-2. **Real bonuses (rows 1 to 4 and 6):** Hold each of those five items in your main hand and run `/attribute @s minecraft:generic.attack_damage get`: wooden sword 9 (+5), stone sword 10 (+5 despite no tooltip bonus), diamond sword 12 (+5 despite no tooltip bonus), netherite sword 13 (+5), stone axe 9 (+0).
-3. **Clock formula (row 5):** Run `/time set day`, hold the wooden axe, hover it (+2 bonus) and run `/attribute @s minecraft:generic.attack_damage get` (9). Run `/time set night`: within a second or two, hover the wooden axe (tooltip now shows +6), then run `/attribute @s minecraft:generic.attack_damage get` *before* switching hotbar slots (still 9, sampled when taken in hand); switch away and back to the wooden axe and run `/attribute` again (now 13).
-4. **Effect list:** Run `/qualia effect list`. `faetouched:h13_plain`, `faetouched:h13_light_sky`, `faetouched:h13_clock` and `faetouched:h13_zero` must read `[formula answers on client]`; `faetouched:h13_loot` and `faetouched:h13_light_default` must read `[formula is server-only (no tooltip bonus)]`.
-5. **Model override by label (row 10):** Look at the two gold ingots in your inventory and hand: the `rough` one looks like a vanilla gold ingot, and the `polished` one is drawn as a vanilla gold nugget.
-6. **EMI info pages and recipe marks (rows 7, 8 and row 10's labels summary; needs `local/suite-test.json` open):** This pack runs EmiAccelerator, which keeps EMI's index between launches; if a new recipe or info page is missing, run `/emiacc reload --force` and look again.
-   - Open **Gold Ingot** in EMI (press `R` or `U` on one of the gold ingots): its Qualia info page lists `H13 finish`, its values `rough, polished`, and under `Kept only by the pack's own recipes` lists `Gold Ingot (faetouched:h13_star)`. On the crafting recipe `faetouched:h13_star` (gold ingot + clay ball -> gold ingot), hovering the `◆` mark shows `Keeps` and `H13 finish: every label of any input`.
-   - Open **Compass** in EMI: its Qualia info page lists `H13 edge` and `Compass (faetouched:h13_tag)`, and `faetouched:h13_tag` (compass + clay ball -> compass) carries the `◆` mark (`H13 edge: lowest of Compass`).
-   - Open **Recovery Compass** in EMI: it has **no** Qualia info page and no `faetouched:h13_tag` line.
-   - Optional confirmation: `/qualia look recipe faetouched:h13_star` and `/qualia look recipe faetouched:h13_tag`.
-7. **Leaving and coming back:** Leave to the title screen and open the same world again. Hover the wooden sword (+5 is back), stone sword and diamond sword (still no bonus), run `/qualia look status`, and open Gold Ingot in EMI again (`faetouched:h13_star`'s info page and `◆` mark are back). Then run `/reload` and hover the stone sword and diamond sword once more so the log records one more sync round (joining and rejoining already made two) and one more server-only line per file.
-8. **H11 look smoke check:** Run `/testworld watch start H11` and take one glance at the plot: do the cows still look as their labels say, and does `/qualia look status` still report three mixins applied?
-9. **Optional — timed potion over a quale's effect (0.8.2):** Right after step 8, you carry `faetouched:h11_life` at 100 (infinite Regeneration I). Run `/effect give @s minecraft:regeneration 15 1` (Regeneration II for 15 seconds), immediately run `/qualia set entity @s faetouched:h11_life 0` to clear `h11_life`, and wait 15 seconds: when Regeneration II expires, the regeneration icon disappears and does not come back.
-
-### What the session reads from the log afterwards
-
-The author is not asked to check `minecraft/logs/latest.log`; the session reads it afterwards for these exact strings:
-
-- **Server-only item formula notices** (`Effects.java`, logged once per file per sync/reload/rejoin, never once per hover):
-  - `Qualia: the formula of faetouched:h13_loot names a type that answers only on the server, so the tooltip shows no bonus for it`
-  - `Qualia: the formula of faetouched:h13_light_default names a type that answers only on the server, so the tooltip shows no bonus for it`
-  Expect one line per file after joining and hovering (step 1), one each after rejoining and hovering (step 7), and one each after `/reload` and hovering (step 7). Neither should trigger Heddle's `Heddle: the quantity rule` client-side warning (`EffectPlan.itemModifier` skips before evaluating).
-- **Heddle sync on join, rejoin and `/reload`** (`SyncService.java`):
-  - `Heddle sync: received 4 channels, round ` (the 4 channels are `heddle:manifest`, `qualia:definitions`, `qualia:effect_files` and `qualia:carry_files`; the round increments on rejoin and on `/reload`).
-- **No model or item property warning naming `h13`:** nothing matching `Qualia: no item property for ` or `Qualia: the item property ` (`ClientLook.java`), and no vanilla/NeoForge model warning naming `h13` or `gold_ingot`.
-- **No mixin or client-guard error naming Qualia or Heddle:** `Qualia: mixins on` (`QualiaMixinPlugin.java`) at launch; no `Qualia: ... failed` (`QualiaClient.java`), no `Qualia: the EMI plugin` error (`QualiaEmiPlugin.java`), and no Sponge/Mixin error naming `qualia` or `heddle`.
-
-### The files H13 adds
-
-All under `minecraft/kubejs/`:
-
-- two quales in `data/faetouched/qualia/quale/`: `h13_edge.json` (percentage on items) and `h13_finish.json` (labels `rough`, `polished` on items, `combine: "union"`);
-- six item effect files in `data/faetouched/qualia/effect/`: `h13_plain.json`, `h13_loot.json`, `h13_light_default.json`, `h13_light_sky.json`, `h13_clock.json` and `h13_zero.json`;
-- two carry rules in `data/faetouched/qualia/carry/`: `h13_star.json` (`faetouched:h13_star`) and `h13_tag.json` (`faetouched:h13_tag`);
-- the gated recipes script `server_scripts/test_world/h13_recipes.js` (behind `minecraft/local/suite-test.json`);
-- the override copy `assets/minecraft/models/item/gold_ingot.json` (`faetouched:h13_finish/polished` at 1) and the stand-in model `assets/faetouched/models/item/h13_polished_gold_ingot.json` (vanilla `minecraft:item/gold_nugget`, no new texture);
-- the test script `server_scripts/test_world/tests/h13_client_view.js` and its mention in module H of `server_scripts/test_world/modules.js`.
-
-### What H13 cannot show
-
-- **`health` and `light` against a real entity or position on a client:** today a client evaluates a Heddle rule in exactly one place — an item effect file's `number` in `Effects.onItemModifiers` (`suite/qualia/src/main/java/dev/acemagex/qualia/effect/Effects.java`), which calls `RuleContext.of(at).item(stack).build()` with the stack alone, giving no entity and no position on either side. Look files evaluate only a quale's value (never a Heddle rule), `ClientCarry` never runs carry formulas on a client, and the `Heddle` script binding exists in server scripts only. So `health` and `light` read 0 on both sides in item tooltips (of the world types, only `time_of_day` and `moon_phase` read something real there; `qualia:quale` reads the stack's real stored value, which rows 1 to 4 and 6 depend on). The effect files are not behind the gate, but none changes a plain tool: rows 1 to 4 and 6 give a stack without `faetouched:h13_edge` a bonus of 0 (no tooltip line), and row 5's entry carries `"when": {"at_least": 1}`, so a plain wooden axe keeps vanilla 7 and no gold line, day or night. Only a tool carrying `faetouched:h13_edge` (H13 gives them at 50) gets a bonus. Checking `health` or `light` on a client against the server's value waits for the first mod that asks a Heddle rule about an entity or a place on a client.
-- **Row 9 (a named output slot selector in a carry rule's `to`):** a `{"slot": "..."}` selector names an output slot its caller named, and none of the test world's existing carry rules (`h4_refine`, `h4_machine`, `h8_alembic`, `h8_pick`, `h12_block`) or recipes names output slots. H13 adds no new machine or recipe type, so the slot form has no recipe in the test world to show it in EMI (its attachment to a recipe's result is covered by `EmiPluginFirstLoadTest` in Qualia's JUnit tests).
-
-## Test files to take out before a release
-
-Beyond 0.2.0's and 0.3.0's (listed in [the contract](../../../knowledge/apis/suite-qualia.md)), 0.4.0's test files, all under `minecraft/kubejs/` unless a path says otherwise:
-
-- the three quales `data/faetouched/qualia/quale/h8_vigour.json`, `h8_coat.json` and `h8_toughness.json`;
-- `data/faetouched/qualia/breeding/h8_cow.json`, `spawn/h8_endermite.json`, `spawn/h8_witch.json`, `carry/h8_alembic.json` and `carry/h8_pick.json`;
-- the two test files `server_scripts/test_world/tests/h8_qualia_entities.js` and `h9_qualia_entities_look.js`;
-- their lines in `tools/headless-test.json`'s `ignoreIds`, and in `reference/dumps/extra-ids.txt` (committed on main, B-101: the H8 block, and `qualia:set_quale_from_number`, which stays: it is Qualia's own type);
-- module H's mention of H8 and H9 in `server_scripts/test_world/modules.js`.
-
-And 0.5.0's:
-
-- the six quales `data/faetouched/qualia/quale/h10_*.json` and the eight effect files `data/faetouched/qualia/effect/h10_*.json`;
-- the test file `server_scripts/test_world/tests/h10_qualia_effects.js`;
-- their lines in `tools/headless-test.json`'s `ignoreIds`, and from the H10 block in `reference/dumps/extra-ids.txt` (committed on main, B-102) only the test's own lines: the `faetouched:h10_*` IDs, the stray modifier id `qualia:effect/faetouched/h10_zombie/0/entity` and `neoforge:cures`. The rest of the block stays: `qualia:health` and `qualia:effects` are Qualia's own attachments, and the vanilla IDs (`minecraft:generic.max_health` and the others) are not test data;
-- module H's mention of H10 in `server_scripts/test_world/modules.js`.
-
-And 0.6.0's:
-
-- the seven quales `data/faetouched/qualia/quale/h11_*.json`, the three effect files `data/faetouched/qualia/effect/h11_*.json` and the nine look files `assets/faetouched/qualia/look/h11_*.json`;
-- the item model `assets/faetouched/models/item/h11_fine_iron_ingot.json`, the override copy `assets/minecraft/models/item/iron_ingot.json` (vanilla's own model then shows again), and the placeholder `assets/faetouched/textures/item/h11_fine_iron_ingot.png` with its entry in `tools/placeholder-art.json` and the two stripe sheets `assets/faetouched/textures/entity/h11_cow_moonlit.png` and `h11_bison_moonlit.png` with `prototypes/test-world/placeholders.js` and its lock `placeholders.lock.json`;
-- the test file `server_scripts/test_world/tests/h11_qualia_look.js` and the client script `client_scripts/test_world/h11_look.js`;
-- H11's `textureResource` call in `startup_scripts/smoke_entities.js` (marked as H11's);
-- their lines in `tools/headless-test.json`'s `ignoreIds`, and the H11 blocks in `reference/dumps/extra-ids.txt` (committed on main, B-102), keeping `minecraft:item/iron_ingot`, `minecraft:textures/block/iron_block.png` and `kubejs:textures/entity/smoke_flyer.png` only if something else still names them;
-- module H's mention of H11 in `server_scripts/test_world/modules.js`.
-
-And 0.8.0's:
-
-- the three quales `data/faetouched/qualia/quale/h12_*.json`, the carry rule `data/faetouched/qualia/carry/h12_block.json`, the empty tag `data/faetouched/tags/item/h12_empty.json` and the two JSON recipes `data/faetouched/recipe/h12_json_smelt.json` and `h12_json_tag.json`;
-- the gated recipes `server_scripts/test_world/h12_recipes.js`, the machine spec `mbd2/machines/h12_machine.json` (repository root) and the `faetouched:h12_run` line in `startup_scripts/suite_test.js`;
-- the test file `server_scripts/test_world/tests/h12_qualia_recipes.js`;
-- their lines in `tools/headless-test.json`'s `ignoreIds`, and the two H12 blocks in `reference/dumps/extra-ids.txt` (committed on main, B-108), keeping `qualia:demand`: it is Qualia's own component;
-- module H's mention of H12 in `server_scripts/test_world/modules.js`;
-- the test machine's name, `block.faetouched.h12_machine`, in `assets/faetouched/lang/en_us.json` (0.8.1).
-
-And 0.9.0's (H13):
-
-- the two quales `data/faetouched/qualia/quale/h13_edge.json` and `h13_finish.json`, the six effect files `data/faetouched/qualia/effect/h13_*.json`, and the two carry rules `data/faetouched/qualia/carry/h13_star.json` and `h13_tag.json`;
-- the gated recipes `server_scripts/test_world/h13_recipes.js` and the test file `server_scripts/test_world/tests/h13_client_view.js`;
-- the override copy `assets/minecraft/models/item/gold_ingot.json` (vanilla's own model then shows again) and the stand-in model `assets/faetouched/models/item/h13_polished_gold_ingot.json`;
-- their lines in `tools/headless-test.json`'s `ignoreIds`, and the H13 block in `reference/dumps/extra-ids.txt`;
-- module H's mention of H13 in `server_scripts/test_world/modules.js`.
+---
+title: "Qualia Testing & Verification"
+summary: "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia."
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/test/java/**
+  - suite/qualia/schemas/**
+  - suite/qualia/typings/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
+
+# Qualia Testing & Verification
+
+Qualia is verified across unit tests, bytecode/mixin checks, schema and typing checks, and bare dedicated-server runs.
+
+## 1. Plain JUnit Suite (`src/test/java`)
+
+Run with `./suite/gradlew -p suite :qualia:test` or `node tools/suite.js check`. Thirty-three test classes verify:
+
+- **Definitions & shapes:** `DefinitionsTest`, `CombineTest` (rounding down, `min_share` floors, label strength groups, rational remainder preservation across multi-portion merges).
+- **Carry rules & recipes:** `CarryReaderTest`, `CarryFormulaTest`, `CarryRunTest`, `ClientCarryTest`, `RecipeIngredientTest` (`qualia:quale`, `qualia:fluid_quale`, `stored`, `lacks`), and client-safe tooltip formula gating (`ClientReadTest`).
+- **Entities, breeding, spawning & effects:** Entity attachment persistence/death rules, breeding inheritance/mutations, spawn scaling, `EffectPlanTest`, `EffectReaderTest`, `EffectsTest` (attribute modifiers, max-health share preservation, non-milkable mob effects).
+- **Client config & compat safety:** `ClientConfigTest` (first-launch `qualia-client.toml` validation without null-hostile collections) and `EmiPluginFirstLoadTest`.
+
+## 2. Suite Build Rules, Mixins, Schemas & Typings
+
+- `node tools/suite.js check` enforces public API isolation, Heddle-only dependency rules, server safety (all three client mixins fenced under `client/` and disabled on servers via `MixinSwitch`), verified mixin targets on NeoForge patched classes (Rule 5), language-file completeness (Rule 6), and byte-identical embedded `META-INF/qualia/schemas/` + `META-INF/qualia/typings/qualia.d.ts` (Rule 7).
+- `node tools/suite-schemas.js` validates all 7 Qualia schemas (`quale`, `carry`, `effect`, `look`, `breeding`, `spawn`, `rules`), every marked JSON example in `suite/qualia/docs/`, and negative fixtures.
+- `node tools/suite-typings.js` verifies `suite/qualia/typings/qualia.d.ts` against Java bindings and TypeScript compilation.
+
+## 3. Bare Dedicated Server & Client Diagnostics
+
+- `node tools/suite.js server --bare` boots NeoForge with Heddle and Qualia alone (no KubeJS, Jade, or EMI), confirming optional compat packages never load when absent and client mixins never apply server-side.
+- In-game inspection commands: `/qualia` (inspect/set/test carry and recipes), `/qualia look` (list active look files, inspect entity/recipe look status, toggle client debug diagnostics), and `/qualia probe`.
+- Client hard off-switch: setting `mixins = false` in `config/qualia-client.toml` disables all three Qualia client mixins before load on the next launch.

@@ -1,6 +1,17 @@
+---
+title: "Heddle Medium Interface"
+summary: "Emitting fluids/gases into world cells and reading cell contents through Heddle pluggable medium engine contract."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/heddle/src/main/java/dev/acemagex/heddle/medium/**
+depends_on:
+  - suite/heddle/docs/architecture.md
+---
 # The medium interface: emit at a cell, with a reply
 
-For a mod author. A suite mod that releases gas (or any fluid a gas engine takes) into the world, or asks what the world holds at a place, does it through Heddle, so it never names the engine that answers. The engine may be a Java mod or a gas engine written as server scripts ([scripts](scripts.md)); the calls do not change when one replaces the other.
+For a mod author. A suite mod that releases gas (or any fluid a gas engine takes) into the world, or asks what the world holds at a place, does it through Heddle, so it never names the engine that answers. The engine may be a Java mod or a gas engine written as server scripts ([scripts](scripts-rules.md)); the calls do not change when one replaces the other.
 
 ## Emitting and reading
 

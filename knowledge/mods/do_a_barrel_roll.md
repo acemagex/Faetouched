@@ -46,7 +46,7 @@ No pack-specific role decided yet.
 
 - [YetAnotherConfigLib](/archive/mods-legacy/yet_another_config_lib_v3.md): a `compat/yacl` package builds its config screen with YACL, used only when YACL is loaded (it is not a declared dependency).[^jar]
 - Also ships default controller bindings for Controlify, which is not in the pack.[^jar]
-- Its `activation_behaviour` gate sits at the head of `Player.tryToStartFallFlying()`, which [Caelus](/archive/mods-legacy/caelus.md) skipped for Icarus wings; the pack's own [Faetouched Fixes](/mods/faetouched_fixes.md) (`caelus_flight_gate`, B-079) sends Caelus flight through that method, so Triple Jump and the Hybrid modes reach the wings (Triple Jump works in game, the author, 2026-11-29).
+- Its `activation_behaviour` gate sits at the head of `Player.tryToStartFallFlying()`, which [Caelus](/archive/mods-legacy/caelus.md) skipped for Icarus wings; the pack's own [Faetouched Fixes](../../fixes/docs/index.md) (`caelus_flight_gate`, B-079) sends Caelus flight through that method, so Triple Jump and the Hybrid modes reach the wings (Triple Jump works in game, the author, 2026-11-29).
 
 # Test pack
 

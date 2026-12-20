@@ -1,3 +1,14 @@
+---
+title: "Qualia Built-In Shapes & Custom Shape Registry"
+summary: "Built-in shapes (levels, percentage, number, labels with strength groups) and registering custom shapes via RegisterShapesEvent."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/qualia/src/main/java/dev/acemagex/qualia/shape/**
+depends_on:
+  - suite/qualia/docs/architecture.md
+---
 # Adding a shape
 
 For a mod author. A shape is the kind of value a quale holds; Qualia has four (`qualia:levels`, `qualia:percentage`, `qualia:number`, `qualia:labels`), and a mod adds more through the public `dev.acemagex.qualia.api` package.

@@ -1,3 +1,14 @@
+---
+title: "Knack Commands"
+summary: "Reference for /knack subcommands: listing, granting, removing, swapping, inspecting runs, and ending active runs."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/knack/src/main/java/dev/acemagex/knack/command/**
+depends_on:
+  - suite/knack/docs/behaviours.md
+---
 # Commands
 
 `/knack` is for testing and finding faults. Every command returns a number, so a script or `execute store` can read it. Reading your own state needs no permission; reading another player's, and every command that writes, needs permission level 2, except `/knack end`, which ends only your own run (0.3.1).

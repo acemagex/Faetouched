@@ -1,3 +1,14 @@
+---
+title: "Stint Woodcutting Design, Companion Systems & Open Items"
+summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions."
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/src/main/java/dev/acemagex/stint/api/**
+depends_on:
+  - suite/stint/docs/architecture.md
+---
 # Woodcutting Design, Companion Systems & Open Questions
 
 Stint's core contract was validated on paper against four distinct gameplay styles: **tiered ore veins** ([veins.md](veins.md)), **carving and tracing** ([carving-and-tracing.md](carving-and-tracing.md)), **timed live-session gardening**, and **woodcutting on felled logs**. This page documents the settled woodcutting design, points to companion system mods, and tracks open technical items.

@@ -38,7 +38,7 @@ Copying the author's jars into `minecraft/mods/` first saves the download: the i
 - Which folders ship, which files never ship, and which configs are kept on the friends' side once installed: `include`, `exclude` and `preserve` in `tools/testpack.json`. A preserved file never gets later changes, so only players' own tastes belong there.
 - The pack URL, release folder, instance name and memory: the same file.
 - The generator's tests: `node tools/test-testpack.js`.
-- The pack's own [Faetouched Fixes](/mods/faetouched_fixes.md) jar has no Prism metadata: the build ships it as a plain file, and only if it was built from the release commit's `fixes/` (its source stamp); otherwise it stops. Build and install it at that commit first ([the playbook](/playbooks/faetouched-fixes.md), B-079).
+- The pack's own [Faetouched Fixes](../../fixes/docs/index.md) jar has no Prism metadata: the build ships it as a plain file, and only if it was built from the release commit's `fixes/` (its source stamp); otherwise it stops. Build and install it at that commit first ([the playbook](../../fixes/docs/development.md), B-079).
 
 # When a friend's sync fails
 
