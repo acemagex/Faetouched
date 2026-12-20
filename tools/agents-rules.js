@@ -42,16 +42,16 @@ function frontmatter(text) {
   return m ? { fm: m[1], body: text.slice(m[0].length) } : null;
 }
 
-// The `paths:` block list, or null when the frontmatter has no `paths:` key.
+// The `paths:` or `covers:` block list, or null when the frontmatter has no matching key.
 // Blank and comment lines inside the list are skipped; the list ends at the
 // next key. An inline value (`paths: [...]` or `paths: x`) is an error rather
 // than a guess, so a topic rule never turns into an always-on one unnoticed.
-function pathsOf(fm, rel) {
+function listOf(fm, rel, keyName) {
   const lines = fm.split('\n');
-  const start = lines.findIndex((l) => /^paths:/.test(l));
+  const start = lines.findIndex((l) => new RegExp(`^${keyName}:`).test(l));
   if (start < 0) return null;
-  if (!/^paths:\s*(#.*)?$/.test(lines[start])) {
-    throw new Error(`${rel}: write "paths:" as a block list (one "  - <glob>" per line), not an inline value`);
+  if (!new RegExp(`^${keyName}:\\s*(#.*)?$`).test(lines[start])) {
+    throw new Error(`${rel}: write "${keyName}:" as a block list (one "  - <glob>" per line), not an inline value`);
   }
   const out = [];
   for (const l of lines.slice(start + 1)) {
@@ -60,9 +60,16 @@ function pathsOf(fm, rel) {
     if (!m) break;
     out.push(m[1] ?? m[2] ?? m[3]);
   }
-  if (!out.length) throw new Error(`${rel}: "paths:" list is empty`);
+  if (!out.length) throw new Error(`${rel}: "${keyName}:" list is empty`);
   return out;
 }
+
+const pathsOf = (fm, rel) => listOf(fm, rel, 'paths');
+const coversOf = (fm, rel) => listOf(fm, rel, 'covers');
+const scalarOf = (fm, keyName) => {
+  const m = new RegExp(`^${keyName}:\\s*(?:"([^"]*)"|'([^']*)'|([^\\s#][^#]*?))\\s*(?:#.*)?$`, 'm').exec(fm);
+  return m ? (m[1] ?? m[2] ?? m[3]).trim() : null;
+};
 
 function titleOf(text, fallback) {
   const m = /^#\s+(.+)$/m.exec(text);
@@ -86,9 +93,10 @@ function twin(trigger, description, title, sourceRel) {
 
 const note = '(twin written by tools/agents-rules.js; edit the source instead)';
 
-// Returns { wanted: Map(name -> text), warnings: [] } for the repo at `root`.
+// Returns { wanted: Map(name -> text), claudeWanted: Map|null, warnings: [] } for the repo at `root`.
 function build(root) {
   const wanted = new Map();
+  let claudeWanted = null;
   const warnings = [];
   const sizeCheck = (rel, body) => {
     const bytes = Buffer.byteLength(body, 'utf8');
@@ -97,16 +105,59 @@ function build(root) {
     }
   };
 
-  const lessonsRel = 'knowledge/lessons.md';
-  const lessons = read(path.join(root, lessonsRel));
-  const lessonsTitle = titleOf(lessons, 'Lessons');
-  sizeCheck(lessonsRel, (frontmatter(lessons) || { body: lessons }).body);
-  wanted.set('lessons.md', twin('always_on', `${lessonsTitle} ${note}`, lessonsTitle, lessonsRel));
   const agentsFile = path.join(root, 'AGENTS.md');
   if (fs.existsSync(agentsFile)) sizeCheck('AGENTS.md', read(agentsFile));
 
+  // Categorized lessons folder (Knowledge v2) takes precedence over legacy monolithic knowledge/lessons.md.
+  const lessonsDir = path.join(root, 'knowledge', 'lessons');
+  const hasLessonsFolder = fs.existsSync(path.join(lessonsDir, 'index.md'));
+  if (hasLessonsFolder) {
+    claudeWanted = new Map();
+    const files = fs.readdirSync(lessonsDir, { withFileTypes: true })
+      .filter((e) => e.isFile() && e.name.endsWith('.md') && e.name !== 'index.md')
+      .map((e) => e.name)
+      .sort();
+    for (const name of files) {
+      const rel = `knowledge/lessons/${name}`;
+      const text = read(path.join(lessonsDir, name));
+      const parsed = frontmatter(text);
+      const title = titleOf(text, name);
+      const loadMode = parsed ? scalarOf(parsed.fm, 'load') : null;
+      const globs = parsed ? coversOf(parsed.fm, rel) : null;
+      if (loadMode === 'always') {
+        const twinName = `lessons-${name}`;
+        sizeCheck(rel, parsed ? parsed.body : text);
+        wanted.set(twinName, twin('always_on', `${title} ${note}`, title, rel));
+      } else if (globs) {
+        wanted.set(name, twin('model_decision',
+          `${title}. Read ${rel} before reading or editing files matching: ${globs.join(', ')} ${note}`,
+          title, rel));
+        // Keep .claude/rules/<name> synced so Claude Code's native path-scoped Read loader stays automatic.
+        const bodyText = parsed ? parsed.body.trimStart() : text;
+        const claudeMirror = [
+          '---',
+          'paths:',
+          ...globs.map((g) => `  - ${JSON.stringify(g)}`),
+          '---',
+          '',
+          `<!-- Generated from ${rel} by tools/agents-rules.js; edit ${rel} instead. -->`,
+          '',
+          bodyText.trimEnd(),
+          '',
+        ].join('\n');
+        claudeWanted.set(name, claudeMirror);
+      }
+    }
+  } else {
+    const lessonsRel = 'knowledge/lessons.md';
+    const lessons = read(path.join(root, lessonsRel));
+    const lessonsTitle = titleOf(lessons, 'Lessons');
+    sizeCheck(lessonsRel, (frontmatter(lessons) || { body: lessons }).body);
+    wanted.set('lessons.md', twin('always_on', `${lessonsTitle} ${note}`, lessonsTitle, lessonsRel));
+  }
+
   // Claude's command checks (okf-knowledge) never run in Antigravity, and the
-  // lessons they replaced are gone from lessons.md, so their messages become
+  // lessons they replaced are gone from lessons, so their messages become
   // an always-on rule. This twin holds the text itself (an include can't pick
   // fields out of JSON); --check still catches it going stale.
   const checksRel = '.claude/knowledge.json';
@@ -134,38 +185,41 @@ function build(root) {
     }
   }
 
-  const claudeRules = path.join(root, '.claude', 'rules');
-  const entries = fs.existsSync(claudeRules) ? fs.readdirSync(claudeRules, { withFileTypes: true }) : [];
-  for (const e of entries) {
-    if (e.isDirectory()) {
-      throw new Error(`.claude/rules/${e.name}/: Claude Code loads rules from subfolders, but Antigravity reads only files directly in .agents/rules/; move its files up a level`);
+  if (!hasLessonsFolder) {
+    const claudeRules = path.join(root, '.claude', 'rules');
+    const entries = fs.existsSync(claudeRules) ? fs.readdirSync(claudeRules, { withFileTypes: true }) : [];
+    for (const e of entries) {
+      if (e.isDirectory()) {
+        throw new Error(`.claude/rules/${e.name}/: Claude Code loads rules from subfolders, but Antigravity reads only files directly in .agents/rules/; move its files up a level`);
+      }
+    }
+    for (const name of entries.filter((e) => e.isFile() && e.name.endsWith('.md')).map((e) => e.name).sort()) {
+      const rel = `.claude/rules/${name}`;
+      if (RESERVED.has(name)) {
+        throw new Error(`${rel}: its twin's name is taken by another .agents/rules file; rename it`);
+      }
+      const text = read(path.join(claudeRules, name));
+      const parsed = frontmatter(text);
+      const globs = parsed ? pathsOf(parsed.fm, rel) : null;
+      const title = titleOf(text, name);
+      if (globs) {
+        wanted.set(name, twin('model_decision',
+          `${title}. Read ${rel} before reading or editing files matching: ${globs.join(', ')} ${note}`,
+          title, rel));
+      } else {
+        sizeCheck(rel, parsed ? parsed.body : text);
+        wanted.set(name, twin('always_on', `${title} ${note}`, title, rel));
+      }
     }
   }
-  for (const name of entries.filter((e) => e.isFile() && e.name.endsWith('.md')).map((e) => e.name).sort()) {
-    const rel = `.claude/rules/${name}`;
-    if (RESERVED.has(name)) {
-      throw new Error(`${rel}: its twin's name is taken by another .agents/rules file; rename it`);
-    }
-    const text = read(path.join(claudeRules, name));
-    const parsed = frontmatter(text);
-    const globs = parsed ? pathsOf(parsed.fm, rel) : null;
-    const title = titleOf(text, name);
-    if (globs) {
-      wanted.set(name, twin('model_decision',
-        `${title}. Read ${rel} before reading or editing files matching: ${globs.join(', ')} ${note}`,
-        title, rel));
-    } else {
-      sizeCheck(rel, parsed ? parsed.body : text);
-      wanted.set(name, twin('always_on', `${title} ${note}`, title, rel));
-    }
-  }
-  return { wanted, warnings };
+  return { wanted, claudeWanted, warnings };
 }
 
 // Compares (or, without check, writes) the twins; returns output lines.
 function run(root, check) {
   const agentRules = path.join(root, '.agents', 'rules');
-  const { wanted, warnings } = build(root);
+  const claudeRules = path.join(root, '.claude', 'rules');
+  const { wanted, claudeWanted, warnings } = build(root);
   const problems = [];
   const written = [];
   if (!check) fs.mkdirSync(agentRules, { recursive: true });
@@ -179,8 +233,25 @@ function run(root, check) {
   if (fs.existsSync(agentRules)) {
     for (const name of fs.readdirSync(agentRules).filter((n) => n.endsWith('.md'))) {
       if (!wanted.has(name) && !HAND_WRITTEN.has(name)) {
-        const where = name === 'command-checks.md' ? 'no command checks left in .claude/knowledge.json' : 'no source in .claude/rules/';
-        problems.push(`.agents/rules/${name}: ${where} (remove it with tools/recycle.ps1, or list it in HAND_WRITTEN)`);
+        const where = name === 'command-checks.md' ? 'no command checks left in .claude/knowledge.json' : 'no source in knowledge/lessons/ or .claude/rules/';
+        problems.push(`.agents/rules/${name}: ${where} (remove it, or list it in HAND_WRITTEN)`);
+      }
+    }
+  }
+  if (claudeWanted) {
+    if (!check) fs.mkdirSync(claudeRules, { recursive: true });
+    for (const [name, body] of claudeWanted) {
+      const file = path.join(claudeRules, name);
+      const have = fs.existsSync(file) ? read(file) : null;
+      if (have === body) continue;
+      if (check) problems.push(`.claude/rules/${name}: ${have === null ? 'missing' : 'out of date'}`);
+      else { fs.writeFileSync(file, body); written.push(`wrote .claude/rules/${name}`); }
+    }
+    if (fs.existsSync(claudeRules)) {
+      for (const name of fs.readdirSync(claudeRules).filter((n) => n.endsWith('.md'))) {
+        if (!claudeWanted.has(name)) {
+          problems.push(`.claude/rules/${name}: no matching source in knowledge/lessons/ (remove it)`);
+        }
       }
     }
   }

@@ -5,9 +5,11 @@ paths:
   - "prototypes/**/*.js"
 ---
 
-# Node tool lessons
+<!-- Generated from knowledge/lessons/node-tools.md by tools/agents-rules.js; edit knowledge/lessons/node-tools.md instead. -->
 
-Loaded when a Node script in `tools/` or `prototypes/` is opened. One line per lesson: the rule, why, and when it was learned. Remove a lesson only with the author's say-so.
+# Lessons: Node Tools & Scripts
+
+Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). Remove a lesson only with the author's approval.
 
 - Node: values from code run with `vm.runInNewContext` belong to another context, so `assert.deepStrictEqual` fails on arrays that print the same (`['up']` is not `['up']`). To load a shared script into a tool or test, use `vm.compileFunction` and pass it what it needs. (2026-11-13; moved here from `lessons.md` 2026-11-19, B-038)
 - A prototype test that reads `reference/dumps/` reads the live tree, which other sessions refresh: B-034's stub test required Chipped IDs and failed once a refresh ran with Chipped off, then expected every stained glass ID in block.txt and broke on Born in Chaos's untagged ones. Require only vanilla IDs or what the data under test reaches. (2026-11-20)

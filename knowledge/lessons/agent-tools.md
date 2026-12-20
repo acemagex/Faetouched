@@ -1,0 +1,39 @@
+---
+title: "Lessons: Agent Tools & Workflows"
+summary: "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps."
+kind: reference
+status: active
+load: always
+updated: 2026-12-20
+relates_to:
+  - knowledge/lessons/index.md
+  - knowledge/maintainer/model-routing.md
+  - knowledge/maintainer/knowledge-tools.md
+---
+
+# Lessons: Agent Tools & Workflows
+
+Always loaded into every agent session. One line per lesson: rule, why, and date learned.
+
+## Tools
+
+- Web sources, causes unknown: `nexusmods.com` 403, `vorpx.com` 429 (don't retry or route around: use `gh` or a search, or say it's unread). For Reddit ask Gemini: `node tools/agy.js reddit <question>` ([model routing](../maintainer/model-routing.md)). Modrinth's `/v2/search` gave 0 hits on real projects, so empty proves nothing: query `/v2/project/<slug>` and CurseForge. (2026-11-07, -18, -24)
+- Check a fetched source file is the file, not an error page, before citing it: a researcher saved Prism's `PreLaunchCommand.cpp` from the develop branch as a "404: Not Found" body (the file had moved), and a reviewer found it (B-050). Look at its first lines or size. (2026-11-23)
+- A shallow sparse clone of a big GitHub repo (`git clone --depth 1 --filter=blob:none --sparse`, GTNH's modpack repo) hung after about 2 MB, cause unknown (a researcher, 2026-11-23): run a clone in the background, and fetch only the files needed with `gh api repos/<owner>/<repo>/contents/<path>` or `git/blobs` instead. (2026-11-23)
+- Grep and Glob false empties: a folder-prefixed `glob` under a folder `path` found nothing, twice; Grep skips git-ignored folders (`minecraft/logs`), `path` at `minecraft` missed 27 injectors, and Glob missed 9 tracked PNGs in a worktree. A false empty passes as a clean scan: keep globs to file names, confirm with `grep -r` or `git ls-files`. (2026-11-05, -18, -25, 2026-12-01)
+- Grep tool: a very long matching line comes back as `[Omitted long matching line]` (seen in `log.md` and a playbook, 2026-11-06; probably a length limit), so the text isn't shown: read that line with Read. (2026-11-07)
+- Commit gate: only a fresh `model-router:reviewer` that passed counts (not one resumed with SendMessage); after a FAIL, fix and run one narrow delta review. It counts every file (limit 8), so keep generated output out of git. Details: [model routing](../maintainer/model-routing.md) "Reviews and the commit gate". (2026-10-10, 2026-10-20, 2026-11-13)
+- When auto mode gives "no verdict", Bash and Agent stop but `Read` and `Grep` still work: use them, come back later, and don't switch shells to get past it. It cleared in under an hour. A mod hook that adds a label to a call after auto mode reviewed it gave the same (`unarchive_session`): resend the call with the label already in place. (2026-11-05, 2026-11-25)
+- Before a Fable run, a usage reset, a scheduled task or run, starting a session on a higher model, or briefing a session that runs a server or a tool with terms, read [model routing](../maintainer/model-routing.md) "Budgets, scheduled runs and briefs": the meters, reset timing, model switching and brief wording are there. (2026-11-19)
+- A session the desktop app starts from its spare process loads no mods. A file in place of the spare folder stops spares (`spare-watch.js --block`, B-077), mods-guard restarts one that slips through (B-074), else warns: say so in the first reply, get reviews from a `general-purpose` subagent, keep the checks by hand ([knowledge tools](../maintainer/knowledge-tools.md), B-061). (2026-11-06, -24, -27)
+- Before updating, testing or debugging the Claude Code mods, read [knowledge tools](../maintainer/knowledge-tools.md) "The Claude Code mods": `update-mods.ps1`, version bumps, the fake engine, and headless tests (`tools/claude.ps1 -p` works since the CLI was signed in, 2026-11-23). (2026-11-19, 2026-11-25)
+- Auto mode refused `request_directory` (for `D:\Modding`, 2026-11-10) and `run_scheduled_task` (2026-11-11) with no reason given, cause unknown: don't retry or try other paths. Keep the work inside the project (commit files there, use a worktree), or ask the author to grant the folder or to click Run now in the app. (2026-11-10, 2026-11-11, 2026-11-22: `request_directory` for `D:\Modding\claude-mods` again)
+- A "no differences" result needs a control: two Edits to an unread file failed, the comparison sent in the same message ran anyway, compared the export with itself and reported a match. Don't send a check in the same message as the edit it depends on, and give a comparison a step that must differ (`pack-data.js compare` takes the recipes out and counts what changes). (2026-11-13)
+- When AskUserQuestion comes back "they sent a message instead", the message's text isn't in that result: it arrives with the next tool result. Don't call `wrap_up` to say it's missing: it allows one call a turn, so the next-step box kept a stale "nothing built" recap while work went on. Make the next useful tool call and read the message there. (2026-11-18)
+- Session messages: `SendMessage` to a session's short name failed ("No agent named ... reachable", cause unknown); its full title from `ListAgents`, or its `local_` id, worked. A `notify_when_idle` sent to a session already idle fired at once for the turn it had finished, twice, so re-subscribing loops: check `git log` and ask the parent to say when the work lands. (2026-11-21)
+- The browser pane shows a `file://` page as a static snapshot: no scripts, and page tools refuse it. To test a page's script (the session meter window), serve a copy from a scratchpad `node` server through a temporary `.claude/launch.json` entry, and remove the entry afterwards. (2026-11-21)
+- When a fix moves numbers between buckets (attribution, shares, totals), compare every bucket and the total against the committed code on real data, not just the one that was wrong: the meter's "elsewhere" fell 113% -> 1% and looked fixed, while early resets had silently lost credit (a reviewer caught it). (2026-11-21)
+- When relaying a subagent's simulated forecast to the author, quote the case with every known limit modelled, not the best case: PB was promised at about 3x from the analyst's run without region borders, while its own realistic case (+16-32%) is what the game measured (2026-11-20). (2026-11-20)
+- An approval question the author skips or answers "[No preference]" is not approval, and a question they answer with a question gets an answer and the choice back, not a choice made for them: B-072 answered "will Gemini keep the conventions?", picked "nothing from the cast" itself and started paid Gemini runs on a skipped go-ahead; the author stopped them. Ask again and wait. (2026-11-25)
+- A patch to send a mod developer should match their code style (explicit types, final locals, braced loops, `@SuppressWarnings` casts), not be written short: the Azimuth patch is the example ([Azimuth](../mods/azimuth.md)). (2026-11-25, B-063 audit)
+- The browser pane isn't signed in to claude.ai, so a published artifact shows a sign-in page there. To check a page that a script fills, serve its folder from a scratchpad `node` server through a temporary `.claude/launch.json` entry, check that copy (console errors, sideways scroll at narrow width), then remove the entry. (2026-11-27)

@@ -29,7 +29,7 @@ files: [../../minecraft/config/regions_unexplored/client.json, ../../minecraft/c
 
 # Role in the pack
 
-No pack-specific role decided yet. In the overworld it replaces shares of vanilla biomes through Lithostitched `replace_partially` injectors, on top of Biomes O' Plenty's and Oh The Biomes We've Gone's TerraBlender regions ([decision 0012](/decisions/0012-disabling-biomes.md); [worldgen](/systems/worldgen.md)); the `/biome share` run of 2026-11-20 (all samples at Y 64, oceans included) gave it 19.1%.
+No pack-specific role decided yet. In the overworld it replaces shares of vanilla biomes through Lithostitched `replace_partially` injectors, on top of Biomes O' Plenty's and Oh The Biomes We've Gone's TerraBlender regions ([decision 0012](/decisions/0012-disabling-biomes.md); [worldgen](/world/worldgen/index.md)); the `/biome share` run of 2026-11-20 (all samples at Y 64, oceans included) gave it 19.1%.
 
 # Dependencies
 

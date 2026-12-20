@@ -1,28 +1,31 @@
 ---
-type: Decision
-title: 0001 Instance folder is the project root
-description: The Prism instance folder doubles as the git repository; no move to D:.
-tags: [setup, git, prism]
-status: stable
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-09T00:00:00Z }
-verified: { by: human:acemagex, at: 2026-10-09T19:31:43Z }
+title: "0001 Instance Folder Is Project Root"
+summary: Keep the Prism Launcher instance folder as the git repository root rather than moving the pack to D: with a directory junction.
+kind: decision
+status: active
+updated: 2026-12-20
 ---
 
-# Context
+# 0001 Instance Folder Is Project Root
 
-The pack lives as a Prism Launcher instance. Moving it to `D:\Modding\Faetouched` and leaving a directory junction in Prism's instances folder was considered.
+## Context
 
-# Decision
+The modpack runs as a Prism Launcher instance. Moving the repository to `D:\Modding\Faetouched` and leaving a directory junction inside Prism's instances folder was considered.
 
-Keep the instance where Prism put it and use the instance folder as the project root. Project files (`CLAUDE.md`, `knowledge/`, `reference/`, `tools/`, `.git/`) sit beside `instance.cfg` and `minecraft/`, and Prism ignores them.
+## Decision
 
-# Consequences
+Keep the instance where Prism created it and use the instance folder directly as the git repository root (settled 2026-10-09). Project folders (`AGENTS.md`, `CLAUDE.md`, `knowledge/`, `reference/`, `suite/`, `fixes/`, `tools/`, `.git/`) sit beside `instance.cfg` and `minecraft/`, and Prism ignores them.
 
-- One git repository and one Claude Code folder cover both the knowledge base and the pack files.
-- Claude can read logs and crash reports in place.
-- Using Prism's **Delete** on this instance would delete the project too. GitHub holds the backup, so push after each session.
-- When exporting from Prism, check the file list. Project files and `.git/` shouldn't ship with the pack.
+## Consequences
 
-# Revisit if
+- One git repository covers both the pack files and documentation/tooling, letting agents read live logs and crash reports in place.
+- Deleting the instance inside Prism would delete the local repo — push branches to GitHub regularly.
+- Pack exports must exclude non-Minecraft project folders and `.git/`.
 
-- C: runs short on space, or the author wants all modding work on D:.
+## Revisit If
+
+- Drive space on `C:` runs short, or all modding repos need to consolidate on `D:`.
+
+## Sources
+
+- Archived v1 ADR: [0001-instance-folder-is-project-root.md](../archive/decisions-v1/0001-instance-folder-is-project-root.md).

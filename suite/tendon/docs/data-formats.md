@@ -1,3 +1,15 @@
+---
+title: "Tendon: Creature Data Format"
+summary: Complete JSON schema for assets/<namespace>/tendon/<name>.json — root/lower bones, leg soles, arm clearance tips, load-bearing palms, and model requirements.
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/tendon/schemas/creature.schema.json
+relates_to:
+  - suite/tendon/docs/architecture.md
+---
+
 # Tendon's data files
 
 One file for each creature: `assets/<namespace>/tendon/<name>.json`, on the resource pack side, so the player's own computer reads it and F3+T reads it again. KubeJS's `assets` folder works. A server needs none of it.

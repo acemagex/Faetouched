@@ -45,7 +45,6 @@
 
 * [Alex's Caves Neo](alexscaves.md) - Six cave biomes under the overworld, each with its own mobs, blocks, structures and machines; in this pack three are disabled and the pack places the other three.
 * [Longwings](longwings.md) - Ambient butterflies and moths in many species, with nets, jars, feeders and lures for keeping them.
-* [Tendon](tendon.md) - Client-side inverse kinematics mod (suite/tendon/) fitting GeckoLib walking creatures to terrain height, bends, steps, and arm clearance.
 * [The Twilight Forest](twilightforest.md) - An enchanted forest dimension; the pack uses only its fae-fitting mobs, to be spawned in the overworld by InControl.
 * [Zombie Awareness](zombieawareness.md) - Listed mobs track players by sound, blood scent and light; adds wandering hordes and zombie speed boosts.
 

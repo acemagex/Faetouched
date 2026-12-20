@@ -43,7 +43,7 @@ It grows most of the pack's trees; which species grow in which biome is set by `
 
 ## Around structures
 
-How its trees meet structures matters for the pack's own structures; details and the fix are in [Structure placement](/apis/structure-placement.md), "Trees and features around structures":[^jar][^research]
+How its trees meet structures matters for the pack's own structures; details and the fix are in [Structure placement](/world/structures/tools-and-rules.md), "Trees and features around structures":[^jar][^research]
 
 - It adds two placed features to vegetal decoration: `dynamictrees:dynamic_tree` (the forest, empty placement list, run once per chunk at the chunk's minimum corner at the world's bottom, discs of radius 2-8) and `dynamictrees:cave_rooted_tree`.
 - **Branches overwrite `#minecraft:logs`, any block holding fluid and leaves; its leaves overwrite `#minecraft:leaves`** (`JoCode.isFreeToSetBlock`). A DT tree beside a log-built or leaf-crowned structure (the fae treehouse village) can fuse into it, which vanilla trees can't.

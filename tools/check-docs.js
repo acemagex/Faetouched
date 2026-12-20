@@ -240,7 +240,7 @@ function checkDocs(root, opts = {}) {
     const rel = path.relative(root, abs).replace(/\\/g, '/');
     const relInK = path.relative(knowledgeRoot, abs).replace(/\\/g, '/');
     const base = path.basename(relInK);
-    const inArchive = relInK.startsWith('archive/');
+    const inArchive = relInK.startsWith('archive/') || relInK.startsWith('lessons/archive/');
     const isMaintainer = relInK.startsWith('maintainer/');
     const isGeneratedCatalog = relInK.startsWith('reference/');
     const isIndex = base === 'index.md';
@@ -312,8 +312,9 @@ function checkDocs(root, opts = {}) {
         else errors.push(msg);
       }
     } else if (!isGeneratedCatalog && !isSpecialRoot) {
-      const failLimit = isAdr ? LIMITS.adrFailBytes : LIMITS.docFailBytes;
-      const warnLimit = isAdr ? LIMITS.adrWarnBytes : LIMITS.docWarnBytes;
+      const isLexicon = docType === 'lexicon';
+      const failLimit = isAdr ? LIMITS.adrFailBytes : isLexicon ? 24 * 1024 : LIMITS.docFailBytes;
+      const warnLimit = isAdr ? LIMITS.adrWarnBytes : isLexicon ? 20 * 1024 : LIMITS.docWarnBytes;
       if (bytes > failLimit) {
         const msg = `${rel}: ${(bytes / 1024).toFixed(1)} KB exceeds ${(failLimit / 1024)} KB budget (split into modular pages or move history to archive/)`;
         if (isExempt) warnings.push(`[baseline] ${msg}`);

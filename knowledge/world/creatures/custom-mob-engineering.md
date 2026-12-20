@@ -1,0 +1,81 @@
+---
+title: Custom Mob Engineering
+summary: EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - minecraft/kubejs/server_scripts/smoke_goals.js
+depends_on:
+  - knowledge/decisions/0011-fae-and-fantasy-mobs.md
+relates_to:
+  - knowledge/world/creatures/leshy-design.md
+  - knowledge/world/creatures/candidates.md
+  - suite/tendon/docs/index.md
+---
+
+# Custom Mob Engineering
+
+## Invariants
+
+- **Primary mob architecture (author call, 2026-12-19):** Each custom mob is built with **EntityJS 1.5.x + KubeJS scripts** (Blockbench/Cascadeur → GeckoLib 4.9.x animations, borrowed mod goals/projectiles, flagged script goals) while utilizing the pack's relevant custom `suite/` mods (such as [Tendon](../../../suite/tendon/docs/index.md) for client IK and future Instinct for state-tree pathfinding).
+- **Out of scope:** Follow-the-leader segmented serpent bodies and block-burrowing movers (author call, 2026-11-23).
+- **Every new mob must pass all 6 Engagement Checklist rules below** before building.
+
+## EntityJS 1.5.x Core Capabilities
+
+- **Builders:** `entityjs:mob` (`PathfinderMob`), `living`, `animal`, `tamable`, `watercreature` (defaults to ground nav — override both nav and move control for swimmers), `arrow`, `projectile`, `geckolib_projectile`, 31 vanilla class subclasses, and `event.createCustom(id, class, ...)` (ASM subclassing of any non-final entity class/method).
+- **Callbacks (~130):** Ticking, damage/death, interaction, movement, taming, riding, spawning, rendering. Callbacks run on **both client and server** — always guard with `entity.level.clientSide`.
+- **Synced state:** `addSyncedData` / `setSyncedData` / `getSyncedData` persist per entity UUID in world save and sync via EntityJS packets (note: source shows no dead-mob cleanup; monitor growth in long saves).
+- **GeckoLib & telegraphs:** `triggerAnimation(controller, id)` fires server-triggered clips over GeckoLib packets for readable wind-ups. Models load from `kubejs:geo/entity/<name>.geo.json` (missing model crashes client).
+- **Hitbox-only body parts:** `addPartEntity(name, w, h)` creates NeoForge `PartEntity` hitboxes moved via `tickPart(name, dx, dy, dz)` (no separate part renderer).
+- **Mixins caveat:** EntityJS marks its mixins `"required": false`, so failed mixins log warnings instead of crashing — check `latest.log` after version bumps.
+
+## Flagged Script Goals & Borrowing (Proven in Game)
+
+- **Script goals owning movement (`MOVE`/`LOOK`):** EntityJS's `customGoal(...)` helper sets no goal flags, so wander goals overlap it. Instead, instantiate `CustomGoal` directly, mutate its live `goal.getFlags()` set with `MOVE`/`LOOK` (avoid `EnumSet.of` and `setFlags(list)` due to Rhino overload ambiguity; see `smokeFlags` in `minecraft/kubejs/server_scripts/smoke_goals.js`), and register via `arbitraryGoal`. Verified `overlap: 0` in game.
+- **Wrapping compiled goals:** A script goal can wrap any Java goal to layer particles, conditions, or logging (costs one script call/tick).
+- **Never toggle `GoalSelector` flags manually:** Vanilla resets them every 5 ticks (`Mob.tick`).
+
+### Borrowable Mod AI Components (Vanilla-Typed, No Mod Casts)
+
+| Archetype Need | Ready-to-Borrow Classes |
+|---|---|
+| Light-shy / bait | Alex's Mobs `AnimalAIFleeLight`, `AnimalAITemptDistance` |
+| Families & guards | Alex's Mobs `AnimalAIFleeAdult`, `AnimalAIFollowParentRanged`, `AnimalAIPanicBaby`, `AnimalAIMeleeNearby`; Alex's Caves `AnimalHurtByTargetDefendBabiesGoal` |
+| Structure patrols | Alex's Mobs `MonsterAIWalkThroughHallsOfStructure`; Alex's Caves `MobWanderThroughStructureGoal` |
+| Dodging & ambush | Mowzie's `AvoidProjectilesGoal`, `EntityAIAvoidEntity`; Twilight `AvoidAnyEntityGoal`, `ChargeAttackGoal` (untested); Alex's Caves `MobTargetClosePlayers`, `MobTargetUntamedGoal` |
+| Squads & 3D targeting | Rotten Creatures `ZapFollowLeaderGoal`; Alex's Mobs `EntityAINearestTarget3D`; Alex's Caves `MobTarget3DGoal`; `TameableAIRide` |
+| Movement & navigation | Alex's Mobs `FlightMoveController` + `DirectPathNavigator` (pair with pathing navigator if goals path!), `SmartClimbPathNavigator`, `SemiAquaticPathNavigator`; Alex's Caves `AllFluidsPathNavigator`, `DirectAquaticMoveControl`; Twilight `NoClipMoveControl` |
+| Projectiles & state | `alexsmobs:mosquito_spit` (verified damage), `ice_shard`, `void_worm_shot`; `twilightforest:nature_bolt`, `ice_snowball`; `mowziesmobs:poison_ball`, `ice_ball`; Citadel `CitadelEntityData` |
+
+### `createCustom` Whole-Mob Bases
+Subclassing via `createCustom` inherits interface-bound AI goals (rendering with GeckoLib while reading original getters via `originalEntity`): Alex's Mobs **raccoon** (verified chest-looting & breeding in smoke test), **seagull**, **capuchin**, **crow**; Alex's Caves **gingerbread man**, **vallumraptor**, **raycat**. **Catches:** Always override `getBreedOffspring` (otherwise it breeds the original mob), and config toggles remain owned by the original mod.
+
+## The 6-Point Engagement Checklist
+
+Every custom mob must satisfy all six before implementation:
+1. **A verb beyond attacking:** steal, barter, feed, lead, lure, ride, pacify, light.
+2. **A readable telegraph & opening:** clear wind-up clip, tired window, or counterplay.
+3. **A unique drop or service** tied into a pack recipe or system.
+4. **A clear ecological niche:** specific biome, depth, weather, structure, or time.
+5. **A non-"kill it" rule:** neutral unless provoked, worth trading with, or worth keeping alive.
+6. **Stacked small behaviours:** compose 2–3 focused goals + an item trigger rather than one monolithic script.
+
+## Mechanics Menu (21 Archetypes)
+
+- **Interaction:** (1) Thief (chest/item looting), (2) Barterer with per-player reputation, (3) Mimic (mirrors kit/blocks), (4) Sabotage by dropped item.
+- **Environment:** (5) Targeted block work, (6) Wall-phasing ore/vein revealer, (7) Light/weather reactions, (8) Terrain-bound movers *(burrowing out of scope)*, (9) Non-combat alarm caller.
+- **Combat:** (10) Telegraphed reach & weak points, (11) Multipart bodies *(segmented serpents out of scope)*, (12) Boss phases/summons/shields, (13) Leader-driven packs & flock panic.
+- **Relationship:** (14) Service pet (rescue/pouch/scout), (15) Ability mount, (16) Care/upkeep needs, (17) Pacify by offering or trophy.
+- **Ecosystem:** (18) Predator & prey loops, (19) Interruptible coordinated ritual, (20) Foraging/digging producers, (21) Gaze/minecart misdirection.
+
+## Open Questions
+
+- Whether borrowed projectiles credit the script mob as shooter, and whether EntityJS `addSyncedData` grows unbounded over long saves.
+- Whether Rhino `JavaAdapter` subclasses `Goal` cleanly, and whether Easy NPC types support natural biome spawns.
+
+## Sources
+
+- Archived v1 snapshot: [custom-mobs.md](../../archive/pilot-v1-world/custom-mobs.md) (source audit of EntityJS 1.5.2, GeckoLib 4.9.3, KubeJS 2101.7.2, Alex's Mobs/Caves, Mowzie's, Twilight Forest).
+- Working reference mobs: `prototypes/custom-mobs/smoke-test/README.md`, `minecraft/kubejs/server_scripts/smoke_goals.js`.

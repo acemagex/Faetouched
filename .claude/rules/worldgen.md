@@ -10,19 +10,17 @@ paths:
   - "minecraft/config/regions_unexplored/**"
   - "minecraft/config/lithostitched.json"
   - "minecraft/config/terrablender.toml"
-  - "minecraft/config/terralith.json"
   - "tools/apply-biome-picks.js"
   - "tools/biome-replacements.json"
-  - "knowledge/systems/worldgen.md"
+  - "knowledge/world/worldgen/**"
   - "knowledge/decisions/0012-disabling-biomes.md"
-  - "knowledge/proposals/worldgen-tuning.md"
-  - "visualizer/biome-picks.json"
-  - "reference/research/*worldgen*"
 ---
 
-# Worldgen lessons
+<!-- Generated from knowledge/lessons/worldgen.md by tools/agents-rules.js; edit knowledge/lessons/worldgen.md instead. -->
 
-Loaded when a worldgen or biome file is opened. One line per lesson: the rule, why, and when it was learned. Remove a lesson only with the author's say-so.
+# Lessons: Worldgen & Biomes
+
+Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). Remove a lesson only with the author's approval.
 
 - Judge a biome's look from saved chunks as well as shots: every desert was mostly grass on top, and it passed as a poor biome through a whole review. Reading region files with Node gives each biome's top blocks in seconds. (2026-11-05)
 - Before claiming what a mod biome's toggle falls back to, read every table it sits in, beaches and rivers too: BOP's wastelands fill land, river and beach slots, and the beach fallback is `minecraft:desert`, so the toggle would have fed `joshua_desert`; a note said "ordinary beaches" until a reviewer read `pickBeachBiomeBOP` (2026-11-18). (2026-11-18)

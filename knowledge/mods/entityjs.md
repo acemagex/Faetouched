@@ -40,11 +40,11 @@ sources:
 
 # Role in the pack
 
-The route for the pack's own mobs ([custom mobs](/proposals/custom-mobs.md), still a draft proposal): EntityJS with goals, movement controls and projectiles borrowed from the installed mob mods, and no Java mod of our own (the author's preference, 2026-11-23). Added to the pack on the author's go-ahead (2026-11-26, B-073), after the B-046 smoke test passed in a separate test instance.[^custom]
+The route for the pack's own mobs ([custom mobs](/world/creatures/custom-mob-engineering.md), still a draft proposal): EntityJS with goals, movement controls and projectiles borrowed from the installed mob mods, and no Java mod of our own (the author's preference, 2026-11-23). Added to the pack on the author's go-ahead (2026-11-26, B-073), after the B-046 smoke test passed in a separate test instance.[^custom]
 
 The smoke test's two mobs moved into the pack with it as the working reference: `kubejs:smoke_flyer` (a flyer with Alex's Mobs' flight controller, a tail hitbox, a telegraph clip and script goals with flags) and `kubejs:raccoon_copy` (a copy of Alex's raccoon). Neither spawns naturally: `/summon` or the spawn egg only. Both register only when Alex's Mobs is loaded. Scripts: [`smoke_entities.js`](../../minecraft/kubejs/startup_scripts/smoke_entities.js) and [`smoke_goals.js`](../../minecraft/kubejs/server_scripts/smoke_goals.js); the flyer's model, animation and texture are placeholders.[^smoke]
 
-The pack's first creature of its own is [the Leshy](/systems/leshy.md) (`faetouched:leshy`, B-213, 2026-12-16).
+The pack's first creature of its own is [the Leshy](/world/creatures/leshy-design.md) (`faetouched:leshy`, B-213, 2026-12-16).
 
 **Traps read in the 1.5.2 source while building it** (2026-12-16): `newGlowingGeoLayer` with no `renderType` draws the layer's texture as a hard cutout, and that texture is the whole body's unless `textureResource` gives another; and there is no setting for a GeckoLib creature's shadow, but its renderer's `shadowRadius`, which EntityJS's access transformer makes public, can be set from `scaleModelForRender`. The layer builders' callbacks are never run on a dedicated server: EntityJS checks the side itself.[^src]
 
@@ -76,5 +76,5 @@ No config files.
 [^src]: `GlowingGeoLayerJS.render` (the cutout default) and `getTextureResource`; `BaseLivingEntityBuilder.newGlowingGeoLayer` (the `FMLLoader.getDist()` check) and `scaleModelForRender`; `EntityRenderer shadowRadius` in the access transformer.
 [^modrinth]: Modrinth project summary for `entityjs`, as stored in reference/mod-meta.json.
 [^meta]: reference/mod-meta.json (dependencies, data namespaces, registry counts, config files), regenerated 2026-11-26.
-[^custom]: [Custom mobs with real mechanics](/proposals/custom-mobs.md): "EntityJS in detail", "Borrowing without a Java mod" and "A smoke test".
+[^custom]: [Custom mobs with real mechanics](/world/creatures/custom-mob-engineering.md): "EntityJS in detail", "Borrowing without a Java mod" and "A smoke test".
 [^smoke]: `prototypes/custom-mobs/smoke-test/README.md`: the two mobs, their placeholders and the checklist.
