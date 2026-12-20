@@ -30,7 +30,7 @@ const { execFileSync } = require('node:child_process')
 
 const DEFAULT_MODS = 'D:/Modding/claude-mods'
 const MARK = /\b(untested|not yet (seen|tested|checked|run|confirmed|verified)|not (seen|tested|checked|run) (in game|live)|unconfirmed|unverified|waits? (on|for) the author|open question|to check in game|still to (run|check|test)|not confirmed|needs? (a|an) (test|check)|awaiting)\b/i
-const SKIP = /(?:^|\/)knowledge\/(?:archive\/|(?:log|lessons-archive|reserve-archive|ideas|lessons)\.md$)/
+const SKIP = /(?:^|\/)knowledge\/(?:archive\/|lessons\/|(?:log|lessons-archive|reserve-archive|ideas|lessons)\.md$)/
 const RARE_SHARE = 0.02
 const STOP = new Set('about after again also because been before being both could does done each from have here into just more most much must never only other over same should since some such than that their them then there these they this those through under until very want were what when where which while will with would your'.split(' '))
 const today = () => new Date().toISOString().slice(0, 10)

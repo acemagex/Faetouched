@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+// test-knowledge-v2: Unit tests for check-knowledge-v2 + gen-knowledge-v2-map,
+// live pilot verification, covers-drift simulation, and v1-vs-v2 token efficiency benchmark.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { validateV2, DEFAULT_PILOT_TARGETS, DEFAULT_LEGACY_FORBIDDEN } = require('./check-knowledge-v2.js');
+const { buildMap, detectDrift } = require('./gen-knowledge-v2-map.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+// Helper to build a minimal valid v2 fixture repo in temp dir
+function makeFixture() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv2-'));
+  const put = (rel, txt) => {
+    const p = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, txt, 'utf8');
+  };
+  put('src/demo.js', 'console.log(1)\n');
+  put('knowledge/demo/index.md', [
+    '---',
+    'title: Demo',
+    'summary: Demo router.',
+    'kind: router',
+    'status: active',
+    'updated: 2026-12-20',
+    '---',
+    '',
+    '# Demo',
+    '',
+    '- [Leaf](leaf.md)',
+  ].join('\n'));
+  put('knowledge/demo/leaf.md', [
+    '---',
+    'title: Leaf',
+    'summary: Concise leaf spec.',
+    'kind: spec',
+    'status: active',
+    'updated: 2026-12-20',
+    'covers:',
+    '  - src/*.js',
+    '---',
+    '',
+    '# Leaf',
+    '',
+    'Present-tense spec.',
+  ].join('\n'));
+  return { dir, put, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
+test('unit: clean fixture passes with 0 errors', () => {
+  const fx = makeFixture();
+  try {
+    const r = validateV2({ root: fx.dir, targets: ['knowledge/demo'] });
+    assert.equal(r.ok, true, r.errors.join('\n'));
+  } finally { fx.cleanup(); }
+});
+
+test('unit: catches YAML sources wall, deprecated status, oversized leaf, missing router link, deep nesting, dead covers, and suite lore leak', () => {
+  const fx = makeFixture();
+  try {
+    // 1. YAML sources wall + deprecated status
+    fx.put('knowledge/demo/bad.md', '---\ntitle: Bad\nsummary: Bad\nkind: spec\nstatus: deprecated\nupdated: 2026-12-20\nsources:\n  - a\n---\n\n' + 'x'.repeat(17000));
+    // 2. Depth 4 nesting (knowledge/a/b/c/d/too-deep.md)
+    fx.put('knowledge/a/b/c/d/too-deep.md', '---\ntitle: Deep\nsummary: Deep\nkind: spec\nstatus: active\nupdated: 2026-12-20\ncovers:\n  - does/not/exist/**\n---\n\nhi');
+    // 3. Suite lore leak
+    fx.put('suite/sample/docs/index.md', '---\ntitle: Sample\nsummary: Standalone\nkind: router\nstatus: active\nupdated: 2026-12-20\n---\n\nMentions Faetouched lore.');
+    const r = validateV2({ root: fx.dir, targets: ['knowledge/demo', 'knowledge/a', 'suite/sample/docs'] });
+    assert.equal(r.ok, false);
+    const joined = r.errors.join('\n');
+    assert.match(joined, /forbidden YAML 'sources:' wall/);
+    assert.match(joined, /invalid live status 'deprecated'/);
+    assert.match(joined, /exceeds spec hard cap/);
+    assert.match(joined, /router omits child file 'bad.md'/);
+    assert.match(joined, /directory depth 4 exceeds max 3/);
+    assert.match(joined, /covers glob matches 0 files/);
+    assert.match(joined, /leaks pack-specific term/);
+  } finally { fx.cleanup(); }
+});
+
+test('integration: live world + suite/tendon + ADRs 0011/0012/0016 pass v2 validation with 0 errors and 0 grandfathered', () => {
+  const r = validateV2({ root: ROOT, targets: DEFAULT_PILOT_TARGETS, legacyForbidden: DEFAULT_LEGACY_FORBIDDEN });
+  assert.equal(r.ok, true, 'Validation errors:\n' + r.errors.join('\n'));
+  assert.ok(r.stats.files >= 25, 'expected >=25 canonical v2 pilot docs, got ' + r.stats.files);
+  assert.ok(r.stats.coversMatched >= 300, 'expected >=300 real repo files bound by covers:, got ' + r.stats.coversMatched);
+});
+
+test('integration: covers-drift pinpoints exact affected docs + transitive used_by backlinks', () => {
+  const map = buildMap(ROOT);
+  // Scenario A: Editing a Tendon Java solver file
+  const dTendon = detectDrift(map, ['suite/tendon/src/main/java/dev/acemagex/tendon/core/Walker.java']);
+  const directTendon = dTendon.direct.map((x) => x.doc);
+  assert.ok(directTendon.includes('suite/tendon/docs/index.md'));
+  assert.ok(directTendon.includes('suite/tendon/docs/architecture.md'));
+  assert.ok(dTendon.transitive.includes('knowledge/world/creatures/leshy-design.md'), 'expected Leshy doc in transitive used_by');
+
+  // Scenario B: Editing a biome injector file
+  const dBiome = detectDrift(map, ['minecraft/kubejs/data/faetouched/lithostitched/biome_injector/retarget_forest.json']);
+  const directBiome = dBiome.direct.map((x) => x.doc);
+  assert.ok(directBiome.includes('knowledge/world/worldgen/biomes-and-injectors.md'));
+  assert.ok(directBiome.includes('knowledge/decisions/0012-disabling-biomes.md'));
+
+  // Scenario C: Editing Leshy leap script triggers BOTH the Leshy spec and KubeJS lessons!
+  const dLeshy = detectDrift(map, ['minecraft/kubejs/server_scripts/faetouched_leshy_leap.js']);
+  assert.deepEqual(dLeshy.direct.map((x) => x.doc), [
+    'knowledge/lessons/kubejs.md',
+    'knowledge/world/creatures/leshy-design.md',
+  ]);
+});
+
+test('benchmark: v2 fractal retrieval reads far fewer bytes than v1 monoliths for 6 real tasks', () => {
+  const arch = (f) => fs.statSync(path.join(ROOT, 'knowledge/archive/pilot-v1-world', f)).size;
+  const v2 = (rel) => fs.statSync(path.join(ROOT, rel)).size;
+  const llmsBytes = fs.existsSync(path.join(ROOT, 'knowledge/world/llms-pilot.txt'))
+    ? fs.statSync(path.join(ROOT, 'knowledge/world/llms-pilot.txt')).size
+    : 4500;
+
+  const scenarios = [
+    {
+      task: 'Find Boss Area Guardian rules (radius, depth cap, tree felling)',
+      v1Files: ['mobs.md', 'leshy.md'],
+      v2Files: ['knowledge/world/creatures/guardians.md'],
+    },
+    {
+      task: 'Check Lithostitched injector priority stack & pool caveat',
+      v1Files: ['0012-disabling-biomes.md', 'worldgen.md', 'fae-glades.md'],
+      v2Files: ['knowledge/world/worldgen/biomes-and-injectors.md'],
+    },
+    {
+      task: 'Learn how to add a Tendon IK creature file + render traps',
+      v1Files: ['tendon.md', 'leshy.md'],
+      v2Files: ['suite/tendon/docs/index.md', 'suite/tendon/docs/data-formats.md'],
+    },
+    {
+      task: 'Check Dynamic Trees structure avoidance + 10 pack structure rules',
+      v1Files: ['structure-placement.md', '0016-structure-keep-list.md'],
+      v2Files: ['knowledge/world/structures/tools-and-rules.md'],
+    },
+    {
+      task: 'Check Leshy skeleton pivots & palm windows for IK debugging',
+      v1Files: ['leshy.md', 'tendon.md'],
+      v2Files: ['knowledge/world/creatures/leshy-rig-and-ik.md'],
+    },
+    {
+      task: 'Look up folklore models for the 7 plotline cast members',
+      v1Files: ['fae-creatures.md'],
+      v2Files: ['knowledge/world/creatures/candidates.md'],
+    },
+  ];
+
+  console.log('\n=== ACCESS & TOKEN EFFICIENCY BENCHMARK (v1 vs v2) ===');
+  for (const s of scenarios) {
+    const before = s.v1Files.reduce((sum, f) => sum + arch(f), 0);
+    const after = llmsBytes + s.v2Files.reduce((sum, f) => sum + v2(f), 0);
+    const pct = (((before - after) / before) * 100).toFixed(0);
+    console.log(`  ${s.task}`);
+    console.log(`    v1: ${(before / 1024).toFixed(1)} KB (${s.v1Files.length} files) -> v2 (incl. map): ${(after / 1024).toFixed(1)} KB (${s.v2Files.length} leaf)  [${pct}% smaller]`);
+    assert.ok(after < before, `expected v2 smaller for "${s.task}"`);
+  }
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+  try {
+    fn();
+    console.log('ok   ' + name);
+  } catch (e) {
+    failed++;
+    console.error('FAIL ' + name + '\n     ' + e.message);
+  }
+}
+if (failed) process.exit(1);
+console.log(`\nall ${tests.length} knowledge-v2 tests passed`);

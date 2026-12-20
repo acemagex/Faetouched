@@ -5,12 +5,13 @@ okf_version: "0.2"
 # Start Here
 
 * [Now](now.md) - Executive snapshot of current focus; live work tracking lives on GitHub Issues and the Project board.
-* [Lessons](lessons.md) - Active tool quirks and rules that apply across sessions.
+* [Lessons](lessons/index.md) - Categorized tool, pack, and domain traps (core always-loaded + path-scoped + archive).
 * [Log](log.md) - Recent knowledge changes (2026 Q4 archive in [archive/log-2026-q4.md](archive/log-2026-q4.md)).
 
 # Design & Systems
 
 * [Design](design/) - Vision, design pillars, progression, and theme.
+* [World](world/index.md) - Worldgen, biomes/injectors, dimensions, structures, creatures, boss guardians, and folklore.
 * [Systems](systems/) - How Faetouched's pack-level mechanics work today (present tense).
 * [Scripting APIs](apis/) - Pack scripting hooks, MBD2 formats, and suite contracts (migrating to `suite/<mod>/docs/`).
 

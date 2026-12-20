@@ -33,7 +33,7 @@ sources:
 
 A library needed by [bettercaves](/archive/mods-legacy/bettercaves.md), [betterendisland](/archive/mods-legacy/betterendisland.md), [betterfortresses](/archive/mods-legacy/betterfortresses.md), [paxi](/archive/mods-legacy/paxi.md), [yungsbridges](/archive/mods-legacy/yungsbridges.md) and [yungscavebiomes](/archive/mods-legacy/yungscavebiomes.md).[^meta]
 
-It is also the engine of the pack's own jigsaw structures (`yungsapi:yung_jigsaw`, written by `tools/structure-dev.js wire`; [Structure Dev](/playbooks/structure-dev.md)). What the pack uses or can use, all detailed in [Structure placement](/apis/structure-placement.md), "YUNG's API":[^jar][^research]
+It is also the engine of the pack's own jigsaw structures (`yungsapi:yung_jigsaw`, written by `tools/structure-dev.js wire`; [Structure Dev](/playbooks/structure-dev.md)). What the pack uses or can use, all detailed in [Structure placement](/world/structures/tools-and-rules.md), "YUNG's API":[^jar][^research]
 
 - `enhanced_terrain_adaptation` instead of vanilla's (never both): `yungsapi:none`, `carved_top_no_beard_small` and `_large`, or `yungsapi:custom` (`kernel_size`, `kernel_distance`, `top`, `bottom`, optional `bottom_offset`, `padding`, `aquifer_override` with `yungsapi:solidify`), on the structure or per piece. Undocumented online; everything is from the bytecode.
 - Piece rules (`max_count`, depth limits, `is_priority`, `ignore_bounds`, `deadend_pool`, conditions such as `altitude`, `biome`, `piece_in_range`) and `enhanced_random_spread` placement with an exclusion zone.

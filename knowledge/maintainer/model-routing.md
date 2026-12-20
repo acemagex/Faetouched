@@ -145,7 +145,7 @@ Model-router 0.5.0 redesigned the meter: one line chart of usage over time.
 
 # Budgets, scheduled runs and briefs
 
-Moved here from [lessons](/lessons.md) on 2026-11-19 (B-038); the lessons file points here.
+Moved here from [lessons](/lessons/index.md) on 2026-11-19 (B-038); the lessons file points here.
 
 - **The Fable meter:** "Weekly - Fable" counts against the Fable allowance, not the week: item F8 cost 35% there and 18% on the weekly meter, so a 45% stop line meant to be half the cap stopped runs at about a quarter. A scheduled Fable task's idle starts cost about 0.8% each. Check one item's cost on both meters before gating on either. (2026-11-12) Summed per-session costs undercount: the 14 Fable-week items' own figures added up to about 155% of one Fable allowance while two allowances were used to 99%, since idle starts belong to no item and each session measures only from its own start ([the review](../../reference/research/2026-11-13-fable-week-review.md), 2026-11-13).
 - **Resetting:** time a one-off usage reset by the meter it restores, not by the 5-hour window, which refills on its own: resetting at 85% Fable wastes the unspent 15%. Reset when the Fable meter is actually full. The reset also cleared the weekly all-models meter (51% to 5%). (2026-11-12)
@@ -207,7 +207,7 @@ The author's Google AI Pro plan runs through Google Antigravity: the desktop app
 
 # Creative work on Gemini
 
-[Decision 0015](/decisions/0015-creative-work-on-gemini.md) (B-066, the author's call, 2026-11-25): Gemini 4 Neon at XHigh is the first choice for work with no ground truth that wants creative taste, whatever Claude's meter says. **The test:** if a script, a dump or the game can say the result is right, the work stays on Claude; if only the author's eye can, it goes to Gemini.
+[Decision 0015](/archive/decisions/0015-creative-work-on-gemini.md) (B-066, the author's call, 2026-11-25): Gemini 4 Neon at XHigh is the first choice for work with no ground truth that wants creative taste, whatever Claude's meter says. **The test:** if a script, a dump or the game can say the result is right, the work stays on Claude; if only the author's eye can, it goes to Gemini.
 
 `node tools/agy.js creative <writer|critic|artist> <brief.md> [--title <text>] [--timeout <minutes>] [--dry-run]` starts a read-only run on `gemini-4-neon-xhigh` (the `creative` route in `.claude/agy-routes.json`; 45 minutes by default, at most 120). The reply is the deliverable, printed whole up to 30,000 characters and kept in `.claude/handoffs/`. `runs` lists these runs as `creative`.
 

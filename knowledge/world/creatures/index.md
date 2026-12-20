@@ -1,0 +1,38 @@
+---
+title: Creatures
+summary: Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
+kind: router
+status: active
+updated: 2026-12-20
+depends_on:
+  - knowledge/decisions/0011-fae-and-fantasy-mobs.md
+  - suite/tendon/docs/index.md
+relates_to:
+  - knowledge/world/index.md
+  - knowledge/world/folklore/index.md
+  - knowledge/playbooks/cascadeur.md
+  - knowledge/playbooks/blockbench.md
+---
+
+# Creatures
+
+Covers all living mobs in Faetouched: curated third-party mob mods, territorial boss Guardians, how custom mobs are built on EntityJS + GeckoLib + Tendon, and the pack's flagship custom creature (`faetouched:leshy`).
+
+## Invariants
+
+- **Every custom mob must pass the 6-point Engagement Checklist:** a verb beyond attacking, a readable telegraph & opening, a unique drop or service, a distinct niche, a non-combat interaction rule, and stacked small behaviours (never a reskinned zombie).
+- **EntityJS + Scripts backed by custom `suite/` mods (author call, 2026-12-19):** Each custom mob is built with EntityJS 1.5.x + KubeJS scripts (borrowed mod goals, flagged `CustomGoal`s, fight logic) while utilizing the pack's custom standalone Java mods (such as [Tendon](../../../suite/tendon/docs/index.md) for IK and future Instinct for state-tree pathfinding).
+- **Segmented multipart bodies & burrowing are out of scope** (author call, 2026-11-23).
+- **Folklore names & open global traditions:** Custom creatures keep recognizable folklore names and may draw from any global tradition (author call, 2026-12-16).
+- **Bosses are territorial Area Guardians:** Boss/miniboss mobs lock block editing in their territory until defeated ([Guardians](guardians.md)).
+
+## Topic Leaves
+
+| File | Kind | Read when you need... |
+|---|---|---|
+| [Roster & Spawns](roster-and-spawns.md) | spec | 432-mob breakdown across 20 mods, Twilight/Mowzie's/Alex's curation boundaries, and B-022 spawn tasks |
+| [Territorial Guardians](guardians.md) | spec | Boss/miniboss territory protection, depth caps, tree-felling, chunk persistence, and regen rules (B-227) |
+| [Custom Mob Engineering](custom-mob-engineering.md) | reference | EntityJS 1.5.x API, flagged script goals, borrowable mod goals/navigators/projectiles, `createCustom` bases, and the 21-archetype mechanics menu |
+| [The Leshy: Design & Locomotion](leshy-design.md) | spec | `faetouched:leshy` gaits, speeds, pace transitions, pose-adaptive hitbox, leap plan, fight moves, sensing, and export pipeline |
+| [The Leshy: Rig, IK & Tests](leshy-rig-and-ik.md) | reference | Exact skeleton bone pivots, palm/sole gait windows, glowmask blending, Tendon IK contract, and `M1`/`M2` test suite |
+| [Creature Candidates](candidates.md) | proposal | Priority shortlist by pack role, plotline cast folklore models, implementation costs, and open creature questions |

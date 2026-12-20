@@ -9,7 +9,7 @@ status: stable
 
 # Mod catalog
 
-Enabled mods: **280** | Disabled mods: **5** | Curated deep-dive notes: **67**
+Enabled mods: **280** | Disabled mods: **5** | Curated deep-dive notes: **66**
 
 Mods with bespoke pack configuration, KubeJS integration, or custom mechanics link to their curated notes in `knowledge/mods/`.
 
@@ -270,7 +270,7 @@ Mods with bespoke pack configuration, KubeJS integration, or custom mechanics li
 | [Supplementaries](../mods/supplementaries.md) | `supplementaries` | 1.21.1-4.1.7 | modrinth |
 | Supplementaries Squared | `suppsquared` | 1.21-1.2.18 | modrinth |
 | Surveyor Map Framework | `surveyor` | 1.2.4+1.21 | modrinth |
-| [Tendon](../mods/tendon.md) | `tendon` | 0.3.1 | manual |
+| Tendon | `tendon` | 0.3.1 | manual |
 | [TerraBlender](../mods/terrablender.md) | `terrablender` | 4.1.0.8 | modrinth |
 | [Terralith](../mods/terralith.md) | `terralith` | 2.6.2 | modrinth |
 | Terralith: No Structures | `terralith_no_structures` | 1.1 | modrinth |

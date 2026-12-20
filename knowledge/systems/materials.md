@@ -89,7 +89,7 @@ Eight Factorio-style lines that feed each other across the stages: the Bloom Roa
 # Ore Growth and Ore Excavation
 
 - **Ore Growth** 1.2.0 has NeoForge builds for 1.21 and 1.21.1. Recipe type `oregrowth:ore_growth`: a base block, up to 4 growth stages, spawn and growth chances, and drops per stage or from a loot table; datapacks can override its 137 built-in recipes. It needs two libraries by its author and is All Rights Reserved. It ships a JEI plugin, not an EMI one; EMI shows JEI plugins while JEI is installed: the game log of 2026-11-23 shows EMI loading JEI plugins through JEMI. Ore Growth's own category isn't installed, so it hasn't been looked at in EMI.[^oregrowth]
-- The draft's split: Ore Growth is the renewable garden for stages 1 to 3 (bog iron, selenite, tin, silver, salt; adamant grows only in stage 4); Ore Excavation veins are the bulk supply for stages 3 and 4, 16 veins restricted by biome tags. Those tags need custom definitions once the biome mods are chosen ([worldgen](/systems/worldgen.md)).
+- The draft's split: Ore Growth is the renewable garden for stages 1 to 3 (bog iron, selenite, tin, silver, salt; adamant grows only in stage 4); Ore Excavation veins are the bulk supply for stages 3 and 4, 16 veins restricted by biome tags. Those tags need custom definitions once the biome mods are chosen ([worldgen](/world/worldgen/index.md)).
 
 # Rework it implies
 

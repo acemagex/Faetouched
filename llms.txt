@@ -16,6 +16,28 @@
 
 - [Faetouched vision](knowledge/design/vision.md): Pitch, story, stages, audience and pillars from the vision interview (B-003): an engineer trapped in the realm of the fae, a builder track and an...
 
+## World Domain (v2)
+
+- [Custom Creature Candidates](knowledge/world/creatures/candidates.md): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature...
+- [Custom Mob Engineering](knowledge/world/creatures/custom-mob-engineering.md): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement...
+- [Territorial Boss Guardians](knowledge/world/creatures/guardians.md): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese...
+- [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and...
+- [The Leshy: Skeleton, Tendon IK & Tests](knowledge/world/creatures/leshy-rig-and-ik.md): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for...
+- [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022).
+- [Folklore Creatures: Courts, Celtic & British](knowledge/world/folklore/creatures-celtic-british.md): 116 folklore fae entries covering courts, hosts, Ireland, Scotland, Isle of Man, Wales, Cornwall, Brittany, and England.
+- [Folklore Creatures: Northern, Eastern, Southern & Global](knowledge/world/folklore/creatures-europe-and-world.md): 135 folklore fae entries covering Scandinavia, Germanic lands, Slavic/Baltic/Finnic, Southern/Alpine Europe, Greece, and global traditions.
+- [Folklore Creatures: Named Rulers, Heroes & Literary Fae](knowledge/world/folklore/creatures-named-figures.md): 47 named folklore and public-domain literary figures suitable as nobility, rulers, patrons, and boss inspirations.
+- [Folklore Places: Courts, Markets, Hearths, Haunts & Realms](knowledge/world/folklore/places-courts-and-haunts.md): Folklore locations for fairy courts, dusk markets, processions, hearth spirits, hostile ruins, shifting structures, and otherworlds.
+- [Folklore Places: Thresholds, Rings, Hollow Hills & Forts](knowledge/world/folklore/places-thresholds-and-earth.md): Folklore locations for gateways, fairy rings, dancing grounds, hollow hills, mounds, ringforts, and standing stones.
+- [Folklore Places: Woods, Waters, Seas & Underground](knowledge/world/folklore/places-wilds-and-waters.md): Folklore locations for sacred trees, groves, gardens, wells, rivers, phantom islands, drowned cities, mines, and subterranean halls.
+- [Custom Structure Candidates](knowledge/world/structures/candidates.md): Pack-specific story and system structures, fae counterparts for ADR 0016 disabled structures, 12-item priority shortlist, and open design questions.
+- [Structure Placement & Terrain Physics](knowledge/world/structures/placement-and-terrain.md): How 1.21.1 jigsaw structures meet terrain — chunk generation order, Beardifier kernel reach and 116-block cap, heightmaps, projection, and water.
+- [Structure Tools, Trees & Pack Rules](knowledge/world/structures/tools-and-rules.md): Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack...
+- [Biomes & Lithostitched Injectors](knowledge/world/worldgen/biomes-and-injectors.md): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
+- [Dimensions](knowledge/world/worldgen/dimensions.md): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.
+- [Fae Glades & Wandering Side Quests](knowledge/world/worldgen/fae-glades.md): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
+- [Worldgen Tuning Ladder](knowledge/world/worldgen/tuning-ladder.md): 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise.
+
 ## Pack Systems
 
 - [Contracts](knowledge/systems/contracts.md): Deals with the fae as FTB Quests quests that grant AStages stages, with mutually exclusive questlines; what the mods support, the exploits and their...
@@ -25,36 +47,44 @@
 - [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/systems/gases/machines-and-gear.md): Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, Heddle medium bridge, and art list.
 - [Gases — Reactions, Bleaching & Vibrations](knowledge/systems/gases/reactions.md): Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
 - [Gases — Testing & Open Items](knowledge/systems/gases/testing-and-open-items.md): In-game /gas and /gas debug test rig reference, stub mutant-control workflow, remaining in-game verifications, and open design questions.
-- [The Leshy](knowledge/systems/leshy.md): The pack's first creature of its own, a five-block forest lord: what its body is made of, how its files are made from the Blockbench project, how it...
 - [Materials](knowledge/systems/materials.md): Pack metals and material chains: cold-iron spine, 184-entry catalogue, eight backbone chains, and the first 15-metal / 13-ore pack slice (B-017).
 - [The merchant](knowledge/systems/merchant.md): The fae merchant of stage 2, who ferries human-world components for the player's products: NPC implementation options, calling and dismissing him,...
-- [Mobs](knowledge/systems/mobs.md): Catalogue of 432 non-misc pack mob entity types across 20 mods with dimension spawns, overlaps, and visualizer 3D model/animation extraction (B-042).
 - [Processing techniques](knowledge/systems/processing-techniques.md): The author's catalogue of 44 processing techniques for material chains: each a chain of recipe types and scripted steps with its own requirements,...
 - [Profession palette](knowledge/systems/profession-palette.md): The palette of the professions design set aside on 2026-11-21, kept for reuse (see Profession principles): the shared core of all 45 primary tiers (the...
 - [Profession principles](knowledge/systems/profession-principles.md): The reusable work of the professions design of 2026-11-17 to 21, kept to be cited after the author set it aside as a plan (2026-11-21): its rules...
 - [Professions](knowledge/systems/professions.md): Current profession questline direction: incremental quests built from catalogued parts (archived B-065 visualizer tab), keeping reusable rules in...
 - [Stock Demand](knowledge/systems/stock-demand.md): Rotating market system paying Numismatics currency for demanded goods with oversupply price decay, built via a KubeJS intake block.
-- [Worldgen](knowledge/systems/worldgen.md): Overworld, Nether, and End terrain/biome mapping for Faerie, including applied overworld biome picks (decision 0012), mod conflicts, and test plan.
 
 ## Architectural Decisions (ADRs)
 
-- [0001 Instance folder is the project root](knowledge/decisions/0001-instance-folder-is-project-root.md): The Prism instance folder doubles as the git repository; no move to D:.
-- [0002 Knowledge base uses OKF 0.2](knowledge/decisions/0002-okf-knowledge-base.md): Design and reference knowledge live in an Open Knowledge Format bundle.
-- [0003 Factories use Modular Machinery Reborn](knowledge/decisions/0003-factories-use-mmr.md): MMR and MMR Create over Custom Machinery, for EMI support and kinetic power (superseded by 0013, 2026-11-20).
-- [0004 Mod manifest from Prism's metadata](knowledge/decisions/0004-mod-manifest-from-prism-index.md): Track mods/.index and a generated mod list instead of jars; packwiz deferred.
-- [0005 Model routing through a project mod](knowledge/decisions/0005-model-routing-mod.md): A project-scoped Claude Code mod keeps the delegator on Opus 5.5 and routes subagents by task, adapting to quality signals (never to usage, since...
-- [0006 Knowledge tooling and companion as reusable mods](knowledge/decisions/0006-knowledge-and-companion-mods.md): OKF tooling (pointers, ID guard, /verify-concept, staleness and bookkeeping checks) and the companion avatar are built as project-agnostic mods,...
-- [0007 Shared mods repository and hardening](knowledge/decisions/0007-shared-mods-repository.md): The mods moved to acemagex/claude-mods and are configured per project; the nine weak points of the first architecture review were resolved.
-- [0008 Commit gate and session meter](knowledge/decisions/0008-commit-gate-and-session-meter.md): Big commits by Claude are blocked in the pre-commit hook until a reviewer passes them; the router's change note became accurate, and a session meter...
-- [0009 Session integrity](knowledge/decisions/0009-session-integrity.md): Every session starts by checking the handoff against git, installed mods and tool health; checks report ok, failed or unknown; now.md stays short and...
-- [0010 Pack visualizer](knowledge/decisions/0010-pack-visualizer.md): Build a local React/Vite web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data.
-- [0011 Fae and fantasy mobs](knowledge/decisions/0011-fae-and-fantasy-mobs.md): The pack's creatures come from Twilight Forest (fae-fit mobs only), Mowzie's Mobs (three mobs), Longwings and, since 2026-11-20, Alex's Mobs, Alex's...
-- [0012 Disabling biomes](knowledge/decisions/0012-disabling-biomes.md): Approved by the author and applied: 165 biomes off, 82 by each mod's own toggle and 83 by Lithostitched injectors that choose what fills each slot...
-- [0013 Factories use Multiblocked2](knowledge/decisions/0013-factories-use-mbd2.md): Multiblocked2 replaces Modular Machinery Reborn and MMR Create, for state-driven models and animation; supersedes 0003.
-- [0014 A self-updating tester pack on packwiz](knowledge/decisions/0014-tester-pack-on-packwiz.md): Friends test the pack through a Prism instance that syncs a packwiz release before every launch; the release is built from a commit by...
-- [0015 Creative work on Gemini Neon XHigh](knowledge/decisions/0015-creative-work-on-gemini.md): Routes ground-truth-free creative work (story, dialogue, creative proposal reviews, art drafts) to Gemini Neon XHigh via tools/agy.js creative.
-- [0016 Structure keep list](knowledge/decisions/0016-structure-keep-list.md): Disables all pack structures except the 40-structure keep list and removes strongholds until a player-earned End route replaces them.
-- [0017 The pack's own fix mod](knowledge/decisions/0017-faetouched-fixes.md): Houses pack-specific compat mixins in fixes/ (Faetouched Fixes), each gated to tested target mod versions with its own toggle.
+- [0001 Instance Folder Is Project Root](knowledge/decisions/0001-instance-folder-is-project-root.md): Keep the Prism Launcher instance folder as the git repository root rather than moving the pack to D: with a directory junction.
+- [0004 Mod Manifest From Prism Metadata](knowledge/decisions/0004-mod-manifest-from-prism-index.md): Track Prism's mods/.index/*.pw.toml metadata and a generated reference/modlist.csv instead of committing 500 MB of mod jars.
+- [0005 Model Routing Through a Reusable Plugin](knowledge/decisions/0005-model-routing-mod.md): Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).
+- [0006 Knowledge Tooling and Companion as Reusable Plugins](knowledge/decisions/0006-knowledge-and-companion-mods.md): Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json.
+- [0007 Shared Plugins Repository and Hardening](knowledge/decisions/0007-shared-mods-repository.md): Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.
+- [0008 Commit Gate and Session Meter](knowledge/decisions/0008-commit-gate-and-session-meter.md): Local pre-commit guard against accidental direct main commits plus per-agent usage meter; GitHub PRs and CI are now the primary equal merge gate.
+- [0009 Session Integrity](knowledge/decisions/0009-session-integrity.md): Verify git, plugins, and tool health automatically at session start, treat unknown checks as unknown (never passed), and avoid manual handoff rituals.
+- [0010 Pack Visualizer](knowledge/decisions/0010-pack-visualizer.md): Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data.
+- [0011 Fae and Fantasy Mobs](knowledge/decisions/0011-fae-and-fantasy-mobs.md): Source Faerie's mobs from curated Twilight Forest, Mowzie's Mobs, Longwings, Alex's Mobs/Caves, and Zombie Awareness; reject Feywild and Born in Chaos.
+- [0012 Disabling Biomes](knowledge/decisions/0012-disabling-biomes.md): Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.
+- [0013 Factories Use Multiblocked2](knowledge/decisions/0013-factories-use-mbd2.md): Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to planned Hand and Hearth.
+- [0014 Self-Updating Tester Pack on Packwiz](knowledge/decisions/0014-tester-pack-on-packwiz.md): Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack.
+- [0016 Structure Keep List](knowledge/decisions/0016-structure-keep-list.md): Disable all pack structures except 40 kept landmarks, remove Strongholds and wild Waystones, and track lost structure-only mobs and items for replacement.
+- [0017 Faetouched Fixes Compat Mod](knowledge/decisions/0017-faetouched-fixes.md): House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles.
+- [0018 Knowledge v2 Bounded-Fractal Architecture](knowledge/decisions/0018-knowledge-v2-fractal-architecture.md): Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized...
+- [0019 Equal Agent Parity and Universal PR Workflow](knowledge/decisions/0019-equal-agent-parity.md): Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow.
+
+## Lessons (Categorized)
+
+- [Lessons: Agent Tools & Workflows](knowledge/lessons/agent-tools.md): Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.
+- [Lessons: Knowledge Base & Verification](knowledge/lessons/knowledge.md): Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.
+- [Lessons: KubeJS 7 & Gas Stubs](knowledge/lessons/kubejs.md): Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and gas stub test traps.
+- [Lessons: Node Tools & Scripts](knowledge/lessons/node-tools.md): Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.
+- [Lessons: Modpack & Registry Traps](knowledge/lessons/pack.md): Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.
+- [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
+- [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
+- [Lessons: Pack Visualizer](knowledge/lessons/visualizer.md): Path-scoped Vite, ELK worker, d3-zoom, React Flow, Tailwind watch, and worktree type-checking traps.
+- [Lessons: Worldgen & Biomes](knowledge/lessons/worldgen.md): Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps.
 
 ## Custom Mod Suite Docs
 
@@ -88,13 +118,8 @@
 
 - [The branching plotline](knowledge/proposals/branching-plotline.md): A full plot inside the vision's four stages (F6): a cast of five nobles and two rulers with wants, and ten choice points where the player takes one...
 - [What the builder track is in play](knowledge/proposals/builder-track.md): Pillar 1 has no system concept.
-- [Custom mobs with real mechanics](knowledge/proposals/custom-mobs.md): What the pack can build for its own mobs (models, animation, behaviour) and how to keep them as engaging as Alex's Mobs.
 - [How exclusive choices would work](knowledge/proposals/exclusive-choices.md): How to build "choose A or B, never both, many times, then everything at the end" (F5).
-- [Fae creatures and characters, a glossary of candidates](knowledge/proposals/fae-creatures.md): A glossary of 298 fae creatures, characters and groups from folklore and fairy literature (Gaelic, Brythonic, English, Norse and Germanic, Slavic,...
-- [Fae glades and wandering side quests](knowledge/proposals/fae-glades.md): A custom fae glade biome placed as patches inside chosen host biomes (Lithostitched replace_partially on a host tag), with its own sky, flowers, mobs...
-- [Fae places and structures, a glossary of candidates](knowledge/proposals/fae-places.md): A glossary of about 220 places and structures from fae folklore and fairy literature (Irish, Scottish, Welsh, Cornish, Manx, English, Breton and...
 - [Gas logging and a gas mod](knowledge/proposals/gas-mod.md): Evaluates three ways to integrate gases with AgriCraft crops; keeps KubeJS gases acting through soil while using AgriCraft fluid logging for liquid crops.
-- [New uses for the Nether, End and Twilight Forest content](knowledge/proposals/nether-end-twilight-uses.md): What to do with Better Nether, Better End and Twilight Forest content (F7).
 - [How the player moves between stages](knowledge/proposals/progression-gating.md): What gates each of the vision's four stages, and whether progress is world-wide, per player or per team.
 - [A data-driven recipe pipeline](knowledge/proposals/recipe-pipeline.md): Data-driven recipe, tag, and name generator (F9) proven on all 105 metal chain recipes with faetouched: IDs; awaiting one in-game round trip.
 - [The market, defined and buildable](knowledge/proposals/stock-demand-market.md): Every Stock Demand mechanic specified against the installed jars (F2), with a simulator and a prototype.
@@ -104,7 +129,6 @@
 - [The systems suite: the gameplan](knowledge/proposals/systems-suite-gameplan.md): The pack's own mods as the author settled them on 2026-11-30, converged over two rounds of independent analysis by Gemini Neon XHigh and Claude Fable...
 - [The systems suite: enchanting, metal qualia, repair and lining, alchemy, the Carpenter, equipment building](knowledge/proposals/systems-suite.md): The author's request of 2026-11-30 merged from two independent research proposals (Gemini Neon XHigh, Claude Fable 5.2).
 - [Textiles, from fibre to magical cloth](knowledge/proposals/textiles.md): Author textile-processing design (2026-11-29) covering layered retting, scutching, silkworms, sea silk, Jacquard looms, bleaching, and graded cloth data.
-- [How far worldgen can be tuned](knowledge/proposals/worldgen-tuning.md): A ladder of worldgen control from world shape to one feature in one biome: what the installed mods reach, what is plain datapack, and what needs a new mod.
 
 ## Reference & Machine-Readable Data
 

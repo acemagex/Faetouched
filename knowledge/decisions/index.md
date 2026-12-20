@@ -1,21 +1,38 @@
+---
+title: Architectural Decisions (ADRs)
+summary: Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
+kind: router
+status: active
+updated: 2026-12-20
+---
+
 # Architectural Decisions (ADRs)
 
-Immutable records of what was chosen, why, and when to revisit.
+Active records of what was chosen, why, alternatives rejected, and when to revisit. Live `knowledge/decisions/` holds **active decisions only** — superseded or retired ADRs move to `knowledge/archive/decisions/` and are listed at the bottom below.
 
-* [0001 Instance folder is the project root](0001-instance-folder-is-project-root.md) - The Prism instance folder doubles as the git repository; no move to D:.
-* [0002 Knowledge base uses OKF 0.2](0002-okf-knowledge-base.md) - Design and reference knowledge live in an Open Knowledge Format bundle.
-* [0003 Factories use Modular Machinery Reborn](0003-factories-use-mmr.md) - MMR and MMR Create over Custom Machinery, for EMI support and kinetic power (superseded by 0013, 2026-11-20).
-* [0004 Mod manifest from Prism's metadata](0004-mod-manifest-from-prism-index.md) - Track mods/.index and a generated mod list instead of jars; packwiz deferred.
-* [0005 Model routing through a project mod](0005-model-routing-mod.md) - A project-scoped Claude Code mod keeps the delegator on Opus 5.5 and routes subagents by task, adapting to quality signals (never to usage, since...
-* [0006 Knowledge tooling and companion as reusable mods](0006-knowledge-and-companion-mods.md) - OKF tooling (pointers, ID guard, /verify-concept, staleness and bookkeeping checks) and the companion avatar are built as project-agnostic mods,...
-* [0007 Shared mods repository and hardening](0007-shared-mods-repository.md) - The mods moved to acemagex/claude-mods and are configured per project; the nine weak points of the first architecture review were resolved.
-* [0008 Commit gate and session meter](0008-commit-gate-and-session-meter.md) - Big commits by Claude are blocked in the pre-commit hook until a reviewer passes them; the router's change note became accurate, and a session meter...
-* [0009 Session integrity](0009-session-integrity.md) - Every session starts by checking the handoff against git, installed mods and tool health; checks report ok, failed or unknown; now.md stays short and...
-* [0010 Pack visualizer](0010-pack-visualizer.md) - Build a local React/Vite web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data.
-* [0011 Fae and fantasy mobs](0011-fae-and-fantasy-mobs.md) - The pack's creatures come from Twilight Forest (fae-fit mobs only), Mowzie's Mobs (three mobs), Longwings and, since 2026-11-20, Alex's Mobs, Alex's...
-* [0012 Disabling biomes](0012-disabling-biomes.md) - Approved by the author and applied: 165 biomes off, 82 by each mod's own toggle and 83 by Lithostitched injectors that choose what fills each slot...
-* [0013 Factories use Multiblocked2](0013-factories-use-mbd2.md) - Multiblocked2 replaces Modular Machinery Reborn and MMR Create, for state-driven models and animation; supersedes 0003.
-* [0014 A self-updating tester pack on packwiz](0014-tester-pack-on-packwiz.md) - Friends test the pack through a Prism instance that syncs a packwiz release before every launch; the release is built from a commit by...
-* [0015 Creative work on Gemini Neon XHigh](0015-creative-work-on-gemini.md) - Routes ground-truth-free creative work (story, dialogue, creative proposal reviews, art drafts) to Gemini Neon XHigh via tools/agy.js creative.
-* [0016 Structure keep list](0016-structure-keep-list.md) - Disables all pack structures except the 40-structure keep list and removes strongholds until a player-earned End route replaces them.
-* [0017 The pack's own fix mod](0017-faetouched-fixes.md) - Houses pack-specific compat mixins in fixes/ (Faetouched Fixes), each gated to tested target mod versions with its own toggle.
+## Active Decisions
+
+| ADR | Summary |
+|---|---|
+| [0001 Instance Folder Is Project Root](0001-instance-folder-is-project-root.md) | Keep the Prism Launcher instance folder as the git repository root |
+| [0004 Mod Manifest From Prism Metadata](0004-mod-manifest-from-prism-index.md) | Track Prism `.pw.toml` metafiles and `reference/modlist.csv` instead of jars |
+| [0005 Model Routing Through a Reusable Plugin](0005-model-routing-mod.md) | Route Claude Code subagents via `model-router` on quality signals only |
+| [0006 Knowledge Tooling and Companion as Reusable Plugins](0006-knowledge-and-companion-mods.md) | Project-agnostic `okf-knowledge` ID guard, pointers, and `companion` |
+| [0007 Shared Plugins Repository and Hardening](0007-shared-mods-repository.md) | Host plugins in `acemagex/claude-mods`, project config in `.claude/`, secret scan + CI |
+| [0008 Commit Gate and Session Meter](0008-commit-gate-and-session-meter.md) | Local pre-commit guard and usage meter; amended by universal PR + CI workflow |
+| [0009 Session Integrity](0009-session-integrity.md) | Automatic session-start health checks, "unknown is not a pass", no handoff ritual |
+| [0010 Pack Visualizer](0010-pack-visualizer.md) | Local React/Vite developer app reading KubeJS runtime dumps |
+| [0011 Fae and Fantasy Mobs](0011-fae-and-fantasy-mobs.md) | Source mobs from curated Twilight Forest, Mowzie's, Longwings, Alex's Mobs/Caves |
+| [0012 Disabling Biomes](0012-disabling-biomes.md) | Disable 165 Overworld biomes via mod toggles (82) + Lithostitched `replace_fully` (83) |
+| [0013 Factories Use Multiblocked2](0013-factories-use-mbd2.md) | MBD2 + LDLib2 + Photon for recipe-shaped frames; interactive/unloaded blocks in planned Hand and Hearth |
+| [0014 Self-Updating Tester Pack on Packwiz](0014-tester-pack-on-packwiz.md) | Commit-pinned packwiz releases synced by Prism from `acemagex/faetouched-testpack` |
+| [0016 Structure Keep List](0016-structure-keep-list.md) | Keep 40 structures only; disable Strongholds, End cities, wild Waystones, and ruins |
+| [0017 Faetouched Fixes Compat Mod](0017-faetouched-fixes.md) | Pack-specific compat mixins in `fixes/` pinned to exact tested versions |
+| [0018 Knowledge v2 Bounded-Fractal Architecture](0018-knowledge-v2-fractal-architecture.md) | Bounded-fractal domain folders, 6-field frontmatter, `covers:` drift checks, `knowledge/lessons/` |
+| [0019 Equal Agent Parity and Universal PR Workflow](0019-equal-agent-parity.md) | Retire Gemini/Claude duty separation; full functional parity under one PR + CI workflow |
+
+## Superseded & Retired Decisions (`knowledge/archive/decisions/`)
+
+- [0002 Knowledge Base Uses OKF 0.2](../archive/decisions/0002-okf-knowledge-base.md) — superseded 2026-12-19 by [ADR 0018](0018-knowledge-v2-fractal-architecture.md)
+- [0003 Factories Use Modular Machinery Reborn](../archive/decisions/0003-factories-use-mmr.md) — superseded 2026-11-20 by [ADR 0013](0013-factories-use-mbd2.md)
+- [0015 Creative Work on Gemini Neon XHigh](../archive/decisions/0015-creative-work-on-gemini.md) — retired 2026-12-19 by [ADR 0019](0019-equal-agent-parity.md)

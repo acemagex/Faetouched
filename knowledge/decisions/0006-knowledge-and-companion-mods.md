@@ -1,36 +1,39 @@
 ---
-type: Decision
-title: 0006 Knowledge tooling and companion as reusable mods
-description: OKF tooling (pointers, ID guard, /verify-concept, staleness and bookkeeping checks) and the companion avatar are built as project-agnostic mods, configured per project.
-tags: [setup, claude-code, okf]
-status: stable
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-09T19:14:23Z }
-files: [../../.claude/knowledge.json]
-verified: { by: human:acemagex, at: 2026-10-09T19:31:43Z }
+title: "0006 Knowledge Tooling and Companion as Reusable Plugins"
+summary: Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json.
+kind: decision
+status: active
+updated: 2026-12-20
+covers:
+  - .claude/knowledge.json
+depends_on:
+  - knowledge/decisions/0007-shared-mods-repository.md
+relates_to:
+  - knowledge/maintainer/knowledge-tools.md
 ---
 
-> Updated by [0007](/decisions/0007-shared-mods-repository.md): these mods now live in acemagex/claude-mods, and the router became generic too.
+# 0006 Knowledge Tooling and Companion as Reusable Plugins
 
-# Context
+## Context
 
-The OKF bundle and the "never invent IDs" rule only worked as long as Claude remembered them. The author also wanted an animated avatar, and wanted both to be reusable in future projects.
+Prompt instructions alone ("never invent registry IDs", "keep docs current") fail silently when forgotten. The maintainer wanted automated enforcement plus a reusable companion avatar plugin across future projects.
 
-# Decision
+## Decision
 
-- **`okf-knowledge`** reads its settings from `.claude/knowledge.json` and does nothing in a project without that file. It provides:
-  - relevant-concept pointers on each message and on each subagent task;
-  - an ID guard on writes to pack files, checking namespaces against the mod list and, once they exist, full IDs against registry dumps;
-  - `/verify-concept` and `/knowledge` commands (`/verify-concept` was `/verify` until okf-knowledge 0.2.1, when Claude Code took that name for a built-in);
-  - staleness checks at session start and bookkeeping checks after turns that changed knowledge.
-- **`companion`** draws a goat avatar as animated SVG above the prompt in the desktop app. It shows nine moods driven by tool use, and `/companion` hides or shows it.
-- **`faetouched-router`** stayed project-specific at first. [0007](/decisions/0007-shared-mods-repository.md) reversed this: it became the generic `model-router`, with this project's roles in `.claude/routing.json` and `.claude/routing-policy.md`.
+Build `okf-knowledge` and `companion` as project-agnostic Claude Code plugins (hosted in `acemagex/claude-mods`, [ADR 0007](0007-shared-mods-repository.md)), activated per project via `.claude/knowledge.json`:
 
-# Consequences
+- **`okf-knowledge`:** Supplies relevant-concept pointers, a write-time registry ID guard (validating namespaces and full IDs against `reference/modlist.csv` and `reference/dumps/`), `/verify-concept` and `/knowledge` commands, GitHub Issues backlog awareness (`0.12.0+`), command checks, and session-start health/staleness checks.
+- **`companion`:** Renders an optional animated SVG goat avatar in the Claude Code desktop app (`/companion` toggles it).
 
-- Rules that were instructions are now enforced by the mods: the ID guard, the version check and the index check.
-- A future project reuses `okf-knowledge` and `companion` by copying them (or adding this repository as a marketplace) and writing its own `.claude/knowledge.json`.
-- The ID guard can block a legitimate write. The fix is to confirm the ID and record it, never to disable the guard.
+## Consequences
 
-# Revisit if
+- Critical invariants (ID confirmation, dangerous command guards, staleness checks) are enforced mechanically during local Claude Code runs alongside universal CI enforcement in `tools/verify.js`.
+- If the ID guard blocks a legitimate new ID, confirm and record it in `reference/dumps/extra-ids.txt` rather than disabling the guard.
 
-- The guard blocks legitimate writes often: tune `guard.paths`, or move from a namespace check to a dump check once dumps exist.
+## Revisit If
+
+- Guard false-positives become frequent enough to require retuning `guard.paths` or dump coverage.
+
+## Sources
+
+- Archived v1 ADR: [0006-knowledge-and-companion-mods.md](../archive/decisions-v1/0006-knowledge-and-companion-mods.md); [Knowledge tools](../maintainer/knowledge-tools.md).

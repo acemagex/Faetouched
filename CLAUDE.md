@@ -8,7 +8,9 @@
 - **Verification & opening PRs:** Run `node tools/verify.js --changed` (plus Gradle builds when editing `suite/` or `fixes/`), then open a PR via `node tools/task.js gh-pr <issue#>` (or `gh pr create`). After the PR merges, pull `main` and clean up with `node tools/task.js gh-remove <issue#> --yes`.
 - **Reviews & merging on `main`:** GitHub Actions CI (`Verify docs, IDs, lint, schemas & hygiene` and `Build & test suite + fixes (JDK 21)`) is the required merge gate. `required_approving_review_count` is `0` so the solo maintainer can merge verified local/agent PRs without GitHub's self-approval block (external fork PRs still require maintainer merge). Local `model-router:reviewer` and `tools/review-queue.js` are now **optional pre-PR quality checks** for large or risky changes, not hard merge gates; do not run legacy `tools/task.js merge` or `tools/commit-lines.js` on `main`.
 - **`generated:` stamps (when used):** `by: claude-code/<model-id>`.
-- **Lessons:** Never store project lessons in tool auto-memory; add portable rules to the relevant scoped `AGENTS.md` or `knowledge/lessons.md`.
+- **Lessons:** Never store project lessons in tool auto-memory; add portable rules to the relevant scoped `AGENTS.md` or the matching category file under `knowledge/lessons/` (see `knowledge/lessons/index.md`).
 - **Maintainer-only local setup** (`okf-knowledge`, `model-router`, `game-watch`, `.board/`, reserve runs): documented in `knowledge/maintainer/` (kept separate from contributor rules so external Claude Code users without local plugins work cleanly without errors).
 
-@knowledge/lessons.md
+@knowledge/lessons/shells-and-git.md
+@knowledge/lessons/agent-tools.md
+@knowledge/lessons/pack.md

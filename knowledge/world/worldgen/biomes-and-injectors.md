@@ -1,0 +1,83 @@
+---
+title: Biomes & Lithostitched Injectors
+summary: Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**
+  - minecraft/config/biomesoplenty/biome_toggles.json
+  - minecraft/config/biomeswevegone/world_generation.json
+  - minecraft/config/regions_unexplored/common.json
+  - tools/biome-replacements.json
+depends_on:
+  - knowledge/decisions/0012-disabling-biomes.md
+relates_to:
+  - knowledge/world/worldgen/tuning-ladder.md
+  - knowledge/world/worldgen/fae-glades.md
+---
+
+# Biomes & Lithostitched Injectors
+
+## Invariants
+
+- **151 active Overworld biomes** remain after disabling **165** biomes (82 by mod toggle, 83 by Lithostitched injectors; [ADR 0012](../../decisions/0012-disabling-biomes.md)).
+- **`tools/apply-biome-picks.js` is `--check` only:** Do not write through it — doing so would strip `priority: 900` from the retargeted injectors and flag B-031 balancer files as stale. Edit JSON files under `minecraft/kubejs/data/faetouched/lithostitched/biome_injector/` directly.
+- **No self-chaining `replace_fully` targets:** `replace_fully` executes in a single pass (first match wins), so a `replace_fully` replacement must be an enabled biome and not also a `replace_fully` target.
+- **Keep `TerraBlenderFix` disabled:** Its `SurfaceRuleManager` mixin flattens namespaced surface rules into one sequence, letting Climate Rivers' unguarded grass rule turn deserts and badlands into grass.
+- **Always register new biome IDs** in `reference/dumps/extra-ids.txt` before referencing them in pack files.
+
+## Live Overworld Selection Pipeline
+
+For every biome sample point in `minecraft:overworld`, Lithostitched's `InjectorBiomeSource` resolves the biome in strict order:
+
+1. **Base resolver (TerraBlender + Terralith):** Picks a region — vanilla/Terralith (region 0, weight 6), YUNG's Cave Biomes (weight 3), BOP (10, 8, 2), or BWG (8, 8, 8) — and looks up climate. Disabled BOP/BWG entries already fall back toward vanilla here; RU's disabled entries simply register no placement.
+2. **`force_placement`** (lowest `priority` first; first match returns immediately):
+   - **25 cave-zone injectors** (`alexscaves_abyssal_chasm.json` at priority `890`; 24 others at `900`).
+   - **104 biome-pool injectors** (`pool_*.json`, written by `prototypes/biome-pools/build.js` with equal slices of `faetouched:pool/pick`). **Caveat:** pool files carry no `priority` field, so they run at Lithostitched's default `1000` (behind cave zones).
+3. **`dispatch_alternate_layout`** (swaps biome and continues).
+4. **`replace_partially`** (lowest `priority` first; first match kept):
+   - **Pack injectors at `priority: 900`:** `balance_*` (43), `retarget_*` (33), `rare_borealis_*` (2), `twilight/` (12).
+   - **Regions Unexplored placements at default `1000`** (29 active placements; 16 kept RU biomes depend on vanilla targets still existing before step 5).
+   - **Reserved for future custom biomes (`1100`):** Runs after pack and RU patches so custom glades sit only inside visible hosts.
+5. **`replace_fully`** (runs last, single pass; removes targets from `possibleBiomes()`):
+   - Rewrites all disabled vanilla, Terralith, and selected cold mod biomes (`priority: 900` on retargeted files).
+
+In total, the pack loads **274 injector JSON files** under `minecraft/kubejs/data/faetouched/lithostitched/biome_injector/` alongside **29 RU placements** (303 Overworld injectors logged at startup).
+
+## Per-Namespace Disable Mechanism
+
+| Namespace | Disabled | Route | Config / Folder |
+|---|---:|---|---|
+| `biomesoplenty` | 28 | Config toggle (26) + injector (2) | `minecraft/config/biomesoplenty/biome_toggles.json` |
+| `biomeswevegone` | 27 | Config toggle (25) + injector (2) | `minecraft/config/biomeswevegone/world_generation.json` |
+| `regions_unexplored` | 31 | Config toggle (`"enabled": false`) | `minecraft/config/regions_unexplored/common.json` |
+| `minecraft` | 30 | `lithostitched:replace_fully` | `kubejs/data/faetouched/lithostitched/biome_injector/` |
+| `terralith` | 49 | `lithostitched:replace_fully` | `kubejs/data/faetouched/lithostitched/biome_injector/` |
+
+BOP's two wastelands (`wasteland`, `wasteland_steppe`) are disabled via toggle (falling back to vanilla desert/badlands and thus into `joshua_desert` / dry replacements) rather than direct rows so river and beach slots stay clean.
+
+## Active Consequences & Tag Impacts
+
+- **Cinnabar (`#c:is_badlands`):** `faetouched:ore_cinnabar` targets `#c:is_badlands`, which now matches only 5 kept Terralith biomes (`white_mesa`, `snowy_badlands`, `savanna_badlands`, `red_oasis`, `painted_mountains` — ~2.75% of surface samples). Accepted until the B-026 ore rebalance.
+- **Thinned vanilla resources:** Bog iron (swamps) and nickel (mountains) thinned; cactus, sweet berries, and melons remain in fewer biomes; terracotta/red sand sources depend on kept Terralith mesa biomes.
+- **Advancements:** Vanilla `Adventuring Time` is uncompletable due to disabled vanilla biomes.
+- **Pools extend underground:** `cave_depth.json` rewrites depth as `-max(depth, 0) - 0.01`, so pool guards (`depth <= 0.15`) pass at every Y until a cave-zone injector takes over.
+
+## Verification Workflow
+
+- Generate a fresh test world with fixed seed; pregenerate with Chunky and profile with spark.
+- Confirm Lithostitched startup log reports zero codec/registry errors and all 165 disabled biomes show `dims: []` in visualizer exports.
+- Run `/biomeshare` (grid sample without chunk generation) to measure real land shares into `minecraft/local/visualizer/biome-share.json`.
+
+## Open Questions
+
+- Whether malformed `biome_injector` JSON hard-fails world load or logs silently.
+- Whether `dtbop` / `dtbwg` Dynamic Trees addons inspect disabled biome lists cleanly at runtime.
+- Whether pool (`depth <= 0.15`) and cave-zone (`depth <= -0.2`) overlap causes any unintended cell swaps at priority `900` vs `1000`.
+- Which bog biomes host future bog-iron ore features (B-026).
+
+## Sources
+
+- Archived v1 snapshots: [0012-disabling-biomes.md](../../archive/pilot-v1-world/0012-disabling-biomes.md), [worldgen.md](../../archive/pilot-v1-world/worldgen.md), [fae-glades.md](../../archive/pilot-v1-world/fae-glades.md).
+- Jar evidence & tables: `reference/research/2026-11-04-biome-disable.md`, `visualizer/biome-picks.json`.

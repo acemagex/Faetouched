@@ -1,0 +1,69 @@
+---
+title: "The Leshy: Design, Locomotion & Fight"
+summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
+kind: spec
+status: active
+updated: 2026-12-20
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_leshy.js
+  - minecraft/kubejs/server_scripts/faetouched_leshy.js
+  - minecraft/kubejs/server_scripts/faetouched_leshy_leap.js
+  - art/blockbench/mobs/leshy.mob.json
+  - tools/mob-export.js
+  - tools/mob-paces.js
+depends_on:
+  - knowledge/world/creatures/guardians.md
+  - knowledge/world/creatures/leshy-rig-and-ik.md
+  - suite/tendon/docs/index.md
+relates_to:
+  - knowledge/playbooks/cascadeur.md
+  - knowledge/playbooks/blockbench.md
+---
+
+# The Leshy: Design, Locomotion & Fight
+
+`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is currently command-summoned only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `auto`, `gore`, `grab`, `miss`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
+
+## Invariants
+
+- **Never hand-edit generated mob files:** Run `node tools/mob-export.js leshy` (~15 s) after changing `leshy_v2.bbmodel`, `leshy_v2_walk|jog|sprint.glb`, texture, or glowmask. Restart the game after clip edits; existing world entities cache walking speed, so respawn via `/leshy remove` + `/leshy spawn`.
+- **Clips never rescale playback speed mid-stride:** GeckoLib multiplies total elapsed clip time by speed (jumping the pose). Movement speed matches each clip's measured stride instead.
+- **Pose-adaptive hitbox (`1.9` wide):** Height adjusts every tick on both sides — `4.95` standing/walking/rearing, `4.5` jogging, `3.4` sprinting/leaping/landing — while registered bounding size stays `1.9 × 4.95` so vanilla pathfinding still requires 2×5 clearance. Never shrinks into blocks; stays crouched under roofs without suffocating. (Do not hook NeoForge's global entity-size event from KubeJS — chunk-gen threads would deadlock on Rhino's script lock.)
+- **Territorial sensing (author call, 2026-12-17):** Attacks any sensed player within **30 blocks** standing, **10 blocks** crouching, or **5 blocks** crouching behind it.
+- **Stair speed cap:** Drops from sprint to jog 12 blocks before any 6+ block rise/fall within 8 blocks until < 2 blocks remain (prevents airborne outrunning at 7 blocks/s).
+
+## Locomotion & Pace Transitions
+
+| Pace | Stride | Speed (blocks/s) | Max Ground Slide (Clip) |
+|---|---|---:|---|
+| Walk | 2.17 blocks / 2.40 s | 0.91 | 0.22 px |
+| Jog | 3.36 blocks / 1.07 s | 3.15 | 0.24 px |
+| Sprint (all fours) | 5.60 blocks / 0.80 s | 7.00 | feet 0.44 px; R palm 0.88 px; L palm 2.76 px |
+
+- **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Uses vanilla `SmoothSwimmingMoveControl` on land (max 4°/tick turn, pauses if > 60° off heading), straight one-point paths on clear ground, vanilla pathfinding around obstacles (never sprinting while turning/pathing), and full-block step-ups with no hopping.
+- **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (`.0`..`.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** (with 60% hysteresis to stop flickering).
+- **Current placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
+
+## Leap System (Built — Command-Driven)
+
+- **`leshyLeap` planner (`server_scripts/faetouched_leshy_leap.js`):** Evaluates range 4–14 blocks, height +6 up to -12 down, safe landing footprint (+0.5 block margin, non-burning, standing clearance, exit path), and run-up (5.3 blocks sprinting, 1.2 standing). Targets ≥ 1.5 blocks higher land **feet-first** (`land_feet` → standing recovery); even/lower targets land **hands-first** (`land` → sprint momentum).
+- **Deterministic dual-side playback:** Server computes one arc plan and sends it once; server and client execute the same function (cutting brake skate from 0.4 → 0.05 blocks and landing hover from 7 → 2 ticks). Requires 20 ticks of steady sprint before a sprint-leap, routes through a sprint phase copy over 10 ticks to lift feet cleanly, and cancels into a fall if pushed > 0.3 blocks off-plan or reloaded mid-air.
+- **Always rendered when loaded:** Bypasses frustum box culling because antlers, head, and arms extend up to 2.4 blocks past the crouched 1.9-wide box.
+
+## Fight Moves & Upcoming Pathfinding (Designed, Awaiting Instinct)
+
+Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; autonomous combat AI, damage/stun/throw execution, drops, sounds, and natural Guardian placement wait on the **Instinct** state-tree & pathfinding system (B-225, B-228):
+
+- **Antler gore:** While sprinting within 5 blocks of a player, lowers head to gore, knocking back and stunning.
+- **Grab & wall-throw:** At close range (non-sprinting or after a gore), grabs the player one-handed, lifts, paths to the nearest 3+ block wall or tree, and hurls them into it. (Dedicated head/shoulder hit parts planned alongside gore.)
+- **Slopes & 3-block ledge climbs (author call, 2026-12-17):** Future pathing should switch movement states by terrain — physically climbing 2–3 block ledges with hands (B-226) and ascending 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
+
+## Open Questions
+
+- Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
+- Autonomous leap/climb/combat decision tuning once Instinct (B-228) replaces command-driven showcases (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
+
+## Sources
+
+- Archived v1 snapshot: [leshy.md](../../archive/pilot-v1-world/leshy.md).
+- Clip authoring & move states: `art/blockbench/mobs/leshy-v2-locomotion-report.md`, `prototypes/leshy-moves/states.md`.

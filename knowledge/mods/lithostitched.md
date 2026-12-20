@@ -34,7 +34,7 @@ Required by [Regions Unexplored](/mods/regions_unexplored.md), [Terralith](/mods
 
 - **Biome injectors** (`minecraft/kubejs/data/faetouched/lithostitched/biome_injector/`): the disabled-biome replacements, retargets, balancer, Twilight biomes and pools of [0012](/decisions/0012-disabling-biomes.md) and [biome distribution](/archive/proposals/biome-distribution.md).
 - **Density functions and noise router wraps** for the size field (`faetouched:size_field`).
-- **Structures, not yet:** spawn conditions on any structure (`set_structure_spawn_condition` with `grid`, `height_filter`, `in_biome`, `sample_density`), its own jigsaw type, per-piece rules, processors, the `in_structure` block predicate (the planned way to keep Dynamic Trees out of the pack's structures) and the `structure_template` feature are listed in [Structure placement](/apis/structure-placement.md), "Lithostitched".
+- **Structures, not yet:** spawn conditions on any structure (`set_structure_spawn_condition` with `grid`, `height_filter`, `in_biome`, `sample_density`), its own jigsaw type, per-piece rules, processors, the `in_structure` block predicate (the planned way to keep Dynamic Trees out of the pack's structures) and the `structure_template` feature are listed in [Structure placement](/world/structures/tools-and-rules.md), "Lithostitched".
 
 # Dependencies
 

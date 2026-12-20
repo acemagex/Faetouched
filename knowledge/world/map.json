@@ -1,0 +1,1352 @@
+{
+  "schema": "faetouched-knowledge-v2-map",
+  "generated_at": "2026-12-20",
+  "doc_count": 56,
+  "total_kb": 313.5,
+  "nodes": {
+    "knowledge/decisions/0001-instance-folder-is-project-root.md": {
+      "id": "knowledge/decisions/0001-instance-folder-is-project-root.md",
+      "title": "0001 Instance Folder Is Project Root",
+      "summary": "Keep the Prism Launcher instance folder as the git repository root rather than moving the pack to D: with a directory junction.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1356,
+      "kb": 1.3,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/decisions/0004-mod-manifest-from-prism-index.md": {
+      "id": "knowledge/decisions/0004-mod-manifest-from-prism-index.md",
+      "title": "0004 Mod Manifest From Prism Metadata",
+      "summary": "Track Prism's mods/.index/*.pw.toml metadata and a generated reference/modlist.csv instead of committing 500 MB of mod jars.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1514,
+      "kb": 1.5,
+      "depth": 1,
+      "covers": [
+        "tools/modlist.ps1",
+        "reference/modlist.csv"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0014-tester-pack-on-packwiz.md"
+      ],
+      "used_by": [
+        "knowledge/decisions/0014-tester-pack-on-packwiz.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/decisions/0005-model-routing-mod.md": {
+      "id": "knowledge/decisions/0005-model-routing-mod.md",
+      "title": "0005 Model Routing Through a Reusable Plugin",
+      "summary": "Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2072,
+      "kb": 2,
+      "depth": 1,
+      "covers": [
+        ".claude/routing.json",
+        ".claude/routing-policy.md"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0007-shared-mods-repository.md"
+      ],
+      "relates_to": [
+        "knowledge/maintainer/model-routing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0007-shared-mods-repository.md"
+      ]
+    },
+    "knowledge/decisions/0006-knowledge-and-companion-mods.md": {
+      "id": "knowledge/decisions/0006-knowledge-and-companion-mods.md",
+      "title": "0006 Knowledge Tooling and Companion as Reusable Plugins",
+      "summary": "Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2064,
+      "kb": 2,
+      "depth": 1,
+      "covers": [
+        ".claude/knowledge.json"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0007-shared-mods-repository.md"
+      ],
+      "relates_to": [
+        "knowledge/maintainer/knowledge-tools.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0007-shared-mods-repository.md"
+      ]
+    },
+    "knowledge/decisions/0007-shared-mods-repository.md": {
+      "id": "knowledge/decisions/0007-shared-mods-repository.md",
+      "title": "0007 Shared Plugins Repository and Hardening",
+      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2074,
+      "kb": 2,
+      "depth": 1,
+      "covers": [
+        ".claude/settings.json",
+        ".githooks/pre-commit",
+        "tools/update-mods.ps1"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0006-knowledge-and-companion-mods.md"
+      ],
+      "used_by": [
+        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0006-knowledge-and-companion-mods.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/decisions/0008-commit-gate-and-session-meter.md": {
+      "id": "knowledge/decisions/0008-commit-gate-and-session-meter.md",
+      "title": "0008 Commit Gate and Session Meter",
+      "summary": "Local pre-commit guard against accidental direct main commits plus per-agent usage meter; GitHub PRs and CI are now the primary equal merge gate.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2411,
+      "kb": 2.4,
+      "depth": 1,
+      "covers": [
+        "tools/commit-gate.ps1",
+        ".claude/commit-gate.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/maintainer/model-routing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0019-equal-agent-parity.md"
+      ]
+    },
+    "knowledge/decisions/0009-session-integrity.md": {
+      "id": "knowledge/decisions/0009-session-integrity.md",
+      "title": "0009 Session Integrity",
+      "summary": "Verify git, plugins, and tool health automatically at session start, treat unknown checks as unknown (never passed), and avoid manual handoff rituals.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2771,
+      "kb": 2.7,
+      "depth": 1,
+      "covers": [
+        "knowledge/now.md",
+        ".claude/knowledge.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+        "knowledge/lessons/index.md",
+        "knowledge/maintainer/knowledge-tools.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
+      ]
+    },
+    "knowledge/decisions/0010-pack-visualizer.md": {
+      "id": "knowledge/decisions/0010-pack-visualizer.md",
+      "title": "0010 Pack Visualizer",
+      "summary": "Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2765,
+      "kb": 2.7,
+      "depth": 1,
+      "covers": [
+        "visualizer/README.md",
+        "visualizer/package.json",
+        "minecraft/kubejs/server_scripts/zz_dump_visualizer.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/playbooks/pack-visualizer.md",
+        "knowledge/lessons/visualizer.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/decisions/0011-fae-and-fantasy-mobs.md": {
+      "id": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+      "title": "0011 Fae and Fantasy Mobs",
+      "summary": "Source Faerie's mobs from curated Twilight Forest, Mowzie's Mobs, Longwings, Alex's Mobs/Caves, and Zombie Awareness; reject Feywild and Born in Chaos.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2819,
+      "kb": 2.8,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/creatures/roster-and-spawns.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/custom-mob-engineering.md",
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/creatures/roster-and-spawns.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ],
+      "related_by": [
+        "knowledge/world/creatures/candidates.md"
+      ]
+    },
+    "knowledge/decisions/0012-disabling-biomes.md": {
+      "id": "knowledge/decisions/0012-disabling-biomes.md",
+      "title": "0012 Disabling Biomes",
+      "summary": "Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3662,
+      "kb": 3.6,
+      "depth": 1,
+      "covers": [
+        "minecraft/config/biomesoplenty/biome_toggles.json",
+        "minecraft/config/biomeswevegone/world_generation.json",
+        "minecraft/config/regions_unexplored/common.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/roster-and-spawns.md",
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ],
+      "related_by": [
+        "knowledge/world/worldgen/index.md"
+      ]
+    },
+    "knowledge/decisions/0013-factories-use-mbd2.md": {
+      "id": "knowledge/decisions/0013-factories-use-mbd2.md",
+      "title": "0013 Factories Use Multiblocked2",
+      "summary": "Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to planned Hand and Hearth.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2695,
+      "kb": 2.6,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/systems/factories.md",
+        "knowledge/apis/mbd2-machines.md",
+        "knowledge/apis/mbd2-file-format.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/decisions/0014-tester-pack-on-packwiz.md": {
+      "id": "knowledge/decisions/0014-tester-pack-on-packwiz.md",
+      "title": "0014 Self-Updating Tester Pack on Packwiz",
+      "summary": "Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2912,
+      "kb": 2.8,
+      "depth": 1,
+      "covers": [
+        "tools/testpack.js",
+        "tools/testpack.json",
+        "tools/test-testpack.js"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0004-mod-manifest-from-prism-index.md"
+      ],
+      "relates_to": [
+        "knowledge/playbooks/tester-pack.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0004-mod-manifest-from-prism-index.md",
+        "knowledge/decisions/0017-faetouched-fixes.md"
+      ]
+    },
+    "knowledge/decisions/0016-structure-keep-list.md": {
+      "id": "knowledge/decisions/0016-structure-keep-list.md",
+      "title": "0016 Structure Keep List",
+      "summary": "Disable all pack structures except 40 kept landmarks, remove Strongholds and wild Waystones, and track lost structure-only mobs and items for replacement.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4257,
+      "kb": 4.2,
+      "depth": 1,
+      "covers": [
+        "minecraft/config/structurify.json",
+        "minecraft/config/betterend/structures_toggle.json",
+        "minecraft/config/betternether/structures_toggle.json",
+        "minecraft/kubejs/data/minecraft/worldgen/structure_set/strongholds.json",
+        "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/remove_structure_features_*.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/structures/index.md",
+        "knowledge/world/structures/candidates.md"
+      ],
+      "used_by": [
+        "knowledge/world/structures/candidates.md",
+        "knowledge/world/structures/index.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/decisions/0017-faetouched-fixes.md": {
+      "id": "knowledge/decisions/0017-faetouched-fixes.md",
+      "title": "0017 Faetouched Fixes Compat Mod",
+      "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2899,
+      "kb": 2.8,
+      "depth": 1,
+      "covers": [
+        "fixes/build.gradle",
+        "fixes/src/main/java/net/faetouched/fixes/core/**",
+        "fixes/src/main/resources/faetouched_fixes.mixins.json",
+        "tools/fixes.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/playbooks/faetouched-fixes.md",
+        "knowledge/mods/faetouched_fixes.md",
+        "knowledge/decisions/0014-tester-pack-on-packwiz.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md": {
+      "id": "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+      "title": "0018 Knowledge v2 Bounded-Fractal Architecture",
+      "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized knowledge/lessons/.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3569,
+      "kb": 3.5,
+      "depth": 1,
+      "covers": [
+        "tools/check-knowledge-v2.js",
+        "tools/gen-knowledge-v2-map.js",
+        "tools/agents-rules.js",
+        "knowledge/lessons/index.md",
+        "knowledge/world/index.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0009-session-integrity.md",
+        "knowledge/decisions/0019-equal-agent-parity.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0009-session-integrity.md",
+        "knowledge/decisions/0019-equal-agent-parity.md"
+      ]
+    },
+    "knowledge/decisions/0019-equal-agent-parity.md": {
+      "id": "knowledge/decisions/0019-equal-agent-parity.md",
+      "title": "0019 Equal Agent Parity and Universal PR Workflow",
+      "summary": "Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2745,
+      "kb": 2.7,
+      "depth": 1,
+      "covers": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "tools/task.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
+      ]
+    },
+    "knowledge/decisions/index.md": {
+      "id": "knowledge/decisions/index.md",
+      "title": "Architectural Decisions (ADRs)",
+      "summary": "Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3651,
+      "kb": 3.6,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/agent-tools.md": {
+      "id": "knowledge/lessons/agent-tools.md",
+      "title": "Lessons: Agent Tools & Workflows",
+      "summary": "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7338,
+      "kb": 7.2,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/maintainer/model-routing.md",
+        "knowledge/maintainer/knowledge-tools.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/archive/index.md": {
+      "id": "knowledge/lessons/archive/index.md",
+      "title": "Lessons Archive",
+      "summary": "Retired lessons kept verbatim with their retirement reason so any rule can be restored; never auto-loaded into sessions.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 725,
+      "kb": 0.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/lessons/archive/retired-2026.md"
+      ]
+    },
+    "knowledge/lessons/archive/retired-2026.md": {
+      "id": "knowledge/lessons/archive/retired-2026.md",
+      "title": "Retired Lessons (2026)",
+      "summary": "54 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 19473,
+      "kb": 19,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/archive/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/index.md": {
+      "id": "knowledge/lessons/index.md",
+      "title": "Lessons",
+      "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2535,
+      "kb": 2.5,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/maintainer/knowledge-tools.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0009-session-integrity.md",
+        "knowledge/lessons/agent-tools.md",
+        "knowledge/lessons/archive/index.md",
+        "knowledge/lessons/knowledge.md",
+        "knowledge/lessons/kubejs.md",
+        "knowledge/lessons/node-tools.md",
+        "knowledge/lessons/pack.md",
+        "knowledge/lessons/powershell.md",
+        "knowledge/lessons/shells-and-git.md",
+        "knowledge/lessons/visualizer.md",
+        "knowledge/lessons/worldgen.md"
+      ]
+    },
+    "knowledge/lessons/knowledge.md": {
+      "id": "knowledge/lessons/knowledge.md",
+      "title": "Lessons: Knowledge Base & Verification",
+      "summary": "Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6238,
+      "kb": 6.1,
+      "depth": 1,
+      "covers": [
+        "knowledge/**",
+        "tools/check-docs.js",
+        "tools/check-knowledge-v2.js",
+        "tools/check-knowledge.ps1"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/kubejs.md": {
+      "id": "knowledge/lessons/kubejs.md",
+      "title": "Lessons: KubeJS 7 & Gas Stubs",
+      "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and gas stub test traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 13715,
+      "kb": 13.4,
+      "depth": 1,
+      "covers": [
+        "minecraft/kubejs/**",
+        "prototypes/**/kubejs/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/node-tools.md": {
+      "id": "knowledge/lessons/node-tools.md",
+      "title": "Lessons: Node Tools & Scripts",
+      "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4240,
+      "kb": 4.1,
+      "depth": 1,
+      "covers": [
+        "tools/**/*.js",
+        "tools/**/*.mjs",
+        "prototypes/**/*.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/pack.md": {
+      "id": "knowledge/lessons/pack.md",
+      "title": "Lessons: Modpack & Registry Traps",
+      "summary": "Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3198,
+      "kb": 3.1,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/powershell.md": {
+      "id": "knowledge/lessons/powershell.md",
+      "title": "Lessons: PowerShell 5.1 & Git Hooks",
+      "summary": "Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2606,
+      "kb": 2.5,
+      "depth": 1,
+      "covers": [
+        "**/*.ps1",
+        ".githooks/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/shells-and-git.md": {
+      "id": "knowledge/lessons/shells-and-git.md",
+      "title": "Lessons: Shells, Jars & Git",
+      "summary": "Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8551,
+      "kb": 8.4,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/playbooks/git-basics.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/lessons/visualizer.md": {
+      "id": "knowledge/lessons/visualizer.md",
+      "title": "Lessons: Pack Visualizer",
+      "summary": "Path-scoped Vite, ELK worker, d3-zoom, React Flow, Tailwind watch, and worktree type-checking traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3182,
+      "kb": 3.1,
+      "depth": 1,
+      "covers": [
+        "visualizer/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0010-pack-visualizer.md"
+      ]
+    },
+    "knowledge/lessons/worldgen.md": {
+      "id": "knowledge/lessons/worldgen.md",
+      "title": "Lessons: Worldgen & Biomes",
+      "summary": "Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5779,
+      "kb": 5.6,
+      "depth": 1,
+      "covers": [
+        "minecraft/kubejs/data/faetouched/lithostitched/**",
+        "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**",
+        "minecraft/kubejs/data/faetouched/worldgen/**",
+        "minecraft/config/biomeswevegone/**",
+        "minecraft/config/biomesoplenty/**",
+        "minecraft/config/betternether/**",
+        "minecraft/config/betterend/**",
+        "minecraft/config/regions_unexplored/**",
+        "minecraft/config/lithostitched.json",
+        "minecraft/config/terrablender.toml",
+        "tools/apply-biome-picks.js",
+        "tools/biome-replacements.json",
+        "knowledge/world/worldgen/**",
+        "knowledge/decisions/0012-disabling-biomes.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/creatures/candidates.md": {
+      "id": "knowledge/world/creatures/candidates.md",
+      "title": "Custom Creature Candidates",
+      "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 5991,
+      "kb": 5.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/creatures/custom-mob-engineering.md"
+      ],
+      "relates_to": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/proposals/branching-plotline.md",
+        "knowledge/systems/merchant.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/custom-mob-engineering.md",
+        "knowledge/world/folklore/creatures-celtic-british.md",
+        "knowledge/world/folklore/creatures-europe-and-world.md",
+        "knowledge/world/folklore/creatures-named-figures.md",
+        "knowledge/world/folklore/index.md"
+      ]
+    },
+    "knowledge/world/creatures/custom-mob-engineering.md": {
+      "id": "knowledge/world/creatures/custom-mob-engineering.md",
+      "title": "Custom Mob Engineering",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7208,
+      "kb": 7,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/server_scripts/smoke_goals.js"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/leshy-design.md",
+        "knowledge/world/creatures/candidates.md",
+        "suite/tendon/docs/index.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/candidates.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/world/creatures/guardians.md": {
+      "id": "knowledge/world/creatures/guardians.md",
+      "title": "Territorial Boss Guardians",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.",
+      "kind": "spec",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 2955,
+      "kb": 2.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/creatures/leshy-design.md",
+        "knowledge/world/creatures/index.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/leshy-design.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/world/creatures/index.md": {
+      "id": "knowledge/world/creatures/index.md",
+      "title": "Creatures",
+      "summary": "Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2885,
+      "kb": 2.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "suite/tendon/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/index.md",
+        "knowledge/world/folklore/index.md",
+        "knowledge/playbooks/cascadeur.md",
+        "knowledge/playbooks/blockbench.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/guardians.md"
+      ]
+    },
+    "knowledge/world/creatures/leshy-design.md": {
+      "id": "knowledge/world/creatures/leshy-design.md",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6513,
+      "kb": 6.4,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
+        "minecraft/kubejs/server_scripts/faetouched_leshy.js",
+        "minecraft/kubejs/server_scripts/faetouched_leshy_leap.js",
+        "art/blockbench/mobs/leshy.mob.json",
+        "tools/mob-export.js",
+        "tools/mob-paces.js"
+      ],
+      "depends_on": [
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/creatures/leshy-rig-and-ik.md",
+        "suite/tendon/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/playbooks/cascadeur.md",
+        "knowledge/playbooks/blockbench.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/custom-mob-engineering.md",
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/creatures/leshy-rig-and-ik.md"
+      ]
+    },
+    "knowledge/world/creatures/leshy-rig-and-ik.md": {
+      "id": "knowledge/world/creatures/leshy-rig-and-ik.md",
+      "title": "The Leshy: Skeleton, Tendon IK & Tests",
+      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5514,
+      "kb": 5.4,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/assets/faetouched/tendon/leshy.json",
+        "minecraft/kubejs/assets/faetouched/gait/leshy.json",
+        "minecraft/kubejs/server_scripts/test_world/tests/m1_leshy.js",
+        "minecraft/kubejs/server_scripts/test_world/tests/m2_leshy_leap.js",
+        "tools/test-mob-export.js",
+        "tools/test-mob-paces.js",
+        "tools/test-leshy-leap.js"
+      ],
+      "depends_on": [
+        "suite/tendon/docs/data-formats.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/leshy-design.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/leshy-design.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/world/creatures/roster-and-spawns.md": {
+      "id": "knowledge/world/creatures/roster-and-spawns.md",
+      "title": "Mob Roster & Spawns",
+      "summary": "Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022).",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5004,
+      "kb": 4.9,
+      "depth": 2,
+      "covers": [
+        "minecraft/config/incontrol/**"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/decisions/0012-disabling-biomes.md"
+      ],
+      "relates_to": [
+        "knowledge/world/worldgen/dimensions.md",
+        "knowledge/playbooks/custom-npcs.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ]
+    },
+    "knowledge/world/folklore/creatures-celtic-british.md": {
+      "id": "knowledge/world/folklore/creatures-celtic-british.md",
+      "title": "Folklore Creatures: Courts, Celtic & British",
+      "summary": "116 folklore fae entries covering courts, hosts, Ireland, Scotland, Isle of Man, Wales, Cornwall, Brittany, and England.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 19665,
+      "kb": 19.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/creatures/candidates.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/folklore/creatures-europe-and-world.md": {
+      "id": "knowledge/world/folklore/creatures-europe-and-world.md",
+      "title": "Folklore Creatures: Northern, Eastern, Southern & Global",
+      "summary": "135 folklore fae entries covering Scandinavia, Germanic lands, Slavic/Baltic/Finnic, Southern/Alpine Europe, Greece, and global traditions.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 19958,
+      "kb": 19.5,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/creatures/candidates.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/folklore/creatures-named-figures.md": {
+      "id": "knowledge/world/folklore/creatures-named-figures.md",
+      "title": "Folklore Creatures: Named Rulers, Heroes & Literary Fae",
+      "summary": "47 named folklore and public-domain literary figures suitable as nobility, rulers, patrons, and boss inspirations.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7305,
+      "kb": 7.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/creatures/candidates.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/folklore/index.md": {
+      "id": "knowledge/world/folklore/index.md",
+      "title": "Folklore Reference",
+      "summary": "The 13 Rules of Faerie, naming and tradition invariants, copyright guardrails, and the 298-creature / 220-place folklore lexicons.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4378,
+      "kb": 4.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/creatures/candidates.md",
+        "knowledge/world/structures/candidates.md",
+        "knowledge/design/vision.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/candidates.md",
+        "knowledge/world/structures/candidates.md"
+      ],
+      "related_by": [
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/folklore/creatures-celtic-british.md",
+        "knowledge/world/folklore/creatures-europe-and-world.md",
+        "knowledge/world/folklore/creatures-named-figures.md",
+        "knowledge/world/folklore/places-courts-and-haunts.md",
+        "knowledge/world/folklore/places-thresholds-and-earth.md",
+        "knowledge/world/folklore/places-wilds-and-waters.md",
+        "knowledge/world/structures/index.md"
+      ]
+    },
+    "knowledge/world/folklore/places-courts-and-haunts.md": {
+      "id": "knowledge/world/folklore/places-courts-and-haunts.md",
+      "title": "Folklore Places: Courts, Markets, Hearths, Haunts & Realms",
+      "summary": "Folklore locations for fairy courts, dusk markets, processions, hearth spirits, hostile ruins, shifting structures, and otherworlds.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 14894,
+      "kb": 14.5,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/structures/candidates.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/folklore/places-thresholds-and-earth.md": {
+      "id": "knowledge/world/folklore/places-thresholds-and-earth.md",
+      "title": "Folklore Places: Thresholds, Rings, Hollow Hills & Forts",
+      "summary": "Folklore locations for gateways, fairy rings, dancing grounds, hollow hills, mounds, ringforts, and standing stones.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 15193,
+      "kb": 14.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/structures/candidates.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/folklore/places-wilds-and-waters.md": {
+      "id": "knowledge/world/folklore/places-wilds-and-waters.md",
+      "title": "Folklore Places: Woods, Waters, Seas & Underground",
+      "summary": "Folklore locations for sacred trees, groves, gardens, wells, rivers, phantom islands, drowned cities, mines, and subterranean halls.",
+      "kind": "lexicon",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 16249,
+      "kb": 15.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/structures/candidates.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/index.md": {
+      "id": "knowledge/world/index.md",
+      "title": "World Domain",
+      "summary": "Everything about the physical realm of Faerie — terrain, biomes, dimensions, structures, creatures, boss guardians, and folklore.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2565,
+      "kb": 2.5,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/design/vision.md",
+        "suite/tendon/docs/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/structures/index.md",
+        "knowledge/world/worldgen/index.md"
+      ]
+    },
+    "knowledge/world/structures/candidates.md": {
+      "id": "knowledge/world/structures/candidates.md",
+      "title": "Custom Structure Candidates",
+      "summary": "Pack-specific story and system structures, fae counterparts for ADR 0016 disabled structures, 12-item priority shortlist, and open design questions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6395,
+      "kb": 6.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/decisions/0016-structure-keep-list.md",
+        "knowledge/world/folklore/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/structures/tools-and-rules.md",
+        "knowledge/world/worldgen/fae-glades.md",
+        "knowledge/playbooks/structure-dev.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0016-structure-keep-list.md",
+        "knowledge/world/folklore/index.md",
+        "knowledge/world/folklore/places-courts-and-haunts.md",
+        "knowledge/world/folklore/places-thresholds-and-earth.md",
+        "knowledge/world/folklore/places-wilds-and-waters.md"
+      ]
+    },
+    "knowledge/world/structures/index.md": {
+      "id": "knowledge/world/structures/index.md",
+      "title": "Structures",
+      "summary": "Keep-list invariants (40 kept structures, zero strongholds/End cities), jigsaw/Beardifier terrain physics, placement tools, and custom fae structure candidates.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2443,
+      "kb": 2.4,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/decisions/0016-structure-keep-list.md"
+      ],
+      "relates_to": [
+        "knowledge/world/index.md",
+        "knowledge/playbooks/structure-dev.md",
+        "knowledge/world/folklore/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0016-structure-keep-list.md"
+      ]
+    },
+    "knowledge/world/structures/placement-and-terrain.md": {
+      "id": "knowledge/world/structures/placement-and-terrain.md",
+      "title": "Structure Placement & Terrain Physics",
+      "summary": "How 1.21.1 jigsaw structures meet terrain — chunk generation order, Beardifier kernel reach and 116-block cap, heightmaps, projection, and water.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5310,
+      "kb": 5.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/structures/tools-and-rules.md",
+        "knowledge/playbooks/structure-dev.md"
+      ],
+      "used_by": [
+        "knowledge/world/structures/tools-and-rules.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/world/structures/tools-and-rules.md": {
+      "id": "knowledge/world/structures/tools-and-rules.md",
+      "title": "Structure Tools, Trees & Pack Rules",
+      "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7414,
+      "kb": 7.2,
+      "depth": 2,
+      "covers": [
+        "minecraft/config/structurify.json",
+        "minecraft/kubejs/data/minecraft/worldgen/structure_set/strongholds.json",
+        "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/remove_structure_features_*.json"
+      ],
+      "depends_on": [
+        "knowledge/world/structures/placement-and-terrain.md"
+      ],
+      "relates_to": [
+        "knowledge/playbooks/structure-dev.md",
+        "knowledge/mods/structurify.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/structures/candidates.md",
+        "knowledge/world/structures/placement-and-terrain.md",
+        "knowledge/world/worldgen/fae-glades.md",
+        "knowledge/world/worldgen/tuning-ladder.md"
+      ]
+    },
+    "knowledge/world/worldgen/biomes-and-injectors.md": {
+      "id": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "title": "Biomes & Lithostitched Injectors",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6477,
+      "kb": 6.3,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**",
+        "minecraft/config/biomesoplenty/biome_toggles.json",
+        "minecraft/config/biomeswevegone/world_generation.json",
+        "minecraft/config/regions_unexplored/common.json",
+        "tools/biome-replacements.json"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0012-disabling-biomes.md"
+      ],
+      "relates_to": [
+        "knowledge/world/worldgen/tuning-ladder.md",
+        "knowledge/world/worldgen/fae-glades.md"
+      ],
+      "used_by": [
+        "knowledge/world/worldgen/fae-glades.md"
+      ],
+      "related_by": [
+        "knowledge/decisions/0012-disabling-biomes.md",
+        "knowledge/world/worldgen/dimensions.md",
+        "knowledge/world/worldgen/tuning-ladder.md"
+      ]
+    },
+    "knowledge/world/worldgen/dimensions.md": {
+      "id": "knowledge/world/worldgen/dimensions.md",
+      "title": "Dimensions",
+      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6742,
+      "kb": 6.6,
+      "depth": 2,
+      "covers": [
+        "minecraft/config/betterend/**",
+        "minecraft/config/betternether/**",
+        "minecraft/config/twilightforest-common.toml",
+        "minecraft/kubejs/data/twilightforest/twilight/restrictions/**"
+      ],
+      "depends_on": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/decisions/0016-structure-keep-list.md"
+      ],
+      "relates_to": [
+        "knowledge/world/worldgen/biomes-and-injectors.md",
+        "knowledge/world/creatures/roster-and-spawns.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/world/creatures/roster-and-spawns.md"
+      ]
+    },
+    "knowledge/world/worldgen/fae-glades.md": {
+      "id": "knowledge/world/worldgen/fae-glades.md",
+      "title": "Fae Glades & Wandering Side Quests",
+      "summary": "Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-20",
+      "bytes": 6369,
+      "kb": 6.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ],
+      "relates_to": [
+        "knowledge/playbooks/custom-npcs.md",
+        "knowledge/world/structures/tools-and-rules.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/structures/candidates.md",
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ]
+    },
+    "knowledge/world/worldgen/index.md": {
+      "id": "knowledge/world/worldgen/index.md",
+      "title": "Worldgen",
+      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2251,
+      "kb": 2.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/index.md",
+        "knowledge/decisions/0012-disabling-biomes.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/world/worldgen/tuning-ladder.md": {
+      "id": "knowledge/world/worldgen/tuning-ladder.md",
+      "title": "Worldgen Tuning Ladder",
+      "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6524,
+      "kb": 6.4,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**",
+        "minecraft/kubejs/data/faetouched/worldgen/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/worldgen/biomes-and-injectors.md",
+        "knowledge/world/structures/tools-and-rules.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ]
+    },
+    "suite/tendon/docs/architecture.md": {
+      "id": "suite/tendon/docs/architecture.md",
+      "title": "Tendon: Architecture, Commands & Performance",
+      "summary": "Client render-layer pipeline, debug/benchmark commands, four GeckoLib/JOML/VoxelShape invariants, v0.3.1 frame timings, and JUnit test coverage.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3931,
+      "kb": 3.8,
+      "depth": 3,
+      "covers": [
+        "suite/tendon/src/main/java/dev/acemagex/tendon/**"
+      ],
+      "depends_on": [
+        "suite/tendon/docs/data-formats.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "suite/tendon/docs/data-formats.md"
+      ]
+    },
+    "suite/tendon/docs/data-formats.md": {
+      "id": "suite/tendon/docs/data-formats.md",
+      "title": "Tendon: Creature Data Format",
+      "summary": "Complete JSON schema for assets/<namespace>/tendon/<name>.json — root/lower bones, leg soles, arm clearance tips, load-bearing palms, and model requirements.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5396,
+      "kb": 5.3,
+      "depth": 3,
+      "covers": [
+        "suite/tendon/schemas/creature.schema.json"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "suite/tendon/docs/architecture.md"
+      ],
+      "used_by": [
+        "knowledge/world/creatures/leshy-rig-and-ik.md",
+        "suite/tendon/docs/architecture.md"
+      ],
+      "related_by": []
+    },
+    "suite/tendon/docs/index.md": {
+      "id": "suite/tendon/docs/index.md",
+      "title": "Tendon",
+      "summary": "Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1638,
+      "kb": 1.6,
+      "depth": 3,
+      "covers": [
+        "suite/tendon/src/**",
+        "suite/tendon/schemas/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/creatures/leshy-design.md"
+      ],
+      "related_by": [
+        "knowledge/world/creatures/custom-mob-engineering.md",
+        "knowledge/world/index.md"
+      ]
+    }
+  }
+}

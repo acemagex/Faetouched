@@ -257,7 +257,7 @@ From phase 2, the ones that block step 1:
 - The four in-game spikes Fable lists before anything is built: quality through Create at volume; a piece out of a falling tree; an assembled axe in a deployer; what else notices hidden durability.
 - How this meets the existing designs: the 44 [processing techniques](/systems/processing-techniques.md), the [palette](/systems/profession-palette.md) and [Profession principles](/systems/profession-principles.md) were written for nine professions, and [Textiles](/proposals/textiles.md)' plan assumes KubeJS only. The frame is the author's present direction (2026-11-30): every profession becomes its own datapack or KubeJS script on the mechanism mods; how each of these designs maps onto them is still open.
 - Removing or disabling mods (Mending Rework, Mending + Infinity, Enchantment Descriptions, EMI Enchanting, Easy Anvils) needs the author's go-ahead; nothing is changed.
-- Whether a Gemini critic run should review the final merged proposal before the author's verdict ([0015](/decisions/0015-creative-work-on-gemini.md)); not done yet.
+- Whether a Gemini critic run should review the final merged proposal before the author's verdict ([0015](/archive/decisions/0015-creative-work-on-gemini.md)); not done yet.
 
 [^gemini]: The Gemini note: eleven sections under "Work", its choices under "Direction", its problems under "Summary".
 [^fable]: The Fable note: sections 1 to 11, then "Problems hit and claims not checked", whose first table lists every class read.

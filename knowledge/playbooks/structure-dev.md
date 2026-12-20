@@ -79,7 +79,7 @@ The plan view is **exploded**: joined pieces sit 3 blocks apart (the spec's `gap
 
 ## Making it sit well
 
-Why structures float, slice hills, sit on rivers or fill with leaves, and every setting that helps, are in [Structure placement](/apis/structure-placement.md); its "Rules for the pack's structures" apply to every spec. For the pieces the author builds, that means:
+Why structures float, slice hills, sit on rivers or fill with leaves, and every setting that helps, are in [Structure placement](/world/structures/tools-and-rules.md); its "Rules for the pack's structures" apply to every spec. For the pieces the author builds, that means:
 
 - **Ground pieces carry their ground:** a foundation or apron below the floor (the beard only fills about 4-6 blocks), roots under a tree's base, and the floor at the piece's layer 1 (layer 0 and below get filled, 1 and up carved).
 - **Elevated pieces stand on legs, not mounds:** put a marker block where a post meets the ground and let Better Nether Fortresses' pillar processor extend it down (the spec's processors; `wire` doesn't write per-piece processors yet), and give the piece no terrain adaptation.

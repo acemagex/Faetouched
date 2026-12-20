@@ -1,12 +1,13 @@
 ---
 paths:
   - "visualizer/**"
-  - "minecraft/local/visualizer/**"
 ---
 
-# Pack visualizer lessons
+<!-- Generated from knowledge/lessons/visualizer.md by tools/agents-rules.js; edit knowledge/lessons/visualizer.md instead. -->
 
-Loaded when a visualizer file is opened. One line per lesson: the rule, why, and when it was learned. Remove a lesson only with the author's say-so.
+# Lessons: Pack Visualizer
+
+Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). Remove a lesson only with the author's approval.
 
 - elkjs: never run `elk.bundled.js` inside a web worker: it sees no document, becomes the worker end and `new ELK()` fails (`_Worker is not a constructor`). Load `elk-worker.min.js` by URL (Vite `?url`) through `elk-api`. (2026-10-28)
 - A worktree has no `visualizer/node_modules`: to type-check there, copy `visualizer/` to a scratch folder, junction its `node_modules` to the main folder's `visualizer/node_modules` (`New-Item -ItemType Junction`) and run `node node_modules/typescript/bin/tsc --noEmit` in it; never `npx tsc`. This lifts the earlier method's limit (`tsc --ignoreConfig` on named files could not check imports of `zod` or `@/` paths); build the app after the merge. (2026-11-12, 2026-11-13)

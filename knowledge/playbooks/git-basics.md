@@ -44,11 +44,11 @@ Run these from the instance folder.
 - Commit before an experiment so you can get back to where you were.
 - `git restore` and `git reset --hard` throw work away. If unsure, ask Claude first.
 - Never put passwords or tokens in tracked files. Two config files with web-editor credentials are ignored for this reason: `minecraft/kubejs/config/web_server.json` and `minecraft/config/resourceful-config-web.json`.
-- For Claude: check any new file over 10 MB by hand before committing: the secret scan exempts `reference/dumps/full/tags.txt` (about 16 MB) by path, and big files are easy to miss. (2026-10-09; moved here from [lessons](/lessons.md) on 2026-11-27)
+- For Claude: check any new file over 10 MB by hand before committing: the secret scan exempts `reference/dumps/full/tags.txt` (about 16 MB) by path, and big files are easy to miss. (2026-10-09; moved here from [lessons](/lessons/index.md) on 2026-11-27)
 
 # Working beside another session
 
-For Claude: several sessions can work in this folder at once, each with uncommitted edits. Moved here from [lessons](/lessons.md) on 2026-11-19 (B-038).
+For Claude: several sessions can work in this folder at once, each with uncommitted edits. Moved here from [lessons](/lessons/index.md) on 2026-11-19 (B-038).
 
 - **A task in its own folder** (B-048): a task now works on its own branch in its own worktree (`node tools/task.js new B-NNN`), so its commits never touch the shared index. This section still applies to the small commits made on `main` and to the merge. See [task branches](/maintainer/task-branches.md).
 - **Shared files** (`log.md`, `now.md`, `lessons.md`, the `index.md` files) often hold another session's lines. `git add` stages those too, which can leave links to files not in the commit, so check the staged diff of shared files for lines that aren't yours. (2026-11-04)
