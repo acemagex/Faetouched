@@ -30,7 +30,7 @@ sources:
 
 # Which body an NPC gets
 
-Easy NPC is installed with its Config UI and the FTB Quests compat ([Easy NPC: Core](/mods/easy_npc.md)). Every NPC is an Easy NPC entity whatever it looks like: dialogs, trading, actions, equipment and attributes work on every type.[^wiki] Only the look changes:
+Easy NPC is installed with its Config UI and the FTB Quests compat ([Easy NPC: Core](/technical/mods/core-and-tooling/easy_npc.md)). Every NPC is an Easy NPC entity whatever it looks like: dialogs, trading, actions, equipment and attributes work on every type.[^wiki] Only the look changes:
 
 | The NPC should look like | Use | Needs | Art the author makes |
 |---|---|---|---|

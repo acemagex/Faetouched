@@ -10,7 +10,7 @@ relates_to:
   - knowledge/vision/pack-vision.md
   - knowledge/gameplay/progression/contracts-and-choices.md
   - knowledge/gameplay/story/cast-and-plotline.md
-  - knowledge/apis/create-heat-js.md
+  - knowledge/technical/scripting/create-and-mod-hooks.md
 ---
 
 # Stage Gating & Progression Scope
@@ -40,7 +40,7 @@ Placeholder outline derived from [Faetouched Vision](../../vision/pack-vision.md
 | **3. The Nobility** | Factory modules require Merchant components and noble-exclusive materials | First noble contract accepted |
 | **4. The War** | Largest factory modules require noble/crown-only materials | Automated selling technology built (also the historical unlock point for [Stock Demand](../economy.md)) |
 
-- **Create Heat JS tie-in:** Heat sources in [Create Heat JS](../../apis/create-heat-js.md) (`addBlockHeatSource`, `addFluidHeatSource`) are blocks and fluids, so higher heat tiers unlock naturally via the item graph once their source block or fluid can be crafted, without requiring separate stage hooks.
+- **Create Heat JS tie-in:** Heat sources in [Create Heat JS](../../technical/scripting/create-and-mod-hooks.md) (`addBlockHeatSource`, `addFluidHeatSource`) are blocks and fluids, so higher heat tiers unlock naturally via the item graph once their source block or fluid can be crafted, without requiring separate stage hooks.
 
 ## Unified Open Progression Decisions (Unsettled)
 

@@ -29,7 +29,7 @@ Window: ~11% of the week per 5-hour window (measured 2026-11-03)
 
 ## Items
 
-- [ ] R-013 [M] Re-check jar-cited facts for the mods updated on 2026-10-26 - [mods](/mods/index.md) - added 2026-10-26
+- [ ] R-013 [M] Re-check jar-cited facts for the mods updated on 2026-10-26 - [mods](/technical/mods/index.md) - added 2026-10-26
   Done when: for each of the 44 mods updated in that update's commit, the `[^jar]` claims in its concept (What it adds, Integration points, `integrates`) are checked against the new jar, first the minor and major jumps (Explorer's Compass 2.0, Supplementaries 4.0, Amendments 2.2, Platform 1.4, Reliable Recipes and Remover 3.8, Dynamic Sound Culling 2.1, Sophisticated Building 5.1, Waystones 21.1.46); mismatches fixed with sources or put under "Open questions"; concepts stay unverified; index and log updated. Read a jar with `node tools/jar.js`, giving the full path to the jar in the project folder's `minecraft/mods/` (worktrees hold no jars). The "sources path not found" warnings from `tools/check-knowledge.ps1` name the concepts still citing an older jar: update each path once its claims are rechecked.
 - [ ] R-015 [M] Draft one live-checks playbook from the scattered "not yet seen live" lists - added 2026-11-03
   Done when: a draft knowledge/playbooks/live-checks.md lists every still-open live check, one line each: the check, how to observe it, its version or commit, and the source line. Sources are now.md and the "not yet verified live" lists in claude-mods ARCHITECTURE.md, read from its reserve branch where that is newer. Entries a later section already answers are marked stale. The playbook is in the index and log, and now.md points to it.

@@ -1,10 +1,7 @@
 {
-  "note": "Legacy oversized docs grandfathered during the Knowledge v2 rollout. Any new or edited doc is checked strictly; remove entries as each wave completes (36 -> 26 after Wave 1 -> 21 after Wave 2 -> 11 after Wave 3).",
+  "note": "Legacy oversized docs grandfathered during the Knowledge v2 rollout. Any new or edited doc is checked strictly; remove entries as each wave completes (36 -> 26 after Wave 1 -> 21 after Wave 2 -> 11 after Wave 3 -> 8 after Wave 4).",
   "updated": "2026-12-20",
   "exempt": [
-    "knowledge/apis/kubejs-hooks.md",
-    "knowledge/apis/mbd2-file-format.md",
-    "knowledge/apis/mbd2-machines.md",
     "knowledge/maintainer/knowledge-tools.md",
     "knowledge/maintainer/model-routing.md",
     "knowledge/maintainer/suite-plan-session.md",

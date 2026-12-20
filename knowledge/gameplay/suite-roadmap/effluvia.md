@@ -12,7 +12,7 @@ depends_on:
 relates_to:
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
   - knowledge/gameplay/textiles.md
-  - knowledge/mods/agricraft.md
+  - knowledge/technical/mods/content-and-qol/agricraft.md
 ---
 
 # Effluvia (Planned Phase 3a Gas Mod)
@@ -30,7 +30,7 @@ Although an earlier gas-mod proposal ([archived gas-mod.md](../../archive/propos
 
 1. **Full parity port of live KubeJS gases:** All `17` gases, `40` reaction rules (`R1`–`R40`), density swaps, drift/plumes, pressure BFS, settling condensates, sculk vibrations, Beaked Mask, Safety Lamp, rime intakes, and gas sensors — plus planned **18th gas `thistledown`** (rising, density `-600`) for [Textiles](../textiles.md).
 2. **Eliminates KubeJS runtime limits:** Persistent simulation queue across restarts, reloadable datapack JSON with schema validation + KubeJS plugin, no Rhino overload ambiguities, clean cloud side-face meshing without double-drawn equal faces, `/setblock` immediate wakeups, Jade/EMI pages, and JUnit + GameTest suites replacing the 542-mutant stub harness.
-3. **Per-cell Gas Qualia (author call, 2026-11-30):** Gases carry [Qualia](../../apis/suite-qualia.md) in a saved sparse chunk table (never lost in flight), propagated through every cell move, swap, and reaction using each quale's required **combine rule** (amount-weighted average when meeting gases merge; collector blending on intake into fluid tanks).
+3. **Per-cell Gas Qualia (author call, 2026-11-30):** Gases carry [Qualia](../../technical/suite-bridges/suite-qualia.md) in a saved sparse chunk table (never lost in flight), propagated through every cell move, swap, and reaction using each quale's required **combine rule** (amount-weighted average when meeting gases merge; collector blending on intake into fluid tanks).
 4. **Bounded chunk-hold ticking (via Heddle):** Gas-coupled process sites in [Hand and Hearth](hand-and-hearth.md) can request a capped chunk-hold ticket while active so live gas flow continues cleanly without unbounded chunkloading (`live` vs `frozen` site modes).
 5. **Textile cloth grass bleaching (settled 2026-12-20):** Dedicated hook for **glimmermist + sky/day** bleaching placed cloth hosts while **preserving Qualia** (separate from `R24` glimmermist+chlorine which skips block entities; see [Textiles](../textiles.md)).
 6. **Create half split cleanly:** Create-coupled pieces (encased fans, nozzles, open pipe ends, kinetic Gas Vent) belong in the planned [Create Compatibility Mod](deferred-and-compat.md), keeping `effluvia` free of hard Create bytecode dependencies.

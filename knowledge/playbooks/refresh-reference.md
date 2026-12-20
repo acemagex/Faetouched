@@ -5,7 +5,7 @@ description: Regenerate the mod list, registry dumps and mod source clones after
 tags: [reference, maintenance]
 status: stable
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T22:51:34Z }
-files: [../../tools/modlist.ps1, ../../tools/mod-meta.ps1, ../../tools/check-mod-coverage.ps1, ../../tools/import-dumps.ps1, ../../minecraft/kubejs/server_scripts/zz_dump_registries.js, ../../tools/check-knowledge.ps1, ../../reference/modlist.csv, ../../tools/sources.js, ../../tools/test-sources.js, ../../reference/sources.json]
+files: [../../tools/modlist.ps1, ../../tools/mod-meta.ps1, ../../tools/gen-docs-index.js, ../../tools/import-dumps.ps1, ../../minecraft/kubejs/server_scripts/zz_dump_registries.js, ../../tools/check-knowledge.ps1, ../../reference/modlist.csv, ../../tools/sources.js, ../../tools/test-sources.js, ../../reference/sources.json]
 ---
 
 # Mod list
@@ -86,7 +86,7 @@ If Modrinth leaves out some projects (removed, hidden, or a wrong ID), the tool 
 
 Then run the checkers:
 
-- `check-knowledge.ps1` lists [mod concepts](/mods/) whose `mods` versions no longer match.
+- `check-knowledge.ps1` lists [mod concepts](/technical/mods/index.md) whose `mods` versions no longer match.
 - `check-mod-coverage.ps1` lists mods with no concept, and concepts whose `deprecated` status doesn't match the mod's enabled state. An empty mod list is an error, not a pass. It also warns about enabled mods whose required dependencies are disabled or missing (see "Mod list").
 
       powershell -ExecutionPolicy Bypass -File tools\check-knowledge.ps1

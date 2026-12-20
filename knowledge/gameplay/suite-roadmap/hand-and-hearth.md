@@ -21,7 +21,7 @@ relates_to:
 ## Capability Boundaries
 
 1. **Against [Multiblocked2](../factories.md) ([ADR 0013](../../decisions/0013-factories-use-mbd2.md)):** Any machine that is **recipe-shaped and only needs to run while chunk-loaded** uses Multiblocked2 (regardless of size — including animated textile scutchers, hacklers, fulling mills, and Jacquard looms). **`Hand and Hearth` exists exclusively for what MBD2 cannot do:** blocks with multiple clickable parts/hitboxes, player-read physical states, or progression while unloaded.
-2. **Against [Stint](../../apis/suite-stint.md):** *"Does anything happen while nobody is there?"* A stint is an active, player-driven scored sequence on any target; a `Hand and Hearth` host persists, progresses unattended, and can be automated. A timed window the player may walk away from belongs to `Hand and Hearth` (which writes the resulting Qualia); continuous hands-on attention belongs to `Stint` (which may target a `Hand and Hearth` station in Phase 4).
+2. **Against [Stint](../../technical/suite-bridges/suite-stint.md):** *"Does anything happen while nobody is there?"* A stint is an active, player-driven scored sequence on any target; a `Hand and Hearth` host persists, progresses unattended, and can be automated. A timed window the player may walk away from belongs to `Hand and Hearth` (which writes the resulting Qualia); continuous hands-on attention belongs to `Stint` (which may target a `Hand and Hearth` station in Phase 4).
 
 ## Architecture & Four Data-Declared Host Kinds
 

@@ -13,13 +13,12 @@ okf_version: "0.2"
 * [Vision & Pillars](vision/index.md) - Pack pitch, four-stage story premise, target & publicizable audience, five pillars, and decorative guidelines.
 * [Gameplay & Systems](gameplay/index.md) - Progression, story cast & plotline, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 * [World Domain](world/index.md) - Worldgen, biomes/injectors, dimensions, structures, creatures, boss guardians, and folklore.
-* [Scripting APIs & Suite Bridges](apis/) - Pack scripting hooks, MBD2 formats, and thin integration bridges to standalone `suite/<mod>/docs/`.
+* [Technical Reference](technical/index.md) - KubeJS 7 scripting APIs, Multiblocked2 formats, suite integration bridges, and 51 curated third-party mods.
 
 # Reference & Decisions
 
 * [Decisions](decisions/index.md) - Active immutable Architectural Decision Records (ADRs): what was chosen and why.
-* [Curated Mods](mods/index.md) - Deep-dive integration notes for pillar and customized third-party mods.
-* [Mod Catalog](reference/mod-catalog.md) - Auto-generated table of every enabled and disabled mod in the pack.
+* [Generated Mod Catalog](generated/mod-catalog.md) - Auto-generated table of every enabled and disabled mod in the pack ([index](generated/index.md)).
 * [Playbooks](playbooks/) - Contributor how-to guides (testing, Blockbench, Cascadeur, Structure Dev, releases).
 
 # History & Maintainer

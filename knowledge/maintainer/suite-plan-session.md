@@ -12,7 +12,7 @@ files: [../../tools/agy.js, ../../tools/task.js, ../../tools/review-queue.js, ..
 
 One session planned the systems suite and ran its phases 0 and 1 by delegation, from 2026-11-30 to 2026-12-08 (its backlog claims carry the owner `f6861012`). The author is starting a fresh session for the next phase. This page is what that session needs and cannot get from the code: where things stand, what the role is, the routine that worked, and the traps.
 
-Read with it: [now](/now.md) (the "Systems suite" text in its long line under "Decisions waiting on acemagex"), [the gameplan](/gameplay/suite-roadmap/index.md), the contracts [Heddle](/apis/suite-heddle.md) and [Qualia](/apis/suite-qualia.md), [task branches](/maintainer/task-branches.md) and [model routing](/maintainer/model-routing.md) ("Builder work goes to Antigravity", "The guard hook", "Budgets, scheduled runs and briefs"). The day-by-day history is in [the log](/log.md), 2026-11-30 to 2026-12-08.
+Read with it: [now](/now.md) (the "Systems suite" text in its long line under "Decisions waiting on acemagex"), [the gameplan](/gameplay/suite-roadmap/index.md), the contracts [Heddle](/technical/suite-bridges/suite-heddle.md) and [Qualia](/technical/suite-bridges/suite-qualia.md), [task branches](/maintainer/task-branches.md) and [model routing](/maintainer/model-routing.md) ("Builder work goes to Antigravity", "The guard hook", "Budgets, scheduled runs and briefs"). The day-by-day history is in [the log](/log.md), 2026-11-30 to 2026-12-08.
 
 # Where things stand (2026-12-08)
 
@@ -34,13 +34,13 @@ Read with it: [now](/now.md) (the "Systems suite" text in its long line under "D
 
 # The next phase
 
-By [the gameplan](/gameplay/suite-roadmap/index.md) ("Readjusted to the measured pace") the order is 2a Knack, 2b Stint, 3a Effluvia's port (the gas system as a mod), 3b Hand and Hearth with the Tailor's first stages. Before 2a the plan put two things that were the author's to settle or see, both done since: **the knack contract** (a paper contract like Qualia's, [in `knowledge/apis/`](/apis/suite-knack.md), accepted on 2026-12-08), and **the spike's server half of A1** (break speed on a dedicated server, passed on 2026-12-09). Also waiting, with no date: a Multiblocked2 recipe condition that runs a Heddle rule (the author's yes, 2026-12-03: after the review round or with Hand and Hearth).
+By [the gameplan](/gameplay/suite-roadmap/index.md) ("Readjusted to the measured pace") the order is 2a Knack, 2b Stint, 3a Effluvia's port (the gas system as a mod), 3b Hand and Hearth with the Tailor's first stages. Before 2a the plan put two things that were the author's to settle or see, both done since: **the knack contract** (a paper contract like Qualia's, [in `knowledge/apis/`](/technical/suite-bridges/suite-knack.md), accepted on 2026-12-08), and **the spike's server half of A1** (break speed on a dedicated server, passed on 2026-12-09). Also waiting, with no date: a Multiblocked2 recipe condition that runs a Heddle rule (the author's yes, 2026-12-03: after the review round or with Hand and Hearth).
 
 What the plan itself warns about the phases ahead: phases 0 and 1 were a library whose every answer a headless server could check. Knack, Stint and Hand and Hearth are things a player does with their hands, so the author's judgment is in the loop far more often, play stops ask "is it fun", and a "no" sends work back.
 
 The showcase run's "would need" list is the first set of requests for Qualia from someone building with it: a carry rule cannot grade one quale differently on two named output slots (`CarryReader.java` near line 124); an item tooltip cannot read the wearer's `health` or the place's `light`; shearing, eating and Create's processing recipes carry a value only through KubeJS glue; there is no gas carrier or holder block yet. Set aside with the showcase by the author (2026-12-08: "Don't worry about the showcase"); a later need brings one back on its own merits.
 
-**Waiting on the author** (also in `now.md`): three points of 8b's sketch taken in the author's absence ([Qualia's contract](/apis/suite-qualia.md), open questions); the review ledger's A4 to A9 (`reference/research/2026-12-04-phase1-review-ledger.md`).
+**Waiting on the author** (also in `now.md`): three points of 8b's sketch taken in the author's absence ([Qualia's contract](/technical/suite-bridges/suite-qualia.md), open questions); the review ledger's A4 to A9 (`reference/research/2026-12-04-phase1-review-ledger.md`).
 
 # The role
 

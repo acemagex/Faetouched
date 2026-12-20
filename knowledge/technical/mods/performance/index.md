@@ -1,0 +1,23 @@
+---
+title: Performance & Rendering Mods
+summary: Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).
+kind: router
+status: active
+updated: 2026-12-20
+---
+
+# Performance & Rendering Mods
+
+Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries.
+
+| Mod | Summary |
+|---|---|
+| [Azimuth API](azimuth.md) | Create addon API library that extends the capability and accessibility of Create's systems. |
+| [Concurrent Chunk Management Engine](c2me.md) | A NeoForge mod that improves chunk loading and world generation performance (C2ME). |
+| [Common Network](commonnetworking.md) | Library that unifies networking code across Forge and Fabric for other mods. |
+| [Iris](iris.md) | A shader pack loader compatible with most OptiFine shader packs. |
+| [Lithium](lithium.md) | Free and open-source game-logic optimisation mod with many performance improvements. |
+| [ModernFix](modernfix.md) | All-in-one mod that improves performance, reduces memory use and fixes many bugs. |
+| [Sodium](sodium.md) | Rendering engine replacement that improves frame rates and reduces lag spikes. |
+| [Structure Layout Optimizer](structure_layout_optimizer.md) | Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged. |
+| [Unium](unium.md) | Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false. |

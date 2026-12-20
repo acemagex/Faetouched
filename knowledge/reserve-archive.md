@@ -66,7 +66,7 @@ To use one again, move its line back to `reserve.md` as open, with today as its 
 - [x] R-032 [S] Find why the gas stub test warns "reaction cooling has a bad partner gas condensate" - [gases](/gameplay/gases/index.md) - added 2026-11-21 - done 2026-11-22
   Done when: the cause of the stderr line `faetouched gases: reaction cooling has a bad partner gas condensate` (printed by `faetouched_gases.js` line ~380 on every `prototypes/gases/tests/sim-test5.js` run, at least since the 671-check run of 2026-11-21; R37 in the startup script lists `{ gas: 'condensate' }`) is found and written down: a test fixture or script copy that loads the rules without condensate (then the check says so or the warning is silenced there), or a real load-order fault that would drop R37's condensate partner in game (then a failing check shows it and the fix is proposed, not applied). 683 checks still pass.
   Done in the session of the side-face wrench fix: the warning came from T12, the /reload-before-restart check in `sim-test5.js`, whose old table drops the gases that settle (condensate too) but keeps R37 (cooling), which lists condensate as a partner; no in-game fault. T12 now expects that one warning and keeps it off stderr, and any other still prints; noted in gases.md "Running the control". Traced by a reviewer; cost not measured.
-- [x] R-014 [M] Audit every mod concept's pins and states against the manifest - [mods](/mods/index.md) - added 2026-11-03 - done 2026-11-17
+- [x] R-014 [M] Audit every mod concept's pins and states against the manifest - [mods](/technical/mods/index.md) - added 2026-11-03 - done 2026-11-17
   Done when: for all concepts in knowledge/mods/, the `mods` map, `status` (active or deprecated) and `integrates` IDs match reference/modlist.csv (enabled state, version) and `required_by` in reference/mod-meta.json; mismatches are fixed with sources; any mod with no concept, or concept with no mod, is listed in log.md; every index.md line reuses its concept's current description; now.md's concept and deprecated counts match; check-knowledge.ps1 shows no warnings.
   Branch claude/mod-audit-e6fc38 (a side session, not a scheduled run). now.md's counts (276 Mod concepts, 14 deprecated) left to the supervising session; check-knowledge's remaining warnings are jar paths a worktree can't see, all checked present in the main folder. Cost not measured.
 - [-] R-018 [S] [claude-mods] Recheck the stale "turn.start carries no agent id" entries against the shipped types - added 2026-11-03 - archived 2026-11-03: overflow
@@ -79,7 +79,7 @@ To use one again, move its line back to `reserve.md` as open, with today as its 
 - [x] R-006 [M] [claude-mods] Let /reserve plan use the measured window and item costs - added 2026-10-19 - done 2026-11-03
   Done when: okf's budgetOf takes the reserve's "Window:" line and the archive's median "cost ~X%" per size when present (as the planner does), PROFILE.md says so, tests cover both, mutations caught, okf-knowledge version bumped.
   Branch reserve/2026-11-04 (claude-mods); cost ~1% of the week.
-- [x] R-002 [M] Disable reasons for every deprecated mod concept that lacks one - [mods](/mods/index.md) - added 2026-10-19 - done 2026-11-03
+- [x] R-002 [M] Disable reasons for every deprecated mod concept that lacks one - [mods](/technical/mods/index.md) - added 2026-10-19 - done 2026-11-03
   Done when: each deprecated concept in mods/ without a "why it is disabled" section has one, drawn from git history, log.md, the manifest (reference/modlist.csv) and the mod's own page, with sources and footnotes; anything unconfirmed goes under "Open questions". Concepts stay unverified (draft where unsure); index and log updated.
   Branch reserve/2026-11-04; cost ~0% of the week.
 - [x] R-004 [M] Draft the /route stats review that backlog B-005 asks for - [model routing](/maintainer/model-routing.md) - added 2026-10-19 - done 2026-11-03
@@ -97,7 +97,7 @@ To use one again, move its line back to `reserve.md` as open, with today as its 
   Done when: /route (show) names the slack boost (with its reset) and a reserve run when active; tests; model-router version bumped.
 - [-] R-010 [S] [claude-mods] Describe routes after the change in save and flag messages - added 2026-10-19 - archived 2026-10-19: overflow
   Done when: model-router's save and flag toasts and log lines show each route as it is after the change (they show it before today); tests; version bumped.
-- [-] R-011 [L] Check mod concepts' facts against the installed jars, one category at a time - [mods](/mods/index.md) - added 2026-10-19 - archived 2026-10-19: overflow
+- [-] R-011 [L] Check mod concepts' facts against the installed jars, one category at a time - [mods](/technical/mods/index.md) - added 2026-10-19 - archived 2026-10-19: overflow
   Done when: for one category per run, each concept's pins, IDs and stated features are checked against the jar (mods.toml, registry dumps); mismatches fixed with sources or put under "Open questions"; concepts stay unverified.
 - [-] R-012 [S] [claude-mods] Name reserve-run claims as a reserve run in the session note - added 2026-10-19 - archived 2026-10-19: overflow
   Done when: okf's claim lines say "claimed by a reserve run" for an owner that list_task_runs (or a kept record) shows as a reserve-run session, falling back to the id; tests; version bumped.

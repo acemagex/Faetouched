@@ -1,7 +1,7 @@
 // Writes Multiblocked2 machine files (.cm, .sm) from JSON specs kept in git, so
 // no machine is made by hand in MBD2's editor. MBD2 fails silently on almost
 // every mistake in these files, so every spec is validated first and nothing is
-// written unless all of them pass. Format: knowledge/apis/mbd2-file-format.md.
+// written unless all of them pass. Format: knowledge/technical/mbd2/mbd2-file-format.md.
 //
 //   node tools/mbd2-gen.js                 validate every mbd2/machines/*.json, then write all
 //   node tools/mbd2-gen.js --check         validate and compare each output byte for byte; writes nothing

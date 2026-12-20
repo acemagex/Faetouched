@@ -12,7 +12,7 @@ depends_on:
   - knowledge/world/structures/placement-and-terrain.md
 relates_to:
   - knowledge/playbooks/structure-dev.md
-  - knowledge/mods/structurify.md
+  - knowledge/technical/mods/worldgen/structurify.md
 ---
 
 # Structure Tools, Trees & Pack Rules

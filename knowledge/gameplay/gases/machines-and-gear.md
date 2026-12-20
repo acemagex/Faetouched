@@ -11,10 +11,10 @@ covers:
   - minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm
 depends_on:
   - knowledge/gameplay/gases/index.md
-  - knowledge/apis/suite-heddle.md
+  - knowledge/technical/suite-bridges/suite-heddle.md
 relates_to:
   - knowledge/gameplay/suite-roadmap/effluvia.md
-  - knowledge/apis/mbd2-kinetic.md
+  - knowledge/technical/mbd2/mbd2-kinetic.md
 ---
 
 # Gases — Machines, Airflow, Gear & Heddle Bridge
@@ -24,7 +24,7 @@ Part of the [Gases](index.md) pack system. Full historical build logs and byteco
 ## Pipe-to-World Outlets & Collectors
 
 - **Create open pipe ends:** `CreateEvents.pipeFluidEffect` handles `#faetouched:gases`, banking mB per cell and releasing whole `125 mB` layers via `gasAdd`. Create caps fluids with an effect handler and no fluid block at **`~1 mB/tick`** (`1` layer every `125` ticks) regardless of pump speed; open ends intentionally stay slow leaks while the Gas Vent is the true outlet. Because clouds are replaceable, open ends now top up existing gas cells.
-- **Gas Vent (`faetouched:gas_vent`):** A generated [Multiblocked2](../../mods/mbd2.md) Create kinetic machine (`mbd2/machines/gas_vent.json` → `gas_vent.cm`; see [MBD2 kinetic machines](../../apis/mbd2-kinetic.md)):
+- **Gas Vent (`faetouched:gas_vent`):** A generated [Multiblocked2](../../technical/mods/core-and-tooling/mbd2.md) Create kinetic machine (`mbd2/machines/gas_vent.json` → `gas_vent.cm`; see [MBD2 kinetic machines](../../technical/mbd2/mbd2-kinetic.md)):
   - **Tank & faces:** `4,000 mB` `gas` trait filtered to `#faetouched:gases`, accessible on the 4 non-shaft sides and null side (Jade). Front and back are spinning shaft faces (`4 su/RPM`, Gearshift textures).
   - **Output rate (every 10 offset ticks):** Places on the gas's buoyancy side first (up for rising, down for sinking), else the first open non-shaft side; drains strictly via `FluidStack` (never `int`, avoiding Rhino overload ambiguity). Unpowered: `1` layer/action (`12.5 mB/t`). Powered: earns `max(125, 5 × |RPM|)` mB/action (`~2.6` layers at 64 RPM, `~5.1` at 128, `~10.2` at 256; max `40`, carrying fractional remainder).
   - **Wrenching:** Right-clicking any face with a Create or Extended Wrench turns the front a quarter turn the same way (side clicks proxy to `onWrenched` as top clicks so `NON_Y_AXIS` does not half-flip; respects `mayBuild()`).
@@ -57,8 +57,8 @@ Create's `EncasedFanBlockEntity` (`airCurrent.direction`, `pushing`, `maxDistanc
 
 ## AgriCraft Crops & Heddle Medium Bridge
 
-- **AgriCraft crops (settled via [archived gas-mod.md](../../archive/proposals/gas-mod.md)):** Liquid crops use [AgriCraft](../../mods/agricraft.md) `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`816` blockstates per registered fluid — never register raw gas clouds there). Gas-fed crops sense gases from **beneath the soil** (`block_conditions` 2 blocks below crop sticks or via `R31` fertilizing above).
-- **Heddle medium bridge:** A 30-line adapter at the end of `server_scripts/faetouched_gases.js` registers `faetouched:gases` on [Heddle](../../apis/suite-heddle.md)'s `Medium` interface (no-op when Heddle is absent):
+- **AgriCraft crops (settled via [archived gas-mod.md](../../archive/proposals/gas-mod.md)):** Liquid crops use [AgriCraft](../../technical/mods/content-and-qol/agricraft.md) `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`816` blockstates per registered fluid — never register raw gas clouds there). Gas-fed crops sense gases from **beneath the soil** (`block_conditions` 2 blocks below crop sticks or via `R31` fertilizing above).
+- **Heddle medium bridge:** A 30-line adapter at the end of `server_scripts/faetouched_gases.js` registers `faetouched:gases` on [Heddle](../../technical/suite-bridges/suite-heddle.md)'s `Medium` interface (no-op when Heddle is absent):
   - Emissions place whole `125 mB` layers via `gasAdd` and return accepted mB (`< 125 mB` refused whole).
   - Readings return cell contents from `gasCell` marked as **not stored** (script engine stores no component data on clouds).
   - `"Is anything simulating here?"` checks whether the cell's chunk is ticking. Replaced transparently when [Effluvia](../suite-roadmap/effluvia.md) takes over.

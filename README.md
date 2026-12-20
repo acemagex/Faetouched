@@ -5,7 +5,7 @@
 - **Docs Portal:** [acemagex.github.io/Faetouched](https://acemagex.github.io/Faetouched/) · **Decision Timeline:** [timeline.html](https://acemagex.github.io/Faetouched/timeline.html) · **AI Discovery Map:** [llms.txt](llms.txt)
 - **Roadmap & Work Board:** [GitHub Project #1](https://github.com/users/acemagex/projects/1) · **Knowledge Index:** [knowledge/index.md](knowledge/index.md)
 - **Commands Reference:** [COMMANDS.md](COMMANDS.md)
-- **Full Mod Catalog:** [knowledge/reference/mod-catalog.md](knowledge/reference/mod-catalog.md) ([CSV](reference/modlist.csv))
+- **Full Mod Catalog:** [knowledge/generated/mod-catalog.md](knowledge/generated/mod-catalog.md) ([CSV](reference/modlist.csv))
 - **Agent Instructions:** [AGENTS.md](AGENTS.md) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Tester Pack (Prism Launcher + packwiz):** [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack)
 

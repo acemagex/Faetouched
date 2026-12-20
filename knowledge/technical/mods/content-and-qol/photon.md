@@ -1,0 +1,49 @@
+---
+title: Photon
+summary: "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - minecraft/config/photon-client.toml
+---
+
+# Photon
+
+**Mod ID:** `photon` `2.2.13` (`photon-neoforge-1.21.1-2.2.13-all.jar`)
+
+## What it adds
+
+- A visual effects library: particle and effect systems authored in an editor, which mods built on it can play.
+- It bundles KilaGraph 21.1.0.15; Multiblocked2 bundles 21.1.0.16, and the game loads Multiblocked2's copy.
+
+## Role in the pack
+
+Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd2.md)'s optional effects library, so factory machines can show particles and effects. No pack effects exist yet.
+
+## Dependencies
+
+- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
+- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md).
+
+## Config
+
+- [photon-client.toml](../../../../minecraft/config/photon-client.toml): client-side settings.
+
+## Integration points
+
+- [Iris](../performance/iris.md): a shader compatibility bridge (`client/compat/iris`).
+
+## Test pack
+
+`full`: an optional effects library; no enabled mod requires it.
+
+## Open questions
+
+- Whether factory testing in the light pack should keep Photon, once machines use its effects.
+- Its cost with Iris shaders on, once effects are used.
+
+## Sources
+
+- Installed jar `photon-neoforge-1.21.1-2.2.13-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Tracked pack files: `minecraft/config/photon-client.toml`.

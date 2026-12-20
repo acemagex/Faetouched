@@ -18,9 +18,9 @@ covers:
   - minecraft/kubejs/data/faetouched/qualia/quale/richness.json
   - minecraft/kubejs/data/faetouched/qualia/quale/vein_memory.json
 depends_on:
-  - knowledge/apis/suite-lode.md
-  - knowledge/apis/suite-stint.md
-  - knowledge/apis/suite-qualia.md
+  - knowledge/technical/suite-bridges/suite-lode.md
+  - knowledge/technical/suite-bridges/suite-stint.md
+  - knowledge/technical/suite-bridges/suite-qualia.md
 ---
 
 # Metals, Ores & Live Veins
@@ -63,11 +63,11 @@ Configured via NeoForge biome modifiers under `minecraft/kubejs/data/faetouched/
 
 ## Live Ore Veins, Dowsing Rod & Ore Qualia (`Lode` + `Stint` + `Qualia`)
 
-- **Unbreakable veins (`faetouched_veins.js` + [Lode](../../apis/suite-lode.md) `0.2.3`):** `faetouched:tin_vein` and `faetouched:deepslate_tin_vein` cannot be mined normally and drop `1` raw tin per block only through a [Stint](../../apis/suite-stint.md) sequence regardless of enchantments. Lode places sealed, face-connected veins (`8`–`48` blocks, triangle peak `28`, never touching another vein) in `#minecraft:is_overworld`:
+- **Unbreakable veins (`faetouched_veins.js` + [Lode](../../technical/suite-bridges/suite-lode.md) `0.2.3`):** `faetouched:tin_vein` and `faetouched:deepslate_tin_vein` cannot be mined normally and drop `1` raw tin per block only through a [Stint](../../technical/suite-bridges/suite-stint.md) sequence regardless of enchantments. Lode places sealed, face-connected veins (`8`–`48` blocks, triangle peak `28`, never touching another vein) in `#minecraft:is_overworld`:
   - `lode/vein/tin.json`: `#minecraft:stone_ore_replaceables`, `1/6` chunks, `Y 8..80`.
   - `lode/vein/deepslate_tin.json`: `#minecraft:deepslate_ore_replaceables`, `1/8` chunks, `Y -48..0`.
 - **Dowsing rod (`faetouched_dowsing.js`, `lode/rod/tin.json`):** Placeholder shapeless recipe `faetouched:lode/dowsing_rod_tin` (`2` sticks + `1` tin ingot) crafts an attuned `lode:dowsing_rod` detecting both tin vein tiers (`range: 64`, `close: 8`, `blend: 6`).
-- **Live Ore Qualia ([Qualia](../../apis/suite-qualia.md) `0.9.1`, `data/faetouched/qualia/quale/`):**
+- **Live Ore Qualia ([Qualia](../../technical/suite-bridges/suite-qualia.md) `0.9.1`, `data/faetouched/qualia/quale/`):**
   - `richness.json` (`percentage`, default `0`, plain ore shows nothing = "ordinary"): vein-rolled `0–100%` richer than ordinary.
   - `cut.json` (`levels`: `rough` `0`, `fair` `0.6`, `clean` `0.9`; default `rough`): how cleanly ore was extracted from waste rock. In live `stint/target/vein/deepslate_tin.json` → `tier2_chiselled.json`, `faetouched:cut` is weighted equally across **both `spikes: 1` AND `chisel: 1`** (Tier 1 stone tin carries no `cut`).
   - `vein_memory.json` (`percentage`, default `0`): working score from the current outer-shell recall game (slated for replacement by rock sounding + plug-and-feather wedges; see [Enchanting & Mining](../enchanting-and-mining.md)).

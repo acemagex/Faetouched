@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-20",
-  "doc_count": 198,
-  "total_kb": 1299.4,
+  "doc_count": 270,
+  "total_kb": 1617.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -128,197 +128,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
-    },
-    "knowledge/apis/suite-cantrip.md": {
-      "id": "knowledge/apis/suite-cantrip.md",
-      "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3861,
-      "kb": 3.8,
-      "depth": 1,
-      "covers": [
-        "suite/cantrip/gradle.properties",
-        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js"
-      ],
-      "depends_on": [
-        "suite/cantrip/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [
-        "knowledge/gameplay/magic.md"
-      ],
-      "related_by": []
-    },
-    "knowledge/apis/suite-heddle.md": {
-      "id": "knowledge/apis/suite-heddle.md",
-      "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4473,
-      "kb": 4.4,
-      "depth": 1,
-      "covers": [
-        "suite/heddle/gradle.properties",
-        "suite/heddle/docs/index.md"
-      ],
-      "depends_on": [
-        "suite/heddle/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [
-        "knowledge/gameplay/gases/machines-and-gear.md"
-      ],
       "related_by": [
-        "knowledge/gameplay/gases/index.md"
+        "knowledge/technical/mods/performance/unium.md"
       ]
-    },
-    "knowledge/apis/suite-knack.md": {
-      "id": "knowledge/apis/suite-knack.md",
-      "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3508,
-      "kb": 3.4,
-      "depth": 1,
-      "covers": [
-        "suite/knack/gradle.properties",
-        "minecraft/kubejs/data/faetouched/knack/**"
-      ],
-      "depends_on": [
-        "suite/knack/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [
-        "knowledge/gameplay/enchanting-and-mining.md"
-      ],
-      "related_by": []
-    },
-    "knowledge/apis/suite-lode.md": {
-      "id": "knowledge/apis/suite-lode.md",
-      "title": "Lode (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3520,
-      "kb": 3.4,
-      "depth": 1,
-      "covers": [
-        "suite/lode/gradle.properties",
-        "minecraft/kubejs/data/faetouched/lode/**",
-        "minecraft/kubejs/server_scripts/faetouched_dowsing.js"
-      ],
-      "depends_on": [
-        "suite/lode/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [
-        "knowledge/gameplay/enchanting-and-mining.md",
-        "knowledge/gameplay/materials/metals-and-ores.md"
-      ],
-      "related_by": []
-    },
-    "knowledge/apis/suite-qualia.md": {
-      "id": "knowledge/apis/suite-qualia.md",
-      "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4079,
-      "kb": 4,
-      "depth": 1,
-      "covers": [
-        "suite/qualia/gradle.properties",
-        "suite/qualia/docs/index.md"
-      ],
-      "depends_on": [
-        "suite/qualia/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [
-        "knowledge/gameplay/materials/metals-and-ores.md"
-      ],
-      "related_by": [
-        "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md"
-      ]
-    },
-    "knowledge/apis/suite-stint.md": {
-      "id": "knowledge/apis/suite-stint.md",
-      "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3902,
-      "kb": 3.8,
-      "depth": 1,
-      "covers": [
-        "suite/stint/gradle.properties",
-        "minecraft/kubejs/data/faetouched/stint/**"
-      ],
-      "depends_on": [
-        "suite/stint/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [
-        "knowledge/gameplay/enchanting-and-mining.md",
-        "knowledge/gameplay/materials/metals-and-ores.md"
-      ],
-      "related_by": []
-    },
-    "knowledge/apis/suite-tendon.md": {
-      "id": "knowledge/apis/suite-tendon.md",
-      "title": "Tendon (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2739,
-      "kb": 2.7,
-      "depth": 1,
-      "covers": [
-        "suite/tendon/gradle.properties",
-        "minecraft/kubejs/assets/faetouched/tendon/**"
-      ],
-      "depends_on": [
-        "suite/tendon/docs/index.md"
-      ],
-      "relates_to": [
-        "knowledge/world/creatures/custom-mob-engineering.md",
-        "knowledge/world/creatures/leshy-rig-and-ik.md"
-      ],
-      "used_by": [],
-      "related_by": []
-    },
-    "knowledge/apis/suite-trellis.md": {
-      "id": "knowledge/apis/suite-trellis.md",
-      "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2899,
-      "kb": 2.8,
-      "depth": 1,
-      "covers": [
-        "suite/trellis/gradle.properties",
-        "suite/trellis/docs/index.md"
-      ],
-      "depends_on": [
-        "suite/trellis/docs/index.md"
-      ],
-      "relates_to": [],
-      "used_by": [],
-      "related_by": []
     },
     "knowledge/decisions/0001-instance-folder-is-project-root.md": {
       "id": "knowledge/decisions/0001-instance-folder-is-project-root.md",
@@ -529,6 +341,7 @@
         "knowledge/world/worldgen/dimensions.md"
       ],
       "related_by": [
+        "knowledge/technical/mods/mobs-and-combat/alexscaves.md",
         "knowledge/world/creatures/candidates.md"
       ]
     },
@@ -568,15 +381,15 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2697,
-      "kb": 2.6,
+      "bytes": 2739,
+      "kb": 2.7,
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "knowledge/gameplay/factories.md",
-        "knowledge/apis/mbd2-machines.md",
-        "knowledge/apis/mbd2-file-format.md"
+        "knowledge/technical/mbd2/mbd2-machine-design.md",
+        "knowledge/technical/mbd2/mbd2-file-format.md"
       ],
       "used_by": [
         "knowledge/gameplay/factories.md",
@@ -584,7 +397,8 @@
         "knowledge/gameplay/suite-roadmap/effluvia.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/suite-roadmap/index.md",
-        "knowledge/gameplay/textiles.md"
+        "knowledge/gameplay/textiles.md",
+        "knowledge/technical/mbd2/mbd2-machine-design.md"
       ],
       "related_by": [
         "knowledge/vision/pack-vision.md"
@@ -645,7 +459,10 @@
         "knowledge/world/structures/index.md",
         "knowledge/world/worldgen/dimensions.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/worldgen/betterend.md",
+        "knowledge/technical/mods/worldgen/betternether.md"
+      ]
     },
     "knowledge/decisions/0017-faetouched-fixes.md": {
       "id": "knowledge/decisions/0017-faetouched-fixes.md",
@@ -778,14 +595,14 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6270,
-      "kb": 6.1,
+      "bytes": 6403,
+      "kb": 6.3,
       "depth": 1,
       "covers": [],
       "depends_on": [
-        "knowledge/apis/suite-knack.md",
-        "knowledge/apis/suite-stint.md",
-        "knowledge/apis/suite-lode.md"
+        "knowledge/technical/suite-bridges/suite-knack.md",
+        "knowledge/technical/suite-bridges/suite-stint.md",
+        "knowledge/technical/suite-bridges/suite-lode.md"
       ],
       "relates_to": [
         "knowledge/gameplay/materials/metals-and-ores.md",
@@ -806,8 +623,8 @@
       "kind": "spec",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 7271,
-      "kb": 7.1,
+      "bytes": 7379,
+      "kb": 7.2,
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -820,15 +637,16 @@
       "relates_to": [
         "knowledge/vision/pack-vision.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-        "knowledge/apis/mbd2-machines.md",
-        "knowledge/apis/mbd2-file-format.md"
+        "knowledge/technical/mbd2/mbd2-machine-design.md",
+        "knowledge/technical/mbd2/mbd2-file-format.md"
       ],
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/processing/index.md",
         "knowledge/gameplay/professions/reusable-patterns.md",
-        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/technical/mbd2/mbd2-machine-design.md"
       ]
     },
     "knowledge/gameplay/gases/catalog-and-simulation.md": {
@@ -838,8 +656,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10369,
-      "kb": 10.1,
+      "bytes": 10395,
+      "kb": 10.2,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -861,8 +679,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4625,
-      "kb": 4.5,
+      "bytes": 4670,
+      "kb": 4.6,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -872,7 +690,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/gameplay/suite-roadmap/effluvia.md",
-        "knowledge/apis/suite-heddle.md"
+        "knowledge/technical/suite-bridges/suite-heddle.md"
       ],
       "used_by": [
         "knowledge/gameplay/gases/catalog-and-simulation.md",
@@ -883,7 +701,10 @@
       ],
       "related_by": [
         "knowledge/gameplay/processing/index.md",
-        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md"
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+        "knowledge/technical/mbd2/mbd2-kinetic.md",
+        "knowledge/technical/mods/content-and-qol/agricraft.md",
+        "knowledge/technical/scripting/kubejs-gui-and-blocks.md"
       ]
     },
     "knowledge/gameplay/gases/machines-and-gear.md": {
@@ -893,8 +714,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9989,
-      "kb": 9.8,
+      "bytes": 10100,
+      "kb": 9.9,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -904,11 +725,11 @@
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md",
-        "knowledge/apis/suite-heddle.md"
+        "knowledge/technical/suite-bridges/suite-heddle.md"
       ],
       "relates_to": [
         "knowledge/gameplay/suite-roadmap/effluvia.md",
-        "knowledge/apis/mbd2-kinetic.md"
+        "knowledge/technical/mbd2/mbd2-kinetic.md"
       ],
       "used_by": [],
       "related_by": []
@@ -985,14 +806,14 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 8305,
-      "kb": 8.1,
+      "bytes": 8362,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
       ],
       "depends_on": [
-        "knowledge/apis/suite-cantrip.md"
+        "knowledge/technical/suite-bridges/suite-cantrip.md"
       ],
       "relates_to": [
         "suite/cantrip/docs/index.md",
@@ -1013,8 +834,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5817,
-      "kb": 5.7,
+      "bytes": 5921,
+      "kb": 5.8,
       "depth": 2,
       "covers": [
         "reference/research/2026-10-24-materials-draft.md"
@@ -1024,7 +845,7 @@
         "knowledge/gameplay/materials/metals-and-ores.md",
         "knowledge/world/worldgen/dimensions.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-        "knowledge/apis/create-heat-js.md"
+        "knowledge/technical/scripting/create-and-mod-hooks.md"
       ],
       "used_by": [],
       "related_by": []
@@ -1036,8 +857,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2378,
-      "kb": 2.3,
+      "bytes": 2435,
+      "kb": 2.4,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1054,8 +875,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8317,
-      "kb": 8.1,
+      "bytes": 8431,
+      "kb": 8.2,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
@@ -1072,9 +893,9 @@
         "minecraft/kubejs/data/faetouched/qualia/quale/vein_memory.json"
       ],
       "depends_on": [
-        "knowledge/apis/suite-lode.md",
-        "knowledge/apis/suite-stint.md",
-        "knowledge/apis/suite-qualia.md"
+        "knowledge/technical/suite-bridges/suite-lode.md",
+        "knowledge/technical/suite-bridges/suite-stint.md",
+        "knowledge/technical/suite-bridges/suite-qualia.md"
       ],
       "relates_to": [],
       "used_by": [],
@@ -1090,7 +911,7 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 4661,
+      "bytes": 4708,
       "kb": 4.6,
       "depth": 2,
       "covers": [],
@@ -1101,7 +922,7 @@
         "knowledge/gameplay/materials/index.md",
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/gases/index.md",
-        "knowledge/apis/kubejs-hooks.md"
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md"
       ],
       "used_by": [
         "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
@@ -1119,8 +940,8 @@
       "kind": "reference",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 8090,
-      "kb": 7.9,
+      "bytes": 8158,
+      "kb": 8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1129,8 +950,8 @@
       "relates_to": [
         "knowledge/gameplay/gases/index.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-        "knowledge/apis/create-heat-js.md",
-        "knowledge/apis/kubejs-hooks.md"
+        "knowledge/technical/scripting/create-and-mod-hooks.md",
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1144,8 +965,8 @@
       "kind": "reference",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 9837,
-      "kb": 9.6,
+      "bytes": 9894,
+      "kb": 9.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1153,7 +974,7 @@
       ],
       "relates_to": [
         "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
-        "knowledge/apis/suite-qualia.md",
+        "knowledge/technical/suite-bridges/suite-qualia.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ],
       "used_by": [],
@@ -1166,7 +987,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 8191,
+      "bytes": 8210,
       "kb": 8,
       "depth": 2,
       "covers": [],
@@ -1193,7 +1014,7 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 3859,
+      "bytes": 3886,
       "kb": 3.8,
       "depth": 2,
       "covers": [],
@@ -1218,7 +1039,7 @@
       "kind": "reference",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 7094,
+      "bytes": 7113,
       "kb": 6.9,
       "depth": 2,
       "covers": [
@@ -1291,7 +1112,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6298,
+      "bytes": 6340,
       "kb": 6.2,
       "depth": 2,
       "covers": [],
@@ -1302,7 +1123,7 @@
         "knowledge/vision/pack-vision.md",
         "knowledge/gameplay/progression/contracts-and-choices.md",
         "knowledge/gameplay/story/cast-and-plotline.md",
-        "knowledge/apis/create-heat-js.md"
+        "knowledge/technical/scripting/create-and-mod-hooks.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1447,8 +1268,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 7202,
-      "kb": 7,
+      "bytes": 7221,
+      "kb": 7.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1470,8 +1291,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6381,
-      "kb": 6.2,
+      "bytes": 6426,
+      "kb": 6.3,
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -1483,7 +1304,7 @@
       "relates_to": [
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/textiles.md",
-        "knowledge/mods/agricraft.md"
+        "knowledge/technical/mods/content-and-qol/agricraft.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1493,7 +1314,8 @@
         "knowledge/gameplay/gases/reactions.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-        "knowledge/gameplay/textiles.md"
+        "knowledge/gameplay/textiles.md",
+        "knowledge/technical/mods/content-and-qol/agricraft.md"
       ]
     },
     "knowledge/gameplay/suite-roadmap/haft-and-helm.md": {
@@ -1503,7 +1325,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5393,
+      "bytes": 5431,
       "kb": 5.3,
       "depth": 2,
       "covers": [],
@@ -1530,7 +1352,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5909,
+      "bytes": 5928,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1561,8 +1383,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5472,
-      "kb": 5.3,
+      "bytes": 5624,
+      "kb": 5.5,
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -1589,7 +1411,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 8456,
+      "bytes": 8513,
       "kb": 8.3,
       "depth": 1,
       "covers": [
@@ -1614,6 +1436,38 @@
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
     },
+    "knowledge/generated/index.md": {
+      "id": "knowledge/generated/index.md",
+      "title": "Generated Reference",
+      "summary": "Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 649,
+      "kb": 0.6,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/generated/mod-catalog.md": {
+      "id": "knowledge/generated/mod-catalog.md",
+      "title": "Mod Catalog",
+      "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
+      "kind": "generated",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 20415,
+      "kb": 19.9,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/lessons/agent-tools.md": {
       "id": "knowledge/lessons/agent-tools.md",
       "title": "Lessons: Agent Tools & Workflows",
@@ -1621,7 +1475,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7338,
+      "bytes": 7360,
       "kb": 7.2,
       "depth": 1,
       "covers": [],
@@ -1661,7 +1515,7 @@
       "kind": "lexicon",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 19473,
+      "bytes": 19500,
       "kb": 19,
       "depth": 2,
       "covers": [],
@@ -1709,7 +1563,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6344,
+      "bytes": 6398,
       "kb": 6.2,
       "depth": 1,
       "covers": [
@@ -1881,6 +1735,1555 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/technical/index.md": {
+      "id": "knowledge/technical/index.md",
+      "title": "Technical Reference",
+      "summary": "Pack scripting APIs, Multiblocked2 formats, custom suite integration bridges, and curated third-party mod technical notes.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1266,
+      "kb": 1.2,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mbd2/index.md": {
+      "id": "knowledge/technical/mbd2/index.md",
+      "title": "Multiblocked2 (MBD2) Reference",
+      "summary": "Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1878,
+      "kb": 1.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/scripting/create-and-mod-hooks.md",
+        "knowledge/technical/scripting/recipe-types.md"
+      ]
+    },
+    "knowledge/technical/mbd2/mbd2-file-format.md": {
+      "id": "knowledge/technical/mbd2/mbd2-file-format.md",
+      "title": "MBD2 File Format & Generator",
+      "summary": "Plain-NBT container rules for .sm/.mb/.cm/.rt files, LDLib2 persistence traps, tools/mbd2-gen.js validation checks, and minimal .cm template.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8306,
+      "kb": 8.1,
+      "depth": 2,
+      "covers": [
+        "tools/mbd2-gen.js",
+        "mbd2/machines/*.json",
+        "minecraft/ldlib2/assets/mbd2/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mbd2/mbd2-nbt-reference.md",
+        "knowledge/technical/mbd2/mbd2-kinetic.md",
+        "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0013-factories-use-mbd2.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/technical/mbd2/mbd2-kinetic.md",
+        "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md",
+        "knowledge/technical/mbd2/mbd2-machine-design.md",
+        "knowledge/technical/mbd2/mbd2-nbt-reference.md"
+      ]
+    },
+    "knowledge/technical/mbd2/mbd2-kinetic.md": {
+      "id": "knowledge/technical/mbd2/mbd2-kinetic.md",
+      "title": "MBD2 Kinetic Machines",
+      "summary": "Create kinetic .cm machines in Multiblocked2: kineticMachineSettings, shaft faces, wrenching, stress/RPM, Flywheel rotating models, and KubeJS ticking.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7106,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [
+        "minecraft/ldlib2/assets/mbd2/create_machine/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mbd2/mbd2-file-format.md",
+        "knowledge/technical/mbd2/mbd2-nbt-reference.md",
+        "knowledge/gameplay/gases/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/gases/machines-and-gear.md",
+        "knowledge/technical/mbd2/mbd2-file-format.md",
+        "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md",
+        "knowledge/technical/mbd2/mbd2-nbt-reference.md"
+      ]
+    },
+    "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md": {
+      "id": "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md",
+      "title": "MBD2 KubeJS & Testing",
+      "summary": "Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7437,
+      "kb": 7.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mbd2/mbd2-machine-design.md",
+        "knowledge/technical/mbd2/mbd2-file-format.md",
+        "knowledge/technical/mbd2/mbd2-kinetic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mbd2/mbd2-file-format.md",
+        "knowledge/technical/mbd2/mbd2-machine-design.md"
+      ]
+    },
+    "knowledge/technical/mbd2/mbd2-machine-design.md": {
+      "id": "knowledge/technical/mbd2/mbd2-machine-design.md",
+      "title": "MBD2 Machine Design",
+      "summary": "Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7994,
+      "kb": 7.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/decisions/0013-factories-use-mbd2.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/factories.md",
+        "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md",
+        "knowledge/technical/mbd2/mbd2-file-format.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0013-factories-use-mbd2.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/technical/mbd2/mbd2-kubejs-and-testing.md"
+      ]
+    },
+    "knowledge/technical/mbd2/mbd2-nbt-reference.md": {
+      "id": "knowledge/technical/mbd2/mbd2-nbt-reference.md",
+      "title": "MBD2 NBT Schema Reference",
+      "summary": "Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and renderers.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9405,
+      "kb": 9.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mbd2/mbd2-file-format.md",
+        "knowledge/technical/mbd2/mbd2-kinetic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mbd2/mbd2-file-format.md",
+        "knowledge/technical/mbd2/mbd2-kinetic.md"
+      ]
+    },
+    "knowledge/technical/mods/content-and-qol/agricraft.md": {
+      "id": "knowledge/technical/mods/content-and-qol/agricraft.md",
+      "title": "AgriCraft ReReloaded",
+      "summary": "Data-driven crop breeding (4.0.31) used for ore-rooted crops, manufactured soils, fertilizer-locked crops, plant modifiers, and fluid-logged crops.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6321,
+      "kb": 6.2,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/agricraft.jsonc"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/gases/index.md",
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/technical/mods/core-and-tooling/create.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/effluvia.md"
+      ]
+    },
+    "knowledge/technical/mods/content-and-qol/emixx.md": {
+      "id": "knowledge/technical/mods/content-and-qol/emixx.md",
+      "title": "EMI++",
+      "summary": "An EMI addon that extends the item and recipe viewing experience with extra features.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2668,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/emixx/emixx-client.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/content-and-qol/index.md": {
+      "id": "knowledge/technical/mods/content-and-qol/index.md",
+      "title": "Content & QoL Mods",
+      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1089,
+      "kb": 1.1,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/content-and-qol/justenoughstructures.md": {
+      "id": "knowledge/technical/mods/content-and-qol/justenoughstructures.md",
+      "title": "Just Enough Structures",
+      "summary": "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7693,
+      "kb": 7.5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/justenoughstructures/server.json5"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/content-and-qol/photon.md": {
+      "id": "knowledge/technical/mods/content-and-qol/photon.md",
+      "title": "Photon",
+      "summary": "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1611,
+      "kb": 1.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/photon-client.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/content-and-qol/supplementaries.md": {
+      "id": "knowledge/technical/mods/content-and-qol/supplementaries.md",
+      "title": "Supplementaries",
+      "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6726,
+      "kb": 6.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/supplementaries-client.toml",
+        "minecraft/config/supplementaries-common.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/astages.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/astages.md",
+      "title": "Astages",
+      "summary": "A staging mod that gates content behind stages. Its jar describes it only as a better take on staging.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3314,
+      "kb": 3.2,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/astages/astages-client.toml",
+        "minecraft/config/astages/astages-common.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/create.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/create.md",
+      "title": "Create",
+      "summary": "Kinetic tech mod at the centre of the pack.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5734,
+      "kb": 5.6,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/content-and-qol/agricraft.md"
+      ]
+    },
+    "knowledge/technical/mods/core-and-tooling/createdieselgenerators.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/createdieselgenerators.md",
+      "title": "Create Diesel Generators",
+      "summary": "Diesel engines, oil processing and a crude oil refinery for Create.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3618,
+      "kb": 3.5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/createdieselgenerators-client.toml",
+        "minecraft/config/createdieselgenerators-common.toml",
+        "minecraft/config/createdieselgenerators-server.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/createoreexcavation.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/createoreexcavation.md",
+      "title": "Create Ore Excavation",
+      "summary": "Hidden infinite ore veins and fluid reservoirs, mined with Create-powered drilling machines.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5810,
+      "kb": 5.7,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/createoreexcavation-common.toml",
+        "minecraft/config/createoreexcavation-server.toml",
+        "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/easy_npc.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/easy_npc.md",
+      "title": "Easy NPC: Core",
+      "summary": "NPC entities with dialogs, actions, trades and conditions, set up in game; the core of the Easy NPC set.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4079,
+      "kb": 4,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/emi.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/emi.md",
+      "title": "EMI",
+      "summary": "The pack's recipe viewer; JEI runs alongside it for compatibility.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2276,
+      "kb": 2.2,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/entityjs.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/entityjs.md",
+      "title": "EntityJS",
+      "summary": "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4496,
+      "kb": 4.4,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/mobs-and-combat/apothic_attributes.md"
+      ]
+    },
+    "knowledge/technical/mods/core-and-tooling/ftbquests.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/ftbquests.md",
+      "title": "FTB Quests",
+      "summary": "A quest book with chapters, tasks and rewards, edited in game; the planned home of the pack's contracts and story choices.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3083,
+      "kb": 3,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/geckolib.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/geckolib.md",
+      "title": "GeckoLib 4",
+      "summary": "Animation engine for 3D keyframe animations of entities, blocks, items and armor.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2180,
+      "kb": 2.1,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/incontrol.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/incontrol.md",
+      "title": "InControl",
+      "summary": "Gives control over mob spawns.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1778,
+      "kb": 1.7,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/incontrol-server.toml",
+        "minecraft/config/incontrol/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/index.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/index.md",
+      "title": "Core & Tooling Mods",
+      "summary": "Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1954,
+      "kb": 1.9,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/kubejs.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/kubejs.md",
+      "title": "KubeJS",
+      "summary": "JavaScript pack scripting, with KubeJS Create and PonderJS.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4005,
+      "kb": 3.9,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/kubejs_create.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/kubejs_create.md",
+      "title": "KubeJS Create",
+      "summary": "The KubeJS integration for Create.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1774,
+      "kb": 1.7,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/ldlib2.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/ldlib2.md",
+      "title": "LDLib2",
+      "summary": "LowDragMC's library for rendering, GUIs, particles and syncing, behind Multiblocked2 and Photon.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2035,
+      "kb": 2,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/ldlib2-client.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/core-and-tooling/mbd2.md": {
+      "id": "knowledge/technical/mods/core-and-tooling/mbd2.md",
+      "title": "Multiblocked2",
+      "summary": "Custom machines and multiblocks with state-driven models, GeckoLib animation and a node-graph logic editor.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4679,
+      "kb": 4.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/mbd2-common.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/index.md": {
+      "id": "knowledge/technical/mods/index.md",
+      "title": "Curated Third-Party Mods",
+      "summary": "Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1490,
+      "kb": 1.5,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/alexscaves.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/alexscaves.md",
+      "title": "Alex's Caves Neo",
+      "summary": "Six underground cave biomes with mobs, ores, and machines; Faetouched disables 3 biomes and places Primordial, Forlorn, and Abyssal via cave zones.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6656,
+      "kb": 6.5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/alexscaves-general.toml",
+        "minecraft/config/alexscaves_biome_generation/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+        "knowledge/world/worldgen/biomes-and-injectors.md",
+        "knowledge/technical/mods/mobs-and-combat/bettercombat.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/apothic_attributes.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/apothic_attributes.md",
+      "title": "Apothic Attributes",
+      "summary": "Adds 22 combat/utility attributes, 7 effects, 37 brewing mixes (incl. Flying), an attributes GUI, and custom armour/protection/crit formulas (2.11.0).",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8415,
+      "kb": 8.2,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/apotheosis/apothic_attributes.cfg",
+        "minecraft/config/attributefix/apothic_attributes/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mods/mobs-and-combat/bettercombat.md",
+        "knowledge/technical/mods/core-and-tooling/entityjs.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/bettercombat.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/bettercombat.md",
+      "title": "Better Combat",
+      "summary": "Melee combat overhaul with attack animations, weapon collision, combos and dual wielding.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3053,
+      "kb": 3,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/bettercombat/client.json5",
+        "minecraft/config/bettercombat/fallback_compatibility.json",
+        "minecraft/config/bettercombat/server.json5",
+        "minecraft/config/bettercombat/weapon_trails.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/mobs-and-combat/alexscaves.md",
+        "knowledge/technical/mods/mobs-and-combat/apothic_attributes.md"
+      ]
+    },
+    "knowledge/technical/mods/mobs-and-combat/index.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/index.md",
+      "title": "Mobs & Combat Mods",
+      "summary": "Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1421,
+      "kb": 1.4,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/keeper_wisps.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/keeper_wisps.md",
+      "title": "Keeper Wisps",
+      "summary": "On death, wisps hold your inventory rows and some experience where you died until you take them back.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4663,
+      "kb": 4.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/keeper_wisps.json5"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/longwings.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/longwings.md",
+      "title": "Longwings",
+      "summary": "Ambient butterflies and moths in many species, with nets, jars, feeders and lures for keeping them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2557,
+      "kb": 2.5,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/twilightforest.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/twilightforest.md",
+      "title": "The Twilight Forest",
+      "summary": "An enchanted forest dimension; the pack uses only its fae-fitting mobs, to be spawned in the overworld by InControl.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 9072,
+      "kb": 8.9,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/twilightforest-client.toml",
+        "minecraft/config/twilightforest-common.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/mobs-and-combat/zombieawareness.md": {
+      "id": "knowledge/technical/mods/mobs-and-combat/zombieawareness.md",
+      "title": "Zombie Awareness",
+      "summary": "Listed mobs track players by sound, blood scent and light; adds wandering hordes and zombie speed boosts.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5786,
+      "kb": 5.7,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/zombieawareness/ClientConfig.toml",
+        "minecraft/config/zombieawareness/Features.toml",
+        "minecraft/config/zombieawareness/General.toml",
+        "minecraft/config/zombieawareness/MobLists.toml",
+        "minecraft/config/zombieawareness/PlayerRulesAndLists.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/azimuth.md": {
+      "id": "knowledge/technical/mods/performance/azimuth.md",
+      "title": "Azimuth API",
+      "summary": "Create addon API library that extends the capability and accessibility of Create's systems.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4525,
+      "kb": 4.4,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/azimuth-client.toml",
+        "minecraft/config/azimuth-common.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/c2me.md": {
+      "id": "knowledge/technical/mods/performance/c2me.md",
+      "title": "Concurrent Chunk Management Engine",
+      "summary": "A NeoForge mod that improves chunk loading and world generation performance (C2ME).",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4773,
+      "kb": 4.7,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/c2me.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/performance/unium.md"
+      ]
+    },
+    "knowledge/technical/mods/performance/commonnetworking.md": {
+      "id": "knowledge/technical/mods/performance/commonnetworking.md",
+      "title": "Common Network",
+      "summary": "Library that unifies networking code across Forge and Fabric for other mods.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1639,
+      "kb": 1.6,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/index.md": {
+      "id": "knowledge/technical/mods/performance/index.md",
+      "title": "Performance & Rendering Mods",
+      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1520,
+      "kb": 1.5,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/iris.md": {
+      "id": "knowledge/technical/mods/performance/iris.md",
+      "title": "Iris",
+      "summary": "A shader pack loader compatible with most OptiFine shader packs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2144,
+      "kb": 2.1,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/iris.properties",
+        "minecraft/config/iris-excluded.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/lithium.md": {
+      "id": "knowledge/technical/mods/performance/lithium.md",
+      "title": "Lithium",
+      "summary": "Free and open-source game-logic optimisation mod with many performance improvements.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2837,
+      "kb": 2.8,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/lithium.properties"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/modernfix.md": {
+      "id": "knowledge/technical/mods/performance/modernfix.md",
+      "title": "ModernFix",
+      "summary": "All-in-one mod that improves performance, reduces memory use and fixes many bugs.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3985,
+      "kb": 3.9,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/modernfix-common.toml",
+        "minecraft/config/modernfix-mixins.properties"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/performance/unium.md"
+      ]
+    },
+    "knowledge/technical/mods/performance/sodium.md": {
+      "id": "knowledge/technical/mods/performance/sodium.md",
+      "title": "Sodium",
+      "summary": "Rendering engine replacement that improves frame rates and reduces lag spikes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2612,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/sodium-fingerprint.json",
+        "minecraft/config/sodium-mixins.properties",
+        "minecraft/config/sodium-options.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/structure_layout_optimizer.md": {
+      "id": "knowledge/technical/mods/performance/structure_layout_optimizer.md",
+      "title": "Structure Layout Optimizer",
+      "summary": "Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5299,
+      "kb": 5.2,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/performance/unium.md": {
+      "id": "knowledge/technical/mods/performance/unium.md",
+      "title": "Unium",
+      "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5149,
+      "kb": 5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/unium-common.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mods/performance/c2me.md",
+        "knowledge/technical/mods/performance/modernfix.md",
+        "fixes/docs/worldgen-and-c2me.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/bclib.md": {
+      "id": "knowledge/technical/mods/worldgen/bclib.md",
+      "title": "BCLib: New Dawn",
+      "summary": "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3637,
+      "kb": 3.6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/bclib/client.json",
+        "minecraft/config/bclib/main.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/worldgen/betterend.md",
+        "knowledge/technical/mods/worldgen/betternether.md"
+      ]
+    },
+    "knowledge/technical/mods/worldgen/betterend.md": {
+      "id": "knowledge/technical/mods/worldgen/betterend.md",
+      "title": "BetterEnd: New Dawn",
+      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations/rituals disabled in pack while worldgen and items stay open.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5504,
+      "kb": 5.4,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/betterend/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0016-structure-keep-list.md",
+        "knowledge/technical/mods/worldgen/bclib.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/betternether.md": {
+      "id": "knowledge/technical/mods/worldgen/betternether.md",
+      "title": "BetterNether: New Dawn",
+      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations disabled while worldgen and items stay open.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5173,
+      "kb": 5.1,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/betternether/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0016-structure-keep-list.md",
+        "knowledge/technical/mods/worldgen/bclib.md",
+        "knowledge/world/worldgen/dimensions.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/biomesoplenty.md": {
+      "id": "knowledge/technical/mods/worldgen/biomesoplenty.md",
+      "title": "Biomes O' Plenty",
+      "summary": "Adds over 50 biomes with new blocks, trees and flowers.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2514,
+      "kb": 2.5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/biomesoplenty/biome_toggles.json",
+        "minecraft/config/biomesoplenty/gameplay.toml",
+        "minecraft/config/biomesoplenty/generation.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/biomeswevegone.md": {
+      "id": "knowledge/technical/mods/worldgen/biomeswevegone.md",
+      "title": "Oh The Biomes We've Gone",
+      "summary": "Sequel to Oh The Biomes You'll Go, with 50+ new biomes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2866,
+      "kb": 2.8,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/biomeswevegone/misc.json",
+        "minecraft/config/biomeswevegone/mob_spawn.json",
+        "minecraft/config/biomeswevegone/trades.json",
+        "minecraft/config/biomeswevegone/world_generation.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/dtru.md": {
+      "id": "knowledge/technical/mods/worldgen/dtru.md",
+      "title": "Dynamic Trees for Regions Unexplored",
+      "summary": "Dynamic Trees compat for Regions Unexplored.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3385,
+      "kb": 3.3,
+      "depth": 3,
+      "covers": [
+        "minecraft/kubejs/assets/dtru/models/block/mushroom/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/dtterralith.md": {
+      "id": "knowledge/technical/mods/worldgen/dtterralith.md",
+      "title": "Dynamic Trees - Terralith",
+      "summary": "Dynamic Trees compat for Terralith's biomes and trees.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2371,
+      "kb": 2.3,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/dtterralithconfig.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/dynamictrees.md": {
+      "id": "knowledge/technical/mods/worldgen/dynamictrees.md",
+      "title": "Dynamic Trees",
+      "summary": "Trees that grow over time and forests that spread.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4659,
+      "kb": 4.5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/dynamictrees-common.toml",
+        "minecraft/config/dynamictrees-server.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/index.md": {
+      "id": "knowledge/technical/mods/worldgen/index.md",
+      "title": "Worldgen Mods",
+      "summary": "Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2382,
+      "kb": 2.3,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/lithostitched.md": {
+      "id": "knowledge/technical/mods/worldgen/lithostitched.md",
+      "title": "Lithostitched",
+      "summary": "Worldgen library with new configurability and compatibility enhancements.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2973,
+      "kb": 2.9,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/lithostitched.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/regions_unexplored.md": {
+      "id": "knowledge/technical/mods/worldgen/regions_unexplored.md",
+      "title": "Regions Unexplored",
+      "summary": "A stack of new biomes across the Overworld and Nether.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2851,
+      "kb": 2.8,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/regions_unexplored/client.json",
+        "minecraft/config/regions_unexplored/common.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/streamsreflowing.md": {
+      "id": "knowledge/technical/mods/worldgen/streamsreflowing.md",
+      "title": "Streams Reflowing",
+      "summary": "Adds flowing streams, rivers and lakes to any terrain.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6098,
+      "kb": 6,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/streamsreflowing/**",
+        "minecraft/config/streamsreflowing-client.properties",
+        "minecraft/config/streamsreflowing.properties"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/structure_generation_improver.md": {
+      "id": "knowledge/technical/mods/worldgen/structure_generation_improver.md",
+      "title": "Structure Generation Improver (SGI: Foundations!)",
+      "summary": "Shapes terrain to structures before it generates, filling under them, sloping their edges and guarding them from carvers.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6041,
+      "kb": 5.9,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/structurify.md": {
+      "id": "knowledge/technical/mods/worldgen/structurify.md",
+      "title": "Structurify",
+      "summary": "Configures structure generation without datapacks, covering spacing, overlap, flat terrain, size and biomes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 5415,
+      "kb": 5.3,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/structurify.json",
+        "minecraft/config/structurify/**"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/structures/tools-and-rules.md"
+      ]
+    },
+    "knowledge/technical/mods/worldgen/terrablender.md": {
+      "id": "knowledge/technical/mods/worldgen/terrablender.md",
+      "title": "TerraBlender",
+      "summary": "A library for adding biomes in a simple way that stays compatible with other biome mods.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2524,
+      "kb": 2.5,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/terrablender.toml"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/terralith.md": {
+      "id": "knowledge/technical/mods/worldgen/terralith.md",
+      "title": "Terralith",
+      "summary": "Overhauls overworld terrain and adds 95 biomes built from vanilla blocks, through Lithostitched.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6509,
+      "kb": 6.4,
+      "depth": 3,
+      "covers": [
+        "minecraft/config/terralith.json"
+      ],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/mods/worldgen/yungsapi.md": {
+      "id": "knowledge/technical/mods/worldgen/yungsapi.md",
+      "title": "YUNG's API",
+      "summary": "Shared library for YUNG's worldgen and structure mods.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3010,
+      "kb": 2.9,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/scripting/create-and-mod-hooks.md": {
+      "id": "knowledge/technical/scripting/create-and-mod-hooks.md",
+      "title": "Create & Mod Scripting Hooks",
+      "summary": "KubeJS Create, Diesel Generators, Create Heat JS functional heat API, MBD2 hook summary, Amendments/PonderJS/AgriCraft/Fan APIs, and world-interaction summary.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 8367,
+      "kb": 8.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md",
+        "knowledge/technical/scripting/recipe-types.md",
+        "knowledge/technical/mbd2/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/materials/chains-and-catalogue.md",
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+        "knowledge/gameplay/progression/stage-gating.md",
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md",
+        "knowledge/technical/scripting/recipe-types.md"
+      ]
+    },
+    "knowledge/technical/scripting/index.md": {
+      "id": "knowledge/technical/scripting/index.md",
+      "title": "Scripting & Recipe APIs",
+      "summary": "KubeJS 7 events, recipe hooks, block/GUI attachments, Create and mod hooks, Create Heat JS, and all live pack recipe types.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1450,
+      "kb": 1.4,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/scripting/kubejs-events-and-recipes.md": {
+      "id": "knowledge/technical/scripting/kubejs-events-and-recipes.md",
+      "title": "KubeJS Events & Recipes",
+      "summary": "Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 7025,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [
+        "reference/dumps/recipe_type.txt"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/scripting/kubejs-gui-and-blocks.md",
+        "knowledge/technical/scripting/create-and-mod-hooks.md",
+        "knowledge/technical/scripting/recipe-types.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
+        "knowledge/technical/scripting/create-and-mod-hooks.md",
+        "knowledge/technical/scripting/kubejs-gui-and-blocks.md",
+        "knowledge/technical/scripting/recipe-types.md"
+      ]
+    },
+    "knowledge/technical/scripting/kubejs-gui-and-blocks.md": {
+      "id": "knowledge/technical/scripting/kubejs-gui-and-blocks.md",
+      "title": "KubeJS GUIs & Block Entities",
+      "summary": "KubeJS 7 block builders, scripted block entities, openInventoryGUI vs openChestGUI, screen sweeps, and InventoryAttachment registration traps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 6809,
+      "kb": 6.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md",
+        "knowledge/gameplay/gases/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md"
+      ]
+    },
+    "knowledge/technical/scripting/recipe-types.md": {
+      "id": "knowledge/technical/scripting/recipe-types.md",
+      "title": "Live Pack Recipe Types",
+      "summary": "Every live recipe type in Faetouched, machine ownership, KubeJS schema vs event.custom support, disabled-station flags, and non-recipe-driven machines.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 11737,
+      "kb": 11.5,
+      "depth": 2,
+      "covers": [
+        "reference/dumps/recipe_type.txt",
+        "reference/dumps/recipe_serializer.txt"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md",
+        "knowledge/technical/scripting/create-and-mod-hooks.md",
+        "knowledge/technical/mbd2/index.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/scripting/create-and-mod-hooks.md",
+        "knowledge/technical/scripting/kubejs-events-and-recipes.md"
+      ]
+    },
+    "knowledge/technical/suite-bridges/index.md": {
+      "id": "knowledge/technical/suite-bridges/index.md",
+      "title": "Suite Pack Integration Bridges",
+      "summary": "Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.",
+      "kind": "router",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 1498,
+      "kb": 1.5,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-cantrip.md": {
+      "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
+      "title": "Cantrip (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3900,
+      "kb": 3.8,
+      "depth": 2,
+      "covers": [
+        "suite/cantrip/gradle.properties",
+        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/magic.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-heddle.md": {
+      "id": "knowledge/technical/suite-bridges/suite-heddle.md",
+      "title": "Heddle (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4575,
+      "kb": 4.5,
+      "depth": 2,
+      "covers": [
+        "suite/heddle/gradle.properties",
+        "suite/heddle/docs/index.md"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/gases/machines-and-gear.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/gases/index.md"
+      ]
+    },
+    "knowledge/technical/suite-bridges/suite-knack.md": {
+      "id": "knowledge/technical/suite-bridges/suite-knack.md",
+      "title": "Knack (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3550,
+      "kb": 3.5,
+      "depth": 2,
+      "covers": [
+        "suite/knack/gradle.properties",
+        "minecraft/kubejs/data/faetouched/knack/**"
+      ],
+      "depends_on": [
+        "suite/knack/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/enchanting-and-mining.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-lode.md": {
+      "id": "knowledge/technical/suite-bridges/suite-lode.md",
+      "title": "Lode (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3541,
+      "kb": 3.5,
+      "depth": 2,
+      "covers": [
+        "suite/lode/gradle.properties",
+        "minecraft/kubejs/data/faetouched/lode/**",
+        "minecraft/kubejs/server_scripts/faetouched_dowsing.js"
+      ],
+      "depends_on": [
+        "suite/lode/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-qualia.md": {
+      "id": "knowledge/technical/suite-bridges/suite-qualia.md",
+      "title": "Qualia (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 4157,
+      "kb": 4.1,
+      "depth": 2,
+      "covers": [
+        "suite/qualia/gradle.properties",
+        "suite/qualia/docs/index.md"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md"
+      ]
+    },
+    "knowledge/technical/suite-bridges/suite-stint.md": {
+      "id": "knowledge/technical/suite-bridges/suite-stint.md",
+      "title": "Stint (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 3950,
+      "kb": 3.9,
+      "depth": 2,
+      "covers": [
+        "suite/stint/gradle.properties",
+        "minecraft/kubejs/data/faetouched/stint/**"
+      ],
+      "depends_on": [
+        "suite/stint/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-tendon.md": {
+      "id": "knowledge/technical/suite-bridges/suite-tendon.md",
+      "title": "Tendon (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2766,
+      "kb": 2.7,
+      "depth": 2,
+      "covers": [
+        "suite/tendon/gradle.properties",
+        "minecraft/kubejs/assets/faetouched/tendon/**"
+      ],
+      "depends_on": [
+        "suite/tendon/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/custom-mob-engineering.md",
+        "knowledge/world/creatures/leshy-rig-and-ik.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-trellis.md": {
+      "id": "knowledge/technical/suite-bridges/suite-trellis.md",
+      "title": "Trellis (Faetouched Pack Integration)",
+      "summary": "Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-20",
+      "bytes": 2926,
+      "kb": 2.9,
+      "depth": 2,
+      "covers": [
+        "suite/trellis/gradle.properties",
+        "suite/trellis/docs/index.md"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/vision/builder-guidelines.md": {
       "id": "knowledge/vision/builder-guidelines.md",
       "title": "Decorative & Builder Guidelines",
@@ -1925,8 +3328,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7797,
-      "kb": 7.6,
+      "bytes": 7978,
+      "kb": 7.8,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2004,8 +3407,8 @@
         "knowledge/world/creatures/candidates.md"
       ],
       "related_by": [
-        "knowledge/apis/suite-tendon.md",
-        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md"
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+        "knowledge/technical/suite-bridges/suite-tendon.md"
       ]
     },
     "knowledge/world/creatures/guardians.md": {
@@ -2118,7 +3521,7 @@
         "knowledge/world/creatures/leshy-design.md"
       ],
       "related_by": [
-        "knowledge/apis/suite-tendon.md"
+        "knowledge/technical/suite-bridges/suite-tendon.md"
       ]
     },
     "knowledge/world/creatures/roster-and-spawns.md": {
@@ -2399,8 +3802,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7414,
-      "kb": 7.2,
+      "bytes": 7433,
+      "kb": 7.3,
       "depth": 2,
       "covers": [
         "minecraft/config/structurify.json",
@@ -2412,7 +3815,7 @@
       ],
       "relates_to": [
         "knowledge/playbooks/structure-dev.md",
-        "knowledge/mods/structurify.md"
+        "knowledge/technical/mods/worldgen/structurify.md"
       ],
       "used_by": [],
       "related_by": [
@@ -2451,6 +3854,7 @@
       ],
       "related_by": [
         "knowledge/decisions/0012-disabling-biomes.md",
+        "knowledge/technical/mods/mobs-and-combat/alexscaves.md",
         "knowledge/world/worldgen/dimensions.md",
         "knowledge/world/worldgen/tuning-ladder.md"
       ]
@@ -2484,6 +3888,8 @@
         "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/story/choice-matrix.md",
+        "knowledge/technical/mods/worldgen/betterend.md",
+        "knowledge/technical/mods/worldgen/betternether.md",
         "knowledge/world/creatures/roster-and-spawns.md"
       ]
     },
@@ -2689,7 +4095,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-cantrip.md"
+        "knowledge/technical/suite-bridges/suite-cantrip.md"
       ],
       "related_by": [
         "knowledge/gameplay/magic.md"
@@ -2998,7 +4404,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-heddle.md"
+        "knowledge/technical/suite-bridges/suite-heddle.md"
       ],
       "related_by": []
     },
@@ -3504,7 +4910,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-knack.md"
+        "knowledge/technical/suite-bridges/suite-knack.md"
       ],
       "related_by": []
     },
@@ -3689,7 +5095,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-lode.md"
+        "knowledge/technical/suite-bridges/suite-lode.md"
       ],
       "related_by": []
     },
@@ -3932,7 +5338,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-qualia.md"
+        "knowledge/technical/suite-bridges/suite-qualia.md"
       ],
       "related_by": []
     },
@@ -4315,7 +5721,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-stint.md"
+        "knowledge/technical/suite-bridges/suite-stint.md"
       ],
       "related_by": []
     },
@@ -4486,7 +5892,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-tendon.md",
+        "knowledge/technical/suite-bridges/suite-tendon.md",
         "knowledge/world/creatures/index.md",
         "knowledge/world/creatures/leshy-design.md"
       ],
@@ -4576,7 +5982,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
-        "knowledge/apis/suite-trellis.md"
+        "knowledge/technical/suite-bridges/suite-trellis.md"
       ],
       "related_by": []
     },

@@ -127,7 +127,13 @@ test('integration: covers-drift pinpoints exact affected docs + transitive used_
   const dMetals = detectDrift(map, ['minecraft/kubejs/server_scripts/faetouched_metals.js']);
   assert.ok(dMetals.direct.map((x) => x.doc).includes('knowledge/gameplay/materials/metals-and-ores.md'));
   const dTendonAsset = detectDrift(map, ['minecraft/kubejs/assets/faetouched/tendon/leshy.json']);
-  assert.ok(dTendonAsset.direct.map((x) => x.doc).includes('knowledge/apis/suite-tendon.md'));
+  assert.ok(dTendonAsset.direct.map((x) => x.doc).includes('knowledge/technical/suite-bridges/suite-tendon.md'));
+
+  // Scenario G (Wave 4): Editing tools/mbd2-gen.js & BetterEnd config triggers technical/mbd2 & technical/mods docs
+  const dMbd2 = detectDrift(map, ['tools/mbd2-gen.js']);
+  assert.ok(dMbd2.direct.map((x) => x.doc).includes('knowledge/technical/mbd2/mbd2-file-format.md'));
+  const dBetterEnd = detectDrift(map, ['minecraft/config/betterend/structures_toggle.json']);
+  assert.ok(dBetterEnd.direct.map((x) => x.doc).includes('knowledge/technical/mods/worldgen/betterend.md'));
 });
 
 test('benchmark: v2 fractal retrieval reads far fewer bytes than v1 monoliths for 6 real tasks', () => {

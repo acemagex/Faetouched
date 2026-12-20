@@ -1,0 +1,36 @@
+---
+title: "Stint (Faetouched Pack Integration)"
+summary: "Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook."
+kind: reference
+status: active
+updated: 2026-12-20
+covers:
+  - suite/stint/gradle.properties
+  - minecraft/kubejs/data/faetouched/stint/**
+depends_on:
+  - suite/stint/docs/index.md
+---
+
+# Stint (Pack Integration)
+
+Stint (`stint`, package `dev.acemagex.stint`, version `0.13.0`, requiring Heddle `>= 0.20.0`) is the suite's library for in-world physical crafting and gathering sequences. System mods such as [Trellis](suite-trellis.md) depend on `dev.acemagex.stint.api`, while tiered ore mining runs purely through Faetouched datapacks on Stint's built-in step types.
+
+> **Canonical standalone technical docs:** [suite/stint/docs/index.md](../../../suite/stint/docs/index.md) ([README](../../../suite/stint/README.md)).
+> **Historical Phase 2b contract & build diary:** [archive/apis/suite-stint-legacy.md](../../archive/apis/suite-stint-legacy.md), [archive/suite-v1-mods/stint.md](../../archive/suite-v1-mods/stint.md), and deprecated [archive/apis/suite-first-vein-stint.md](../../archive/apis/suite-first-vein-stint.md).
+
+## Canonical Documentation Map (`suite/stint/docs/`)
+
+| Area | Canonical Docs |
+|---|---|
+| Core & mechanics | [architecture.md](../../../suite/stint/docs/architecture.md), [veins.md](../../../suite/stint/docs/veins.md), [carving-and-tracing.md](../../../suite/stint/docs/carving-and-tracing.md), [pattern-editor.md](../../../suite/stint/docs/pattern-editor.md), [woodcutting-and-roadmap.md](../../../suite/stint/docs/woodcutting-and-roadmap.md) |
+| Data formats & tests | [data-formats-targets-and-sequences.md](../../../suite/stint/docs/data-formats-targets-and-sequences.md), [data-formats-veins-core.md](../../../suite/stint/docs/data-formats-veins-core.md), [data-formats-veins-order.md](../../../suite/stint/docs/data-formats-veins-order.md), [data-formats-carving-and-patterns.md](../../../suite/stint/docs/data-formats-carving-and-patterns.md), [typings.md](../../../suite/stint/docs/typings.md), [testing.md](../../../suite/stint/docs/testing.md) |
+
+## Faetouched Pack Integration Notes
+
+- **Reference ores (`minecraft/kubejs/data/faetouched/stint/`):** Placed naturally via [Lode](suite-lode.md) (`faetouched:tin_vein`, `faetouched:deepslate_tin_vein`) or in testing via `/vein`, yielding `faetouched:raw_tin`.
+- **Current pack vein sequences:**
+  - **Tier 1 (`faetouched:tin_vein`):** Mark (wireframe outline) → `stint:recall` on outer-shell faces → yield (`faetouched:vein_memory` working quale + Richness; no Cut).
+  - **Tier 2 (`faetouched:deepslate_tin_vein`, `tier2_chiselled`):** Mark → `stint:recall` → `stint:set_props` (≥ 3 spikes, sphere layout) → `stint:chisel` (spreading dark groove with `look.cut_grain`) → `stint:hammer` (3 strikes/spike) → lit-web block-by-block `finish`. Legacy `tier2.json` remains only for already-started veins.
+- **Vein block protection (remaining pack checks):** Vein blocks use destroy speed `-1`, bedrock blast resistance, `#minecraft:wither_immune`, `#minecraft:dragon_immune`, and `#create:non_breakable`, and avoid `#c:ores`/`#c:stones`. Before final ore rollout, verify remaining unread pack block-removers: Twilight Forest (`crumble horn`, `smash`, `ProgressionEvents`), Bits 'n' Bobs (`chain pulley`), Mowzie's Mobs block swappers on KubeJS blocks, and Sophisticated Building's `PlaceChecker`.
+- **Cantrip carving & broken staff:** Cantrip owns the broken staff item granted via `stint:carve`'s `remains` on ruin; Faetouched wires its furnace fuel value ("kindling") and `faetouched:` recipe converting one broken staff into 4 sticks.
+- **Retired & shelved items:** Prototype drawing trials (`suite/spike/`, `/spiketrial`–`/spiketrial3`) retired in B-201; Prospector NPC dialogue (`prototypes/stint/prospector-script-brief.md`) shelved until writing begins.

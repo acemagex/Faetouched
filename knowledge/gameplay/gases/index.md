@@ -10,7 +10,7 @@ covers:
   - mbd2/machines/gas_vent.json
 relates_to:
   - knowledge/gameplay/suite-roadmap/effluvia.md
-  - knowledge/apis/suite-heddle.md
+  - knowledge/technical/suite-bridges/suite-heddle.md
 ---
 
 # Gases
@@ -33,7 +33,7 @@ Faetouched runs a live dual-form gas engine implemented in KubeJS fluids and lay
 - **Replaceable clouds & visible steps:** Clouds copy `minecraft:structure_void` (replaceable, `DESTROY` push reaction) and set `.transparent(false)` so stepped layer side faces draw.
 - **Tactile pacing & plumes:** Global `GAS_INTERVAL_SCALE = 3`; straight moves roll drift (`0.33` rising, `0.2` sinking) splitting `floor(L/2)` diagonally into spreading cones.
 - **Condensation pattern:** Gas-to-fluid reactions yield 8 layers of heavy condensate (8-for-8) that settles into fluid after 20 real ticks still (disabled in ultrawarm dimensions).
-- **Pass-through & crops:** Gases cross `#faetouched:gas_permeable` runs up to 64 blocks and act on [AgriCraft](../../mods/agricraft.md) crops from beneath the soil (liquid crops use AgriCraft fluidlogging). Host-block gaslogging is **unbuilt in KubeJS and stays open for Effluvia** (author call, 2026-12-20).
+- **Pass-through & crops:** Gases cross `#faetouched:gas_permeable` runs up to 64 blocks and act on [AgriCraft](../../technical/mods/content-and-qol/agricraft.md) crops from beneath the soil (liquid crops use AgriCraft fluidlogging). Host-block gaslogging is **unbuilt in KubeJS and stays open for Effluvia** (author call, 2026-12-20).
 - **Reactions never drop items directly:** Block results do one `setBlock` or `randomTick`. `GAS_OPEN_FLAME` excludes torches, lanterns, furnaces, and blaze burners.
 - **Outlet, intake & gear roles:** Open pipes stay a slow leak (`~1 mB/t`); MBD2 kinetic **Gas Vent** is the pipe-to-world outlet; Create's **Nozzle** on an encased fan is the RPM-scaled world intake; **Rime** never forms natural clouds (drawn from blue/packed ice in snowy biomes); **Beaked Mask** is Curios `curios:head` only.
 

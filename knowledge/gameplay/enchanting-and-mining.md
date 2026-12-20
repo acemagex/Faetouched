@@ -5,9 +5,9 @@ kind: proposal
 status: draft
 updated: 2026-12-20
 depends_on:
-  - knowledge/apis/suite-knack.md
-  - knowledge/apis/suite-stint.md
-  - knowledge/apis/suite-lode.md
+  - knowledge/technical/suite-bridges/suite-knack.md
+  - knowledge/technical/suite-bridges/suite-stint.md
+  - knowledge/technical/suite-bridges/suite-lode.md
 relates_to:
   - knowledge/gameplay/materials/metals-and-ores.md
   - knowledge/gameplay/magic.md
@@ -16,7 +16,7 @@ relates_to:
 
 # Enchanting Removal & Skill Mining
 
-Pack-level design replacing vanilla enchanting with skill-expressive tool abilities ([Knack](../apis/suite-knack.md)) and hands-on ore extraction ([Stint](../apis/suite-stint.md) + [Lode](../apis/suite-lode.md) + [Qualia](../apis/suite-qualia.md)).
+Pack-level design replacing vanilla enchanting with skill-expressive tool abilities ([Knack](../technical/suite-bridges/suite-knack.md)) and hands-on ore extraction ([Stint](../technical/suite-bridges/suite-stint.md) + [Lode](../technical/suite-bridges/suite-lode.md) + [Qualia](../technical/suite-bridges/suite-qualia.md)).
 
 ## Vanilla Enchanting Retirement & Enchantment Ledger
 

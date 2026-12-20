@@ -99,7 +99,7 @@ function runTests() {
     try {
       write(d, 'AGENTS.md', '# Agents\n');
       write(d, 'reference/modlist.csv', '"name","mod_ids","version","source","enabled"\n"Create","create","6.0.10","Modrinth","True"\n"OldMod","oldmod","1.0","CurseForge","False"\n');
-      write(d, 'knowledge/mods/create.md', '---\ntype: Mod\ntitle: Create\nsummary: Kinetic machinery.\n---\n# Create\n');
+      write(d, 'knowledge/technical/mods/core-and-tooling/create.md', '---\ntitle: Create\nsummary: Kinetic machinery.\nkind: reference\nstatus: active\nupdated: 2026-12-20\n---\n# Create\n');
       write(d, 'knowledge/decisions/0001-test.md', '---\ntype: Decision\ntitle: 0001 Test\nsummary: We picked X.\nstatus: stable\ndate: 2026-12-01\n---\n# Decision\n');
       const w = runGen(d, 'write');
       assert.strictEqual(w.written.length, 3);
@@ -108,8 +108,8 @@ function runTests() {
       const tl = JSON.parse(fs.readFileSync(path.join(d, 'knowledge/timeline.json'), 'utf8'));
       assert.strictEqual(tl.count, 1);
       assert.strictEqual(tl.entries[0].date, '2026-12-01');
-      const cat = fs.readFileSync(path.join(d, 'knowledge/reference/mod-catalog.md'), 'utf8');
-      assert(cat.includes('[Create](../mods/create.md)'));
+      const cat = fs.readFileSync(path.join(d, 'knowledge/generated/mod-catalog.md'), 'utf8');
+      assert(cat.includes('[Create](../technical/mods/core-and-tooling/create.md)'));
       assert(cat.includes('OldMod'));
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
