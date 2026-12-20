@@ -42,7 +42,7 @@ const refuses = (fn, why) => assert.throws(fn, (e) => e instanceof lib.Refused &
 test('a job must serve the backlog or his words, and a question to him need not', (w) => {
   refuses(() => w.post({ item: undefined }), /say what it serves/);
   for (const item of ['B-100', 'B-999', 'B-21', 'x']) refuses(() => w.post({ item }), /no open item/);
-  w.post({ item: 'B-300' }); w.post({ item: undefined, word: 'a calmer idle' });
+  w.post({ item: 'B-300' }); w.post({ item: '#42' }); w.post({ item: 'gh-42' }); w.post({ item: undefined, word: 'a calmer idle' });
   assert.strictEqual(lib.post(w.b, { from: 'antigravity', to: 'author', title: 'Shall I?' }).to, 'author');
   assert.strictEqual(lib.post(w.b, { from: 'author', to: 'antigravity', title: 'An idle' }).from, 'author');
 });
@@ -84,8 +84,10 @@ test('needs, minutes, model and task folder are checked', (w) => {
   refuses(() => w.post({ needs: ['photoshop'] }), /--needs/); refuses(() => lib.post(w.b, { from: 'antigravity', to: 'claude', title: 't', item: 'B-213', needs: ['blockbench'] }), /--needs/);
   for (const minutes of [0, 721, 1.5, 'x']) refuses(() => w.post({ minutes }), /--minutes/);
   for (const model of ['x --as-user', '-m', 'A B']) refuses(() => w.post({ model }), /no model name/);
+  fs.mkdirSync(path.join(w.main, '.tasks', 'gh-42'), { recursive: true });
   refuses(() => w.post({ task: 'B-300' }), /no task folder/);
-  assert.deepStrictEqual([w.post({ task: 'B-213' }).task, w.post().minutes, lib.post(w.b, { from: 'author', to: 'claude', title: 't' }).minutes], ['B-213', 30, 240]);
+  refuses(() => w.post({ task: 'gh-999' }), /no task folder/);
+  assert.deepStrictEqual([w.post({ task: 'B-213' }).task, w.post({ task: 'gh-42', files: ['x.txt'] }).task, w.post().minutes, lib.post(w.b, { from: 'author', to: 'claude', title: 't' }).minutes], ['B-213', 'gh-42', 30, 240]);
 });
 test('numbers are never given twice', (w) => {
   fs.mkdirSync(path.join(w.b.jobs, 'J-7'));
@@ -463,7 +465,8 @@ test('a chat the board started posts because of its own job, whatever it names',
 });
 test('an option that is not there is refused, not read as a word', () => { assert.throws(() => board.parse(['post', '--as', 'author']), lib.Refused); assert.throws(() => board.parse(['post', '--item']), /needs a value/); });
 test('wait prints the news and ends; a second one stops at once; a takeover ends the first', async (w) => {
-  const env = { ...process.env, FAETOUCHED_BOARD_MAIN: w.main, CLAUDECODE: '1', ANTIGRAVITY_CONVERSATION_ID: '' };
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^ANTIGRAVITY_/i.test(k)));
+  const env = { ...cleanEnv, FAETOUCHED_BOARD_MAIN: w.main, CLAUDECODE: '1' };
   const start = (session, ...more) => { const c = spawn(process.execPath, [CLI, 'wait', ...more], { env: { ...env, CLAUDE_CODE_SESSION_ID: session } }); c.out = ''; c.stdout.on('data', (d) => { c.out += d; }); c.ended = new Promise((r) => c.on('close', (code) => r([code, c.out]))); setTimeout(() => c.kill(), 12000).unref(); return c; }; // none may outlive the test
   const until = async (f) => { for (let i = 0; i < 100 && !f(); i++) await new Promise((r) => setTimeout(r, 100)); assert(f()); };
   const heard = () => lib.listener(w.b, 'claude');
@@ -475,7 +478,8 @@ test('wait prints the news and ends; a second one stops at once; a takeover ends
   assert.strictEqual(heard().state, 'busy');
 });
 test('the commands refuse with words and exit 2', (w) => {
-  const r = spawnSync(process.execPath, [CLI, 'post', 'antigravity', 'x'], { encoding: 'utf8', env: { ...process.env, FAETOUCHED_BOARD_MAIN: w.main, CLAUDECODE: '1', ANTIGRAVITY_CONVERSATION_ID: '' } });
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^ANTIGRAVITY_/i.test(k)));
+  const r = spawnSync(process.execPath, [CLI, 'post', 'antigravity', 'x'], { encoding: 'utf8', env: { ...cleanEnv, FAETOUCHED_BOARD_MAIN: w.main, CLAUDECODE: '1' } });
   assert.strictEqual(r.status, 2); assert.match(r.stdout, /^refused: say what it serves/);
 });
 test("the standing folder follows main only when it is clean and no chat is at work", (w) => {

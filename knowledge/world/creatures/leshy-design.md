@@ -16,8 +16,8 @@ depends_on:
   - knowledge/world/creatures/leshy-rig-and-ik.md
   - suite/tendon/docs/index.md
 relates_to:
-  - knowledge/playbooks/cascadeur.md
-  - knowledge/playbooks/blockbench.md
+  - knowledge/guides/cascadeur/index.md
+  - knowledge/guides/blockbench/index.md
 ---
 
 # The Leshy: Design, Locomotion & Fight

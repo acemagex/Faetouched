@@ -29,6 +29,8 @@ const PORTABLE_PREFIXES = [
   'suite/',
   'fixes/',
   '.github/',
+  'knowledge/guides/',
+  'knowledge/maintainer/',
 ];
 
 const PERSONAL_PATH_RE = /(?:[A-Za-z]:[\\/]+Users[\\/]+Ace\b|[A-Za-z]:[\\/]+Modding[\\/]+claude-mods\b|AppData[\\/]+Roaming[\\/]+PrismLauncher[\\/]+instances[\\/]+Faetouched)/i;

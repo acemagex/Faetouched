@@ -1,0 +1,68 @@
+---
+title: Headless Server & Slots
+summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - tools/headless-test.js
+  - tools/headless-slots.js
+  - tools/headless-test.json
+relates_to:
+  - knowledge/guides/testing/dev-loop-and-author-checks.md
+  - knowledge/guides/testing/test-packs.md
+  - knowledge/lessons/suite-and-testing.md
+---
+
+# Headless Server & Slots
+
+Worldgen, script load, ID/recipe integrity, and test-world suites run on a headless dedicated server via `tools/headless-test.js` (full flags at top of file). Never pass `--accept-eula` — the scratch server already holds the author's EULA acceptance. Runs refuse while a Minecraft client of this pack is open (`hold` is the only exception).
+
+## Slots, Queuing & Memory Budget (`tools/headless-slots.js`)
+
+- **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and one bare slot (`bare`, port `25574`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
+- **Queueing:** Use `--wait <min>` (default 60; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available.
+- **Memory rule:** Each server reserves `heap + 1.5 GB` (`hold` reserves `heap + 2 GB`). Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers. Check free RAM before launching an 8 GB run (~13.5 GB needed).
+- **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
+
+## What a Run Copies (and Pinning Rules)
+
+- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
+- **NOT copied (`trees/` caveat):** Dynamic Trees' `minecraft/trees/` folder is not copied automatically. Any run that depends on hosted trees must pass `--overlay <dir>` containing `trees/`, and because `trees/` is not wiped between runs, recycle `<scratch>/slots/<slot>/server/trees` with `tools/recycle.ps1` afterwards.
+- **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Do not edit pack files while a batch is copying.
+
+## Core Modes & Options
+
+| Flag / Command | Purpose |
+|---|---|
+| `--tier full \| test \| light` | Mod subset. **Always use `--tier full` for worldgen** — `test` drops C2ME (2–2.5× slower generation and shifts surface biome shares by ~9.64 points) and drops Paxi (hiding `config/paxi/datapacks/`). Use `test` / `light` for script/recipe/ID checks. |
+| `--bare` | Loads only NeoForge + named jars in the `bare` slot (`2 GB` heap); used by `node tools/suite.js server` to prove standalone suite mods load with only declared dependencies. |
+| `--test-world <ids\|all>` | Injects `faetouched:testlab` dimension, runs `/testworld start <ids>`, and waits for completion. Combine with `--flat`, `--extra-mod <jar>`, `--use-working`, and `--collect-dir <dir>` (keeps `latest.json`). **Always read the `finished: N pass, M error` summary line** — exit code `0` alone does not guarantee every row passed. |
+| `--drop-mod <id>` / `--jvm-prop k=v` / `--min-memory <GB>` | A/B mod testing and heap pinning (repeatable). Note dedicated-server mode differences (e.g., Unium requires `--jvm-prop unium.leadOnServer=false` to mirror single-player chunk scheduling beside C2ME). |
+| `hold` / `stop` | Starts a persistent `full`-tier server (`127.0.0.1:25565`, flat, peaceful, survival, auto-op on localhost login) alongside the game client for manual multiplayer/client checks. Restores `holdKeep` jars in `tools/headless-test.json` (e.g., Photon) so NeoForge channel handshakes succeed. |
+| Quick surface check | `/biome share 20000` (~130 s, 97,969 samples) catches surface regressions after cave/underground changes (compare only against a 20,000-radius baseline; reserve 50,000 radius for final biome distribution decisions). Generation timing varies ±25 s per run — only benchmark heavy changes and run twice. |
+
+## Built-In ID & Recipe Checks
+
+- **ID check:** Validates every quoted `namespace:path` in `kubejs/` and `datapacks/` against server registries, and checks template-pool `location` targets against `data/<ns>/structure/<path>.nbt`.
+  - Non-registry or gated strings go in `ignoreIds` in `tools/headless-test.json` (with explanation).
+  - Custom suite data-file names (e.g., Cantrip effect pieces, stats, events) go under `modNames` in `tools/headless-test.json` (cross-checked against mod source by `tools/test-headless-test.js`).
+- **Recipe check:** Verifies every explicit `.id('...')` in KubeJS scripts (excluding `server_scripts/test_world/tests/`). Scripts gated on `local/suite-test.json` are excluded when the gate is absent and checked when present via `--overlay`.
+- **Fail-on rule:** Any `--commands` entry whose `waitFor` matches `FAIL` must also include `FAIL` in `failOn`. Lines matching `[<mod>-test] ... FAIL` fail runs automatically.
+
+## Known Runtime & Test Traps
+
+- **Run full-pack servers alone:** Concurrent servers or `world-faults` starve C2ME's entity-ticking threads, causing newly loaded or forced chunks to delay entity ticking for 2+ seconds. Rows spawning entities on newly forced chunks must wait on `ServerLevel.isPositionEntityTicking`, and rows should wait on real conditions (`Row.until`) with a wall-clock cap rather than fixed tick counts.
+- **Chunk-unload shutdown hang:** Stopping a server immediately after unforcing newly generated chunks can spin indefinitely in `ChunkMap.processUnloads` (`did not stop within 3 minutes`). Wait ~100 ticks after releasing forced chunks before ending the test.
+- **Slow tick-rate tests require Faetouched Fixes:** Without `citadel_tick_rate` (`fixes/`, included in `test` and `full` tiers), Citadel resets `/tick rate` back to `20` every tick. Verify with `--test-world F1`.
+- **Parallel test-world rows:** `--test-world` starts listed tests simultaneously. Tests mutating global state (tick rate, shared logs) must run alone; dependent tests must wait for prerequisites; commands executed via `runCommandSilent` inside a command handler run *after* the outer command returns in 1.21 (`scheduleInTicks` across ticks).
+- **Transient startup failures:** `ENOENT` on a jar during copy (concurrent mod install), rare vanilla `GameRules` OOM, Moonlight `DispenserHelper` parallel-load race, or a midnight `latest.log` rotation hiding `Mod List:` — inspect the error and rerun before blaming code.
+- **Client-process detection:** Any Java process whose command line contains the pack path (excluding Gradle) triggers the client guard; wait for stray reviewer/analyst Java probes to exit rather than using `--allow-client`. If waiting for the author's game to close, confirm 5 quiet minutes without `javaw.exe` before starting.
+- **`suite.js` `--java` trap:** Do not pass a JDK *directory* to `suite.js server` or `world-faults` (`headless-test.js` expects an executable `bin/java.exe` or auto-detection).
+- **Fluid & sky-light tests:** Wall fluid sources on three sides (fluids flow only toward drops within 4 blocks for water / 2 for lava). Wait 1–2 ticks after `/time set` before reading sky darkening.
+- **NeoForge attachments & Java 25 Rhino reflection:** Attachments save only after `getData()` has initialized them (`getExistingDataOrNull()` creates nothing). On Java 25, Rhino throws uncaught `Type T not present` when KubeJS reads a Sparkweave-mixed `DeferredHolder` — expose those references via Java helper methods instead.
+- **Compile-broken mutants:** A mutant reported `MISSED` with `"no test failed, Gradle exit 1"` failed to compile — inspect its compiler error before assuming missing test coverage.
+
+## Sources
+
+- Archived v1 snapshot: [testing-loop.md](../../archive/v1-snapshots/playbooks/testing-loop.md).

@@ -482,7 +482,7 @@ function readPrismSides(modsDir) {
   return sides;
 }
 
-// The playbook's generated drop lists: tier -> [{ slug, file }].
+// The generated drop lists (knowledge/generated/testpack-drop-lists.md): tier -> [{ slug, tier, file }].
 function readDropLists(playbookText) {
   const lists = { test: [], light: [] };
   const body = (/<!-- drop-lists:start -->([\s\S]*?)(<!-- drop-lists:end -->|$)/.exec(playbookText) || [])[1] || '';
@@ -491,8 +491,16 @@ function readDropLists(playbookText) {
     if (/^## Disable for the test pack/.test(line)) tier = 'test';
     else if (/^## Disable for the light pack/.test(line)) tier = 'light';
     else if (/^## /.test(line)) tier = null;
-    const m = /^- \[.*?\]\(\/mods\/(.+?)\.md\) \((\w+)\): `(.+?)`/.exec(line);
-    if (m && tier) lists[tier].push({ slug: m[1], tier: m[2], file: m[3] });
+    const m = /^- \[.*?\]\(([^)]+\.md)\) \((\w+)\): `(.+?)`/.exec(line);
+    if (m && tier) {
+      const href = m[1];
+      let slug;
+      const suiteM = /(?:^|\/)suite\/([^/]+)\/docs\/index\.md$/.exec(href);
+      if (suiteM) slug = suiteM[1];
+      else if (/(?:^|\/)fixes\/docs\/index\.md$/.test(href)) slug = 'faetouched_fixes';
+      else slug = path.posix.basename(href, '.md');
+      lists[tier].push({ slug, tier: m[2], file: m[3] });
+    }
   }
   return lists;
 }
@@ -566,8 +574,11 @@ function loadSelection(opts) {
   const files = fs.readdirSync(opts.mods).filter((f) => /\.jar$/i.test(f));
   if (!files.length) throw new Error(`no jars in ${opts.mods}; pass --mods <dir> (a worktree has none)`);
   const metas = files.map((f) => readJarMeta(path.join(opts.mods, f)));
-  const playbook = path.join(opts.pack, 'knowledge', 'playbooks', 'test-pack.md');
-  const dropLists = fs.existsSync(playbook) ? readDropLists(fs.readFileSync(playbook, 'utf8')) : { test: [], light: [] };
+  const dropListsFile = [
+    path.join(opts.pack, 'knowledge', 'generated', 'testpack-drop-lists.md'),
+    path.join(opts.pack, 'knowledge', 'playbooks', 'test-pack.md'),
+  ].find((p) => fs.existsSync(p));
+  const dropLists = dropListsFile ? readDropLists(fs.readFileSync(dropListsFile, 'utf8')) : { test: [], light: [] };
   const overridesFile = path.join(__dirname, 'headless-test.json');
   const overrides = fs.existsSync(overridesFile) ? JSON.parse(fs.readFileSync(overridesFile, 'utf8')) : {};
   if (opts.dropMods && opts.dropMods.length) Object.assign(overrides, withDropMods(metas, overrides, opts.dropMods, opts.mods));

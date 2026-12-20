@@ -19,6 +19,8 @@ put('pack/knowledge/mods/betterend.md', '---\ntype: Mod\n---\n\nBetterEnd stays 
 put('pack/knowledge/systems/worldgen.md', 'The End is vanilla plus one mod.\r\nRun tools/apply-biome-picks.js after changing picks.\r\n')
 put('pack/knowledge/log.md', '- 2026-10-29: BetterEnd re-enabled.\n')
 put('pack/knowledge/lessons-archive.md', '- BetterEnd crashed once.\n')
+put('pack/knowledge/archive/v1-snapshots/old.md', '- BetterEnd legacy snapshot.\n')
+put('pack/knowledge/lessons/archive/retired-2026.md', '- BetterEnd retired lesson.\n')
 put('pack/.claude/rules/worldgen.md', '# Worldgen\n\n- Never run apply-biome-picks on the injector files.\n')
 put('pack/notes.txt', 'BetterEnd in a text file is not searched.\n')
 put('mods/CLAUDE.md', '# Mods\n\nBetterEnd is not a plugin.\n')
@@ -31,7 +33,7 @@ const run = (...args) => spawnSync(process.execPath, [path.join(__dirname, 'wher
 
 test('corpus: knowledge, rules, AGENTS, CLAUDE and claude-mods files only, trivial lines dropped', () => {
   const files = new Set(lines().map((l) => l.file))
-  assert.deepEqual([...files].sort(), ['.claude/rules/worldgen.md', 'AGENTS.md', 'CLAUDE.md', 'claude-mods/CLAUDE.md', 'knowledge/lessons-archive.md', 'knowledge/log.md', 'knowledge/mods/betterend.md', 'knowledge/systems/worldgen.md'])
+  assert.deepEqual([...files].sort(), ['.claude/rules/worldgen.md', 'AGENTS.md', 'CLAUDE.md', 'claude-mods/CLAUDE.md', 'knowledge/archive/v1-snapshots/old.md', 'knowledge/lessons-archive.md', 'knowledge/lessons/archive/retired-2026.md', 'knowledge/log.md', 'knowledge/mods/betterend.md', 'knowledge/systems/worldgen.md'])
   assert.ok(!lines().some((l) => l.text === 'ab'), 'a line of 3 characters or fewer is dropped')
   assert.ok(lines().some((l) => l.where === 'CLAUDE.md:1' && l.text === '# Claude'), 'a byte-order mark is stripped')
   assert.ok(lines().some((l) => l.where === 'knowledge/systems/worldgen.md:2' && !l.text.endsWith('\r')), 'CRLF lines are numbered and trimmed')
@@ -44,13 +46,13 @@ test('corpus: a missing claude-mods folder is a note, not an error', () => {
   assert.match(notes.join('\n'), /not found, so claude-mods was not searched/)
 })
 
-test('search: case-insensitive, history files left out and counted', () => {
+test('search: case-insensitive, history and archive files left out and counted', () => {
   const r = tool.search(lines(), ['betterend'])
   assert.deepEqual(r.hits.map((h) => h.where).sort(), ['AGENTS.md:3', 'claude-mods/CLAUDE.md:3', 'knowledge/mods/betterend.md:5', 'knowledge/mods/betterend.md:6'])
-  assert.equal(r.history, 2)
-  assert.equal(r.freq.betterend, 6, 'the frequency counts every line, history included')
+  assert.equal(r.history, 4)
+  assert.equal(r.freq.betterend, 8, 'the frequency counts every line, history included')
   const h = tool.search(lines(), ['BetterEnd'], { history: true })
-  assert.equal(h.hits.length, 6)
+  assert.equal(h.hits.length, 8)
   assert.equal(h.history, 0)
 })
 
@@ -80,7 +82,7 @@ test('cli: prints the hits and a summary; exit 0', () => {
   const r = run('BetterEnd')
   assert.equal(r.status, 0, r.stderr)
   assert.match(r.stdout, /knowledge\/mods\/betterend\.md:5 {2}\[1\/1, /)
-  assert.match(r.stdout, /4 lines in 3 files; 2 in history files, left as they are/)
+  assert.match(r.stdout, /4 lines in 3 files; 4 in history files, left as they are/)
 })
 
 test('cli: --top cuts the list and says how many more', () => {

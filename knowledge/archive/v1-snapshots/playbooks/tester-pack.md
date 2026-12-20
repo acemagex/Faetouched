@@ -10,7 +10,7 @@ files: [../../tools/testpack.js, ../../tools/testpack.json, ../../tools/test-tes
 
 # What it is
 
-Friends play a Prism instance that syncs a packwiz release before every launch ([decision 0014](/decisions/0014-tester-pack-on-packwiz.md)). The release lives in the public repository [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack), cloned at `C:\Users\Ace\faetouched-testpack` (`releaseDir` in `tools/testpack.json`). Its `README.md` holds the friends' install steps.
+Friends play a Prism instance that syncs a packwiz release before every launch ([decision 0014](/decisions/0014-tester-pack-on-packwiz.md)). The release lives in the public repository [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack), cloned at `<releaseDir>` (`releaseDir` in `tools/testpack.json`). Its `README.md` holds the friends' install steps.
 
 # Publishing an update
 
@@ -20,8 +20,8 @@ When the author says "update the test pack":
 2. Preview: `node tools/testpack.js build --dry-run` prints the release version (`<date>-<commit>`), mods swapped from CurseForge to Modrinth, the mods left on CurseForge, and every file added, changed or removed since the release already in the folder. Show the author the summary and wait for their approval before step 3, so a rejected release never leaves a commit to undo.
 3. Build: `node tools/testpack.js build` writes into the release folder. Files the last release listed and this one doesn't go to the Recycle Bin (`tools/recycle.ps1`).
 4. If `mmc-pack.json` or the memory setting changed, rebuild the zip too: `node tools/testpack.js instance`. Friends who already imported get a loader change through the installer instead: its window asks "Updating MultiMC versions"; tell them to click Update, close the game and launch again, since that first launch most likely still runs the old loader ([decision 0014](/decisions/0014-tester-pack-on-packwiz.md), "Consequences").
-5. In the release folder, review and commit: `git -C C:\Users\Ace\faetouched-testpack status`, then commit everything with a message naming the release version and the main changes.
-6. Push (`git -C C:\Users\Ace\faetouched-testpack push`), covered by the author's approval of the step 2 summary (CLAUDE.md: ask before pushing). Friends get it on their next launch; GitHub's raw file cache can take up to about 5 minutes.
+5. In the release folder, review and commit: `git -C <releaseDir> status`, then commit everything with a message naming the release version and the main changes.
+6. Push (`git -C <releaseDir> push`), covered by the author's approval of the step 2 summary (CLAUDE.md: ask before pushing). Friends get it on their next launch; GitHub's raw file cache can take up to about 5 minutes.
 
 The release repository's `.gitattributes` (`* -text`) keeps git from rewriting line endings: `index.toml` holds every file's sha256, and git on this machine has `core.autocrlf=true`, which would otherwise change the bytes and fail every friend's sync.
 
@@ -29,7 +29,7 @@ The release repository's `.gitattributes` (`* -text`) keeps git from rewriting l
 
 Without pushing, a scratch folder can sync from the local release with the installer's `file:` URL: an instance folder with `mmc-pack.json` beside a `minecraft/` folder holding `packwiz-installer-bootstrap.jar`, then, from `minecraft/`:
 
-    <Prism's java.exe> -jar packwiz-installer-bootstrap.jar -g file:///C:/Users/Ace/faetouched-testpack/pack.toml
+    <Prism's java.exe> -jar packwiz-installer-bootstrap.jar -g file:///<releaseDir>/pack.toml
 
 Copying the author's jars into `minecraft/mods/` first saves the download: the installer adopts files whose hash matches. `-g` runs without the window and exits 1 on any error. The first test (2026-11-23) synced all 1,519 entries, downloaded the 18 jars left out, and a second run reported "Modpack is already up to date!" in 1.4 s. After the first push, the same folder synced again from the live `https://raw.githubusercontent.com/...` URL with its `packwiz.json` removed, so every metafile was fetched over HTTPS: paths holding `&`, `+` and parentheses (iChunUtil's themes, Mending + Infinity) worked. Run that HTTPS sync once after any release that adds unusual file names. The same day the author imported the zip from its raw URL in Prism (Add Instance > Import) and the game launched after the sync, so the import, the Qt-quoted pre-launch command and the launch work end to end.
 

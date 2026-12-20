@@ -101,7 +101,7 @@
       "title": "Architectury",
       "tier": "test",
       "integrates": [],
-      "reason": "`test`: required by [Critters and Companions](/mods/crittersandcompanions.md), which is in the test pack."
+      "reason": "`test`: required by Critters and Companions, which is in the test pack."
     },
     "astages": {
       "title": "Astages",
@@ -2178,7 +2178,7 @@
       "title": "YetAnotherConfigLib",
       "tier": "test",
       "integrates": [],
-      "reason": "`test`: required by [Critters and Companions](/mods/crittersandcompanions.md), which is in the test pack."
+      "reason": "`test`: required by Critters and Companions, which is in the test pack."
     },
     "yungsapi": {
       "title": "YUNG's API",

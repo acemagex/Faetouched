@@ -1,5 +1,5 @@
 {
-  "//": "Weights and gate for tools/mod-scout.js (B-076). Quality out of 100: traction 40 (follows weigh most), care 25, maintenance 20, author 15 (or a port own record), minus penalties. AI disclosure is a label, never points (the author, 2026-11-27). Decoration has the normal bar: the verdict judges novelty. The lower consider_related bar is only for Create and KubeJS addons. Tuning history: knowledge/playbooks/mod-scout.md.",
+  "//": "Weights and gate for tools/mod-scout.js (B-076). Quality out of 100: traction 40 (follows weigh most), care 25, maintenance 20, author 15 (or a port own record), minus penalties. AI disclosure is a label, never points (the author, 2026-11-27). Decoration has the normal bar: the verdict judges novelty. The lower consider_related bar is only for Create and KubeJS addons. Tuning history: knowledge/maintainer/mod-scout.md.",
   "tiers": {
     "consider": 60,
     "consider_related": 45,

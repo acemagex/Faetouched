@@ -17,7 +17,7 @@ updated: 2026-12-20
 
 ## Role in the pack
 
-The animated renderer for showpiece [Multiblocked2](mbd2.md) machines ([MBD2 Machine Design](../../mbd2/mbd2-machine-design.md)) and custom [EntityJS](entityjs.md) creatures (paired with [Tendon](../../suite-bridges/suite-tendon.md) IK); export rules (`4.9.6`, no bezier easing, `_glowmask` textures) live in the [Blockbench playbook](../../../playbooks/blockbench.md). Also required by [Oh The Biomes We've Gone](../worldgen/biomeswevegone.md), [Creeper Overhaul](../../../archive/mods-legacy/creeperoverhaul.md), [YUNG's Cave Biomes](../../../archive/mods-legacy/yungscavebiomes.md), and currently-disabled [Critters and Companions](../../../archive/mods-legacy/crittersandcompanions.md).
+The animated renderer for showpiece [Multiblocked2](mbd2.md) machines ([MBD2 Machine Design](../../mbd2/mbd2-machine-design.md)) and custom [EntityJS](entityjs.md) creatures (paired with [Tendon](../../suite-bridges/suite-tendon.md) IK); export rules (`4.9.6`, no bezier easing, `_glowmask` textures) live in the [Blockbench playbook](../../../guides/blockbench/index.md). Also required by [Oh The Biomes We've Gone](../worldgen/biomeswevegone.md), [Creeper Overhaul](../../../archive/mods-legacy/creeperoverhaul.md), [YUNG's Cave Biomes](../../../archive/mods-legacy/yungscavebiomes.md), and currently-disabled [Critters and Companions](../../../archive/mods-legacy/crittersandcompanions.md).
 
 ## Dependencies
 

@@ -7,7 +7,7 @@ updated: 2026-12-20
 depends_on:
   - knowledge/world/worldgen/biomes-and-injectors.md
 relates_to:
-  - knowledge/playbooks/custom-npcs.md
+  - knowledge/guides/custom-npcs/index.md
   - knowledge/world/structures/tools-and-rules.md
 ---
 

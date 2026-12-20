@@ -14,7 +14,8 @@
   (exit 1); `-Fix` updates its tier in `reference/testpack-tiers.json` (or legacy concept).
 
   Without `-Fix`, the drop lists are printed as Markdown, or with `-Write` they replace
-  the section of `knowledge/playbooks/test-pack.md` between `<!-- drop-lists:start -->`
+  the section of `knowledge/generated/testpack-drop-lists.md` (falling back to legacy
+  `knowledge/playbooks/test-pack.md` if absent) between `<!-- drop-lists:start -->`
   and `<!-- drop-lists:end -->`.
 
   Warnings (missing `# Test pack` section in legacy mode, or an enabled jar missing a
@@ -29,7 +30,9 @@ $root      = Split-Path -Parent $PSScriptRoot
 $tiersFile = Join-Path $root 'reference\testpack-tiers.json'
 $modsV2Dir = Join-Path $root 'knowledge\technical\mods'
 $modsDir   = Join-Path $root 'knowledge\mods'
-$playbook  = Join-Path $root 'knowledge\playbooks\test-pack.md'
+$genDrop   = Join-Path $root 'knowledge\generated\testpack-drop-lists.md'
+$legacyDrop = Join-Path $root 'knowledge\playbooks\test-pack.md'
+$playbook  = if (Test-Path $genDrop) { $genDrop } elseif (Test-Path $legacyDrop) { $legacyDrop } else { $genDrop }
 $rank      = @{ light = 0; test = 1; full = 2 }
 $names     = @('light', 'test', 'full')
 

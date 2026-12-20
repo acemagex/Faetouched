@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0012-disabling-biomes.md
 relates_to:
   - knowledge/world/worldgen/dimensions.md
-  - knowledge/playbooks/custom-npcs.md
+  - knowledge/guides/custom-npcs/index.md
 ---
 
 # Mob Roster & Spawns

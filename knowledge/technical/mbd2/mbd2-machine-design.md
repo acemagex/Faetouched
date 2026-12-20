@@ -52,7 +52,7 @@ Architecture and design rules for Multiblocked2 (`21.1.3`) machines in Faetouche
   - **Variant states:** An `onStructureFormed` script can pick `setMachineState('formed_<variant>')` so both controller and proxies switch together.
   - **Custom script renderer (`custom_script`):** Draws dynamically from synced custom data every frame; reserve for rare showpieces.
   - **Limit:** Proxies cannot inspect neighboring fillers, so connected textures across adjacent fillers are unsupported.
-- **Renderers & VFX:** Each state configures a renderer (`json_model` baked block model or `geckolib_model` animation — MBD2 `21.1.3` compiled against GeckoLib `4.8.4`, pack runs `4.9.6`), hitbox, light level, render box, render distance, sound, and [Photon](../mods/content-and-qol/photon.md) VFX. Reserve animated block-entity renderers for showpieces; see [Blockbench Playbook](../../playbooks/blockbench.md).
+- **Renderers & VFX:** Each state configures a renderer (`json_model` baked block model or `geckolib_model` animation — MBD2 `21.1.3` compiled against GeckoLib `4.8.4`, pack runs `4.9.6`), hitbox, light level, render box, render distance, sound, and [Photon](../mods/content-and-qol/photon.md) VFX. Reserve animated block-entity renderers for showpieces; see [Blockbench Playbook](../../guides/blockbench/index.md).
 - **Previews:** Built-in in-world preview renderer + gadget item (`mbd2-common.toml` defaults to `10 s` preview and error-marker durations), plus EMI/JEI plugins via [LDLib2](../mods/core-and-tooling/ldlib2.md).
 
 ## Performance Rules (GTNH-Derived)
@@ -63,7 +63,7 @@ MBD2's `RecipeLogic` already polls idle machines only every 5 ticks on a stagger
 2. **Preserve change tracking:** Only `item_slot`, `fluid_tank`, and `forge_energy_storage` implement `notifiesAllChanges() == true`; adding any other input trait (e.g., `entity_handler`) forces a full recipe search on every idle poll. Keep `alwaysReSearchRecipe` off and never override `searchRecipe`.
 3. **Keep idle machines silent:** Do not run world scans while idle, and do not cancel `onTick` to throttle (cancelling `onTick` skips MBD2's own recipe logic and auto-IO).
 4. **Batch fast recipes:** Scale high-speed tiers with `maxParallel` and duration modifiers rather than sub-second cycles.
-5. **Measure before and after:** Profile with `spark` on identical worlds across ≥ 3 runs, checking worst tick alongside average ([Testing Loop](../../playbooks/testing-loop.md)).
+5. **Measure before and after:** Profile with `spark` on identical worlds across ≥ 3 runs, checking worst tick alongside average ([Testing Loop](../../guides/testing/index.md)).
 
 ## Open Questions
 

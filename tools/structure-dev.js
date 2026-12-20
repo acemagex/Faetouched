@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Structure Dev: lays out jigsaw structure pieces as connected structure-block boxes in a Structure Dev world,
 // writes script-made placeholder pieces, and exports the author's saved pieces back (B-044; playbook:
-// knowledge/playbooks/structure-dev.md).
+// knowledge/guides/structure-dev/index.md).
 //
 //   node tools/structure-dev.js layout <spec.json> [--force-placeholders]
 //       Writes the dev functions (layout, build, fill) into the Structure Dev datapack and any missing

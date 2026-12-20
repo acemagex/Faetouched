@@ -42,6 +42,7 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 | [PowerShell 5.1 & Git Hooks](powershell.md) | `**/*.ps1`, `.githooks/**` |
 | [Knowledge Base & Verification](knowledge.md) | `knowledge/**`, doc checkers |
 | [Pack Visualizer](visualizer.md) | `visualizer/**` |
+| [Suite & Headless Testing](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
 
 ## Retired Lessons
 

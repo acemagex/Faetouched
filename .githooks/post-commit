@@ -1,6 +1,6 @@
 #!/bin/sh
 # Queues each commit on a task branch (task/B-NNN) for a background review
-# (tools/review-queue.js, knowledge/playbooks/task-branches.md). Whoever made
+# (tools/review-queue.js, knowledge/guides/git-and-prs.md). Whoever made
 # the commit. Never fails the commit: it already exists.
 case "$(git symbolic-ref --short -q HEAD)" in
   task/*) ;;

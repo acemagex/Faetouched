@@ -6,7 +6,7 @@
 # written the files into the main folder (a plain merge or reset there), it lets
 # the move through with a warning and records it, never trying to undo it.
 # Direct small commits to main pass: the pre-commit gate handles them.
-# See tools/review-queue.js and knowledge/playbooks/task-branches.md.
+# See tools/review-queue.js and knowledge/guides/git-and-prs.md.
 # Runs on every ref change in every worktree, so it leaves fast when main isn't involved.
 [ "$1" = "prepared" ] || exit 0
 input=$(cat)

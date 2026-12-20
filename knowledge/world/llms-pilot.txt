@@ -1,5 +1,13 @@
 # Faetouched Knowledge v2 Fractal Map
-> 270 canonical v2 docs (1617.6 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 304 canonical v2 docs (1830.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+
+## Contributor & Workflow Guide Routers (read index.md for leaves)
+- `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
+- `knowledge/guides/structure-dev/index.md` (router, 1.1 KB): Authoring jigsaw structure pieces in the Structure Dev world, maintaining spec.json, wiring level pools, and verifying terrain placement.
+- `knowledge/guides/index.md` (router, 2.5 KB): Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.
+- `knowledge/guides/custom-npcs/index.md` (router, 1 KB): Choosing NPC bodies, authoring Easy Model Entities Blockbench models, writing SNBT presets in KubeJS data, and wiring dialogs, trades, and actions.
+- `knowledge/guides/cascadeur/index.md` (router, 1.5 KB): Authoring blocky Minecraft GeckoLib mob animations in Cascadeur 2026.3+ via glTF, Test C biped rigging, AutoPosing + AutoPhysics, one-shot moves, and audit gates.
+- `knowledge/guides/blockbench/index.md` (router, 1.1 KB): Setup, editor-sharing rules, parallel MCP copies, and Java block, GeckoLib, creature, and NPC model pipelines in Blockbench.
 
 ## Custom Suite Mod Routers (read index.md for leaves)
 - `suite/trellis/docs/index.md` (router, 1.4 KB): Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod. [covers: suite/trellis/gradle.properties, suite/trellis/src/main/java/dev/acemagex/trellis/**] [used_by: 1]
@@ -38,11 +46,14 @@
 - `knowledge/gameplay/gases/index.md` (router, 4.6 KB): Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...] [used_by: 5]
 
 ## Generated Reference Router
-- `knowledge/generated/index.md` (router, 0.6 KB): Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js.
+- `knowledge/generated/index.md` (router, 0.9 KB): Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js and tools/testpack-list.ps1.
 
 ## Lessons Routers
-- `knowledge/lessons/index.md` (router, 2.5 KB): Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.
+- `knowledge/lessons/index.md` (router, 2.6 KB): Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.
 - `knowledge/lessons/archive/index.md` (router, 0.7 KB): Retired lessons kept verbatim with their retirement reason so any rule can be restored; never auto-loaded into sessions.
+
+## Maintainer Operations Router
+- `knowledge/maintainer/index.md` (router, 2.1 KB): Maintainer-only guides for verification tools, Claude Code mods, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scouting.
 
 ## Technical Reference Routers (read index.md for leaves)
 - `knowledge/technical/suite-bridges/index.md` (router, 1.5 KB): Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.

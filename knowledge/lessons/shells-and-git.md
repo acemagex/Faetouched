@@ -7,7 +7,7 @@ load: always
 updated: 2026-12-20
 relates_to:
   - knowledge/lessons/index.md
-  - knowledge/playbooks/git-basics.md
+  - knowledge/guides/git-and-prs.md
 ---
 
 # Lessons: Shells, Jars & Git
@@ -40,7 +40,8 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 - Git Bash (MSYS) rewrites path-like args: `//` reached Node as `/`, `/histogram` became a Windows path, `ref:.agents/x` broke `git show` (a false mismatch). Prefix `MSYS_NO_PATHCONV=1` (it stops `/c/...` converting too: `git -C /c/...` failed; write `C:/...`) or pass the text in a file; `/c/...` in a `node -e` string is never converted: use `cygpath -m`. (2026-11-21, -22, 2026-12-01)
 
 - Robocopy exits 1 (files copied) or 3 (copied, extra files already there) on success, and only 8 or more is a failure: the tools reported two good copies as "failed" (B-046). Read its summary table, or treat `$LASTEXITCODE -lt 8` as success. (2026-11-23)
+- Git Bash `tail` (GNU coreutils 8.32) rejects the legacy `-4` count flag with more than one file (`option used in invalid context -- 4`, exit 1): always write `tail -n 4 a.log b.log` and check each command's own exit line. (2026-12-03)
 
 ## Git
 
-- `git add` on a file another session may edit (`log.md`, `now.md`, an index, a playbook) also stages its uncommitted lines: check the staged diff, and commit only yours through a private index built at the last moment, then `git reset -q -- <its paths>`, or a plain commit reverts it ([git basics](../playbooks/git-basics.md) "Working beside another session"). (2026-11-04, -20, -21, -28, 2026-12-12)
+- `git add` on a file another session may edit (`log.md`, `now.md`, an index, a guide) also stages its uncommitted lines: prefer isolated task worktrees (`git-and-prs.md`), stage explicit paths, and inspect `git diff --cached` before committing ([Git, Branches & PRs](../guides/git-and-prs.md)). (2026-11-04, -20, -21, -28, 2026-12-12)

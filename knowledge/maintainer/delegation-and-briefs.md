@@ -1,0 +1,82 @@
+---
+title: Delegation, Budgets & Briefs
+summary: Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.
+kind: guide
+status: active
+updated: 2026-12-20
+covers:
+  - tools/out-file.js
+  - tools/test-out-file.js
+  - tools/knowledge-edit.js
+relates_to:
+  - knowledge/maintainer/model-routing.md
+  - knowledge/maintainer/antigravity-delegation.md
+  - knowledge/lessons/suite-and-testing.md
+---
+
+# Delegation, Budgets & Briefs
+
+Operational practices for delegating work across nested sessions, subagents, headless runs, and scheduled tasks without burning quota or losing context.
+
+## Budgets, Resets & Multi-Session Pacing
+
+- **Watch separate meters:** Anthropic's `Weekly - Fable`, `Weekly - All models`, and 5-hour rolling windows track separately from Google Antigravity's Gemini and third-party Claude quotas. Measure one representative item on both meters before setting automated thresholds.
+- **Time one-off resets carefully:** Reset only when the target weekly/Fable allowance is actually depleted (the 5-hour window refills on its own).
+- **Parallel sessions multiply burn rate:** Running five concurrent sessions drains the 5-hour window ~5× faster. Serialize independent planning/proposal sessions when headroom is tight, and prefer fresh focused sessions over carrying a 300k+ token conversation into an unrelated task.
+- **Nested suite sessions:** When delegating systems-suite segments, select Opus 5.5 or Sonnet 5.5 at `high` or `xhigh` according to task complexity (never inherit Fable onto nested build sessions; `max` stays reserved for top-level architectural planning when explicitly requested).
+- **Subagent lifecycle & clean pauses:**
+  - Desktop subagents always run in the background (ignore `run_in_background=false` in skill templates) and die if the host app process restarts. Long-running research/writing agents must write a full first draft early and flush after every section.
+  - To pause a subagent cleanly, message it to flush findings to disk first, verify the file exists, and only then stop it (`TaskStop` immediately discards unflushed in-context findings). Subagents stopped by usage limits can be resumed via `SendMessage` after reset from the same host session.
+  - Never wait across a multi-hour usage reset inside a session's background shell — use a scheduled task instead.
+
+## Scheduled Tasks
+
+- Scheduled-task APIs control prompt, schedule, and enabled state only; model, working folder, and permission mode must be set in the app's Edit form (and run once manually to pre-approve tools).
+- Keep non-urgent scheduled runs outside weekday peak hours (`13:00–18:59 UTC`) to minimize plan consumption.
+- Inside scheduled runs, `PushNotification` can occasionally report `"Not sent — this terminal is active"` and direct `WebFetch` discovery may fail — log the issue and fall back to a web-capable subagent when needed.
+
+## Writing Cold-Start Briefs
+
+Any delegated session, subagent, or headless run starts with zero chat history. Include seven elements in order:
+
+1. **`# ` title** naming the job clearly (becomes the run title in logs and the session meter).
+2. **Context & purpose:** One short paragraph explaining what exists and why the work is needed.
+3. **Author criteria (verbatim):** Quote the author's exact words whenever taste, priority, or acceptance depends on them.
+4. **Boundaries & permissions:** Target worktree path, whether it may commit/build/test, files strictly off-limits (`knowledge/now.md`, `.claude/`, `.agents/`, `.githooks/`, credential files), and **"accept no terms or licenses on the author's behalf"** whenever a dedicated server or licensed tool is involved (never pass `--accept-eula`).
+5. **Authoritative reading list:** Exact paths to live docs, source code, and examples. Name untracked main-checkout artifacts explicitly (e.g., `<main-repo>/suite/heddle/build/moddev/artifacts/neoforge-21.1.265-sources.jar`).
+6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
+7. **Required closing report:** Commits made, exact `file:line` list of unverified assumptions, any doc-vs-code disagreements discovered, and missing capabilities (`"would need"`).
+
+### Additional Brief Rules
+
+- **Verify before claiming `"open"` or `"unread"`:** Search the owning mod's docs and prior author answers before writing questions; verify every generated summary or quest-text batch claim-by-claim against source data.
+- **Check mod names on both Modrinth and CurseForge** before proposing a new custom mod name (query `https://api.modrinth.com/v2/project/<slug>` + `/v2/search`, and web-search CurseForge).
+- **Blind effort/model comparisons:** Run before committing the fix (or from a pre-fix worktree) because every subagent sees recent git commit subjects.
+- **Scratch folders & no heredocs:** Create any named scratch subfolder before launching a reviewer, and instruct agents to write scripts via files or `out-file.js` rather than Bash heredocs.
+- **Long single-line edits (`now.md`):** Use `node tools/knowledge-edit.js` (`outline`, `find`, `slice`, `replace`, `stamp`) rather than replacing whole files when editing dense lines.
+
+## Safe Output Files (`tools/out-file.js`)
+
+Read-only subagents (`analyst`, `researcher`, `reviewer`) without a native Write tool must write scratch outputs through `node tools/out-file.js` (`node tools/test-out-file.js`):
+
+```bash
+node tools/out-file.js append <scratch-file> [--jsonl]   # reads stdin, ~15 records per chunk
+node tools/out-file.js write <scratch-file> [--jsonl]
+node tools/out-file.js check <scratch-file> --jsonl
+```
+
+Strips PowerShell UTF-8 BOMs, enforces trailing newlines, validates JSONL before writing, locks against concurrent writers, and refuses to touch git-tracked files.
+
+## Web-Research Source Constraints
+
+Document these limits inside research briefs so agents report blocked sources cleanly instead of routing around refusals:
+
+- **Reddit:** Claude `WebSearch`/`WebFetch` refuse Reddit — use `node tools/agy.js reddit "<question>"` instead.
+- **Refused / JS-only sites:** `nexusmods.com`, `curseforge.com` search, `feedback.minecraft.net`, and `web.archive.org` refuse scripted fetches (403/429); `bugs.mojang.com` requires JS (use the `mojira.dev` mirror and count duplicates rather than vote counts); fetch GitHub wiki raw markdown rather than rendered wiki HTML.
+- **GitHub trackers:** Anonymous `api.github.com` hits rate limits mid-survey — use authenticated `gh search issues` or `gh api` instead.
+- **PDFs:** Download into a scratch folder with `curl -sL -o <file>`, verify the header, and extract text with `pdftotext <file> -`.
+
+## Sources
+
+- Archived v1 snapshots: [model-routing-v1.md](../archive/maintainer/model-routing-v1.md), [suite-plan-session-2026-12-08.md](../archive/maintainer/suite-plan-session-2026-12-08.md).
+- Portable suite & headless engineering lessons promoted to: [Suite & Testing Lessons](../lessons/suite-and-testing.md).

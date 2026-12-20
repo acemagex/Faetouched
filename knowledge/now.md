@@ -15,7 +15,7 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 
 - **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. Next gameplay areas: Cantrip enemies/survival (`Segments 5–7`), Stint woodcutting/felling/blacksmithing/bow-making (`B-237`–`B-240`), Tendon stages 2+, and Trellis client visuals.
 - **Pack Content (`minecraft/`):** Gases ([gameplay/gases/index.md](/gameplay/gases/index.md)), biomes & structure remapping ([0012](/decisions/0012-disabling-biomes.md), [0016](/decisions/0016-structure-keep-list.md)), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` archived for fresh PR).
-- **Project Infrastructure & Knowledge v2 Rollout:** Cross-platform `tools/verify.js`, Linux GitHub Actions CI, public GitHub Pages Docs Portal, and Knowledge v2 Waves 1–4 complete (`world/`, `decisions/`, `lessons/`, `suite/*/docs/`, `fixes/docs/`, `vision/`, `gameplay/`, `technical/`, `generated/`; grandfathered baseline reduced `36 → 8`).
+- **Project Infrastructure & Knowledge v2 Rollout:** Cross-platform `tools/verify.js`, Linux GitHub Actions CI, public GitHub Pages Docs Portal, and Knowledge v2 Waves 1–5 complete (`world/`, `decisions/`, `lessons/`, `suite/*/docs/`, `fixes/docs/`, `vision/`, `gameplay/`, `technical/`, `generated/`, `guides/`, `maintainer/`; grandfathered baseline **`36 → 0`**).
 - **Visualizer Rework (Upcoming):** Local React/Vite pack explorer (`visualizer/`) scheduled for rework separately from the public Docs Portal.
 
 ## Repository State
@@ -27,5 +27,5 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 
 ## Open Maintenance Follow-Ups
 
-- Migrate remaining 8 oversized (> 20 KB) grandfathered docs in `tools/check-docs-baseline.json` in Wave 5 (`playbooks/` → `guides/`, `maintainer/` → v2, reaching `0` grandfathered).
+- Complete Wave 6 final cleanup (`ideas.md`/`reserve.md` review, port missing-dependency & untracked `.pw.toml` checks from `check-knowledge.ps1` into `verify.js`, and final strict docs sweep).
 - Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR), `#45` (`task/B-228` Instinct 0.1.0 WIP paused mid-Step-1 with open NPE), and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).

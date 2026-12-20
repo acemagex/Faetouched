@@ -95,6 +95,7 @@
 - [Lessons: Modpack & Registry Traps](knowledge/lessons/pack.md): Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
 - [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
+- [Lessons: Suite Builds & Headless Testing](knowledge/lessons/suite-and-testing.md): Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.
 - [Lessons: Pack Visualizer](knowledge/lessons/visualizer.md): Path-scoped Vite, ELK worker, d3-zoom, React Flow, Tailwind watch, and worktree type-checking traps.
 - [Lessons: Worldgen & Biomes](knowledge/lessons/worldgen.md): Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps.
 
@@ -137,24 +138,31 @@
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod.
 - [Faetouched Fixes](fixes/docs/index.md): Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.
 
-## Contributor Guides & Playbooks
+## Contributor & Workflow Guides (v2)
 
-- [Blockbench](knowledge/playbooks/blockbench.md): Co-authoring models in Blockbench with Claude through the Blockbench MCP plugin: setup, how the editor is shared, which plugins to use, the Java...
-- [Cascadeur](knowledge/playbooks/cascadeur.md): Co-authoring Minecraft GeckoLib mob animations in Cascadeur 2026.3+ via glTF and cascadeur-mcp-plus: setup, the settled AutoPosing + AutoPhysics +...
-- [Custom NPCs](knowledge/playbooks/custom-npcs.md): How to build the pack's NPCs on Easy NPC: picking a body (built-in type, custom skin, or a Blockbench model through Easy Model Entities), the...
-- [Git basics](knowledge/playbooks/git-basics.md): What git does in this project, the few commands you might use, and how Claude commits beside another session's uncommitted work.
-- [Mod concepts](knowledge/playbooks/mod-concepts.md): The template and rules for a Mod concept, and how to add one when a mod is installed.
-- [Mod scout](knowledge/playbooks/mod-scout.md): The daily mod scout (tools/mod-scout.js): how it finds Modrinth mods new to 1.21.1 NeoForge and scores them without AI, the author's rules for Claude's...
-- [Pack visualizer guide](knowledge/playbooks/pack-visualizer.md): How to build data, run, and maintain the local React/Vite pack visualizer in visualizer/.
-- [Refresh reference data](knowledge/playbooks/refresh-reference.md): Regenerate the mod list, registry dumps and mod source clones after mod changes.
-- [Structure Dev](knowledge/playbooks/structure-dev.md): Workflow for building jigsaw structures in a Structure Dev world using tools/structure-dev.js specs, /structuredev save, and pool wiring.
-- [Test packs](knowledge/playbooks/test-pack.md): The tier rules for the lighter "test" and "light" test instances, and the generated lists of mods each one disables.
-- [Tester pack](knowledge/playbooks/tester-pack.md): How to publish an update to the friends' self-updating test pack, how friends install it, and what to check when a sync fails.
-- [Testing loop](knowledge/playbooks/testing-loop.md): How a change goes from script to tested in game, and how to keep headless server runs cheap.
+- [Blockbench Models, Exports & Modeling Discipline](knowledge/guides/blockbench/models-and-exports.md): File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.
+- [Blockbench Setup, MCP & Editor Sharing](knowledge/guides/blockbench/setup-and-mcp.md): Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.
+- [Cascadeur Audit Gates, Failure Modes & Repair](knowledge/guides/cascadeur/audits-and-failure-modes.md): Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.
+- [Cascadeur Posing, AutoPhysics, Moves & GeckoLib Export](knowledge/guides/cascadeur/posing-physics-and-export.md): Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.
+- [Cascadeur Setup, Bridge & Test C Rigging](knowledge/guides/cascadeur/setup-and-rigging.md): Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.
+- [Curated Mod Notes](knowledge/guides/curated-mod-notes.md): When and how to write or update curated third-party mod docs under knowledge/technical/mods/ alongside the auto-generated Mod Catalog.
+- [NPC Bodies, Skins & Easy Model Entities](knowledge/guides/custom-npcs/bodies-and-eme.md): Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.
+- [NPC Presets, Behavior & Config](knowledge/guides/custom-npcs/presets-and-behavior.md): Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.
+- [Git, Branches & Pull Requests](knowledge/guides/git-and-prs.md): Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
+- [Pack Visualizer Guide](knowledge/guides/pack-visualizer.md): Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.
+- [Reading Mod Jars & Sources](knowledge/guides/reading-mod-jars.md): Inspecting installed mod jars, nested archives, bytecode, mixin annotations, vanilla libraries, and reference/source/ clones with tools/jar.js.
+- [Refreshing Reference Data](knowledge/guides/refresh-reference.md): Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs...
+- [Structure Authoring & Spec Rules](knowledge/guides/structure-dev/authoring-and-spec.md): File layout, Structure Dev world commands, spec.json connector and orientation rules, and piece-building guidelines for clean terrain seating.
+- [Structure Pool Wiring, Testing & Roadmap](knowledge/guides/structure-dev/wiring-and-testing.md): CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.
+- [Tester Pack Releases](knowledge/guides/tester-pack.md): Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.
+- [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
+- [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
+- [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 
 ## Reference & Machine-Readable Data
 
 - [Mod Catalog](knowledge/generated/mod-catalog.md): Complete list of installed and disabled mods with versions and links to curated mod docs.
+- [Test Pack Drop Lists](knowledge/generated/testpack-drop-lists.md): Auto-generated lists of enabled mods disabled for the test and light pack tiers.
 - [Decision & Change Timeline (JSON)](knowledge/timeline.json): Machine-readable chronological ledger of architectural decisions, proposals, and milestones.
 - [Mod Manifest CSV](reference/modlist.csv): Authoritative CSV of every mod ID, version, and enabled state.
 - [Test-Pack Tier Assignments (JSON)](reference/testpack-tiers.json): Authoritative light/test/full tier assignments for all enabled mods.

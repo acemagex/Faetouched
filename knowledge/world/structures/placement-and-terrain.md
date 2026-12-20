@@ -6,7 +6,7 @@ status: active
 updated: 2026-12-20
 relates_to:
   - knowledge/world/structures/tools-and-rules.md
-  - knowledge/playbooks/structure-dev.md
+  - knowledge/guides/structure-dev/index.md
 ---
 
 # Structure Placement & Terrain Physics

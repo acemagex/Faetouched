@@ -26,7 +26,7 @@ By FinnDog, LGPL-3.0-or-later; its own description: browse every structure in th
 
 ## Role in the pack
 
-One of the author's picks from the November mod-scout dry run ([Now](../../../now.md), "Daily mod scout"), installed by the author on 2026-11-27. No pack-specific role decided beyond that. It bears on open work: which structures to disable (B-025) and its list of items found only in structures, and the pack's own structures ([Structure Dev](../../../playbooks/structure-dev.md)).
+One of the author's picks from the November mod-scout dry run ([Now](../../../now.md), "Daily mod scout"), installed by the author on 2026-11-27. No pack-specific role decided beyond that. It bears on open work: which structures to disable (B-025) and its list of items found only in structures, and the pack's own structures ([Structure Dev](../../../guides/structure-dev/index.md)).
 
 ## Dependencies
 

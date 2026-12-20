@@ -24,7 +24,7 @@
 //           <releaseDir>/bootstrap/packwiz-installer-bootstrap.jar).
 //
 // Publishing (commit and push in the release folder) stays a separate, explicit step:
-// see knowledge/playbooks/tester-pack.md.
+// see knowledge/guides/tester-pack.md.
 
 const fs = require('fs');
 const os = require('os');

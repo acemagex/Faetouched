@@ -217,9 +217,10 @@ function buildLlmsTxt(root) {
         }),
     ] },
     { heading: 'Custom Mod Suite Docs', items: [] },
-    { heading: 'Contributor Guides & Playbooks', items: collectDocs(root, 'knowledge/playbooks') },
+    { heading: 'Contributor & Workflow Guides (v2)', items: collectDocs(root, 'knowledge/guides') },
     { heading: 'Reference & Machine-Readable Data', items: [
       { rel: 'knowledge/generated/mod-catalog.md', title: 'Mod Catalog', summary: 'Complete list of installed and disabled mods with versions and links to curated mod docs.' },
+      { rel: 'knowledge/generated/testpack-drop-lists.md', title: 'Test Pack Drop Lists', summary: 'Auto-generated lists of enabled mods disabled for the test and light pack tiers.' },
       { rel: 'knowledge/timeline.json', title: 'Decision & Change Timeline (JSON)', summary: 'Machine-readable chronological ledger of architectural decisions, proposals, and milestones.' },
       { rel: 'reference/modlist.csv', title: 'Mod Manifest CSV', summary: 'Authoritative CSV of every mod ID, version, and enabled state.' },
       { rel: 'reference/testpack-tiers.json', title: 'Test-Pack Tier Assignments (JSON)', summary: 'Authoritative light/test/full tier assignments for all enabled mods.' },

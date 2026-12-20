@@ -178,19 +178,32 @@ test('parseModsToml: mod IDs, dependencies, sides, both spellings of "required"'
   ]);
 });
 
-test('readDropLists: only the generated section, by tier', () => {
+test('readDropLists: only the generated section, by tier (v1 and v2 links)', () => {
   const text = [
     '- [Outside](/mods/outside.md) (full): `outside.jar`',
     '<!-- drop-lists:start -->',
     '## Disable for the test pack (tier full)',
     '- [A Mod](/mods/a.md) (full): `a-1.0.jar`',
+    '- [C Mod](/technical/mods/worldgen/c.md) (full): `c-1.0.jar`',
+    '- [D Mod](/archive/mods-legacy/d.md) (full): `d-1.0.jar`',
     '## Disable for the light pack (tiers test and full)',
     '- [A Mod](/mods/a.md) (full): `a-1.0.jar`',
     '- [B Mod](/mods/b.md) (test): `b-2.0.jar`',
+    '- [Heddle](../../suite/heddle/docs/index.md) (test): `heddle-0.14.0.jar`',
+    '- [Faetouched Fixes](../../fixes/docs/index.md) (test): `faetouched_fixes-1.17.0.jar`',
   ].join('\n');
   const lists = h.readDropLists(text);
-  assert.deepStrictEqual(lists.test, [{ slug: 'a', tier: 'full', file: 'a-1.0.jar' }]);
-  assert.strictEqual(lists.light.length, 2);
+  assert.deepStrictEqual(lists.test, [
+    { slug: 'a', tier: 'full', file: 'a-1.0.jar' },
+    { slug: 'c', tier: 'full', file: 'c-1.0.jar' },
+    { slug: 'd', tier: 'full', file: 'd-1.0.jar' },
+  ]);
+  assert.deepStrictEqual(lists.light, [
+    { slug: 'a', tier: 'full', file: 'a-1.0.jar' },
+    { slug: 'b', tier: 'test', file: 'b-2.0.jar' },
+    { slug: 'heddle', tier: 'test', file: 'heddle-0.14.0.jar' },
+    { slug: 'faetouched_fixes', tier: 'test', file: 'faetouched_fixes-1.17.0.jar' },
+  ]);
   assert.deepStrictEqual(h.readDropLists('no lists here'), { test: [], light: [] });
 });
 

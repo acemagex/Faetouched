@@ -26,7 +26,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-const HISTORY = /(^|\/)knowledge\/(log|lessons-archive|reserve-archive)\.md$/
+const HISTORY = /(^|\/)knowledge\/(?:(?:log|lessons-archive|reserve-archive)\.md|(?:archive|lessons\/archive)\/)/
 const DEFAULT_MODS = 'D:/Modding/claude-mods'
 
 function walk(dir, out) {
