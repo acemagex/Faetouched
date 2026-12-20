@@ -3,7 +3,7 @@ description: Show every Claude Code session on a zoomable timeline (or as a jour
 argument-hint: "[nosum] - open without summarising new sessions"
 ---
 
-Open the session history chart (`tools/histogram.js`, B-084, B-085 and B-087; it opens on the timeline; this command was `/histogram` until B-088; [knowledge tools](knowledge/playbooks/knowledge-tools.md), "Session history chart") for the author. Keep it quick: no task list, and a one-line reply.
+Open the session history chart (`tools/histogram.js`, B-084, B-085 and B-087; it opens on the timeline; this command was `/histogram` until B-088; [knowledge tools](knowledge/maintainer/knowledge-tools.md), "Session history chart") for the author. Keep it quick: no task list, and a one-line reply.
 
 Summaries are written automatically (B-093): every session start runs `node tools/histogram.js auto --background`, at most once an hour, and each day is summarised once it is over. This command only catches up on what came since.
 

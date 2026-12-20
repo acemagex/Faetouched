@@ -36,7 +36,7 @@ body:
     id: spec
     attributes:
       label: Linked Knowledge / Spec Path
-      placeholder: e.g. knowledge/systems/gases/index.md or suite/cantrip/README.md
+      placeholder: e.g. knowledge/systems/gases.md or suite/cantrip/README.md
   - type: textarea
     id: acceptance
     attributes:

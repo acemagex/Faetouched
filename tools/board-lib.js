@@ -1,6 +1,6 @@
 // The job board between the author, Claude and Antigravity (B-215): its data and
 // its rules. The commands are in board.js, the tests in test-board.js, the
-// playbook in knowledge/playbooks/job-board.md.
+// playbook in knowledge/maintainer/job-board.md.
 //
 // The board is a git-ignored folder of the main folder, .board/:
 //   jobs/J-12/     job.json, and then, each written once: taken.json, started.json

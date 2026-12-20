@@ -100,7 +100,7 @@ function cmdNew(id, cwd) {
     `task: ${hasBranch ? 'reopened' : 'made'} branch ${branch} in its own folder:`,
     `  ${wt}`,
     `Work and commit there with absolute paths or git -C, not a cd into it (a cd moves the session's folder there). Commits on ${branch} skip the 8-file gate and are queued for review;`,
-    `after each commit start a background model-router:reviewer with the review-queue brief in knowledge/playbooks/task-branches.md ("A task, step by step"), naming ${wt} and ${branch}.`,
+    `after each commit start a background model-router:reviewer with the review-queue brief in knowledge/maintainer/task-branches.md ("A task, step by step"), naming ${wt} and ${branch}.`,
     `The game still runs from ${main} on ${MAIN}: changes reach it only after node tools/task.js merge ${id}.`,
     'Ignored files (mod jars, reference/source, node_modules) exist only in the main folder: read them there.',
   ].join('\n'));

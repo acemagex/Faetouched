@@ -37,7 +37,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const restart = require('./mods-restart.js');
 
-const PLAYBOOK = 'knowledge/playbooks/knowledge-tools.md';
+const PLAYBOOK = 'knowledge/maintainer/knowledge-tools.md';
 const WAIT_PENDING_MS = 150000; // a restart still "pending" this long is treated as dead
 const PROMPT_ECHO_MAX = 4000;
 

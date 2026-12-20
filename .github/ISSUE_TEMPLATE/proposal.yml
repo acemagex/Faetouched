@@ -1,5 +1,5 @@
-name: Design Proposal / Mod Change
-description: Propose a new mechanic, architecture change, or mod addition/removal
+name: Design Proposal
+description: Propose a new mechanic, system redesign, or architecture change
 title: "[Proposal]: "
 labels: ["type:proposal", "status:needs-design"]
 body:
