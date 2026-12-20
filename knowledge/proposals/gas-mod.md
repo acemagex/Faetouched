@@ -1,7 +1,7 @@
 ---
 type: Proposal
 title: Gas logging and a gas mod
-description: Parked (2026-11-27), then reopened by the author on 2026-11-30 (the gas system is to move to its own mod, to link with the pack's other mods). Three ways to put gas inside blocks and let gases reach AgriCraft crops, weighed after AgriCraft 4.0.30 added loggable fluids. A general block-in-block logging mod, and the gas system moved into its own Java mod with gaslogging (three independent plans, by Fable 5.2, Opus 5.5 and Gemini 4 Neon), were both judged not worth a new mod. The pack keeps the KubeJS gases, uses AgriCraft's fluid list for liquid crops, and lets gases act on crops from under the soil.
+description: Evaluates three ways to integrate gases with AgriCraft crops; keeps KubeJS gases acting through soil while using AgriCraft fluid logging for liquid crops.
 tags: [gases, agricraft, fluidlogging, java-mod]
 status: draft
 verdict: parked

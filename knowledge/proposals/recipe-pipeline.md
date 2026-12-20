@@ -1,7 +1,7 @@
 ---
 type: Proposal
 title: A data-driven recipe pipeline
-description: One data file that generates the pack's recipes, tags and names with faetouched IDs (F9), proven on the metal chain. A 108-line file and a generator in tools/ reproduce all 105 metal recipes exactly as the game exported them, the 243 tag entries and the 69 names of the current scripts, and the recipe graph is unchanged with the generated recipes swapped in. Nothing was run in game. Recommends generated datapack files, adopted only after one in-game round trip.
+description: Data-driven recipe, tag, and name generator (F9) proven on all 105 metal chain recipes with faetouched: IDs; awaiting one in-game round trip.
 tags: [tooling, recipes, kubejs, datapack]
 status: draft
 mods: { kubejs: "2101.7.2-build.381", kubejs_create: "2101.3.1-build.18", create: "6.0.10" }

@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: 0015 Creative work on Gemini Neon XHigh
-description: Work with no ground truth that wants creative taste (story and dialogue, a second opinion on proposals built from layers of creative decisions, true art drafts once a placeholder is tested) goes first to Gemini 4 Neon XHigh through tools/agy.js creative; when its quota runs out the session stops and the author decides on a fallback.
+description: Routes ground-truth-free creative work (story, dialogue, creative proposal reviews, art drafts) to Gemini Neon XHigh via tools/agy.js creative.
 tags: [workflow, models, antigravity, art, writing]
 status: stable
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-25T19:43:05Z }

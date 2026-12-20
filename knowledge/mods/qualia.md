@@ -1,7 +1,7 @@
 ---
 type: Mod
 title: Qualia
-description: The pack's own mod that lets items, fluids and entities carry named values (qualia) declared by a pack as data; at 0.9.0: recipe ingredients that demand a grade (items and fluids, in any recipe type) with EMI marks and info pages saying what a recipe needs and keeps; how a value looks on each client (look files with tints in three modes, overlays, a glow, particles and name tags on mobs, item models by value), effect files that turn a value into attribute modifiers, mob effects and particles on entities and items, values on entities and players with breeding and spawn rules, quale files, four shapes (levels, percentage, number, labels), combine rules with a minimum share, values in one data component, reading, testing, setting and merging through Heddle, carry rules that keep values through the pack's own recipes, and coloured lines in the item tooltip and Jade.
+description: Pack graded-property mod (suite/qualia/, 0.9.0) attaching data-driven qualia to items, fluids, and entities with recipe checks, looks, effects, and Jade/EMI views.
 tags: [game-mechanics, pack-own, systems-suite]
 mods: { qualia: "0.9.1", heddle: "0.20.0" }
 integrates: [heddle, kubejs, jade, emi]

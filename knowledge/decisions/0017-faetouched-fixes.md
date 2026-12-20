@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: 0017 The pack's own fix mod
-description: Pack-specific compat patches that no config, script or datapack can make go into Faetouched Fixes, the pack's own NeoForge mod in fixes/; each fix applies only when its target mods are loaded at the exact versions it was tested with, has its own toggle, and stops the game with a mixin error if it breaks inside those versions.
+description: Houses pack-specific compat mixins in fixes/ (Faetouched Fixes), each gated to tested target mod versions with its own toggle.
 tags: [java, mixin, compat, tooling]
 status: stable
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-17T05:55:43Z }

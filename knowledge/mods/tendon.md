@@ -1,7 +1,7 @@
 ---
 type: Mod
 title: Tendon
-description: The pack's own inverse kinematics mod; it fits a walking creature to the ground after its animation has played, so that the body sinks for the lower foot, knees bend, planted feet stay where they land, the hop up a block is eased and arms fold out of the way of steps. On the player's computer only, for the pack's own GeckoLib creatures, each set up by a small file; the Leshy is the first.
+description: Client-side inverse kinematics mod (suite/tendon/) fitting GeckoLib walking creatures to terrain height, bends, steps, and arm clearance.
 tags: [pack-own, animations, mobs, geckolib, client]
 mods: { tendon: "0.3.1", geckolib: "4.9.6" }
 integrates: [geckolib]

@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: Structure Dev
-description: Building jigsaw structures with a Structure Dev world: a spec in structures/<name>/, tools/structure-dev.js drawing connected structure-block boxes with placeholder pieces, the author building inside them, /structuredev save, the export back into the pack, and wire writing the pools and the structure. First used on the fae treehouse village (B-044, B-045).
+description: Workflow for building jigsaw structures in a Structure Dev world using tools/structure-dev.js specs, /structuredev save, and pool wiring.
 tags: [worldgen, structures, jigsaw, tooling]
 mods: { paxi: "1.21.1-NeoForge-5.1.3", kubejs: "2101.7.2-build.381", yungsapi: "1.21.1-NeoForge-5.1.9" }
 status: draft

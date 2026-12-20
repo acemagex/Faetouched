@@ -1,7 +1,7 @@
 ---
 type: Pack System
 title: Worldgen
-description: Terrain and biomes for the three dimensions as parts of Faerie (the Nether and End mapping is proposed); candidate mods, conflicts and the test plan. The author's overworld biome list is applied (decision 0012); terrain and the other dimensions aren't chosen yet.
+description: Overworld, Nether, and End terrain/biome mapping for Faerie, including applied overworld biome picks (decision 0012), mod conflicts, and test plan.
 tags: [worldgen, biomes, performance]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-25T21:27:35Z }
