@@ -5,6 +5,10 @@
   "pinsKey": "mods",
   "dumps": "reference/dumps",
   "handoff": "/now.md",
+  "githubBacklog": {
+    "repo": "acemagex/Faetouched",
+    "claimCommand": "node tools/task.js gh-new <issue#>"
+  },
   "session": { "repos": [".", "D:/Modding/claude-mods"] },
   "guard": {
     "paths": ["minecraft/kubejs/", "minecraft/datapacks/", "minecraft/config/", "minecraft/defaultconfigs/"],
@@ -48,7 +52,7 @@
       "id": "task-merge",
       "action": "block",
       "pattern": "(^|[;&|\\n({])[ \\t]*(&[ \\t]*)?\\$?git(\\.exe)?((?:[ \\t]|[\\\\`]\\r?\\n)+-[-\\w.=]+((?:[ \\t]|[\\\\`]\\r?\\n)+(\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"'\\-;&|][^\\s;&|]*))?)*(?:[ \\t]|[\\\\`]\\r?\\n)+((merge|cherry-pick|rebase|reset|checkout|switch|pull|restore)(?![\\w-])((?:[ \\t]|[\\\\`]\\r?\\n)+(\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"';&|]+))*?(?:[ \\t]|[\\\\`]\\r?\\n)+[\"']?[^\\s\"';&|]*\\btask\\/|update-ref(?![\\w-])((?:[ \\t]|[\\\\`]\\r?\\n)+(\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"';&|]+))*?(?:[ \\t]|[\\\\`]\\r?\\n)+[\"']?refs\\/heads\\/main(?![\\w.\\/-])|(checkout(?:[ \\t]|[\\\\`]\\r?\\n)+-B|switch(?:[ \\t]|[\\\\`]\\r?\\n)+-C|branch(?:[ \\t]|[\\\\`]\\r?\\n)+(-f|--force))(?:[ \\t]|[\\\\`]\\r?\\n)+[\"']?main(?![\\w.\\/-]))",
-      "message": "Task branches reach main only through `node tools/task.js merge B-NNN`, which checks the reviews before touching any file. A plain-git merge, reset, cherry-pick or file copy of a task branch in the main folder lands it unreviewed (the merge gate can only warn once git has written the files), and moving main by hand bypasses the check ([task branches](knowledge/playbooks/task-branches.md)). Inside a task's own worktree, merge `main` (no `task/` in the command)."
+      "message": "Task branches reach `main` only through GitHub Pull Requests passing CI (`node tools/task.js gh-pr <issue#>`). A plain-git merge, reset, cherry-pick, or branch force-move of a task branch into `main` bypasses branch protection and CI ([task branches](knowledge/maintainer/task-branches.md)). Inside a task's own worktree, merge `origin/main` (no `task/` in the command)."
     }
   ]
 }

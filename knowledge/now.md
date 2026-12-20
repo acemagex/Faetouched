@@ -23,10 +23,9 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 - The maintainer's Prism instance is the live workspace on public `acemagex/Faetouched`. `main` is protected: changes enter by PR passing both required CI checks (`Verify` + `Gradle`, `required_approving_review_count: 0` for solo-maintainer parity; external fork PRs require maintainer merge).
 - The public [GitHub Project #1](https://github.com/users/acemagex/projects/1) (*Faetouched Roadmap & Work Board*) tracks all open issues across 5 views (`Roadmap`, `In Progress`, `Ready for Contributors`, `Agent-Ready`, `Needs Playtest`), and the Docs Portal + Decision Timeline deploy automatically on [GitHub Pages](https://acemagex.github.io/Faetouched/).
 - Pre-refactor history and parked work (`B-064`, `B-228`, `B-065`) live in private `acemagex/Faetouched-archive` to port across as fresh PRs when ready.
-- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`).
+- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`), with `okf-knowledge` 0.12.0 reading live GitHub Issues via `.claude/knowledge.json`.
 
 ## Open Maintenance Follow-Ups
 
 - Split remaining 36 oversized (> 20 KB) grandfathered docs in `tools/check-docs-baseline.json` opportunistically or in a future Wave 4.
-- Upgrade `D:/Modding/claude-mods` (`okf-knowledge`) to read GitHub Issues natively and wire `.claude/knowledge.json` to it.
-- Review parked archive branches (`task/B-064` ward block, `task/B-228` Instinct 0.1.0 WIP with an open NPE finding, `claude/quest-catalogue-885577` for the upcoming visualizer rework) before porting.
+- Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR), `#45` (`task/B-228` Instinct 0.1.0 WIP paused mid-Step-1 with open NPE), and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).
