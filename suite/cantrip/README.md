@@ -1,22 +1,20 @@
 # Cantrip
 
-A magic mod of the systems suite (`cantrip`, package `dev.acemagex.cantrip`, version 0.5.0): a carved staff with four faces, each holding a gem that is a spell and a glyph that changes it, with per-spell charges, statuses, crowd control that always ends, enemies that can be broken, and worn curios that combine through named effects, in chains that are bounded. The contract on paper: [Cantrip](../../knowledge/apis/suite-cantrip.md).
+A magic mod of the systems suite (`cantrip`, package `dev.acemagex.cantrip`, version 0.5.0): a carved staff with four faces, each holding a gem that is a spell and a glyph that changes it, with per-spell charges, statuses, crowd control that always ends, enemies that can be broken, and worn curios that combine through named effects, in chains that are bounded.
 
 **What it holds** at 0.5.0: a staff to cast with, a workstation to build it at (frames, woods, glyphs and enchantments still come from commands), and curios that work together.
 
 | What | Docs |
 |---|---|
-| The eight elements it ships (Fire, Ice, Lightning, Arcane, Physical, Dark, Holy, Poison), each a game damage type, with the damage type tags that set how armour, knockback, the hurt cooldown and other mods treat a spell's hit; and two groups of crowd control with their clarity | [Data files](docs/data-formats.md) |
-| Loaders and JSON Schemas for every data file: elements, tags, gem types, spells, glyphs, pairs, frames, woods, enchantments, named effects, curio sources and results, statuses, control groups, recharge profiles, Kinds, Types, Species, resistance displays, the break display. What is wrong is refused; what is only odd is reported | [Data files](docs/data-formats.md) |
-| The engine: the one damage function, the pipeline from a staff's face to a resolved spell, curios joined, events with depth and budgets, statuses, clarity, resistances, the break meter and its effect, weapon hits, creatures' reactions, charges and recharge, behind interfaces the playable core implements | The contract, section 2; [the 0.1.0 sketch](docs/api-sketch-0.1.md), sections 5 and 6, for the engine's shape |
-| The staff and the cut gem as item classes a pack registers under its own IDs (`api.item.StaffItem`, `CutGemItem`); whose staff it is, its charges on the stack | The contract, 3.1, 3.2 |
-| Casting: the item's use, four direct keys, a cycle key and the wheel; presses kept through the recovery; a stint's place first; somewhere to land before a charge is spent. The client shows a cast at the press and puts it right by the server's answer | The contract, 3.3; [the 0.4.0 sketch](docs/api-sketch-0.4.md), sections 4 and 5 |
-| The engine over real levels: lines, bursts, bolts, zones, summons and blinks; the game's hits, heals and deaths told to it once; what a creature keeps through unloading and a restart | [The 0.4.0 sketch](docs/api-sketch-0.4.md), sections 6 to 8 |
-| The workstation (`api.block.WorkstationBlock`, registered by the pack): raw gems cut into known spells, gems set and taken off, two staves side by side with a preview worked out by the same code that casts, the warnings; and the codex, opened there or from the spellbook (`api.item.SpellbookItem`). Any block in `cantrip:recharge_sites` fills a staff as the workstation does | The contract, 3.8; [the 0.5.0 sketch](docs/api-sketch-0.5.md), sections 2 to 5 |
-| Worn curios, read through Heddle and named in tooltips; with no Curios in the game none counts | The contract, 3.9 |
-| Held spells: wound up, or streamed; ended by a stint, and never the other way | The contract, 3.13; [the 0.5.0 sketch](docs/api-sketch-0.5.md), section 7 |
+| Architecture, 6-part staff & curio model, engine invariants & authoring bounds, stored components/attachments, sync channels, network v2 payloads, configs & public API | [Architecture](docs/architecture.md) |
+| Rules engine: 8 elements & policy tags, unified tags, 19 stats & additive pipeline, 9-step damage function, charges spent & hybrid recharge, 18 events/budgets, curio pairing, statuses & CC clarity | [Rules Engine](docs/rules-engine.md) |
+| Enemies & break: Kind/Type/Species taxonomy, 5-step resistance order & 99% Physical ceiling, break meter/window/lockout, enchantment break effects, player weapon hits, relations, creature bearers & State Alchemy | [Enemies & Break](docs/enemies-and-break.md) |
+| Playable core: `StaffItem`/`CutGemItem`/`SpellbookItem`, attunement, casting/buffering/prediction, stint input priority, windup/stream held spells, targeting & 17 pieces, summons, LDLib2 workstation/codex (`WorkstationBlock`), worn curios & HUD | [Playable Core](docs/playable-core.md) |
+| Built-in test vertical slice (`-Dcantrip.test=true`), `RandomLoadoutTest` & `tools/suite.js staves` limits, Stint `carve`/`trace` Heddle outcomes, build roadmap & open questions | [Slice & Roadmap](docs/slice-and-roadmap.md) |
+| Loaders and JSON Schemas for every data file (`data/<ns>/cantrip/`) and shipped damage types/tags | [Data files](docs/data-formats.md) |
+| Workstation compact UI layout mockup | [Station mockup](docs/station-mockup.html) |
 | `/cantrip`: a staff set up and looked at, the creature under the crosshair, the last press, the timings, the cuts you know | [COMMANDS.md](../../COMMANDS.md) |
-| The vertical slice as test data (eight spells in five gem types, two of them held, six glyphs, two frames, two woods, three enchantments, seven curios, four enemies of three Kinds, four Types and one Species), in a built-in datapack loaded only with `-Dcantrip.test=true` | The contract, section 5 |
+| Historical release design sketches (`0.1`, `0.4`, `0.5`) | `docs/api-sketch-*.md` |
 
 **Releases**
 
