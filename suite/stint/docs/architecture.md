@@ -1,0 +1,85 @@
+# Stint Architecture & Library Contract
+
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.13.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+
+## Core Model: Act-Driven vs Live Stints
+
+Every stint belongs to one of two execution styles, both backed by the same record, target, and sync model:
+
+- **Act-driven stints** advance only when a player takes an action (marking, recalling, setting props, chiselling, tracing, hammering, carving, or running a timed beat). Nothing simulates while unattended. Leaving pauses progress intact without expiring.
+- **Live stints** (`stint:live_session`) run a continuous simulation (`LiveMechanic<C>`) inside a staked zone on an active session clock (for example, a timed gardening plot). The simulation ticks only while at least one holder is present and the entire zone is loaded; the outer deadline runs on world game time regardless.
+
+## Target Kinds
+
+Stint reads targets through **Heddle's** target-kind registry (`heddle:block_blob`, `heddle:zone`, entity kinds, or station kinds):
+
+| Kind | Identity | How It Forms | Anchor Types |
+|---|---|---|---|
+| **Block blob** | `{ kind, dimension, id: { type: "block", pos } }` | Bounded flood-fill from a touched block (capped at `max_size <= 64`, refused at load above 64). Marks only when the fill terminates naturally inside the cap. | Face (`pos, face, u, v`) |
+| **Zone** | `{ kind, dimension, id: { type: "zone", corner, size } }` | Staked bounding box (up to `64 x 8 x 64`), watched through Heddle's zone watch. | Zone (`offset, normal`) |
+| **Entity** | `{ kind, id: { type: "entity", uuid } }` | Living or custom world entity (no dimension in identity, so dimension travel preserves one record). | Entity (`uuid, part, local, normal`) |
+| **Station** | Target kind provided by a station block | Keeps its record with the station; Stint holds the station and exchanges data through Heddle quantities and outcomes. | Station-defined |
+
+## Steps, Sequences & the Builder's Floor
+
+A **target file** (`data/<ns>/stint/target/<path>.json`) binds matching world targets to a **sequence file** (`data/<ns>/stint/sequence/<path>.json`). Multiple target files may share a block; on touch, Stint tries each matching file in turn and reports a refusal only when none accepts the target (`0.12.0`).
+
+- **Step states:** `Pending` → `Active` → `Passed` (score in `[0, 1]`), `Failed`, or `Skipped` (an unplayed optional step passed over when the next required step resolves). A step never returns to `Pending` by leaving and re-entering.
+- **Ordering:** A sequence is ordered and must end on a required step. Optional steps between two required steps may be played in any order until the next required step resolves.
+- **Failure consequences** (validated at data load): `count_as_missed` (continue with misses scored `0`), `end_with_score` (resolve immediately with current score), or `fail_stint` (end the stint as `FAILED`, consuming inputs and optionally granting `remains`).
+- **Builder's floor on ore targets:** A vein sequence can always be completed with zero skill for its full base drop count (with score-driven qualia falling back to defaults). `fail_stint` is refused at load on ore targets. Required steps that consume inputs (such as spikes) refuse cleanly with a reason when the player lacks items and never fail the stint.
+- **`ended_by`:** A step may allow an action on the following step to close it early with its current score after one warning (`0.8.0`).
+
+## World Record & Persistence
+
+Stint stores active and released records in one vanilla saved-data file in the overworld: **`data/stint_records.dat`** (`format: 1`). Using one world-wide file lets dimension-hopping entity targets retain a single record and lets veins spanning chunk borders resolve cleanly from any member block.
+
+- **Record fields:** `identity`, `anchor`, `members` (blobs), `numbers` (drawn target values such as richness), `released` (operator reset flag), `carved_identity` (set if `stint:carve` removed the blob's anchor block), `sequence`, `steps` (`id, state, score, deadline`), `inputs` (drawn item stacks), `props` (`id, model, anchor, state, pose, entity?`), `live` (versioned mechanic checkpoint), `target` (target file ID), and `expected` (palette-encoded expected blocks for held zones).
+- **In-memory indexes:** Rebuilt at load and updated live: `member pos -> target`, `chunk -> targets`, and `entity UUID -> target`.
+- **Lifecycle & no abandoning:** Anyone may resume an unheld stint, keeping prior step scores. Records never expire and **cannot be abandoned by players**. A record ends only on `COMPLETED`, `FAILED`, `TARGET_GONE` (members removed or entity killed/discarded), or operator commands:
+  - `/stint reset` shrinks the record to a `released` stub (`identity`, `anchor`, `members`, `numbers`, `target`) so drawn values persist when started again.
+  - `/stint complete` finishes a stint administratively; `/stint prune` removes a record outright.
+  - A newer file format version on disk is frozen and never overwritten.
+
+## Multiplayer Sync
+
+The server owns the record; every watching client renders identical props, outlines, and progress from synchronized summaries:
+
+| Trigger | Server Sync Behaviour |
+|---|---|
+| `ChunkWatchEvent.Sent` | Sends summaries (capped at `8 KiB`) for indexed block/zone targets the player does not yet hold. |
+| `ChunkWatchEvent.UnWatch` | Server sends nothing; client drops a target once none of its chunks remain watched. |
+| Entity start/stop tracking | Sends entity target summary on start; client drops on stop. |
+| Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
+| Live session running | Sends whole live views to watchers capped at `changes_per_second` (`stint:live`, network version `4`). |
+| Choreography | Sends one start payload stamped in game time; latecomers interpolate to current progress. |
+| Jade preview | Built server-side and carried in the summary (outcomes never evaluate on clients). |
+
+## World Clock, Sessions & Input Priority
+
+- **World clock:** Step deadlines and live-session outer timers run on **overworld game time** (shared across dimensions; immune to sleeping and `/time set`; stops when the server stops or single-player pauses; obeys `/tick freeze` and `/tick rate`). Deadlines advance while chunks are unloaded and resolve on next touch or chunk load. Timed beats (`stint:beat`) use Heddle's real-time window instead.
+- **Sessions:** Act-driven stints hold one player via Heddle activity `stint:session` at **priority 20**, claiming `heddle:attack`, `heddle:beat`, and `heddle:use` (ending lower-priority spell channels). Sessions end on idle (`1,200` ticks), distance (`8` blocks), death, logout, dimension change, or leaving survival. Live sessions (`stint:live`) support a capped party of holders, each running an activity anchored around the zone.
+- **Input priority:** Stint registers input claims with Heddle (`stint:mark` at `HIGH` on unused right-click) for target-starting blocks and active record footprints. A touch aimed at a stint target goes to Stint ahead of Knack and ahead of spells; non-target blocks and air clicks pass through untouched.
+- **Zone disturbance rule:** Held zones register a Heddle zone watch (no mixins). Any block change differing from `expected` (whether live or detected across chunk unload / server restart) fails the stint immediately, consuming inputs and lifting guards. Players or entities walking through the zone do not count as a disturbance.
+
+## Props, Yields & Hand-Offs
+
+- **Props:** Stored as lines in the record (`PropLine`). State transitions carry start tick and duration so every watcher sees smooth animation instead of snapping. By default, props are **client-drawn** via Heddle (`H5`) with light sampled at the anchor, generous crosshair hitboxes, and an optional GeckoLib hook. Props that must collide or be seen by other mods name an `entity` type: Stint spawns non-saved entities on placement/chunk load and removes them on unload or end, preventing crash duplication.
+- **Yields & `finish`:** Passed step scores combine as weighted means fed into Heddle outcomes (such as Qualia qualia setters). Vein harvesting uses Heddle's no-tool break (`H3`), bypassing enchantments (Fortune, Silk Touch) and durability. Sequences with `finish` sweep a light along the path and harvest target blocks progressively one by one, paying per block so interruption never loses or duplicates drops (`0.11.0`).
+- **Remains & hand-offs:** A sequence's `remains` grants items and runs Heddle outcomes (optionally consuming the target) when a stint fails (`0.7.0`). `HandOff` lets completion spawn new world targets (such as a felled log).
+
+## Public Library API & Suite Boundary
+
+System mods that declare `stint` as a required dependency may import **`dev.acemagex.stint.api`** and (in client-only code) **`dev.acemagex.stint.api.client`**. Every other package is internal and enforced by `tools/suite.js check` (Suite Rule 2). Heddle, Qualia, and Knack never require Stint, and Stint never names any system mod.
+
+| Capability | Public Entry Point | Notes |
+|---|---|---|
+| Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S>`, `TracePathSource`, `LiveMechanic<C>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
+| Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
+| Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. |
+| Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
+| Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats.md). |
+
+**Versioning discipline (`0.x`):** Patch releases (`0.y.z`) never break public signatures, wire payloads, or data/record formats. Minor releases (`0.y`) may add API or make documented breaking changes (with format migration or network version bump and simultaneous rebuild of dependent suite mods).
+
+**Dependencies:** Requires Heddle `>= 0.20.0` (loaded first), NeoForge, and Minecraft. Uses only `dev.acemagex.heddle.api` (and `api.client` on clients). KubeJS integration is optional.
