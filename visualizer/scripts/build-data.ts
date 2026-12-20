@@ -119,7 +119,7 @@ function loadMods(): Map<string, JarMod> {
 }
 
 /**
- * Loads curated mod docs from knowledge/technical/mods/<group>/*.md (plus suite/*/docs/index.md
+ * Loads curated mod docs from knowledge/technical/mods/<group>/<mod>.md (plus suite/<mod>/docs/index.md
  * and fixes/docs/index.md) and merges test-pack tiers from reference/testpack-tiers.json.
  * Stores repo-relative doc paths in `file` so GitHub links resolve directly.
  */
