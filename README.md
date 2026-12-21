@@ -44,7 +44,7 @@ node tools/verify.js              # Run all fast repo checks (docs, IDs, schemas
 Requires **Prism Launcher**, **JDK 21**, and **Node.js 24+**. One command turns a clean clone of this repository into a complete, launchable Prism instance with all 280 enabled mods (all 271 third-party jars + locally built `Faetouched Fixes` and all 8 `suite/` jars) — with **no** auto-updater overwriting your local `kubejs/` or `config/` edits:
 
 1. Clone this repository directly into your Prism Launcher `instances/` directory:
-   - **Windows:** `git clone https://github.com/acemagex/Faetouched.git "%APPDATA%\PrismLauncher\instances\Faetouched-dev"`
+   - **Windows:** `git clone -c core.longpaths=true https://github.com/acemagex/Faetouched.git "%APPDATA%\PrismLauncher\instances\Faetouched-dev"`
    - **macOS:** `git clone https://github.com/acemagex/Faetouched.git "$HOME/Library/Application Support/PrismLauncher/instances/Faetouched-dev"`
    - **Linux:** `git clone https://github.com/acemagex/Faetouched.git "$HOME/.local/share/PrismLauncher/instances/Faetouched-dev"`
 2. From inside that cloned folder, run the bootstrap script:
