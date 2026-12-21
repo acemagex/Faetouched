@@ -19,7 +19,7 @@
 | `fixes/` | **Faetouched Fixes** — targeted runtime compatibility patches for installed mods | [MIT](LICENSE) |
 | `minecraft/` | Pack configs, KubeJS 7 scripts, datapacks, global resource overrides, and Prism `.pw.toml` mod metadata (no mod `.jar` files are stored in git) | [MIT](LICENSE) (scripts/data) / [ARR](LICENSE-ASSETS) (custom art) |
 | `knowledge/` | Open-book design docs, pack systems, architectural decisions (ADRs), contributor guides, and structured change history (`timeline.json`) | Open-book reference |
-| `tools/` | Cross-platform Node verification scripts (`verify.js`, `check-docs.js`, `check-knowledge-v2.js`, `check-mods.js`, `id-check.js`, `suite.js`, `kubejs-lint.js`, `testpack.js`) | [MIT](LICENSE) |
+| `tools/` | Cross-platform Node verification and setup scripts (`dev-setup.js`, `verify.js`, `check-docs.js`, `check-knowledge-v2.js`, `check-mods.js`, `id-check.js`, `suite.js`, `kubejs-lint.js`, `testpack.js`) | [MIT](LICENSE) |
 | `art/` & `structures/` | Source Blockbench models, Cascadeur animations, and Structure Dev specs | [LICENSE-ASSETS](LICENSE-ASSETS) |
 | `visualizer/` | Local Vite/React developer explorer for recipes, biomes, mobs, commands, and lore | [MIT](LICENSE) |
 
@@ -39,14 +39,26 @@ node tools/verify.js              # Run all fast repo checks (docs, IDs, schemas
 
 *(On Windows PowerShell, call `.\suite\gradlew.bat -p suite build` and `.\fixes\gradlew.bat -p fixes build`.)*
 
-### 2. Contribute Pack Content (KubeJS, Datapacks, Configs, Worldgen)
+### 2. Full Dev Instance (Play + Contribute Pack Scripts, Configs, or Custom Mods)
 
-1. Import the self-updating dev/tester Prism Launcher instance from [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) (uses `packwiz-installer-bootstrap` to sync all mods cleanly from Modrinth/CurseForge).
-2. Fork and clone this repository, create a feature branch, and edit under `minecraft/kubejs/`, `minecraft/config/`, or `minecraft/datapacks/`.
-3. Validate before opening a Pull Request:
+Requires **Prism Launcher**, **JDK 21**, and **Node.js 24+**. One command turns a clean clone of this repository into a complete, launchable Prism instance with all 280 enabled mods (all 271 third-party jars + locally built `Faetouched Fixes` and all 8 `suite/` jars) — with **no** auto-updater overwriting your local `kubejs/` or `config/` edits:
+
+1. Clone this repository directly into your Prism Launcher `instances/` directory:
+   - **Windows:** `git clone https://github.com/acemagex/Faetouched.git "%APPDATA%\PrismLauncher\instances\Faetouched-dev"`
+   - **macOS:** `git clone https://github.com/acemagex/Faetouched.git "$HOME/Library/Application Support/PrismLauncher/instances/Faetouched-dev"`
+   - **Linux:** `git clone https://github.com/acemagex/Faetouched.git "$HOME/.local/share/PrismLauncher/instances/Faetouched-dev"`
+2. From inside that cloned folder, run the bootstrap script:
+   ```bash
+   node tools/dev-setup.js
+   ```
+   *(Downloads all enabled third-party mods in mods-only mode via `packwiz-installer-bootstrap`, builds and installs `Faetouched Fixes` + all 8 `suite/` jars, writes a starter `instance.cfg`, and verifies all 280 mods are installed. After editing Java mods, run `node tools/dev-setup.js --skip-mods` to rebuild & reinstall just the custom jars; after `git pull`, re-run `node tools/dev-setup.js` to sync any mod updates.)*
+3. Restart Prism Launcher and launch **Faetouched (dev)**.
+4. Validate changes before opening a Pull Request:
    ```bash
    node tools/verify.js --changed
    ```
+
+> **Just want to playtest without git or Node?** Import `https://raw.githubusercontent.com/acemagex/faetouched-testpack/main/Faetouched-test.zip` in Prism Launcher (**Add Instance → Import**) from [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack). That release channel auto-updates on launch (including bundled `suite/` and Fixes jars) and is intended for playtesting rather than editing pack files.
 
 ### 3. Working With AI Coding Agents
 

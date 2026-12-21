@@ -30,10 +30,18 @@ No Minecraft launcher or modpack install is required to build and test:
    ```
 3. Read [suite/AGENTS.md](suite/AGENTS.md) and `suite/<mod>/README.md` for architecture boundaries (public `api` packages, zero `faetouched:` pack references, server safety, schemas & typings).
 
-### Path B: Pack Scripts, Recipes, Configs & Worldgen (`minecraft/`)
-1. Sync the pack's mods into a Prism Launcher test instance via [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack).
-2. Read [minecraft/kubejs/AGENTS.md](minecraft/kubejs/AGENTS.md).
-3. Remember:
+### Path B: Full Dev Instance — Pack Scripts, Recipes, Configs & Worldgen (`minecraft/`)
+1. Clone your fork directly into your Prism Launcher `instances/` folder (e.g. `%APPDATA%\PrismLauncher\instances\Faetouched-dev` on Windows, `~/Library/Application Support/PrismLauncher/instances/Faetouched-dev` on macOS, or `~/.local/share/PrismLauncher/instances/Faetouched-dev` on Linux).
+2. Run the one-step bootstrap from the repo root (requires **JDK 21** and **Node.js 24+**):
+   ```bash
+   node tools/dev-setup.js
+   ```
+   This downloads all enabled third-party mods from `minecraft/mods/.index/*.pw.toml` in **mods-only** mode (never touching your `kubejs/` or `config/` edits), compiles and installs `Faetouched Fixes` + all 8 `suite/` jars into `minecraft/mods/`, writes a starter `instance.cfg` (with no auto-updater pre-launch command), and verifies all 280 enabled jars are present.
+   - Rebuilding only custom jars after Java edits: `node tools/dev-setup.js --skip-mods`
+   - Previewing without writing: `node tools/dev-setup.js --dry-run`
+   - Just playtesting without editing files? Import `Faetouched-test.zip` from [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) instead.
+3. Read [minecraft/kubejs/AGENTS.md](minecraft/kubejs/AGENTS.md).
+4. Remember:
    - KubeJS here is **KubeJS 7 (2101.7)** on NeoForge 1.21.1.
    - Every added or replaced recipe needs an explicit `.id('faetouched:...')`.
    - Every referenced registry ID must exist in `reference/modlist.csv` and `reference/dumps/` (checked by `node tools/id-check.js`).

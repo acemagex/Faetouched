@@ -8,6 +8,8 @@ covers:
   - tools/testpack.js
   - tools/testpack.json
   - tools/test-testpack.js
+  - tools/dev-setup.js
+  - tools/test-dev-setup.js
 relates_to:
   - knowledge/decisions/0014-tester-pack-on-packwiz.md
   - knowledge/guides/git-and-prs.md
@@ -16,6 +18,8 @@ relates_to:
 # Tester Pack Releases
 
 Playtesters run a Prism Launcher instance that syncs a packwiz release before every launch ([ADR 0014](../decisions/0014-tester-pack-on-packwiz.md)). Releases publish to the public [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) repository, configured locally as `releaseDir` (`<releaseDir>`) in `tools/testpack.json`. That repository's `README.md` holds player install instructions.
+
+> **Contributors setting up an editable dev instance:** Do not edit files inside a `faetouched-testpack` Prism instance (packwiz overwrites `kubejs/` and `config/` on launch). Instead, clone `acemagex/Faetouched` directly into Prism's `instances/` folder and run `node tools/dev-setup.js` — it syncs third-party mods in **mods-only** mode, builds and installs `Faetouched Fixes` and all 8 `suite/` jars, and creates a starter `instance.cfg` without an auto-updater pre-launch command.
 
 ## Publishing an Update
 

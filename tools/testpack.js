@@ -524,4 +524,4 @@ async function main() {
 
 if (require.main === module) main().catch(e => { console.error('testpack: ' + e.message); process.exit(1); });
 
-module.exports = { parseToml, tomlString, parseCsvLine, matches, metafile, indexToml, packToml, zipFiles, instanceCfg, fixesJarEntry, suiteJarEntry, checkRequiredCustomMods };
+module.exports = { parseToml, tomlString, parseCsvLine, matches, metafile, indexToml, packToml, zipFiles, instanceCfg, fixesJarEntry, suiteJarEntry, checkRequiredCustomMods, modrinthBySha1 };
