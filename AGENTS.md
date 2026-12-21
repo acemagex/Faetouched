@@ -31,6 +31,14 @@ Custom NeoForge mods (work on any clean clone — zero local Prism jars needed):
 node tools/suite.js check         # Build + enforce all 8 bytecode/architecture/schema rules
 ```
 
+Full playable Prism Launcher dev instance (downloads all enabled third-party mods in mods-only mode without touching `kubejs/` or `config/`, builds & installs `fixes/` + all 8 `suite/` jars, writes a starter `instance.cfg` if absent):
+
+```bash
+node tools/dev-setup.js              # Full setup inside a clone placed in Prism's instances/ folder
+node tools/dev-setup.js --skip-mods  # Rebuild & reinstall only Faetouched Fixes + suite jars
+node tools/dev-setup.js --dry-run    # Preview planned mod downloads and JDK 21 detection
+```
+
 ## Non-Negotiable Rules
 
 1. **Confirm every registry ID.** Never write an item, block, fluid, entity, tag, or recipe ID that is not confirmed in `reference/modlist.csv`, `reference/dumps/`, or `reference/dumps/extra-ids.txt` (checked by `tools/id-check.js`). Every pack-added or replaced KubeJS recipe must carry an explicit `faetouched:` ID.
