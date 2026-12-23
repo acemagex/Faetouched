@@ -61,19 +61,19 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/plain-words.md",
-      "summary": "One page for the author: the staff station worked by hand, the shared mod behind it, what is lost, and three decisions with recommendations."
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and the decisions still open with recommendations."
     },
     {
       "id": "staff-station",
       "category": "gameplay",
       "date": "2026-12-22",
-      "title": "The Staff Station, Worked by Hand",
+      "title": "The Staff Workshop, Worked by Hand",
       "status": "draft",
       "verdict": null,
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
-      "summary": "Replaces Cantrip's staff menu with a staff on a stand: every present action and its replacement, three directions, and what code stays."
+      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
     },
     {
       "id": "testing-and-open-items",

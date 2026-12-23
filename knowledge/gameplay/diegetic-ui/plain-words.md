@@ -1,6 +1,6 @@
 ---
 title: "Diegetic UI: Plain Words and Decisions"
-summary: "One page for the author: the staff station worked by hand, the shared mod behind it, what is lost, and three decisions with recommendations."
+summary: "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and the decisions still open with recommendations."
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -12,49 +12,57 @@ depends_on:
 
 # Diegetic UI: Plain Words and Decisions
 
-**The staff menu can go. The staff stands on a block, and you work on it with your hands.** This replaces your earlier choice of everything on one screen (question 170). Nothing is built yet.
+**The staff menu goes, and a workshop takes its place: four blocks, one for each job.** You chose this on 2026-12-22. Nothing is built yet.
+
+![The workshop](workshop.svg)
+
+## The Four Blocks
+
+- **Staff stand.** Set your staff on it, where everyone can see it. Turn it, look at each part, and set or take gems. **Place two stands to compare two staves.**
+- **Cutting block.** Put raw gems on it. The cuts you know float above. Hold click on one to cut it.
+- **Attuning stone.** Click it with your own staff to recharge. Hold click with another staff to make that one yours, which you can undo the same way. The staff never leaves your hand.
+- **Reading stand.** Your spellbook lies open on it, with everything you know and what you wear.
+
+The names are placeholders.
 
 ## How It Would Feel
 
-![Four moments at the stand](direction-a-stand.svg)
+![Four moments in the workshop](workshop-moments.svg)
 
-- **Click the stand with your staff** and it recharges. Click again to set it down, where everyone can see it, with no words.
-- **Turn it** with the ring at its foot, a quarter turn at a time.
-- **Hold a gem and look at a socket.** A ghost of the gem appears in it, with up to three short lines: the spell, whether it works with that glyph, and its main numbers. Click to set it. Click with an empty hand to take it out.
-- **Hold another staff** and look at the stand. The lines now say how the two differ. Click to swap them.
-- **Look closer** with a key. The view zooms in and a page beside the staff gives every number.
-- **Hold click on the grip** to make the staff yours.
+- **You carry things from block to block by hand.** Nothing moves by itself.
+- **Hold a gem and look at a socket.** A ghost of the gem appears in it, with up to three short lines: the spell, whether it works with that glyph, and its main numbers. Click to set it.
+- **Look closer** with a key. The view zooms in, and a page beside the staff gives every number.
+- **Blocks close together help each other.** The cutting block tells you which faces of the staff on a nearby stand a cut would work on.
 
-One rule covers most of it: **the stand answers about whatever you are holding.** That replaces the second staff slot, the Trade button and the preview badges.
+One rule covers most of it: **a block answers about whatever you are holding,** and shows no words when nobody looks.
 
-The full list of gems and glyphs moves to the spellbook.
+Several people can work at once, each at their own block.
 
 ## What You Lose
 
 - **Your inventory is not on show.** Gems must be in your hotbar.
 - **You see one face at a time.** The menu showed all four at once.
-- **You can't compare two staves and try a gem at the same moment**, since one hand holds one thing.
+- **It takes more room, more walking and more art** than a single stand would.
 - **Words don't disappear.** Spell names and numbers still need them, but only for the thing you look at.
+
+## What Joins It Later
+
+The gem-cutting stint happens at the cutting block. Tracing glyphs happens at a station of its own, as you chose, which can stand beside these four; you carry the staff to it. Carving a staff from a log stays outside, because it needs a felled log and room.
 
 ## Has Somebody Made This Already?
 
-Partly. **Diegesis** is free to use and very close to your idea. The view flies to a bench and a cursor works the objects. We shouldn't build on it: it is about seven weeks old, still in beta, and has an open report of players being disconnected from servers. Our carving and tracing also can't run inside it. It is the best thing to learn from.
+Partly. **Diegesis** is free to use and close to the idea, with a view that flies to a bench. We shouldn't build on it: it is about seven weeks old, still in beta, and has an open report of players being disconnected from servers. Our carving and tracing also can't run inside it. It is the best thing to learn from.
 
-## Decisions
+## Decisions Still Open
 
-**1. Which direction for the staff station?**
-- **A. Hands on the stand** (recommended), as above. It uses the turning and zooming you liked when tracing, and several people can use it.
-- **B. Lean in.** The view flies to the bench and you get a cursor. It is easier to aim and your items are visible, but you stop being in the world. [Sketch](direction-b-lean-in.svg)
-- **C. A workshop.** Every job has its own block. It has the most atmosphere, needs the most space and art, and can grow out of A later. [Sketch](direction-c-workshop.svg)
-
-**2. Does gem cutting get its own block now?** You said it would later.
-- **Yes** (recommended). The staff stand stays simple, and the cutting stint has a home when it comes. It costs one more placeholder block.
-- **No.** Cutting stays on the stand until then, which makes the stand busier and is work we would later undo.
-
-**3. Is the shared part a mod of its own?**
-- **Yes** (recommended). You asked for something others could use. It would need Heddle, and the garden, smithing and hearth would use it too.
-- **No.** It goes inside Heddle. That is one jar fewer, but Heddle grows and is harder for others to pick up.
+| # | Question | Choices, the recommended one first |
+|---|---|---|
+| 1 | Do blocks near each other work together? | **They only look:** two stands compare their staves, and the cutting block knows your staff. / Not at all, so you compare only with the staff in your hand. / They also move things, so a cut gem goes straight into the staff |
+| 2 | Where do you recharge a staff? | **At the attuning stone.** / At every block in the workshop. / At a separate block of its own |
+| 3 | When is the reading stand built? | **Last.** Until then the spellbook keeps its present screen, with a page added for what you wear. / With the first blocks, which delays them. / Never: the spellbook is enough |
+| 4 | The sockets, short lines and hold-to-confirm will also serve the garden, smithing and hearth. Are they a mod of their own? | **Yes,** so others can use it, as you asked. They would install two mods, it and Heddle. / No, it goes inside Heddle: one mod fewer, but harder for others to pick up |
+| 5 | May a small throwaway test be built? | **Yes, once the computer is free.** / Not yet |
 
 ## What Comes First
 
-If you say yes, the first step is a **small throwaway test** in the game: one stand, one staff, and two ways of showing the words. You judge whether aiming at a socket feels good, whether the words are readable with shaders on, and whether looking closer is comfortable. The real build starts only after that.
+If you say yes to the last one, the first step is a **small throwaway test** in the game: two stands, a cutting block and a stone, with real staves and nothing saved. You judge whether aiming at a socket feels good, whether the words are readable with shaders on, and **whether carrying a staff between blocks feels like work in a workshop or like a chore.** The real build starts only after that.

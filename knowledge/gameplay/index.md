@@ -24,6 +24,6 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Professions](professions/index.md) | router | draft | 10-profession incremental direction (+ Carpenter), reusable structural patterns, and pack craft designs (Smithing, Equipment, Carpentry, Alchemy) |
 | [Magic (Pack Design)](magic.md) | proposal | draft | Faetouched's 4 magic schools, Rift Wizard 3 clean-room policy, Cantrip 0.5.0 four-face staff alignment, dungeons, solo towers, and Segments 5–7 |
 | [Enchanting & Mining](enchanting-and-mining.md) | proposal | draft | Vanilla enchanting removal & Enchantment Ledger, Knack mining abilities, Builder's Floor, and upcoming vein stints (`B-236`) |
-| [Diegetic UI](diegetic-ui/index.md) | router | draft | The author's rule for in-world interfaces in our own systems, the staff station worked by hand, and the shared library behind it |
+| [Diegetic UI](diegetic-ui/index.md) | router | draft | The author's rule for in-world interfaces in our own systems, the staff workshop worked by hand, and the shared library behind it |
 | [Economy (Stock Demand)](economy.md) | proposal | draft | Parked Vision Pillar 4 rotating market, 2026-12-10 freeze, post-Numismatics currency gap, and `tools/market-sim.js` ratchet takeaways |
 | [Systems Suite Roadmap](suite-roadmap/index.md) | router | active | Built 8-mod suite index, amended suite rules, and unbuilt planned mods (`Effluvia`, `Hand and Hearth`, `Haft and Helm`, compat mods, `Instinct`) |

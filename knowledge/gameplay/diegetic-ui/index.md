@@ -1,6 +1,6 @@
 ---
 title: Diegetic UI (Hands Instead of Menus)
-summary: "Router and author's rule for in-world interfaces across our own systems, with the staff station redesign and the shared library as drafts."
+summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts."
 kind: router
 status: draft
 updated: 2026-12-22
@@ -20,14 +20,16 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-22: "is there a note an diagetic UI anywhere? That's a big focus to remember. I think the entire staff building system has to be rebuilt with that in mind, because a big cluttered menu is the opposite."
 - 2026-12-18: "God it just looks so much more engaging and tactile. Not necessary for pre-existing systems, but for all of OUR stuff... How hard? Could we build a mod specifically to solve this problem that others could use as a library? Are there other solutions already?"
 
-Nothing is built until the author has read the design.
+- 2026-12-22, on the staff station: the author chose "A workshop", one block for each job.
+
+Nothing is built until the author has answered the [open decisions](plain-words.md).
 
 ## Pages
 
 | Page | Read when you need... |
 |---|---|
 | [Plain words and decisions](plain-words.md) | The whole proposal on one page, with the choices only the author can make |
-| [The staff station](staff-station.md) | Every action of the present screen and what replaces it, three directions, and what code stays |
+| [The staff workshop](staff-station.md) | The four blocks, every action of the present screen and where it goes, and what code stays |
 | [The shared library](library.md) | The parts other systems need, where they live, build pieces, and trials |
 | [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
 

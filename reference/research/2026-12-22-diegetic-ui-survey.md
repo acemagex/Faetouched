@@ -41,7 +41,7 @@ Nothing was installed or run. Every statement about behaviour comes from source,
 3. Issue 19 (2026-12-16, open) reports disconnects from NeoForge 1.21.1 dedicated servers with Citadel and Alex's Caves. **This pack has both enabled.** The cause is only suspected there.
 4. A young beta with 42 mixins would become a hard requirement of a published suite mod.
 
-It is the best reference for direction B, and worth another look once it leaves beta.
+It is the best reference for a camera that flies to a bench, and worth another look once it leaves beta.
 
 # Create
 

@@ -43,6 +43,8 @@ Left out on purpose: free cursors, camera flights, typing, scrolling lists and l
 |---|---|---|---|---|---|---|
 | Staff stand | yes | yes | yes | yes | yes | |
 | Cutting block | yes | yes | yes | | | yes |
+| Attuning stone | yes | | yes | | | |
+| Reading stand | yes | | yes | yes | yes | yes |
 | Garden: begin | yes | yes | yes | | | |
 | Garden: seeds, tool purchases | yes | | | | | yes |
 | Hearth hosts, such as the 16-place frame | yes | yes | yes | | | |
@@ -96,7 +98,7 @@ void used(ServerPlayer player, String part, ItemStack held, ItemStack seen);
 
 ## Try in the Game First
 
-One throwaway jar, with real staves and no saved data. It is not kept.
+One throwaway jar with two stands, a cutting block and an attuning stone, real staves and no saved data. It is not kept.
 
 | Trial | Question | If it fails |
 |---|---|---|
@@ -105,6 +107,8 @@ One throwaway jar, with real staves and no saved data. It is not kept.
 | T3 | Is the page readable while looking closer? | The page goes in the spellbook |
 | T4 | Turning ring, or just walking round? | Drop the ring |
 | T5 | Does a fan work with paging? | Fewer choices, larger |
+| T6 | Does carrying a staff between blocks feel like a workshop, or a chore? | Recharging moves to every block, and the author looks at the split again |
+| T7 | Is it clear which nearby stand is being compared? | Compare only with the staff in the hand; comparing while trying a gem is lost |
 
 ## Build Pieces
 
@@ -114,14 +118,19 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 |---|---|---|---|
 | 0. Trial jar | throwaway | M | the author's go-ahead |
 | 1. Caption, narrator, settings | library | M | 0 |
-| 2. Sockets and sending a block's contents to players | library | M | 0 |
+| 2. Sockets, sending a block's contents to players, and telling the server who looks and what they saw | library | M | 0 |
 | 3. Controls, with the stricter hold in Heddle | library, Heddle | M | 0 |
-| 4. Staff stand, a new block: set, take, turn, recharge, swap, gems | Cantrip | L | 1, 2, 3 |
-| 5. Text in a scene | Heddle | M | 0 |
-| 6. Look closer and page | library | M | 1, 5 |
-| 7. Stand: page, comparing, making a staff yours | Cantrip | M | 4, 6 |
-| 8. Fan | library | M | 1 |
-| 9. Cutting block | Cantrip | M | 2, 3, 8 |
-| 10. Spellbook page for what you wear; old stations become stands; the old screen removed | Cantrip | M | 7, 9 |
+| 4. **Attuning stone:** recharge, make a staff yours | Cantrip | S | 1, 3 |
+| 5. **Staff stand:** set, take, turn, swap, gems | Cantrip | L | 1, 2, 3 |
+| 6. Stands read the nearest staff: comparing | Cantrip | S | 5 |
+| 7. Fan | library | M | 1 |
+| 8. **Cutting block** | Cantrip | M | 2, 3, 6, 7 |
+| 9. Text in a scene | Heddle | M | 0 |
+| 10. Look closer and page | library | M | 1, 9 |
+| 11. The stand's page, with comparison columns | Cantrip | M | 5, 6, 10 |
+| 12. "What you wear" in the spellbook; the old station becomes a stand; the old screen removed | Cantrip | M | 4, 8, 11 |
+| 13. **Reading stand** | Cantrip | L | 7, 10, 12 |
 
-**The old screen stays until piece 10**, so staves can always be edited. The garden can start once 1, 2, 3 and 8 are done. Pieces 3 and 5 and any lift of Stint's zoom touch mods other lanes own, so they need their agreement.
+The attuning stone comes first because it is the smallest real block and holds nothing.
+
+**The old screen stays until piece 12**, so staves can always be edited. The garden can start once 1, 2, 3 and 7 are done. Pieces 3 and 9 and any lift of Stint's zoom touch mods other lanes own, so they need their agreement.
