@@ -1,0 +1,228 @@
+package dev.acemagex.instinct;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.acemagex.instinct.core.Checker;
+import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.tool.Load;
+import dev.acemagex.instinct.tool.Wild;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
+/**
+ * Each fault an agent might write, and the words that must come back (the trial's test.js, every case, its words kept),
+ * with the refusals 0.1.0 adds (docs/engine.md).
+ */
+class CheckerTest {
+    static Json.Obj o(final String json) {
+        return (Json.Obj) Json.parse(json);
+    }
+
+    static Json.Obj st(final Json.Obj t, final String n) {
+        return (Json.Obj) ((Json.Obj) t.get("states")).get(n);
+    }
+
+    @SuppressWarnings("unchecked")
+    static List<Object> list(final Json.Obj o, final String k) {
+        return (List<Object>) o.get(k);
+    }
+
+    static Json.Obj door(final Json.Obj t, final String n, final String k, final int i) {
+        return (Json.Obj) list(st(t, n), k).get(i);
+    }
+
+    static Json.Obj any(final Json.Obj t, final int i) {
+        return (Json.Obj) list(t, "anytime").get(i);
+    }
+
+    private static final Map<String, Object[]> FAULTS = new LinkedHashMap<>();
+
+    private static void fault(final String name, final Consumer<Json.Obj> spoil, final String want) {
+        FAULTS.put(name, new Object[] {spoil, Pattern.compile(want)});
+    }
+
+    static {
+        fault("a state that is not there", t -> door(t, "hunt.jog", "go", 1).put("to", "hunt.wallk"), "hunt\\.jog\\.go\\[2\\]: there is no state \"hunt\\.wallk\": did you mean \"hunt\\.walk\"");
+        fault("a fact that is not there", t -> door(t, "calm", "go", 0).put("when", "has(pray)"), "calm\\.go\\[1\\]: \"has\\(pray\\)\" there is no \"pray\": did you mean \"prey\"");
+        fault("a key that is not there", t -> st(t, "gore").put("cooldown", 5.0), "gore: there is no \"cooldown\" here");
+        fault("a task that is not there", t -> ((Json.Obj) list(st(t, "calm.stroll"), "do").get(0)).put("type", "wandr"), "calm\\.stroll\\.do\\[1\\]: there is no task \"wandr\": did you mean \"wander\"");
+        fault("a mark the clip has not got", t -> ((Json.Obj) list(st(t, "gore"), "do").get(1)).put("at", "strike"), "gore\\.do\\[2\\]\\.at: the clip \"gore\" has no mark \"strike\"");
+        fault("a word that is never so", t -> door(t, "hunt.walk", "go", 1).put("when", "going == 'stuck'"), "going is never 'stuck': it is one of");
+        fault("a creature where a yes or no belongs", t -> door(t, "calm", "go", 0).put("when", "prey"), "gives a creature, and a yesno is wanted: ask has\\(prey\\)");
+        fault("JavaScript signs", t -> door(t, "gore", "then", 0).put("when", "gap < 3 && off < 60"), "cannot read \"&\" at character 9: write \"and\"");
+        fault("a state with no way out", t -> {
+            st(t, "staggered").remove("most");
+            st(t, "staggered").put("go", new ArrayList<>());
+        }, "staggered: could last for ever: give it \"most\"");
+        fault("a move with no time limit", t -> st(t, "grab.carry").remove("most"), "grab\\.carry: could last for ever");
+        fault("a fact nobody declared", t -> ((Json.Obj) t.get("facts")).remove("going"), "there is no fact \"going\": add \"going\": \\{\"type\":\"going\"\\} to \"facts\"");
+        fault("a quantity with no range", t -> ((Json.Obj) t.get("facts")).put("gap", o("{\"type\": \"rule\", \"quantity\": {\"type\": \"health\"}}")), "facts\\.gap: a quantity needs \"range\"");
+        fault("a state that stays and ends", t -> st(t, "recover").put("stays", true), "recover: \"stays\", but a task in it ends by itself and \"then\" leads on");
+        fault("a move that can fail and says not what then", t -> st(t, "hunt.leap").remove("otherwise"), "hunt\\.leap: can fail and has no \"otherwise\", nor has any state around it within the one that commits");
+        fault("a clip that ends, and nothing after", t -> st(t, "recover").remove("then"), "recover: its play will end, and there is no \"then\"");
+        fault("ways out that go round", t -> st(t, "recover").put("then", "staggered"), "ways out go round in a circle");
+        fault("a way out that could refuse", t -> st(t, "recover").put("rest", 20.0), "recover can refuse \\(it has \"rest\"\\)");
+        fault("a state nothing leads to", t -> list(st(t, "hunt.sprint"), "go").remove(0), "gore: nothing leads here");
+        fault("a door another always takes first", t -> list(st(t, "hunt.walk"), "go").add(o("{\"to\": \"hunt.sprint\", \"when\": \"off < 5 and time_here > 20\"}")), "hunt\\.walk\\.go\\[3\\]: is never taken: whenever");
+        fault("a door hidden behind an \"or\"", t -> st(t, "hunt.sprint").put("go", new ArrayList<>(List.of(o("{\"to\": \"hunt.jog\", \"when\": \"ahead != 'open' or gap < 6\"}"), o("{\"to\": \"gore\", \"when\": \"gap <= gore_range and off < 25\"}")))), "hunt\\.sprint\\.go\\[2\\]: is never taken: whenever");
+        fault("arrived, and not answered", t -> {
+            door(t, "hunt", "go", 3).put("when", "going == 'no_way'");
+            door(t, "hunt.baffled", "go", 0).put("when", "time_here >= 20 and going == 'under_way'");
+        }, "hunt\\.walk: goes somewhere \\(by the go_to of hunt, where one door would do for all inside it\\), and no door here or around it says what to do when it has arrived");
+        fault("two states that take turns from anywhere", t -> any(t, 1).put("when", "airborne >= 8"), "anytime\\[3\\]: and anytime\\[2\\] can both be open at once: it would go to and fro between fall and flounder");
+        fault("a door that is fetched back at once", t -> {
+            door(t, "calm", "go", 1).put("when", "has(caller)");
+            st(t, "called").remove("rest");
+        }, "calm\\.go\\[2\\]: leads to called while anytime\\[4\\] may still hold, which fetches it back to calm at once");
+        fault("a door to a state that is active already", t -> door(t, "hunt.jog", "go", 1).put("to", "hunt"), "hunt\\.jog\\.go\\[2\\]: leads to hunt, which is active already whenever this is asked");
+        fault("a tree that may begin in a move", t -> {
+            st(t, "calm").put("start", new ArrayList<>(List.of(o("{\"to\": \"calm.dive\", \"when\": \"told_calm\"}"), o("{\"to\": \"calm.stand\"}"))));
+            ((Json.Obj) t.get("states")).put("calm.dive", o("{\"says\": \"x\", \"do\": [{\"type\": \"play\", \"clip\": \"gore\"}], \"then\": \"recover\"}"));
+            st(t, "calm").remove("stays");
+            st(t, "calm.stand").put("stays", true);
+            st(t, "calm.stroll").put("stays", true);
+        }, "start: may begin in calm\\.dive, which does not stay");
+        fault("a must-open door left to odds that can all refuse", t -> st(t, "recover").put("then", new ArrayList<>(List.of(o("{\"pick\": \"odds\", \"of\": [{\"to\": \"grab\", \"odds\": 1}, {\"to\": \"gore\", \"odds\": 1}]}")))), "recover\\.then\\[1\\]: the last door of \"then\" must be open always: one of its choices needs no \"when\"");
+        fault("a hold from a mark that is not there", t -> ((Json.Obj) ((Json.Obj) st(t, "grab.reach").get("while")).get("grip")).put("from", "shut"), "grab\\.reach\\.while\\.grip: the clip \"grab\" has no mark \"shut\"");
+        fault("a condition that cannot hold", t -> door(t, "hunt.sprint", "go", 0).put("when", "gap < 5 and gap > 12"), "hunt\\.sprint\\.go\\[1\\]: \"gap < 5 and gap > 12\" can never hold");
+        fault("a leap allowed and not answered", t -> door(t, "hunt", "go", 1).put("when", "ahead == 'round' and stage == 'none'"), "hunt\\.walk: allows way-finding to offer a leap, and no door");
+        fault("no way, and not answered", t -> door(t, "hunt", "go", 3).put("when", "going == 'arrived' and rise >= 2"), "hunt\\.sprint: goes somewhere .*, and no door here or around it says what to do when there is no way");
+        fault("memory of the wrong kind", t -> ((Json.Obj) st(t, "grab").get("set")).put("throw_at", "prey"), "grab\\.set\\.throw_at: \"prey\" is a creature, and \"throw_at\" keeps a place");
+        fault("ignoring what never comes", t -> st(t, "hunt.leap").put("ignores", new ArrayList<>(List.of("stunned"))), "hunt\\.leap\\.ignores: nothing in \"anytime\" goes to \"stunned\"");
+        fault("a count from a state that is not there", t -> ((Json.Obj) t.get("facts")).put("missed", o("{\"type\": \"since_state\", \"state\": \"grab.mis\"}")), "facts\\.missed\\.state: there is no state \"grab\\.mis\": did you mean \"grab\\.miss\"");
+        fault("an area with no bottom", t -> ((Json.Obj) t.get("area")).remove("under"), "area: needs one of the two: \"under\"");
+        fault("a question about an area it has not got", t -> t.remove("area"), "facts\\.empty_for: asks about its area, and the file has no \"area\"");
+        fault("no plain words", t -> st(t, "calm").remove("says"), "calm: needs \"says\"");
+        fault("a length that is not fixed", t -> st(t, "recover").put("most", "gap * 2"), "recover\\.most: must be fixed when the file loads, and \"gap\" changes");
+        // ---- 0.1.0's own ----
+        fault("units that do not go together", t -> door(t, "hunt.walk", "go", 1).put("when", "off < 15 and time_here > gap"), "hunt\\.walk\\.go\\[2\\]: \"off < 15 and time_here > gap\" time_here and gap are not of one kind: time_here is in ticks, gap in blocks");
+        fault("a unit that is not there", t -> ((Json.Obj) ((Json.Obj) t.get("numbers")).get("gore_range")).put("unit", "block"), "numbers\\.gore_range\\.unit: there is no unit \"block\": did you mean \"blocks\"");
+        fault("a length in blocks", t -> {
+            ((Json.Obj) ((Json.Obj) t.get("numbers")).get("leave_be_for")).put("unit", "blocks");
+            st(t, "turn").put("most", "leave_be_for");
+        }, "turn\\.most: is a length in ticks, and \"leave_be_for\" is in blocks");
+        fault("a move that stays", t -> {
+            st(t, "hunt.leap").put("stays", true);
+            st(t, "hunt.leap").remove("then");
+        }, "hunt\\.leap: is a move \\(\"commits\"\\) that stays");
+        fault("a key with no place in a number", t -> ((Json.Obj) ((Json.Obj) t.get("numbers")).get("gore_range")).put("vaule", 5.0), "numbers\\.gore_range: there is no \"vaule\" here: did you mean \"value\"");
+    }
+
+    @TestFactory
+    List<DynamicTest> refused() {
+        final List<DynamicTest> out = new ArrayList<>();
+        for (final Map.Entry<String, Object[]> f : FAULTS.entrySet()) {
+            out.add(DynamicTest.dynamicTest(f.getKey(), () -> {
+                final Json.Obj t = Creatures.raw("leshy.tree.json");
+                @SuppressWarnings("unchecked")
+                final Consumer<Json.Obj> spoil = (Consumer<Json.Obj>) f.getValue()[0];
+                spoil.accept(t);
+                final Checker.Result r = Creatures.check("leshy.tree.json", t);
+                final Pattern want = (Pattern) f.getValue()[1];
+                assertTrue(r.errors().stream().anyMatch(e -> want.matcher(e).find()), "wanted " + want + ", got:\n" + (r.errors().isEmpty() ? "nothing wrong" : String.join("\n", r.errors())));
+            }));
+        }
+        return out;
+    }
+
+    @Test
+    void theTwoCreaturesAreGoodWithNothingToLookAt() {
+        for (final String n : List.of("leshy.tree.json", "wisp.tree.json")) {
+            final Checker.Result r = Creatures.check(n, Creatures.text(n));
+            assertEquals(List.of(), r.errors(), n);
+            assertEquals(List.of(), r.warnings(), n);
+        }
+    }
+
+    @Test
+    void aByteOrderMarkDoesNoHarm() {
+        assertEquals(List.of(), Creatures.check("leshy.tree.json", (char) 0xFEFF + Creatures.text("leshy.tree.json")).errors());
+    }
+
+    @Test
+    void seenARuleWhoseNameNobodyHereKnows() {
+        final Json.Obj t = Creatures.raw("wisp.tree.json");
+        ((Json.Obj) t.get("facts")).put("light", o("{\"type\": \"rule\", \"quantity\": {\"type\": \"faetouched:light_level\"}, \"range\": [0, 15]}"));
+        assertTrue(String.join(",", Creatures.check("wisp.tree.json", t).warnings()).contains("facts.light.quantity: no rule \"faetouched:light_level\" is known here"));
+    }
+
+    @Test
+    void refusedAKeyWrittenTwiceWithItsPlace() {
+        final String text = Creatures.text("leshy.tree.json").replace("\"says\": \"Jogs.\",", "\"says\": \"Jogs.\", \"stays\": true,");
+        assertTrue(Creatures.check("leshy.tree.json", text).errors().contains("hunt.jog: \"stays\" is written twice; the second would silently replace the first"));
+    }
+
+    @Test
+    void refusedJsonThatCannotBeReadWithItsLine() {
+        final Checker.Result r = Creatures.check("leshy.tree.json", "{\n  \"format\": 1,,\n}");
+        assertTrue(r.errors().get(0).startsWith("the file: not JSON: line 2, column 15"), r.errors().toString());
+    }
+
+    @Test
+    void seenTwoStatesThatWouldGoToAndFro() {
+        final Json.Obj t = Creatures.raw("leshy.tree.json");
+        door(t, "hunt.walk", "go", 1).put("when", "gap > 3");
+        door(t, "hunt.jog", "go", 1).put("when", "gap < 5");
+        assertTrue(String.join(",", Creatures.check("leshy.tree.json", t).warnings()).contains("go to and fro every tick"));
+    }
+
+    @Test
+    void refusedAStateThatIsNeverLeft() {
+        final Checker.Result r = Checker.check("x", "{\"format\": 1, \"start\": \"a\", \"facts\": {}, \"states\": {\"a\": {\"says\": \"a\", \"stays\": true}}}", Creatures.vocabulary(), n -> null);
+        assertTrue(r.errors().contains("a: is never left: no door, \"then\", \"otherwise\" or \"most\" here or around it, and nothing in \"anytime\" can take it from here"), r.errors().toString());
+    }
+
+    @Test
+    void refusedABodyWhoseClipHasNoLength() {
+        final String body = Creatures.text("leshy.body.json").replace("\"gore\": { \"ticks\": 24,", "\"gore\": {");
+        assertTrue(!body.equals(Creatures.text("leshy.body.json")));
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): clips.gore.ticks must be a whole number of ticks, 1 or more"), r.errors().toString());
+    }
+
+    @Test
+    void refusedADeclarationOfANameTakenAlready() {
+        final List<String> faults = new ArrayList<>();
+        try {
+            Creatures.vocabulary().with("mine.declares.json", "{\"format\": 1, \"rules\": [\"cantrip:stun\"], \"tasks\": {\"face\": {\"says\": \"x\", \"ends\": false, \"settings\": {}}}}");
+        } catch (final dev.acemagex.instinct.core.Vocabulary.Refused ex) {
+            faults.addAll(ex.faults);
+        }
+        assertTrue(faults.contains("mine.declares.json: rules: \"cantrip:stun\" is declared already (test.declares.json)"), faults.toString());
+        assertTrue(faults.contains("mine.declares.json: tasks.face: is declared already (the shelf)"), faults.toString());
+    }
+
+    @Test
+    void aDeclaredTaskCanBeUsed() {
+        final var v = Creatures.vocabulary().with("mine.declares.json", "{\"format\": 1, \"tasks\": {\"howl\": {\"says\": \"howls\", \"ends\": true, \"ticks\": 40, \"settings\": {\"loud\": \"number=1\"}}}}");
+        final Checker.Result r = Checker.check("x", "{\"format\": 1, \"start\": \"a\", \"facts\": {}, \"states\": {\"a\": {\"says\": \"a\", \"do\": [{\"type\": \"howl\", \"loud\": 3}], \"then\": \"b\"}, \"b\": {\"says\": \"b\", \"stays\": true, \"go\": [{\"to\": \"a\", \"when\": \"time_here > 100\"}]}}}", v, n -> null);
+        assertTrue(r.errors().contains("start: may begin in a, which does not stay: after a reload or a load it begins here, so every state it may begin in must stay"), r.errors().toString());
+        assertTrue(r.errors().stream().noneMatch(e -> e.contains("howl")), r.errors().toString());
+    }
+
+    @Test
+    void controlTheRandomRunSeesAStateTheCheckerCannotProveDead() {
+        final Json.Obj t = Creatures.raw("leshy.tree.json");
+        door(t, "hunt.sprint", "go", 0).put("when", "gap * gap < 0 - 1 and off < 25"); // past the checker's arithmetic
+        final Checker.Result r = Creatures.check("leshy.tree.json", t);
+        assertEquals(List.of(), r.errors());
+        assertEquals(List.of("gore", "turn"), Wild.run(r.tree(), 200, 3000).unseen());
+    }
+
+    @Test
+    void theCommandLineSaysGoodAndRefused() {
+        final var buf = new java.io.ByteArrayOutputStream();
+        final int code = dev.acemagex.instinct.tool.Main.run(new String[] {"check", Creatures.file("leshy.tree.json").toString()}, new java.io.PrintStream(buf, true, java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(0, code, buf.toString());
+        assertTrue(buf.toString(java.nio.charset.StandardCharsets.UTF_8).contains("good: 29 states, 24 facts"), buf.toString());
+        assertTrue(Load.check(Creatures.file("wisp.tree.json"), List.of()).good());
+    }
+}

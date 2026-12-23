@@ -1,0 +1,8 @@
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 rise=0 off=180 clear_ahead=32 airborne=0 fell=0 depth=0 shore=none hurt_ago=999 health=1 empty_for=0 going=idle ahead=open crossing=none stage=none landed=hands wall=none held=none held_hurt=0 broken=no
+t=1 - -> calm.stand because it begins
+t=5 facts health=0.9 empty_for=300
+t=5 calm.stand -> calm.mend because empty_for (300) >= heal_after (100) and health (0.9) < 1 [calm.go[3]]
+t=30 facts health=1
+t=30 calm.mend -> calm.stand because health (1) >= 1 [calm.mend.go[1]]
+t=32 end

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Instinct body",
+  "description": "What a creature's body offers its tree: paces, boxes, and clips with their lengths and marks (suite/instinct/docs/data-formats.md). Written by the exporter where it can measure, by hand for the rest.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "note": { "type": "string" },
+    "paces": {
+      "type": "object",
+      "description": "Each pace, in blocks a tick.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "boxes": {
+      "type": "object",
+      "description": "Each box: [width, height] in blocks.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "type": "array", "prefixItems": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }], "minItems": 2, "maxItems": 2 }
+    },
+    "clips": {
+      "type": "object",
+      "description": "Each clip: its length in ticks, and its marked moments in ticks from its start.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["ticks"],
+        "additionalProperties": false,
+        "properties": {
+          "ticks": { "type": "integer", "minimum": 1 },
+          "marks": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" }, "additionalProperties": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Instinct declarations",
+  "description": "Names a pack script or another mod adds to Instinct's shelf: Heddle rule types, fact types, task types, aspects (suite/instinct/docs/data-formats.md). Read by the checker beside a tree (*.declares.json). A name is declared once.",
+  "type": "object",
+  "required": ["format"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "note": { "type": "string" },
+    "units": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" } },
+    "rules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" } },
+    "facts": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["gives", "settings", "says"],
+        "properties": {
+          "gives": { "enum": ["number", "yesno", "one_of", "creature", "place", "rule"] },
+          "unit": { "type": "string" },
+          "range": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
+          "nobody": {},
+          "values": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "rare": { "type": "boolean" },
+          "own": { "type": "boolean" },
+          "needs_area": { "type": "boolean" },
+          "settings": { "$ref": "#/$defs/settings" },
+          "says": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["ends", "settings", "says"],
+        "properties": {
+          "ends": { "type": "boolean" },
+          "ticks": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "const": "mark" }] },
+          "can_fail": { "type": "boolean" },
+          "asks_way": { "type": "boolean" },
+          "clip": { "type": "boolean" },
+          "settings": { "$ref": "#/$defs/settings" },
+          "says": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "aspects": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["is", "says"],
+        "properties": {
+          "is": { "type": "string" },
+          "values": { "type": "array", "items": { "type": "string" } },
+          "committing": { "type": "array", "items": { "type": "string" } },
+          "can_fail": { "type": "boolean" },
+          "says": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "description": "Each setting's kind: number, rule, state, clip, mark, word, range, creature, place, crossing, or two joined by |; ? may be left out, =x has a default.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z|]+(\\?|=.+)?$" }
+    }
+  }
+}
