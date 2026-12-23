@@ -11,7 +11,7 @@ Thanks for helping build Faetouched! Whether you're writing Java for the `suite/
 - Good starting labels:
   - `good first issue` / `help wanted` — well-scoped tasks open for community contributors.
   - `agent-ready` — maintainer-verified tasks with clear specs and acceptance criteria suitable for AI-assisted implementation.
-  - `area:suite/*`, `area:kubejs`, `area:worldgen`, `area:knowledge`, `area:art` — filter by what you enjoy working on.
+  - `area:suite`, `area:fixes`, `area:kubejs`, `area:worldgen`, `area:knowledge`, `area:tooling`, `area:visualizer`, `area:art` — filter by what you enjoy working on.
   - `status:needs-design` / `author-only` — waiting on a design decision or in-game playtest; discuss in **GitHub Discussions** or issue comments before writing code.
 - Before starting an unassigned issue, leave a quick comment claiming it so nobody duplicates your effort.
 
@@ -66,7 +66,8 @@ AI-assisted PRs are **welcome**, provided they meet the same engineering bar as 
 2. **Disclose AI assistance:** Check the disclosure box in the PR template and name the tool/model used.
 3. **Run verification locally:** Every PR must pass `node tools/verify.js` (and Gradle builds if touching `suite/` or `fixes/`) *before* requesting review.
 4. **Keep PRs focused:** One issue, one logical change. Do not submit sweeping repo-wide reformatting, unsolicited rewrites of unrelated docs, or speculative abstractions.
-5. **You own what you open:** Review every line of your diff and be able to explain why it works. Low-effort, unverified drive-by AI PRs will be closed.
+5. **Nothing private is needed:** The repository's Claude Code settings only run the KubeJS lint after an edit. The maintainer's personal automation stays off in your clone ([ADR 0020](knowledge/decisions/0020-public-project-for-contributors.md)).
+6. **You own what you open:** Review every line of your diff and be able to explain why it works. Low-effort, unverified drive-by AI PRs will be closed.
 
 ---
 

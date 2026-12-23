@@ -654,6 +654,7 @@ module.exports = { GROUPS, groupOf, folderOf, collect, activeSpans, needsSummary
 if (require.main === module) {
   const argv = process.argv.slice(2);
   // The hook's form never fails a session start and never prints.
-  if (argv.includes('--background')) { try { main(argv); } catch {} process.exit(0); }
+  // It runs only where the maintainer automation is on (tools/maintainer.js, ADR 0020).
+  if (argv.includes('--background')) { try { if (require('./maintainer.js').isMaintainer()) main(argv); } catch {} process.exit(0); }
   try { main(argv); } catch (e) { console.error('histogram: ' + e.message); process.exit(1); }
 }

@@ -25,6 +25,9 @@
 // (B-077: a file in place of the app's spare folder, so no spare ever starts) is missing; the
 // watcher ends spares as they start. The hold above is the last fallback.
 //
+// All of this is the maintainer's own automation: on a clone that has not opted in
+// (tools/maintainer.js, ADR 0020) the hook does nothing at all.
+//
 // Any error ends quietly with exit 0, never holding a prompt.
 //
 //   node tools/mods-guard.js --hook   UserPromptSubmit hook (JSON on stdin)
@@ -36,6 +39,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const restart = require('./mods-restart.js');
+const { isMaintainer } = require('./maintainer.js');
 
 const PLAYBOOK = 'knowledge/maintainer/knowledge-tools.md';
 const WAIT_PENDING_MS = 150000; // a restart still "pending" this long is treated as dead
@@ -144,6 +148,7 @@ function block(reason) {
 function runHook() {
   let input = {};
   try { input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { input = {}; }
+  if (!isMaintainer()) return 0;
   const dir = projectDir(input);
   const hasRouting = fs.existsSync(path.join(dir, '.claude', 'routing.json'));
   // B-075: keep the spare watcher running, so the next new session cold-starts with the mods.
@@ -191,6 +196,10 @@ function runHook() {
 }
 
 function runCheck() {
+  if (!isMaintainer()) {
+    console.log('off here: this clone has not opted in to the maintainer automation (node tools/maintainer.js)');
+    return 0;
+  }
   const dir = projectDir(null);
   const hasRouting = fs.existsSync(path.join(dir, '.claude', 'routing.json'));
   const text = assess({ env: process.env, hasRouting, relocated: null, seen: false });
