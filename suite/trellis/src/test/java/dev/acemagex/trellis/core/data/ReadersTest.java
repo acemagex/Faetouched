@@ -1,6 +1,7 @@
 package dev.acemagex.trellis.core.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
@@ -12,6 +13,8 @@ import dev.acemagex.trellis.core.rules.Defs.Settings;
 import dev.acemagex.trellis.core.rules.GardenData;
 import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.Kinds.Mechanic;
+import dev.acemagex.trellis.core.rules.Tile;
+import dev.acemagex.trellis.core.rules.TileState.Top;
 import java.util.EnumSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -196,6 +199,42 @@ class ReadersTest {
         o.addProperty(a, first);
         o.addProperty(b, second);
         return o;
+    }
+
+    @Test
+    void numbersTheRulesCannotCountInTicksAreRefused() {
+        // arrivals are counted off one by one: an interval of nearly nothing, or a rush without end, held the server's tick for good
+        for (final String key : List.of("weed_interval", "pest_interval", "timer")) refusedAt("tier", "tier5", key, 1e-300, " must be at least 0.05");
+        refusedAt("tier", "tier5", "defence_multiplier", 1e300, " above 1000");
+        // a step under a tick is none: a plant was ripe while its tile showed a seedling for good
+        for (final String key : List.of("growth", "water", "wilt", "fertility")) refusedAt("species", "dewcap", key, 0.02, " must be at least 0.05");
+        refusedAt("weed", "creepvine", "fertility", 0.02, " must be at least 0.05");
+        for (final String key : List.of("refill", "eat_seconds")) refusedAt("settings", "settings", key, 0.02, " must be at least 0.05");
+        // the control: the least of each is read, and a tick with it ends
+        final TrellisReaders.Files f = TestData.files();
+        final JsonObject tier = f.tiers().get(TestData.id("tier5")).getAsJsonObject();
+        for (final String key : List.of("weed_interval", "pest_interval", "timer")) tier.addProperty(key, 0.05);
+        tier.addProperty("defence_multiplier", 1000);
+        f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("growth", 0.05);
+        final TrellisReaders.Loaded l = TrellisReaders.read(f);
+        assertEquals(List.of(), l.refused());
+        final GardenSession s = GardenSession.begin(TestData.ids("saltreed", "dewcap", "glimmerbean", "thimbleroot"), 12, 12, 42, l.data(), new FakeHost()).session();
+        s.testPutPlant(new Tile(5, 5), TestData.id("dewcap"));
+        for (int k = 0; k < 3; k++) s.tick();
+        assertEquals(3, assertInstanceOf(Top.Plant.class, s.tile(new Tile(5, 5)).top()).stage(), "three steps of a tick each");
+    }
+
+    private static void refusedAt(final String kind, final String file, final String key, final double value, final String why) {
+        final TrellisReaders.Files f = TestData.files();
+        final var files = switch (kind) {
+            case "tier" -> f.tiers();
+            case "species" -> f.species();
+            case "weed" -> f.weeds();
+            default -> f.settings();
+        };
+        files.get(TestData.id(file)).getAsJsonObject().addProperty(key, value);
+        final List<String> refused = TrellisReaders.read(f).refused();
+        assertTrue(any(refused, kind + " trellis_test:" + file + ": " + key + why), key + " " + value + ": " + refused);
     }
 
     @Test

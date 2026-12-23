@@ -13,6 +13,7 @@ import dev.acemagex.trellis.core.rules.Defs.TierDef;
 import dev.acemagex.trellis.core.rules.Defs.WeedType;
 import dev.acemagex.trellis.core.rules.GardenData;
 import dev.acemagex.trellis.core.rules.GardenData.PairTable;
+import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.Kinds;
 import dev.acemagex.trellis.core.rules.Kinds.Grade;
 import dev.acemagex.trellis.core.rules.Kinds.Mechanic;
@@ -39,6 +40,10 @@ public final class TrellisReaders {
     private static final java.util.regex.Pattern ITEM_ID = java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     /** The rules add a mix's weights up in an int. */
     private static final int MOST_WEIGHT = 1_000_000;
+    /** The shortest time the rules can count, in seconds. */
+    private static final double TICK = 1.0 / GardenSession.TPS;
+    /** With it, arrivals at the shortest interval still end within their tick. */
+    private static final int MOST_DEFENCE = 1_000;
 
     private TrellisReaders() {
     }
@@ -241,15 +246,15 @@ public final class TrellisReaders {
         known(o, "format", "tier", "difficulty", "plot", "water", "growth", "hardiness", "fertility", "mana", "wilt", "model", "produce");
         format(o);
         return new Species(id, intIn(o, "tier", 1, 11), intIn(o, "difficulty", 1, 1_000), intIn(o, "plot", 1, 1_000),
-                positive(o, "water"), positive(o, "growth"), positive(o, "hardiness"), positive(o, "fertility"),
-                intIn(o, "mana", 0, 1_000_000), positive(o, "wilt"), o.has("model") ? string(o, "model") : "", o.has("produce") ? itemId(o, "produce") : "");
+                seconds(o, "water"), seconds(o, "growth"), positive(o, "hardiness"), seconds(o, "fertility"),
+                intIn(o, "mana", 0, 1_000_000), seconds(o, "wilt"), o.has("model") ? string(o, "model") : "", o.has("produce") ? itemId(o, "produce") : "");
     }
 
     static WeedType weed(final String id, final JsonElement e) {
         final JsonObject o = object(e);
         known(o, "format", "grade", "fertility", "health", "damage", "model");
         format(o);
-        return new WeedType(id, enumOf(Grade.class, string(o, "grade"), "grade"), positive(o, "fertility"),
+        return new WeedType(id, enumOf(Grade.class, string(o, "grade"), "grade"), seconds(o, "fertility"),
                 intIn(o, "health", 1, 4), intIn(o, "damage", 0, 20), o.has("model") ? string(o, "model") : "");
     }
 
@@ -284,8 +289,9 @@ public final class TrellisReaders {
         if (!pmix.isEmpty() && (!o.has("pest_interval") || !o.has("pest_cap"))) throw new Refused("pests with no pest_interval or pest_cap");
         final double mult = o.has(defence) ? number(o, defence) : 3;
         if (mult < 1) throw new Refused(defence + " below 1");
-        return new TierDef(intIn(o, "tier", 1, 11), intro, positive(o, "timer"), intIn(o, "rounds", 1, 11), wmix,
-                wmix.isEmpty() ? 0 : positive(o, "weed_interval"), pmix, pmix.isEmpty() ? 0 : positive(o, "pest_interval"),
+        if (mult > MOST_DEFENCE) throw new Refused(defence + " above " + MOST_DEFENCE);
+        return new TierDef(intIn(o, "tier", 1, 11), intro, seconds(o, "timer"), intIn(o, "rounds", 1, 11), wmix,
+                wmix.isEmpty() ? 0 : seconds(o, "weed_interval"), pmix, pmix.isEmpty() ? 0 : seconds(o, "pest_interval"),
                 pmix.isEmpty() ? 0 : intIn(o, "pest_cap", 1, 64), mult, o.has("board") ? board(object(o.get("board")), base) : base);
     }
 
@@ -328,9 +334,9 @@ public final class TrellisReaders {
         return new Settings(o.has("start_mana") ? intIn(o, "start_mana", 0, 1_000_000) : d.startMana(),
                 o.has("start_seeds") ? intIn(o, "start_seeds", 1, 16) : d.startSeeds(),
                 o.has("party") ? intIn(o, "party", 1, 16) : d.party(), caps,
-                o.has("refill") ? positive(o, "refill") : d.refill(), maxCap,
+                o.has("refill") ? seconds(o, "refill") : d.refill(), maxCap,
                 o.has("water_boost") ? nonNegative(o, "water_boost") : d.waterBoost(), p, step, max,
-                o.has("eat_seconds") ? positive(o, "eat_seconds") : d.eatSeconds(),
+                o.has("eat_seconds") ? seconds(o, "eat_seconds") : d.eatSeconds(),
                 o.has("weed_tiles_cap") ? intIn(o, "weed_tiles_cap", 1, 1_000_000) : d.weedTilesCap(),
                 o.has("board") ? board(object(o.get("board")), BoardShares.DEFAULT) : d.board());
     }
@@ -390,6 +396,13 @@ public final class TrellisReaders {
     static double positive(final JsonObject o, final String key) {
         final double v = number(o, key);
         if (!(v > 0) || Double.isInfinite(v)) throw new Refused(key + " must be above 0");
+        return v;
+    }
+
+    /** A time: the rules count it in ticks, so one shorter than a tick would be none at all. */
+    static double seconds(final JsonObject o, final String key) {
+        final double v = positive(o, key);
+        if (v < TICK) throw new Refused(key + " must be at least " + TICK + " (one tick)");
         return v;
     }
 

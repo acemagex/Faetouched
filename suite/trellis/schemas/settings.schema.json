@@ -19,7 +19,7 @@
         "scythe": { "$ref": "#/$defs/charge" }
       }
     },
-    "refill": { "type": "number", "exclusiveMinimum": 0, "default": 15, "description": "Seconds after which each spent charge comes back, each on its own timer." },
+    "refill": { "type": "number", "minimum": 0.05, "default": 15, "description": "Seconds after which each spent charge comes back, each on its own timer." },
     "max_cap": { "type": "integer", "minimum": 1, "maximum": 32, "default": 8 },
     "water_boost": { "type": "number", "minimum": 0, "default": 5, "description": "Seconds of growth a watering adds to an ordinary plant that is not dry." },
     "prices": {
@@ -42,7 +42,7 @@
         "max": { "type": "number", "minimum": 1, "default": 3 }
       }
     },
-    "eat_seconds": { "type": "number", "exclusiveMinimum": 0, "default": 8, "description": "A pest eats in eat_seconds x hardiness / strength." },
+    "eat_seconds": { "type": "number", "minimum": 0.05, "default": 8, "description": "A pest eats in eat_seconds x hardiness / strength." },
     "weed_tiles_cap": { "type": "integer", "minimum": 1, "default": 196, "description": "Board tiles counted at most for weed arrivals." },
     "board": { "$ref": "#/$defs/board" }
   },
