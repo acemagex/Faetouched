@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 327,
-  "total_kb": 2057.9,
+  "total_kb": 2060.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1005,12 +1005,12 @@
     "knowledge/gameplay/lobby-world.md": {
       "id": "knowledge/gameplay/lobby-world.md",
       "title": "The Lobby World",
-      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions.",
+      "summary": "A walkable fae castle in place of the title menu, running beside the world that loads. Chosen: the lobby's server in a process of its own, with an off switch.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 12820,
-      "kb": 12.5,
+      "bytes": 15847,
+      "kb": 15.5,
       "depth": 1,
       "covers": [],
       "depends_on": [],
