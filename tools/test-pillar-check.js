@@ -39,6 +39,7 @@ async function main() {
     assert.throws(() => tool.readConfig({ hand_types: [] }), /hand_types is empty/)
     assert.throws(() => tool.readConfig({ ...BASE, exceptions: [{ match: 'a:x', check: 'tools' }] }), /needs a "reason"/)
     assert.throws(() => tool.readConfig({ ...BASE, exceptions: [{ match: 'a:x', check: 'armour', reason: 'r' }] }), /"check" must be one of/)
+    assert.throws(() => tool.readConfig({ ...BASE, min_runnable: '90%' }), /min_runnable must be a number/)
     assert.throws(() => tool.readConfig({ ...BASE, tools: { tags: 'c:tools' } }), /tools\.tags must be a list/)
     assert.equal(config({ exceptions: [{ match: 'a:*', check: 'tools', reason: 'r' }] }).exceptions.length, 1)
   })
@@ -69,7 +70,8 @@ async function main() {
 
   test('tools: an item nothing makes today is listed apart, not failed', () => {
     const p = pack(world(recipe('a:pick', ['a:nowhere'], ['a:pick'])), { 'tag:c:tools': ['a:pick', 'a:relic'] })
-    const res = tool.check(p, config())
+    // One of this small pack's three recipes is stuck on purpose, so the runnable share is not asked for.
+    const res = tool.check(p, config({ min_runnable: 0 }))
     assert.deepEqual(res.tools.unreachable, ['a:pick', 'a:relic'])
     assert.equal(res.tools.failures.length, 0)
     assert.equal(res.ok, true)
@@ -149,6 +151,32 @@ async function main() {
     const clean = tool.render(tool.check(pack(world(recipe('a:pick', ['a:ingot'], ['a:pick'])), { 'tag:c:tools': ['a:pick'], 'tag:c:deco': [] }), config()))
     assert.match(clean, /No failures: all 1 tools and pieces of armour/)
     assert.doesNotMatch(clean, /What stands in the way/)
+  })
+
+  test('unsound: a graph where few recipes can run gives no verdict, even with nothing failing', () => {
+    // No crafting table: every crafting recipe is stuck, so nothing can be made and nothing fails.
+    const machines = { 'minecraft:crafting': { machine: 'a:table' } }
+    const recipes = [...source('a:ore', 'a:stick'), recipe('a:pick', ['a:stick'], ['a:pick']), recipe('a:ingot', ['a:ore'], ['a:ingot'], 'minecraft:smelting')]
+    const tags = { 'tag:c:tools': ['a:pick'], 'tag:c:deco': ['a:table'] }
+    const blind = tool.check(pack(recipes, tags, [], machines), config())
+    assert.equal(blind.failures, 0)
+    assert.equal(blind.ok, false)
+    assert.equal(blind.unsound.length, 1)
+    assert.match(blind.unsound[0], /only 1 of 2 recipes can run/)
+    assert.match(tool.summary(blind), /^NO VERDICT: only 1 of 2/)
+    assert.match(tool.render(blind), /^\*\*No verdict\.\*\*/)
+    const seen = tool.check(pack([...source('a:table'), ...recipes], tags, [], machines), config())
+    assert.deepEqual(seen.unsound, [])
+    assert.equal(seen.ok, true)
+    assert.doesNotMatch(tool.summary(seen), /NO VERDICT/)
+  })
+
+  test('unsound: a machine the export lacks gives no verdict, and the loader warnings are passed on', () => {
+    const p = pack(world(recipe('a:pick', ['a:ingot', 'a:stick'], ['a:pick'])), { 'tag:c:tools': ['a:pick'], 'tag:c:deco': [] })
+    const res = tool.check({ ...p, missingMachines: [{ type: 'm:mixing', machine: 'm:mixer', recipes: 3 }], warnings: ['a stale file'] }, config())
+    assert.match(res.unsound[0], /m:mixer is not registered.*m:mixing \(3 recipes\)/)
+    assert.equal(res.ok, false)
+    assert.ok(res.warnings.includes('a stale file'))
   })
 
   test('command line: a bad config or a stray argument exits 2 before anything is loaded', () => {
