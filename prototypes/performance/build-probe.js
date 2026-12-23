@@ -1,4 +1,4 @@
-// Compiles the recorder (<work>/perfrecord.jar) and the driver (<work>/perfdrive.jar). node build-probe.js [--work <folder>]
+// Compiles the recorder (<work>/perfrecord.jar) and the driver (<work>/perfdrive.jar). node build-probe.js [--work <folder>] [--jars <folder>]
 // Needs suite/heddle built once in the main checkout (Gradle leaves the game's own classes there) and Prism's libraries.
 'use strict';
 const fs = require('fs');
@@ -8,6 +8,8 @@ const env = require('./env.js');
 
 const here = path.join(__dirname, 'probe');
 const work = env.work();
+const at = process.argv.indexOf('--jars'), jarsTo = at > 0 ? path.resolve(process.argv[at + 1]) : work;
+fs.mkdirSync(jarsTo, { recursive: true });
 const out = path.join(work, 'probe-classes');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -43,7 +45,7 @@ if (r.status !== 0) env.fail('javac failed\n' + (r.stderr || r.error).slice(0, 6
 
 // perfrecord.jar records, in a scripted run and in ordinary play alike; perfdrive.jar moves the player and is only for scripted runs
 for (const [name, res, leave] of [['perfdrive', 'res', /^(perfrecord|perfprobe)\//], ['perfrecord', 'res-record', /^perfdrive\//]]) {
-  const stage = path.join(work, 'probe-' + name), jar = path.join(work, name + '.jar');
+  const stage = path.join(work, 'probe-' + name), jar = path.join(jarsTo, name + '.jar');
   fs.rmSync(stage, { recursive: true, force: true });
   fs.cpSync(out, stage, { recursive: true, filter: (s) => !leave.test(slash(path.relative(out, s)) + (fs.statSync(s).isDirectory() ? '/' : '')) });
   fs.cpSync(path.join(here, res), stage, { recursive: true });

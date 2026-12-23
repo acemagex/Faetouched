@@ -40,6 +40,8 @@ public final class Rec {
 
     /** Set by -Dperfprobe.light=true: only when a frame and a tick began, to find out what the rest of the recording costs. */
     public static final boolean LIGHT = Boolean.getBoolean("perfprobe.light");
+    /** The same, switched while the game runs (step "light on"), so that both can be compared within one run. */
+    public static volatile boolean light = LIGHT;
     public static Path DIR;
     static long mostBytes = Long.MAX_VALUE, longestNs = Long.MAX_VALUE, opened;
     static final LongAdder WRITTEN = new LongAdder();
@@ -91,11 +93,17 @@ public final class Rec {
     }
 
     public static void sum(String key, long ns) {
-        if (closed || LIGHT) return;
+        if (closed || light) return;
         LongAdder[] a = SUMS.get(key);
         if (a == null) a = SUMS.computeIfAbsent(key, k -> new LongAdder[]{new LongAdder(), new LongAdder()});
         a[0].add(ns);
         a[1].increment();
+    }
+
+    /** On the render thread. The marks set before the switch are dropped: their ends would come seconds later. */
+    public static void light(boolean on) {
+        light = on;
+        java.util.Arrays.fill(began, 0);
     }
 
     static boolean full() {
@@ -133,12 +141,12 @@ public final class Rec {
     }
 
     public static void begin(int c) {
-        if (LIGHT) return;
+        if (light) return;
         began[c] = System.nanoTime();
     }
 
     public static void end(int c) {
-        if (LIGHT) return;
+        if (light) return;
         if (began[c] != 0) now[c] += System.nanoTime() - began[c];
         began[c] = 0;
     }
@@ -160,6 +168,7 @@ public final class Rec {
     }
 
     public static void stage(int c) {
+        if (light) return;
         long t = System.nanoTime();
         now[c] += t - stageMark;
         stageMark = t;
@@ -177,7 +186,7 @@ public final class Rec {
         static volatile boolean on = true;
 
         static void mark(int m) {
-            if (!on || LIGHT || !RenderSystem.isOnRenderThread()) return;
+            if (!on || light || !RenderSystem.isOnRenderThread()) return;
             if (q == null) {
                 q = new int[RING][MARKS];
                 for (int[] r : q) GL15C.glGenQueries(r);

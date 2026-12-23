@@ -13,6 +13,7 @@
 //   --option <k>=<v>     change one line of options.txt (may repeat)
 //   --jvm <argument>     one more Java argument (may repeat); --xms <MB>, --xmx <MB> replace the instance's heap sizes
 //   --quiet <s>          wait at most so long for a quiet processor (default 180; 0: do not wait)
+//   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
 //
 // Every timed run belongs in a turn of the whole computer:
@@ -66,7 +67,7 @@ function readOptions(argv) {
     const k = argv[i].slice(2), v = argv[i + 1];
     if (!argv[i].startsWith('--') || v === undefined) env.fail(`unknown argument ${argv[i]}`);
     if (Array.isArray(o[k])) o[k].push(v);
-    else if (['world', 'keep', 'minutes', 'quiet', 'xms', 'xmx'].includes(k)) o[k] = v;
+    else if (['world', 'keep', 'minutes', 'quiet', 'xms', 'xmx', 'jars'].includes(k)) o[k] = v;
     else if (k !== 'work') env.fail(`unknown option --${k}`);
   }
   return o;
@@ -92,7 +93,7 @@ function prepare(o) {
     fs.copyFileSync(j, path.join(mods, path.basename(j)));
     out.push('+ ' + path.basename(j));
   }
-  for (const f of ['perfrecord.jar', 'perfdrive.jar']) fs.copyFileSync(path.join(work, f), path.join(mods, f));
+  for (const f of ['perfrecord.jar', 'perfdrive.jar']) fs.copyFileSync(path.join(o.jars || work, f), path.join(mods, f));
   const missing = list.filter((f) => !fs.existsSync(path.join(mods, f)) && !fs.existsSync(path.join(parked, f)));
   if (missing.length) env.fail(`the copy lacks ${missing.join(', ')}: node run.js copy`);
 

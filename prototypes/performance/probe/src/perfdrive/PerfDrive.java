@@ -66,10 +66,40 @@ public class PerfDrive {
 
     public PerfDrive() throws Exception {
         Path f = Path.of("probe.txt");
-        lines = Files.exists(f) ? Files.readAllLines(f) : List.of();
+        lines = loops(Files.exists(f) ? Files.readAllLines(f) : List.of());
         LOG.info("driver loaded, {} lines", lines.size());
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> turn());
+    }
+
+    /** repeat <n> ... end: the lines between, n times over. Not nested. */
+    private static List<String> loops(List<String> in) {
+        List<String> out = new java.util.ArrayList<>();
+        for (int i = 0; i < in.size(); i++) {
+            String l = in.get(i).trim();
+            if (!l.startsWith("repeat ")) {
+                out.add(in.get(i));
+                continue;
+            }
+            int end = i + 1;
+            while (!in.get(end).trim().equals("end")) end++;
+            for (int n = Integer.parseInt(l.substring(7).trim()); n > 0; n--) out.addAll(in.subList(i + 1, end));
+            i = end;
+        }
+        return out;
+    }
+
+    /** What the calls the recorder makes in every frame cost by themselves, on this thread: many of each, timed. */
+    private static void cost() {
+        int n = 200_000;
+        long x = 0, t = System.nanoTime();
+        for (int i = 0; i < n; i++) x += System.nanoTime();
+        long clock = System.nanoTime() - t;
+        var threads = java.lang.management.ManagementFactory.getThreadMXBean();
+        t = System.nanoTime();
+        for (int i = 0; i < n; i++) x += threads.getCurrentThreadCpuTime();
+        long cpu = System.nanoTime() - t;
+        LOG.info("COST one look at the clock {} ns, one look at this thread's processor time {} ns ({})", clock / n, cpu / n, x & 1);
     }
 
     /** Turns the player at an even speed, so that the view changes as it does when somebody looks around. */
@@ -310,6 +340,8 @@ public class PerfDrive {
                 }
             }
             case "sampler" -> Watch.always = rest.equals("on");
+            case "light" -> Rec.light(rest.equals("on"));
+            case "cost" -> cost();
             case "priority" -> { // priority <1-10> <start of the threads' names>: to prove what a thread's rank costs
                 String name = rest.substring(rest.indexOf(' ') + 1);
                 for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().startsWith(name)) {

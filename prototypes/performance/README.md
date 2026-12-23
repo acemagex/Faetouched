@@ -14,6 +14,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
 | `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
 | `threads.js` | Which kinds of thread took the processor, phase by phase. |
+| `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
 | `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |

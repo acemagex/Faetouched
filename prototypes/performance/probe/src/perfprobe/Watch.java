@@ -71,6 +71,7 @@ public final class Watch {
         while (!stop) {
             try {
                 Thread.sleep(EVERY_MS);
+                if (Rec.light) continue;
                 long t = System.nanoTime();
                 boolean pace = always && (++n & 1) == 0; // every 10 ms
                 Thread r = Rec.renderThread, s = Rec.serverThread;
@@ -125,9 +126,14 @@ public final class Watch {
         ThreadMXBean threads = ManagementFactory.getThreadMXBean();
         var os = (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
         long gc0 = 0, n0 = 0;
+        boolean stale = false; // the first look after a pause covers more than a second: it only sets the counters
         while (!stop) {
             try {
                 Thread.sleep(1000);
+                if (Rec.light) {
+                    stale = true;
+                    continue;
+                }
                 MemoryUsage h = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();
                 long gc = 0, n = 0;
                 StringBuilder g = new StringBuilder();
@@ -148,7 +154,7 @@ public final class Watch {
                 }
                 StringBuilder t = new StringBuilder();
                 by.forEach((k, v) -> t.append(k).append('=').append(v).append(' '));
-                meter.println(System.nanoTime() + "," + Rec.phase + "," + (h.getUsed() >> 20) + "," + (h.getCommitted() >> 20) + "," + (gc - gc0) + "," + (n - n0) + "," + g.toString().trim()
+                if (!stale) meter.println(System.nanoTime() + "," + Rec.phase + "," + (h.getUsed() >> 20) + "," + (h.getCommitted() >> 20) + "," + (gc - gc0) + "," + (n - n0) + "," + g.toString().trim()
                         + "," + String.format(Locale.ROOT, "%.3f,%.3f", os.getCpuLoad(), os.getProcessCpuLoad()) + "," + t.toString().trim() + "," + context);
                 Rec.WRITTEN.add(400);
                 if (Rec.full()) {
@@ -158,6 +164,7 @@ public final class Watch {
                 meter.flush();
                 gc0 = gc;
                 n0 = n;
+                stale = false;
             } catch (Throwable e) {
                 Recorder.LOG.error("STEP FAILED meter", e);
                 return;

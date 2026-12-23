@@ -40,8 +40,12 @@ public final class Recorder {
         bus.addListener(EventPriority.LOWEST, (RenderFrameEvent.Post e) -> Rec.end(Rec.RENDER));
         bus.addListener(EventPriority.HIGHEST, (RenderGuiEvent.Pre e) -> Rec.begin(Rec.HUD));
         bus.addListener(EventPriority.LOWEST, (RenderGuiEvent.Post e) -> Rec.end(Rec.HUD));
-        bus.addListener(EventPriority.HIGHEST, (RenderGuiLayerEvent.Pre e) -> layerStart = System.nanoTime());
-        bus.addListener(EventPriority.LOWEST, (RenderGuiLayerEvent.Post e) -> Rec.sum("hud " + e.getName(), System.nanoTime() - layerStart));
+        bus.addListener(EventPriority.HIGHEST, (RenderGuiLayerEvent.Pre e) -> {
+            if (!Rec.light) layerStart = System.nanoTime();
+        });
+        bus.addListener(EventPriority.LOWEST, (RenderGuiLayerEvent.Post e) -> {
+            if (!Rec.light) Rec.sum("hud " + e.getName(), System.nanoTime() - layerStart);
+        });
         bus.addListener(EventPriority.HIGHEST, (ScreenEvent.Render.Pre e) -> Rec.begin(Rec.SCREEN));
         bus.addListener(EventPriority.LOWEST, (ScreenEvent.Render.Post e) -> Rec.end(Rec.SCREEN));
         bus.addListener(EventPriority.LOWEST, Recorder::stage);
