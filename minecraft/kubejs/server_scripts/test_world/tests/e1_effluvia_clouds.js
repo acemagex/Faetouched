@@ -24,7 +24,7 @@ var E1_QUESTIONS = {
   'blocks the view': (s, l, p) => s.isViewBlocking(l, p),
   'random ticks': (s, l, p) => s.isRandomlyTicking(),
   'hardness': (s, l, p) => Number(s.getDestroySpeed(l, p)),
-  'refuses liquids': (s, l, p) => E1_LIQUIDS.isInstance(s.getBlock()) && !s.getBlock().canPlaceLiquid(null, l, p, s, E1_WATER),
+  'refuses liquids': (s, l, p) => s.getBlock() instanceof E1_LIQUIDS && !s.getBlock().canPlaceLiquid(null, l, p, s, E1_WATER),
   'blast resistance': (s, l, p) => Number(s.getBlock().getExplosionResistance()),
   'shade': (s, l, p) => Number(s.getShadeBrightness(l, p))
 }
@@ -47,8 +47,9 @@ TEST_WORLD_TESTS['E1'] = {
     if (!blocks.keySet().contains(Location.parse(pairs[0].java))) { skip('the gate is shut: minecraft/local/effluvia.json'); return }
     var x = t.x + 4, y = t.y + 4, z = t.z + 4
 
-    var classes = pairs.map(p => String(blocks.get(Location.parse(p.java)).getClass().getName()))
-    t.row('registered', classes.every(c => c == 'dev.acemagex.effluvia.cloud.CloudBlock') ? 'pass' : 'fail', classes.join(', '))
+    var CloudBlock = Java.loadClass('dev.acemagex.effluvia.cloud.CloudBlock')
+    var others = pairs.filter(p => !(blocks.get(Location.parse(p.java)) instanceof CloudBlock) || blocks.get(Location.parse(p.live)) instanceof CloudBlock)
+    t.row('registered', others.length == 0 ? 'pass' : 'fail', others.length == 0 ? 'both are Effluvia cloud blocks, the live ones are not' : 'wrong class: ' + others.map(p => p.java).join(', '))
 
     var wrong = []
     var unlike = []
