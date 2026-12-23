@@ -9,7 +9,7 @@ Claude Code runs these checks (from `.claude/knowledge.json`) on every command a
 
 - **select-string-i** (block): In Windows PowerShell 5.1 `Select-String -i` is ambiguous (it matches -Include and -InputObject) and the command fails (a researcher, B-025, 2026-11-28). Leave it off: Select-String ignores case by default. Better, use the Grep tool.
 - **select-string-folder-glob** (warn): `Select-String -Path folder\*` also matches subfolders, and gave "Access denied" (likely on each folder; a researcher, B-025, 2026-11-28). Name the files (`folder\*.txt`) or use the Grep tool.
-- **python** (block): This machine has no Python (only the Store alias, exit 49). Use Node for data scripts.
+- **python** (block): On this machine `python3` is only the Microsoft Store alias (exit 49). Python 3.12 is installed since 2026-12-15: run it as `py -3.12`. Pack scripts stay in Node.
 - **strings** (block): Git Bash has no `strings`, and a loop printing only that error looks like a clean scan. Search a jar with `node tools/jar.js grep <mod> <regex>`, and read `level.dat` with Node (`zlib.gunzipSync`).
 - **find-root** (block): `find /` outruns the 2-minute limit. Search a named folder. To read a mod's classes, `node tools/jar.js class <mod> <class>` finds the JDK itself.
 - **git-sweep** (block): Another session may be working in this folder, and this would sweep up its files. Commit with explicit paths. In a throwaway repo you created yourself, `git add -- .` stages everything.
