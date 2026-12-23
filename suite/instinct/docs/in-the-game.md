@@ -18,7 +18,7 @@ depends_on:
 A data pack holds trees at `data/<namespace>/instinct/**.tree.json`, each with its body and declarations beside it, as the command line reads them. `creature` names the entity type the tree drives; a type has one tree. They load with the data and again on `/reload`.
 
 - A file with a fault is refused whole, with every fault in the log. The tree it gave before goes on.
-- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`; the aspects `pace`, `box`, `ways` (`walk` alone), `labels`, `untouchable`, `heals`, `own_goals`.
+- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `cross`; the aspects `pace`, `box`, `ways` (`walk` and `leap`), `labels`, `untouchable`, `heals`, `own_goals`.
 - A warning refuses nothing and is logged with its file. One is a rule whose name no mod has: Heddle takes it, and answers no.
 - Living creatures take up changed files where they are, as [the engine's page](engine.md) says of a reload. Creatures whose files are unchanged notice nothing. A tree that is gone gives its creatures back to the game, and what they remember is kept in case it returns.
 
@@ -40,9 +40,9 @@ Read when a door asks, and at most every so many ticks; between readings the las
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
 | `distance`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `going` | 1 | |
 
-`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads.
+`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1.
 
-**An area** is a circle round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already, and it strolls to no place outside. A `go_to` whose goal is outside does lead out.
+**An area** is a circle round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already, and it strolls to no place outside. A `go_to` whose goal is outside does lead out, but no crossing lands there.
 
 ## Tasks and aspects
 
@@ -52,6 +52,16 @@ Read when a door asks, and at most every so many ticks; between readings the las
 - `play` tells everyone who sees the creature the clip's name and when it began (the synced attachment `instinct:look`); what draws the creature plays it. It moves nothing.
 - `box` is laid after the creature's own tick on both sides, and is never grown into a block. Way-finding goes by the size the creature was registered with. Under a roof that the low box fits, it does not suffocate.
 - `untouchable` stops every damage but what the game lets through to the invulnerable (the void, `/kill`).
+
+## Crossings
+
+A pack's script or another mod says how a type leaps, by `InstinctApi.crosses(type, look, move)`; without that a creature only walks.
+
+- **When it looks:** a state allows `leap`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` every 5 ticks. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge it walks as near as it can, says `no_way`, and does not try again for 100 ticks, unless its goal has moved 3 blocks.
+- **An offer holds for one tick.** `look` gives a plan of its own by `ask.offer(way, plan, x, y, z)`, refused where it would land outside the area. A door that asks `crossing == 'leap'` takes it into a state that commits and does `cross`.
+- **`move` is called each tick from that one on** with the plan and its age. It moves the creature, tells the `stage`, and ends with `done("hands")`, `done("feet")` or `fail(why)`. However it ends, death and reload too, one more call has `over()` true.
+- **Its box is laid by `move` as well:** the state's is not, until it is over.
+- A script that throws fails the crossing and is logged once for its type.
 
 ## For scripts and other mods
 

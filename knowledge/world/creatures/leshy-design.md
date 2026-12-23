@@ -55,9 +55,10 @@ relates_to:
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
+- **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else from standing within 4 blocks of it. For 5 seconds it does not land where it last leapt from.
 - **Not built:** deep water. It keeps out by way-finding, but does not swim out of water it is pushed into.
 
-## Leap System (Built — Command-Driven)
+## Leap System (Built)
 
 - **`leshyLeap` planner (`server_scripts/faetouched_leshy_leap.js`):** Evaluates range 4–14 blocks, height +6 up to -12 down, safe landing footprint (+0.5 block margin, non-burning, standing clearance, exit path), and run-up (5.3 blocks sprinting, 1.2 standing). Targets ≥ 1.5 blocks higher land **feet-first** (`land_feet` → standing recovery); even/lower targets land **hands-first** (`land` → sprint momentum).
 - **Deterministic dual-side playback:** Server computes one arc plan and sends it once; server and client execute the same function (cutting brake skate from 0.4 → 0.05 blocks and landing hover from 7 → 2 ticks). Requires 20 ticks of steady sprint before a sprint-leap, routes through a sprint phase copy over 10 ticks to lift feet cleanly, and cancels into a fall if pushed > 0.3 blocks off-plan or reloaded mid-air.
@@ -65,7 +66,7 @@ relates_to:
 
 ## Fight Moves & Upcoming Pathfinding (Designed)
 
-Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; leaping by itself, damage, stun and throw, drops, sounds, and natural Guardian placement are not built:
+Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; damage, stun and throw, drops, sounds, and natural Guardian placement are not built:
 
 - **Antler gore:** While sprinting within 5 blocks of a player, lowers head to gore, knocking back and stunning.
 - **Grab & wall-throw:** At close range (non-sprinting or after a gore), grabs the player one-handed, lifts, paths to the nearest 3+ block wall or tree, and hurls them into it. (Dedicated head/shoulder hit parts planned alongside gore.)
@@ -74,7 +75,7 @@ Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clip
 ## Open Questions
 
 - Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
-- Leap, climb and combat decisions by itself (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
+- Climb and combat decisions by itself, and way-finding that looks for a take-off beside its line (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
 
 ## Sources
 
