@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Instinct creature tree",
+  "description": "A creature's whole behaviour (Instinct, format 1; suite/instinct/docs/writing-a-creature.md). The schema says the shape; the checker (node tools/instinct.js check) says the rest: names, types, units, ways out, and what way-finding needs answered.",
+  "type": "object",
+  "required": ["format", "start", "facts", "states"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The format: 1." },
+    "creature": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The entity this tree is for, namespace:path." },
+    "says": { "type": "string", "minLength": 1, "description": "One line in plain words." },
+    "body": { "type": "string", "minLength": 1, "description": "The body file beside it: paces, boxes, clips with their lengths and marks." },
+    "area": {
+      "type": "object",
+      "description": "Only for one that guards a place and never leaves it: radius round its home, and under (it lives on the surface) or free (it lives below), in blocks.",
+      "required": ["radius"],
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/fixed" },
+        "under": { "$ref": "#/$defs/fixed" },
+        "free": { "$ref": "#/$defs/fixed" }
+      }
+    },
+    "comes_back": { "enum": ["as_it_was", "fresh"], "description": "fresh: after its land was unloaded it begins at start, whole, where it last stood well." },
+    "start": { "$ref": "#/$defs/stateName" },
+    "numbers": {
+      "type": "object",
+      "description": "What the author may turn, each with what it changes.",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "says"],
+        "additionalProperties": false,
+        "properties": {
+          "value": { "type": "number" },
+          "says": { "type": "string", "minLength": 1 },
+          "unit": { "$ref": "#/$defs/unit" }
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "description": "What it knows, each of a type from the shelf (node tools/instinct.js shelf) or a declarations file, with that type's settings.",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "description": "What it keeps, set on entering states.",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["is", "says"],
+        "additionalProperties": false,
+        "properties": {
+          "is": { "enum": ["number", "yesno", "creature", "place", "crossing"] },
+          "says": { "type": "string", "minLength": 1 },
+          "unit": { "$ref": "#/$defs/unit" },
+          "start": { "description": "Its value before anything sets it: 0, no, or nobody when left out." }
+        }
+      }
+    },
+    "anytime": { "type": "array", "items": { "$ref": "#/$defs/door" }, "description": "Doors asked in every state, before any other." },
+    "states": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Every state, by its full name: hunt.sprint lies inside hunt.",
+      "propertyNames": { "$ref": "#/$defs/stateName" },
+      "additionalProperties": { "$ref": "#/$defs/state" }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "stateName": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$" },
+    "unit": { "enum": ["blocks", "ticks", "degrees", "share", "half_hearts", "light", "speed"] },
+    "condition": { "type": "string", "minLength": 1, "description": "Text, as you would say it: gap < 5 and not steep." },
+    "number": { "anyOf": [{ "type": "number" }, { "type": "string", "minLength": 1 }], "description": "A number, or a text worked out each tick." },
+    "fixed": { "anyOf": [{ "type": "number" }, { "type": "string", "minLength": 1 }], "description": "A number, or a text of the file's own numbers, worked out once when the file loads." },
+    "door": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["to"],
+          "additionalProperties": false,
+          "properties": { "to": { "$ref": "#/$defs/stateName" }, "when": { "$ref": "#/$defs/condition" } }
+        },
+        {
+          "type": "object",
+          "required": ["pick", "of"],
+          "additionalProperties": false,
+          "properties": {
+            "pick": { "enum": ["best", "odds"] },
+            "when": { "$ref": "#/$defs/condition" },
+            "of": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["to"],
+                "additionalProperties": false,
+                "properties": {
+                  "to": { "$ref": "#/$defs/stateName" },
+                  "when": { "$ref": "#/$defs/condition" },
+                  "score": { "$ref": "#/$defs/number" },
+                  "odds": { "$ref": "#/$defs/number" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "doors": { "anyOf": [{ "$ref": "#/$defs/stateName" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/door" } }] },
+    "state": {
+      "type": "object",
+      "required": ["says"],
+      "additionalProperties": false,
+      "properties": {
+        "says": { "type": "string", "minLength": 1 },
+        "needs": { "$ref": "#/$defs/condition" },
+        "rest": { "$ref": "#/$defs/fixed" },
+        "set": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": ["string", "number"] } },
+        "while": { "type": "object", "description": "What holds as long as the state does: aspects from the shelf." },
+        "do": { "type": "array", "items": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string", "minLength": 1 } } } },
+        "start": { "$ref": "#/$defs/doors" },
+        "go": { "type": "array", "items": { "$ref": "#/$defs/door" } },
+        "ignores": { "type": "array", "items": { "$ref": "#/$defs/stateName" }, "uniqueItems": true },
+        "commits": { "type": "boolean" },
+        "stays": { "type": "boolean" },
+        "most": { "$ref": "#/$defs/fixed" },
+        "then": { "$ref": "#/$defs/doors" },
+        "otherwise": { "$ref": "#/$defs/stateName" }
+      }
+    }
+  }
+}
