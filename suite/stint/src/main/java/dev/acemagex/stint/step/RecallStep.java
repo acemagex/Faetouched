@@ -137,7 +137,9 @@ public final class RecallStep implements StepType<RecallStep.Settings, CompoundT
     /** 0.6.0: whether the outline's colour is {@code "flash"}: drawn in each flash's own colour. */
     static boolean outlineFlash(final StepSettings in) {
         if (!in.json().has("outline") || !in.json().get("outline").isJsonObject()) return false;
-        final com.google.gson.JsonElement c = in.json().getAsJsonObject("outline").get("colour");
+        // an outline that gives both spellings is refused where it is read (outline)
+        final com.google.gson.JsonElement c = dev.acemagex.heddle.api.Spelling.settle(in.json().getAsJsonObject("outline"), OUTLINE_KEYS).result()
+                .map(o -> o.get("colour")).orElse(null);
         return c != null && c.isJsonPrimitive() && c.getAsJsonPrimitive().isString() && "flash".equals(c.getAsString());
     }
 

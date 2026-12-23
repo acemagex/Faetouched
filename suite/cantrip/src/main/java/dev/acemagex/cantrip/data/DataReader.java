@@ -19,6 +19,7 @@ import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.DataFormat;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.Spelling;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -255,7 +256,7 @@ public final class DataReader {
                     }
                     cur = entry;
                     try {
-                        final JsonObject o = entry.json.getAsJsonObject();
+                        final JsonObject o = Spelling.settle(entry.json.getAsJsonObject(), KEYS.get(kind)).getOrThrow(DataReader::bad);
                         final DataResult<Integer> format = FORMATS.get(kind).check(o, entry.id);
                         if (format.error().isPresent()) {
                             throw bad(withoutFile(format.error().get().message(), entry.id));
@@ -1349,7 +1350,8 @@ public final class DataReader {
             final List<Defs.Behaviour> behaviours = new ArrayList<>();
             if (o.has("behaviours")) {
                 for (final JsonElement x : array(o.get("behaviours"), "behaviours")) {
-                    final JsonObject settings = obj(x, "behaviours").deepCopy();
+                    // only the one key that is Cantrip's: the rest are the behaviour's own
+                    final JsonObject settings = Spelling.settle(obj(x, "behaviours").deepCopy(), List.of("behaviour")).getOrThrow(DataReader::bad);
                     final ResourceLocation behaviour = id(need(settings, "behaviour"), "behaviours.behaviour");
                     settings.remove("behaviour");
                     behaviours.add(new Defs.Behaviour(behaviour, settings));

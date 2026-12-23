@@ -72,7 +72,7 @@ final class TestDraw {
     }
 
     void register(final CommandDispatcher<CommandSourceStack> d) {
-        dev.acemagex.heddle.command.CommandPaths.underTest(d, 0, "heddledraw", Commands.literal("draw")
+        dev.acemagex.heddle.command.CommandPaths.underTest(d, 0, Commands.literal("draw")
                 .then(Commands.literal("here").executes(c -> here(c, false, true)))
                 .then(Commands.literal("trace").executes(c -> here(c, true, true)))
                 .then(Commands.literal("entity").executes(this::entity))

@@ -1,6 +1,6 @@
 ---
 title: "Heddle Architecture & Settled Invariants"
-summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.20.0."
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.21.0."
 kind: spec
 status: active
 updated: 2026-12-20
@@ -9,7 +9,7 @@ covers:
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.20.0`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.21.0`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 
@@ -17,7 +17,10 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.20.0`, netwo
 - **Dependency rule:** Every suite mod depends on Heddle (system mods may additionally depend on Stint; standalone mods depend on none). Heddle defines the question; the owning mod registers the answer. Compatibility modules treat every optional mod as optional and live strictly under `compat/<mod>/`.
 - **Public API boundary:** Only `dev.acemagex.heddle.api` (and `api.client`) is public. Everything else is internal and may change between releases. `HeddleApi.install(Services)` validates its caller by module and package.
 - **Data versioning & settings:** Every suite data file carries an integer `"format"` version checked via `DataFormat`. Pack-specific tuning parameters (client timing bounds, held-site caps, margins, visual fallbacks) are config settings, never hardcoded pack preferences.
-- **No chunk store:** Suite blocks use non-ticking block entities settled on load or interaction; state attached to third-party blocks lives in saved data.
+- **Where placed state lives:** three homes, by what the state is.
+  - A suite mod's own block keeps its state in its **block entity**, non-ticking and settled on load or interaction.
+  - Many small records on blocks that are not ours (gas cells, veins, a block's qualia) sit in a **chunk attachment**: they load, save and go with their chunk, and nothing reads them while it is away. Lode's veins do this.
+  - A short list that must be walked while its chunks are unloaded (held sites, stint records) is **saved data**: on its level, or in the overworld's when one list serves every dimension, as Stint's records do.
 
 ## Registries & Rule Evaluation
 
@@ -66,12 +69,11 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 
 | Status | Services |
 |---|---|
-| **Built (`0.2.0`–`0.20.0`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block_blob`, `zone`, `entity`), `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
+| **Built (`0.2.0`–`0.21.0`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
 | **Planned (deferred to first caller)** | Rule-watch server-to-client service; chunk-hold ticking tickets (Phase 3a); game/day clocks & synced curves (Phase 3b); station hold & station stint contract (Phase 4); assembled-tool sub-stack inspection (Phase 5); rooms & fields (when first profession needs them) |
 
 ## Open Items
 
-- **Knack non-blocking asks:** Optional owner note on `Activity.end`; client-safe item ID/tag condition; flag declaring a condition reads stack-only; chunked `SyncChannel` transfer above the `1,000,000`-byte ceiling.
-- **Spelling tolerance:** Codec helper accepting American and British spellings in mod data files (rejecting both together) — tracked for the first mod that introduces colour keys.
+- **Large sync values:** chunked `SyncChannel` transfer above the `1,000,000`-byte ceiling (nothing comes near it).
 - **Unitless numbers:** Whether quantities ever need unit tagging to prevent comparing mismatched domains.
 - **Visual tuning toggles:** Author playtest choice on `FaceOutline` `flatJoins` vs `FACING` edges and planing options (held-button pace, exposed-only vs full slice, ruin policy).

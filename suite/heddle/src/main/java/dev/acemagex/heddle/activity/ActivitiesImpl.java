@@ -125,7 +125,7 @@ public final class ActivitiesImpl implements Activities {
         if (kind == null) return refused("heddle.activity.unknown_kind", request.kind().toString());
         if (kind.rules().survivalOnly() && player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL) return refused("heddle.activity.not_survival");
         final ActivitySet set = set(player);
-        final ActivitySet.Begin b = set.begin(kind, request.key(), request.anchor(), request.endsAt(), clock(player));
+        final ActivitySet.Begin b = set.begin(kind, request.key(), request.anchor(), request.endsAt(), request.idleTicks(), request.maxDistance(), clock(player));
         switch (b.status()) {
             case ALREADY_RUNNING -> {
                 return new Begun.AlreadyRunning(handle(player, b.activity()));
@@ -345,11 +345,11 @@ public final class ActivitiesImpl implements Activities {
         tell(player, events);
     }
 
-    void end(final UUID player, final ActivitySet.Live a, final EndReason reason) {
+    void end(final UUID player, final ActivitySet.Live a, final EndReason reason, @Nullable final String note) {
         final ActivitySet set = sets.get(player);
         final ServerPlayer p = a.handle instanceof Handle h ? h.player() : null;
         if (set == null || p == null) return;
-        final List<ActivitySet.Event> events = set.end(a, reason, clock(p));
+        final List<ActivitySet.Event> events = set.end(a, reason, note, clock(p));
         if (events.isEmpty()) return;
         save(p, set);
         tell(p, events);
@@ -363,7 +363,7 @@ public final class ActivitiesImpl implements Activities {
         for (final ActivitySet.Event e : events) {
             final Activity a = handle(player, e.activity());
             final Optional<Activity> by = e.by() == null ? Optional.empty() : Optional.of(handle(player, e.by()));
-            final ActivityChange change = new ActivityChange(player, a, by, Optional.ofNullable(e.reason()));
+            final ActivityChange change = new ActivityChange(player, a, by, Optional.ofNullable(e.reason()), Optional.ofNullable(e.note()));
             final ActivityObserver o = observer;
             if (o != null) {
                 switch (e.type()) {
@@ -481,7 +481,13 @@ public final class ActivitiesImpl implements Activities {
 
         @Override
         public void end() {
-            if (live.running()) owner.end(uuid, live, EndReason.OWNER);
+            if (live.running()) owner.end(uuid, live, EndReason.OWNER, null);
+        }
+
+        @Override
+        public void end(final String note) {
+            Objects.requireNonNull(note, "note");
+            if (live.running()) owner.end(uuid, live, EndReason.OWNER, note);
         }
 
         @Override

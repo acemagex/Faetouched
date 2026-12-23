@@ -39,10 +39,11 @@ side="BOTH"
 # 0.10.0 since Stint 0.2.0, whose client halves draw on Heddle's scenes, picks and effect slot (api-sketch-0.2.md, section 2);
 # 0.18.1 since Stint 0.9.0: before it a zone watch could keep its chunks loaded, so a live session's zone might never unload (B-202);
 # 0.19.0 since Stint 0.12.1: the chiselled line darkens its rock (Blend.DARKEN), and a ribbon that turns straight back keeps its width (B-218);
-# 0.20.0 since Stint 0.13.0: the darkening may be uneven (Drawing.Mark's grain, B-223).
+# 0.20.0 since Stint 0.13.0: the darkening may be uneven (Drawing.Mark's grain, B-223);
+# 0.21.0 since Stint 0.13.1: keys in either spelling (Spelling, issue 40).
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.20,)"
+versionRange="[0.21,)"
 ordering="AFTER"
 side="BOTH"
