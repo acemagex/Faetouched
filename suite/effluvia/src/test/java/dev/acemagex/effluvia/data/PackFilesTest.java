@@ -2,6 +2,7 @@ package dev.acemagex.effluvia.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
@@ -35,7 +36,9 @@ class PackFilesTest {
     @BeforeAll
     static void read() throws IOException {
         tables = json(Path.of(System.getProperty("effluvia.traces"), "tables.json")).getAsJsonObject();
-        final Path pack = Path.of(System.getProperty("effluvia.pack"));
+        final String folder = System.getProperty("effluvia.pack");
+        assertNotNull(folder, "the pack's gas files are missing: no folder in minecraft/kubejs/data holds an effluvia folder. A copy of suite/ needs minecraft/kubejs/data beside it");
+        final Path pack = Path.of(folder);
         prefix = pack.getParent().getFileName() + ":";
         final Map<String, Map<String, JsonElement>> files = new HashMap<>();
         try (Stream<Path> all = Files.walk(pack)) {
