@@ -19,7 +19,7 @@ Knack gives Heddle six rule types, so a pack's data, a stint's step, a loot tabl
 | `knack:running` | condition | `knack` | Whether the actor has an unpaused run of that knack | No |
 | `knack:charge` | quantity | `knack` | The knack's behaviour's charge for the actor (the ramp's multiplier, the burst's share of time left); 0 with no actor or no such knack | No |
 | `knack:grant` | outcome | `knack` (required), `slot`, `fixed` (default false), `replace` (default false) | Each item output, as a copy with the knack conferred in that slot (left out: the first conferred slot that allows it) | No |
-| `knack:remove` | outcome | `slot` or `knack`, `force` (default false) | Each item output, as a copy without that conferred knack (a fixed one only with `force`) | No |
+| `knack:remove` | outcome | `slot` or `knack`, `force` (default false) | Each item output, as a copy without the slot's conferred knack, or without that knack in any conferred slot (a fixed one only with `force`) | No |
 | `knack:swap` | outcome | `slot` (required), `to`: `"next"` (default), `"previous"` or a knack ID | Each item output, as a copy with the slot's knack moved along the slot's list, cycling; an empty slot takes the first | No |
 
 **Where a knack is left out:** in `knack:running` and `knack:charge`, inside a knack file it means that file's knack (Knack fills it in when the file loads); elsewhere, the knack in the active slot of the context's item, or, with no item but an actor, of the actor's main hand.

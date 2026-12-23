@@ -238,17 +238,17 @@ public final class KnackRules {
         return Optional.of(before.with(slot.get().id(), new KnackSlots.Conferred(s.knack(), s.fixed())));
     }
 
-    /** knack:remove: by slot, or the first slot holding the knack; a fixed one only with force. */
+    /** knack:remove: by slot, or by knack from every slot holding it; a fixed one only with force. */
     static Optional<KnackSlots> remove(final Remove s, final KnackSlots before, final List<ResourceLocation> takenOff) {
-        Optional<String> slot = s.slot();
-        if (slot.isEmpty()) {
-            slot = before.slots().entrySet().stream().filter(e -> e.getValue().knack().equals(s.knack().orElseThrow())).map(java.util.Map.Entry::getKey).findFirst();
+        KnackSlots after = before;
+        for (final java.util.Map.Entry<String, KnackSlots.Conferred> e : before.slots().entrySet()) {
+            final KnackSlots.Conferred held = e.getValue();
+            final boolean named = s.slot().isPresent() ? s.slot().get().equals(e.getKey()) : held.knack().equals(s.knack().orElseThrow());
+            if (!named || (held.fixed() && !s.force())) continue;
+            if (!takenOff.contains(held.knack())) takenOff.add(held.knack());
+            after = after.without(e.getKey());
         }
-        if (slot.isEmpty()) return Optional.empty();
-        final Optional<KnackSlots.Conferred> held = before.get(slot.get());
-        if (held.isEmpty() || (held.get().fixed() && !s.force())) return Optional.empty();
-        takenOff.add(held.get().knack());
-        return Optional.of(before.without(slot.get()));
+        return after.equals(before) ? Optional.empty() : Optional.of(after);
     }
 
     /** knack:swap: the slot's knack moved along its list; a fixed one left. */

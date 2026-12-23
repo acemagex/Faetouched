@@ -70,6 +70,22 @@ class OutcomesTest {
     }
 
     @Test
+    void removeByKnackTakesItOffEverySlotThatHoldsIt() {
+        final KnackRules.Remove remove = KnackRules.Remove.parse(TestEnv.json("{ \"knack\": \"mypack:a\" }")).getOrThrow();
+        final KnackSlots two = KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, false)).with("left", new KnackSlots.Conferred(B, false))
+                .with("side", new KnackSlots.Conferred(A, false));
+        final List<ResourceLocation> off = new ArrayList<>();
+        final KnackSlots after = KnackRules.remove(remove, two, off).orElseThrow();
+        assertEquals(KnackSlots.EMPTY.with("left", new KnackSlots.Conferred(B, false)), after, "a copy without that knack (docs/rules.md)");
+        assertEquals(List.of(A), off, "taken off, told once");
+        // a fixed one stays without force, and does not shield the other
+        final KnackSlots fixedFirst = KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)).with("side", new KnackSlots.Conferred(A, false));
+        assertEquals(KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)), KnackRules.remove(remove, fixedFirst, new ArrayList<>()).orElse(fixedFirst));
+        final KnackRules.Remove force = KnackRules.Remove.parse(TestEnv.json("{ \"knack\": \"mypack:a\", \"force\": true }")).getOrThrow();
+        assertTrue(KnackRules.remove(force, fixedFirst, new ArrayList<>()).orElseThrow().isEmpty(), "with force every one goes");
+    }
+
+    @Test
     void swapLeavesAFixedKnack() {
         final List<ResourceLocation> off = new ArrayList<>();
         final KnackRules.Swap next = KnackRules.Swap.parse(TestEnv.json("{ \"slot\": \"active\" }")).getOrThrow();
