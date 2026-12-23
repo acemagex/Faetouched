@@ -17,9 +17,10 @@
 //
 // Whole: one place in one queue for every slot at once, for work that must run alone (a timed run, a scripted client).
 // Runs and builds already waiting go first, running ones finish, later ones wait. It waits while a Minecraft client runs
-// outside the slots, up to --wait <min> (default 60; --no-wait: exit 2). It prints one line when it holds everything and
+// outside the slots or a server is held (hold), up to --wait <min> (default 60; --no-wait: exit 2). It prints one line when it holds everything and
 // one when it lets go: when its command ends, after --minutes (counted from then), when its stop file appears (the first
-// line names it), or on Ctrl+C. The last three end the command and what it started. A run, bare run or build that the
+// line names it), or on Ctrl+C. The last three end the command and what
+// it started (not a program whose own parent has ended, as after `start`). A run, bare run or build that the
 // command starts works in the turn's own slots. Without a command it holds until the time or the stop file. If this
 // process is killed the slots are free at once, but its command may run on. Exit: the command's own code; 1 if the time
 // or the stop file ended it; 2 if it never held the computer. A script that needs the computer to itself is started
@@ -2856,11 +2857,18 @@ async function wholeCommand(opts) {
     let closed = Promise.resolve();
     if (opts.run) {
       const env = Object.assign({}, process.env, { [slots.WHOLE_ENV]: turn.id, [slots.BUILD_ENV]: 'whole' });
-      child = spawn(opts.run[0], opts.run.slice(1), { stdio: 'inherit', env, detached: process.platform !== 'win32' });
-      closed = new Promise((r) => {
+      const failed = (e) => {
+        child = null;
+        end({ why: `its command could not start (${e.message}; a .bat or .cmd needs cmd /c before it)`, code: 2 });
+      };
+      try {
+        child = spawn(opts.run[0], opts.run.slice(1), { stdio: 'inherit', env, detached: process.platform !== 'win32' });
+      } catch (e) {
+        failed(e); // a .bat or .cmd is refused at once (EINVAL)
+      }
+      if (child) closed = new Promise((r) => {
         child.on('error', (e) => {
-          child = null;
-          end({ why: `its command could not start (${e.message}; a .bat or .cmd needs cmd /c before it)`, code: 2 });
+          failed(e);
           r();
         });
         child.on('exit', (code, signal) => {

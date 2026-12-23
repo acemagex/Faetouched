@@ -200,6 +200,7 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     (await w2).release();
     // a client that a slot's holder started, and a dedicated server, are not listed
     const locks = [{ slot: 'pack-1', toolPid: 4001 }];
+    for (const c of ['javaw -Xmx8G -cp D:/PrismLauncher/jars/NewLaunch.jar org.prismlauncher.EntryPoint', 'java net.neoforged.fml.startup.Client']) assert.strictEqual(s.clientsOutside([java(6005, c)], []).length, 1, c);
     const procs = [node(4001), { pid: 6000, ppid: 4001, name: 'cmd.exe', cmd: 'cmd /c gradlew' }, java(6001, CLIENT, 6000), java(6002, 'java @libraries/net/neoforged/neoforge/21.1.265/win_args.txt --launchTarget neoforgeserver'), java(6003, CLIENT, 6003)];
     assert.deepStrictEqual(s.clientsOutside(procs, locks).map((p) => p.pid), [6003]);
   });
@@ -215,6 +216,26 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     assert.match(e.said.join('\n'), /pid 4001 holds a slot and waits for another/);
     e.end(4001);
     e.end(4002);
+    (await w).release();
+  });
+
+  await test('a run under a slot\'s holder, through a shell, is not held up by a turn', async () => {
+    const e = setUp([node(4001), { pid: 4002, ppid: 4001, name: 'bash.exe', cmd: 'bash x.sh' }]);
+    e.list[0].ppid = 4002;
+    lock(e.scratch, 'pack-1', 4001);
+    ticket(e.scratch, 'whole', 4001, Date.now() - 1000);
+    (await run(e, 'bare', { wait: undefined, noWait: true })).release();
+  });
+
+  await test('a held server, and a run that would lack memory on an empty machine, do not make a turn idle the rest', async () => {
+    const e = setUp([node(4001), node(4002)]);
+    lock(e.scratch, 'pack-1', 4001, { command: 'hold' });
+    const w = whole(e, 'quiet');
+    await until('it waits for the hold', () => e.said.some((x) => /a held server is up/.test(x)));
+    assert.strictEqual(locksIn(e.scratch).length, 1);
+    (await run(e, 'build', { wait: undefined, noWait: true })).release();
+    put(path.join(e.scratch, 'slots', 'queue', 'pack-000000000000001-4002-aaaaaa.json'), { toolPid: 4002, needGb: 40 });
+    e.end(4001);
     (await w).release();
   });
 
@@ -261,10 +282,18 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     a.release();
     (await run(inner, 'bare', { wait: undefined, noWait: true })).release();
     t.release();
-    assert.deepStrictEqual(locksIn(e.scratch), []);
     b.update({ serverPid: 7002 });
+    const kept = locksIn(e.scratch);
+    assert.deepStrictEqual(kept.map((x) => [x.slot, x.command, x.toolPid, x.serverPid, x.whole, x.borrower]), [['bare-2', 'run', process.pid, 7002, undefined, undefined]], 'a run that outlives its turn keeps its slot');
     b.release();
-    assert.deepStrictEqual(locksIn(e.scratch), [], 'a run that outlives its turn puts no lock back');
+    assert.deepStrictEqual(locksIn(e.scratch), []);
+    // the same when the turn's process was killed: the lock passes to the run, and the turn counts as ended
+    e.list.push(node(4005));
+    lock(e.scratch, 'bare', 4001, { command: 'whole', whole: '4001-x', borrower: 4005, borrowed: { command: 'run', what: 'inner' } });
+    assert.deepStrictEqual(s.liveLocks(e.scratch, e.list, () => {}).map((x) => [x.slot, x.toolPid, x.what, x.whole]), [['bare', 4005, 'inner', undefined]]);
+    e.end(4005);
+    fs.utimesSync(s.lockFile(e.scratch, 'bare'), new Date(0), new Date(0));
+    assert.deepStrictEqual(s.liveLocks(e.scratch, e.list, () => {}), []);
     const after = await run(inner, 'bare');
     assert.ok(!after.lock.whole);
     after.release();
@@ -299,16 +328,20 @@ cp.spawnSync = (cmd, args, o) => {
 
   await test('whole: one line when it holds everything, one when it lets go; its command runs in between and gives the exit code', async () => {
     const scratch = tmp();
-    const code = `const fs=require('fs');const n=fs.readdirSync(process.argv[1]).filter(f=>/(lock|build)\\.json$/.test(f)).length;require(process.argv[2]).withBuildSlot('b',a=>console.log('SLOTS '+n+' build args '+a.length),{scratch:process.argv[3]});process.exit(7)`;
+    const code = `const fs=require('fs');const n=fs.readdirSync(process.argv[1]).filter(f=>/(lock|build)\\.json$/.test(f)).length;require(process.argv[2]).withBuildSlot('b',a=>console.log('SLOTS '+n+' build args '+a),{scratch:process.argv[3],freemem:()=>20,totalmem:()=>31});process.exit(7)`;
     const c = start(scratch, ['--what', 'a test', '--minutes', '1', '--', process.execPath, '-e', code, path.join(scratch, 'slots'), path.join(__dirname, 'headless-slots.js'), scratch]);
     assert.strictEqual(await c.done, 7, c.text);
     once(c.text, /WHOLE COMPUTER HELD since .* for up to 1 min: a test/g);
     once(c.text, /WHOLE COMPUTER LET GO after .* its command ended \(exit code 7\)/g);
-    assert.match(c.text, /HELD[^]*SLOTS 8 build args 0[^]*LET GO/);
+    assert.match(c.text, /HELD[^]*SLOTS 8 build args -Dfaetouched\.build=build-1[^]*LET GO/);
     assert.deepStrictEqual(locksIn(scratch), []);
     const bad = start(scratch, ['--what', 'x', '--minutes', '1', '--', 'no-such-program-here']);
     assert.strictEqual(await bad.done, 2);
-    assert.match(bad.text, /could not start/);
+    assert.match(bad.text, /LET GO .*could not start/);
+    fs.writeFileSync(path.join(scratch, 'slots', 'x.cmd'), 'exit 0');
+    const cmd = start(scratch, ['--what', 'x', '--minutes', '1', '--', path.join(scratch, 'slots', 'x.cmd')]);
+    assert.strictEqual(await cmd.done, 2);
+    assert.match(cmd.text, /LET GO .*could not start/);
     for (const args of [['--minutes', '1'], ['--what', 'x'], ['--what', 'x', '--minutes', '999'], ['--what', 'x', '--minutes', '1', '--']]) assert.strictEqual(await start(scratch, args).done, 2, args.join(' '));
   });
 
@@ -316,7 +349,7 @@ cp.spawnSync = (cmd, args, o) => {
     for (const by of ['time', 'file']) {
       const scratch = tmp();
       const pidFile = path.join(scratch, 'slots', 'grandchild.txt');
-      const code = `const g=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});require('fs').writeFileSync(process.argv[1],String(g.pid));setInterval(()=>{},1000)`;
+      const code = `const g=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',detached:process.platform==='win32'});require('fs').writeFileSync(process.argv[1],String(g.pid));setInterval(()=>{},1000)`;
       const c = start(scratch, ['--what', by, '--minutes', by === 'time' ? '0.05' : '5', '--', process.execPath, '-e', code, pidFile]);
       await until('the command runs', () => fs.existsSync(pidFile) && fs.readFileSync(pidFile, 'utf8'));
       const grandchild = Number(fs.readFileSync(pidFile, 'utf8'));

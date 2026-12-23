@@ -66,7 +66,8 @@ const SLOT_MARKER = 'faetouched.slot'; // -Dfaetouched.slot=<slot> on every serv
 const SERVER_ARGS = /libraries[\\/]net[\\/]neoforged[\\/]neoforge[\\/][^\\/\s]+[\\/](win|unix)_args\.txt/i;
 const LOCK_FILE = /\.(lock|build)\.json$/;
 const TOOL_LINE = /headless-test\.js/;
-const CLIENT_LINE = /forgeclient|--assetIndex/i; // a Minecraft client's command line
+// A Minecraft client's command line. Prism gives the game its arguments through stdin, so there only the launcher shows.
+const CLIENT_LINE = /forgeclient|--assetIndex|fml\.startup\.client|NewLaunch\.jar|org\.prismlauncher\./i;
 const WHOLE_ENV = 'FAETOUCHED_WHOLE_TURN'; // the id of the whole turn whose command this process runs under
 const WHOLE_LAST = 'whole-last.json';
 
@@ -107,11 +108,11 @@ function slotNames(kind, settings) {
 
 // ---------------------------------------------------------------- processes
 
-// Java, node and cmd processes (gradlew.bat runs in a cmd) with their parents, command lines and the memory they hold
-// ({ pid, ppid, name, cmd, memGb }, memGb from the working set). Throws if they can't be listed.
+// Every process with its parent, command line and the memory it holds ({ pid, ppid, name, cmd, memGb }, memGb from the
+// working set): all of them, since a chain of parents may pass through any shell. Throws if they can't be listed.
 function listProcesses() {
   if (process.platform === 'win32') {
-    const script = "Get-CimInstance Win32_Process -Filter \"Name='java.exe' OR Name='javaw.exe' OR Name='node.exe' OR Name='cmd.exe'\" | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
+    const script = "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
     const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`Get-CimInstance failed (exit ${r.status}): ${(r.stderr || '').trim().slice(0, 200)}`);
     const text = (r.stdout || '').trim();
@@ -121,14 +122,14 @@ function listProcesses() {
   }
   const r = spawnSync('ps', ['-axo', 'pid=,ppid=,rss=,args='], { encoding: 'utf8', maxBuffer: 1 << 26 });
   if (r.status !== 0) throw new Error(`ps failed (exit ${r.status})`);
-  return r.stdout.split('\n').filter((l) => /java|node/.test(l)).map((l) => {
+  return r.stdout.split('\n').map((l) => {
     const m = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/.exec(l);
-    return m ? { pid: Number(m[1]), ppid: Number(m[2]), name: /java/.test(m[4]) ? 'java' : 'node', cmd: m[4], memGb: Number(m[3]) / 2 ** 20 } : null;
+    return m ? { pid: Number(m[1]), ppid: Number(m[2]), name: /java/.test(m[4]) ? 'java' : /node/.test(m[4]) ? 'node' : 'other', cmd: m[4], memGb: Number(m[3]) / 2 ** 20 } : null;
   }).filter(Boolean);
 }
 
 // Locks with heldGb, the memory each one's server holds now.
-const withHeld = (locks, processes) => locks.map((l) => Object.assign({}, l, { heldGb: l.build ? treeGb(processes, [l.toolPid, ...wrappers(l, processes).map((p) => p.pid)]) : heldGb(processes, l.serverPid) }));
+const withHeld = (locks, processes) => locks.map((l) => Object.assign({}, l, { heldGb: l.build ? treeGb(processes, [l.borrower || l.toolPid, ...wrappers(l, processes).map((p) => p.pid)]) : heldGb(processes, l.serverPid) }));
 
 // The memory the Java processes among and under these pids hold now.
 function treeGb(processes, roots) {
@@ -157,7 +158,7 @@ function heldGb(processes, pid) {
 function runsAs(processes, pid, test) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   const p = processes.find((x) => x.pid === pid);
-  if (!p) return false;
+  if (!p || (p.name && !/^(javaw?|node|cmd)(\.exe)?$/i.test(p.name))) return false; // another program that got the pid
   return p.cmd === null || p.cmd === undefined ? true : test(String(p.cmd));
 }
 
@@ -247,13 +248,26 @@ function liveLocks(scratch, processes, log, listedAt) {
       log(`note: removed ${f}, which could not be read twice (${lock.unreadable})`);
       continue;
     }
-    if (lockAlive(lock, processes) || newerThanList(file, listedAt)) out.push(Object.assign({ slot }, lock));
+    if (lock.whole && lent(lock, processes) && !runsAs(processes, lock.toolPid, isTool(lock)) && !newerThanList(file, listedAt)) {
+      const own = handOver(lock); // its whole turn was killed, the run inside it was not
+      fs.writeFileSync(file, `${JSON.stringify(own, null, 2)}\n`);
+      out.push(own);
+    } else if (lockAlive(lock, processes) || newerThanList(file, listedAt)) out.push(Object.assign({ slot }, lock));
     else {
       fs.rmSync(file, { force: true });
       log(`note: removed a stale lock on slot ${slot} (its ${lock.command || 'run'}, tool pid ${lock.toolPid}${lock.serverPid ? `, server pid ${lock.serverPid}` : ''}, since ${lock.started}, has ended)`);
     }
   }
   return out;
+}
+
+// Whether a run inside a whole turn works in this slot now: its process, or the server it started, still runs.
+const lent = (l, processes) => Boolean(l.borrower) && (processes ? processes.some((p) => p.pid === l.borrower) || runsAs(processes, l.serverPid, (c) => SERVER_ARGS.test(c)) : pidAlive(l.borrower) || pidAlive(l.serverPid));
+
+// The lock of a run that outlives the whole turn it began in: its own from now on.
+function handOver(l) {
+  const { whole, collecting, borrower, borrowed, ...rest } = l;
+  return Object.assign(rest, borrowed, { toolPid: borrower });
 }
 
 function describeLock(l) {
@@ -276,6 +290,11 @@ function withMutex(scratch, fn, deps = {}) {
       fs.writeFileSync(file, `${JSON.stringify({ pid: process.pid, mark, at: now() })}\n`, { flag: 'wx' });
       break;
     } catch (e) {
+      // Windows answers EPERM for a moment while another process removes the file.
+      if (['EPERM', 'EACCES', 'EBUSY'].includes(e.code) && now() - started < 10000) {
+        spinWait(25);
+        continue;
+      }
       if (e.code !== 'EEXIST') throw e;
       // The file's identity first (B-144), then its content, so a takeover can tell the file it judged from a new one.
       let st;
@@ -573,7 +592,8 @@ function* slotSteps(opts, want, deps) {
 //   - runs and builds that queued before it, or that were waiting when the last whole turn ended, go first (goesBefore);
 //     later ones wait until it has had its turn (wholeAhead);
 //   - while it collects it takes each slot that comes free, since older copies of this tool know nothing of its ticket
-//     but do respect a lock. It gives them all back while a Minecraft client runs outside the slots, or while a program
+//     but do respect a lock. It gives them all back while a Minecraft client runs outside the slots, while a server is
+//     held for a person (hold), or while a program
 //     holds a slot and queues for another (an older script taking slots one by one);
 //   - the locks' "started" is set on all of them together, once it holds everything.
 // Older copies drop a lock whose process does not name headless-test.js, so acquireAll refuses to run in any other
@@ -615,6 +635,9 @@ function lastWholeEnd(scratch, locks, now) {
   return ended;
 }
 
+// A held server is up for hours, for a person: a whole turn waits for it to end without holding anything up.
+const isHold = (l) => l.command === 'hold';
+
 const goesBefore = (ticketFile, wholeFile, lastEnd) => ticketTime(ticketFile) < Math.max(ticketTime(wholeFile), lastEnd);
 
 // The whole turn a run or build waits behind, or null.
@@ -623,7 +646,7 @@ function wholeAhead({ scratch, ticket, locks, procs, listedAt, now }) {
   if (!front) return null;
   if (partHolders([{ toolPid: process.pid }], locks, procs).length) return null; // it runs under a slot's holder, who waits for it
   if (locks.some((l) => l.whole && l.whole === front.id)) return front; // it has begun to collect
-  if (clientsOutside(procs, locks).length) return null; // it can't start now, so nothing waits for it
+  if (clientsOutside(procs, locks).length || locks.some(isHold)) return null; // it can't start now, so nothing waits for it
   return goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now)) ? null : front;
 }
 
@@ -636,6 +659,7 @@ async function acquireAll(opts, want, deps = {}) {
   const now = deps.now || Date.now;
   const sleep = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const processes = deps.processes || listProcesses;
+  const freemem = deps.freemem || (() => os.freemem() / 2 ** 30);
   if (!TOOL_LINE.test(deps.commandLine || process.argv.join(' '))) throw new Error('the whole computer is taken with: node tools/headless-test.js whole --what "<why>" --minutes <n> -- <command> (older copies of the tool drop the locks of any other program)');
   if ((deps.env || process.env)[WHOLE_ENV]) throw new Error('this already runs inside a whole turn: a second one would wait for the first for ever');
   if (!deps.manyRuns && heldHere(scratch)) throw new Error('this process already holds a slot: let it go before taking the whole computer');
@@ -649,7 +673,9 @@ async function acquireAll(opts, want, deps = {}) {
   const giveBack = () => {
     for (const n of names) {
       const l = readTwice(lockFile(scratch, n));
-      if (l && l.whole === id) fs.rmSync(lockFile(scratch, n), { force: true });
+      if (!l || l.whole !== id) continue;
+      if (lent(l)) fs.writeFileSync(lockFile(scratch, n), `${JSON.stringify(handOver(l), null, 2)}\n`);
+      else fs.rmSync(lockFile(scratch, n), { force: true });
     }
   };
   const lockText = (slot, started, collecting) => `${JSON.stringify({ slot, command: 'whole', what: want.what, whole: id, collecting, toolPid: process.pid, ...(/^build-/.test(slot) ? { build: true } : {}), serverPid: null, port: null, reserveGb: 0, started }, null, 2)}\n`;
@@ -664,12 +690,16 @@ async function acquireAll(opts, want, deps = {}) {
     if (ahead.length) return stop(`${ahead.length} whole turn(s) ahead in the queue (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})`);
     const clients = clientsOutside(procs, locks);
     if (clients.length) return stop(`a Minecraft client runs outside the slots (pid ${clients.map((p) => p.pid).join(', ')})`);
+    const hold = others.find(isHold);
+    if (hold) return stop(`a held server is up (${describeLock(hold)})`);
     const waiting = plainTickets(scratch, procs, listedAt);
     const part = partHolders(waiting, others, procs);
     if (part.length) return stop(`pid ${part[0].toolPid} holds a slot and waits for another${part[0].what ? ` (${part[0].what})` : ''}: it goes first`);
     const lastEnd = lastWholeEnd(scratch, locks, now);
     // Once it has begun to collect, nobody goes before it any more: one of them could be waiting for a slot it holds.
-    const first = others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, lastEnd));
+    // Nor does one that would lack memory even with every server and build ended: it could hold up the machine for its whole wait.
+    const most = freemem() + [...withHeld(others, procs), ...unmanagedServers(procs, locks)].reduce((n, l) => n + (l.heldGb || 0), 0);
+    const first = others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, lastEnd) && !(t.needGb > most));
     if (first.length) return { why: `${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})` };
     const turn = others.find((l) => l.whole);
     const busy = [...others.filter((l) => !l.whole || l === turn).map(describeLock), ...unmanagedServers(procs, locks).map((u) => `a NeoForge server outside the slots, pid ${u.pid}`)];
@@ -700,7 +730,11 @@ async function acquireAll(opts, want, deps = {}) {
       log(`note: ${WHOLE_LAST} could not be written (${e.message}): the next look at the slots notes the end instead`);
     }
     held = false;
-    giveBack();
+    try {
+      withMutex(scratch, giveBack, { now });
+    } catch (e) {
+      giveBack();
+    }
     fs.rmSync(ticketFile, { force: true });
   };
   process.once('exit', cleanUp);
@@ -753,8 +787,7 @@ function* borrowSteps(opts, want, deps, id) {
       const locks = liveLocks(scratch, procs, log, listedAt);
       const turn = names.map((n) => locks.find((l) => l.slot === n)).filter((l) => l && l.whole === id);
       if (!turn.length) return { over: true };
-      const inUse = (l) => (l.borrower && pidAlive(l.borrower)) || runsAs(procs, l.serverPid, (c) => SERVER_ARGS.test(c));
-      const lock = turn.find((l) => !inUse(l));
+      const lock = turn.find((l) => !(l.borrower && pidAlive(l.borrower)) && !lent(l, procs));
       if (!lock) return { why: `every ${want.kind} slot of this whole turn is in use` };
       const mem = memoryVerdict({
         reserveGb,
@@ -765,21 +798,25 @@ function* borrowSteps(opts, want, deps, id) {
         keepFreeGb: want.keepFreeGb,
       });
       if (!mem.ok) return { why: `memory: ${mem.why}` };
-      const taken = Object.assign({}, lock, { borrower: process.pid, serverPid: null, heapGb: want.heapGb, reserveGb, port: want.port || null });
+      const taken = Object.assign({}, lock, { borrower: process.pid, borrowed: { command: want.command, what: want.what, started: new Date(now()).toISOString(), ...(want.tool ? { tool: want.tool } : {}) }, serverPid: null, heapGb: want.heapGb, reserveGb, port: want.port || null });
       fs.writeFileSync(lockFile(scratch, lock.slot), `${JSON.stringify(taken, null, 2)}\n`);
       return { lock: taken, mem };
     }, { now });
     if (got.over) return null;
     if (got.lock) {
       const file = lockFile(scratch, got.lock.slot);
-      log(`slot ${got.lock.slot} taken inside a whole turn (memory: ${got.mem.why})`);
-      const update = (fields) => {
+      if (want.kind !== 'build') log(`slot ${got.lock.slot} taken inside a whole turn (memory: ${got.mem.why})`);
+      // Changes the lock as it now stands: the turn may have ended meanwhile and left the lock to this run.
+      const change = (inTurn, alone) => withMutex(scratch, () => {
         const l = readTwice(file);
-        if (!l || l.whole !== id || l.borrower !== process.pid) return; // the turn ended first
-        Object.assign(got.lock, fields);
-        fs.writeFileSync(file, `${JSON.stringify(got.lock, null, 2)}\n`);
-      };
-      const free = () => update({ borrower: null, serverPid: null, heapGb: undefined, reserveGb: 0, port: null });
+        if (l && l.whole === id && l.borrower === process.pid) fs.writeFileSync(file, `${JSON.stringify(Object.assign(l, inTurn), null, 2)}\n`);
+        else if (l && !l.whole && l.toolPid === process.pid) {
+          if (alone) fs.writeFileSync(file, `${JSON.stringify(Object.assign(l, alone), null, 2)}\n`);
+          else fs.rmSync(file, { force: true });
+        }
+      }, { now });
+      const update = (fields) => change(fields, fields);
+      const free = () => change({ borrower: null, borrowed: undefined, serverPid: null, heapGb: undefined, reserveGb: 0, port: null }, null);
       process.once('exit', free);
       const release = () => {
         process.removeListener('exit', free);
@@ -804,14 +841,17 @@ function* borrowSteps(opts, want, deps, id) {
 function withBuildSlot(what, fn, deps = {}) {
   const env = deps.env || process.env;
   const scratch = deps.scratch || path.join(os.homedir(), 'faetouched-headless');
-  if (env[BUILD_ENV] || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn([]);
+  const before = env[BUILD_ENV];
+  // "whole" is there for older copies of the tool, which can't use a turn's slots: this one takes one of them properly.
+  if ((before && !(before === 'whole' && env[WHOLE_ENV])) || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn([]);
   const tool = path.basename(process.argv[1] || 'node');
   const slot = acquireSlotSync({ scratch, wait: deps.wait }, { kind: 'build', command: 'build', reserveGb: BUILD_RESERVE_GB, keepFreeGb: BUILD_KEEP_FREE_GB, tool, what }, deps);
   env[BUILD_ENV] = slot.slot;
   try {
     return fn([`-D${BUILD_MARKER}=${slot.slot}`]);
   } finally {
-    delete env[BUILD_ENV];
+    if (before) env[BUILD_ENV] = before;
+    else delete env[BUILD_ENV];
     slot.release();
   }
 }

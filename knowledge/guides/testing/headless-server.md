@@ -33,11 +33,11 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 
 `node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
 
-- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first. Running ones finish; later ones wait.
+- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, unless they would lack memory even on an empty machine. Running ones finish; later ones wait.
 - **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end. All eight locks carry that same time.
-- **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started. If the holder is killed, its slots are free at once, but its command may run on. Other runs give up after 60 minutes unless told otherwise, so keep turns short.
-- **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots.
-- **Clients:** it waits while a Minecraft client runs outside the slots (the command line has `forgeclient` or `--assetIndex`), and holds nothing meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
+- **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Other runs give up after 60 minutes unless told otherwise, so keep turns short.
+- **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots, and keep them if they outlive it. A copy of the tool from before 2026-12-23 can't: its runs would wait for the very turn they are in, so merge `main` into that branch first.
+- **Clients:** it waits while a Minecraft client runs outside the slots (told by its command line: a client launch target, `--assetIndex` or Prism's launcher), or a `hold` is up, and holds nothing and nobody up meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
 
 ## What a Run Copies (and Pinning Rules)
