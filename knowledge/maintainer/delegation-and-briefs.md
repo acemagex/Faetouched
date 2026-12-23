@@ -50,7 +50,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 ### Additional Brief Rules
 
 - **Verify before claiming `"open"` or `"unread"`:** Search the owning mod's docs and prior author answers before writing questions; verify every generated summary or quest-text batch claim-by-claim against source data.
-- **Check mod names on both Modrinth and CurseForge** before proposing a new custom mod name (query `https://api.modrinth.com/v2/project/<slug>` + `/v2/search`, and web-search CurseForge).
+- **Check mod names on both Modrinth and CurseForge** before proposing a new custom mod name (query `https://api.modrinth.com/v2/project/<slug>` + `/v2/search`, and web-search CurseForge, whose pages answer scripts with 403). Search each name alone, then again with what the mod does: `Kerf` looked free until a search with "tree felling" found CurseForge's "Kerfwood", a mod with the same idea (2026-12-22).
 - **Blind effort/model comparisons:** Run before committing the fix (or from a pre-fix worktree) because every subagent sees recent git commit subjects.
 - **Scratch folders & no heredocs:** Create any named scratch subfolder before launching a reviewer, and instruct agents to write scripts via files or `out-file.js` rather than Bash heredocs.
 - **Long single-line edits (`now.md`):** Use `node tools/knowledge-edit.js` (`outline`, `find`, `slice`, `replace`, `stamp`) rather than replacing whole files when editing dense lines.

@@ -131,4 +131,13 @@ class TraceDataTest {
         assertTrue(out.size() < 4_096, "the shown data is " + out.size() + " bytes");
         assertTrue(out.size() > 2_000, "the sketch's count of 16 x 16 points and 256 bytes of coverage holds: " + out.size());
     }
+
+    @Test
+    void theLooksColoursReadInEitherSpellingAndNotInBoth() {
+        final TraceStep.Settings s = ok("{ " + PATH + ", \"look\": { \"guide_color\": 5, \"stroke_color\": 6 } }");
+        assertEquals(5, s.look().guide());
+        assertEquals(6, s.look().stroke());
+        refused("both guides", "{ " + PATH + ", \"look\": { \"guide_color\": 5, \"guide_colour\": 5 } }");
+        refused("both strokes", "{ " + PATH + ", \"look\": { \"stroke_color\": 6, \"stroke_colour\": 6 } }");
+    }
 }

@@ -137,7 +137,7 @@ class Vein05Test {
         final String[] refused = {
             blob(", \"reveal\": { \"colour\": 1.5 }"),
             blob(", \"reveal\": { \"colour\": 4294967296 }"),
-            blob(", \"reveal\": { \"color\": 1 }"),
+            blob(", \"reveal\": { \"tint\": 1 }"),
             blob(", \"reveal\": { }"),
             blob(", \"reveal\": 1"),
             // 0.8.0: a style there is none of, an outline's keys on a tint, and values there are none of
@@ -186,5 +186,32 @@ class Vein05Test {
         assertTrue(buried.get(a).isEmpty());
         // agrees with the open-face rule the flashes' pool uses
         for (final Direction d : Direction.values()) assertEquals(VeinFaces.exposed(Set.of(a, b), full::contains, b, d), faces.get(b).contains(d));
+    }
+
+    /** 0.13.1: every colour of a recall in either spelling; both together are refused. */
+    @Test
+    void aRecallsColoursReadInEitherSpellingAndNotInBoth() {
+        final String all = "{ \"length\": 4, \"colour\": 1, \"hit_colour\": 2, \"miss_colour\": 3, \"outline\": { \"colour\": 4 }, \"highlight\": { \"colour\": 5 }, \"dots\": { \"colour\": 6 } }";
+        final RecallStep.Settings american = recall(all.replace("colour", "color"));
+        final RecallStep.Settings british = recall(all);
+        assertEquals(List.of(1, 2, 3, 4, 5, 6), List.of(american.colour(), american.hitColour(), american.missColour(), american.outline().orElseThrow().colour(),
+                american.looks().highlight().orElseThrow().colour(), american.looks().dots().orElseThrow().colour()));
+        assertEquals(british.outline(), american.outline());
+        assertEquals(british.looks(), american.looks());
+        assertTrue(recall("{ \"length\": 4, \"outline\": { \"color\": \"flash\" } }").looks().outlineFlash());
+        for (final String two : List.of("\"colour\": 1, \"color\": 1", "\"hit_colour\": 1, \"hit_color\": 1", "\"miss_colour\": 1, \"miss_color\": 1",
+                "\"outline\": { \"colour\": 1, \"color\": 1 }", "\"highlight\": { \"colour\": 1, \"color\": 1 }", "\"dots\": { \"colour\": 1, \"color\": 1 }")) {
+            assertTrue(recallRefused("{ \"length\": 4, " + two + " }"), two);
+        }
+    }
+
+    /** 0.13.1: a target file's reveal likewise. */
+    @Test
+    void aRevealReadsInEitherSpellingAndNotInBoth() {
+        final List<String> log = new java.util.ArrayList<>();
+        assertEquals(load(blob(", \"reveal\": { \"colour\": 7 }"), log).target(T).orElseThrow().reveal(), load(blob(", \"reveal\": { \"color\": 7 }"), log).target(T).orElseThrow().reveal());
+        assertEquals(List.of(), log);
+        assertTrue(load(blob(", \"reveal\": { \"colour\": 7, \"color\": 7 }"), log).target(T).isEmpty());
+        assertTrue(log.toString().contains("two spellings of one key"), log.toString());
     }
 }

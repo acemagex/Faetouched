@@ -4,6 +4,7 @@
   "description": "Declares one quale (data/<namespace>/qualia/quale/<path>.json). The file's namespace may not be minecraft or qualia.",
   "type": "object",
   "required": ["format", "shape", "carriers"],
+  "not": { "required": ["colour", "color"] },
   "additionalProperties": false,
   "properties": {
     "format": {
@@ -190,6 +191,7 @@
       "$ref": "common.schema.json#/$defs/namedOrHexColour",
       "description": "Optional colour for the quale's name (\"#RRGGBB\" or a named colour such as \"gold\"). Left out: plain grey."
     },
+    "color": { "$ref": "common.schema.json#/$defs/namedOrHexColour", "description": "The American spelling." },
     "bands": {
       "type": "array",
       "description": "Optional non-overlapping value ranges coloured bad (red), middle (yellow) or good (green). Only on ordered shapes (refused on labels).",

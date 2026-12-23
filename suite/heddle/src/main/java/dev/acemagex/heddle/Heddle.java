@@ -334,6 +334,7 @@ public final class Heddle {
             // 0.18.1: /heddle test row <name>, the zone watch's rows for a bare server (testing/world.json, B-202)
             final dev.acemagex.heddle.zone.WatchRows rows = new dev.acemagex.heddle.zone.WatchRows(zoneWatches);
             NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> rows.register(e.getDispatcher()));
+            NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> dev.acemagex.heddle.target.TargetRows.register(e.getDispatcher()));
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> rows.tick());
         }
     }

@@ -65,30 +65,70 @@ public final class Builtins {
         };
     }
 
+    /** {@link #clientCondition}, of a type whose own work reads at most the item stack (0.21.0); nested rules are folded in the same way. */
+    static ConditionType stackCondition(final ConditionType parse) {
+        return new ConditionType() {
+            @Override
+            public DataResult<Condition> parse(final JsonObject settings, final RuleReader reader) {
+                return parse.parse(settings, reader);
+            }
+
+            @Override
+            public boolean answersOnClient(final JsonObject settings) {
+                return true;
+            }
+
+            @Override
+            public boolean readsStackAlone(final JsonObject settings) {
+                return true;
+            }
+        };
+    }
+
+    /** {@link #clientQuantity}, of a type whose own work reads at most the item stack (0.21.0); nested rules are folded in the same way. */
+    static QuantityType stackQuantity(final QuantityType parse) {
+        return new QuantityType() {
+            @Override
+            public DataResult<Quantity> parse(final JsonObject settings, final RuleReader reader) {
+                return parse.parse(settings, reader);
+            }
+
+            @Override
+            public boolean answersOnClient(final JsonObject settings) {
+                return true;
+            }
+
+            @Override
+            public boolean readsStackAlone(final JsonObject settings) {
+                return true;
+            }
+        };
+    }
+
     /** Registers every built-in type into the lookup's Java source. */
     public static void register(final TypeLookup lookup) {
-        lookup.registerJava(RuleKind.CONDITION, id("all"), clientCondition(Builtins::all));
-        lookup.registerJava(RuleKind.CONDITION, id("any"), clientCondition(Builtins::any));
-        lookup.registerJava(RuleKind.CONDITION, id("not"), clientCondition(Builtins::not));
-        lookup.registerJava(RuleKind.CONDITION, id("compare"), clientCondition(Builtins::compare));
-        lookup.registerJava(RuleKind.QUANTITY, id("constant"), clientQuantity(Builtins::constant));
-        lookup.registerJava(RuleKind.QUANTITY, id("sum"), clientQuantity(Builtins::sum));
-        lookup.registerJava(RuleKind.QUANTITY, id("product"), clientQuantity(Builtins::product));
-        lookup.registerJava(RuleKind.QUANTITY, id("clamp"), clientQuantity(Builtins::clamp));
-        lookup.registerJava(RuleKind.QUANTITY, id("curve"), clientQuantity(Builtins::curve));
+        lookup.registerJava(RuleKind.CONDITION, id("all"), stackCondition(Builtins::all));
+        lookup.registerJava(RuleKind.CONDITION, id("any"), stackCondition(Builtins::any));
+        lookup.registerJava(RuleKind.CONDITION, id("not"), stackCondition(Builtins::not));
+        lookup.registerJava(RuleKind.CONDITION, id("compare"), stackCondition(Builtins::compare));
+        lookup.registerJava(RuleKind.QUANTITY, id("constant"), stackQuantity(Builtins::constant));
+        lookup.registerJava(RuleKind.QUANTITY, id("sum"), stackQuantity(Builtins::sum));
+        lookup.registerJava(RuleKind.QUANTITY, id("product"), stackQuantity(Builtins::product));
+        lookup.registerJava(RuleKind.QUANTITY, id("clamp"), stackQuantity(Builtins::clamp));
+        lookup.registerJava(RuleKind.QUANTITY, id("curve"), stackQuantity(Builtins::curve));
         lookup.registerJava(RuleKind.QUANTITY, id("score"), clientQuantity(Builtins::score));
         // 0.9.0 (H1): a named number of the context's target
         lookup.registerJava(RuleKind.QUANTITY, id("target_number"), clientQuantity(Builtins::targetNumber));
         lookup.registerJava(RuleKind.OUTCOME, id("sequence"), (OutcomeType) Builtins::sequence);
         lookup.registerJava(RuleKind.CONDITION, id("chance"), (ConditionType) Builtins::chance);
         lookup.registerJava(RuleKind.OUTCOME, id("if"), (OutcomeType) Builtins::ifThen);
-        lookup.registerJava(RuleKind.QUANTITY, id("min"), clientQuantity((s, r) -> extreme(s, r, true)));
-        lookup.registerJava(RuleKind.QUANTITY, id("max"), clientQuantity((s, r) -> extreme(s, r, false)));
-        lookup.registerJava(RuleKind.QUANTITY, id("difference"), clientQuantity(Builtins::difference));
-        lookup.registerJava(RuleKind.QUANTITY, id("quotient"), clientQuantity(Builtins::quotient));
-        lookup.registerJava(RuleKind.QUANTITY, id("round"), clientQuantity(Builtins::round));
+        lookup.registerJava(RuleKind.QUANTITY, id("min"), stackQuantity((s, r) -> extreme(s, r, true)));
+        lookup.registerJava(RuleKind.QUANTITY, id("max"), stackQuantity((s, r) -> extreme(s, r, false)));
+        lookup.registerJava(RuleKind.QUANTITY, id("difference"), stackQuantity(Builtins::difference));
+        lookup.registerJava(RuleKind.QUANTITY, id("quotient"), stackQuantity(Builtins::quotient));
+        lookup.registerJava(RuleKind.QUANTITY, id("round"), stackQuantity(Builtins::round));
         lookup.registerJava(RuleKind.QUANTITY, id("random"), (QuantityType) Builtins::random);
-        lookup.registerJava(RuleKind.QUANTITY, id("if"), clientQuantity(Builtins::ifValue));
+        lookup.registerJava(RuleKind.QUANTITY, id("if"), stackQuantity(Builtins::ifValue));
         lookup.registerJava(RuleKind.OUTCOME, id("pick"), (OutcomeType) Builtins::pick);
         // 0.5.0, the author's call: light, time_of_day, moon_phase, health, fluid_is
         WorldRules.register(lookup);

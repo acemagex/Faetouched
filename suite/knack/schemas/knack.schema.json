@@ -12,6 +12,10 @@
       "$ref": "#/$defs/id",
       "description": "A registered behaviour's ID (knack:ramp, knack:burst, or another mod's)."
     },
+    "behavior": {
+      "$ref": "#/$defs/id",
+      "description": "The American spelling."
+    },
     "name": {
       "description": "A translation key or a text component; left out, the key knack.<namespace>.<path>.",
       "anyOf": [
@@ -62,22 +66,48 @@
       "description": "A Heddle outcome run on the server when an activation acts; only for a behaviour that is activated."
     }
   },
+  "oneOf": [
+    {
+      "required": [
+        "behaviour"
+      ]
+    },
+    {
+      "required": [
+        "behavior"
+      ]
+    }
+  ],
   "required": [
-    "format",
-    "behaviour"
+    "format"
   ],
   "additionalProperties": false,
   "allOf": [
     {
       "if": {
-        "type": "object",
-        "properties": {
-          "behaviour": {
-            "const": "knack:ramp"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "behaviour": {
+                "const": "knack:ramp"
+              }
+            },
+            "required": [
+              "behaviour"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "behavior": {
+                "const": "knack:ramp"
+              }
+            },
+            "required": [
+              "behavior"
+            ]
           }
-        },
-        "required": [
-          "behaviour"
         ]
       },
       "then": {
@@ -90,14 +120,29 @@
     },
     {
       "if": {
-        "type": "object",
-        "properties": {
-          "behaviour": {
-            "const": "knack:burst"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "behaviour": {
+                "const": "knack:burst"
+              }
+            },
+            "required": [
+              "behaviour"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "behavior": {
+                "const": "knack:burst"
+              }
+            },
+            "required": [
+              "behavior"
+            ]
           }
-        },
-        "required": [
-          "behaviour"
         ]
       },
       "then": {
@@ -110,14 +155,29 @@
     },
     {
       "if": {
-        "type": "object",
-        "properties": {
-          "behaviour": {
-            "const": "knack:test_flat"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "behaviour": {
+                "const": "knack:test_flat"
+              }
+            },
+            "required": [
+              "behaviour"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "behavior": {
+                "const": "knack:test_flat"
+              }
+            },
+            "required": [
+              "behavior"
+            ]
           }
-        },
-        "required": [
-          "behaviour"
         ]
       },
       "then": {
@@ -130,14 +190,29 @@
     },
     {
       "if": {
-        "type": "object",
-        "properties": {
-          "behaviour": {
-            "const": "knack:test_mode"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "behaviour": {
+                "const": "knack:test_mode"
+              }
+            },
+            "required": [
+              "behaviour"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "behavior": {
+                "const": "knack:test_mode"
+              }
+            },
+            "required": [
+              "behavior"
+            ]
           }
-        },
-        "required": [
-          "behaviour"
         ]
       },
       "then": {
