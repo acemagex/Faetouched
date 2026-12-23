@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
  * What clients are told of the garden's data, which only the server reads: every species, and whether it is a crossbreed.
@@ -67,10 +68,13 @@ public record SeedBook(Map<String, Entry> entries) {
         channel = e.syncChannel(Trellis.id("species"), STREAM_CODEC, server -> of(TrellisData.get()));
     }
 
-    /** On a client what its server sent; on a dedicated server, which is sent nothing, its own data. */
+    /**
+     * On a client what its server sent, and {@link #EMPTY} before that: never the data a world played earlier left in
+     * memory. On a dedicated server, which is sent nothing, its own data.
+     */
     public static SeedBook here() {
         final Optional<SeedBook> sent = channel == null ? Optional.empty() : channel.clientValue();
-        return sent.orElseGet(() -> of(TrellisData.get()));
+        return sent.orElseGet(() -> FMLEnvironment.dist.isClient() ? EMPTY : of(TrellisData.get()));
     }
 
     public Optional<Entry> get(final String species) {

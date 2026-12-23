@@ -8,6 +8,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentMap;
@@ -28,11 +29,16 @@ final class SeedLines {
 
     /** The describer. */
     static List<Component> describe(final Describing<String> d) {
-        if (d.value().isEmpty()) return List.of();
-        final Optional<SeedBook.Entry> entry = SeedBook.here().get(d.value());
-        final boolean locked = entry.isPresent() && entry.get().crossbreed()
-                && d.viewer().map(p -> !Unlocks.get(p).contains(d.value())).orElse(false);
-        return lines(entry, locked, SeedLines::itemName);
+        final SeedBook book = SeedBook.here();
+        // a client is told of the species a moment after it joins
+        if (d.value().isEmpty() || book.entries().isEmpty()) return List.of();
+        final Optional<SeedBook.Entry> entry = book.get(d.value());
+        return lines(entry, locked(entry, d.viewer().map(Unlocks::get)), SeedLines::itemName);
+    }
+
+    /** A crossbreed this viewer has not bred and defended. With no viewer nobody is told so. */
+    static boolean locked(final Optional<SeedBook.Entry> entry, final Optional<Set<String>> unlocked) {
+        return entry.isPresent() && entry.get().crossbreed() && unlocked.isPresent() && !unlocked.get().contains(entry.get().species().id());
     }
 
     /** The seed's own tooltip: under its name, before what other mods add. */
@@ -44,7 +50,7 @@ final class SeedLines {
         e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), HeddleApi.describers().describe(only, e.getContext(), e.getFlags(), e.getEntity()));
     }
 
-    /** {@code locked}: a crossbreed this viewer has not bred and defended, so they may not bring it to a plot. */
+    /** {@code locked}: the viewer may not bring it to a plot. */
     static List<Component> lines(final Optional<SeedBook.Entry> entry, final boolean locked, final Function<String, Component> itemName) {
         if (entry.isEmpty()) return List.of(line("trellis.seed.unknown").withStyle(ChatFormatting.RED));
         final Species s = entry.get().species();

@@ -15,6 +15,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 
 /**
@@ -76,9 +77,10 @@ public final class TrellisData extends SimplePreparableReloadListener<TrellisRea
         return f;
     }
 
+    /** Air is what the registry answers for an ID it does not have, and is nothing to leave either. */
     private static boolean isItem(final String id) {
         final ResourceLocation item = ResourceLocation.tryParse(id);
-        return item != null && BuiltInRegistries.ITEM.containsKey(item);
+        return item != null && BuiltInRegistries.ITEM.get(item) != Items.AIR;
     }
 
     @Override

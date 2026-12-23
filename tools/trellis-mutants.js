@@ -121,6 +121,8 @@ const MUTANTS = [
     from: 'number(3 * s.growth())', to: 'number(s.growth())', expect: 'SeedTest' },
   { name: 'leaves: a locked crossbreed does not say so', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/SeedLines.java',
     from: '        if (locked) out.add(', to: '        if (false) out.add(', expect: 'SeedTest' },
+  { name: 'leaves: every crossbreed is called locked', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/SeedLines.java',
+    from: ' && !unlocked.get().contains(entry.get().species().id())', to: '', expect: 'SeedTest' },
   { name: 'wiring: a view loses its spares on the wire', file: W + 'GardenCodecs.java',
     from: 'ByteBufCodecs.VAR_INT, GardenView.Charges::spares,', to: 'ByteBufCodecs.VAR_INT, c -> 0,', expect: 'WiringTest' },
 ];

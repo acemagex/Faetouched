@@ -12,6 +12,7 @@ import io.netty.buffer.Unpooled;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.junit.jupiter.api.Test;
@@ -78,6 +79,16 @@ class SeedTest {
         assertEquals(5, free.size());
         assertEquals("trellis.seed.locked", keys(lines(LEAVES, true, true)).get(5));
         assertEquals(List.of("trellis.seed.unknown"), keys(SeedLines.lines(Optional.empty(), false, Component::literal)));
+    }
+
+    @Test
+    void onlyACrossbreedNotYetWonIsLocked() {
+        final Optional<Entry> crossbreed = Optional.of(new Entry(LEAVES, true));
+        assertTrue(SeedLines.locked(crossbreed, Optional.of(Set.of("mypack:dewcap"))));
+        assertFalse(SeedLines.locked(crossbreed, Optional.of(Set.of(LEAVES.id()))));
+        assertFalse(SeedLines.locked(crossbreed, Optional.empty()), "nobody is looking");
+        assertFalse(SeedLines.locked(Optional.of(new Entry(PLAIN, false)), Optional.of(Set.of())));
+        assertFalse(SeedLines.locked(Optional.empty(), Optional.of(Set.of())));
     }
 
     @Test
