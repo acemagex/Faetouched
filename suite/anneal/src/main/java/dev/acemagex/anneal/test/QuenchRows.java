@@ -128,7 +128,7 @@ final class QuenchRows {
             s.use(p, s.troughPos(), Direction.SOUTH);
             s.check(s.visited(s.troughPos()), "no visit began with the water poured in: " + Scene.at(s.trough()));
             s.later(8, () -> {
-                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
                 s.use(p, s.troughPos(), Direction.UP);
                 s.check(!s.visited(s.troughPos()) && untouched(p.getOffhandItem()), "lifted off, the visit went on or the piece changed: " + p.getOffhandItem());
                 s.later(8, () -> {
