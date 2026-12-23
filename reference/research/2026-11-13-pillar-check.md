@@ -60,6 +60,8 @@ The Create Deco and Create rows are the vision's own open question ("do Create's
 
 ## Decisions for the author
 
+Settled since, on 2026-12-23: Create Diesel Generators' hand hammer counts as by hand, and brass blocks may stay behind a machine ([Decorative & Builder Guidelines](../../knowledge/vision/builder-guidelines.md)). The counts on this page are those of 2026-11-13.
+
 1. Which stations count as "by hand": the cutting board, Better End's anvil smithing and infusion pedestal, the framing saw. Each is one line in `hand_types`.
 2. The three proposed exceptions (wrench, jetpacks): keep, or remove.
 3. Create Deco and the Create doors: a hand recipe for sheets, an exception under the soft line, or leave them failing as work to do.

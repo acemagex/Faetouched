@@ -88,6 +88,18 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand..."
     },
     {
+      "id": "builder-guidelines",
+      "category": "vision",
+      "date": "2026-12-23",
+      "title": "Decorative & Builder Guidelines",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/builder-guidelines.md",
+      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
+    },
+    {
       "id": "pack-vision",
       "category": "vision",
       "date": "2026-12-23",
@@ -782,18 +794,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles.md",
       "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
-    },
-    {
-      "id": "builder-guidelines",
-      "category": "vision",
-      "date": "2026-12-20",
-      "title": "Decorative & Builder Guidelines",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/builder-guidelines.md",
-      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
       "id": "candidates",
