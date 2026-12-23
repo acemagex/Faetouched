@@ -1,0 +1,10 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Left be, the player shoots it: it comes at once.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 12, "off": 2, "rise": 5, "ahead": "open", "clear_ahead": 32, "going": "no_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 332, "expect": "leave_be" },
+  { "at": 400, "facts": { "hurt_ago": 0 }, "expect": "hunt.walk" }
+ ],
+ "end": 405
+}

@@ -1,0 +1,18 @@
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 rise=0 off=180 clear_ahead=32 airborne=0 fell=0 depth=0 shore=none hurt_ago=999 health=1 empty_for=0 going=idle ahead=open crossing=none stage=none landed=hands wall=none held=none held_hurt=0 broken=no
+t=1 - -> calm.stand because it begins
+t=10 facts prey=player gap=25 off=2 going=under_way wall=812,71,-340
+t=10 calm.stand -> hunt.walk because has(prey (player)) and not told_calm (no) [calm.go[1]]
+t=19 hunt.walk -> hunt.jog because off (2) < 15 and time_here (9) > 8 [hunt.walk.go[2]]
+t=28 hunt.jog -> hunt.sprint because gap (25) > sprint_beyond (8) and off (2) < 15 and ahead (open) == 'open' and time_here (9) > 8 [hunt.jog.go[3]]
+t=35 facts crossing=leap
+t=35 hunt.sprint -> hunt.leap because crossing (leap) == 'leap' [hunt.go[2]]
+t=36 facts crossing=none stage=lead
+t=45 facts stage=wind_up
+t=55 facts stage=none
+t=55 world {"fail":{"cross":"its landing is gone"}}
+t=55 hunt.leap -> fall because cross failed: its landing is gone [hunt.leap.otherwise]
+t=56 fall -> recover because airborne (0) == 0 [fall.go[2]]
+t=80 recover -> hunt.walk because play done; has(prey (player)) [recover.then[1]]
+t=89 hunt.walk -> hunt.jog because off (2) < 15 and time_here (9) > 8 [hunt.walk.go[2]]
+t=90 end

@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// Instinct's command line, without the game (suite/instinct/README.md). Finds a JDK as tools/suite.js does and runs
+// the tool in Instinct's built jar, with Heddle's jar beside it for the names of Heddle's rules:
+//
+//   node tools/instinct.js check <tree> [--declares <file>]...   everything wrong with a creature's file
+//   node tools/instinct.js picture <tree>                        the tree in plain words
+//   node tools/instinct.js play <story> [--log <file>]           a story told in facts
+//   node tools/instinct.js stories <folder>                      every story in a folder
+//   node tools/instinct.js wild <tree> [runs] [ticks]            facts at random
+//   node tools/instinct.js replay <log>                          a log's facts again
+//   node tools/instinct.js ask <log> <state> <tick>              why it did or did not go there then
+//   node tools/instinct.js shelf                                 every kind of fact, task and aspect
+//
+// It builds nothing: with no jar it says to run `node tools/suite.js build`, and it warns when Instinct's source is
+// newer than its jar (a check against an old checker). Exit codes are the tool's: 0 good, 1 refused or wrong, 2 used wrongly.
+'use strict'
+const fs = require('fs')
+const path = require('path')
+const { spawnSync } = require('child_process')
+const { findJdk } = require('./fixes.js')
+
+const ROOT = path.resolve(__dirname, '..')
+
+function jarOf(mod) {
+  const dir = path.join(ROOT, 'suite', mod, 'build', 'libs')
+  const jars = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => new RegExp(`^${mod}-[0-9][^-]*\\.jar$`).test(f)) : []
+  return jars.length ? path.join(dir, jars.sort().pop()) : null
+}
+
+function newest(dir) {
+  let t = 0
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    t = Math.max(t, e.isDirectory() ? newest(p) : fs.statSync(p).mtimeMs)
+  }
+  return t
+}
+
+function main() {
+  const instinct = jarOf('instinct')
+  if (!instinct) {
+    console.log('instinct: Instinct is not built: run node tools/suite.js build')
+    return 2
+  }
+  const src = path.join(ROOT, 'suite', 'instinct', 'src', 'main')
+  if (fs.existsSync(src) && newest(src) > fs.statSync(instinct).mtimeMs) console.error(`instinct: warning: Instinct's source is newer than ${path.basename(instinct)}: run node tools/suite.js build for the checker as it now is`)
+  const heddle = jarOf('heddle')
+  if (!heddle) console.error("instinct: warning: Heddle is not built, so Heddle's rule names cannot be checked")
+  const cp = [instinct, heddle].filter(Boolean).join(path.delimiter)
+  const jdk = findJdk()
+  const java = path.join(jdk.home, 'bin', process.platform === 'win32' ? 'java.exe' : 'java')
+  const r = spawnSync(java, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', cp, 'dev.acemagex.instinct.tool.Main', ...process.argv.slice(2)], { stdio: 'inherit' })
+  if (r.error) {
+    console.log(`instinct: cannot run ${java}: ${r.error.message}`)
+    return 2
+  }
+  return r.status === null ? 2 : r.status
+}
+
+process.exitCode = main()
