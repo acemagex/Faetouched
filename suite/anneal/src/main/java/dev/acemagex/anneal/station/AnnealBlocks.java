@@ -1,0 +1,37 @@
+package dev.acemagex.anneal.station;
+
+import dev.acemagex.anneal.Anneal;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The two stations and what each keeps. */
+public final class AnnealBlocks {
+
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Anneal.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Anneal.MOD_ID);
+
+    public static final DeferredBlock<HearthBlock> FORGE_HEARTH = BLOCKS.registerBlock("forge_hearth", HearthBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).lightLevel(s -> 13));
+    public static final DeferredBlock<SmithsAnvilBlock> SMITHS_ANVIL = BLOCKS.registerBlock("smiths_anvil", SmithsAnvilBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5, 1200).sound(SoundType.ANVIL).noOcclusion());
+
+    public static final Supplier<BlockEntityType<HearthEntity>> HEARTH = ENTITIES.register("forge_hearth",
+            () -> BlockEntityType.Builder.of(HearthEntity::new, FORGE_HEARTH.get()).build(null));
+    public static final Supplier<BlockEntityType<AnvilEntity>> ANVIL = ENTITIES.register("smiths_anvil",
+            () -> BlockEntityType.Builder.of(AnvilEntity::new, SMITHS_ANVIL.get()).build(null));
+
+    private AnnealBlocks() {
+    }
+
+    public static void register(final IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ENTITIES.register(modBus);
+    }
+}

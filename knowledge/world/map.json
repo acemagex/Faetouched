@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 324,
-  "total_kb": 2021.9,
+  "total_kb": 2024,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1292,19 +1292,21 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 7744,
-      "kb": 7.6,
+      "updated": "2026-12-23",
+      "bytes": 8568,
+      "kb": 8.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
-        "suite/stint/docs/architecture.md"
+        "suite/stint/docs/architecture.md",
+        "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1666,7 +1668,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6127,
+      "bytes": 6144,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1705,7 +1707,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
     },
     "knowledge/gameplay/textiles.md": {
       "id": "knowledge/gameplay/textiles.md",
@@ -2644,8 +2648,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 12564,
-      "kb": 12.3,
+      "bytes": 13856,
+      "kb": 13.5,
       "depth": 1,
       "covers": [
         "suite/**",
