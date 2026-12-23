@@ -66,7 +66,7 @@ import org.slf4j.Logger;
  * listener throws, so this half catches its own faults, logs them and puts its scene again. On a wall the holder also
  * sees an outline round the block faces the paths lie on, in the guide's colour, depth tested (the author's request).
  */
-public final class TraceClient implements StepClient<TraceStep.Sample>, SceneListener {
+public final class TraceClient implements StepClient<TraceStep.Act>, SceneListener {
 
     public static final TraceClient INSTANCE = new TraceClient();
     public static final ResourceLocation SCENE = TraceStep.ID;

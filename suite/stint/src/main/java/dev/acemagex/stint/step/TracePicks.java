@@ -14,6 +14,7 @@ import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
+import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * names: on a face volume ({@code f.<n>}) the face anchor's point; on the workpiece's cells volume ({@code cells}) the
  * centre of the hit cell's face, placed by Heddle's {@link CellWorld} at the workpiece (exact to a cell: Heddle's sample
  * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1).
+ *
+ * <p>0.16.0: a trace of one stroke also hears the press, a sample that misses and the end; any other is sent samples alone.
  */
 public final class TracePicks implements PickHandler {
 
@@ -41,18 +44,35 @@ public final class TracePicks implements PickHandler {
     @Override
     public void picked(final PickEvent event) {
         final PickReport r = event.report();
-        if (r.phase() != PickPhase.SAMPLES && r.phase() != PickPhase.PRESS) return;
+        if (r.phase() == PickPhase.CLICK) return;
         final ServerPlayer player = event.player();
         final Optional<RecordView> rec = StintApi.records(player.server).get(r.target());
         if (rec.isEmpty()) return;
-        final Optional<String> step = openStep(rec.get());
+        final Optional<StepView> step = openStep(rec.get());
         if (step.isEmpty()) return;
+        final boolean one = step.get().stroke().isPresent();
+        if (r.phase() == PickPhase.RELEASE || r.phase() == PickPhase.CANCEL) {
+            if (one) act(player, rec.get(), step.get(), new TraceStep.Over(r.stroke(), how(player, rec.get(), r.phase())));
+            return;
+        }
+        if (one && r.phase() == PickPhase.PRESS && !act(player, rec.get(), step.get(), new TraceStep.Pressed(r.stroke()))) return;
         for (final PickSample s : r.samples()) {
             final Optional<Vec3> at = point(player, rec.get(), r.volume(), s);
-            if (at.isEmpty()) continue;
-            final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), new TraceStep.Sample(r.stroke(), at.get()));
-            if (res instanceof ActResult.Refused) return;
+            if (at.isEmpty() && (!one || s.on())) continue;
+            if (!act(player, rec.get(), step.get(), at.isPresent() ? new TraceStep.Sample(r.stroke(), at.get()) : new TraceStep.Missed(r.stroke()))) return;
         }
+    }
+
+    /** Whether the step took it. */
+    private static boolean act(final ServerPlayer player, final RecordView rec, final StepView step, final TraceStep.Act act) {
+        return !(StintApi.stints().act(player, rec.identity(), step.id(), act) instanceof ActResult.Refused);
+    }
+
+    /** A cancel comes from Heddle as the player goes, and from their client as a screen opens. */
+    private static StrokeEnd how(final ServerPlayer player, final RecordView rec, final PickPhase phase) {
+        if (phase == PickPhase.RELEASE) return StrokeEnd.RELEASED;
+        return player.hasDisconnected() || !player.isAlive() || rec.identity().dimension().filter(d -> !d.equals(player.level().dimension())).isPresent()
+                ? StrokeEnd.LEFT : StrokeEnd.INTERRUPTED;
     }
 
     /** A sample's point: a face anchor's own, or the centre of a workpiece cell's face; empty when it names nothing the server can place. */
@@ -70,9 +90,9 @@ public final class TracePicks implements PickHandler {
         return Optional.empty();
     }
 
-    static Optional<String> openStep(final RecordView r) {
+    static Optional<StepView> openStep(final RecordView r) {
         for (final StepView s : r.steps()) {
-            if (s.type().equals(TraceStep.ID) && s.state() == StepState.PENDING) return Optional.of(s.id());
+            if (s.type().equals(TraceStep.ID) && s.state() == StepState.PENDING) return Optional.of(s);
         }
         return Optional.empty();
     }

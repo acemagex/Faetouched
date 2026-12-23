@@ -11,12 +11,16 @@ import dev.acemagex.stint.api.StepContext;
 import dev.acemagex.stint.api.StepFormat;
 import dev.acemagex.stint.api.StepSettings;
 import dev.acemagex.stint.api.StepType;
+import dev.acemagex.stint.api.StrokeEnd;
+import dev.acemagex.stint.api.StrokeView;
 import dev.acemagex.stint.api.TracePathSource;
 import dev.acemagex.stint.api.TracePoint;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +29,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -38,12 +43,18 @@ import org.slf4j.Logger;
  *
  * <p>0.11.0 (the author's seventh sitting): what was traced always stays, however many strokes it took and however short
  * they were; 0.8.0's {@code legs}, which could ask for a whole path in one stroke, is gone.
+ *
+ * <p>0.16.0: with a {@code "stroke"} the first stroke is the only one. A fresh press begins it, and the server's ticks since then
+ * bound it. However it ends ({@link StrokeEnd}), the step passes with what it covered.
  */
-public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.State, TraceStep.Sample> {
+public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.State, TraceStep.Act> {
 
     private static final Logger LOG = LogUtils.getLogger();
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "trace");
-    private static final Set<String> KEYS = Set.of("path", "tolerance", "complete", "look");
+    private static final Set<String> KEYS = Set.of("path", "tolerance", "complete", "look", "stroke");
+    private static final Set<String> STROKE_KEYS = Set.of("within");
+    /** A stroke's ticks at most: a minute. */
+    private static final int MAX_WITHIN = 1_200;
     private static final Set<String> LOOK_KEYS = Set.of("guide_colour", "stroke_colour", "width", "area");
 
     /** The looks: the guide's colour, the traced stretches' and the stroke's colour, the ribbons' width; whether the faces to trace are outlined (0.8.0). */
@@ -55,15 +66,22 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         }
     }
 
-    public record Settings(ResourceLocation source, Object sourceSettings, double tolerance, double complete, Look look) { }
+    /** {@code within}: the server's ticks its one stroke may take; empty when it takes any number of strokes (0.16.0). */
+    public record Settings(ResourceLocation source, Object sourceSettings, double tolerance, double complete, Look look, OptionalInt within) { }
 
     /**
      * The state: the paths as fixed when the step began (world points, flattened x, y, z; normals as a face byte each, 6
      * for none), each path's point count, the covered stations, samples and on-samples, and the last on-sample (stroke,
-     * path, distance along it, point) for joining.
+     * path, distance along it, point) for joining; and its one stroke, once begun, when it has only one (0.16.0).
      */
     public record State(List<Double> points, List<Integer> counts, List<Byte> faces, long[] covered, int samples, int on,
-                        int lastStroke, int lastPath, double lastAlong, List<Double> lastAt, int countedStroke, List<Double> countedAt) implements HasPaths {
+                        int lastStroke, int lastPath, double lastAlong, List<Double> lastAt, int countedStroke, List<Double> countedAt,
+                        Optional<Stroke> stroke) implements HasPaths {
+        public State(final List<Double> points, final List<Integer> counts, final List<Byte> faces, final long[] covered, final int samples, final int on,
+                     final int lastStroke, final int lastPath, final double lastAlong, final List<Double> lastAt, final int countedStroke, final List<Double> countedAt) {
+            this(points, counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, lastAt, countedStroke, countedAt, Optional.empty());
+        }
+
         public static final State NONE = new State(List.of(), List.of(), List.of(), new long[0], 0, 0, -1, -1, 0, List.of(), -1, List.of());
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.listOf().optionalFieldOf("points", List.of()).forGetter(State::points),
@@ -77,7 +95,8 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
                 Codec.DOUBLE.optionalFieldOf("last_along", 0.0).forGetter(State::lastAlong),
                 Codec.DOUBLE.listOf().optionalFieldOf("last_at", List.of()).forGetter(State::lastAt),
                 Codec.INT.optionalFieldOf("counted_stroke", -1).forGetter(State::countedStroke),
-                Codec.DOUBLE.listOf().optionalFieldOf("counted_at", List.of()).forGetter(State::countedAt)).apply(i, State::new));
+                Codec.DOUBLE.listOf().optionalFieldOf("counted_at", List.of()).forGetter(State::countedAt),
+                Stroke.CODEC.optionalFieldOf("stroke").forGetter(State::stroke)).apply(i, State::new));
 
         @Override
         public List<List<Vec3>> paths() {
@@ -87,15 +106,38 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         /** 0.14.0: the same tracing, its workpiece put down elsewhere. */
         State moved(final net.minecraft.core.Vec3i by) {
             return new State(Line.moved(points, by), counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, Line.moved(lastAt, by),
-                    countedStroke, Line.moved(countedAt, by));
+                    countedStroke, Line.moved(countedAt, by), stroke);
+        }
+
+        State with(final Stroke s) {
+            return new State(points, counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, lastAt, countedStroke, countedAt, Optional.of(s));
+        }
+
+        /** What the api shows of its one stroke. */
+        public StrokeView view() {
+            return new StrokeView(stroke.map(s -> OptionalLong.of(s.at())).orElse(OptionalLong.empty()), stroke.flatMap(Stroke::end));
         }
     }
 
-    /** One sample's point on the paths' surface, from {@link TracePicks}: server-only, never read from a client. */
-    public record Sample(int stroke, Vec3 point) { }
+    /** What {@link TracePicks} hands the step of a held button: server-only, never read from a client. */
+    public sealed interface Act {
+        int stroke();
+    }
+
+    /** One sample's point on the paths' surface. */
+    public record Sample(int stroke, Vec3 point) implements Act { }
+
+    /** 0.16.0: the button went down on what is traced; for a trace of one stroke, as the two below. */
+    public record Pressed(int stroke) implements Act { }
+
+    /** 0.16.0: a sample that missed all that is traced. */
+    public record Missed(int stroke) implements Act { }
+
+    /** 0.16.0: the stroke is over, and how. */
+    public record Over(int stroke, StrokeEnd how) implements Act { }
 
     private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> State.NONE);
-    private static final StreamCodec<RegistryFriendlyByteBuf, Sample> NO_WIRE = StreamCodec.of(
+    private static final StreamCodec<RegistryFriendlyByteBuf, Act> NO_WIRE = StreamCodec.of(
             (buf, c) -> { throw new UnsupportedOperationException("stint:trace's samples are the server's own, never sent"); },
             buf -> { throw new UnsupportedOperationException("stint:trace takes no act from a client"); });
 
@@ -128,7 +170,15 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
                 l.only(LOOK_KEYS);
                 look = new Look(l.argb("guide_colour", Look.DEFAULT.guide()), l.argb("stroke_colour", Look.DEFAULT.stroke()), (float) l.number("width", Look.DEFAULT.width(), 0.01, 0.5), l.bool("area", true));
             }
-            return DataResult.success(new Settings(type, ss.result().orElseThrow(), j.number("tolerance", 0.06, 0.01, 1), j.number("complete", 0.95, 0.1, 1), look));
+            OptionalInt within = OptionalInt.empty();
+            if (in.json().has("stroke")) {
+                if (!in.json().get("stroke").isJsonObject()) throw new IllegalArgumentException("stint:trace: \"stroke\" is an object: { \"within\": <ticks> }");
+                final Json k = new Json("stint:trace stroke", in.json().getAsJsonObject("stroke"), in.rules());
+                k.only(STROKE_KEYS);
+                if (!k.has("within")) throw new IllegalArgumentException("stint:trace: \"stroke\" names the ticks it is done \"within\"");
+                within = OptionalInt.of(k.integer("within", MAX_WITHIN, 1, MAX_WITHIN));
+            }
+            return DataResult.success(new Settings(type, ss.result().orElseThrow(), j.number("tolerance", 0.06, 0.01, 1), j.number("complete", 0.95, 0.1, 1), look, within));
         } catch (final IllegalArgumentException ex) {
             return DataResult.error(ex::getMessage);
         }
@@ -145,13 +195,13 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     }
 
     @Override
-    public StreamCodec<RegistryFriendlyByteBuf, Sample> acts() {
+    public StreamCodec<RegistryFriendlyByteBuf, Act> acts() {
         return NO_WIRE;
     }
 
     @Override
-    public Class<Sample> actType() {
-        return Sample.class;
+    public Class<Act> actType() {
+        return Act.class;
     }
 
     /** The paths the source gives now, checked against the bounds; empty with a reason when they break one. */
@@ -194,9 +244,24 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     /** Ended from outside (the first blow of the hammer, or the sequence's clock): it passes with what it traced so far (0.8.0). */
     @Override
     public void endNow(final StepContext<Settings, State> ctx) {
+        if (ctx.state().stroke().isPresent()) {
+            over(ctx, StrokeEnd.INTERRUPTED);
+            return;
+        }
+        passSoFar(ctx);
+    }
+
+    private static void passSoFar(final StepContext<Settings, State> ctx) {
         final double score = soFar(ctx);
         if (dev.acemagex.stint.Stint.TEST) TEST_SCORES.put(ctx.record().identity().asKey(), score);
         ctx.pass(score);
+    }
+
+    /** 0.16.0: the one stroke is over: the player is told why, if it was cut short, and the step passes with what it covered. */
+    private static void over(final StepContext<Settings, State> ctx, final StrokeEnd how) {
+        ctx.state(ctx.state().with(ctx.state().stroke().orElseThrow().ended(how)));
+        how.word().ifPresent(ctx::refuse);
+        passSoFar(ctx);
     }
 
     /** Coverage times accuracy as it stands; 0 with no paths. */
@@ -211,14 +276,50 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     public static final java.util.Map<String, Double> TEST_SCORES = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
-    public void act(final StepAct<Settings, State, Sample> act) {
+    public void act(final StepAct<Settings, State, Act> act) {
         final StepContext<Settings, State> ctx = act.ctx();
+        if (ctx.state().counts().isEmpty()) return;
+        if (ctx.settings().within().isPresent() && !goesOn(ctx, act.act(), ctx.settings().within().getAsInt())) return;
+        if (act.act() instanceof Sample sample) sample(ctx, sample);
+    }
+
+    /** 0.16.0: what an act does to the one stroke; whether it goes on, so that a sample counts. */
+    private static boolean goesOn(final StepContext<Settings, State> ctx, final Act act, final int within) {
+        final Optional<ServerPlayer> player = ctx.player();
+        if (player.isEmpty()) return false;
+        final long now = ctx.now();
+        final Optional<Stroke> begun = ctx.state().stroke();
+        if (begun.isEmpty()) {
+            // a button already down as the step opened tells nothing but samples: only a press begins the stroke
+            if (!(act instanceof Pressed)) return false;
+            ctx.state(ctx.state().with(Stroke.pressed(player.get().getUUID(), act.stroke(), now)));
+            ctx.deadlineIn(within);
+            ctx.touch();
+            return true;
+        }
+        final Stroke stroke = begun.get();
+        if (!stroke.goes(player.get().getUUID(), act.stroke())) return false;
+        // the deadline is looked at once a tick, and once a second when many wait: what comes after it never counts
+        if (stroke.late(now, within)) {
+            over(ctx, StrokeEnd.OUT_OF_TIME);
+            return false;
+        }
+        switch (act) {
+            case Over o -> over(ctx, o.how());
+            case Missed m -> {
+                if (stroke.away(now)) over(ctx, StrokeEnd.LOOKED_AWAY);
+            }
+            case Sample s -> ctx.state(ctx.state().with(stroke.seen(now)));
+            case Pressed p -> { }
+        }
+        return act instanceof Sample;
+    }
+
+    private static void sample(final StepContext<Settings, State> ctx, final Sample sample) {
         final State st = ctx.state();
-        if (st.counts().isEmpty()) return;
         final Settings s = ctx.settings();
         final Tracing.Layout layout = Tracing.layout(st.paths(), s.tolerance());
         final BitSet covered = BitSet.valueOf(st.covered());
-        final Sample sample = act.act();
         // a sample that has not moved half a tolerance from the last one counted in its stroke is not counted at all, so
         // holding still on the path does not raise the accuracy (the analyst's check, 9)
         if (st.countedStroke() == sample.stroke() && st.countedAt().size() == 3
@@ -235,20 +336,34 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         ctx.state(new State(st.points(), st.counts(), st.faces(), covered.toLongArray(), samples, on,
                 nl == null ? -1 : sample.stroke(), nl == null ? -1 : nl.path(), nl == null ? 0 : nl.along(),
                 nl == null ? List.of() : List.of(nl.at().x, nl.at().y, nl.at().z),
-                sample.stroke(), List.of(sample.point().x, sample.point().y, sample.point().z)));
+                sample.stroke(), List.of(sample.point().x, sample.point().y, sample.point().z), st.stroke()));
         ctx.touch();
         final double coverage = Tracing.coverage(layout, covered);
         if (coverage >= s.complete() - 1e-9) {
+            if (st.stroke().isPresent()) {
+                over(ctx, StrokeEnd.COVERED);
+                return;
+            }
             final double score = Tracing.score(coverage, on, samples);
             if (dev.acemagex.stint.Stint.TEST) TEST_SCORES.put(ctx.record().identity().asKey(), score);
             ctx.pass(score);
         }
     }
 
-    /** The deadline of a time-gated trace: it fails with what it scored so far. */
+    /** The deadline of a time-gated trace: it fails with what it scored so far. The one stroke's own passes with it (0.16.0). */
     @Override
     public void deadline(final StepContext<Settings, State> ctx) {
+        if (ctx.state().stroke().isPresent()) {
+            over(ctx, StrokeEnd.OUT_OF_TIME);
+            return;
+        }
         ctx.fail(soFar(ctx));
+    }
+
+    /** 0.16.0: the player is gone, and the one stroke they had begun with them; one not begun waits, as any trace does. */
+    @Override
+    public void left(final StepContext<Settings, State> ctx) {
+        if (ctx.state().stroke().isPresent()) over(ctx, StrokeEnd.LEFT);
     }
 
     /**

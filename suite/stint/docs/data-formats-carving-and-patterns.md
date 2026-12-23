@@ -60,9 +60,9 @@ At resolution 1 the target is a real blob, for instance a block of ore round a g
 
 ### `stint:trace`: follow a path with the use button held
 
-What is traced stays traced, in as many strokes as the player likes and however short each is.
+What is traced stays traced, in as many strokes as the player likes and however short each is, unless the file asks for one `stroke`.
 
-The client draws the guide path and the growing stroke. Each sample of the held use button is judged on the server: it is **on** when within `tolerance` of a path, else off. Paths are cut into stations every `tolerance` of their length (at most 2,048 stations in all). Two consecutive on-samples of one stroke on the same path cover the stations between them; a jump across a gap, an off sample, or a sample that has not moved half a tolerance covers nothing new. The step **passes when coverage reaches `complete`**, with the score **coverage times accuracy** (accuracy is the share of samples that were on; 0 with no samples). Strokes are unlimited. It never fails by itself: with no `length` it waits; a `length` makes it time-gated and its deadline fails it with the coverage so far. A workpiece two blocks tall is refused (0.10.0), and an entity target is refused since 0.7.0 (the paths are fixed in world coordinates when the step begins).
+The client draws the guide path and the growing stroke. Each sample of the held use button is judged on the server: it is **on** when within `tolerance` of a path, else off. Paths are cut into stations every `tolerance` of their length (at most 2,048 stations in all). Two consecutive on-samples of one stroke on the same path cover the stations between them; a jump across a gap, an off sample, or a sample that has not moved half a tolerance covers nothing new. The step **passes when coverage reaches `complete`**, with the score **coverage times accuracy** (accuracy is the share of samples that were on; 0 with no samples). It never fails by itself: with no `length` it waits; a `length` makes it time-gated and its deadline fails it with the coverage so far. A workpiece two blocks tall is refused (0.10.0), and an entity target is refused since 0.7.0 (the paths are fixed in world coordinates when the step begins).
 
 <!-- schema: stint_sequence#/$defs/trace -->
 ```json
@@ -76,6 +76,7 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 | `path` | required | A path source: `type` names a registered source (Stint's own is `stint:points`), and its other keys are that source's settings. An unknown or missing `type` is refused |
 | `tolerance` | 0.06 | Blocks: a sample farther than this from every path is off it (about one cell at 16 a block). 0.01 to 1 |
 | `complete` | 0.95 | The share of the paths' length that must be covered. 0.1 to 1 |
+| `stroke` | none | (0.16.0) `{ "within": 20 }`: the first stroke is the only one, and may take that many ticks of the server, 1 to 1,200, from the press. However it ends, the step passes with the coverage and accuracy so far. A `length` beside it is then the time to begin the stroke |
 | `look` | pale guide, gold stroke | `{ "guide_colour", "stroke_colour", "width", "area" }`: ARGB numbers as above, the ribbons' width in blocks, 0.01 to 0.5, and (0.8.0) whether the holder sees an outline round the faces to trace (default true) |
 
 **`stint:points`** writes the paths out in the data:

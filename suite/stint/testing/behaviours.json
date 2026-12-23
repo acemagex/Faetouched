@@ -324,6 +324,46 @@
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "stroke-only-where-named",
+      "says": "a trace with no \"stroke\" takes any number of them, and neither letting go nor time ends it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-fresh-press",
+      "says": "a button held since before the step opened begins no stroke; the next press does",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-ends-at-release",
+      "says": "letting go ends the one stroke, once, and no second is taken",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-says-why",
+      "says": "a player whose stroke was cut short is told why",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-looked-away",
+      "says": "four ticks off what is traced end the stroke, and a slip does not",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-interrupted",
+      "says": "a screen that opens ends the stroke as interrupted, not as left",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TracePicks.java"
+    },
+    {
+      "name": "stroke-left",
+      "says": "a logout ends the stroke once, whichever of its two notices comes first",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-waits",
+      "says": "a stroke not begun waits when its player leaves, and its time does not run",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
     }
   ]
 }

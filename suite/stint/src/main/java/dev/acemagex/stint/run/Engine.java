@@ -304,7 +304,16 @@ public final class Engine implements Stints, StintRecords {
     // ---- reading ---------------------------------------------------------------------------------------------------
 
     public RecordView view(final Rec r) {
-        return Views.of(r, sequenceOf(r), sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()));
+        final SequenceFile seq = sequenceOf(r);
+        return Views.of(r, seq, sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()), i -> stroke(r, seq, i));
+    }
+
+    /** 0.16.0: the one stroke of a trace that has one. */
+    private Optional<dev.acemagex.stint.api.StrokeView> stroke(final Rec r, final SequenceFile seq, final int i) {
+        if (seq == null || r.released || i >= seq.steps().size()) return Optional.empty();
+        final StepDef d = seq.steps().get(i);
+        return d.settings() instanceof dev.acemagex.stint.step.TraceStep.Settings t && t.within().isPresent()
+                ? Optional.of(((dev.acemagex.stint.step.TraceStep.State) state(r, i, d)).view()) : Optional.empty();
     }
 
     /**
@@ -977,7 +986,7 @@ public final class Engine implements Stints, StintRecords {
         type.begin(c);
     }
 
-    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length). */
+    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length; 0.16.0 any step's). */
     void deadlineIn(final Rec r, final int i, final long ticks) {
         final Rec.Step s = r.steps.get(i);
         final String key = r.identity().asKey();

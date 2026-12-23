@@ -415,6 +415,13 @@
         "path": { "$ref": "#/$defs/line_path" },
         "tolerance": { "type": "number", "minimum": 0.01, "maximum": 1, "description": "Blocks: a sample farther than this from every path is off it (default 0.06)." },
         "complete": { "type": "number", "minimum": 0.1, "maximum": 1, "description": "The share of the paths' length to cover (default 0.95)." },
+        "stroke": {
+          "type": "object",
+          "required": ["within"],
+          "additionalProperties": false,
+          "properties": { "within": { "type": "integer", "minimum": 1, "maximum": 1200, "description": "The server's ticks from the press to the end of the stroke." } },
+          "description": "0.16.0: the first stroke is the only one, and passes the step with what it covered, however it ends. Absent, as many strokes as the player likes."
+        },
         "look": {
           "type": "object",
           "additionalProperties": false,
