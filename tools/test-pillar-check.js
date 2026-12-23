@@ -195,6 +195,14 @@ async function main() {
     }
   })
 
+  test("the shipped config holds the author's rulings of 2026-12-23: the hand hammer counts, brass blocks are excepted", () => {
+    const cfg = tool.readConfig(JSON.parse(fs.readFileSync(path.join(__dirname, 'pillar-check.json'), 'utf8')))
+    assert.ok(cfg.handTypes.includes('createdieselgenerators:hammering'))
+    const excepted = (id) => cfg.exceptions.some((e) => e.check === 'building' && e.test.test(id))
+    for (const id of ['createdeco:brass_bars', 'createdeco:blue_brass_lamp', 'createdeco:locked_brass_door', 'createdeco:red_placard', 'dramaticdoors:tall_locked_brass_door', 'create:brass_door']) assert.ok(excepted(id), id)
+    for (const id of ['createdeco:zinc_coinstack', 'createdeco:blue_zinc_lamp', 'createdeco:red_shipping_container', 'dramaticdoors:tall_create_train_door', 'create:train_door']) assert.ok(!excepted(id), id)
+  })
+
   test('the shipped config reads', () => {
     const cfg = tool.readConfig(JSON.parse(fs.readFileSync(path.join(__dirname, 'pillar-check.json'), 'utf8')))
     assert.ok(cfg.handTypes.includes('minecraft:crafting'))
