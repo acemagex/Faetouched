@@ -36,7 +36,7 @@ final class CloudRows {
     }
 
     static WorldCells cellsOf(final ServerLevel level) {
-        return new WorldCells(level, List.of(TestClouds.RISING.get(), TestClouds.SINKING.get()), s -> s.is(Blocks.OAK_LEAVES));
+        return new WorldCells(level, List.of(TestClouds.RISING.get(), TestClouds.SINKING.get()), s -> s.is(Blocks.OAK_LEAVES), gas -> Blocks.WATER.defaultBlockState());
     }
 
     private static void clear(final ServerLevel level) {
