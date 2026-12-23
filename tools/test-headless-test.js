@@ -1031,6 +1031,21 @@ const runAsync = (async () => {
     }
   });
 
+  await testAsync('prepare: the pack\'s trees folder is copied and an earlier run\'s is not kept (issue 85)', async () => {
+    const s = staleScratch();
+    try {
+      const rel = 'trees/dynamictrees/world_gen/default.json';
+      put(s.pack, `minecraft/${rel}`, 'committed');
+      put(s.server, 'trees/dynamictrees/world_gen/stale.json', 'old');
+      const prep = await h.prepare(s.opts, { decisions: [] });
+      assert.ok(prep.copy.folders.includes('trees'));
+      assert.strictEqual(fs.readFileSync(path.join(s.server, rel), 'utf8'), 'committed');
+      assert.ok(!fs.existsSync(path.join(s.server, 'trees/dynamictrees/world_gen/stale.json')), 'the stale file is gone');
+    } finally {
+      fs.rmSync(s.root, { recursive: true, force: true });
+    }
+  });
+
   await testAsync('prepare: an overlay\'s ldlib2 files arrive after the folder is made new, so they survive', async () => {
     const s = staleScratch();
     try {

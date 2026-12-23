@@ -146,14 +146,14 @@ const BARE_MEMORY_GB = 2; // a bare run's heap unless --memory says otherwise (B
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
 // Copied from the pack into the server folder before each run.
-const PACK_FOLDERS = ['config', 'defaultconfigs', 'kubejs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks'];
+const PACK_FOLDERS = ['config', 'defaultconfigs', 'kubejs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees'];
 // Never copied: these two hold credentials for local web editors (CLAUDE.md).
 const SECRET_FILES = ['kubejs/config/web_server.json', 'config/resourceful-config-web.json'];
 // Made new for each run.
 // ldlib2: Multiblocked2's machine files (B-062: earlier runs' and overlays' test machines lingered there).
 // ops.json: the game guards 16 blocks round the spawn as soon as anyone is an operator, and one run's operators made
 // later runs' rows near the spawn fail in the same slot (B-182). Protection itself stays on: module H's H14 tests it.
-const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'ldlib2'];
+const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees', 'ldlib2'];
 const PROBE_NAME = 'zzz_headless_probe.js';
 const ID_STRING = /(['"`])(#?[a-z0-9_.-]+:[a-z0-9_.\/-]+)\1/g;
 // A structure template the game can load, in a jar or a data pack: 1.21.1's StructureTemplateManager lists only
