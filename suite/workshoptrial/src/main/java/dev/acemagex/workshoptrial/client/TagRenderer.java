@@ -38,8 +38,13 @@ final class TagRenderer implements BlockEntityRenderer<TrialEntity> {
         poses.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         poses.translate(0.28, 0, 0.1);
         poses.scale(SCALE, -SCALE, SCALE);
+        // The backing first, then the words a little nearer: at one depth a shader pack lets the backing eat letters.
         for (int i = 0; i < lines.size(); i++) {
-            font.drawInBatch(lines.get(i), 0, i * 10 - lines.size() * 5, 0xFFFFFFFF, false, poses.last().pose(), buffers, Font.DisplayMode.NORMAL, 0xA0000000, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(Component.literal(" ".repeat(Math.ceilDiv(font.width(lines.get(i)), font.width(" ")))), 0, i * 10 - lines.size() * 5, 0xFFFFFFFF, false, poses.last().pose(), buffers, Font.DisplayMode.NORMAL, 0xA0000000, LightTexture.FULL_BRIGHT);
+        }
+        poses.translate(0, 0, 1);
+        for (int i = 0; i < lines.size(); i++) {
+            font.drawInBatch(lines.get(i), 0, i * 10 - lines.size() * 5, 0xFFFFFFFF, false, poses.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         }
         poses.popPose();
     }
