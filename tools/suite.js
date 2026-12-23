@@ -1208,14 +1208,26 @@ const FIXTURE_MOD = {
   ],
 };
 
-// Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169).
+// What the mods' build files read outside suite/, from the repository's root: a copy of suite/ gets it beside it, in the
+// same place. test-suite.js holds this list against the build files.
+const BESIDE_SUITE = ['prototypes/gases/traces/data'];
+
+// Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169), and
+// BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails and says so.
 function copySuite(suiteDir, dir) {
+  const beside = path.resolve(dir, '..');
+  if (beside === path.resolve(os.tmpdir())) throw new Error(`copySuite: ${dir} needs a folder of its own around it, because ${BESIDE_SUITE.join(', ')} goes next to it`);
   const skip = new Set(['build', '.gradle', 'run']);
   const spike = path.join(suiteDir, 'spike');
   // Build output sits at the suite's top or a mod's top (suite/build, suite/<mod>/run): skipped only there, so a Java
   // package of the same name (Knack's dev/acemagex/knack/run/) is copied (B-124).
   const outputAt = (src) => skip.has(path.basename(src)) && path.relative(suiteDir, src).split(path.sep).length <= 2;
   fs.cpSync(suiteDir, dir, { recursive: true, filter: (src) => path.resolve(src) !== spike && !outputAt(src) });
+  for (const rel of BESIDE_SUITE) {
+    const from = path.resolve(suiteDir, '..', rel);
+    const to = path.join(beside, rel);
+    if (from !== to && fs.existsSync(from)) fs.cpSync(from, to, { recursive: true });
+  }
 }
 
 // Copies suite/ (without suite/spike/ and build output) into dir, adds the stand-in mod, and applies every mutant.
@@ -1265,7 +1277,8 @@ function makeMutantCopy(suiteDir, dir) {
 }
 
 function mutants(opts) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-'));
+  const dir = path.join(base, 'suite');
   // The test-world tests rule 8 reads, with the stand-in's own (B-179): a copy, so the pack's folder is never written.
   const testsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-tests-'));
   try {
@@ -1293,7 +1306,7 @@ function mutants(opts) {
     if (missed || stray.length) throw Object.assign(new Error(`${missed} rule(s) did not bite, ${stray.length} unexpected problem(s)`), { exit: 1 });
     console.log(`suite mutants: OK, each of the ${MUTANTS.length} breaches failed the check with its own problem`);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(base, { recursive: true, force: true });
     fs.rmSync(testsDir, { recursive: true, force: true });
   }
 }

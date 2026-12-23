@@ -248,6 +248,27 @@ async function main() {
     assert.equal(rules.find((r) => r.type === 'world:concrete').outputs[0].alts[0].id, 'a:red_concrete')
   })
 
+  test('world rules: a knife on grass gives straw, needing both, only for registered IDs', () => {
+    const straw = 'farmersdelight:straw'
+    const rules = tool.worldRules(new Set([straw, 'minecraft:short_grass']), new Set())
+    assert.deepEqual(rules.map((r) => r.id), ['world:harvest:minecraft:short_grass'])
+    assert.deepEqual(tool.worldRules(new Set(['minecraft:short_grass']), new Set()), [])
+    const reached = (have) => {
+      const g = build([...source(...have), ...rules], { 'tag:farmersdelight:straw_harvesters': ['a:knife'] }, {}, ['item:a:knife', 'item:minecraft:short_grass', `item:${straw}`])
+      return depthOf(g, core.reach(g), straw) >= 0
+    }
+    assert.equal(reached(['minecraft:short_grass', 'a:knife']), true)
+    assert.equal(reached(['minecraft:short_grass']), false)
+    assert.equal(reached(['a:knife']), false)
+  })
+
+  test('missing machines: a recipe type whose machine is not registered is named, unless another machine runs it', () => {
+    const recipes = [recipe('a:mix', ['a:x'], ['a:y'], 'm:mixing'), recipe('a:cut', ['a:x'], ['a:z'], 'm:cutting'), recipe('a:press', ['a:x'], ['a:w'], 'm:pressing')]
+    const machines = { 'm:mixing': { machine: 'm:mixer', with: ['m:basin'] }, 'm:cutting': { machine: 'm:saw', also: ['m:laser'] }, 'm:pressing': { machine: 'm:press', with: ['m:basin'] }, 'm:unused': { machine: 'm:ghost' } }
+    assert.deepEqual(tool.missingMachines(recipes, machines, new Set(['m:laser', 'm:press', 'm:basin'])), [{ type: 'm:mixing', machine: 'm:mixer', recipes: 1 }])
+    assert.deepEqual(tool.missingMachines(recipes, machines, new Set(['m:laser', 'm:press', 'm:mixer'])), [{ type: 'm:mixing', machine: 'm:basin', recipes: 1 }, { type: 'm:pressing', machine: 'm:basin', recipes: 1 }])
+  })
+
   test('uncraftable: reads the Twilight Forest config', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-graph-test-'))
     try {
