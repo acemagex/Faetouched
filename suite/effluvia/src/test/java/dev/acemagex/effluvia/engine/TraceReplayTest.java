@@ -57,7 +57,7 @@ class TraceReplayTest {
                 }
             }
         }
-        assertTrue(tests.size() >= 98, "only " + tests.size() + " movement traces were found in " + DATA);
+        assertTrue(tests.size() >= 100, "only " + tests.size() + " movement traces were found in " + DATA);
         return tests;
     }
 

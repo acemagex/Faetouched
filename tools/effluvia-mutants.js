@@ -81,7 +81,8 @@ const MUTANTS = [
   { name: 'holds ignored', file: LEVEL, from: '        return until > now;', to: '        return false;', expect: REPLAY },
   { name: 'a held cell never settles', file: ENGINE, from: '                if (settles && layers == MAX_LAYERS) {\n                    level.layStill(p, gas, now);\n                }\n                return;\n            }\n            final Seen', to: '                return;\n            }\n            final Seen', expect: REPLAY },
   // Settling
-  { name: 'settles a tick early', file: LEVEL, from: 'now < since + gases.get(gas).settleAfter()', to: 'now < since + gases.get(gas).settleAfter() - 1', expect: REPLAY },
+  // (Settling a tick early cannot be told apart: a still cell is only looked at when its time is up.)
+  { name: 'settles late', file: LEVEL, from: 'return false;\n        }\n        stillSince.remove(pos);', to: 'return false;\n        }\n        if (now == since + gases.get(gas).settleAfter()) return false;\n        stillSince.remove(pos);', expect: REPLAY },
   { name: 'settles in an ultrawarm world', file: LEVEL, from: 'this.settling = !ultraWarm;', to: 'this.settling = true;', expect: REPLAY },
   { name: 'a changed cell keeps its still time', file: LEVEL, from: '        stillSince.remove(pos);\n        return set(', to: '        return set(', expect: REPLAY },
   { name: 'a settled cell wakes nobody', file: LEVEL, from: '        wakeWide(pos, now + 1);\n        return true;', to: '        return true;', expect: REPLAY },

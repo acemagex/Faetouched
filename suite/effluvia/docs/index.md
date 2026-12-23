@@ -1,6 +1,6 @@
 ---
 title: "Effluvia Documentation"
-summary: "Standalone technical documentation for Effluvia (0.0.1): cloud blocks, the cell interface and the saved gas table. Nothing moves yet."
+summary: "Standalone technical documentation for Effluvia (0.0.1): cloud blocks, the engine core and the saved gas table. Nothing runs the engine in the game yet."
 kind: router
 status: active
 updated: 2026-12-22
@@ -13,7 +13,8 @@ covers:
 
 A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files.
 
-It requires Heddle `>= 0.20.0` and loads on both sides. It has the cloud block a pack registers for each gas, the interface an engine reads and writes gas through, and a saved table for each chunk. There is no engine yet, so nothing moves.
+It requires Heddle `>= 0.20.0` and loads on both sides. It has the cloud block a pack registers for each gas, the engine that moves gas, and a saved table for each chunk. Nothing in the game runs the engine yet, and it has no reactions.
 
 - [Architecture](architecture.md): the cloud block, cells, wakes and the gas table, with the rules that keep saving safe under C2ME.
-- [Testing](testing.md): the test rows, and what the validation spike found.
+- [Engine](engine.md): how gas moves, its limits, what wakes it, and the recorded runs it is held to.
+- [Testing](testing.md): the plain tests, the server rows, and what only a person can judge.

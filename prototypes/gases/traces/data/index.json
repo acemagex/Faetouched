@@ -5,8 +5,8 @@
  },
  "gases": 17,
  "reactions": 40,
- "traces": 430,
- "ticks": 51389,
+ "traces": 432,
+ "ticks": 51464,
  "rules": {
   "R1": {
    "id": "condensation",
