@@ -44,6 +44,12 @@ public record Metal(double air, double slow, double blend, List<Band> bands) {
         return bands.get(index(degrees));
     }
 
+    /** Whether a blow cracks it here because it is too hot, not too cold: a colder band works. */
+    public boolean tooHot(final double degrees) {
+        final int i = index(degrees);
+        return !bands.get(i).works() && bands.subList(0, i).stream().anyMatch(Band::works);
+    }
+
     /** The temperature from which it burns; infinite for a metal that never does. */
     public double burnsFrom() {
         for (final Band b : bands) if (b.burns()) return b.from();

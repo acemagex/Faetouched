@@ -3,6 +3,7 @@ package dev.acemagex.anneal.rules;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.acemagex.anneal.Shipped;
 import dev.acemagex.anneal.rules.Fire.Blaze;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -100,10 +101,10 @@ class CourseTest {
 
     @Test
     void twoSidesReadTheSame() {
-        // a client is sent the stored reading, never the temperature: from the same reading and clock both work out the same bits
+        // a client is sent the files and the stored reading, never the temperature: from those and the clock both work out the same bits
         final Piece stored = new Piece(1093.7251, 777, 12, 1, false, 5, 0);
         final Course server = IRON.cooling(stored.degrees());
-        final Course client = Forge.DEFS.metals().values().iterator().next().cooling(stored.degrees());
+        final Course client = Shipped.sent(Forge.DEFS).metals().values().iterator().next().cooling(stored.degrees());
         for (long t = 777; t < 2000; t += 7) {
             assertEquals(Double.doubleToLongBits(stored.degrees(server, t)), Double.doubleToLongBits(stored.degrees(client, t)));
         }

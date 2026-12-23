@@ -11,6 +11,8 @@
     { "file": "anneal_fire/bad-stroke-in-parts.json", "kind": "anneal_fire", "path": "$.stroke", "keyword": "type", "expect": "a stroke of half a tick" },
     { "file": "anneal_work/bad-unknown-key.json", "kind": "anneal_work", "path": "$.anvil", "keyword": "additionalProperties", "expect": "unknown key \"anvil\"" },
     { "file": "anneal_work/bad-no-blows.json", "kind": "anneal_work", "path": "$.blows", "keyword": "minimum", "expect": "a work finished before it is struck" },
+    { "file": "anneal_work/bad-one-crack.json", "kind": "anneal_work", "path": "$.crack.limit", "keyword": "minimum", "expect": "a limit with no room for a warning" },
+    { "file": "anneal_work/bad-made-of-air.json", "kind": "anneal_work", "path": "$.result.item", "keyword": "not", "expect": "a work that leaves nothing" },
     { "file": "anneal_work/bad-loss-not-told.json", "kind": "anneal_work", "path": "$.crack", "keyword": "required", "expect": "a limit with no warning before it" },
     { "file": "anneal_work/bad-result-too-many.json", "kind": "anneal_work", "path": "$.result.count", "keyword": "maximum", "expect": "more than a stack" },
     { "file": "anneal_work/bad-forging-above-one.json", "kind": "anneal_work", "path": "$.forging.per_crack", "keyword": "maximum", "expect": "a crack that costs more than everything" },

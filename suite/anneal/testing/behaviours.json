@@ -44,6 +44,36 @@
       "name": "creative-leaves-no-visit",
       "says": "a visit whose smith turned creative is ended by the next one who strikes",
       "file": "anneal/src/main/java/dev/acemagex/anneal/strike/Visits.java"
+    },
+    {
+      "name": "told-before-it-burns-away",
+      "says": "a pull or a blow takes a burning piece only once its smith has had, since the first word, the time from the warning to the limit",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Warning.java"
+    },
+    {
+      "name": "clients-see-it-go",
+      "says": "a client is told that a station is empty",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
+    },
+    {
+      "name": "one-press-one-thing",
+      "says": "a use key held down lays a piece or lifts it off, never both in turn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
+    },
+    {
+      "name": "a-blank-comes-back",
+      "says": "a blank lifted off cold and untouched is as it was laid down, its name and all",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java"
+    },
+    {
+      "name": "a-piece-nobody-can-read",
+      "says": "a pull does nothing to the fire under a piece whose work is not loaded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "creative-leaves-the-anvil",
+      "says": "a hammer in creative does not break the anvil",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/Anneal.java"
     }
   ]
 }

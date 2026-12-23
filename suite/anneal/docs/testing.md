@@ -23,8 +23,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 |---|---|
 | `CourseTest` | One long gap equals many short ones, in air and in the fire, for heat and for ticks burnt; an unattended hearth never burns |
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
-| `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, and the score |
-| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece |
+| `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
+| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; and no way of pulling and waiting burns one away before its smith had the time to save it |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
 | `PureTest` | No game class is named in `rules` |
@@ -42,17 +42,20 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | Row | Shows |
 |---|---|
 | `cools` | On the anvil and in the pack a piece cools by the clock, and nothing is written meanwhile |
-| `heats` | The hearth's heat, one pull a stroke |
+| `heats`, `bellows` | The hearth's heat, one pull a stroke, and how far the pulls can drive it |
 | `unloads` | A real chunk unload on both stations comes to the same as time passed |
 | `forges` | A blade made whole by hand, scored, lifted off, and the anvil broken after |
-| `cracks`, `burns` | The warning comes before the limit, then the loss and what it leaves |
+| `cracks`, `burns` | The warning comes before the limit and leaves its time, then the loss and what it leaves |
 | `leaves`, `logs-out`, `creative` | However a smith goes, the piece is as it was and the anvil is free |
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
-| `broken`, `full-pack` | A piece falls once from a removed station, and stays where it is with no room |
+| `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
+| `shown` | The packets a client gets show the piece, and then that it has gone |
+| `held-key`, `blank-back` | A held use key is one press; a blank laid down by mistake comes back as it was |
+| `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |
 
 - `node tools/suite.js server --bare` runs the bare server.
-- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too.
+- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs, since the fault runs have no Qualia.
 - `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server

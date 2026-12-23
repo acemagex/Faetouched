@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -130,7 +131,7 @@ final class Scene {
         }
         for (final BlockPos p : BlockPos.betweenClosed(at.offset(-5, 0, -5), at.offset(5, 4, 5))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
         for (final BlockPos p : BlockPos.betweenClosed(at.offset(-5, -1, -5), at.offset(5, -1, 5))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
-        level.getEntitiesOfClass(ItemEntity.class, box()).forEach(ItemEntity::discard);
+        sweep();
     }
 
     private AABB box() {
@@ -158,6 +159,22 @@ final class Scene {
     /** How many of an item lie about. */
     int dropped(final Item item) {
         return level.getEntitiesOfClass(ItemEntity.class, box()).stream().map(ItemEntity::getItem).filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** Does something while the game's own rule keeps blocks from dropping anything. */
+    void withoutBlockDrops(final Runnable what) {
+        final GameRules.BooleanValue rule = level.getGameRules().getRule(GameRules.RULE_DOBLOCKDROPS);
+        final boolean was = rule.get();
+        rule.set(false, level.getServer());
+        try {
+            what.run();
+        } finally {
+            rule.set(was, level.getServer());
+        }
+    }
+
+    void sweep() {
+        level.getEntitiesOfClass(ItemEntity.class, box()).forEach(ItemEntity::discard);
     }
 
     boolean visited(final BlockPos pos) {

@@ -19,9 +19,13 @@ class PieceTest {
         return new Piece(degrees, 0, burnt, 1, false, 3, cracks);
     }
 
+    private static Piece.Struck struck(final Piece piece) {
+        return piece.struck(IRON, SHAPING, false);
+    }
+
     @Test
     void aBlowOnGoodColourShapesAndCools() {
-        final Piece.Struck s = at(950, 0, 0).struck(IRON, SHAPING);
+        final Piece.Struck s = struck(at(950, 0, 0));
         assertEquals(Blow.SHAPED, s.blow());
         assertEquals(4, s.piece().blows());
         assertEquals(950 - SHAPING.chill(), s.piece().degrees());
@@ -32,29 +36,29 @@ class PieceTest {
     void theFirstGoodBlowFromTheFireBeginsAHeat() {
         final Piece out = at(1050, 0, 0).fromFire();
         assertEquals(1, out.heats(), "not by taking it out alone");
-        assertEquals(2, out.struck(IRON, SHAPING).piece().heats());
+        assertEquals(2, struck(out).piece().heats());
         // struck too cold it never was a heat
-        assertEquals(1, at(500, 0, 0).fromFire().struck(IRON, SHAPING).piece().heats());
+        assertEquals(1, struck(at(500, 0, 0).fromFire()).piece().heats());
     }
 
     @Test
     void aColdBlowCracksAndTheLastCrackBreaksIt() {
         Piece p = at(500, 0, 0);
         for (int i = 1; i < CRACK; i++) {
-            final Piece.Struck s = p.struck(IRON, SHAPING);
+            final Piece.Struck s = struck(p);
             assertEquals(Blow.CRACKED, s.blow(), "crack " + i);
             assertFalse(s.blow().lost());
             assertEquals(3, s.piece().blows(), "a cold blow shapes nothing");
             p = s.piece();
         }
         assertTrue(SHAPING.crack().warn() < CRACK && p.cracks() >= SHAPING.crack().warn(), "the danger was shown before the last");
-        assertEquals(Blow.BROKEN, p.struck(IRON, SHAPING).blow());
+        assertEquals(Blow.BROKEN, struck(p).blow());
     }
 
     @Test
     void theLastGoodBlowFinishesIt() {
         final Piece nearly = new Piece(1000, 0, 0, 2, false, SHAPING.blows() - 1, 1);
-        assertEquals(Blow.FINISHED, nearly.struck(IRON, SHAPING).blow());
+        assertEquals(Blow.FINISHED, struck(nearly).blow());
     }
 
     @Test
@@ -63,9 +67,40 @@ class PieceTest {
         final Piece left = white.settled(IRON.cooling(1300), IRON, SHAPING, 100_000);
         assertEquals(BURN, left.burnt(), "it stops at the limit");
         assertFalse(left.doomed(IRON, SHAPING), "and once it is cool again nothing threatens it");
-        assertEquals(Blow.SHAPED, at(950, BURN, 0).struck(IRON, SHAPING).blow(), "cooled to yellow it can be worked on");
-        assertEquals(Blow.CRUMBLED, at(1200, BURN, 0).struck(IRON, SHAPING).blow(), "struck while it burns it is gone");
-        assertEquals(Blow.SHAPED, at(1200, BURN - 1, 0).struck(IRON, SHAPING).blow(), "one tick before the limit it is not");
+        assertEquals(Blow.SHAPED, struck(at(950, BURN, 0)).blow(), "cooled to yellow it can be worked on");
+        assertEquals(Blow.CRUMBLED, at(1200, BURN, 0).struck(IRON, SHAPING, true).blow(), "struck while it burns, its smith told in time, it is gone");
+    }
+
+    private static final int TIME = BURN - SHAPING.burn().warn();
+
+    @Test
+    void aPieceIsTakenOnlyAtItsLimitWhileItBurns() {
+        final Warning w = new Warning();
+        assertFalse(w.takes(at(1200, SHAPING.burn().warn(), 0), IRON, SHAPING, 0), "that is the first word");
+        assertFalse(w.takes(at(1200, BURN - 1, 0), IRON, SHAPING, 5000), "one tick before the limit");
+        assertFalse(w.takes(at(950, BURN, 0), IRON, SHAPING, 5000), "cooled to yellow");
+        assertTrue(w.takes(at(1200, BURN, 0), IRON, SHAPING, 5000));
+    }
+
+    @Test
+    void aSmithHasTheWholeTimeFromTheFirstWord() {
+        final Warning w = new Warning();
+        final Piece doomed = at(1200, BURN, 0);
+        assertFalse(w.takes(doomed, IRON, SHAPING, 1000), "nobody had been told");
+        assertFalse(w.takes(doomed, IRON, SHAPING, 1000 + TIME - 1), "a key held down goes on pulling");
+        assertTrue(w.takes(doomed, IRON, SHAPING, 1000 + TIME));
+        w.clear();
+        assertFalse(w.takes(doomed, IRON, SHAPING, 1000 + TIME), "another piece, another warning");
+    }
+
+    @Test
+    void aBlowSaysWhetherTheMetalWasTooColdOrTooHot() {
+        final Metal glass = new Metal(20, 600, 0, java.util.List.of(new Metal.Band("cold", 0, 0, 0, false, false), new Metal.Band("good", 500, 0, 0, true, false),
+                new Metal.Band("runny", 900, 0, 0, false, false)));
+        assertFalse(glass.tooHot(100));
+        assertFalse(glass.tooHot(600));
+        assertTrue(glass.tooHot(1000));
+        for (double d = 0; d < 1400; d += 10) assertFalse(IRON.tooHot(d), "iron works right up to burning: " + d);
     }
 
     @Test
@@ -76,8 +111,8 @@ class PieceTest {
 
     @Test
     void aBlowNeverCoolsAPieceBelowTheAirNorWarmsIt() {
-        assertEquals(IRON.air(), at(IRON.air() + 1, 0, 0).struck(IRON, SHAPING).piece().degrees());
-        assertEquals(-40, at(-40, 0, 0).struck(IRON, SHAPING).piece().degrees());
+        assertEquals(IRON.air(), struck(at(IRON.air() + 1, 0, 0)).piece().degrees());
+        assertEquals(-40, struck(at(-40, 0, 0)).piece().degrees());
     }
 
     @Test

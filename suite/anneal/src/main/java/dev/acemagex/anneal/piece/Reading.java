@@ -56,7 +56,7 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         final Metal.Band b = band();
         final MutableComponent name = Component.translatableWithFallback("anneal.band." + b.name(), b.name().replace('_', ' ')).withColor(b.colour());
         final Component means = b.burns() ? Component.translatable("anneal.means.burns") : b.works() ? Component.translatable("anneal.means.works")
-                : Component.translatable("anneal.means.cold");
+                : Component.translatable(metal.tooHot(now.degrees()) ? "anneal.means.hot" : "anneal.means.cold");
         return Component.translatable("anneal.colour", name, means.copy().withStyle(b.burns() ? ChatFormatting.RED : ChatFormatting.GRAY));
     }
 

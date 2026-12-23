@@ -16,7 +16,7 @@ public final class FireFile {
             Strict.number(0, 5000).fieldOf("pull").forGetter(Fire::pull),
             Strict.number(0, 5000).fieldOf("most").forGetter(Fire::most),
             Strict.number(1, 72000).fieldOf("fade").forGetter(Fire::fade),
-            Codec.intRange(0, 1200).optionalFieldOf("stroke", 12).forGetter(Fire::stroke)
+            Strict.whole(0, 1200).optionalFieldOf("stroke", 12).forGetter(Fire::stroke)
     ).apply(i, Fire::new)), "steady", "soak", "pull", "most", "fade", "stroke");
 
     private FireFile() {

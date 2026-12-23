@@ -21,8 +21,10 @@ public final class HearthEntity extends StationEntity {
     public enum Pull {
         /** The last stroke is not over, or the hearth has no fire. */
         NOTHING,
+        /** The piece's work is not loaded, so what a hotter fire does to it could not be worked out. */
+        UNKNOWN,
         PULLED,
-        /** The piece was burning at its limit: it burnt away. */
+        /** The piece was burning at its limit, as the smith had been told: it burnt away. */
         BURNT_AWAY
     }
 
@@ -58,8 +60,9 @@ public final class HearthEntity extends StationEntity {
         final Optional<Fire> fire = fire();
         if (fire.isEmpty() || !fire.get().ready(blaze, now())) return Pull.NOTHING;
         final Optional<Reading> reading = reading();
+        if (reading.isEmpty() && !held().isEmpty()) return Pull.UNKNOWN;
         blaze = fire.get().pulled(blaze, now());
-        if (reading.isPresent() && reading.get().doomed()) {
+        if (reading.isPresent() && takes(reading.get())) {
             lose(reading.get().work().burntLeaves());
             return Pull.BURNT_AWAY;
         }

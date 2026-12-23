@@ -10,6 +10,7 @@ import dev.acemagex.anneal.rules.Fire;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.heddle.api.DataFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -31,8 +32,8 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
     private static final DataFormat WORK = DataFormat.builder(id("work"), 1).build();
     private static final DataFormat FIRE = DataFormat.builder(id("fire"), 1).build();
 
-    /** A folder's files as they were read, by ID. */
-    public record Files(Map<ResourceLocation, JsonElement> metals, Map<ResourceLocation, JsonElement> works, Map<ResourceLocation, JsonElement> fires) { }
+    /** The files as they were read, by ID, and a line for each that is no JSON at all. */
+    public record Files(Map<ResourceLocation, JsonElement> metals, Map<ResourceLocation, JsonElement> works, Map<ResourceLocation, JsonElement> fires, List<String> unread) { }
 
     /** What loaded, with each work's {@code finish}, which only the server runs, and how many files were refused. */
     public record Loaded<I, F>(Definitions<I> definitions, Map<ResourceLocation, F> finishes, int refused) { }
@@ -79,6 +80,7 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
             refused[0]++;
             log.accept(line);
         };
+        files.unread().forEach(refuse);
         final Map<ResourceLocation, Metal> metals = each(wanted(files.metals(), "metal", holds, refuse), METAL, "metal", MetalFile.CODEC, refuse);
         final Map<ResourceLocation, Fire> fires = each(wanted(files.fires(), "fire", holds, refuse), FIRE, "fire", FireFile.CODEC, refuse);
         final Map<ResourceLocation, WorkFile<I>> works = new TreeMap<>();

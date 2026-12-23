@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import dev.acemagex.anneal.data.Definitions.Files;
 import dev.acemagex.anneal.data.Definitions.Loaded;
 import dev.acemagex.heddle.api.HeddleApi;
@@ -11,6 +12,8 @@ import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.SyncChannel;
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -26,6 +29,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -35,7 +39,9 @@ import org.slf4j.Logger;
 public final class AnnealData {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final Codec<Item> ITEM = BuiltInRegistries.ITEM.byNameCodec();
+    /** An item by its ID. Air has one too, and would make metal vanish without a word. */
+    public static final Codec<Item> ITEM = BuiltInRegistries.ITEM.byNameCodec()
+            .validate(item -> item == Items.AIR ? DataResult.error(() -> "minecraft:air is no item to work with") : DataResult.success(item));
     private static final StreamCodec<RegistryFriendlyByteBuf, Definitions<Item>> STREAM = ByteBufCodecs.fromCodecWithRegistries(Definitions.codec(ITEM));
 
     private static volatile Loaded<Item, Outcome> server = new Loaded<>(Definitions.empty(), Map.of(), 0);
@@ -80,17 +86,18 @@ public final class AnnealData {
 
         @Override
         protected Files prepare(final ResourceManager resources, final ProfilerFiller profiler) {
-            return new Files(scan(resources, Definitions.METALS), scan(resources, Definitions.WORKS), scan(resources, Definitions.FIRES));
+            final List<String> unread = new ArrayList<>();
+            return new Files(scan(resources, Definitions.METALS, unread), scan(resources, Definitions.WORKS, unread), scan(resources, Definitions.FIRES, unread), unread);
         }
 
-        private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder) {
+        private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder, final List<String> unread) {
             final FileToIdConverter files = FileToIdConverter.json(folder);
             final Map<ResourceLocation, JsonElement> out = new TreeMap<>();
             for (final Map.Entry<ResourceLocation, Resource> e : files.listMatchingResources(resources).entrySet()) {
                 try (Reader reader = e.getValue().openAsReader()) {
                     out.put(files.fileToId(e.getKey()), JsonParser.parseReader(reader));
                 } catch (final Exception ex) {
-                    LOG.error("Anneal: could not read {} ({}): left out", e.getKey(), ex.toString());
+                    unread.add("Anneal: " + e.getKey() + " refused: it could not be read (" + ex + ")");
                 }
             }
             return out;

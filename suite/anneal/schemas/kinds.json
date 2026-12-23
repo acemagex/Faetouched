@@ -1,11 +1,12 @@
 {
-  "$comment": "Read by tools/suite-schemas.js: Anneal's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it, here the placeholder set the jar ships. world (rule 8): the keys a station acts on in the world, each watched by a row in ../testing/world.json and broken by a fault in ../testing/world-faults.json (suite/anneal/docs/testing.md).",
+  "$comment": "Read by tools/suite-schemas.js: Anneal's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it, here the placeholder set the jar ships. world (rule 8): the keys a station acts on in the world, each watched by a row in ../testing/world.json and broken by a fault in ../testing/world-faults.json (suite/anneal/docs/testing.md). A work's finish is not among them: the shipped one needs Qualia, which the fault runs do not have; the row forges looks for what it does whenever Qualia is there.",
   "kinds": {
     "anneal_metal": {
       "schema": "metal.schema.json",
       "pack": "suite/anneal/src/main/resources/data/anneal/anneal/metal",
       "world": [
-        "air"
+        "air",
+        "bands"
       ]
     },
     "anneal_work": {
@@ -13,9 +14,11 @@
       "pack": "suite/anneal/src/main/resources/data/anneal/anneal/work",
       "world": [
         "blows",
+        "chill",
         "result",
         "burn",
-        "crack"
+        "crack",
+        "forging"
       ]
     },
     "anneal_fire": {
@@ -23,7 +26,10 @@
       "pack": "suite/anneal/src/main/resources/data/anneal/anneal/fire",
       "world": [
         "steady",
+        "soak",
         "pull",
+        "most",
+        "fade",
         "stroke"
       ]
     }

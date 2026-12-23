@@ -172,7 +172,8 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
                 level.sendParticles(ParticleTypes.CRIT, x, y, z, 5, 0.15, 0.02, 0.15, 0.1);
                 final boolean near = l.after().cracks() >= r.work().shaping().crack().warn();
-                StationBlock.say(smith, Component.translatable(near ? "anneal.strike.cracked.near" : "anneal.strike.cracked", l.after().cracks(), r.work().shaping().crack().most())
+                final String why = r.metal().tooHot(r.now().degrees()) ? "anneal.strike.cracked_hot" : "anneal.strike.cracked";
+                StationBlock.say(smith, Component.translatable(near ? why + ".near" : why, l.after().cracks(), r.work().shaping().crack().most())
                         .withStyle(near ? ChatFormatting.RED : ChatFormatting.GOLD));
             }
             case BROKEN, CRUMBLED -> {

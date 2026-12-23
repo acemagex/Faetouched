@@ -44,7 +44,7 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return new Piece(degrees, at, burnt, heats, true, blows, cracks);
     }
 
-    /** Burnt as far as it can be and burning still: the next thing a player does to it destroys it. */
+    /** Burnt as far as it can be and burning still: a pull or a blow destroys it, once its smith has been told in time ({@link Warning}). */
     public boolean doomed(final Metal metal, final Shaping shaping) {
         return burnt >= shaping.burn().most() && metal.band(degrees).burns();
     }
@@ -75,10 +75,14 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     /** A blow and the piece after it. */
     public record Struck(Piece piece, Blow blow) { }
 
-    /** Struck now: read it again first ({@link #settled}). */
-    public Struck struck(final Metal metal, final Shaping shaping) {
+    /**
+     * Struck now: read it again first ({@link #settled}).
+     *
+     * @param taken it burns at its limit and its smith was told in time ({@link Warning#takes})
+     */
+    public Struck struck(final Metal metal, final Shaping shaping, final boolean taken) {
         final double cooler = Math.max(Math.min(degrees, metal.air()), degrees - shaping.chill());
-        if (doomed(metal, shaping)) return new Struck(this, Blow.CRUMBLED);
+        if (taken) return new Struck(this, Blow.CRUMBLED);
         if (metal.band(degrees).works()) {
             final Piece next = new Piece(cooler, at, burnt, fresh ? heats + 1 : heats, false, blows + 1, cracks);
             return new Struck(next, next.blows() >= shaping.blows() ? Blow.FINISHED : Blow.SHAPED);

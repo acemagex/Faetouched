@@ -7,6 +7,7 @@ import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Warning;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -34,8 +36,9 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     private ItemStack held = ItemStack.EMPTY;
     /** The client's own: the band the piece was last seen in, for its sound as the colour turns. */
     private int seenBand = Cues.NONE;
-    /** When a piece was last laid here; never saved. */
-    private long laidAt = Long.MIN_VALUE / 2;
+    /** The last press of the use key that laid a piece here or lifted it off, or came so soon after one that the key was still held; never saved. */
+    private long pressedAt = Long.MIN_VALUE / 2;
+    private final Warning warning = new Warning();
 
     protected StationEntity(final BlockEntityType<?> type, final BlockPos pos, final BlockState state) {
         super(type, pos, state);
@@ -60,13 +63,21 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     /** Lays a piece here (server): one taken by {@link AnnealItems#laid}, read at this moment. */
     public void lay(final ItemStack piece) {
         held = piece;
-        laidAt = now();
+        pressedAt = now();
+        warning.clear();
         changed();
     }
 
-    /** Whether a piece was laid here a moment ago: the same press of the use key, held a little long, must not lift it again. */
-    public boolean justLaid() {
-        return now() - laidAt < 8 && now() >= laidAt;
+    /** Whether a piece was laid here or lifted off a moment ago: the same press of the use key, held a little long, does nothing else yet. */
+    public boolean justPressed() {
+        return now() - pressedAt < 8 && now() >= pressedAt;
+    }
+
+    /** The same for a press that would undo that: a key held down goes on being that one press, however long. */
+    boolean stillHeld() {
+        if (!justPressed()) return false;
+        pressedAt = now();
+        return true;
     }
 
     /** What would be lifted off now, read at this moment. Nothing changes: the caller empties the station once it is safe elsewhere. */
@@ -85,6 +96,19 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         changed();
     }
 
+    /** Hands over what {@link #lifted} reads now and empties the station: a press of the use key took it (server). */
+    ItemStack take() {
+        final ItemStack out = lifted();
+        clear();
+        pressedAt = now();
+        return out;
+    }
+
+    /** Whether a pull or a blow on this piece takes it; one that does not must tell the smith its danger ({@link Warning}). */
+    protected final boolean takes(final Reading r) {
+        return warning.takes(r.now(), r.metal(), r.work().shaping(), now());
+    }
+
     /** The piece as something just left it (server). */
     protected void write(final Piece piece) {
         held = AnnealItems.with(held.copy(), piece);
@@ -94,7 +118,12 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     /** The piece is lost: what is left of it falls beside the station (server). */
     protected void lose(final List<WorkFile.Portion<Item>> leaves) {
         clear();
-        for (final WorkFile.Portion<Item> p : leaves) Block.popResource(level, worldPosition.above(), new ItemStack(p.item(), p.count()));
+        for (final WorkFile.Portion<Item> p : leaves) fall(level, worldPosition.above(), new ItemStack(p.item(), p.count()));
+    }
+
+    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. */
+    static void fall(final Level level, final BlockPos pos, final ItemStack stack) {
+        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
     }
 
     protected void changed() {
@@ -114,13 +143,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (!held.isEmpty()) tag.put("held", held.save(registries));
+        // empty too: a client passes over an update with nothing in it, and would go on showing the piece
+        tag.put("held", held.saveOptional(registries));
     }
 
     @Override
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        held = tag.contains("held") ? ItemStack.parseOptional(registries, tag.getCompound("held")) : ItemStack.EMPTY;
+        held = ItemStack.parseOptional(registries, tag.getCompound("held"));
     }
 
     @Override

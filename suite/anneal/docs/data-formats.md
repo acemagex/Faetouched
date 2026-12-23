@@ -18,7 +18,7 @@ covers:
 | Fire | `data/<namespace>/anneal/fire/<path>.json` | How hot one hearth burns, and its bellows |
 | Work | `data/<namespace>/anneal/work/<path>.json` | One thing to forge |
 
-They load with the server's data packs and again at `/reload`, and Heddle sends them to every client. The log then says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Anneal: work file mypack:knife refused: metal: no metal file mypack:tin has loaded`. A key that is not in these tables is refused.
+They load with the server's data packs and again at `/reload`, and Heddle sends them to every client. The log then says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Anneal: work file mypack:knife refused: metal: no metal file mypack:tin has loaded`. A key that is not in these tables is refused. Write IDs with their namespace.
 
 Degrees are the mod's own scale. Times are in ticks, 20 a second. The schemas are in `schemas/`.
 
@@ -51,7 +51,7 @@ Degrees are the mod's own scale. Times are in ticks, 20 a second. The schemas ar
 | `from` | The degrees it starts at. The first band also holds everything below it | Rising from band to band |
 | `colour` or `color` | What the piece is tinted with | `#RRGGBB`; one of the two |
 | `glow` | How much light of its own it is drawn with | 0 to 1; default 0 |
-| `works` | A blow here shapes the metal; elsewhere it leaves a crack | Default false |
+| `works` | A blow here shapes the metal; elsewhere it leaves a crack, colder or hotter | Default false |
 | `burns` | The metal burns here. Every band above must burn too | Default false |
 
 At least one band works, and the band of the air's own temperature neither works nor burns.
@@ -105,10 +105,10 @@ The file's ID is the hearth block's ID, so the shipped hearth reads `anneal:forg
 | `metal` | The metal file it is made of | Must have loaded; required |
 | `blank` | The item that becomes the piece on a station | One work for each blank; required |
 | `look` | The item whose model and name the piece takes | Required |
-| `result` | What the last blow leaves: `item`, and `count` (default 1) | Required |
+| `result` | What the last blow leaves: `item`, and `count` (default 1; no more than the item stacks to) | Not air; required |
 | `blows` | The good blows that finish it | 1 to 1000; required |
 | `chill` | The degrees a blow takes | 0 to 2000; required |
-| `burn` | `limit`: the ticks it can burn for. `warn`: from here the player is told. `leaves`: what is left when it is lost | `warn` below `limit`; `leaves` up to 9, default nothing; required |
+| `burn` | `limit`: the ticks it can burn for. `warn`: from here the player is told; from the first word they always have the ticks between the two. `leaves`: what is left when it is lost | `limit` from 2, `warn` below it; `leaves` up to 9, default nothing; required |
 | `crack` | The same for cracks: the crack numbered `limit` breaks it | As above; required |
 | `forging` | What faults take from a score of 1: `per_heat` for each heat past `heats`, `per_crack`, and `burnt` for burning right up to the limit | 0 to 1 each, `heats` 1 to 64; required |
 | `finish` | One Heddle outcome run on the result, with the score in its context | Optional |

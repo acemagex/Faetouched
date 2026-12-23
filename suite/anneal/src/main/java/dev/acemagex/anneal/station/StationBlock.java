@@ -67,7 +67,7 @@ public abstract class StationBlock extends BaseEntityBlock {
         final Definitions<Item> defs = AnnealData.server();
         final Optional<InteractionHand> carrying = Hands.carrying(defs, server);
         if (station.held().isEmpty() && carrying.isPresent()) {
-            if (may(server, pos, TouchKind.INSERT)) {
+            if (!station.stillHeld() && may(server, pos, TouchKind.INSERT)) {
                 final ItemStack held = server.getItemInHand(carrying.get());
                 final ItemStack piece = AnnealItems.laid(defs, held, level.getGameTime());
                 if (!piece.isEmpty()) {
@@ -76,7 +76,7 @@ public abstract class StationBlock extends BaseEntityBlock {
                     AnnealSounds.play(level, pos, AnnealSounds.LAID, 0.6f, 1);
                 }
             }
-        } else if (!station.justLaid()) {
+        } else {
             used(server, station, hit.getDirection());
         }
         return ItemInteractionResult.SUCCESS;
@@ -85,14 +85,12 @@ public abstract class StationBlock extends BaseEntityBlock {
     /** Lifts what lies here into a free hand or the pack; with no room it stays where it is and the player is told (server). */
     protected final void take(final ServerPlayer player, final StationEntity station) {
         final BlockPos pos = station.getBlockPos();
-        if (station.held().isEmpty() || !may(player, pos, TouchKind.EXTRACT)) return;
+        if (station.held().isEmpty() || station.stillHeld() || !may(player, pos, TouchKind.EXTRACT)) return;
         if (!Hands.room(player)) {
             say(player, Component.translatable("anneal.no_room"));
             return;
         }
-        final ItemStack lifted = station.lifted();
-        station.clear();
-        Hands.give(player, lifted);
+        Hands.give(player, station.take());
         lifted(player, pos);
     }
 
@@ -114,7 +112,7 @@ public abstract class StationBlock extends BaseEntityBlock {
         if (!state.is(next.getBlock()) && !level.isClientSide() && level.getBlockEntity(pos) instanceof StationEntity station && !station.held().isEmpty()) {
             final ItemStack out = station.lifted();
             station.clear();
-            Block.popResource(level, pos, out);
+            StationEntity.fall(level, pos, out);
         }
         super.onRemove(state, level, pos, next, moving);
     }

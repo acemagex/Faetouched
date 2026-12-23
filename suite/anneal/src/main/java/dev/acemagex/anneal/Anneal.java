@@ -44,10 +44,11 @@ public final class Anneal {
         LOG.info("Anneal {} loaded", container.getModInfo().getVersion());
     }
 
-    /** In creative the game never tells a block it was struck, so the hammer would do nothing without a word. */
+    /** In creative a press breaks a block and never strikes it: a hammer leaves the anvil whole on both sides, and says why nothing happens. */
     private static void struckInCreative(final PlayerInteractEvent.LeftClickBlock e) {
-        if (e.getEntity() instanceof ServerPlayer player && player.isCreative() && e.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START
-                && e.getItemStack().is(AnnealItems.HAMMERS) && e.getLevel().getBlockState(e.getPos()).is(AnnealBlocks.SMITHS_ANVIL)) {
+        if (!e.getEntity().isCreative() || !e.getItemStack().is(AnnealItems.HAMMERS) || !e.getLevel().getBlockState(e.getPos()).is(AnnealBlocks.SMITHS_ANVIL)) return;
+        e.setCanceled(true);
+        if (e.getEntity() instanceof ServerPlayer player && e.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
             StationBlock.say(player, Component.translatable("anneal.strike.creative"));
         }
     }

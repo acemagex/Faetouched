@@ -1,7 +1,9 @@
 package dev.acemagex.anneal.station;
 
 import com.mojang.serialization.MapCodec;
+import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.heddle.api.TouchKind;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +39,7 @@ public final class HearthBlock extends StationBlock {
     @Override
     protected void used(final ServerPlayer player, final StationEntity station, final Direction face) {
         if (face == Direction.UP) take(player, station);
-        else if (station instanceof HearthEntity hearth && may(player, station.getBlockPos(), TouchKind.INTERACT)) pull(player, hearth);
+        else if (station instanceof HearthEntity hearth && !hearth.justPressed() && may(player, station.getBlockPos(), TouchKind.INTERACT)) pull(player, hearth);
     }
 
     private static void pull(final ServerPlayer player, final HearthEntity hearth) {
@@ -45,6 +47,8 @@ public final class HearthBlock extends StationBlock {
         final BlockPos pos = hearth.getBlockPos();
         switch (hearth.pull()) {
             case NOTHING -> { }
+            case UNKNOWN -> Optional.ofNullable(hearth.held().get(AnnealItems.PIECE_STATE.get()))
+                    .ifPresent(state -> say(player, Component.translatable("anneal.piece.unknown", state.work().toString()).withStyle(ChatFormatting.RED)));
             case PULLED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.BELLOWS, 0.8f, 1);
                 level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6, 0.25, 0.05, 0.25, 0.02);

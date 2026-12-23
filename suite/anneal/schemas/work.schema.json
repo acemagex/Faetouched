@@ -36,11 +36,11 @@
       "description": "The metal file it is made of."
     },
     "blank": {
-      "$ref": "#/$defs/id",
+      "$ref": "#/$defs/item",
       "description": "The item that becomes the piece when it is laid on a station."
     },
     "look": {
-      "$ref": "#/$defs/id",
+      "$ref": "#/$defs/item",
       "description": "The item whose model the piece is drawn with, and whose name it takes, while it is worked."
     },
     "result": {
@@ -69,9 +69,9 @@
       "properties": {
         "limit": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 2,
           "maximum": 72000,
-          "description": "The ticks it can burn for. At the limit, the next pull or blow on it while it still burns destroys it; time alone never does."
+          "description": "The ticks it can burn for. Time alone never destroys it: at the limit a pull or a blow does, while it still burns, and only once the player has had the ticks from warn to limit since they were first told."
         },
         "warn": {
           "type": "integer",
@@ -101,7 +101,7 @@
       "properties": {
         "limit": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 2,
           "maximum": 1000,
           "description": "The crack that breaks it."
         },
@@ -196,7 +196,7 @@
       "additionalProperties": false,
       "properties": {
         "item": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/item"
         },
         "count": {
           "type": "integer",
@@ -204,6 +204,13 @@
           "maximum": 64,
           "default": 1
         }
+      }
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "not": {
+        "const": "minecraft:air"
       }
     }
   }

@@ -1,5 +1,7 @@
 package dev.acemagex.anneal.test;
 
+import com.google.gson.JsonPrimitive;
+import com.mojang.serialization.JsonOps;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
@@ -23,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -31,6 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
@@ -65,6 +69,11 @@ public final class Rows {
         ROWS.put("creative", Rows::creative);
         ROWS.put("restart-before", Rows::restartBefore);
         ROWS.put("restart-after", Rows::restartAfter);
+        ROWS.put("bellows", Rows::bellows);
+        ROWS.put("shown", Rows::shown);
+        ROWS.put("held-key", Rows::heldKey);
+        ROWS.put("blank-back", Rows::blankBack);
+        ROWS.put("not-loaded", Rows::notLoaded);
     }
 
     private Rows() {
@@ -167,21 +176,37 @@ public final class Rows {
         s.later(100, () -> {
             // the numbers the shipped file gives, not read from it: a file read wrong would agree with itself
             s.near(980 + (20 - 980) * Math.exp(-(s.level.getGameTime() - from) / 100.0), reading(s, hearth).now().degrees(), 1e-6, "in the fire alone");
-            final Piece before = reading(s, hearth).now();
+            final double before = reading(s, hearth).now().degrees();
             s.use(p, s.hearthPos(), Direction.SOUTH);
             s.use(p, s.hearthPos(), Direction.SOUTH);
             s.near(60, hearth.extra(), 1e-6, "two presses at once are one pull");
             final long pulled = s.level.getGameTime();
             s.later(40, () -> {
-                Piece step = before;
-                final Blaze blaze = fire().pulled(Blaze.NONE, pulled);
-                for (long t = pulled + 1; t <= s.level.getGameTime(); t++) step = step.settled(fire().heating(metal(), step, blaze), metal(), shaping(), t);
-                s.near(step.degrees(), reading(s, hearth).now().degrees(), 1e-6, "one gap of 40 ticks after a pull is 40 of one");
+                // a fire 60 degrees hotter that sinks over 120 ticks, the piece following over 100: 60 * 120 / (120 - 100) is 360
+                final double t = s.level.getGameTime() - pulled;
+                s.near(980 + (before - 980 - 360) * Math.exp(-t / 100) + 360 * Math.exp(-t / 120), reading(s, hearth).now().degrees(), 1e-6, "40 ticks after a pull");
                 s.use(p, s.hearthPos(), Direction.SOUTH);
                 s.check(hearth.extra() > 60, "a second pull a stroke later adds to the first: " + hearth.extra());
                 s.ok("");
             });
         });
+    }
+
+    /** The bellows drive a fire no higher than its file allows, a stroke at a time. */
+    private static void bellows(final Scene s) {
+        s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        blowBellows(s, p, 12);
+    }
+
+    private static void blowBellows(final Scene s, final FakePlayer p, final int left) {
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        if (left > 0) {
+            s.later(12, () -> blowBellows(s, p, left - 1));
+            return;
+        }
+        s.near(300, s.hearth().extra(), 1e-6, "after a dozen pulls and one");
+        s.ok("");
     }
 
     /** A chunk away is time passed: the piece is as hot and as burnt as if someone had watched, and never lost. */
@@ -305,7 +330,9 @@ public final class Rows {
 
     private static void blow(final Scene s, final FakePlayer p, final int n) {
         s.later(6, () -> {
-            s.attack(p, s.anvilPos());
+            // the last one with the game's own drops switched off: what is left of metal falls all the same
+            if (n < 4) s.attack(p, s.anvilPos());
+            else s.withoutBlockDrops(() -> s.attack(p, s.anvilPos()));
             if (n < 4) {
                 s.check(reading(s, s.anvil()).now().cracks() == n, "blow " + n + ": " + Scene.at(s.anvil()));
                 s.check(reading(s, s.anvil()).danger().isPresent() == (n >= 3), "the danger is said from the third crack on: crack " + n);
@@ -320,7 +347,7 @@ public final class Rows {
         });
     }
 
-    /** Burnt to its limit it still lies there until someone pulls or strikes; lifted out in time it is saved. */
+    /** Burnt to its limit it still lies there, and can be lifted out; a pull takes it once its smith has had the time to do so since the first word. */
     private static void burns(final Scene s) {
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
@@ -332,13 +359,23 @@ public final class Rows {
                 s.check(reading(s, hearth).doomed(), "ten ticks on it is at its limit: " + Scene.at(hearth));
                 s.use(p, s.hearthPos(), Direction.UP);
                 s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()), "it could not be saved from the fire: " + p.getOffhandItem());
-                s.use(p, s.hearthPos(), Direction.SOUTH);
-                s.check(!hearth.held().isEmpty(), "it was not laid in again");
-                s.later(10, () -> {
+                s.later(8, () -> {
                     s.use(p, s.hearthPos(), Direction.SOUTH);
-                    s.check(hearth.held().isEmpty(), "a pull on a doomed piece did not take it: " + Scene.at(hearth));
-                    s.check(s.dropped(Items.IRON_NUGGET) == 3, "it left " + s.dropped(Items.IRON_NUGGET) + " nuggets, not 3");
-                    s.ok("");
+                    s.check(!hearth.held().isEmpty(), "it was not laid in again");
+                    s.later(10, () -> {
+                        s.use(p, s.hearthPos(), Direction.SOUTH);
+                        s.check(!hearth.held().isEmpty() && reading(s, hearth).doomed(), "the pull that first says the danger took the piece");
+                        s.later(48, () -> {
+                            s.use(p, s.hearthPos(), Direction.SOUTH);
+                            s.check(!hearth.held().isEmpty(), "a pull 48 ticks after the first word took the piece, not 60");
+                            s.later(12, () -> {
+                                s.withoutBlockDrops(() -> s.use(p, s.hearthPos(), Direction.SOUTH));
+                                s.check(hearth.held().isEmpty(), "a pull on a doomed piece did not take it: " + Scene.at(hearth));
+                                s.check(s.dropped(Items.IRON_NUGGET) == 3, "it left " + s.dropped(Items.IRON_NUGGET) + " nuggets, not 3");
+                                s.ok("");
+                            });
+                        });
+                    });
                 });
             });
         });
@@ -353,6 +390,7 @@ public final class Rows {
         anvil.lay(piece(s, HOT, 0, 0, 0));
         s.attack(p, s.anvilPos());
         s.check(stored(anvil).blows() == 1 && s.visited(s.anvilPos()), "the first blow did not begin a visit: " + Scene.at(anvil));
+        s.near(HOT - 20, stored(anvil).degrees(), 1e-6, "a blow takes 20 degrees");
         p.moveTo(s.at.getX() + 30, s.at.getY(), s.at.getZ());
         s.until(200, () -> !s.visited(s.anvilPos()), "the visit to end with its smith gone", () -> {
             s.check(stored(anvil).blows() == 1, "the piece forgot its blow");
@@ -449,19 +487,88 @@ public final class Rows {
 
     // ---- never lost for nothing --------------------------------------------------------------------------------------
 
-    /** Whatever takes a station away, what lay on it falls once, as warm as it was. */
+    /** What a client is told of each station: the piece on it, and then that it has gone. The stand-in takes the packets a client's own would. */
+    private static void shown(final Scene s) {
+        for (final StationEntity station : new StationEntity[] {s.anvil(), s.hearth()}) {
+            final StationEntity seen = (StationEntity) station.getType().create(station.getBlockPos(), station.getBlockState());
+            station.lay(piece(s, HOT, 0, 2, 0));
+            seen.onDataPacket(null, (ClientboundBlockEntityDataPacket) station.getUpdatePacket(), s.level.registryAccess());
+            s.check(ItemStack.matches(seen.held(), station.held()), "a client sees " + seen.held() + ", not " + station.held());
+            station.clear();
+            seen.onDataPacket(null, (ClientboundBlockEntityDataPacket) station.getUpdatePacket(), s.level.registryAccess());
+            s.check(seen.held().isEmpty(), "a client still sees " + seen.held() + " on an empty station");
+        }
+        s.ok("");
+    }
+
+    /** A use key held down does one thing: it lays the piece, or lifts it off, never both in turn. */
+    private static void heldKey(final Scene s) {
+        s.anvil();
+        s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        p.setItemInHand(InteractionHand.OFF_HAND, piece(s, HOT, 0, 2, 0));
+        hold(s, p, s.anvilPos(), 8, true, () -> hold(s, p, s.anvilPos(), 8, false, () -> hold(s, p, s.hearthPos(), 8, true, () -> hold(s, p, s.hearthPos(), 8, false, () -> s.ok("")))));
+    }
+
+    /** Presses as often as the game does for a held key, then lets go for as long as it takes to be a new press. */
+    private static void hold(final Scene s, final FakePlayer p, final BlockPos pos, final int left, final boolean lies, final Runnable then) {
+        s.use(p, pos, Direction.UP);
+        final StationEntity station = (StationEntity) s.level.getBlockEntity(pos);
+        s.check(!station.held().isEmpty() == lies, "the key held down " + (lies ? "took the piece off again: " : "laid the piece down again: ") + Scene.at(station));
+        if (left > 0) s.later(4, () -> hold(s, p, pos, left - 1, lies, then));
+        else s.later(8, then);
+    }
+
+    /** A blank laid down by mistake comes back as it was, its name and all. */
+    private static void blankBack(final Scene s) {
+        s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        final ItemStack blank = new ItemStack(AnnealItems.BLADE_BLANK.get());
+        blank.set(DataComponents.CUSTOM_NAME, Component.literal("Mine"));
+        p.setItemInHand(InteractionHand.OFF_HAND, blank.copy());
+        s.use(p, s.anvilPos(), Direction.UP);
+        s.check(s.anvil().held().is(AnnealItems.PIECE.get()) && s.anvil().held().getHoverName().getString().equals("Mine"), "it lies there as " + s.anvil().held());
+        s.later(10, () -> {
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.check(ItemStack.matches(p.getOffhandItem(), blank), "it came back as " + p.getOffhandItem() + " " + p.getOffhandItem().getComponentsPatch());
+            s.ok("");
+        });
+    }
+
+    /** A piece whose work has gone from the data is only ever carried: no pull changes the fire it lies in. Air is no item for a file to name. */
+    private static void notLoaded(final Scene s) {
+        s.check(AnnealData.ITEM.parse(JsonOps.INSTANCE, new JsonPrimitive("minecraft:air")).isError(), "a file may name air as an item");
+        final HearthEntity hearth = s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0));
+        hearth.lay(AnnealItems.piece(state));
+        s.later(10, () -> {
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.check(hearth.extra() == 0, "a pull drove the fire under a piece nobody can read");
+            s.use(p, s.hearthPos(), Direction.UP);
+            s.check(state.equals(p.getOffhandItem().get(AnnealItems.PIECE_STATE.get())), "it did not come out as it was: " + p.getOffhandItem());
+            s.ok("");
+        });
+    }
+
+    /** Whatever takes a station away, what lay on it falls once, as warm as it was, with the game's own drops switched off too. */
     private static void broken(final Scene s) {
         s.anvil().lay(piece(s, HOT, 0, 4, 1));
         s.hearth().lay(piece(s, HOT, 0, 5, 1));
         s.later(20, () -> {
             s.level.destroyBlock(s.anvilPos(), false);
-            s.level.setBlock(s.hearthPos(), Blocks.STONE.defaultBlockState(), 3);
+            s.withoutBlockDrops(() -> s.level.setBlock(s.hearthPos(), Blocks.STONE.defaultBlockState(), 3));
             s.later(5, () -> {
                 s.check(s.dropped(AnnealItems.PIECE.get()) == 2, s.dropped(AnnealItems.PIECE.get()) + " pieces fell from two stations");
                 s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6)).forEach(e -> {
                     final Piece p = e.getItem().get(AnnealItems.PIECE_STATE.get()).piece();
                     s.check(p.cracks() == 1 && (p.blows() == 4 || p.blows() == 5) && p.degrees() > 900, "it fell changed: " + p);
                 });
+                s.sweep();
+                s.hearth().lay(piece(s, HOT, 0, 5, 1));
+                s.level.explode(null, s.hearthPos().getX() + 0.5, s.hearthPos().getY() + 0.5, s.hearthPos().getZ() + 0.5, 2, Level.ExplosionInteraction.BLOCK);
+                s.check(s.level.getBlockState(s.hearthPos()).isAir(), "the blast left the hearth standing");
+                s.check(s.dropped(AnnealItems.PIECE.get()) == 1, s.dropped(AnnealItems.PIECE.get()) + " pieces fell from a hearth blown up");
                 s.ok("");
             });
         });
@@ -496,6 +603,8 @@ public final class Rows {
         s.attack(p, s.anvilPos());
         s.check(s.visited(s.anvilPos()), "no visit began");
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        s.attack(p, s.anvilPos());
+        s.check(!anvil.isRemoved() && stored(anvil).blows() == 1, "a hammer in creative broke the anvil, or struck: " + Scene.at(anvil));
         s.later(30, () -> {
             final FakePlayer next = s.smith("anneal_b");
             s.attack(next, s.anvilPos());

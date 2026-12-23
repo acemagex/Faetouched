@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Stream;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 
 /** The files the mod ships, read as the game reads them, with item names in place of items. */
@@ -25,7 +26,7 @@ public final class Shipped {
     }
 
     public static Files files() {
-        return new Files(folder("anneal/metal"), folder("anneal/work"), folder("anneal/fire"));
+        return new Files(folder("anneal/metal"), folder("anneal/work"), folder("anneal/fire"), List.of());
     }
 
     public static Definitions<String> definitions() {
@@ -33,6 +34,12 @@ public final class Shipped {
         final Loaded<String, JsonElement> loaded = Definitions.read(files(), Codec.STRING, DataResult::success, json -> true, log::add);
         if (!log.isEmpty()) throw new AssertionError("a shipped file was refused: " + log);
         return loaded.definitions();
+    }
+
+    /** The same as a client has it: written as the game writes it to the wire, and read again. */
+    public static Definitions<String> sent(final Definitions<String> server) {
+        final Codec<Definitions<String>> codec = Definitions.codec(Codec.STRING);
+        return codec.parse(NbtOps.INSTANCE, codec.encodeStart(NbtOps.INSTANCE, server).getOrThrow()).getOrThrow();
     }
 
     private static Map<ResourceLocation, JsonElement> folder(final String name) {

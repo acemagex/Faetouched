@@ -27,7 +27,7 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
         static <I> Codec<Portion<I>> codec(final Codec<I> items) {
             return Strict.object(RecordCodecBuilder.create(i -> i.group(
                     items.fieldOf("item").forGetter(Portion::item),
-                    Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Portion::count)
+                    Strict.whole(1, 64).optionalFieldOf("count", 1).forGetter(Portion::count)
             ).apply(i, Portion::new)), "item", "count");
         }
     }
@@ -35,10 +35,10 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
     private record Loss<I>(int limit, int warn, List<Portion<I>> leaves) {
         static <I> Codec<Loss<I>> codec(final Codec<I> items, final int most) {
             return Strict.object(RecordCodecBuilder.<Loss<I>>create(i -> i.group(
-                    Codec.intRange(1, most).fieldOf("limit").forGetter(Loss::limit),
-                    Codec.intRange(1, most).fieldOf("warn").forGetter(Loss::warn),
+                    Strict.whole(2, most).fieldOf("limit").forGetter(Loss::limit),
+                    Strict.whole(1, most).fieldOf("warn").forGetter(Loss::warn),
                     Portion.codec(items).listOf(0, 9).optionalFieldOf("leaves", List.of()).forGetter(Loss::leaves)
-            ).apply(i, Loss::new)), "limit", "warn", "leaves").validate(l -> l.warn() < l.limit() || l.limit() == 1
+            ).apply(i, Loss::new)), "limit", "warn", "leaves").validate(l -> l.warn() < l.limit()
                     ? DataResult.success(l)
                     : DataResult.error(() -> "warn: " + l.warn() + " is not below the limit of " + l.limit() + ", so the danger would never be shown before it"));
         }
@@ -49,7 +49,7 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
     }
 
     private static final Codec<Shaping.Forging> FORGING = Strict.object(RecordCodecBuilder.<Shaping.Forging>create(i -> i.group(
-            Codec.intRange(1, 64).fieldOf("heats").forGetter(Shaping.Forging::heats),
+            Strict.whole(1, 64).fieldOf("heats").forGetter(Shaping.Forging::heats),
             Strict.number(0, 1).fieldOf("per_heat").forGetter(Shaping.Forging::perHeat),
             Strict.number(0, 1).fieldOf("per_crack").forGetter(Shaping.Forging::perCrack),
             Strict.number(0, 1).fieldOf("burnt").forGetter(Shaping.Forging::burnt)
@@ -61,7 +61,7 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
                 items.fieldOf("blank").forGetter(WorkFile::blank),
                 items.fieldOf("look").forGetter(WorkFile::look),
                 Portion.codec(items).fieldOf("result").forGetter(WorkFile::result),
-                Codec.intRange(1, 1000).fieldOf("blows").forGetter(w -> w.shaping().blows()),
+                Strict.whole(1, 1000).fieldOf("blows").forGetter(w -> w.shaping().blows()),
                 Strict.number(0, 2000).fieldOf("chill").forGetter(w -> w.shaping().chill()),
                 Loss.codec(items, 72000).fieldOf("burn").forGetter(w -> new Loss<>(w.shaping().burn().most(), w.shaping().burn().warn(), w.burntLeaves())),
                 Loss.codec(items, 1000).fieldOf("crack").forGetter(w -> new Loss<>(w.shaping().crack().most(), w.shaping().crack().warn(), w.brokenLeaves())),

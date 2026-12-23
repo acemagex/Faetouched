@@ -36,6 +36,11 @@ final class Strict {
                 ? DataResult.success(v) : DataResult.error(() -> v + " is not from " + plain(min) + " to " + plain(max)));
     }
 
+    /** A whole number: the game's own reader drops what is after the point without a word. */
+    static Codec<Integer> whole(final int min, final int max) {
+        return number(min, max).comapFlatMap(v -> v == Math.rint(v) ? DataResult.success((int) (double) v) : DataResult.error(() -> v + " is not a whole number"), Integer::doubleValue);
+    }
+
     private static String plain(final double v) {
         return v == Math.rint(v) ? Long.toString((long) v) : Double.toString(v);
     }

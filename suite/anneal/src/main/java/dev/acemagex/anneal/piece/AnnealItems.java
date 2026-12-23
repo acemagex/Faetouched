@@ -32,7 +32,7 @@ public final class AnnealItems {
     public static final DeferredItem<PieceItem> PIECE = ITEMS.registerItem("piece", PieceItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BLADE_BLANK = ITEMS.registerSimpleItem("blade_blank");
     public static final DeferredItem<Item> PLAIN_BLADE = ITEMS.registerSimpleItem("plain_blade", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<HammerItem> SMITHS_HAMMER = ITEMS.registerItem("smiths_hammer", HammerItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> SMITHS_HAMMER = ITEMS.registerSimpleItem("smiths_hammer", new Item.Properties().stacksTo(1));
 
     /** What strikes at the smith's anvil. */
     public static final TagKey<Item> HAMMERS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Anneal.MOD_ID, "hammers"));
@@ -80,12 +80,16 @@ public final class AnnealItems {
 
     /**
      * The one piece a station takes from this stack, read at {@code now}: a piece as it has cooled since, or a new one from a
-     * blank, at the air's heat. The stack itself is not changed; empty when it is neither.
+     * blank, at the air's heat, with the blank's own name and whatever else was put on it. The stack itself is not changed; empty when it is neither.
      */
     public static ItemStack laid(final Definitions<Item> defs, final ItemStack stack, final long now) {
         final Optional<Reading> reading = Reading.inAir(defs, stack, now);
         if (reading.isPresent()) return with(stack.copyWithCount(1), reading.get().now());
-        return defs.ofBlank(stack.getItem()).flatMap(id -> defs.metalOf(defs.works().get(id)).map(metal -> piece(id, metal.air(), now))).orElse(ItemStack.EMPTY);
+        return defs.ofBlank(stack.getItem()).flatMap(id -> defs.metalOf(defs.works().get(id)).map(metal -> {
+            final ItemStack piece = piece(id, metal.air(), now);
+            piece.applyComponents(stack.getComponentsPatch());
+            return piece;
+        })).orElse(ItemStack.EMPTY);
     }
 
     /** The same stack with its piece as given: other mods' components on it stay. */
@@ -94,9 +98,11 @@ public final class AnnealItems {
         return stack;
     }
 
-    /** What is handed back of a piece: the piece, or the plain blank when nothing was done to it and it has no colour yet. */
+    /** What is handed back of a piece: the piece, or the blank it was when nothing was done to it and it has no colour yet. */
     public static ItemStack lifted(final ItemStack stack, final Reading reading) {
-        if (reading.now().untouched() && reading.metal().index(reading.now().degrees()) == 0) return new ItemStack(reading.work().blank());
-        return with(stack, reading.now());
+        if (!reading.now().untouched() || reading.metal().index(reading.now().degrees()) > 0) return with(stack, reading.now());
+        final ItemStack blank = new ItemStack(reading.work().blank());
+        blank.applyComponents(stack.getComponentsPatch().forget(type -> type == PIECE_STATE.get()));
+        return blank;
     }
 }

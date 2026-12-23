@@ -112,5 +112,33 @@ class SmithsTest {
         assertTrue(f.strike().good(), "it can still be worked");
     }
 
+    /** Any number of pulls, any wait with hands off, then the bellows again with the key held down: how the metal goes, if it goes. */
+    @Test
+    void noPieceBurnsAwayBeforeItsSmithHadTheTimeToSaveIt() {
+        final int time = Forge.SHAPING.burn().most() - Forge.SHAPING.burn().warn();
+        int lost = 0;
+        int untold = 0;
+        for (int pulls = 1; pulls <= 40; pulls++) {
+            for (int wait = 12; wait <= 300; wait += 3) {
+                final Forge f = new Forge();
+                f.intoFire();
+                for (int i = 0; i < pulls && !f.over(); i++) {
+                    f.pull();
+                    f.wait(12);
+                }
+                f.wait(wait);
+                if (!f.over() && f.told < 0 && f.read().doomed(Forge.IRON, Forge.SHAPING)) untold++;
+                for (int i = 0; i < 40 && !f.over(); i++) {
+                    f.pull();
+                    if (!f.over()) f.wait(12);
+                }
+                if (!f.lost) continue;
+                lost++;
+                assertTrue(f.told >= 0 && f.now - f.told >= time, pulls + " pulls and a wait of " + wait + ": told at " + f.told + ", lost at " + f.now);
+            }
+        }
+        assertTrue(lost > 1000 && untold > 50, "the test plays the danger: " + lost + " lost, " + untold + " at the limit with nothing said yet");
+    }
+
     private static final int SHORT = Forge.SHAPING.burn().most() - 5;
 }

@@ -8,7 +8,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import dev.acemagex.anneal.Shipped;
 import dev.acemagex.anneal.data.Definitions.Files;
 import dev.acemagex.anneal.data.Definitions.Loaded;
@@ -99,8 +98,7 @@ class DefinitionsTest {
     @Test
     void whatAClientIsSentIsWhatTheServerHas() {
         final Definitions<String> d = Shipped.definitions();
-        final Codec<Definitions<String>> codec = Definitions.codec(Codec.STRING);
-        assertEquals(d, codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, d).getOrThrow()).getOrThrow());
+        assertEquals(d, Shipped.sent(d));
     }
 
     @Test
@@ -128,17 +126,26 @@ class DefinitionsTest {
         fire(o -> o.remove("steady"), "steady");
         fire(put("soak", "0"), "0.0 is not from 1 to 72000");
         fire(put("stroke", "-1"));
+        fire(put("stroke", "1.5"), "1.5 is not a whole number");
     }
 
     @Test
     void aBadWorkIsRefused() {
         work(put("metal", "\"anneal:gold\""), "metal: no metal file anneal:gold has loaded");
         work(put("blows", "0"));
+        work(put("blows", "18.9"), "18.9 is not a whole number");
         work(put("burn", "{ \"limit\": 100, \"warn\": 100 }"), "warn: 100 is not below the limit of 100");
+        work(put("crack", "{ \"limit\": 1, \"warn\": 1 }"), "1.0 is not from 2 to 1000");
         work(put("crack", "{ \"limit\": 4, \"warn\": 3, \"spares\": 1 }"), "unknown key \"spares\"");
         work(put("result", "{ \"item\": \"anneal:plain_blade\", \"count\": 65 }"));
         work(put("finish", "3"), "finish: an outcome is an object");
         work(o -> o.remove("forging"), "forging");
+    }
+
+    @Test
+    void aFileThatIsNoJsonIsCountedToo() {
+        final Files f = Shipped.files();
+        refused(new Files(f.metals(), f.works(), f.fires(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
     }
 
     @Test
@@ -173,7 +180,7 @@ class DefinitionsTest {
         final Files f = Shipped.files();
         final Map<ResourceLocation, JsonElement> works = new TreeMap<>(f.works());
         works.put(ResourceLocation.parse("anneal:second"), f.works().get(BLADE).deepCopy());
-        refused(new Files(f.metals(), works, f.fires()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
+        refused(new Files(f.metals(), works, f.fires(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
     }
 
     @Test

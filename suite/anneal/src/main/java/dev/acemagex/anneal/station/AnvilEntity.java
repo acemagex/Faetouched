@@ -51,7 +51,7 @@ public final class AnvilEntity extends StationEntity {
         final Optional<Reading> reading = reading();
         if (reading.isEmpty()) return Optional.empty();
         final Reading r = reading.get();
-        final Struck s = r.now().struck(r.metal(), r.work().shaping());
+        final Struck s = r.now().struck(r.metal(), r.work().shaping(), takes(r));
         final double score = r.work().shaping().score(s.piece());
         lastBlow = now();
         switch (s.blow()) {
