@@ -86,8 +86,8 @@ class DefinitionsTest {
         final Read read = new Read(Read.shipped());
         assertEquals(List.of(), read.errors);
         assertEquals(List.of(), read.warnings);
-        assertEquals(2, read.data().stations().size());
-        assertEquals(2, read.data().processes().size());
+        assertEquals(4, read.data().stations().size());
+        assertEquals(6, read.data().processes().size());
     }
 
     @Test
@@ -269,11 +269,19 @@ class DefinitionsTest {
         process("\"right\": \"two\"", "\"too_little\": \"two\"", "goes: unknown key \"too_little\"");
         process("\"then\": \"one\"", "\"then\": \"four\"", "lift: right: then: there is no stage \"four\"");
         process("\"too_little\": \"refused\"", "\"too_little\": \"no\"", "lift: too_little: \"no\" is not one of piece, refused");
+        process("\"lift\": { \"too_little\"", "\"shows\": \"spoilt\", \"lift\": { \"too_little\"", "shows: \"spoilt\" is not one of right, too_little, too_much");
         process("\"count\": 3", "\"count\": 65", "lift: right: count: 65 is not from 1 to 64");
         process("\"count\": 3", "\"count\": 1.5", "lift: right: count: 1.5 is not a whole number");
         process("\"run\": { \"type\": \"x\" }", "\"run\": {}", "stage one: lift: right: run: an outcome has a type");
         process("{ \"name\": \"two\" }", "{ \"name\": \"one\" }", "stage one: ");
         process("\"name\": \"hunger\"", "\"name\": \"food\"", "dose food: there are two doses of this name");
+    }
+
+    @Test
+    void aStageSaysAsWhatItIsSeen() {
+        final Read read = Read.of(FULL, stage("\"shows\": \"too_much\""));
+        assertEquals(List.of(), read.errors);
+        assertEquals(Optional.of(Fit.TOO_MUCH), read.loaded.definitions().processes().values().iterator().next().process().stages().getFirst().shows());
     }
 
     @Test

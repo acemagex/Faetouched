@@ -127,6 +127,7 @@ An item starts the process that names it, before one that names a tag it is in. 
 | `name` | Its name | Required |
 | `doses` | What gathers in the slot during it | Up to 16; default none |
 | `goes` | The stage it enters by itself once its doses are `right`, or `too_much` | A later stage |
+| `shows` | As what its block shows it, however its doses stand: `too_much` for a stage in which it is spoilt | `too_little`, `right`, `too_much`; default: as it stands |
 | `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |
 
 ### A Dose
@@ -157,4 +158,4 @@ A key of `lift` or `goes` for a way the stage can never stand is refused: `too_l
 
 **A station:** give the block's ID a station file. **A process:** write the file, name its stations in `at`, and use only the readings, levels and pools those stations have. Run `/reload` and read the log.
 
-The jar ships two stations and two processes, `trial_*`, that no block uses. They are placeholders for the server rows.
+The jar ships four stations and six processes, `trial_*`. The [stack](stack.md)'s rack and heap use two of the stations, and the server rows the others. All are placeholders.

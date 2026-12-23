@@ -84,6 +84,8 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes
             Strict.optional("too_much", Strict.NAMED).forGetter(m -> Optional.ofNullable(m.get(Fit.TOO_MUCH)))
     ).apply(i, (right, tooMuch) -> fits(Optional.empty(), right, tooMuch))), "right", "too_much");
 
+    private static final Codec<Fit> SHOWS = Strict.word(Map.of("too_little", Fit.TOO_LITTLE, "right", Fit.RIGHT, "too_much", Fit.TOO_MUCH));
+
     /** For how long it goes on with nobody there. */
     private static final Codec<Long> AWAY = Strict.either(Strict::text, Strict.word(Map.of("goes_on", Amount.NEVER, "waits", 0L)), Strict.whole(1, LONGEST))
             .xmap(Either::unwrap, v -> v == 0 || v == Amount.NEVER ? Either.left(v) : Either.right(v));
@@ -119,8 +121,9 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes
                 Strict.field("name", Strict.NAMED).forGetter(Stage::name),
                 Strict.field("doses", Strict.list(DOSE, 0, DOSES), List.of()).forGetter(Stage::doses),
                 Strict.field("goes", GOES, Map.of()).forGetter(Stage::goes),
-                Strict.field("lift", lifts, Map.of()).forGetter(Stage::lift)
-        ).apply(i, Stage::new)), "name", "doses", "goes", "lift");
+                Strict.field("lift", lifts, Map.of()).forGetter(Stage::lift),
+                Strict.optional("shows", SHOWS).forGetter(Stage::shows)
+        ).apply(i, Stage::new)), "name", "doses", "goes", "lift", "shows");
     }
 
     private static <I> Codec<Takes<I>> takes(final Codec<I> items) {
@@ -151,7 +154,7 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes
             lift.put(Fit.RIGHT, new Lift.Refused<>());
             if (much) lift.put(Fit.TOO_MUCH, new Lift.Refused<>());
             lift.putAll(s.lift());
-            return new Stage<>(s.name(), s.doses(), s.goes(), lift);
+            return new Stage<>(s.name(), s.doses(), s.goes(), lift, s.shows());
         }).toList();
     }
 

@@ -80,6 +80,11 @@ public final class HearthData {
         return server;
     }
 
+    /** Puts other files in the place of these until the next reload: for the server rows. */
+    public static void use(final Loaded<Item, Quantity, Outcome> loaded) {
+        server = loaded;
+    }
+
     /** What Heddle does with a thing lifted at this end of a stage. */
     public static Optional<Outcome> run(final End end) {
         return Optional.ofNullable(server.runs().get(end));
