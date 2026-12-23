@@ -229,6 +229,36 @@
       "name": "workpiece-unpushed",
       "says": "a piston neither moves nor breaks either block of a tall workpiece",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-place-refused",
+      "says": "a workpiece whose placing is refused or cancelled leaves its place and the stack as they were",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/WorkpiecesImpl.java"
+    },
+    {
+      "name": "workpiece-place-whole",
+      "says": "a tall workpiece placed from an item over a two-block plant stands whole",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/WorkpiecesImpl.java"
+    },
+    {
+      "name": "workpiece-taken",
+      "says": "an unused workpiece taken back goes whole and gives its item once, and never while a stint is under way on it",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/WorkpiecesImpl.java"
+    },
+    {
+      "name": "workpiece-item-saved",
+      "says": "what a workpiece was placed from, and whether it is used, is saved with it",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-pays-once",
+      "says": "an unused workpiece drops its item once, whichever of its blocks is broken",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-used",
+      "says": "a workpiece chipped, or whose stint completed or failed, never gives its item back",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
     }
   ]
 }

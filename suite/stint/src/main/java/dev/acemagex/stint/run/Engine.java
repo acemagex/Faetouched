@@ -1324,6 +1324,11 @@ public final class Engine implements Stints, StintRecords {
         }
     }
 
+    /** Whether a stint is under way on the block there: a record, and not one a reset released. */
+    public boolean underWay(final ServerLevel level, final BlockPos pos) {
+        return file().at(level.dimension(), pos).filter(r -> !r.released).isPresent();
+    }
+
     /** A member may have been broken: check the record at the end of the tick. */
     public void recheckAt(final ServerLevel level, final BlockPos pos) {
         file().at(level.dimension(), pos).ifPresent(r -> recheck.put(r.identity().asKey(), r.identity()));
@@ -1373,8 +1378,16 @@ public final class Engine implements Stints, StintRecords {
      * answers in its place, over the ticks to come (0.11.0, {@link Finishes}).
      */
     void complete(final Rec r, final Optional<ServerPlayer> player) {
-        if (!alive(r) || finishes.complete(r, player)) return;
+        if (!alive(r)) return;
+        useWorkpieces(r);
+        if (finishes.complete(r, player)) return;
         completeNow(r, player);
+    }
+
+    /** 0.14.0: a stint that completed or failed on a workpiece used it up: neither its harvest nor a break gives back what it was placed from. */
+    private void useWorkpieces(final Rec r) {
+        if (!(r.identity().id() instanceof TargetId.AtBlock)) return;
+        level(r).ifPresent(l -> dev.acemagex.stint.work.Workpiece.use(l, r.target.members().stream().filter(l::isLoaded).toList()));
     }
 
     /** Whether a player may harvest in a level: there, and neither in creative (whose breaks drop nothing) nor a spectator. */
@@ -1507,7 +1520,7 @@ public final class Engine implements Stints, StintRecords {
         return total > 0 ? sum / total : Double.NaN;
     }
 
-    static void giveTo(final ServerPlayer p, final ItemStack stack) {
+    public static void giveTo(final ServerPlayer p, final ItemStack stack) {
         if (stack.isEmpty()) return;
         if (!p.getInventory().add(stack) && !stack.isEmpty()) {
             final ItemEntity e = new ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), stack);
@@ -1523,6 +1536,7 @@ public final class Engine implements Stints, StintRecords {
         if (!lives.ending(r, reason, detail, player)) return;
         if (reason == StintEndReason.FAILED) {
             failures++;
+            useWorkpieces(r);
             lastFailure = Component.translatable("stint.failed", detail.orElse(Component.translatable("stint.failed.no_detail")));
         }
         final RecordView last = view(r);
@@ -1914,6 +1928,7 @@ public final class Engine implements Stints, StintRecords {
         stopClock(r);
         file().setDirty();
         // 0.11.0: at once, a finish under way included: what it has left is harvested together (nothing left: it ends here)
+        useWorkpieces(r);
         if (finishes.settle(r)) completeNow(r, player);
     }
 }

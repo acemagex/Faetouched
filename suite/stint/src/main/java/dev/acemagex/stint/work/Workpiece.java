@@ -24,7 +24,10 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -33,6 +36,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -49,7 +54,8 @@ import org.slf4j.Logger;
  * {@code dynamicShape()} so no state caches a shape at load; drawn by the carve step's client half as a Heddle body
  * ({@code RenderShape.INVISIBLE}). Clients get the grid whole with the chunk, and with each change in the block entity's
  * update packet together with the last changes, so a client holding the grid applies them (keeping its predictions) and
- * any other takes the grid whole. No block item: a workpiece is placed by code. No loot: broken by hand it gives nothing.
+ * any other takes the grid whole. No block item: a workpiece is placed by code, from an item or from none. One placed from an
+ * item (0.14.0) keeps it and drops it when broken, until it is used ({@link Entity#use}); any other gives nothing.
  * Internal: other mods reach it through {@code StintApi.workpieces()}.
  */
 public final class Workpiece {
@@ -140,6 +146,11 @@ public final class Workpiece {
         return one || tall ? at(level, low) : Optional.empty();
     }
 
+    /** Server: the workpieces among a target's members are used up: what they were placed from is spent (0.14.0). */
+    public static void use(final BlockGetter level, final java.util.List<BlockPos> members) {
+        for (final BlockPos m : members) at(level, m).ifPresent(Entity::use);
+    }
+
     /** The block. */
     static final class WorkpieceBlock extends BaseEntityBlock {
         static final MapCodec<WorkpieceBlock> CODEC = simpleCodec(WorkpieceBlock::new);
@@ -164,6 +175,26 @@ public final class Workpiece {
                 case SINGLE -> false;
             };
             return gone ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : super.updateShape(state, toward, neighbour, level, pos, at);
+        }
+
+        /**
+         * What a piece was placed from, while unused, whatever breaks it. Only the block that holds the grid has it, so a tall
+         * piece pays once: its other block goes with it, or takes it along ({@link #updateShape}).
+         */
+        @Override
+        protected List<ItemStack> getDrops(final BlockState state, final LootParams.Builder params) {
+            final List<ItemStack> drops = super.getDrops(state, params);
+            if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof Entity e) || e.returns().isEmpty()) return drops;
+            final List<ItemStack> with = new ArrayList<>(drops);
+            with.add(e.returns());
+            return with;
+        }
+
+        /** A creative break drops nothing: the lower block goes first, silently, when the upper one is broken. */
+        @Override
+        public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+            if (!level.isClientSide() && player.isCreative() && state.getValue(PART) == Part.UPPER) at(level, pos).ifPresent(Entity::use);
+            return super.playerWillDestroy(level, pos, state, player);
         }
 
         @Override
@@ -233,12 +264,18 @@ public final class Workpiece {
 
     /** The block entity: the grid, its shape, and the last changes for the update packet. */
     public static final class Entity extends BlockEntity {
+        private static final String FROM = "from";
+        private static final String USED = "used";
         private CellGrid grid;
         private volatile Shaped shape;
         /** The outline shape: the cells, less this client's predicted chips (on a server, always the cells). */
         private volatile Shaped outline;
         /** The pattern this piece is to be carved into, for a carve step whose guide is the workpiece's own (B-197). */
         private Optional<net.minecraft.resources.ResourceLocation> pattern = Optional.empty();
+        /** The one item it was placed from (0.14.0); empty when placed by code. The server's: never sent. */
+        private ItemStack from = ItemStack.EMPTY;
+        /** Whether it is used up, so that the item is not given back. */
+        private boolean used;
         /** Client only: cells this client has chipped and the server has not yet confirmed, with when. Client thread. */
         private final java.util.Map<Integer, Long> predicted = new java.util.HashMap<>();
         /** The changes since the last update packet was built (the server's half): sent beside the whole grid. */
@@ -270,6 +307,34 @@ public final class Workpiece {
             setChanged();
         }
 
+        /** Server: the one item it was placed from. */
+        void from(final ItemStack one) {
+            from = one;
+            used = false;
+            setChanged();
+        }
+
+        /** Server: a copy of the item it was placed from, used or not; empty when it was placed by code. */
+        ItemStack from() {
+            return from.copy();
+        }
+
+        boolean used() {
+            return used;
+        }
+
+        /** Server: a copy of what breaking it or taking it back gives: the item it was placed from, until it is used. */
+        ItemStack returns() {
+            return used ? ItemStack.EMPTY : from.copy();
+        }
+
+        /** Server: it is used up: its item is spent. */
+        void use() {
+            if (used || from.isEmpty()) return;
+            used = true;
+            setChanged();
+        }
+
         /** The grid itself: the server's truth, or a client's copy. Change it only through {@link #carve} and {@link #reset}. */
         public CellGrid grid() {
             return grid;
@@ -293,13 +358,15 @@ public final class Workpiece {
          */
         public void changed(final CellChanges c) {
             if (c.isEmpty()) return;
+            use();
             recent.addLast(c);
             while (recent.size() > RING) recent.removeFirst();
             changed();
         }
 
-        /** Server: a whole grid again (a new identity), sent whole. */
+        /** Server: a whole grid again (a new identity), placed from no item, sent whole. */
         public void reset() {
+            from(ItemStack.EMPTY);
             grid = fresh();
             recent.clear();
             changed();
@@ -317,12 +384,17 @@ public final class Workpiece {
             super.saveAdditional(tag, registries);
             pattern.ifPresent(p -> tag.putString("pattern", p.toString()));
             CellGrid.CODEC.encodeStart(NbtOps.INSTANCE, grid).ifSuccess(t -> tag.put("cells", t));
+            if (from.isEmpty()) return;
+            tag.put(FROM, from.save(registries));
+            if (used) tag.putBoolean(USED, true);
         }
 
         @Override
         protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             pattern = tag.contains("pattern") ? Optional.ofNullable(net.minecraft.resources.ResourceLocation.tryParse(tag.getString("pattern"))) : Optional.empty();
+            from = tag.contains(FROM) ? ItemStack.parseOptional(registries, tag.getCompound(FROM)) : ItemStack.EMPTY;
+            used = tag.getBoolean(USED);
             final Tag t = tag.get("cells");
             if (t == null) return;
             CellGrid.CODEC.parse(NbtOps.INSTANCE, t).resultOrPartial(e -> LOG.warn("Stint: a workpiece's cells at {} did not read ({}); it reads as whole", worldPosition, e))
@@ -343,7 +415,10 @@ public final class Workpiece {
 
         @Override
         public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
-            return saveWithoutMetadata(registries);
+            final CompoundTag tag = saveWithoutMetadata(registries);
+            tag.remove(FROM);
+            tag.remove(USED);
+            return tag;
         }
 
         /** Each change: the whole grid and the changes since the last packet, built once per broadcast for every tracking player. */

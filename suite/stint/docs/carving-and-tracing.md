@@ -3,7 +3,7 @@ title: "Stint Carving, Patterns & Tracing"
 summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/work/**
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
@@ -22,7 +22,17 @@ Stint provides two general-purpose crafting mechanics — **`stint:carve`** (chi
 - **Exact collision:** Placed workpieces compute exact cell-level collision shapes for players, mobs, and dropped items on both server and client, rebuilt as chips land. (Future entity-mounted workpieces keep a plain bounding box until the carved item is freed.)
 - **Rendering:** Every loaded workpiece renders via the registered client scene `stint:workpiece` using Heddle's GPU-buffered `CellMesher`, rebuilding only when cells change.
 - **Target matching:** A target file matches a placed workpiece with `heddle:block_blob` and `max_size: 1`.
-- **Public access:** System mods interact with workpieces through `StintApi.workpieces()` (`place`, `is`, `cells`).
+- **Public access:** System mods interact with workpieces through `StintApi.workpieces()` (`place`, `placeFrom`, `take`, `placedFrom`, `is`, `cells`).
+
+### Placed From an Item & Taken Back (`0.14.0`)
+
+The block has no item of its own. A mod decides which item starts a carving and calls `placeFrom` when a player uses it; the piece, one block or two tall, keeps a copy of that one item, components and all, in its block entity.
+
+- **Placing** follows a block item's rules: it refuses a place that is not replaceable, that a player or mob stands in, or where the player may not build, and it asks the game's place event, so protection mods and Heddle's guards can refuse it. A refused placing changes neither the world nor the stack, and a placing that answers `DONE` is final, also inside an item's own `useOn`.
+- **Unused**, the piece gives its item back exactly once: dropped when a player, an explosion or a machine breaks either block, or handed over by `take`.
+- **Used**, it gives nothing. A single chip uses it, and so does a stint that completes or fails on it, so a harvest or `remains` never comes on top of the item.
+- **Under a stint** it can be neither broken by hand, blown up nor taken: a stint cannot be abandoned. A creative player's break is the exception, and `/stint reset` opens the piece again.
+- `placedFrom` reads the item, used or not, so that what is made can depend on it. Clients are not sent it. A creative break drops nothing, and a piece placed by code (`place`) has no item.
 
 ## Carving (`stint:carve`)
 
