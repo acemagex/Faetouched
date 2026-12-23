@@ -1213,7 +1213,7 @@ const FIXTURE_MOD = {
 const BESIDE_SUITE = ['prototypes/gases/traces/data', 'minecraft/kubejs/data/faetouched/trellis'];
 
 // Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169), and
-// BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails and says so.
+// BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails or is skipped, and says so.
 function copySuite(suiteDir, dir) {
   const beside = path.resolve(dir, '..');
   if (beside === path.resolve(os.tmpdir())) throw new Error(`copySuite: ${dir} needs a folder of its own around it, because ${BESIDE_SUITE.join(', ')} goes next to it`);

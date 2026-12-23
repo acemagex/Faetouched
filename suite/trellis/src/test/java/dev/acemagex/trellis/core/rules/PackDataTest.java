@@ -35,9 +35,9 @@ class PackDataTest {
     /** As ScriptedTest: tier 1's wins fall in two heaps (246 to 413 s), and the median of ten boards landed in either. */
     private static final int BOARDS = 20;
     private static TrellisReaders.Loaded pack;
-    /** Files under the garden's folder, and those of them in a folder the game reads. */
-    private static int lying;
-    private static int collected;
+    /** The folders the game reads, and the files that lie anywhere else under the garden's folder. */
+    private static final Set<String> KINDS = Set.of("species", "pairs", "pest", "weed", "tier", "settings");
+    private static List<String> astray;
     /** By tier: the sets of four seeds that may begin it, and what can be bred in it and in no lower one. */
     private static final Map<Integer, List<List<String>>> FOURS = new HashMap<>();
     private static final Map<Integer, Set<String>> OWN = new HashMap<>();
@@ -48,9 +48,9 @@ class PackDataTest {
         assumeTrue(Files.isDirectory(root), "the pack's garden data is missing: there is no folder " + root);
         final TrellisReaders.Files f = TestData.files(root, root.getParent().getFileName() + ":");
         try (Stream<Path> all = Files.walk(root)) {
-            lying = (int) all.filter(Files::isRegularFile).count();
+            astray = all.filter(Files::isRegularFile).map(root::relativize)
+                    .filter(p -> p.getNameCount() != 2 || !KINDS.contains(p.getName(0).toString())).map(Path::toString).sorted().toList();
         }
-        collected = f.species().size() + f.pairs().size() + f.pests().size() + f.weeds().size() + f.tiers().size() + f.settings().size();
         pack = TrellisReaders.read(f);
         search();
     }
@@ -95,7 +95,7 @@ class PackDataTest {
     void everyFileIsReadWithoutAWord() {
         assertEquals(List.of(), pack.refused());
         assertEquals(List.of(), pack.warnings(), "a tier nobody can begin, a crossbreed below its parent, a tier told twice");
-        assertEquals(lying, collected, "a file lies in no folder the garden reads");
+        assertEquals(List.of(), astray, "files in no folder the garden reads");
         assertEquals(11, pack.data().tiers().size());
         // the ones the search in the readers is quick for (TrellisReaders.beginnable)
         assertTrue(pack.data().species().size() < 80, "the load's search grows with the species");
