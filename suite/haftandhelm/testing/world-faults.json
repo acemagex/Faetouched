@@ -145,7 +145,7 @@
       "from": "who instanceof Player player && player.isFakePlayer() ? Optional.empty() : ", "to": "" },
     { "name": "a mend goes on with another stone", "key": "haftandhelm/cut-short", "row": "haft-whet-swapped",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
-      "from": "!offer(stack, who).equals(Optional.of(began))", "to": "false" },
+      "from": "return began != null && offer(stack, who).equals(Optional.of(began));", "to": "return began != null;" },
     { "name": "a machine mends in no time", "key": "haftandhelm/machines", "row": "haft-whet-machine",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
       "from": " || player.isFakePlayer()", "to": "" },
@@ -184,6 +184,21 @@
       "from": ".serialize(LaidTools.SAVED).copyOnDeath()", "to": ".serialize(LaidTools.SAVED)" },
     { "name": "the dead take a tool up", "key": "haftandhelm/laid-kept", "row": "haft-laid-death",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java",
-      "from": " || !player.isAlive()", "to": "" }
+      "from": " || !player.isAlive()", "to": "" },
+    { "name": "the dead have a tool brought back", "key": "haftandhelm/laid-kept", "row": "haft-laid-death",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java",
+      "from": " || !who.isAlive()", "to": "" },
+    { "name": "a tool that cannot be saved is laid down", "key": "haftandhelm/laid-kept", "row": "haft-bench-unfit",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java",
+      "from": "if (!LaidTools.canKeep(held, level.registryAccess())) {", "to": "if (held.isEmpty()) {" },
+    { "name": "an old picture stays", "key": "haftandhelm/one-place", "row": "haft-bench-older",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java",
+      "from": "!ItemStack.matches(bench.shown(), tool)", "to": "bench.bare()" },
+    { "name": "a tool from nowhere is gone", "key": "haftandhelm/bench-gone", "row": "haft-laid-nowhere",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java",
+      "from": "if (!tool.isEmpty()) out.lying.put(at, tool);", "to": "if (!tool.isEmpty() && at.pos().getY() != NOWHERE) out.lying.put(at, tool);" },
+    { "name": "the other hand goes on after a mend", "key": "haftandhelm/one-press", "row": "haft-whet-held",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
+      "from": "return uses.whole(player) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.pass(stack);", "to": "return InteractionResultHolder.pass(stack);" }
   ]
 }

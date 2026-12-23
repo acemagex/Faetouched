@@ -250,7 +250,13 @@ public final class Harness {
 
         @Override public double quantity(final Quantity q, final RuleContext ctx) { return q.value(ctx); }
         @Override public boolean condition(final Condition c, final RuleContext ctx) { return c.test(ctx).passed(); }
-        @Override public void outcome(final Outcome o, final RuleContext ctx) { outcomes.add(o); }
+        /** What an outcome does when it runs, for a test that needs one to act. */
+        public Runnable acts = () -> { };
+
+        @Override public void outcome(final Outcome o, final RuleContext ctx) {
+            outcomes.add(o);
+            acts.run();
+        }
         @Override public RuleContext of(final Combatant c) { return TestEnv.context(); }
         @Override public RuleContext of(final Combatant c, final ResourceLocation number, final double value) {
             numbers.add(number.getPath() + " " + (int) value);

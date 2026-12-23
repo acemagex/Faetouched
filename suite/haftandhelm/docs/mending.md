@@ -39,11 +39,11 @@ It has no screen:
 | A tool of parts, on a bare bench | The tool lies on the bench, where it is seen |
 | What a bench mend is done with | One stroke. After `takes` strokes the part is mended, and the cost is taken then |
 | An empty hand | The tool comes back into that hand, for the player who laid it. Another is told whose it is |
-| Anything else | A line that says to take it with an empty hand. The click is used up, so nothing is placed on the bench unless the player sneaks |
+| Anything else | A line that says to take it with an empty hand, or whose it is. The click is used up, so nothing is placed on the bench unless the player sneaks |
 
 A stroke for another mend than the one begun starts that one from its first stroke. A stroke that mends nothing on this tool, or with fewer than the mend uses, costs nothing, and says so. Another player may do the strokes while the owner is in the game. Hoppers and pipes do not reach the tool.
 
-**Use held down** goes on with the strokes, and otherwise does one thing: a tool laid down is not taken up again, and a finished mend is not followed by the next, in the hand as at a bench. The key counts as let go once no use has come for 8 ticks, and as many more as the player's ping lasts.
+**Use held down** goes on with the strokes, and otherwise does one thing: a tool laid down is not taken up again, and a finished mend is not followed by the next, in the hand as at a bench. After a mend in the hand the other hand does nothing either: a block that mends is not placed. The key counts as let go once no use has come for 8 ticks, and as many more as the player's ping lasts.
 
 **Machines** that click as a player does (a Deployer) lay nothing down and mend nothing by hand. A tool they laid would be in nobody's save, and they use an item to its end at once.
 
@@ -68,10 +68,12 @@ They exist once the server has sent its files, so a model with them shows its pl
 | What happens | Where the tool is |
 |---|---|
 | A crash or a logout, at any moment | Wherever the owner's file has it: in the pack, or lying there. The bench's picture is put right when the bench is used with the owner in the game, and a bench that forgot its tool shows it again by itself |
-| The bench is broken, blown up, or moved by a machine | Back in the owner's pack within half a second, or once they are in the game with that place loaded. Nothing falls to the ground |
-| The same, with no room in the pack | Still in the save, until there is room. Its owner is told every 5 seconds |
-| The owner dies | Still lying there, still theirs. A last click that comes in after their death does nothing |
+| The bench is broken or blown up | Back in the owner's pack within half a second, or once they are in the game with that place loaded. Nothing falls to the ground |
+| The bench is moved by a machine | The same. The moved bench goes on showing it, until it is used with the owner in the game |
+| The bench is gone, with no room in the pack | Still in the save, until there is room. Its owner is told every 5 seconds |
+| The owner dies | Still lying there, still theirs. A last click that comes in after their death does nothing, and nothing is brought back until they live again |
 | The bench is copied by a command or a schematic | One tool. The copy's picture goes when it is used with the owner in the game; until then nobody can use the copy, but it can be broken |
 
+- **A tool that the game cannot write** (another mod's component gone wrong) is not taken: the bench says that it cannot be left there. Such a tool would be missing from the file.
 - **A head that flew off** is only something to see. The tool never leaves the hand. Its owner has the head back by walking into it, on the tool it left before another like it, or by a mend that needs no head. One that flew off a machine's tool is nobody's. It lies for at most 1200 ticks, which is in the code and not in a file.
 - **A player removed for good** takes the tools with them, as they do their pack.

@@ -122,7 +122,9 @@ public final class Statuses {
             case EXTEND -> {
                 final Stack only = stacks.get(0);
                 final long ext = only.permanent() || add.permanent() ? Long.MAX_VALUE : only.endsAt() + (add.endsAt() - now);
-                stacks.set(0, new Stack(ext, only.record(), only.appliedAt()));
+                // one that extends itself is one deeper each time, or it would never end
+                final boolean deeper = add.record().rootId() == only.record().rootId() && add.record().depth() > only.record().depth();
+                stacks.set(0, new Stack(ext, deeper ? add.record() : only.record(), only.appliedAt()));
             }
             case STACK -> {
                 stacks.add(add);
