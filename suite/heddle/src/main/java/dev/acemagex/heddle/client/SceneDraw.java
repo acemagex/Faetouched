@@ -148,7 +148,7 @@ final class SceneDraw {
         final float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         final ClientFrames frames = new ClientFrames(mc.level, entities, partial);
         final Vec3 cam = event.getCamera().getPosition();
-        final double now = mc.level.getGameTime() + partial;
+        final double now = frames.now();
         final double reach = ClientConfig.drawingDistance();
         final double propReach = mc.options.getEffectiveRenderDistance() * 16.0;
         final PoseStack pose = event.getPoseStack();
@@ -268,7 +268,7 @@ final class SceneDraw {
         final float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         final ClientFrames frames = new ClientFrames(mc.level, entities, partial);
         final Vec3 cam = event.getCamera().getPosition();
-        final double now = mc.level.getGameTime() + partial;
+        final double now = frames.now();
         final double reach = ClientConfig.drawingDistance();
         final double propReach = mc.options.getEffectiveRenderDistance() * 16.0;
         final PoseStack pose = event.getPoseStack();
