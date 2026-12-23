@@ -443,6 +443,12 @@ const MUTANTS = [
     from: "r.name().isPresent() && !names.add(r.name().get())", to: "r.name().isPresent() && !names.add(r.name().get()) && false", expect: 'CraftReadTest' },
   { name: '0.14.0 crafts: results beside a finish load', file: JAVA + 'data/Readers.java',
     from: "if (finish.isPresent()) return err(id, \"\\\"results\\\"", to: "if (false) return err(id, \"\\\"results\\\"", expect: 'CraftReadTest' },
+  { name: '0.14.0 lift: a line stays where its piece was', file: JAVA + 'step/Line.java',
+    from: "(i % 3 == 0 ? by.getX() : i % 3 == 1 ? by.getY() : by.getZ())", to: "0", expect: 'ChiselTest' },
+  { name: '0.14.0 lift: a tracing forgets where it was moved from', file: JAVA + 'step/TraceStep.java',
+    from: "lastAlong, Line.moved(lastAt, by),", to: "lastAlong, lastAt,", expect: 'ChiselTest' },
+  { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
+    from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
 ];
 
 const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]
