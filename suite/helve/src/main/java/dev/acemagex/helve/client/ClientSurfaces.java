@@ -1,5 +1,6 @@
 package dev.acemagex.helve.client;
 
+import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.Ease;
 import dev.acemagex.heddle.api.PickButton;
@@ -26,59 +27,83 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.slf4j.Logger;
 
 /** The surfaces this client was told of, and the Heddle scenes that show them. */
 final class ClientSurfaces {
 
+    private static final Logger LOG = LogUtils.getLogger();
     private static final float GHOST = 0.5F;
     private static final int FLIGHT = 10;          // ticks a sent thing is seen flying
     private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
 
-    private final Map<SurfaceId, SurfaceMessages.Show> known = new LinkedHashMap<>();
-    private final Set<TargetIdentity> placed = new HashSet<>();
-    /** What is flying in now. */
-    private final List<SurfaceMessages.Flew> flights = new ArrayList<>();
-    private ClientLevel level;
+    /** A surface, and the scene last made of it. */
+    private static final class Shown {
+        private final SurfaceMessages.Show show;
+        private final TargetIdentity target;
+        private Scene scene;
+        /** Something about it depended on the player, so the next tick must look again. */
+        private boolean busy = true;
+        private boolean broken;
+
+        Shown(final SurfaceMessages.Show show, final ClientLevel level) {
+            this.show = show;
+            this.target = TargetIdentity.of(show.id().kind(), level.dimension(), new TargetId.AtBlock(show.id().pos()));
+        }
+    }
+
+    /** What is known of one level. */
+    private static final class Known {
+        private final Map<SurfaceId, Shown> surfaces = new LinkedHashMap<>();
+        private final Set<TargetIdentity> placed = new HashSet<>();
+        /** What is flying in now. */
+        private final List<SurfaceMessages.Flew> flights = new ArrayList<>();
+    }
+
+    /** By the level itself: another dimension, or another world, is another level. A mod that shows two dimensions keeps two. */
+    private final Map<ClientLevel, Known> levels = new WeakHashMap<>();
+    /** Kinds whose surfaces couldn't be drawn, each logged once. */
+    private final Set<ResourceLocation> failed = new HashSet<>();
+
+    /** The level a message is about is the client's own while the message is handled. */
+    private Known known() {
+        final ClientLevel level = Minecraft.getInstance().level;
+        return level == null ? new Known() : levels.computeIfAbsent(level, l -> new Known());
+    }
 
     void show(final SurfaceMessages.Show s) {
-        sameLevel();
-        known.put(s.id(), s);
+        final ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) known().surfaces.put(s.id(), new Shown(s, level));
     }
 
     void gone(final SurfaceMessages.Gone g) {
-        known.remove(g.id());
+        known().surfaces.remove(g.id());
     }
 
     void flew(final SurfaceMessages.Flew f) {
-        flights.add(f);
+        known().flights.add(f);
     }
 
-    void unloaded(final ChunkPos chunk) {
-        known.keySet().removeIf(id -> new ChunkPos(id.pos()).equals(chunk));
-    }
-
-    /** Surfaces belong to one level: in another, all are forgotten. Heddle drops their scenes itself. */
-    private void sameLevel() {
-        final ClientLevel now = Minecraft.getInstance().level;
-        if (now == level) return;
-        level = now;
-        known.clear();
-        flights.clear();
-        placed.clear();
+    void unloaded(final ClientLevel level, final ChunkPos chunk) {
+        final Known k = levels.get(level);
+        if (k != null) k.surfaces.keySet().removeIf(id -> new ChunkPos(id.pos()).equals(chunk));
     }
 
     Optional<SurfaceMessages.Seen> part(final SurfaceId id, final String part) {
-        final SurfaceMessages.Show s = known.get(id);
-        return s == null ? Optional.empty() : s.parts().stream().filter(x -> x.part().key().equals(part)).findFirst();
+        final Shown s = known().surfaces.get(id);
+        return s == null ? Optional.empty() : s.show.parts().stream().filter(x -> x.part().key().equals(part)).findFirst();
     }
 
     OptionalInt revision(final SurfaceId id, final String part) {
@@ -87,24 +112,46 @@ final class ClientSurfaces {
 
     /** The part's box in the world. */
     Optional<AABB> box(final SurfaceId id, final String part) {
-        return part(id, part).map(s -> s.part().box().move(known.get(id).origin()));
+        return part(id, part).map(s -> s.part().box().move(known().surfaces.get(id).show.origin()));
     }
 
     /** Hands Heddle every scene that is new or different, and takes back those that are gone. */
     void place(final Looking looking) {
-        sameLevel();
+        final ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
-        flights.removeIf(f -> level.getGameTime() > f.tick() + FLIGHT || level.getGameTime() < f.tick() - FLIGHT);
+        final Known k = known();
+        // A long way travelled at once drops chunks without an unload event, and what is removed there meanwhile is never told.
+        k.surfaces.keySet().removeIf(id -> level.getChunkSource().getChunk(id.pos().getX() >> 4, id.pos().getZ() >> 4, ChunkStatus.FULL, false) == null);
+        k.flights.removeIf(f -> level.getGameTime() > f.tick() + FLIGHT || level.getGameTime() < f.tick() - FLIGHT);
         final Set<TargetIdentity> now = new HashSet<>();
-        for (final SurfaceMessages.Show s : known.values()) {
-            final Scene scene = scene(s, looking);
-            now.add(scene.target());
-            if (HeddleClientApi.scenes().get(Helve.SCENE, scene.target()).map(h -> !h.scene().equals(scene)).orElse(true)) HeddleClientApi.scenes().put(Helve.SCENE, scene);
+        for (final Shown s : k.surfaces.values()) if (place(level, k, s, looking)) now.add(s.target);
+        k.placed.removeAll(now);
+        k.placed.forEach(t -> HeddleClientApi.scenes().remove(Helve.SCENE, t));
+        k.placed.clear();
+        k.placed.addAll(now);
+    }
+
+    /** Whether the surface is shown. A scene is made anew only when something about it may have changed. */
+    private boolean place(final ClientLevel level, final Known k, final Shown s, final Looking looking) {
+        if (s.broken) return false;
+        final boolean there = HeddleClientApi.scenes().get(Helve.SCENE, s.target).isPresent();
+        final boolean busy = busy(k, s.show.id(), looking);
+        if (there && s.scene != null && !busy && !s.busy) return true;
+        s.busy = busy;
+        try {
+            final Scene scene = scene(level, k, s, looking);
+            if (!there || !scene.equals(s.scene)) HeddleClientApi.scenes().put(Helve.SCENE, scene);
+            s.scene = scene;
+            return true;
+        } catch (final RuntimeException e) {
+            s.broken = true;
+            if (failed.add(s.show.id().kind())) LOG.error("Helve: the surface {} at {} can't be shown. Said once for each kind", s.show.id().kind(), s.show.id().pos().toShortString(), e);
+            return false;
         }
-        placed.removeAll(now);
-        placed.forEach(t -> HeddleClientApi.scenes().remove(Helve.SCENE, t));
-        placed.clear();
-        placed.addAll(now);
+    }
+
+    private static boolean busy(final Known k, final SurfaceId id, final Looking looking) {
+        return id.equals(looking.surface()) || looking.aim().filter(a -> a.to().equals(id)).isPresent() || k.flights.stream().anyMatch(f -> f.to().equals(id));
     }
 
     /** Lies flat, away from its surface's middle until it is known where it points; pale when it points nowhere. The picture is a placeholder. */
@@ -118,7 +165,8 @@ final class ClientSurfaces {
         return PropLine.of(p.key(), new PropModel.Item(new ItemStack(Items.ARROW)), on, pose, "").withAlpha(looked && looking.aimed() && looking.aim().isEmpty() ? 0.35F : p.alpha());
     }
 
-    private Scene scene(final SurfaceMessages.Show s, final Looking looking) {
+    private Scene scene(final ClientLevel level, final Known k, final Shown shown, final Looking looking) {
+        final SurfaceMessages.Show s = shown.show;
         final Anchor on = new Anchor.Point(level.dimension(), s.origin());
         // Heddle picks no free point. A face is only a place to it, so no block has to be there; a top face has the world's axes.
         final Anchor.Face face = new Anchor.Face(s.id().pos(), Direction.UP, 0.5F, 0.5F);
@@ -138,10 +186,10 @@ final class ClientSurfaces {
             if (!ghost.isEmpty()) props.add(PropLine.of(p.key(), new PropModel.Item(ghost), on, p.pose(), "").withAlpha(GHOST));
             else p.model().ifPresent(m -> {
                 final PropLine line = PropLine.of(p.key(), m, on, p.pose(), "").withAlpha(p.alpha());
-                props.add(flights.stream().filter(f -> f.to().equals(s.id()) && f.part().equals(p.key())).findFirst()
+                props.add(k.flights.stream().filter(f -> f.to().equals(s.id()) && f.part().equals(p.key())).findFirst()
                         .map(f -> line.withMove(new PropMove(new PropPose(f.from().subtract(s.origin()), p.pose().turn(), p.pose().scale(), p.pose().pivot()), f.tick(), FLIGHT, Ease.IN_OUT_CUBIC))).orElse(line));
             });
         }
-        return Scene.of(TargetIdentity.of(s.id().kind(), level.dimension(), new TargetId.AtBlock(s.id().pos()))).withProps(props).withPicks(picks);
+        return Scene.of(shown.target).withProps(props).withPicks(picks);
     }
 }

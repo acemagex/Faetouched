@@ -48,10 +48,13 @@ public final class SurfaceService implements Surfaces {
     private static final Logger LOG = LogUtils.getLogger();
     /** Messages a second from one player: a look is asked about 4 times, and nobody clicks 30 times. */
     private static final int MOST_MESSAGES = 40;
+    /** Of these, questions about an arrow: each asks every surface nearby. The client asks 4 times a second, and once for each click. */
+    private static final int MOST_ARROWS = 10;
 
     private final Map<ServerLevel, Map<SurfaceId, Surface>> levels = new HashMap<>();
     private final Map<UUID, Pressing> presses = new LinkedHashMap<>();
     private final Map<UUID, PressGate.Rate> rates = new HashMap<>();
+    private final Map<UUID, PressGate.Rate> arrows = new HashMap<>();
     /** Which owners failed in which call: each is logged once, since words are asked for four times a second. */
     private final Set<String> failed = new HashSet<>();
 
@@ -76,6 +79,7 @@ public final class SurfaceService implements Surfaces {
             if (e.getEntity() instanceof ServerPlayer p) {
                 end(p);
                 rates.remove(p.getUUID());
+                arrows.remove(p.getUUID());
             }
         });
         bus.addListener(LevelEvent.Unload.class, e -> {
@@ -91,6 +95,7 @@ public final class SurfaceService implements Surfaces {
             levels.clear();
             presses.clear();
             rates.clear();
+            arrows.clear();
         });
     }
 
@@ -98,6 +103,7 @@ public final class SurfaceService implements Surfaces {
 
     @Override
     public SurfaceHandle put(final ServerLevel level, final SurfaceId id, final Vec3 origin, final Collection<Part> parts, final SurfaceOwner owner) {
+        if (!(origin.distanceTo(Vec3.atCenterOf(id.pos())) <= MAX_OFFSET)) throw new IllegalArgumentException("a surface's origin is at most " + MAX_OFFSET + " blocks from its position: " + origin + ", " + id);
         final Surface s = new Surface(level, id, origin, owner);
         parts.forEach(s::draw);
         final Map<SurfaceId, Surface> here = levels.computeIfAbsent(level, l -> new LinkedHashMap<>());
@@ -233,10 +239,14 @@ public final class SurfaceService implements Surfaces {
     <T> T ask(final Surface s, final String call, final Supplier<T> question, final T otherwise) {
         try {
             return Objects.requireNonNull(question.get(), call);
-        } catch (final RuntimeException e) {
-            if (failed.add(s.id.kind() + " " + call)) LOG.error("Helve: the owner of {} at {} failed in {}. Said once for each kind and call", s.id.kind(), s.id.pos().toShortString(), call, e);
+        } catch (final RuntimeException | LinkageError | AssertionError | StackOverflowError e) {
+            fault(s, call, e);
             return otherwise;
         }
+    }
+
+    void fault(final Surface s, final String call, final Throwable e) {
+        if (failed.add(s.id.kind() + " " + call)) LOG.error("Helve: the owner of {} at {} failed in {}. Said once for each kind and call", s.id.kind(), s.id.pos().toShortString(), call, e);
     }
 
     private void used(final Surface s, final Use use) {
@@ -253,7 +263,7 @@ public final class SurfaceService implements Surfaces {
     }
 
     void askedSend(final ServerPlayer p, final SurfaceMessages.AskSend m) {
-        if (!tooMany(p)) sending.asked(p, m);
+        if (!tooMany(p) && arrows.computeIfAbsent(p.getUUID(), u -> new PressGate.Rate(MOST_ARROWS)).take(p.server.getTickCount())) sending.asked(p, m);
     }
 
     void send(final ServerPlayer p, final SurfaceMessages.Send m) {

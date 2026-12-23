@@ -10,6 +10,7 @@ import dev.acemagex.helve.api.Use;
 import dev.acemagex.helve.surface.SurfaceService.Surface;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -80,13 +81,14 @@ final class Sending {
         if (s == null || !s.parts().part(m.part()).arrow()) return;
         final Optional<Offer> offer = offer(p, s, m.part());
         if (offer.isEmpty()) {
-            PacketDistributor.sendToPlayer(p, new SurfaceMessages.Aims(m.id(), m.part(), Look.NOTHING, Optional.empty()));
+            PacketDistributor.sendToPlayer(p, new SurfaceMessages.Aims(m.id(), m.part(), Look.NOTHING, Optional.empty(), m.turn()));
             return;
         }
         final ItemStack thing = offer.get().thing();
         final Found found = find(p, s, thing);
         final Component what = Component.translatable("helve.send.what", thing.getHoverName());
-        final Optional<To> to = SendOrder.choose(found.spots(), m.step());
+        final Optional<To> to = SendOrder.choose(found.spots(), t -> m.chosen().filter(c -> c.to().equals(t.surface().id()) && c.part().equals(t.place().part())).isPresent(),
+                m.chosen().filter(SurfaceMessages.Choice::full).isPresent(), m.next());
         final Look look;
         if (to.isPresent()) look = Look.words(Component.translatable("helve.send.to", to.get().place().name()), to.get().place().note(),
                 grey(found.spots().size() == 1 ? "helve.send.click" : "helve.send.click_or_step"));
@@ -97,8 +99,8 @@ final class Sending {
         PacketDistributor.sendToPlayer(p, new SurfaceMessages.Aims(m.id(), m.part(), look, to.flatMap(t -> {
             final var there = t.surface().parts().revision(t.place().part());
             return here.isPresent() && there.isPresent()
-                    ? Optional.of(new SurfaceMessages.Aim(t.surface().id(), t.place().part(), here.getAsInt(), there.getAsInt(), thing)) : Optional.empty();
-        })));
+                    ? Optional.of(new SurfaceMessages.Aim(t.surface().id(), t.place().part(), here.getAsInt(), there.getAsInt(), t.place().full(), thing)) : Optional.empty();
+        }), m.turn()));
     }
 
     private static Component grey(final String key) {
@@ -132,16 +134,31 @@ final class Sending {
             return;
         }
         final Vec3 start = s.box(offer.get().from()).getCenter();
-        // From here on the thing is on its way: whatever goes wrong, it ends with the player.
-        final ItemStack given = service.ask(s, "give", () -> s.owner().give(p, m.part()), ItemStack.EMPTY).copy();
+        // From here on the thing is on its way: whatever goes wrong, it ends with one of the two owners or with the player.
+        final String from = offer.get().from();
+        ItemStack given;
+        try {
+            given = Objects.requireNonNull(s.owner().give(p, m.part()), "give").copy();
+        } catch (final RuntimeException | LinkageError | AssertionError | StackOverflowError e) {
+            service.fault(s, "give", e);
+            given = SurfaceService.still(s, from, m.seen()) ? ItemStack.EMPTY : thing.copy();   // a changed part: it was taken off already
+        }
         if (given.isEmpty()) {
             changed(p);
             return;
         }
-        final boolean taken = ItemStack.matches(given, thing) && SurfaceService.still(to, m.toPart(), m.seenThere()) && service.ask(to, "receive", () -> {
-            to.owner().receive(p, m.toPart(), given.copy());
-            return true;
-        }, false);
+        if (SurfaceService.still(s, from, m.seen())) s.parts().touch(from);   // so that a second click can't send what the player hasn't seen
+        boolean taken = false;
+        if (ItemStack.matches(given, thing) && SurfaceService.still(to, m.toPart(), m.seenThere())) {
+            try {
+                to.owner().receive(p, m.toPart(), given.copy());
+                taken = true;
+            } catch (final RuntimeException | LinkageError | AssertionError | StackOverflowError e) {
+                service.fault(to, "receive", e);
+                taken = !SurfaceService.still(to, m.toPart(), m.seenThere());   // a changed part: it was laid down already
+            }
+            if (taken && SurfaceService.still(to, m.toPart(), m.seenThere())) to.parts().touch(m.toPart());
+        }
         if (!taken) {
             p.getInventory().placeItemBackInInventory(given);
             changed(p);

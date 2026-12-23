@@ -1,5 +1,5 @@
 {
-  "//": "Settings and allowed exceptions for tools/pillar-check.js. hand_types: the recipe types that count as made by hand; every other type is a machine. tools: the tags (and single items) that are survival tools and armour. building: the tags, namespaces and single items that are building blocks; with blocks_only, only items that are also blocks. ids: the pack's recipe namespace, the path KubeJS 2101.7.2 gives a recipe with no .id() (KubeRecipe.getOrCreateId: '<type namespace>:kjs/<unique>'), and the serializer namespaces only a script writes. exceptions: { match, check, reason }: match is an item ID (checks 'tools', 'building') or a recipe ID (check 'ids'), with * for any run of characters; reason is required. An exception that matches nothing is reported. Every tag and namespace here was read from the export of 2026-11-10; a missing one is a warning on each run.",
+  "//": "Settings and allowed exceptions for tools/pillar-check.js. hand_types: the recipe types that count as made by hand; every other type is a machine. tools: the tags (and single items) that are survival tools and armour. building: the tags, namespaces and single items that are building blocks; with blocks_only, only items that are also blocks. min_runnable: the share of recipes that must be able to run before the check gives a verdict. ids: the pack's recipe namespace, the path KubeJS 2101.7.2 gives a recipe with no .id() (KubeRecipe.getOrCreateId: '<type namespace>:kjs/<unique>'), and the serializer namespaces only a script writes. exceptions: { match, check, reason }: match is an item ID (checks 'tools', 'building') or a recipe ID (check 'ids'), with * for any run of characters; reason is required. An exception that matches nothing is reported. Every tag and namespace here was read from the export of 2026-11-10; a missing one is a warning on each run.",
   "hand_types": [
     "minecraft:crafting",
     "minecraft:smelting",
@@ -11,6 +11,7 @@
     "chipped:workbench",
     "create:item_application"
   ],
+  "min_runnable": 0.9,
   "tools": {
     "tags": [
       "c:tools",
@@ -56,9 +57,6 @@
       "c:bookshelves"
     ],
     "namespaces": [
-      "everycomp",
-      "stonezone",
-      "chipped",
       "mcwroofs",
       "mcwwindows",
       "mcwdoors",
@@ -66,7 +64,6 @@
       "mcwfences",
       "mcwbridges",
       "mcwlights",
-      "handcrafted",
       "createdeco",
       "dramaticdoors",
       "beautify",
@@ -81,7 +78,6 @@
     "script_serializers": ["kubejs"]
   },
   "exceptions": [
-    { "match": "create:wrench", "check": "tools", "reason": "an engineer's tool, not a survival tool (proposed by Claude 2026-11-13, for the author to confirm)" },
-    { "match": "create_jetpack:*", "check": "tools", "reason": "an engineer's tool, not a survival tool (proposed by Claude 2026-11-13, for the author to confirm)" }
+    { "match": "create:wrench", "check": "tools", "reason": "an engineer's tool, not a survival tool (proposed by Claude 2026-11-13, for the author to confirm)" }
   ]
 }

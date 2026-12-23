@@ -120,11 +120,22 @@ public final class SurfaceMessages {
         }
     }
 
-    /** "Where does this arrow point?" {@code step} is how often the player asked for another place. */
-    public record AskSend(SurfaceId id, String part, int step) implements CustomPacketPayload {
+    /** A place the player stepped to, and whether it was full then. */
+    public record Choice(SurfaceId to, String part, boolean full) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Choice> CODEC = StreamCodec.composite(
+                SurfaceId.STREAM_CODEC, Choice::to, KEY, Choice::part, ByteBufCodecs.BOOL, Choice::full, Choice::new);
+    }
+
+    /**
+     * "Where does this arrow point?"
+     *
+     * @param next the player asks for the place after the chosen one
+     * @param turn given back with the answer, so that one from before the last click is told apart
+     */
+    public record AskSend(SurfaceId id, String part, Optional<Choice> chosen, boolean next, int turn) implements CustomPacketPayload {
         public static final Type<AskSend> TYPE = SurfaceMessages.type("ask_send");
         static final StreamCodec<RegistryFriendlyByteBuf, AskSend> CODEC = StreamCodec.composite(
-                SurfaceId.STREAM_CODEC, AskSend::id, KEY, AskSend::part, ByteBufCodecs.VAR_INT, AskSend::step, AskSend::new);
+                SurfaceId.STREAM_CODEC, AskSend::id, KEY, AskSend::part, ByteBufCodecs.optional(Choice.CODEC), AskSend::chosen, ByteBufCodecs.BOOL, AskSend::next, ByteBufCodecs.VAR_INT, AskSend::turn, AskSend::new);
 
         @Override
         public Type<AskSend> type() {
@@ -133,16 +144,16 @@ public final class SurfaceMessages {
     }
 
     /** Where an arrow points: the place, the revisions at both ends, and what would go. */
-    public record Aim(SurfaceId to, String part, int here, int there, ItemStack thing) {
+    public record Aim(SurfaceId to, String part, int here, int there, boolean full, ItemStack thing) {
         static final StreamCodec<RegistryFriendlyByteBuf, Aim> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Aim::to, KEY, Aim::part,
-                ByteBufCodecs.VAR_INT, Aim::here, ByteBufCodecs.VAR_INT, Aim::there, ItemStack.OPTIONAL_STREAM_CODEC, Aim::thing, Aim::new);
+                ByteBufCodecs.VAR_INT, Aim::here, ByteBufCodecs.VAR_INT, Aim::there, ByteBufCodecs.BOOL, Aim::full, ItemStack.OPTIONAL_STREAM_CODEC, Aim::thing, Aim::new);
     }
 
     /** What an arrow says, and where it points, if anywhere. */
-    public record Aims(SurfaceId id, String part, Look look, Optional<Aim> aim) implements CustomPacketPayload {
+    public record Aims(SurfaceId id, String part, Look look, Optional<Aim> aim, int turn) implements CustomPacketPayload {
         public static final Type<Aims> TYPE = SurfaceMessages.type("aims");
         static final StreamCodec<RegistryFriendlyByteBuf, Aims> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Aims::id, KEY, Aims::part,
-                Looks.LOOK, Aims::look, ByteBufCodecs.optional(Aim.CODEC), Aims::aim, Aims::new);
+                Looks.LOOK, Aims::look, ByteBufCodecs.optional(Aim.CODEC), Aims::aim, ByteBufCodecs.VAR_INT, Aims::turn, Aims::new);
 
         @Override
         public Type<Aims> type() {

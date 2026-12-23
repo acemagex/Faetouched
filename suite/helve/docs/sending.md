@@ -21,7 +21,7 @@ An **arrow** is a part (`Part.asArrow()`) that moves a finished thing to a surfa
 |---|---|
 | `offers(player, arrow)` | the thing that would go, and the part it lies on; empty for nothing |
 | `mayUse` | asked for the arrow like any part, when the player sends |
-| `give(player, arrow)` | take the thing off your surface and return it, exactly as offered |
+| `give(player, arrow)` | take the thing off your surface, call its part changed or drop it, and return the thing exactly as offered |
 
 Put an arrow beside the thing, never on it: a click on the thing itself takes it by hand. Drop the arrow while there is nothing to send. Helve draws it where its model is empty (the picture is a placeholder), and turns it towards the place.
 
@@ -31,7 +31,7 @@ Put an arrow beside the thing, never on it: a click on the thing itself takes it
 |---|---|
 | `places(player, thing)` | the parts that would take it, the best first, or why none does |
 | `mayReceive(player, part, thing)` | whether this player may put it there: claims, or somebody at work |
-| `receive(player, part, thing)` | it is yours: lay it down, call the part changed, and give the player what it replaced |
+| `receive(player, part, thing)` | it is yours: lay it down, call the part changed, and then give the player what it replaced |
 
 A place has a name ("The stand: north face") and a note ("Fits well", or what it would replace). It is `full` if something lies there, and `first()` puts the player's own before the rest.
 
@@ -43,7 +43,7 @@ A place has a name ("The stand: north face") and a note ("Fits well", or what it
 4. The taker's own order.
 
 - **A full place is never proposed.** If all are full, the arrow points nowhere until the player steps to one.
-- A left click goes on to the next, and from the last to the first. The choice is each player's own, and is forgotten after three seconds of looking elsewhere.
+- A left click goes on to the next, and from the last to the first. The choice is each player's own. It is forgotten after sending, on looking at another arrow, after three seconds of looking elsewhere, and when the place has filled or gone meanwhile.
 - Surfaces count as near within 4 blocks sideways and 2 up or down, with their chunk loaded. The player must reach the arrow, not the place.
 
 ## What Happens on the Click
@@ -51,7 +51,7 @@ A place has a name ("The stand: north face") and a note ("Fits well", or what it
 The click names the place and what the player saw at both ends. The server asks both owners everything first. Only then, in one go, it calls `give` and `receive`.
 
 - **A refusal moves nothing,** and shows its reason.
-- **If your code fails after `give`,** or gives something else than it offered, the player gets the thing.
+- **If your code fails half way,** Helve goes by the parts. A changed part means that the thing was taken off, or laid down, already. So call the part changed right after you moved the thing, and do what may fail before that. A thing that neither owner has goes to the player, and so does anything else than what was offered.
 - **Two chunks are saved apart:** if the game crashes between the two, the surfaces may disagree afterwards. Hoppers share this limit.
 
 The place gets an outline and a pale copy before the click. Afterwards the thing is seen flying over for half a second. That is only a picture: it has arrived already. An owner that draws a part itself gets no flight.

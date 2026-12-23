@@ -44,8 +44,9 @@ public interface SurfaceOwner {
     }
 
     /**
-     * Both sides have agreed: take the offered thing off your surface and return it. Return nothing if it can't be done after all, and
-     * nothing is sent.
+     * Both sides have agreed: take the offered thing off your surface, call its part changed (or drop it), and return the thing. Return
+     * nothing if it can't be done after all, and nothing is sent. Do what may fail first: if this throws, a changed part tells Helve that the
+     * thing was taken off already, and the player gets it.
      */
     default ItemStack give(final ServerPlayer player, final String arrow) {
         return ItemStack.EMPTY;
@@ -63,7 +64,10 @@ public interface SurfaceOwner {
         return Answer.YES;
     }
 
-    /** The thing is yours now: put it on that part, call it changed, and give the player whatever it replaced. */
+    /**
+     * The thing is yours now: put it on that part, call the part changed, and then give the player whatever it replaced. If this throws, a
+     * changed part tells Helve that you have the thing; otherwise the player gets it back.
+     */
     default void receive(final ServerPlayer player, final String part, final ItemStack thing) {
         throw new UnsupportedOperationException("a surface that names places must take what is sent to them");
     }

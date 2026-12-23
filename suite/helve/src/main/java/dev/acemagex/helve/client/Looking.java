@@ -36,13 +36,17 @@ final class Looking {
     private int holdTicks;
     private int held;
 
+    private static final int ANSWER = 20;
     private static final int KEEP_STEP = 60;  // ticks of looking elsewhere before an arrow points at its first place again
     private Optional<SurfaceMessages.Aim> aim = Optional.empty();
     private boolean aimed;                    // the server has said where the arrow points, or that it points nowhere
-    private SurfaceId stepped;
-    private String steppedPart = "";
-    private int step;
+    private SurfaceId arrow;                  // the arrow last looked at
+    private String arrowPart = "";
+    private boolean stepped;                  // the player has asked it for another place
+    private Optional<SurfaceMessages.Choice> chosen = Optional.empty();
     private int away;
+    private int turn;                         // clicks so far: an answer to a question from before the last one is out of date
+    private int waiting;                      // ticks to wait for the answer to a click before asking again
 
     Looking(final ClientSurfaces surfaces) {
         this.surfaces = surfaces;
@@ -75,36 +79,53 @@ final class Looking {
 
     /** An arrow keeps the place this player stepped to for a few seconds of looking elsewhere. */
     private void keepStep() {
-        final boolean arrow = onArrow();
-        if (arrow && !(surface.equals(stepped) && part.equals(steppedPart))) {
-            stepped = surface;
-            steppedPart = part;
-            step = 0;
+        final boolean on = onArrow();
+        if (on && !(surface.equals(arrow) && part.equals(arrowPart))) {
+            arrow = surface;
+            arrowPart = part;
+            forgetStep();
         }
-        away = arrow ? 0 : away + 1;
-        if (away > KEEP_STEP) step = 0;
+        away = on ? 0 : away + 1;
+        if (away > KEEP_STEP) forgetStep();
     }
 
-    private void askSend() {
-        PacketDistributor.sendToServer(new SurfaceMessages.AskSend(surface, part, step));
+    private void forgetStep() {
+        stepped = false;
+        chosen = Optional.empty();
+    }
+
+    private void askSend(final boolean next) {
+        PacketDistributor.sendToServer(new SurfaceMessages.AskSend(surface, part, chosen, next, turn));
     }
 
     void aims(final SurfaceMessages.Aims m) {
-        if (!at(m.id(), m.part())) return;
+        if (!at(m.id(), m.part()) || m.turn() != turn) return;
+        waiting = 0;
         look = m.look();
         aim = m.aim();
         aimed = true;
+        if (stepped) chosen = choice();
     }
 
-    private void arrow(final LocalPlayer p, final boolean another) {
-        if (another) step++;
-        else if (aim.isPresent()) {
+    private Optional<SurfaceMessages.Choice> choice() {
+        return aim.map(a -> new SurfaceMessages.Choice(a.to(), a.part(), a.full()));
+    }
+
+    private void clickArrow(final LocalPlayer p, final boolean another) {
+        if (another) {
+            if (waiting == 0) chosen = choice();
+            stepped = true;
+        } else if (aim.isPresent()) {
             final SurfaceMessages.Aim a = aim.get();
             PacketDistributor.sendToServer(new SurfaceMessages.Send(surface, part, a.here(), a.to(), a.part(), a.there()));
-            step = 0;
+            forgetStep();
+            aim = Optional.empty();   // until the server says where the next one would go
+            aimed = false;
         } else return;
         p.swing(InteractionHand.MAIN_HAND);
-        askSend();
+        turn++;
+        waiting = ANSWER;
+        askSend(another);
     }
 
     List<Component> words() {
@@ -129,7 +150,7 @@ final class Looking {
             look = Look.NOTHING;
             aim = Optional.empty();
             aimed = false;
-            step = 0;
+            forgetStep();
             pressing = false;
             holdTicks = 0;
             return;
@@ -147,8 +168,9 @@ final class Looking {
             main = p.getMainHandItem().copy();
             off = p.getOffhandItem().copy();
         }
+        if (waiting > 0 && --waiting > 0) return;
         if (ticks >= PAUSE && (hands || (ticks - PAUSE) % ASK_EVERY == 0)) {
-            if (onArrow()) askSend();
+            if (onArrow()) askSend(false);
             else PacketDistributor.sendToServer(new SurfaceMessages.AskLook(surface, part));
         }
     }
@@ -167,6 +189,8 @@ final class Looking {
         look = Look.NOTHING;
         aim = Optional.empty();
         aimed = false;
+        waiting = 0;
+        turn++;
     }
 
     private void letGo() {
@@ -193,7 +217,7 @@ final class Looking {
         if (p == null || seen.isEmpty()) return;
         if (onArrow()) {
             keepStep();
-            arrow(p, pick.button() == PickButton.ATTACK);
+            clickArrow(p, pick.button() == PickButton.ATTACK);
             return;
         }
         if (pressing) letGo();

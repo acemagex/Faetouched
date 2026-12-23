@@ -39,23 +39,41 @@ class SendOrderTest {
         assertEquals(once, names(two));
     }
 
+    private static Optional<String> choose(final List<Spot<String>> s, final String chosen, final boolean full, final boolean next) {
+        return SendOrder.choose(SendOrder.sorted(s), x -> x.equals(chosen), full, next);
+    }
+
     @Test
     void steppingGoesRound() {
-        final List<Spot<String>> s = SendOrder.sorted(List.of(spot("a", false, false, 1), spot("b", false, false, 2), spot("c", true, false, 1)));
-        assertEquals(List.of("a", "b", "c", "a"), List.of(0, 1, 2, 3).stream().map(i -> SendOrder.choose(s, i).orElseThrow()).toList());
+        final List<Spot<String>> s = List.of(spot("a", false, false, 1), spot("b", false, false, 2), spot("c", true, false, 1));
+        assertEquals(Optional.of("a"), choose(s, null, false, false));
+        assertEquals(Optional.of("b"), choose(s, "a", false, true));
+        assertEquals(Optional.of("c"), choose(s, "b", false, true));
+        assertEquals(Optional.of("a"), choose(s, "c", true, true));
     }
 
     @Test
     void aFullPlaceIsOnlyEverSteppedTo() {
-        final List<Spot<String>> s = SendOrder.sorted(List.of(spot("a", true, false, 1), spot("b", true, false, 2)));
-        assertEquals(Optional.empty(), SendOrder.choose(s, 0));
-        assertEquals(List.of("a", "b", "a"), List.of(1, 2, 3).stream().map(i -> SendOrder.choose(s, i).orElseThrow()).toList());
+        final List<Spot<String>> s = List.of(spot("a", true, false, 1), spot("b", true, false, 2));
+        assertEquals(Optional.empty(), choose(s, null, false, false));
+        assertEquals(Optional.of("a"), choose(s, null, false, true));
+        assertEquals(Optional.of("a"), choose(s, "a", true, false));
     }
 
     @Test
-    void anyNumberAClientSendsIsAnswered() {
-        final List<Spot<String>> s = List.of(spot("a", true, false, 1), spot("b", true, false, 2));
-        for (final int step : new int[] {Integer.MIN_VALUE, -1, Integer.MAX_VALUE}) SendOrder.choose(s, step).orElseThrow();
-        assertEquals(Optional.empty(), SendOrder.choose(List.of(), 5));
+    void aChosenPlaceStaysChosenWhenAnotherFills() {
+        assertEquals(Optional.of("b"), choose(List.of(spot("a", true, false, 1), spot("b", false, false, 2)), "b", false, false));
+    }
+
+    @Test
+    void aChosenPlaceThatFillsIsLeft() {
+        assertEquals(Optional.of("a"), choose(List.of(spot("a", false, false, 1), spot("b", true, false, 2)), "b", false, false));
+        assertEquals(Optional.empty(), choose(List.of(spot("a", true, false, 1), spot("b", true, false, 2)), "b", false, false));
+    }
+
+    @Test
+    void aChosenPlaceThatIsGoneIsForgotten() {
+        assertEquals(Optional.of("a"), choose(List.of(spot("a", false, false, 1)), "b", true, false));
+        assertEquals(Optional.empty(), choose(List.of(), "b", true, true));
     }
 }
