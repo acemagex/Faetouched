@@ -10,7 +10,7 @@ covers:
 
 # Instinct's Files
 
-Four kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`).
+Four kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`); in a data pack that folder is `data/<namespace>/instinct/` or one within it, and stories stay out of it.
 
 | File | Schema | What |
 |---|---|---|
@@ -94,4 +94,5 @@ t=200 end
 - **A refusal** is written once, and again only when what refuses changes, not as its count runs down.
 - **Facts** are rounded to two decimals as they are read, so what the log shows is exactly what was decided on. A place's spaces are commas. A creature or a place named `none` is written `'none'`, so it is not read back as nobody.
 - **Replay:** `node tools/instinct.js replay <log>` plays the facts again and says whether the same lines come out; `ask <log> <state> <tick>` says why it did or did not go there. A log that holds a load does not replay: a load begins another life.
+- **Begun in mid-life:** a log of a creature in the game has a second line, `from` and what the mind held, as it is saved; a replay begins there.
 - **Size:** a hunt with every fact logged is some 65 bytes a tick; the changes alone, a line every few seconds.

@@ -1,0 +1,206 @@
+package dev.acemagex.instinct.world;
+
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.RuleTypes;
+import dev.acemagex.instinct.core.Checker;
+import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.core.Vocabulary;
+import dev.acemagex.instinct.core.json.Json;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.EntityType;
+import org.slf4j.Logger;
+
+/**
+ * The trees of the loaded data: every {@code data/<namespace>/instinct/**.tree.json}, with its body and declarations
+ * beside it as the command line reads them, so one folder serves both. A file with a fault is refused whole and every
+ * fault is logged; the tree it gave before goes on running.
+ */
+public final class Trees extends SimplePreparableReloadListener<Map<ResourceLocation, String>> {
+    public static final String FOLDER = "instinct";
+    private static final String TREE = ".tree.json";
+    private static final String DECLARES = ".declares.json";
+    private static final Logger LOG = LogUtils.getLogger();
+
+    /** A tree that runs, and the texts it was read from: its own, and by name those beside it that it was read with. */
+    public record Grown(ResourceLocation file, ResourceLocation creature, Tree tree, String text, Map<String, String> beside) {
+        /** Whether another was read from the same texts: a creature whose files did not change goes on as it is. */
+        boolean same(final Grown other) {
+            return other != null && file.equals(other.file) && text.equals(other.text) && beside.equals(other.beside);
+        }
+
+        String name() {
+            return file.getPath().substring(file.getPath().lastIndexOf('/') + 1);
+        }
+    }
+
+    private Map<ResourceLocation, Grown> byFile = Map.of();
+    private volatile Map<ResourceLocation, Grown> byCreature = Map.of();
+    private final Runnable after;
+    /** The registries of the data being loaded, for the rules a tree writes; set before each load. */
+    HolderLookup.Provider registries;
+    /** Every file of the last load, as read. */
+    Map<ResourceLocation, String> files = Map.of();
+
+    /** @param after run once a load has put its trees in place */
+    public Trees(final Runnable after) {
+        this.after = after;
+    }
+
+    /** The world is closed: what another world's files say is not what these said before. */
+    void clear() {
+        byFile = Map.of();
+        byCreature = Map.of();
+        files = Map.of();
+    }
+
+    /** The tree that drives creatures of this type, or null. */
+    public Grown of(final EntityType<?> type) {
+        final Map<ResourceLocation, Grown> now = byCreature;
+        return now.isEmpty() ? null : now.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+    }
+
+    public List<Grown> all() {
+        return List.copyOf(byCreature.values());
+    }
+
+    @Override
+    protected Map<ResourceLocation, String> prepare(final ResourceManager resources, final ProfilerFiller profiler) {
+        final Map<ResourceLocation, String> out = new TreeMap<>();
+        for (final Map.Entry<ResourceLocation, Resource> e : resources.listResources(FOLDER, p -> p.getPath().endsWith(".json")).entrySet()) {
+            try (BufferedReader reader = e.getValue().openAsReader()) {
+                out.put(e.getKey(), reader.lines().collect(Collectors.joining("\n", "", "\n")));
+            } catch (final IOException ex) {
+                LOG.error("Instinct: could not read {} ({}): left out", e.getKey(), ex.toString());
+            }
+        }
+        return out;
+    }
+
+    @Override
+    protected void apply(final Map<ResourceLocation, String> files, final ResourceManager resources, final ProfilerFiller profiler) {
+        this.files = files;
+        take(files);
+    }
+
+    /** Puts these files' trees in place of those that run. Gives every fault found, as it was logged. */
+    public List<String> take(final Map<ResourceLocation, String> files) {
+        final Map<ResourceLocation, Grown> grown = new LinkedHashMap<>();
+        final Map<ResourceLocation, Grown> creatures = new LinkedHashMap<>();
+        final List<String> told = new ArrayList<>();
+        final Set<String> rules = rules();
+        for (final Map.Entry<ResourceLocation, String> e : new TreeMap<>(files).entrySet()) {
+            final ResourceLocation file = e.getKey();
+            if (!file.getPath().endsWith(TREE)) continue;
+            final List<String> faults = new ArrayList<>();
+            Grown g = read(file, e.getValue(), files, rules, faults);
+            if (g != null && creatures.containsKey(g.creature())) {
+                faults.add("creature: " + g.creature() + " has a tree already: " + creatures.get(g.creature()).file());
+                g = null;
+            }
+            if (g == null) {
+                final Grown before = byFile.get(file);
+                if (before != null && !creatures.containsKey(before.creature())) g = before;
+                final String text = file + " is refused" + (g != null ? ", and its creatures go on by what it said before" : "") + ":\n  " + String.join("\n  ", faults);
+                LOG.error("Instinct: {}", text);
+                told.add(text);
+            }
+            if (g == null) continue;
+            grown.put(file, g);
+            creatures.put(g.creature(), g);
+        }
+        byFile = grown;
+        byCreature = Map.copyOf(creatures);
+        LOG.info("Instinct: {} tree(s) loaded, {} refused", grown.size(), told.size());
+        after.run();
+        return told;
+    }
+
+    /** Heddle's rule names and every mod's that registered with it, as a tree may write them. */
+    private static Set<String> rules() {
+        final RuleTypes types = HeddleApi.types();
+        final Set<String> out = new LinkedHashSet<>();
+        for (final Set<ResourceLocation> ids : List.of(types.conditionIds(), types.quantityIds(), types.outcomeIds())) for (final ResourceLocation id : ids) out.add(id.toString());
+        return out;
+    }
+
+    private Grown read(final ResourceLocation file, final String text, final Map<ResourceLocation, String> files, final Set<String> rules, final List<String> faults) {
+        final String path = file.getPath();
+        final String folder = path.substring(0, path.lastIndexOf('/') + 1);
+        final Map<String, String> beside = new TreeMap<>();
+        // the shelf's names and the folder's own first, and what the game knows last: a pack that declares another mod's rule
+        // for the command line is not refused for it once that mod is there
+        Vocabulary v = Vocabulary.shelf();
+        for (final Map.Entry<ResourceLocation, String> e : files.entrySet()) {
+            final String p = e.getKey().getPath();
+            if (!e.getKey().getNamespace().equals(file.getNamespace()) || !p.startsWith(folder) || !p.endsWith(DECLARES) || p.indexOf('/', folder.length()) >= 0) continue;
+            final String name = p.substring(folder.length());
+            beside.put(name, e.getValue());
+            try {
+                v = v.with(name, e.getValue());
+            } catch (final Vocabulary.Refused ex) {
+                faults.addAll(ex.faults);
+            }
+        }
+        v = v.withRules(rules);
+        final Checker.Result r = Checker.check(path.substring(folder.length()), text, v, name -> {
+            final ResourceLocation at = ResourceLocation.tryBuild(file.getNamespace(), folder + name);
+            final String found = at == null ? null : files.get(at);
+            if (found != null) beside.put(name, found);
+            return found;
+        });
+        faults.addAll(r.errors());
+        // such as a rule whose name no mod has: Heddle takes it, and answers no
+        if (!r.warnings().isEmpty()) LOG.warn("Instinct: {} runs, but:\n  {}", file, String.join("\n  ", r.warnings()));
+        if (!faults.isEmpty()) return null;
+        final ResourceLocation creature = ResourceLocation.tryParse(String.valueOf(r.tree().creature));
+        if (creature == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(creature)) faults.add("creature: there is no creature " + r.tree().creature + " in this game");
+        faults.addAll(cannot(r.tree()));
+        for (final Map.Entry<String, Json.Obj> f : r.tree().facts.entrySet()) {
+            for (final String kind : List.of("condition", "quantity")) {
+                if (f.getValue().get(kind) == null) continue;
+                final var json = JsonParser.parseString(Json.write(f.getValue().get(kind)));
+                final RuleReader rules0 = HeddleApi.rules(registries);
+                (kind.equals("condition") ? rules0.condition(json).error() : rules0.quantity(json).error()).ifPresent(e -> faults.add("facts." + f.getKey() + "." + kind + ": " + e.message()));
+            }
+        }
+        return faults.isEmpty() ? new Grown(file, creature, r.tree(), text, beside) : null;
+    }
+
+    /** What the tree asks for that the shelf names and the game side does not do yet. */
+    static List<String> cannot(final Tree tree) {
+        final List<String> out = new ArrayList<>();
+        if (tree.area != null) out.add("area: a creature cannot keep to an area in the game yet");
+        for (final Map.Entry<String, Json.Obj> f : tree.facts.entrySet()) {
+            final String type = String.valueOf(f.getValue().get("type"));
+            if (Boolean.TRUE.equals(tree.vocabulary.facts().get(type).get("own"))) continue;
+            if (!Senses.known(type)) out.add("facts." + f.getKey() + ": \"" + type + "\" cannot be read in the game yet");
+        }
+        for (final Tree.State s : tree.states.values()) {
+            for (final Tree.TaskSpec k : s.tasks) if (!Tasks.known(k.type)) out.add("states." + s.name + ".do: \"" + k.type + "\" cannot be done in the game yet");
+            for (final Map.Entry<String, Object> h : s.holds.entrySet()) {
+                final String no = Aspects.cannot(h.getKey(), h.getValue());
+                if (no != null) out.add("states." + s.name + ".while." + h.getKey() + ": " + no);
+            }
+        }
+        return out;
+    }
+}

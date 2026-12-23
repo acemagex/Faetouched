@@ -1,0 +1,3 @@
+[
+  { "id": "effluvia-reload", "cmd": "effluvia test reload", "waitFor": "\\[effluvia-test\\] reload ok", "failOn": "\\[effluvia-test\\] reload FAIL", "timeoutMin": 2 }
+]

@@ -2,7 +2,7 @@
 
 A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files. NeoForge 1.21.1 (`effluvia`, package `dev.acemagex.effluvia`, version `0.0.1`, MIT).
 
-**Status:** an empty shell. It loads and registers nothing.
+**Status:** being built, and not installed in the game. It has the cloud block, the interface the engine will read and write gas through, and the saved table of each chunk. Nothing moves yet.
 
 ## Dependencies
 
