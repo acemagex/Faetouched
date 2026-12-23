@@ -92,12 +92,16 @@ final class Picker implements Picks {
         this.timed = timed;
     }
 
-    /** One volume under the crosshair: where it is, what it is, and where it was hit. */
+    /**
+     * One volume under the crosshair: where it is, what it is, and where it was hit. {@code entity} is, for a volume on an
+     * entity, that entity's frame at the partial tick the hit was found at (0.25.0): the point is told in it later without
+     * looking the entity up, which finds nothing while another level is drawn, and would be a moving entity's next place.
+     */
     record Target(SceneService.Shown scene, String key, PickInput input, Anchor anchor, AnchorFrame.Frame posed, float scale, Vec3 pivot, PickShape shape,
-                  ShapeHit hit, Vec3 world, Vec3 worldNormal, double distance, float partial, BodyState body) {
+                  ShapeHit hit, Vec3 world, Vec3 worldNormal, double distance, AnchorFrame.Frame entity, BodyState body) {
         /** 0.13.0: the same hit, on a body. */
         Target withBody(final BodyState b) {
-            return new Target(scene, key, input, anchor, posed, scale, pivot, shape, hit, world, worldNormal, distance, partial, b);
+            return new Target(scene, key, input, anchor, posed, scale, pivot, shape, hit, world, worldNormal, distance, entity, b);
         }
 
         /** The same volume: by scene ID, target and key, so a scene put again (a new Shown) is not a leave and an enter. */
@@ -329,7 +333,7 @@ final class Picker implements Picks {
             if (d > reach || d > Math.min(blockDist, entityDist) + TIE) return null;
             final Direction f = hit.get().face();
             return new Target(s, key, input, at, WORLD, 1F, Vec3.ZERO, shape, hit.get(), world, new Vec3(f.getStepX(), f.getStepY(), f.getStepZ()), d,
-                    frames.partial(), null);
+                    null, null);
         }
         final AnchorFrame.Frame posed = AnchorFrames.posed(anchor.get(), pose.offset(), pose.rotation());
         final Vec3 from = AnchorFrames.worldToModel(posed, pose.scale(), pose.pivot(), eye);
@@ -341,7 +345,8 @@ final class Picker implements Picks {
         if (d > reach || d > Math.min(blockDist, entityDist) + TIE) return null;
         final Direction f = hit.get().face();
         final Vec3 normal = AnchorFrames.directionToWorld(posed, new Vec3(f.getStepX(), f.getStepY(), f.getStepZ()));
-        return new Target(s, key, input, at, posed, pose.scale(), pose.pivot(), shape, hit.get(), world, normal, d, frames.partial(), null);
+        final AnchorFrame.Frame entity = at instanceof Anchor.EntityPoint e ? frames.entityFrame(e.uuid(), e.part()).orElse(null) : null;
+        return new Target(s, key, input, at, posed, pose.scale(), pose.pivot(), shape, hit.get(), world, normal, d, entity, null);
     }
 
     /** The world as a frame: no turn, at the origin (a {@link PickShape.Faces} volume's frame, 0.16.0). */
@@ -352,21 +357,15 @@ final class Picker implements Picks {
      * {@link PickShape.Faces} volume (0.16.0) the anchor is the face actually hit, exact on that face (B-184's one
      * requirement), not the volume's own anchor.
      */
-    private PickSample sample(final Target t, final int millis) {
+    static PickSample sample(final Target t, final int millis) {
         if (t.shape instanceof PickShape.Faces faces) {
             final dev.acemagex.heddle.api.BlockFace hitFace = faces.faces().get(t.hit.part());
             final Anchor at = facesSampleAnchor(faces, t.hit);
             if (!PickSample.fits(at)) return PickSample.miss(millis);
             return PickSample.hit(at, hitFace.face(), t.hit.part(), millis);
         }
-        final Minecraft mc = Minecraft.getInstance();
-        AnchorFrame.Frame entityFrame = null;
-        if (t.anchor instanceof Anchor.EntityPoint e && mc.level != null) {
-            // the entity's frame at the partial tick the hit was found at, so a moving entity's point is not a tick off
-            entityFrame = new ClientFrames(mc.level, entities, t.partial).entityFrame(e.uuid(), e.part()).orElse(null);
-            if (entityFrame == null) return PickSample.miss(millis);
-        }
-        final Anchor at = AnchorFrames.toAnchor(t.anchor, ClientFrames.zoneCorner(t.scene.scene.target()).orElse(null), entityFrame, t.world, t.worldNormal);
+        if (t.anchor instanceof Anchor.EntityPoint && t.entity == null) return PickSample.miss(millis);
+        final Anchor at = AnchorFrames.toAnchor(t.anchor, ClientFrames.zoneCorner(t.scene.scene.target()).orElse(null), t.entity, t.world, t.worldNormal);
         if (!PickSample.fits(at)) return PickSample.miss(millis);   // outside what a report carries: sent as off the volume
         final Direction face = Direction.getNearest(t.worldNormal.x, t.worldNormal.y, t.worldNormal.z);
         return PickSample.hit(at, face, t.hit.part(), millis);
