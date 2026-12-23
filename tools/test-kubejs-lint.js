@@ -45,10 +45,10 @@ test('B-046: context.entity.getType().create(level)', () => {
   assert.deepStrictEqual(names('const copy = context.entity.getType().create(level)'), ['getType']);
 });
 
-// --- B-046 regression: the fixed scripts, in the pack since B-073, are clean ---
+// --- B-046 regression: the fixed scripts, kept in prototypes/custom-mobs/smoke-test/, are clean ---
 test('B-046: fixed smoke scripts give no warnings', () => {
   const root = path.join(__dirname, '..');
-  for (const f of ['minecraft/kubejs/server_scripts/smoke_goals.js', 'minecraft/kubejs/startup_scripts/smoke_entities.js']) {
+  for (const f of ['prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js', 'prototypes/custom-mobs/smoke-test/startup_scripts/smoke_entities.js']) {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     assert.deepStrictEqual(lintSource(src, byName, f).map((h) => `${h.line}:${h.name}`), [], f);
   }

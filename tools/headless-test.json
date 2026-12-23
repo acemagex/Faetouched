@@ -6,24 +6,6 @@
   "holdKeep": {
     "photon": "a held server (B-121) puts it back: its neoforge.mods.toml asks for Minecraft and NeoForge on the client side only, so runs leave it out, but PhotonNetworking registers five playToClient payloads that are not optional, and NeoForge 21.1.265's NetworkComponentNegotiator refuses a client whose required channels the server lacks (read with javap, 2026-12-08); Prism's index and reference/modlist.csv mark it both sides"
   },
-  "modNames": {
-    "cantrip": {
-      "why": "every name Cantrip itself defines (B-212): its effect pieces, stats, trigger events, its one outcome and one quantity, and the tags, elements, statuses and control groups its jar ships. No registry holds them. test-headless-test.js compares both lists with suite/cantrip's source, so a name added there is added here",
-      "folders": [
-        "tag", "element", "recharge", "status", "control_group", "gem", "spell", "glyph", "pair", "frame", "wood", "enchantment",
-        "named_effect", "curio_source", "curio_result", "kind", "type", "species", "resistance_display", "break_display"
-      ],
-      "names": [
-        "arcane", "area", "blink", "bolt", "break", "break_ended", "break_step", "burst", "cast", "cast_time", "chain", "charges",
-        "clear_of_holds", "clear_of_silence", "cooldown", "damage", "dark", "died", "duration", "fire", "heal", "healed", "hit",
-        "hit_pre", "holy", "hurt", "ice", "immobilize", "kill", "knockback", "lightning", "line", "max_charges", "minion_damage",
-        "minion_duration", "minion_health", "modify_hit", "moved", "movement", "num_projectiles", "num_summons", "num_targets",
-        "outcome", "physical", "poison", "projectile", "pulse", "radius", "range", "recovery", "remove_status", "resisted",
-        "restore_charges", "self", "silence", "speed", "status", "status_applied", "status_ended", "summon", "summon_lost",
-        "summon_made", "ward", "ward_lost", "warded", "zone"
-      ]
-    }
-  },
   "ignoreIds": {
     "faetouched:cut": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/cut.json, B-146); quales are held by no registry, and N1 checks it loads",
     "faetouched:richness": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/richness.json, B-146), as faetouched:cut",
@@ -255,8 +237,6 @@
     "faetouched:showcase_linings": "a showcase item tag (kubejs/data/faetouched/tags/item/showcase_linings.json, B-107), as faetouched:h12_empty",
     "faetouched:leshy_pace": "the name server_scripts/faetouched_leshy.js gives its own modifier on movement_speed (B-221); modifier ids are in no registry (reference/dumps/extra-ids.txt names it)",
     "faetouched:textures/entity/leshy_glow.png": "a client texture (the Leshy's glow, written by tools/mob-export.js, B-213), which startup_scripts/faetouched_leshy.js returns for its glow layer; a server holds no textures (reference/dumps/extra-ids.txt names it)",
-    "kubejs:textures/entity/smoke_flyer.png": "a client texture (the smoke flyer's own, minecraft/kubejs/assets/kubejs/textures/entity/smoke_flyer.png), which H11's textureResource call in startup_scripts/smoke_entities.js returns; a server holds no textures (reference/dumps/extra-ids.txt names it)",
-    "minecraft:textures/block/iron_block.png": "a client texture (vanilla's iron block, in the client jar), which H11's textureResource call in startup_scripts/smoke_entities.js returns for row 9; a server holds no textures (reference/dumps/extra-ids.txt names it)",
     "faetouched:h4_gone": "a quale declared nowhere, written raw on H4's and H5's test stacks to show an undeclared value (B-098); held by no registry",
     "faetouched:h4_bad": "the name H4 hands /qualia carry check for a carry rule the loader refuses (B-098); declared nowhere",
     "faetouched:h4_refine": "H4's crafting recipe and its carry rule's target (B-098); the recipe exists only with the gate file minecraft/local/suite-test.json open (server_scripts/test_world/h4_suite_test.js), so a run without it does not resolve it",
@@ -267,7 +247,7 @@
     "faetouched:spike_b1": "the spike's tier B crafting recipe and its modifyResult name (server_scripts/test_world/spike_tier_b.js), added only behind the same gate as faetouched:spike_run",
     "faetouched:spike_b2": "the spike's tier B Multiblocked2 recipe (server_scripts/test_world/spike_tier_b.js), added only behind the same gate as faetouched:spike_run",
     "faetouched:spike_machine": "the spike's tier B Multiblocked2 test machine (mbd2/machines/spike_machine.json, named by server_scripts/test_world/spike_tier_b.js), generated only behind the same gate as faetouched:spike_run and git-ignored; it resolved before 2026-12-02 only because a stale spike_machine.sm sat in the scratch server's ldlib2/ (B-062)",
-    "entityjs:mob": "the name of an EntityJS builder type passed to event.create, not a registry ID (startup_scripts/smoke_entities.js, B-062)",
+    "entityjs:mob": "the name of an EntityJS builder type passed to event.create, not a registry ID (startup_scripts/faetouched_leshy.js, B-062)",
     "heddle:block": "a Heddle 0.21.0 kind of target, as heddle:block_blob",
     "heddle:block_blob": "a Heddle 0.9.0 kind of target (suite/heddle/docs/targets.md), named by Stint's test target files (B-142); kinds are held by no registry",
     "heddle:zone": "a Heddle 0.9.0 kind of target, as heddle:block_blob",
