@@ -2,29 +2,30 @@
 
 Lets the author try the staff workshop by hand before anything real is built: two staff stands, a cutting block and an attuning stone, with real staves. **It is never merged and none of it is kept.** Every look, sound and number is a placeholder, and it uses Cantrip's own classes, which no real suite mod may do.
 
-It answers three questions from the design (`knowledge/gameplay/diegetic-ui/library.md`):
+It answers four questions from the design (`knowledge/gameplay/diegetic-ui/library.md`):
 
 - **T1:** can the sockets be hit from a normal distance?
 - **T2:** are the words better beside the crosshair, or beside the part, with shaders on and off?
+- **T8:** one click sends a cut gem from the cutting block to a stand nearby.
 - **T6:** does carrying a staff between blocks feel like a workshop, or a chore?
 
-Left out on purpose: turning the staff, looking closer, the page, more than one page of cuts, and nearby stands reading each other (the author has not decided that).
+Left out on purpose: turning the staff, looking closer, the page, more than one page of cuts, and a flat page of a stand's neighbours.
 
 ## Setting Up
 
 Only in a world named "Faetouched Test". What lies on a block is **not saved**: it is gone when the world closes or you walk far away. The blocks vanish when the jar is taken out.
 
-1. Stand on flat open ground and run `/workshoptrial`.
-2. `/cantrip test station` gives gems and teaches the cuts. `/cantrip test staff 1` and `/cantrip test staff 2` give two ready staves.
+Stand on flat open ground and run `/workshoptrial`. It places the row, puts the pack's two test staves on the stands (yours with its west face empty), fills the cutting block with raw gems, gives you another kind of raw gem and teaches you every cut. Run it again from the same spot to start over.
 
 ## What to Try
 
-1. **Set a staff down:** click a stand with it. Click the shaft with an empty hand to take it back.
-2. **Sockets (T1):** stand where you naturally would and look at each gem. Click with an empty hand to take it, and with a cut gem to set it. If they are hard to hit, try `/workshopview size 1.3` (0.5 to 2; 1 is normal).
-3. **Words (T2):** `/workshopview words part` puts them beside the part, `/workshopview words crosshair` puts them back. Try both with shaders on and off.
-4. **Cut a gem:** click the cutting block with raw gems, then hold click on one of the gems floating above it. Look away halfway: it should stop.
-5. **Compare:** hold one staff and look at the gems of the other.
-6. **The round (T6):** cast until your staff is empty. Take it to the stone and click to recharge, set it on a stand, cut a gem, set the gem, take the staff back. Then hold click at the stone with the other staff to make it yours.
+1. **Sockets (T1):** from where you would naturally stand, look at each gem on a staff. With an empty hand a click takes it; with a cut gem in hand a pale copy shows where it goes, and a click sets it.
+2. **Cut:** hold click on a gem floating above the cutting block. Look away halfway and it stops. The cut gem lies on the tray.
+3. **Send (T8):** look at the arrow beside the tray. The socket it would fill shows a pale copy, and the words name the face. Click to send. Sneak and click to point it at another place, a full one included.
+4. **Staves (T6):** click a stand's shaft with an empty hand to take the staff, and again to set it down. Click the stone to recharge; hold on it to make the staff yours.
+5. **Words (T2):** `/workshopview words part` puts them beside the part, `/workshopview words crosshair` puts them back.
+
+`/workshopview size 1.3` makes the parts bigger (0.5 to 2). `/workshopview state` prints what your game believes, for a miss nobody can explain.
 
 ## Building
 
