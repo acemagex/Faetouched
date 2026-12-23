@@ -24,9 +24,9 @@ public interface GasGrades {
 
     /**
      * What gas of two grades is once it is one. A {@code weighted} quale becomes the mean by amount, kept finer than its
-     * stored value, so many small joins add up to no drift; any other rule, and {@code weighted} on a shape that a mod
-     * registered, combines the shown values, a share counted in this one join. It never refuses: an undeclared quale stays
-     * where both sides hold the same and is left out otherwise.
+     * stored value, so many small joins add up to no drift, but for a hair from cell to cell where gas streams one way; any
+     * other rule, and {@code weighted} on a shape that a mod registered, combines the shown values, a share counted in this
+     * one join. It never refuses: an undeclared quale stays where both sides hold the same and is left out otherwise.
      *
      * @param amountA how much gas was there, 0 to {@link #MAX_AMOUNT} (layers, millibuckets, any unit both sides share)
      */

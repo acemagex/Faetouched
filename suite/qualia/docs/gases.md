@@ -53,7 +53,7 @@ if (--layers[from] == 0) grades[from] = null;
 
 What a cell shows is its figure plus 1/16, rounded down. A cloud whose true mean is exactly 40 holds figures a hair to both sides of 40, and this way all of it shows 40.
 
-**While two grades mix, most cells differ;** a cloud that has mixed holds one grade or a few. A list of a chunk's grades is therefore long only for a while, longest where the gas nearly fills its room.
+**While two grades mix, most cells differ;** a cloud that has mixed holds one grade or a few. A list of a chunk's grades is therefore long for a while, longest where the gas nearly fills its room. In a simulated closed room of 1,728 cells, 6 layers in each and 256 moves a tick, 1,490 different grades were left after 7 minutes, 658 after 14 and 23 after 28. Size a saved list for a grade in every cell.
 
 **A share does not protect a cloud.** One layer that joins seven is 12.5% of the eight, and more in an emptier cell, so a higher share protects only the fuller cells. With `{ "rule": "highest", "min_share": 10 }`, one tainted layer taints every cell it enters, and those cells taint the next, until the whole cloud shows the taint. For something that should thin out, use `weighted`.
 
