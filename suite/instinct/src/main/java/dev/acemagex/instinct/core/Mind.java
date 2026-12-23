@@ -5,10 +5,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -53,6 +55,9 @@ public final class Mind {
     private Double roll;
     private String wanted;
     private boolean ended;
+    private Source source;
+    /** The facts read of the source this tick: each is read once a tick, however many doors name it. */
+    private final Set<String> readNow = new HashSet<>();
     /** In the middle of a change: what the host asks for from inside it waits in {@code later}. */
     private boolean busy;
     private boolean ending;
@@ -82,6 +87,15 @@ public final class Mind {
         default boolean timed() {
             return true;
         }
+    }
+
+    /**
+     * Where a fact comes from when a door asks for it, and not before: a game reads its world only for what is asked. A
+     * story has none, and gives its facts with each tick.
+     */
+    public interface Source {
+        /** The fact as it is now. Read at most once a tick; it may ask {@link Mind#get(String)} for another fact. */
+        Object read(String fact);
     }
 
     /** Where the mind writes its log: a line for each change and refusal, and each change as a record. */
@@ -215,6 +229,7 @@ public final class Mind {
             return left.containsKey(s) ? (double) Math.min(999, t - left.get(s)) : 999.0;
         }
         if (memory.containsKey(name)) return memory.get(name);
+        if (source != null && own != null && readNow.add(name)) facts.put(name, round(source.read(name)));
         return facts.get(name);
     }
 
@@ -411,16 +426,35 @@ public final class Mind {
         return null;
     }
 
+    /** From now on a fact is read of this when a door asks for it. */
+    public void readFrom(final Source from) {
+        source = from;
+        readNow.clear();
+    }
+
+    /** The facts read of the source since the last tick began, each as it was read: what a log needs to play the tick again. */
+    public Map<String, Object> read() {
+        final Map<String, Object> out = new LinkedHashMap<>();
+        for (final String f : tree.facts.keySet()) if (readNow.contains(f)) out.put(f, facts.get(f));
+        return out;
+    }
+
     /** One tick: the host's facts, and what its tasks did. Returns the innermost state; null, and nothing done, after end(). */
     public String tick(final Map<String, ?> given, final Tells tells) {
+        return tick(1, given, tells);
+    }
+
+    /** The same, so many ticks after the last: a creature far from everybody thinks more seldom, and its times still hold. */
+    public String tick(final int ticks, final Map<String, ?> given, final Tells tells) {
         if (ended) return null;
         if (busy) throw new IllegalStateException("a task may not tick the mind that runs it");
-        whole(() -> think(given, tells == null ? Tells.NONE : tells));
+        whole(() -> think(Math.max(1, ticks), given, tells == null ? Tells.NONE : tells));
         return at;
     }
 
-    private void think(final Map<String, ?> given, final Tells told) {
-        t++;
+    private void think(final int ticks, final Map<String, ?> given, final Tells told) {
+        t += ticks;
+        readNow.clear();
         no = new ArrayList<>();
         lost.clear();
         roll = told.roll();
@@ -625,6 +659,7 @@ public final class Mind {
         }
         cameFrom = at;
         at = null;
+        readNow.clear(); // what was read was the old tree's
         change(new Took(to, why, null, null));
     }
 
