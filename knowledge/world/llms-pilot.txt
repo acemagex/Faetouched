@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 305 canonical v2 docs (1835.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 309 canonical v2 docs (1866.6 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -36,10 +36,10 @@
 - `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 2.9 KB): Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
 ## Gameplay & Systems Routers (read index.md for leaves)
-- `knowledge/gameplay/suite-roadmap/index.md` (router, 5.5 KB): Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
+- `knowledge/gameplay/suite-roadmap/index.md` (router, 5.8 KB): Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
 - `knowledge/gameplay/story/index.md` (router, 1.6 KB): The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 - `knowledge/gameplay/progression/index.md` (router, 1.5 KB): Stage gating models, exclusive contract choices (M1-M7), exploit mitigations, open multiplayer/EMI decisions, and jar-verified FTB Quests/AStages internals.
-- `knowledge/gameplay/professions/index.md` (router, 3.8 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
+- `knowledge/gameplay/professions/index.md` (router, 4.5 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
 - `knowledge/gameplay/processing/index.md` (router, 4.6 KB): Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques. [used_by: 2]
 - `knowledge/gameplay/materials/index.md` (router, 2.4 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
 - `knowledge/gameplay/index.md` (router, 2.9 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
@@ -76,7 +76,7 @@
 ## World: creatures
 - `knowledge/world/creatures/index.md` (router, 2.8 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
 - `knowledge/world/creatures/candidates.md` (proposal, 5.9 KB): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
-- `knowledge/world/creatures/custom-mob-engineering.md` (reference, 7 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: minecraft/kubejs/server_scripts/smoke_goals.js] [used_by: 1]
+- `knowledge/world/creatures/custom-mob-engineering.md` (reference, 7 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js] [used_by: 1]
 - `knowledge/world/creatures/guardians.md` (spec, 2.9 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules. [used_by: 1]
 - `knowledge/world/creatures/leshy-design.md` (spec, 6.4 KB): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
 - `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 5.4 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...] [used_by: 1]
