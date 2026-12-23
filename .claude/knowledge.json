@@ -9,7 +9,8 @@
     "repo": "acemagex/Faetouched",
     "claimCommand": "node tools/task.js gh-new <issue#>"
   },
-  "session": { "repos": [".", "D:/Modding/claude-mods"] },
+  "reserveArchive": "/archive/reserve-archive.md",
+  "session": { "repos": ["."] },
   "guard": {
     "paths": ["minecraft/kubejs/", "minecraft/datapacks/", "minecraft/config/", "minecraft/defaultconfigs/"],
     "extensions": [".js", ".json", ".toml", ".mcfunction", ".snbt"],

@@ -84,6 +84,8 @@
 
 # --- Claude Code personal settings and session worktrees ---
 /.claude/settings.local.json
+/.claude/knowledge.local.json
+/.claude/routing.local.json
 /.claude/routing-log.md
 /.claude/fable-week.md
 /.claude/agy-routes.json
