@@ -53,11 +53,12 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 
 ## `immersive_portals_far_land` (both sides)
 
-- **Targets:** `unium 2.1`. Needs `distantPreviews = true` in `minecraft/config/unium-common.toml`; with `false` there is no far land, with or without portals.
+- **Targets:** `unium 2.1`. Needs `distantPreviews = true` in `minecraft/config/unium-common.toml`; the pack keeps it `false` by the author's choice (2026-12-23), so there is no far land, with or without portals, and this fix changes nothing visible.
 - **Problem:** Beside Immersive Portals the far land disappears in every world: only finished chunks show. Unium's hooks sit in the game's client chunk store, and `ImmPtlClientChunkMap` replaces it, so the client refuses far land. The server half fails too: Immersive Portals wraps chunk packets with their dimension, so Unium misses them or takes another dimension's chunks for the player's own.
 - **Fix, client:** `FarLandChunkStoreMixin` gives the replacement store the same bookkeeping, for the player's own dimension only. Far land of a dimension is dropped when the player leaves it (`FarLandClient`).
 - **Fix, server:** Unium sees the unwrapped packets of the player's dimension only (`FarLandServer`). Far land is sent tagged with its dimension, never over a real chunk the client already holds, and no farther than the player's own view distance. What the player leaves behind is taken back once a second.
 - **Trees:** `unium_dt_preview` works with it unchanged.
+- **Both sides need it:** on a server without this fix (or with it switched off), a client that has it receives far land that nothing takes back until the player changes world.
 - **Limit:** Views into other dimensions show real chunks only. A portal within one dimension shares the store, so far land near the player may show through it.
 
 ## What Stays Broken
@@ -70,7 +71,7 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 ## Checked and Not Checked
 
 - **In a scripted single-player client:** portals in one dimension, to the nether and nested to the End; walking through; a flat and a generated world; Complementary Reimagined `r5.6.1` on, off and toggled with portals loaded. Checked on an Nvidia card only; `6.0.7` picks another depth format on AMD and Intel.
-- **Far land, in the same client at view distance 16:** new land, fast flight, crossing to the nether and back. Three seconds after coming back the client held 921 chunks, and 177 with the fix off. After two minutes at most 32 previews were left, all just past the edge of view. With Complementary the result is the same in one run; in another a server stall outlasted the crossing.
+- **Far land, in the same client at view distance 16:** new land, fast flight, crossing to the nether and back. Three seconds after coming back the client held 921 chunks, and 177 with the fix off. After two minutes at most 32 previews were left, all just past the edge of view. The first run, before the view distance rule, is not counted: 562 were left there. With Complementary the result is the same in one run; in another a server stall outlasted the crossing.
 - **On a dedicated server:** the mod loads with the full pack. No player and no portal.
 - **Not checked:** multiplayer (far land included), mirrors, scaled or rotating portals, moving contraptions, long sessions, and two repairs of Immersive Portals CE that are not adopted (block updates arriving while a section is first built, chunk events pending over a renderer reload).
 
@@ -85,7 +86,7 @@ Mean frame time of 600 frames in a flat world, 1280×720 on an RTX 3060, in two 
 
 A portal seen through a portal with Complementary takes about 25 ms (one run).
 
-Far land costs frame time while land is still generating, because more land is drawn. Mean of 600 frames in three parts of one flight, view distance 16, one run each (two for the shader row with far land):
+Far land costs frame time while land is still generating, because more land is drawn. Mean of 600 frames in three parts of one flight, view distance 16. One run each, two for the shader row with far land:
 
 | Game | Part 1 | Part 2 | Part 3 |
 |---|---|---|---|
@@ -95,7 +96,9 @@ Far land costs frame time while land is still generating, because more land is d
 | Complementary, far land on | 9.2 and 10.7 ms | 8.2 and 20.4 ms | 19.5 and 8.1 ms |
 | Complementary, far land off | 6.9 ms | 6.4 ms | 5.8 ms |
 
-**Server stalls:** while much new land generates, the single-player server can stop for a long time. Longest stall per run: 4 to 120 s with this fix (five runs), 4 to 34 s with it off (three), 5 and 23 s without Immersive Portals (two). Stack samples of one 50 s stall show the server thread ready to run but given almost no processor time, and never inside this fix. Far land adds generation work, so it may lengthen a stall; the number of previews is about the same as with Unium alone. During a stall far land left behind stays, and a portal does not let the player through.
+Four earlier runs are left out because their flight differed (the player fell to the ground, or the server used a shorter view distance). They were slower and spread wider than the differences above: 7.7 to 155 ms with far land, 7.2 to 24 ms without it, 4.3 to 27 ms without Immersive Portals. Memory was not measured.
+
+**Server stalls:** while much new land generates, the single-player server can stop for a long time. Longest stall per run: 4 to 120 s with this fix (five runs, the first included), 4 to 34 s with it off (three), 5 and 23 s without Immersive Portals (two). Stack samples of one 50 s stall show the server thread ready to run but given almost no processor time, and never inside this fix. Far land adds generation work, so it may lengthen a stall; the number of previews is about the same as with Unium alone. During a stall far land left behind stays, and a portal does not let the player through.
 
 ## Remove When
 

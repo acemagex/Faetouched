@@ -40,7 +40,7 @@ public abstract class UniumPreviewsMixin {
     }
 
     /** The first look-up in both methods asks Unium's list of real chunks. */
-    @WrapOperation(method = {"plan", "trySend"}, at = @At(value = "INVOKE", ordinal = 0,
+    @WrapOperation(method = {"plan", "trySend"}, require = 2, at = @At(value = "INVOKE", ordinal = 0,
             target = "Lit/unimi/dsi/fastutil/longs/LongOpenHashSet;contains(J)Z"))
     private static boolean faetouched_fixes$orSentByPortals(LongOpenHashSet real, long pos, Operation<Boolean> original,
                                                             @Local(argsOnly = true) ServerLevel level,
@@ -48,7 +48,7 @@ public abstract class UniumPreviewsMixin {
         return original.call(real, pos) || FarLandServer.hasRealChunk(player, level, pos);
     }
 
-    @WrapOperation(method = {"plan", "trySend"}, at = @At(value = "INVOKE",
+    @WrapOperation(method = {"plan", "trySend"}, require = 2, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ChunkTrackingView;isInViewDistance(IIIII)Z"))
     private static boolean faetouched_fixes$playersOwnView(int centerX, int centerZ, int viewDistance, int x, int z,
                                                            Operation<Boolean> original,

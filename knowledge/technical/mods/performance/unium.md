@@ -33,7 +33,7 @@ One mod must own chunk scheduling when [C2ME](c2me.md) (`0.4.0-alpha.0.124+1.21.
 ## Config & Integrations
 
 - **`minecraft/config/unium-common.toml` (23 keys, restart required):**
-  - `[general]`: `chunkyInFlight = 200` (lead-mode Chunky boost only), player ticket slots, `flightNoWait = true`, `distantPreviews = false` (no far land; `true` turns it on), `exactPreviews = true`, prefetch while flying (off).
+  - `[general]`: `chunkyInFlight = 200` (lead-mode Chunky boost only), player ticket slots, `flightNoWait = true`, `distantPreviews = false` (no far land, by the author's choice, 2026-12-23), `exactPreviews = true`, `prefetch = true` (chunks ahead of a flying player).
   - `[worldgen]`: off-lane steps, priority pool, sky cells, stronghold ring shortcut, lock-free jigsaws/structures, layer/column caches, fast biome search (most apply only when leading).
   - `[compat]`: game-rule cache, vanilla lookup cache.
 - **Active pack integrations:** [C2ME](c2me.md), Chunky, [ModernFix](modernfix.md) (`ProtoDropMap`, `UnloadPacing`, `SkyCells`, `BiomeZoomGrid`), Balm (`BalmConfigMixin`), [Lithium](lithium.md), [Sodium](sodium.md), and JourneyMap. (`FlywheelPageBoundsMixin` is pinned to Flywheel 1.0.4 while Create 6.0.10 bundles 1.0.6, so it stays inactive; Iris has no Unium preview hook.)
