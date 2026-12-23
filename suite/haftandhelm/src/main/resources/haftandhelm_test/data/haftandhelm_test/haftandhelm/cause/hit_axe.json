@@ -1,0 +1,1 @@
+{ "format": 1, "on": "hit", "tools": ["haftandhelm_test:axe"], "wear": { "edge": 0.5, "haft": 2 } }

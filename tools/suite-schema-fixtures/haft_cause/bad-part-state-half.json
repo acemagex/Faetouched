@@ -1,0 +1,1 @@
+{ "format": 1, "on": "hit", "when": { "type": "haftandhelm:part_state", "part": "edge" }, "wear": { "edge": 1 } }

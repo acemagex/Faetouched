@@ -5,9 +5,11 @@ import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.qualia.api.Carrier;
+import dev.acemagex.qualia.api.GasGrades;
 import dev.acemagex.qualia.carry.CarryRules;
 import dev.acemagex.qualia.carry.Carrying;
 import dev.acemagex.qualia.display.Lines;
+import dev.acemagex.qualia.gas.Grades;
 import dev.acemagex.qualia.api.Quale;
 import dev.acemagex.qualia.api.QualeValue;
 import dev.acemagex.qualia.api.QualiaApi;
@@ -63,6 +65,14 @@ public final class QualiaCore implements QualiaApi.Services {
         this.threadIsClient = threadIsClient;
         this.carrying = new Carrying(this, new CarryRules());
         this.life = new Life(this);
+        this.gas = new Grades(definitions, stacks);
+    }
+
+    private final Grades gas;
+
+    @Override
+    public GasGrades gas() {
+        return gas;
     }
 
     private final EntityValues entities;
@@ -108,13 +118,12 @@ public final class QualiaCore implements QualiaApi.Services {
         return definitions.side(ctx.level().isClientSide());
     }
 
-    /** The context's carrier of a kind (a stack, or for {@link Carrier#ENTITY} the context's entity), or empty (always empty for gas). */
+    /** The context's carrier of a kind (a stack, or for {@link Carrier#ENTITY} the context's entity), or empty. A gas is in a context as its fluid stack. */
     public static Optional<?> stackOf(final RuleContext ctx, final Carrier carrier) {
         return switch (carrier) {
             case ITEM -> ctx.item().filter(s -> !s.isEmpty());
-            case FLUID -> ctx.fluid().filter(s -> !s.isEmpty());
+            case FLUID, GAS -> ctx.fluid().filter(s -> !s.isEmpty());
             case ENTITY -> ctx.entity();
-            default -> Optional.empty();
         };
     }
 
@@ -128,8 +137,12 @@ public final class QualiaCore implements QualiaApi.Services {
     /** A quale's stored value on a carrier, or its default; the default for a kind the quale does not list. */
     public int read(final Object stack, final Quale quale) {
         final Optional<Carrier> c = StackValues.carrierOf(stack);
-        if (c.isEmpty() || !quale.carries(c.get())) return quale.defaultValue();
-        return dev.acemagex.qualia.value.Values.read(valuesOf(stack), quale);
+        return c.isEmpty() ? quale.defaultValue() : read(stack, c.get(), quale);
+    }
+
+    /** {@link #read(Object, Quale)} for a carrier asked as this kind: a fluid stack is asked as a fluid or as a gas. */
+    public int read(final Object stack, final Carrier as, final Quale quale) {
+        return quale.carries(as) ? dev.acemagex.qualia.value.Values.read(valuesOf(stack), quale) : quale.defaultValue();
     }
 
     public boolean isStored(final Object stack, final Quale quale) {
@@ -168,7 +181,8 @@ public final class QualiaCore implements QualiaApi.Services {
         if (q.isEmpty()) return Optional.empty();
         final Optional<?> stack = stackOf(ctx, carrier);
         if (stack.isEmpty()) return Optional.of(new QualeValue(q.get(), q.get().defaultValue(), false));
-        return Optional.of(new QualeValue(q.get(), read(stack.get(), q.get()), isStored(stack.get(), q.get())));
+        final boolean stored = q.get().carries(carrier) && dev.acemagex.qualia.value.Values.isStored(valuesOf(stack.get()), q.get());
+        return Optional.of(new QualeValue(q.get(), read(stack.get(), carrier, q.get()), stored));
     }
 
     @Override

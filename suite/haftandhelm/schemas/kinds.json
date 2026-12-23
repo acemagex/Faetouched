@@ -1,0 +1,23 @@
+{
+  "$comment": "Read by tools/suite-schemas.js: Haft and Helm's kinds of data file, each with its schema in this folder and the pack folder whose files are checked against it. world (rule 8): the keys acted on in the world, each watched by a row in ../testing/world.json and broken by a fault in ../testing/world-faults.json.",
+  "kinds": {
+    "haft_part": {
+      "schema": "part.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/part",
+      "packLater": true,
+      "world": ["states.from", "most"]
+    },
+    "haft_tool": {
+      "schema": "tool.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/tool",
+      "packLater": true,
+      "world": ["items", "parts", "abilities"]
+    },
+    "haft_cause": {
+      "schema": "cause.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/cause",
+      "packLater": true,
+      "world": ["on=break_block", "on=hit", "on=use_on_block", "on=damage", "tools", "when", "wear"]
+    }
+  }
+}

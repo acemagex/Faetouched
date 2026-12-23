@@ -117,7 +117,7 @@ public final class QualeIs implements Condition {
         final Carrier kind = RuleSupport.readCarrier(carrier, q.get(), ctx);
         final Optional<?> stack = QualiaCore.stackOf(ctx, kind);
         if (stack.isEmpty()) return Verdict.no(Component.translatable("qualia.rule.no_carrier", quale.toString(), kind.id()));
-        final int found = core.read(stack.get(), q.get());
+        final int found = core.read(stack.get(), kind, q.get());
         final boolean passed = t.getOrThrow().test(found);
         return Verdict.of(passed, Component.translatable("qualia.rule.quale_is", quale.toString(), test, written.toString(), q.get().shape().written(found).toString()));
     }

@@ -64,7 +64,7 @@ public final class QualeQuantity implements Quantity {
         if (q.isEmpty()) return 0.0;
         final Carrier kind = RuleSupport.readCarrier(carrier, q.get(), ctx);
         final Optional<?> stack = QualiaCore.stackOf(ctx, kind);
-        final int stored = stack.isPresent() ? core.read(stack.get(), q.get()) : q.get().defaultValue();
+        final int stored = stack.isPresent() ? core.read(stack.get(), kind, q.get()) : q.get().defaultValue();
         return q.get().shape().read(stored);
     }
 

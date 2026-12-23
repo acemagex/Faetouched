@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 322,
-  "total_kb": 2001.3,
+  "doc_count": 323,
+  "total_kb": 2013.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1546,7 +1546,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7099,
+      "bytes": 7018,
       "kb": 6.9,
       "depth": 2,
       "covers": [],
@@ -1602,9 +1602,9 @@
       "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 5432,
-      "kb": 5.3,
+      "updated": "2026-12-23",
+      "bytes": 5500,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1666,7 +1666,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6132,
+      "bytes": 6127,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -2073,8 +2073,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 10453,
-      "kb": 10.2,
+      "bytes": 10879,
+      "kb": 10.6,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2537,9 +2537,9 @@
       "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10433,
-      "kb": 10.2,
+      "updated": "2026-12-23",
+      "bytes": 11322,
+      "kb": 11.1,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2644,8 +2644,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 9713,
-      "kb": 9.5,
+      "bytes": 10306,
+      "kb": 10.1,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -4465,11 +4465,11 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.10.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4159,
+      "updated": "2026-12-23",
+      "bytes": 4208,
       "kb": 4.1,
       "depth": 2,
       "covers": [
@@ -4540,11 +4540,11 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.4.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3065,
+      "bytes": 3063,
       "kb": 3,
       "depth": 2,
       "covers": [
@@ -5786,7 +5786,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7796,
+      "bytes": 7778,
       "kb": 7.6,
       "depth": 3,
       "covers": [
@@ -6461,9 +6461,9 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 9635,
-      "kb": 9.4,
+      "updated": "2026-12-23",
+      "bytes": 9720,
+      "kb": 9.5,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6476,6 +6476,7 @@
         "suite/qualia/docs/display.md",
         "suite/qualia/docs/effects-attributes.md",
         "suite/qualia/docs/entities.md",
+        "suite/qualia/docs/gases.md",
         "suite/qualia/docs/look-tints.md",
         "suite/qualia/docs/qualia-files.md",
         "suite/qualia/docs/recipes.md",
@@ -6577,7 +6578,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6261,
+      "bytes": 6290,
       "kb": 6.1,
       "depth": 3,
       "covers": [
@@ -6656,15 +6657,37 @@
       ],
       "related_by": []
     },
+    "suite/qualia/docs/gases.md": {
+      "id": "suite/qualia/docs/gases.md",
+      "title": "Qualia on Gases",
+      "summary": "GasGrade and QualiaApi.gas(): how a gas engine keeps, mixes, saves and shows the qualia of gas cell by cell, and how rules read them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 6010,
+      "kb": 5.9,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/api/GasGrade.java",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/api/GasGrades.java",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/gas/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.10.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3573,
-      "kb": 3.5,
+      "updated": "2026-12-23",
+      "bytes": 3686,
+      "kb": 3.6,
       "depth": 3,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6728,8 +6751,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13174,
-      "kb": 12.9,
+      "bytes": 13365,
+      "kb": 13.1,
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
@@ -6768,9 +6791,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Qualia for reading, testing, and setting qualia.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 13937,
-      "kb": 13.6,
+      "updated": "2026-12-23",
+      "bytes": 14141,
+      "kb": 13.8,
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/rules.schema.json"
@@ -6870,9 +6893,9 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3329,
-      "kb": 3.3,
+      "updated": "2026-12-23",
+      "bytes": 3531,
+      "kb": 3.4,
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -7249,8 +7272,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8601,
-      "kb": 8.4,
+      "bytes": 8971,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7268,12 +7291,12 @@
     "suite/trellis/docs/art-and-sound.md": {
       "id": "suite/trellis/docs/art-and-sound.md",
       "title": "Trellis Art & Sound Files",
-      "summary": "The model files a garden is drawn with, by exact path, what is shown while one is missing, where textures go, and what is not asked for yet.",
+      "summary": "Every model, texture and sound file of a garden by exact path, what stands in while one is missing, and what is not asked for yet.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3206,
-      "kb": 3.1,
+      "bytes": 4545,
+      "kb": 4.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/assets/trellis/**",
@@ -7313,8 +7336,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 10726,
-      "kb": 10.5,
+      "bytes": 12162,
+      "kb": 11.9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -7333,12 +7356,12 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.4.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 1580,
-      "kb": 1.5,
+      "bytes": 1600,
+      "kb": 1.6,
       "depth": 3,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -7358,8 +7381,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3203,
-      "kb": 3.1,
+      "bytes": 3337,
+      "kb": 3.3,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",

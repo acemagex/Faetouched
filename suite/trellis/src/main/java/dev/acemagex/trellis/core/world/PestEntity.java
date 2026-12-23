@@ -12,7 +12,14 @@ import dev.acemagex.trellis.core.rules.Tile;
 import java.util.EnumSet;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -34,12 +41,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public abstract class PestEntity extends PathfinderMob {
 
+    /** Its type's data ID, for the client that draws it by it. */
+    private static final EntityDataAccessor<String> KIND = SynchedEntityData.defineId(PestEntity.class, EntityDataSerializers.STRING);
+
     private Board board;
     /** The speed probe's entity (test switch only): bound to no board, moved only by vanilla's navigation. */
     boolean probe;
     /** How many times the goal has started a path: a goal that restarts paths too often would show here (test readout). */
     static int pathsStarted;
-    private String type = "";
     private PestType def;
 
     protected PestEntity(final EntityType<? extends PestEntity> t, final Level level) {
@@ -55,8 +64,24 @@ public abstract class PestEntity extends PathfinderMob {
 
     void bind(final Board to, final String typeId, final PestType pt) {
         board = to;
-        type = typeId;
+        entityData.set(KIND, typeId);
         def = pt;
+    }
+
+    @Override
+    protected void defineSynchedData(final SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(KIND, "");
+    }
+
+    /** Its type's data ID; either side. */
+    public String kind() {
+        return entityData.get(KIND);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(final DamageSource source) {
+        return TileEffect.Sounds.PEST_HIT.get();
     }
 
     /** What the rules know of it; empty too while its garden cannot be read. */
@@ -95,7 +120,13 @@ public abstract class PestEntity extends PathfinderMob {
         final boolean holder = player != null && board != null && board.play().isPresent() && board.holds(player);
         switch (DamageRule.of(damageType, player != null, fist, holder)) {
             case HIT -> {
+                final int before = state().map(PestState::health).orElse(0);
                 if (player instanceof ServerPlayer p) board.act(p, new GardenAct.HitPest(getUUID()));
+                // the rules took it: red for a moment, and its sound, as vanilla shows a hit, though its own health is untouched
+                if (!isRemoved() && state().map(PestState::health).orElse(0) < before) {
+                    level().broadcastDamageEvent(this, source);
+                    playHurtSound(source);
+                }
                 return false;
             }
             case REMOVE -> {
@@ -311,6 +342,9 @@ public abstract class PestEntity extends PathfinderMob {
      * refuse a hit; it surfaces beside its plant to eat.
      */
     public static final class Burrowing extends PestEntity {
+        /** As last ticked; null before the first. */
+        private Boolean under;
+
         public Burrowing(final EntityType<? extends PestEntity> t, final Level level) {
             super(t, level);
         }
@@ -328,7 +362,14 @@ public abstract class PestEntity extends PathfinderMob {
         @Override
         public void tick() {
             super.tick();
-            if (!level().isClientSide() && !isRemoved()) setInvisible(state().map(PestState::under).orElse(false));
+            if (!(level() instanceof ServerLevel sl) || isRemoved()) return;
+            final boolean now = state().map(PestState::under).orElse(false);
+            setInvisible(now);
+            // the ground stirs where it comes up and where it goes down, never where it travels unseen
+            if (under != null && under != now) {
+                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, TrellisRegistry.SOIL.get().defaultBlockState()), getX(), getY() + 0.1, getZ(), 16, 0.3, 0.1, 0.3, 0.05);
+            }
+            under = now;
         }
     }
 }

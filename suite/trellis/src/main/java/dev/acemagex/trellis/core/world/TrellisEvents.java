@@ -9,10 +9,12 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** The game's events Trellis listens to: data loads, the test host's ticks, held tiles, the pests' attributes, a seed's tooltip. */
 public final class TrellisEvents {
@@ -30,6 +32,8 @@ public final class TrellisEvents {
             SeedBook.register(e);
             e.describer(TrellisRegistry.SPECIES.get(), SeedLines::describe);
         });
+        modBus.addListener(RegisterPayloadHandlersEvent.class, Picked::register);
+        TileEffect.Sounds.register(modBus);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SeedLines::tooltip);
         Boards.finder((level, pos) -> WorldHost.at(level, pos).map(h -> h));
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new TrellisData()));
@@ -42,9 +46,12 @@ public final class TrellisEvents {
         });
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> {
             WorldHost.forgetAll();
+            GardeningTool.forgetAll();
             Watches.forgetAll();
             Probes.forgetAll();
         });
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> GardeningTool.forget(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> GardeningTool.forget(e.getEntity().getUUID()));
         // a player's break of a held tile is cancelled: the garden's acts are its tool's clicks, so a punch changes
         // nothing and fails nothing (the contract's "The tile blocks and their states"). Only where a garden stands: tiles
         // left held by a record pruned from under them can be cleared by hand
