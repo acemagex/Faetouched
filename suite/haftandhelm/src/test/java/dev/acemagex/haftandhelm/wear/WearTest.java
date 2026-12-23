@@ -17,6 +17,10 @@ import org.junit.jupiter.api.Test;
 
 class WearTest {
 
+    private static PartWear worn(final double wear) {
+        return new PartWear(wear, 0, Map.of());
+    }
+
     private static Tool tool(final Catalog c, final String name) {
         return c.tools().get(ResourceLocation.parse(name));
     }
@@ -50,27 +54,27 @@ class WearTest {
     @Test
     void aPartTheToolLacksIsNotWornAndOneItLostIsKept() {
         assertEquals(Wear.NONE, Wear.NONE.plus(PICK, Map.of("hilt", 3.0, "edge", 0.0)));
-        final Wear old = Wear.NONE.with("hilt", new PartWear(3)).plus(PICK, Map.of("edge", 1.0));
+        final Wear old = Wear.NONE.with("hilt", worn(3)).plus(PICK, Map.of("edge", 1.0));
         assertEquals(3, old.part("hilt").wear());
     }
 
     @Test
     void itIsWrittenAndReadAndOddNumbersReadAsNew() {
-        final Wear w = Wear.NONE.with("edge", new PartWear(2.25)).with("haft", new PartWear(1));
+        final Wear w = Wear.NONE.with("edge", worn(2.25)).with("haft", worn(1));
         assertEquals(w, Wear.CODEC.parse(JsonOps.INSTANCE, Wear.CODEC.encodeStart(JsonOps.INSTANCE, w).getOrThrow()).getOrThrow());
         final ByteBuf wire = Unpooled.buffer();
         Wear.STREAM_CODEC.encode(wire, w);
         assertEquals(w, Wear.STREAM_CODEC.decode(wire));
-        assertEquals(0, new PartWear(-3).wear());
-        assertEquals(0, new PartWear(Double.NaN).wear());
+        assertEquals(0, worn(-3).wear());
+        assertEquals(0, worn(Double.NaN).wear());
         assertEquals(0, Wear.CODEC.parse(JsonOps.INSTANCE, TestEnv.json("{'edge':{}}")).getOrThrow().part("edge").wear());
     }
 
     /** What is saved must also fit what is sent, or a client could never be shown the stack; and what cannot be read is as new. */
     @Test
     void oddDataNeverCostsTheTool() {
-        final Map<String, PartWear> many = new HashMap<>(Map.of("x".repeat(65), new PartWear(1)));
-        for (int i = 0; i < 100; i++) many.put("place" + i, new PartWear(1));
+        final Map<String, PartWear> many = new HashMap<>(Map.of("x".repeat(65), worn(1)));
+        for (int i = 0; i < 100; i++) many.put("place" + i, worn(1));
         final Wear w = new Wear(many);
         assertEquals(64, w.parts().size());
         final ByteBuf wire = Unpooled.buffer();

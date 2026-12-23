@@ -1,5 +1,16 @@
 {
+  "haftandhelm.bench.back": "%s is back in your pack",
+  "haftandhelm.bench.hand_full": "Take it with an empty hand",
+  "haftandhelm.bench.no_room": "There is no room in your pack for %s, and its bench is gone",
+  "haftandhelm.bench.not_yours": "That is %s's",
+  "haftandhelm.bench.owner_away": "%s is away, and the tool is theirs",
+  "haftandhelm.mend.nothing": "%s mends nothing on this as it is",
+  "haftandhelm.mend.stroke": "%s (%s of %s)",
+  "haftandhelm.mend.too_few": "That takes %s of them",
+  "haftandhelm.part_ground": ", %s%% ground away",
   "haftandhelm.part_line": "%s: %s",
+  "haftandhelm.part_mark": ", %s",
+  "haftandhelm.part_marks": ", %s (%s)",
   "haftandhelm.reason.block_is": "It is no %s",
   "haftandhelm.reason.part_state": "Its %s is not yet %s",
   "haftandhelm.reason.right_tool": "It is not the right tool for this block"
