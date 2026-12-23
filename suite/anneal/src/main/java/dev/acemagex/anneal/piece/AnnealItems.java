@@ -1,0 +1,102 @@
+package dev.acemagex.anneal.piece;
+
+import dev.acemagex.anneal.Anneal;
+import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.station.AnnealBlocks;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Anneal's items: the piece while it is worked, and a small placeholder set of a blank, what it becomes, and a hammer. */
+public final class AnnealItems {
+
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Anneal.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Anneal.MOD_ID);
+
+    /** {@code anneal:piece}: a piece's work, heat and history. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PieceState>> PIECE_STATE =
+            COMPONENTS.registerComponentType("piece", b -> b.persistent(PieceState.CODEC).networkSynchronized(PieceState.STREAM_CODEC).cacheEncoding());
+
+    /** Any blank once it has been in the fire or under the hammer, whatever it is to become. */
+    public static final DeferredItem<PieceItem> PIECE = ITEMS.registerItem("piece", PieceItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BLADE_BLANK = ITEMS.registerSimpleItem("blade_blank");
+    public static final DeferredItem<Item> PLAIN_BLADE = ITEMS.registerSimpleItem("plain_blade", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<HammerItem> SMITHS_HAMMER = ITEMS.registerItem("smiths_hammer", HammerItem::new, new Item.Properties().stacksTo(1));
+
+    /** What strikes at the smith's anvil. */
+    public static final TagKey<Item> HAMMERS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Anneal.MOD_ID, "hammers"));
+
+    static {
+        ITEMS.registerSimpleBlockItem(AnnealBlocks.FORGE_HEARTH);
+        ITEMS.registerSimpleBlockItem(AnnealBlocks.SMITHS_ANVIL);
+    }
+
+    private AnnealItems() {
+    }
+
+    public static void register(final IEventBus modBus) {
+        COMPONENTS.register(modBus);
+        ITEMS.register(modBus);
+        modBus.addListener(BuildCreativeModeTabContentsEvent.class, e -> {
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+                e.accept(AnnealBlocks.FORGE_HEARTH);
+                e.accept(AnnealBlocks.SMITHS_ANVIL);
+            } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                e.accept(SMITHS_HAMMER);
+            } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+                e.accept(BLADE_BLANK);
+                e.accept(PLAIN_BLADE);
+            }
+        });
+    }
+
+    /** A piece at a temperature, nothing done to it yet. */
+    public static ItemStack piece(final ResourceLocation work, final double degrees, final long now) {
+        return piece(new PieceState(work, Piece.blank(degrees, now)));
+    }
+
+    public static ItemStack piece(final PieceState state) {
+        final ItemStack stack = new ItemStack(PIECE.get());
+        stack.set(PIECE_STATE.get(), state);
+        return stack;
+    }
+
+    /** Whether a station takes this: a piece whose work is known, or the blank of some work. */
+    public static boolean workable(final Definitions<Item> defs, final ItemStack stack) {
+        final PieceState state = stack.get(PIECE_STATE.get());
+        return state != null ? defs.works().containsKey(state.work()) : !stack.isEmpty() && defs.ofBlank(stack.getItem()).isPresent();
+    }
+
+    /**
+     * The one piece a station takes from this stack, read at {@code now}: a piece as it has cooled since, or a new one from a
+     * blank, at the air's heat. The stack itself is not changed; empty when it is neither.
+     */
+    public static ItemStack laid(final Definitions<Item> defs, final ItemStack stack, final long now) {
+        final Optional<Reading> reading = Reading.inAir(defs, stack, now);
+        if (reading.isPresent()) return with(stack.copyWithCount(1), reading.get().now());
+        return defs.ofBlank(stack.getItem()).flatMap(id -> defs.metalOf(defs.works().get(id)).map(metal -> piece(id, metal.air(), now))).orElse(ItemStack.EMPTY);
+    }
+
+    /** The same stack with its piece as given: other mods' components on it stay. */
+    public static ItemStack with(final ItemStack stack, final Piece piece) {
+        stack.set(PIECE_STATE.get(), stack.get(PIECE_STATE.get()).with(piece));
+        return stack;
+    }
+
+    /** What is handed back of a piece: the piece, or the plain blank when nothing was done to it and it has no colour yet. */
+    public static ItemStack lifted(final ItemStack stack, final Reading reading) {
+        if (reading.now().untouched() && reading.metal().index(reading.now().degrees()) == 0) return new ItemStack(reading.work().blank());
+        return with(stack, reading.now());
+    }
+}

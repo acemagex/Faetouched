@@ -1,0 +1,105 @@
+package dev.acemagex.anneal.data;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import dev.acemagex.anneal.data.Definitions.Files;
+import dev.acemagex.anneal.data.Definitions.Loaded;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.heddle.api.SyncChannel;
+import java.io.Reader;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import org.slf4j.Logger;
+
+/** The data now: loaded with the server's packs, again at each {@code /reload}, and sent to every client by Heddle. */
+public final class AnnealData {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final Codec<Item> ITEM = BuiltInRegistries.ITEM.byNameCodec();
+    private static final StreamCodec<RegistryFriendlyByteBuf, Definitions<Item>> STREAM = ByteBufCodecs.fromCodecWithRegistries(Definitions.codec(ITEM));
+
+    private static volatile Loaded<Item, Outcome> server = new Loaded<>(Definitions.empty(), Map.of(), 0);
+    private static volatile SyncChannel<Definitions<Item>> channel;
+
+    private AnnealData() {
+    }
+
+    public static void register(final RegisterHeddleEvent e) {
+        channel = e.syncChannel(ResourceLocation.fromNamespaceAndPath("anneal", "definitions"), STREAM, s -> server.definitions());
+    }
+
+    public static void onReload(final AddReloadListenerEvent e) {
+        e.addListener(new Loader(e.getRegistryAccess()));
+    }
+
+    /** The definitions on this level's side: the server's own, or what the client was sent (none before it arrives). */
+    public static Definitions<Item> of(final Level level) {
+        return level.isClientSide() ? client() : server.definitions();
+    }
+
+    public static Definitions<Item> server() {
+        return server.definitions();
+    }
+
+    public static Definitions<Item> client() {
+        final SyncChannel<Definitions<Item>> c = channel;
+        return c == null ? Definitions.empty() : c.clientValue().orElseGet(Definitions::empty);
+    }
+
+    /** What runs on a work's result as it is made. */
+    public static Optional<Outcome> finish(final ResourceLocation work) {
+        return Optional.ofNullable(server.finishes().get(work));
+    }
+
+    private static final class Loader extends SimplePreparableReloadListener<Files> {
+        private final RegistryAccess registries;
+
+        Loader(final RegistryAccess registries) {
+            this.registries = registries;
+        }
+
+        @Override
+        protected Files prepare(final ResourceManager resources, final ProfilerFiller profiler) {
+            return new Files(scan(resources, Definitions.METALS), scan(resources, Definitions.WORKS), scan(resources, Definitions.FIRES));
+        }
+
+        private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder) {
+            final FileToIdConverter files = FileToIdConverter.json(folder);
+            final Map<ResourceLocation, JsonElement> out = new TreeMap<>();
+            for (final Map.Entry<ResourceLocation, Resource> e : files.listMatchingResources(resources).entrySet()) {
+                try (Reader reader = e.getValue().openAsReader()) {
+                    out.put(files.fileToId(e.getKey()), JsonParser.parseReader(reader));
+                } catch (final Exception ex) {
+                    LOG.error("Anneal: could not read {} ({}): left out", e.getKey(), ex.toString());
+                }
+            }
+            return out;
+        }
+
+        @Override
+        protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
+            server = Definitions.read(files, ITEM, json -> HeddleApi.rules(registries).outcome(json), LOG::error);
+            final Definitions<Item> d = server.definitions();
+            LOG.info("Anneal: {} metal(s), {} work(s) and {} fire(s) loaded, {} file(s) refused", d.metals().size(), d.works().size(), d.fires().size(), server.refused());
+        }
+    }
+}

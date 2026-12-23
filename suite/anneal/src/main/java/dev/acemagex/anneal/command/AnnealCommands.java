@@ -1,0 +1,90 @@
+package dev.acemagex.anneal.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.WorkFile;
+import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.rules.Metal;
+import dev.acemagex.anneal.station.AnnealBlocks;
+import dev.acemagex.anneal.station.StationBlock;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+
+/** {@code /anneal}: for trying the mod out and for checking what the server holds. Operators only. */
+public final class AnnealCommands {
+
+    private AnnealCommands() {
+    }
+
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("anneal").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("look").executes(c -> {
+                    c.getSource().sendSuccess(() -> Describe.looked(c.getSource().getPlayer(), "server"), false);
+                    return 1;
+                }))
+                .then(Commands.literal("piece").then(Commands.argument("work", ResourceLocationArgument.id())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggestResource(AnnealData.server().works().keySet(), b))
+                        .executes(c -> piece(c, Double.NaN))
+                        .then(Commands.argument("degrees", DoubleArgumentType.doubleArg(-300, 10_000)).executes(c -> piece(c, DoubleArgumentType.getDouble(c, "degrees"))))))
+                .then(Commands.literal("setup").executes(AnnealCommands::setup)));
+    }
+
+    private static int piece(final CommandContext<CommandSourceStack> c, final double degrees) throws CommandSyntaxException {
+        final ServerPlayer player = c.getSource().getPlayerOrException();
+        final ResourceLocation id = ResourceLocationArgument.getId(c, "work");
+        final Definitions<Item> defs = AnnealData.server();
+        final WorkFile<Item> work = defs.works().get(id);
+        final Metal metal = work == null ? null : defs.metals().get(work.metal());
+        if (metal == null) {
+            c.getSource().sendFailure(Component.translatable("anneal.command.no_work", id.toString()));
+            return 0;
+        }
+        final ItemStack stack = AnnealItems.piece(id, Double.isNaN(degrees) ? metal.air() : degrees, player.level().getGameTime());
+        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        return 1;
+    }
+
+    /** A small forge three blocks ahead, a hammer and blanks, and survival mode, which the anvil's visits need. */
+    private static int setup(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final ServerPlayer player = c.getSource().getPlayerOrException();
+        final ServerLevel level = player.serverLevel();
+        final Direction ahead = player.getDirection();
+        final BlockPos middle = player.blockPosition().relative(ahead, 3);
+        final BlockPos hearth = middle.relative(ahead.getCounterClockWise());
+        final BlockPos anvil = middle.relative(ahead.getClockWise());
+        for (final BlockPos pos : new BlockPos[] {hearth, anvil}) {
+            if (!level.getBlockState(pos).canBeReplaced() || !level.getBlockState(pos.above()).canBeReplaced()) {
+                c.getSource().sendFailure(Component.translatable("anneal.command.no_space"));
+                return 0;
+            }
+        }
+        for (final BlockPos pos : new BlockPos[] {hearth, anvil}) {
+            if (level.getBlockState(pos.below()).canBeReplaced()) level.setBlockAndUpdate(pos.below(), Blocks.STONE_BRICKS.defaultBlockState());
+            level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+        }
+        level.setBlockAndUpdate(hearth, AnnealBlocks.FORGE_HEARTH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
+        level.setBlockAndUpdate(anvil, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getClockWise()));
+        player.setGameMode(GameType.SURVIVAL);
+        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8)}) {
+            if (!player.getInventory().add(stack)) player.drop(stack, false);
+        }
+        c.getSource().sendSuccess(() -> Component.translatable("anneal.command.setup"), false);
+        return 1;
+    }
+}
