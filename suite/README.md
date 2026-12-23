@@ -1,6 +1,6 @@
 # The Systems Suite
 
-A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing eight standalone custom NeoForge mods. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
+A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and four empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
 
 ## Mods in the Suite
 
@@ -14,15 +14,19 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Lode](lode/README.md) | `lode` | `0.2.3` | Heddle | [lode/docs/](lode/docs/index.md) | Chunk-complete sealed ore vein generator, `LodeApi` chunk records, and data-attuned dowsing rods |
 | [Trellis](trellis/README.md) | `trellis` | `0.2.0` | Heddle, Stint | [trellis/docs/](trellis/docs/index.md) | Stint-based live-session gardening on staked real-block plots: 11 tiers, crossbreeding, pests, weeds, party unlocks |
 | [Tendon](tendon/README.md) | `tendon` | `0.3.1` | Standalone (opt: GeckoLib client) | [tendon/docs/](tendon/docs/index.md) | Client-side procedural foot/hand IK fitting animated creatures to slopes, stairs, slabs, and ledges |
+| [Effluvia](effluvia/README.md) | `effluvia` | `0.0.1` | Heddle | [effluvia/docs/](effluvia/docs/index.md) | Empty shell. A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files. |
+| [Instinct](instinct/README.md) | `instinct` | `0.0.1` | Heddle | [instinct/docs/](instinct/docs/index.md) | Empty shell. Minds for creatures: what a creature senses, decides and does, read from data files. |
+| [Hand and Hearth](handandhearth/README.md) | `handandhearth` | `0.0.1` | Heddle | [handandhearth/docs/](handandhearth/docs/index.md) | Empty shell. Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. |
+| [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.0.1` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Empty shell. Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. |
 
-*Planned future suite mods (not yet built):* **Hand and Hearth** (`handandhearth`), **Haft and Helm** (`haftandhelm`), and **Effluvia** (`effluvia`) — tracked in `PLANNED_IDS` in `tools/suite.js`. *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
+*(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 
 ## Building & Verification Commands
 
 Run from the repository root (JDK 21 + Node.js 24+):
 
 ```bash
-./suite/gradlew -p suite build        # Compile all 8 mods + run all JUnit tests (clean clone / CI)
+./suite/gradlew -p suite build        # Compile every mod + run all JUnit tests (clean clone / CI)
 node tools/suite.js build             # Same via tools/suite.js, finding JDK 21 and stamping Suite-Source-Tree
 node tools/suite.js check             # Build + enforce all 8 bytecode/architecture/schema rules below
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
@@ -63,6 +67,11 @@ Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/test
 
 ## Adding a Mod or Command
 
-- **New mod:** Create `suite/<id>/` (with `gradle.properties`, `build.gradle`, `neoforge.mods.toml`, `README.md`, and Knowledge v2 `docs/index.md`), add `<id>` to `suite/settings.gradle`, and add one entry to `SUITE_MODS` in `tools/suite.js` (removing from `PLANNED_IDS` if listed). `build-pages.js`, `suite-schemas.js`, `suite-typings.js`, and `testpack.js` pick up the new mod automatically.
+- **New mod:** Run `node tools/suite-new.js <id> "<Name>" "<one-line description>"`. It writes a loading, empty mod that requires Heddle, and adds it to `suite/settings.gradle`, `SUITE_MODS` in `tools/suite.js` and the table above. Then run `node tools/gen-docs-index.js --write` and `node tools/suite.js check`. The entry is marked `notInstalled`, so the mod stays out of the game and the test pack until that mark is removed. Add other requirements to three places: the mod's `build.gradle`, its `neoforge.mods.toml` and its `SUITE_MODS` entry.
+- **A mod's own lists:** put each new entry in the mod's own file, so branches of different mods never edit the same list. A file is made when it is first needed, and a pack system may have one too:
+  - confirmed IDs: `reference/dumps/extra-ids-<mod>.txt`
+  - headless ID exceptions (`ignoreIds`, `modNames`): `tools/headless-test.d/<mod>.json`
+  - refused schema examples: `tools/suite-schema-fixtures/manifest-<mod>.json`
+  - a new test-world module: `TEST_WORLD_MODULES['<letters>'] = {...}` at the top of the mod's first test file, as `modules.js` writes them
 - **New command:** Register every command root and literal in `visualizer/commands.json`, regenerate `COMMANDS.md` via `node tools/commands.js`, and verify with `node tools/commands.js --check`.
 - **Schema doc examples:** Any fenced `json` block added under `suite/<mod>/docs/*.md` requires a `<!-- schema: <kind> -->` or `<!-- schema: none: <why> -->` comment directly above it (`tools/suite-schemas.js`).

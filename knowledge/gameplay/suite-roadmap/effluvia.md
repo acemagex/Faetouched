@@ -17,7 +17,7 @@ relates_to:
 
 # Effluvia (Planned Phase 3a Gas Mod)
 
-**Mod ID:** `effluvia` (tracked in `PLANNED_IDS` in `tools/suite.js`; **unbuilt**).
+**Mod ID:** `effluvia` (an empty shell in `suite/effluvia/`; **no content yet**).
 
 ## Mandate & Sequencing (Phase 3a)
 

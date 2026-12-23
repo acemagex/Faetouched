@@ -99,8 +99,8 @@ const STAMP_KEY = 'Suite-Source-Tree';
 const ROOT_PACKAGE = 'dev/acemagex';
 const LIBRARY = 'heddle';
 
-// The mods in the build, in build order. To add one: its folder (suite/<id>/, as heddle/ is), its ID in
-// suite/settings.gradle, and an entry here (one line; check's layout rule names any of the three left out). `name`
+// The mods in the build, in build order. To add one: node tools/suite-new.js <id> "<Name>" "<description>", which writes
+// its folder, its line in suite/settings.gradle and its entry here (check's layout rule names any of the three left out). `name`
 // is its display name (and the start of its "loaded" log line); `requires` the suite mods it requires, each one of
 // SUITE_LIBRARIES below and Heddle always (B-144: a system mod may require Stint as well, by the author's allowance),
 // except for a mod marked `standalone: true` (B-214), which requires none and is checked to name none;
@@ -148,6 +148,14 @@ const SUITE_MODS = [
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
+  // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Instinct: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
@@ -156,7 +164,7 @@ const SUITE_MODS = [
 const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
 // Suite mod IDs that are planned but have no entry yet: none may appear among another's dependencies before it exists.
 // The built mods' own IDs join from SUITE_MODS, so a new mod's line is the only place its ID is written.
-const PLANNED_IDS = ['handandhearth', 'haftandhelm', 'effluvia'];
+const PLANNED_IDS = [];
 const SUITE_IDS = [...new Set([...SUITE_MODS.map((m) => m.id), ...PLANNED_IDS])];
 // Classes any suite mod may name: the JDK's java.*, Minecraft, NeoForge and what they put on every classpath.
 const ALLOWED_PREFIXES = [
