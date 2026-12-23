@@ -29,8 +29,7 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 
 ## What a Run Copies (and Pinning Rules)
 
-- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
-- **NOT copied (`trees/` caveat):** Dynamic Trees' `minecraft/trees/` folder is not copied automatically. Any run that depends on hosted trees must pass `--overlay <dir>` containing `trees/`, and because `trees/` is not wiped between runs, recycle `<scratch>/slots/<slot>/server/trees` with `tools/recycle.ps1` afterwards.
+- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
 - **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Do not edit pack files while a batch is copying.
 
 ## Core Modes & Options

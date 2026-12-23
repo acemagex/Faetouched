@@ -148,14 +148,14 @@ const BARE_MEMORY_GB = 2; // a bare run's heap unless --memory says otherwise (B
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
 // Copied from the pack into the server folder before each run.
-const PACK_FOLDERS = ['config', 'defaultconfigs', 'kubejs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks'];
+const PACK_FOLDERS = ['config', 'defaultconfigs', 'kubejs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees'];
 // Never copied: these two hold credentials for local web editors (CLAUDE.md).
 const SECRET_FILES = ['kubejs/config/web_server.json', 'config/resourceful-config-web.json'];
 // Made new for each run.
 // ldlib2: Multiblocked2's machine files (B-062: earlier runs' and overlays' test machines lingered there).
 // ops.json: the game guards 16 blocks round the spawn as soon as anyone is an operator, and one run's operators made
 // later runs' rows near the spawn fail in the same slot (B-182). Protection itself stays on: module H's H14 tests it.
-const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'ldlib2'];
+const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees', 'ldlib2'];
 const PROBE_NAME = 'zzz_headless_probe.js';
 const ID_STRING = /(['"`])(#?[a-z0-9_.-]+:[a-z0-9_.\/-]+)\1/g;
 // A structure template the game can load, in a jar or a data pack: 1.21.1's StructureTemplateManager lists only
@@ -617,7 +617,7 @@ function loadSelection(opts) {
   const ids = new Set(metas.flatMap((m) => m.ids));
   selection.staleListEntries = opts.tier === 'full' ? [] : dropLists[opts.tier].filter((l) => !present.has(l.file) && !ids.has(l.slug));
   selection.overrides = overrides;
-  selection.playbookFound = fs.existsSync(playbook);
+  selection.playbookFound = Boolean(dropListsFile);
   return selection;
 }
 
@@ -1006,6 +1006,9 @@ function findClientProcesses(processes, instancePaths) {
     if (CLIENT_MARKERS.test(cmd)) return true;
     // Positively Gradle, and no client marker: never the game, whatever folder it names.
     if (GRADLE_MARKERS.test(cmd)) return false;
+    // Nor is a program started from a task worktree under the instance (another session's plain test runner, 2026-12-22):
+    // the game's own command line never names one.
+    if (/\/\.(claude\/worktrees|tasks)\//.test(cmd)) return false;
     return folders.some((f) => cmd.includes(f));
   });
 }
@@ -1896,7 +1899,7 @@ function buildReport(opts, ctx) {
   if (selection.restored.length) L.push(`Put back because a kept mod needs them: ${selection.restored.map((d) => `\`${d.meta.ids[0]}\` (for ${d.restoredFor})`).join(', ')}.`, '');
   if (selection.broken.length) L.push(`Needed but left out by the overrides file: ${selection.broken.map((b) => `${b.needs} (by ${b.mod})`).join(', ')}.`, '');
   if (selection.staleListEntries.length) L.push(`${selection.staleListEntries.length} entries of the playbook's list match no jar now: ${selection.staleListEntries.map((l) => `\`${l.file}\``).join(', ')}.`, '');
-  if (!selection.playbookFound) L.push('The test-pack playbook was not found, so no list was applied.', '');
+  if (!selection.playbookFound) L.push('The test-pack drop lists (knowledge/generated/testpack-drop-lists.md) were not found, so no list was applied.', '');
 
   if (a.log.modLoading.length) L.push('## Mod loading errors', '', listOf(a.log.modLoading, 20, (m) => `- ${m}`), '');
   const cc = Object.entries(a.log.clientClasses);

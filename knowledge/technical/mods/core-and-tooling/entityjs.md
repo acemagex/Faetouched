@@ -3,7 +3,7 @@ title: EntityJS
 summary: "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 # EntityJS
@@ -22,7 +22,7 @@ updated: 2026-12-20
 
 The scripting layer for Faetouched's custom mobs ([Custom Mob Engineering](../../../world/creatures/custom-mob-engineering.md)): custom mobs are built with **EntityJS + KubeJS scripts alongside relevant custom `suite/` mods** (such as [Tendon](../../suite-bridges/suite-tendon.md) for client-side procedural IK).
 
-The smoke test's two reference mobs (`kubejs:smoke_flyer` and `kubejs:raccoon_copy`, summon/spawn-egg only) live in [`smoke_entities.js`](../../../../minecraft/kubejs/startup_scripts/smoke_entities.js) and [`smoke_goals.js`](../../../../minecraft/kubejs/server_scripts/smoke_goals.js). Both guard their registration on `alexsmobs`, so they are **currently dormant** while `AlexsMobsNeo` is disabled in `reference/modlist.csv`.
+The smoke test's two reference mobs (`kubejs:smoke_flyer` and `kubejs:raccoon_copy`) live outside the pack, in [`prototypes/custom-mobs/smoke-test/`](../../../../prototypes/custom-mobs/smoke-test/README.md). Both build on Alex's Mobs, which is disabled in `reference/modlist.csv`; the README says how to put them back for a test.
 
 The pack's first creature of its own is [the Leshy](../../../world/creatures/leshy-design.md) (`faetouched:leshy`, B-213, 2026-12-16).
 
@@ -50,7 +50,6 @@ No config files.
 - A dedicated server boot and a second client (synced values seen by another player) weren't covered by the smoke test.
 - A pack mob in the `kubejs` namespace whose name matches one of the jar's example files (a vanilla mob name, `npc`, `sasuke`, `vehicle`, `wyrm`, or the `arrow` and `projectile` textures) would pick up that file from the default path unless the pack ships its own: name pack mobs so they don't collide, or check the jar's `assets/kubejs/` list first.
 - Script-registered entity IDs live in saves: renaming or removing a mob later leaves unknown entities in worlds that have one.
-- `reference/dumps/` doesn't hold the two smoke-mob IDs yet; they are in `extra-ids.txt` until the next import from a client world.
 
 ## Sources
 
