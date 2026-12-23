@@ -22,6 +22,7 @@ The mind never touches the world. What it knows arrives as named facts, and what
 | Package | What | May name |
 |---|---|---|
 | `dev.acemagex.instinct` | the mod's entry | NeoForge |
+| `dev.acemagex.instinct.world` | the mind's host in the game ([its page](in-the-game.md)) | the game, NeoForge, Heddle's `api` |
 | `dev.acemagex.instinct.api` | empty: no other mod builds on Instinct | nothing |
 | `dev.acemagex.instinct.core` | the condition language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
 | `dev.acemagex.instinct.core.json` | a JSON reader that keeps key order and finds keys written twice, with line and column | the JDK alone |

@@ -44,7 +44,7 @@ public final class Minds {
 
     private final Supplier<AttachmentType<Kept>> kept;
     public final Trees trees = new Trees(this::loaded);
-    /** Types already told of as thinking with the game's Brain. */
+    /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
     private boolean again;
 
@@ -126,6 +126,11 @@ public final class Minds {
         k.life = new Life(mob, k, grown);
         first(mob.goalSelector, new MindGoal(k.life));
         first(mob.targetSelector, new Hush());
+        final List<String> free = new ArrayList<>();
+        for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
+            for (final WrappedGoal g : goals.getAvailableGoals()) if (g.getFlags().isEmpty()) free.add(g.getGoal().getClass().getSimpleName());
+        }
+        if (!free.isEmpty() && told.add(mob.getType())) LOG.info("Instinct: {} has goals that take no flag and run beside its mind: {}", mob.getType(), free);
     }
 
     /** Takes the mind's goals out, each stopped first: the game's removeAllGoals leaves their flags locked by a goal that is gone. */
