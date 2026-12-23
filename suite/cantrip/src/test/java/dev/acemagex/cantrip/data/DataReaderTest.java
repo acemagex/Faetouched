@@ -490,4 +490,15 @@ class DataReaderTest {
         assertEquals(rl("cantrip_test:s1"), a.definitions().spells().firstKey());
         assertEquals(rl("cantrip_test:s8"), a.definitions().spells().lastKey());
     }
+
+    @Test
+    void aColourReadsInEitherSpellingAndNotInBoth() {
+        final String el = "{\"format\":1,\"damage_type\":\"cantrip:fire\",\"color\":\"#102030\",\"default_resistance\":0}";
+        final String gem = "{\"format\":1,\"raw\":[\"minecraft:stick\"],\"cut\":\"minecraft:coal\",\"color\":\"#102030\"}";
+        final String both = "\"colour\" and \"color\" are two spellings of one key";
+        assertEquals(0x102030, slicePlus("gem", "cantrip_test:j7", gem).definitions().gems().get(rl("cantrip_test:j7")).colour());
+        assertEquals(0x102030, slicePlus("element", "cantrip:fire", el).definitions().elements().get(rl("cantrip:fire")).colour());
+        assertTrue(refusal(slicePlus("gem", "cantrip_test:j7", gem.replace("\"color\"", "\"colour\":\"#000000\",\"color\"")), "refused gem cantrip_test:j7: ").contains(both));
+        assertTrue(refusal(slicePlus("element", "cantrip:fire", el.replace("\"color\"", "\"colour\":\"#000000\",\"color\"")), "refused element cantrip:fire: ").contains(both));
+    }
 }

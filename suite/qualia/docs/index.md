@@ -1,6 +1,6 @@
 ---
 title: "Qualia Documentation"
-summary: "Canonical standalone technical documentation for Qualia (0.9.1), data-driven properties on items, fluids, gases, and entities."
+summary: "Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities."
 kind: router
 status: active
 updated: 2026-12-20
@@ -9,9 +9,9 @@ covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
 
-# Qualia (`0.9.1`)
+# Qualia (`0.9.2`)
 
-Standalone NeoForge 1.21.1 mod (`qualia`, `dev.acemagex.qualia`, network version `"5"`, requires Heddle `>= 0.6.0`, MIT). Attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities with carry rules, recipes, effects, client looks, and unified display.
+Standalone NeoForge 1.21.1 mod (`qualia`, `dev.acemagex.qualia`, network version `"5"`, requires Heddle `>= 0.21.0`, MIT). Attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities with carry rules, recipes, effects, client looks, and unified display.
 
 ## Architecture, Qualia & Shapes
 

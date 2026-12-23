@@ -98,16 +98,39 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "behaviour"
-        ],
         "properties": {
           "behaviour": {
             "$ref": "common.schema.json#/$defs/id"
+          },
+          "behavior": {
+            "$ref": "common.schema.json#/$defs/id",
+            "description": "The American spelling."
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "behaviour"
+            ]
+          },
+          {
+            "required": [
+              "behavior"
+            ]
+          }
+        ]
       },
       "description": "How it acts: behaviours by ID, each with its settings beside it. Read and kept; nothing acts on them yet."
+    },
+    "behaviors": {
+      "$ref": "#/properties/behaviours",
+      "description": "The American spelling."
     }
+  },
+  "not": {
+    "required": [
+      "behaviours",
+      "behaviors"
+    ]
   }
 }

@@ -427,4 +427,13 @@ class Vein08Test {
         assertEquals(two, HammerStep.State.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow());
         assertNotEquals(none, two);
     }
+
+    @Test
+    void theSplitAtTheCentreReadsInEitherSpelling() {
+        for (final String at : List.of("centre", "center")) {
+            final String json = "{ \"props\": \"spikes\", \"effect_at\": \"" + at + "\" }";
+            assertTrue(new HammerStep().settings(new StepSettings(TestEnv.json(json), TestEnv.RULES, S, "hammer")).getOrThrow().effectAtCentre(), at);
+            assertTrue(new Drive().settings(new StepSettings(TestEnv.json(json), TestEnv.RULES, S, "drive")).getOrThrow().effectAtCentre(), at);
+        }
+    }
 }

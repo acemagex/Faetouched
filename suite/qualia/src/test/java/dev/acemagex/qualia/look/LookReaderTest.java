@@ -124,7 +124,6 @@ class LookReaderTest {
 
     @Test
     void tintModeRefusals() {
-        assertTrue(refused(read(HEAD + "\"tint\":[{\"mode\":\"colorize\",\"colour\":\"#3A7BD5\"}]}")).contains("spelt \"colourise\""));
         assertTrue(refused(read(HEAD + "\"tint\":[{\"mode\":\"tint\",\"colour\":\"#3A7BD5\"}]}")).contains("\"mode\" is one of"));
         assertTrue(refused(read(HEAD + "\"tint\":[{\"mode\":\"colourise\"}]}")).contains("\"colour\" is required"));
         assertTrue(refused(read(HEAD + "\"tint\":[{\"mode\":\"hue_shift\"}]}")).contains("\"degrees\" is required"));
@@ -134,7 +133,7 @@ class LookReaderTest {
         assertTrue(refused(read(HEAD + "\"tint\":[{\"colour\":\"#808080\",\"degrees\":90}]}")).contains("for mode \"hue_shift\" only"));
         assertTrue(refused(read(HEAD + "\"tint\":[{\"mode\":\"colourise\",\"colour\":\"#808080\",\"degrees\":90}]}")).contains("for mode \"hue_shift\" only"));
         // the form check (no definitions) refuses them too
-        refused(form(HEAD + "\"tint\":[{\"mode\":\"colorize\",\"colour\":\"#3A7BD5\"}]}"));
+        refused(form(HEAD + "\"tint\":[{\"mode\":\"tint\",\"colour\":\"#3A7BD5\"}]}"));
     }
 
     @Test
@@ -180,5 +179,18 @@ class LookReaderTest {
         refused(form(HEAD + "\"tint\":[{\"colour\":\"red\"}]}"));
         refused(form(HEAD + "\"glow\":[{\"when\":{\"at_least\":1,\"at_most\":2}}]}"));
         refused(form(HEAD + "\"particles\":[{\"particle\":{\"x\":1},\"every\":3}]}"));
+    }
+
+    @Test
+    void eitherSpellingReadsAndBothTogetherAreRefused() {
+        final LookFile.Tint t = ok(HEAD + "\"tint\":[{\"mode\":\"colorize\",\"color\":\"#3A7BD5\"}]}").tints().get(0);
+        assertEquals(Recolour.Mode.COLOURISE, t.mode());
+        assertEquals(0x3A7BD5, t.arg());
+        assertEquals(ok(HEAD + "\"glow\":[{\"colour\":\"#A0B8FF\"}]}").glows(), ok(HEAD + "\"glow\":[{\"color\":\"#A0B8FF\"}]}").glows());
+        for (final String part : new String[] {"tint", "glow"}) {
+            final String both = HEAD + "\"" + part + "\":[{\"colour\":\"#808080\",\"color\":\"#808080\"}]}";
+            assertTrue(refused(read(both)).contains("\"colour\" and \"color\" are two spellings of one key"), part);
+            refused(form(both));
+        }
     }
 }

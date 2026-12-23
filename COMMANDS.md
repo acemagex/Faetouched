@@ -257,6 +257,7 @@ The author never types these; the test scripts do.
 
 | Command | What it does | Needs |
 |---|---|---|
+| `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
@@ -270,17 +271,6 @@ These names changed (B-201, B-206). Each old one still answers for one release a
 
 | Old | New |
 |---|---|
-| `/heddletest` | `/heddle test` |
-| `/heddlecue` | `/heddle cue` |
-| `/heddlelook` | `/heddle look` |
-| `/heddledescribe` | `/heddle describe` |
-| `/heddletiming` | `/heddle timing` |
-| `/heddlecalibrate` | `/heddle calibrate` |
-| `/heddledraw` | `/heddle test draw` |
-| `/heddlechip` | `/heddle test chip` |
-| `/heddlescene` | `/heddle test scene` |
-| `/heddlecarve` | `/heddle test carve` |
-| `/heddletimed` | `/heddle test timed` |
 | `/qualialook` | `/qualia look` |
 | `/test` | `/testworld` |
 | `/biomepatches` | `/biome patches` |
