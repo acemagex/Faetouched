@@ -3,10 +3,11 @@ title: "The Leshy: Design, Locomotion & Fight"
 summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_leshy.js
   - minecraft/kubejs/server_scripts/faetouched_leshy.js
+  - minecraft/kubejs/data/faetouched/instinct/leshy.*.json
   - minecraft/kubejs/server_scripts/faetouched_leshy_leap.js
   - art/blockbench/mobs/leshy.mob.json
   - tools/mob-export.js
@@ -15,6 +16,7 @@ depends_on:
   - knowledge/world/creatures/guardians.md
   - knowledge/world/creatures/leshy-rig-and-ik.md
   - suite/tendon/docs/index.md
+  - suite/instinct/docs/index.md
 relates_to:
   - knowledge/guides/cascadeur/index.md
   - knowledge/guides/blockbench/index.md
@@ -22,7 +24,7 @@ relates_to:
 
 # The Leshy: Design, Locomotion & Fight
 
-`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is currently command-summoned only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `auto`, `gore`, `grab`, `miss`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
+`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is put down by command only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `auto`, `gore`, `grab`, `miss`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
 
 ## Invariants
 
@@ -42,7 +44,19 @@ relates_to:
 
 - **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Uses vanilla `SmoothSwimmingMoveControl` on land (max 4°/tick turn, pauses if > 60° off heading), straight one-point paths on clear ground, vanilla pathfinding around obstacles (never sprinting while turning/pathing), and full-block step-ups with no hopping.
 - **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (`.0`..`.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** (with 60% hysteresis to stop flickering).
-- **Current placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
+- **Placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
+
+## The Hunt (Built — By Itself)
+
+`data/faetouched/instinct/leshy.tree.json` says what it does and when, and holds every number; [Instinct](../../../suite/instinct/docs/index.md) plays it. `leshy.body.json` repeats the paces, boxes and clip lengths of the gait file (`tools/test-leshy-moves.js` compares them).
+
+- **Hunts** whom it senses in its area, 48 blocks round where it was put down and 15 below the surface: turns to them, walks, jogs, goes on all fours beyond 8 blocks, and does not slow as it comes near. On stairs and round obstacles it jogs.
+- **Until its attacks are built** it stands over whom it has caught (`hunt.caught`), its face to theirs.
+- **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
+- **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
+- **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
+- **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
+- **Not built:** deep water. It keeps out by way-finding, but does not swim out of water it is pushed into.
 
 ## Leap System (Built — Command-Driven)
 
@@ -50,9 +64,9 @@ relates_to:
 - **Deterministic dual-side playback:** Server computes one arc plan and sends it once; server and client execute the same function (cutting brake skate from 0.4 → 0.05 blocks and landing hover from 7 → 2 ticks). Requires 20 ticks of steady sprint before a sprint-leap, routes through a sprint phase copy over 10 ticks to lift feet cleanly, and cancels into a fall if pushed > 0.3 blocks off-plan or reloaded mid-air.
 - **Always rendered when loaded:** Bypasses frustum box culling because antlers, head, and arms extend up to 2.4 blocks past the crouched 1.9-wide box.
 
-## Fight Moves & Upcoming Pathfinding (Designed, Awaiting Instinct)
+## Fight Moves & Upcoming Pathfinding (Designed)
 
-Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; autonomous combat AI, damage/stun/throw execution, drops, sounds, and natural Guardian placement wait on the **Instinct** state-tree & pathfinding system (B-225, B-228):
+Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; leaping by itself, damage, stun and throw, drops, sounds, and natural Guardian placement are not built:
 
 - **Antler gore:** While sprinting within 5 blocks of a player, lowers head to gore, knocking back and stunning.
 - **Grab & wall-throw:** At close range (non-sprinting or after a gore), grabs the player one-handed, lifts, paths to the nearest 3+ block wall or tree, and hurls them into it. (Dedicated head/shoulder hit parts planned alongside gore.)
@@ -61,7 +75,7 @@ Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clip
 ## Open Questions
 
 - Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
-- Autonomous leap/climb/combat decision tuning once Instinct (B-228) replaces command-driven showcases (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
+- Leap, climb and combat decisions by itself (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
 
 ## Sources
 
