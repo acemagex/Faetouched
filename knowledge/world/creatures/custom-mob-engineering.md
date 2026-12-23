@@ -3,9 +3,9 @@ title: Custom Mob Engineering
 summary: EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
-  - minecraft/kubejs/server_scripts/smoke_goals.js
+  - prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js
 depends_on:
   - knowledge/decisions/0011-fae-and-fantasy-mobs.md
 relates_to:
@@ -33,7 +33,7 @@ relates_to:
 
 ## Flagged Script Goals & Borrowing (Proven in Game)
 
-- **Script goals owning movement (`MOVE`/`LOOK`):** EntityJS's `customGoal(...)` helper sets no goal flags, so wander goals overlap it. Instead, instantiate `CustomGoal` directly, mutate its live `goal.getFlags()` set with `MOVE`/`LOOK` (avoid `EnumSet.of` and `setFlags(list)` due to Rhino overload ambiguity; see `smokeFlags` in `minecraft/kubejs/server_scripts/smoke_goals.js`), and register via `arbitraryGoal`. Verified `overlap: 0` in game.
+- **Script goals owning movement (`MOVE`/`LOOK`):** EntityJS's `customGoal(...)` helper sets no goal flags, so wander goals overlap it. Instead, instantiate `CustomGoal` directly, mutate its live `goal.getFlags()` set with `MOVE`/`LOOK` (avoid `EnumSet.of` and `setFlags(list)` due to Rhino overload ambiguity; see `smokeFlags` in `prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js`), and register via `arbitraryGoal`. Verified `overlap: 0` in game.
 - **Wrapping compiled goals:** A script goal can wrap any Java goal to layer particles, conditions, or logging (costs one script call/tick).
 - **Never toggle `GoalSelector` flags manually:** Vanilla resets them every 5 ticks (`Mob.tick`).
 
@@ -78,4 +78,4 @@ Every custom mob must satisfy all six before implementation:
 ## Sources
 
 - Archived v1 snapshot: [custom-mobs.md](../../archive/pilot-v1-world/custom-mobs.md) (source audit of EntityJS 1.5.2, GeckoLib 4.9.3, KubeJS 2101.7.2, Alex's Mobs/Caves, Mowzie's, Twilight Forest).
-- Working reference mobs: `prototypes/custom-mobs/smoke-test/README.md`, `minecraft/kubejs/server_scripts/smoke_goals.js`.
+- Working reference mobs: `prototypes/custom-mobs/smoke-test/README.md` (scripts beside it).
