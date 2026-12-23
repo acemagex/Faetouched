@@ -28,6 +28,8 @@ TEST_WORLD_TESTS['M2'] = {
     if (!Platform.isLoaded('entityjs')) { t.done('skipped', 'EntityJS is not installed'); return }
     var level = t.level, server = t.server, dispatcher = server.getCommands().getDispatcher()
     var source = server.createCommandSourceStack().withSuppressedOutput(), mob = null, data = {}
+    var onlooker = leshyOnlooker(t, 'm2_onlooker', 3424.5, 156, 34.5)
+    if (onlooker == null) { t.done('skipped', 'nobody is near: the server runs without -Dcantrip.standin=true, and no player is within 64 blocks'); return }
 
     function run(command) { return Number(dispatcher.execute('execute in minecraft:overworld ' + command, source)) }
     function check(name, fn, describe) {
@@ -38,6 +40,7 @@ TEST_WORLD_TESTS['M2'] = {
     }
     function fill(box, block) { t.cmd('fill ' + box + ' ' + block) }
     function finish() {
+      onlooker.leave()
       leshyNear(level, t.pos(3424, 151, 16).getCenter()).forEach(function (m) { m.discard() })
       for (var y = 140; y <= 160; y += 10) fill('3392 ' + y + ' 0 3455 ' + (y + 9) + ' 31', 'minecraft:air')
       t.cmd('forceload remove ' + TW_M2_AREA)
@@ -137,7 +140,7 @@ TEST_WORLD_TESTS['M2'] = {
       place(3397.5)
       watch(700, function (n) { if (n == 5) run('positioned 3425.5 155 16.5 rotated 0 90 run leshy jump') }, function (n) { return n > 10 && !mob.persistentData.contains('leshy_spot') && flight() == null }, function (over, n) {
         check('will not', function () {
-          data.willNot = { ticks: n, says: leapt() }
+          data.willNot = { ticks: n, says: leapt(), x: Number(mob.getX()), z: Number(mob.getZ()), spot: String(mob.persistentData.getString('leshy_spot')), state: String(global.leshyMind() == null ? '' : global.leshyMind().state(mob)) }
           return over && /nowhere|narrow|dead end/.test(leapt()) && Number(mob.getY()) > 150.9 ? true : 'over ' + over + ': ' + leapt() + ', at y ' + mob.getY()
         }, 'an island three blocks wide: it stays on its own side and says why')
         broken()
