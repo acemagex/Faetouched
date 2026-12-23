@@ -73,6 +73,8 @@ const MUTANTS = [
   // 0.3.0 (B-151; docs/api-sketch-0.3.md, section 8): the memory step's rules, spike accuracy and set_props' new checks
   { name: 'recall: the same anchor may flash twice in a row under apart', file: JAVA + 'step/Recall.java',
     from: 'if (repeats == Repeats.APART && k > 0 && i == out[k - 1])', to: 'if (false)', expect: 'RecallRulesTest' },
+  { name: 'recall: a frame loses its partial tick in an old world', file: JAVA + 'step/Recall.java',
+    from: 'return gameTime + (double) partialTick;', to: 'return gameTime + partialTick;', expect: 'RecallRulesTest' },
   { name: 'recall: the flashes are not spaced by the gap', file: JAVA + 'step/Recall.java',
     from: 'return show + (long) k * (flash + gap);', to: 'return show + (long) k * flash;', expect: 'RecallRulesTest' },
   { name: 'recall: a notch is right anywhere on its block', file: JAVA + 'step/Recall.java',
