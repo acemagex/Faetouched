@@ -589,6 +589,7 @@ final class Rows {
         final Plot plot = s.plot;
         final Mob[] husk = new Mob[1];
         final int[] looks = new int[1];
+        final int[] wavers = new int[2];
         s.run(() -> {
             plot.fill(20, 24, 0, 0, Blocks.AIR);
             husk[0] = plot.put(EntityType.HUSK, 11);
@@ -597,7 +598,11 @@ final class Rows {
             final double x = husk[0].getX() - plot.at(0).x;
             check(x > 17.5 && x < 20.4, () -> "it stands at " + x + ", not at the edge");
             looks[0] = life(husk[0]).looks;
-        }).after(120, () -> {
+        }).when("a while", 130, () -> {
+            if ("under_way".equals(life(husk[0]).senses.read("going"))) wavers[0]++;
+            return ++wavers[1] > 120;
+        }, () -> {
+            check(wavers[0] < 3, () -> "for " + wavers[0] + " of 120 ticks it thought that it was on its way");
             final int n = life(husk[0]).looks - looks[0];
             check(n > 0 && n < 12, () -> "it looked for a way " + n + " times in 120 ticks");
             plot.fill(20, 24, 0, 0, Blocks.STONE);
