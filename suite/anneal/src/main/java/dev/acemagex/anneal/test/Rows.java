@@ -427,9 +427,12 @@ public final class Rows {
             return !s.visited(s.anvilPos());
         }, "the visit to end with its smith gone", () -> {
             s.check(stored(anvil).blows() == 1, "the piece forgot its blow");
-            s.attack(s.smith("anneal_b"), s.anvilPos());
-            s.check(stored(anvil).blows() == 2, "another smith could not go on: " + Scene.at(anvil));
-            s.ok("");
+            // the anvil takes no two blows closer than the step's interval, whoever strikes
+            s.later(8, () -> {
+                s.attack(s.smith("anneal_b"), s.anvilPos());
+                s.check(stored(anvil).blows() == 2, "another smith could not go on: " + Scene.at(anvil));
+                s.ok("");
+            });
         });
     }
 
@@ -644,6 +647,8 @@ public final class Rows {
         s.attack(p, s.anvilPos());
         s.check(s.visited(s.anvilPos()), "no visit began");
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        // Heddle ends the visit on the player's next tick, which the game never gives a stand-in
+        s.tick(p);
         s.attack(p, s.anvilPos());
         s.check(!anvil.isRemoved() && stored(anvil).blows() == 1, "a hammer in creative broke the anvil, or struck: " + Scene.at(anvil));
         s.later(30, () -> {
