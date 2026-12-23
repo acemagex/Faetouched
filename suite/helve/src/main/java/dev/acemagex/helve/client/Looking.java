@@ -1,5 +1,6 @@
 package dev.acemagex.helve.client;
 
+import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
@@ -10,6 +11,7 @@ import dev.acemagex.helve.api.Look;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.surface.SurfaceMessages;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -34,6 +36,18 @@ final class Looking {
     private int holdTicks;
     private int held;
 
+    private static final int ANSWER = 20;
+    private static final int KEEP_STEP = 60;  // ticks of looking elsewhere before an arrow points at its first place again
+    private Optional<SurfaceMessages.Aim> aim = Optional.empty();
+    private boolean aimed;                    // the server has said where the arrow points, or that it points nowhere
+    private SurfaceId arrow;                  // the arrow last looked at
+    private String arrowPart = "";
+    private boolean stepped;                  // the player has asked it for another place
+    private Optional<SurfaceMessages.Choice> chosen = Optional.empty();
+    private int away;
+    private int turn;                         // clicks so far: an answer to a question from before the last one is out of date
+    private int waiting;                      // ticks to wait for the answer to a click before asking again
+
     Looking(final ClientSurfaces surfaces) {
         this.surfaces = surfaces;
     }
@@ -48,6 +62,70 @@ final class Looking {
 
     String part() {
         return part;
+    }
+
+    /** Where the arrow under the crosshair points. */
+    Optional<SurfaceMessages.Aim> aim() {
+        return aim;
+    }
+
+    boolean aimed() {
+        return aimed;
+    }
+
+    private boolean onArrow() {
+        return surface != null && surfaces.part(surface, part).filter(s -> s.part().arrow()).isPresent();
+    }
+
+    /** An arrow keeps the place this player stepped to for a few seconds of looking elsewhere. */
+    private void keepStep() {
+        final boolean on = onArrow();
+        if (on && !(surface.equals(arrow) && part.equals(arrowPart))) {
+            arrow = surface;
+            arrowPart = part;
+            forgetStep();
+        }
+        away = on ? 0 : away + 1;
+        if (away > KEEP_STEP) forgetStep();
+    }
+
+    private void forgetStep() {
+        stepped = false;
+        chosen = Optional.empty();
+    }
+
+    private void askSend(final boolean next) {
+        PacketDistributor.sendToServer(new SurfaceMessages.AskSend(surface, part, chosen, next, turn));
+    }
+
+    void aims(final SurfaceMessages.Aims m) {
+        if (!at(m.id(), m.part()) || m.turn() != turn) return;
+        waiting = 0;
+        look = m.look();
+        aim = m.aim();
+        aimed = true;
+        if (stepped) chosen = choice();
+    }
+
+    private Optional<SurfaceMessages.Choice> choice() {
+        return aim.map(a -> new SurfaceMessages.Choice(a.to(), a.part(), a.full()));
+    }
+
+    private void clickArrow(final LocalPlayer p, final boolean another) {
+        if (another) {
+            if (waiting == 0) chosen = choice();
+            stepped = true;
+        } else if (aim.isPresent()) {
+            final SurfaceMessages.Aim a = aim.get();
+            PacketDistributor.sendToServer(new SurfaceMessages.Send(surface, part, a.here(), a.to(), a.part(), a.there()));
+            forgetStep();
+            aim = Optional.empty();   // until the server says where the next one would go
+            aimed = false;
+        } else return;
+        p.swing(InteractionHand.MAIN_HAND);
+        turn++;
+        waiting = ANSWER;
+        askSend(another);
     }
 
     List<Component> words() {
@@ -70,6 +148,9 @@ final class Looking {
             surface = null;
             part = "";
             look = Look.NOTHING;
+            aim = Optional.empty();
+            aimed = false;
+            forgetStep();
             pressing = false;
             holdTicks = 0;
             return;
@@ -79,6 +160,7 @@ final class Looking {
         else turnTo(null, "");
         if (pressing && (!mc.options.keyUse.isDown() || mc.screen != null)) letGo();
         if (holdTicks > 0 && held < holdTicks) held++;
+        keepStep();
         if (surface == null) return;
         ticks++;
         final boolean hands = !ItemStack.matches(main, p.getMainHandItem()) || !ItemStack.matches(off, p.getOffhandItem());
@@ -86,7 +168,11 @@ final class Looking {
             main = p.getMainHandItem().copy();
             off = p.getOffhandItem().copy();
         }
-        if (ticks >= PAUSE && (hands || (ticks - PAUSE) % ASK_EVERY == 0)) PacketDistributor.sendToServer(new SurfaceMessages.AskLook(surface, part));
+        if (waiting > 0 && --waiting > 0) return;
+        if (ticks >= PAUSE && (hands || (ticks - PAUSE) % ASK_EVERY == 0)) {
+            if (onArrow()) askSend(false);
+            else PacketDistributor.sendToServer(new SurfaceMessages.AskLook(surface, part));
+        }
     }
 
     private static SurfaceId id(final TargetIdentity t) {
@@ -101,6 +187,10 @@ final class Looking {
         part = id == null ? "" : key;
         ticks = 0;
         look = Look.NOTHING;
+        aim = Optional.empty();
+        aimed = false;
+        waiting = 0;
+        turn++;
     }
 
     private void letGo() {
@@ -125,6 +215,11 @@ final class Looking {
         final LocalPlayer p = Minecraft.getInstance().player;
         final var seen = surfaces.revision(id, pick.volume());
         if (p == null || seen.isEmpty()) return;
+        if (onArrow()) {
+            keepStep();
+            clickArrow(p, pick.button() == PickButton.ATTACK);
+            return;
+        }
         if (pressing) letGo();
         pressing = true;
         p.swing(InteractionHand.MAIN_HAND);

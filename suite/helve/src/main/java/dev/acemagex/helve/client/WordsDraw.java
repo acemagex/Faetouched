@@ -1,6 +1,8 @@
 package dev.acemagex.helve.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -67,8 +69,16 @@ final class WordsDraw {
 
     /** In the world, beside the part, turned to the player. Drawn along with the block entities, so a shader pack treats it as it treats a name over a creature. */
     void world(final RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || ClientConfig.WORDS.get() != ClientConfig.Place.PART || looking.surface() == null) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || looking.surface() == null) return;
         final Minecraft mc = Minecraft.getInstance();
+        // Heddle outlines what is looked at; the place an arrow points at is looked at by nobody.
+        looking.aim().flatMap(a -> surfaces.box(a.to(), a.part())).ifPresent(b -> {
+            final Vec3 eye = e.getCamera().getPosition();
+            final MultiBufferSource.BufferSource lines = mc.renderBuffers().bufferSource();
+            LevelRenderer.renderLineBox(new PoseStack(), lines.getBuffer(RenderType.lines()), b.move(eye.reverse()), 0.4F, 1, 0.5F, 1);
+            lines.endBatch(RenderType.lines());
+        });
+        if (ClientConfig.WORDS.get() != ClientConfig.Place.PART) return;
         final Optional<AABB> box = surfaces.box(looking.surface(), looking.part());
         final List<FormattedCharSequence> rows = rows(mc.font, WORLD_ROOM);
         if (box.isEmpty() || rows.isEmpty() || mc.options.hideGui) return;

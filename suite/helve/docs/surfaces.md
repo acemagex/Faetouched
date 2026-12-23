@@ -86,7 +86,7 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 
 `look` answers with at most three lines, and a ghost if something in the player's hand would fit. It is asked again about four times a second while the player looks, so it may depend on their hands or on the time.
 
-- **Outline:** the part under the crosshair gets Heddle's outline. Only the right button is taken: the left one still reaches the world.
+- **Outline:** the part under the crosshair gets Heddle's outline. Only the right button is taken: the left one still reaches the world, except on an [arrow](sending.md).
 - **Ghost:** a pale copy of the held thing, at the part's own pose.
 - **Words:** beside the crosshair, or in the world beside the part. The player chooses in Helve's settings (`words` in `helve-client.toml`). A line too long for the screen wraps, so write each as one line and don't break it yourself.
 - **Hold bar:** under the crosshair while a hold counts. It only shows the time; the server does the counting.
