@@ -116,13 +116,13 @@
 - [KubeJS Events & Recipes](knowledge/technical/scripting/kubejs-events-and-recipes.md): Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.
 - [KubeJS GUIs & Block Entities](knowledge/technical/scripting/kubejs-gui-and-blocks.md): KubeJS 7 block builders, scripted block entities, openInventoryGUI vs openChestGUI, screen sweeps, and InventoryAttachment registration traps.
 - [Live Pack Recipe Types](knowledge/technical/scripting/recipe-types.md): Every live recipe type in Faetouched, machine ownership, KubeJS schema vs event.custom support, disabled-station flags, and non-recipe-driven machines.
-- [MBD2 File Format & Generator](knowledge/technical/mbd2/mbd2-file-format.md): Plain-NBT container rules for .sm/.mb/.cm/.rt files, LDLib2 persistence traps, tools/mbd2-gen.js validation checks, and minimal .cm template.
+- [MBD2 File Format & Generator](knowledge/technical/mbd2/mbd2-file-format.md): Plain-NBT container rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 persistence traps, tools/mbd2-gen.js checks, minimal .cm template.
 - [MBD2 Kinetic Machines](knowledge/technical/mbd2/mbd2-kinetic.md): Create kinetic .cm machines in Multiblocked2: kineticMachineSettings, shaft faces, wrenching, stress/RPM, Flywheel rotating models, and KubeJS ticking.
 - [MBD2 KubeJS & Testing](knowledge/technical/mbd2/mbd2-kubejs-and-testing.md): Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 - [MBD2 Machine Design](knowledge/technical/mbd2/mbd2-machine-design.md): Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
 - [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
-- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.23.0), linking its canonical standalone docs under suite/heddle/docs/.
+- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.23.1), linking its canonical standalone docs under suite/heddle/docs/.
 - [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
 - [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.10.0), linking its canonical standalone docs under suite/qualia/docs/.
@@ -145,8 +145,8 @@
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, the engine core and the saved gas table. Nothing runs the engine in the game yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.23.0), the shared library beneath the systems suite.
-- [Helve Documentation](suite/helve/docs/index.md): Standalone technical documentation for Helve (0.0.1): an empty shell that loads and registers nothing yet.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.23.1), the shared library beneath the systems suite.
+- [Helve Documentation](suite/helve/docs/index.md): Router for Helve: parts in the world that a player looks at and works by hand, with every use checked by the server.
 - [Instinct](suite/instinct/docs/index.md): Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change.
 - [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.

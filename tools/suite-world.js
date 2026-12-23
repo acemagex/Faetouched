@@ -597,7 +597,8 @@ function worldFaults(opts, deps) {
     // change(dir) edits the copy before its build (a fault), or nothing (the clean rows).
     const run = (target, label, change) => {
       console.log(`world-faults: ${label}`);
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-'));
+      const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-'));
+      const dir = path.join(base, 'suite');
       const collect = target.test ? fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-results-')) : null;
       try {
         deps.copySuite(suiteDir, dir);
@@ -634,7 +635,7 @@ function worldFaults(opts, deps) {
         const log = /^console output: (.+)$/m.exec(out);
         return { built: true, plainTests, line: line ? line[0] : null, exit: r.status, stdout: out, log: log ? log[1].trim() : null, report: collect ? readTestReport(collect) : null };
       } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
+        fs.rmSync(base, { recursive: true, force: true });
         if (collect) fs.rmSync(collect, { recursive: true, force: true });
       }
     };

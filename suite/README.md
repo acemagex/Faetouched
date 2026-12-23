@@ -6,7 +6,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
-| [Heddle](heddle/README.md) | `heddle` | `0.23.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines |
+| [Heddle](heddle/README.md) | `heddle` | `0.23.1` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines |
 | [Qualia](qualia/README.md) | `qualia` | `0.10.0` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.1` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.13.1` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
@@ -18,7 +18,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Instinct](instinct/README.md) | `instinct` | `0.2.0` | Heddle | [instinct/docs/](instinct/docs/index.md) | Minds for creatures: one checked file of states says what a creature senses, decides and does, with a reason in words for every change. The mind also runs without a game (`tools/instinct.js`) |
 | [Hand and Hearth](handandhearth/README.md) | `handandhearth` | `0.0.1` | Heddle | [handandhearth/docs/](handandhearth/docs/index.md) | Empty shell. Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. |
 | [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.2.0` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Tools made of parts: an item class nothing uses up, whose parts wear through named states from data, show it, and are mended by hand or at a bench. Armour and assembly are not built. |
-| [Helve](helve/README.md) | `helve` | `0.0.1` | Heddle | [helve/docs/](helve/docs/index.md) | Empty shell. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
+| [Helve](helve/README.md) | `helve` | `0.1.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built: the server half only, nothing drawn yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 | [Anneal](anneal/README.md) | `anneal` | `0.0.1` | Heddle | [anneal/docs/](anneal/docs/index.md) | Empty shell. Smithing by colour: a heated piece worked by hand at the forge and the anvil. |
 | [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
 | [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
@@ -73,6 +73,7 @@ Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/test
 ## Adding a Mod or Command
 
 - **New mod:** Run `node tools/suite-new.js <id> "<Name>" "<one-line description>"`. It writes a loading, empty mod that requires Heddle, and adds it to `suite/settings.gradle`, `SUITE_MODS` in `tools/suite.js` and the table above. Then run `node tools/gen-docs-index.js --write` and `node tools/suite.js check`. The entry is marked `notInstalled`, so the mod stays out of the game and the test pack until that mark is removed. Add other requirements to three places: the mod's `build.gradle`, its `neoforge.mods.toml` and its `SUITE_MODS` entry.
+- **A build that reads something outside `suite/`:** Add its path to `BESIDE_SUITE` in `tools/suite.js`, because `world-faults` and `mutants` build copies of `suite/` in the temp folder. Declare it with `inputs.files`, not `inputs.dir`, and have the test that reads it say when it is missing. `node tools/test-suite.js` fails while a path is not listed.
 - **A mod's own lists:** put each new entry in the mod's own file, so branches of different mods never edit the same list. A file is made when it is first needed, and a pack system may have one too:
   - confirmed IDs: `reference/dumps/extra-ids-<mod>.txt`
   - headless ID exceptions (`ignoreIds`, `modNames`): `tools/headless-test.d/<mod>.json`

@@ -1,4 +1,4 @@
 /**
- * Helve's public surface: the only package of Helve another mod may name. Empty so far.
+ * Helve's public surface: the only package of Helve another mod may name. Start at {@link dev.acemagex.helve.api.HelveApi}.
  */
 package dev.acemagex.helve.api;
