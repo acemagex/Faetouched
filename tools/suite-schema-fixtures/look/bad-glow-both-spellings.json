@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "quale": "mypack:coat",
+  "on": {
+    "entities": [
+      "minecraft:cow"
+    ]
+  },
+  "glow": [
+    {
+      "colour": "#808080",
+      "color": "#808080"
+    }
+  ]
+}

@@ -352,4 +352,13 @@ class ChiselTest {
             assertTrue(r.stream().anyMatch(x -> x[0] <= at && at < x[1]), "station " + at + " is drawn");
         }
     }
+
+    @Test
+    void theLooksColoursReadInEitherSpellingAndNotInBoth() {
+        final ChiselStep.Settings s = read("{ " + PATH + ", \"look\": { \"guide_color\": 5, \"cut_color\": 6 } }").getOrThrow();
+        assertEquals(5, s.look().guide());
+        assertEquals(6, s.look().cut());
+        assertTrue(read("{ " + PATH + ", \"look\": { \"guide_color\": 5, \"guide_colour\": 5 } }").error().isPresent());
+        assertTrue(read("{ " + PATH + ", \"look\": { \"cut_color\": 6, \"cut_colour\": 6 } }").error().isPresent());
+    }
 }

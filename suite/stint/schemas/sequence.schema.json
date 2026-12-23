@@ -72,9 +72,11 @@
         "light_ticks": { "type": "integer", "minimum": 0, "maximum": 200, "description": "How long the light takes over the whole line (default 40)." },
         "pop_ticks": { "type": "integer", "minimum": 1, "maximum": 200, "description": "From the first block's going to the last's, about (default 40): the k-th of n goes k times this over n ticks after the light." },
         "light_colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "The light's ARGB colour, signed or unsigned (default a warm near-white gold)." },
+        "light_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
         "pop_sound": { "$ref": "#/$defs/sound", "description": "Played once, as the first block goes." },
         "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played at each prop as its block goes." }
-      }
+      },
+      "not": { "required": ["light_colour", "light_color"] }
     }
   },
   "$defs": {
@@ -195,6 +197,7 @@
       "type": "object",
       "required": ["length"],
       "additionalProperties": false,
+      "allOf": [ { "not": { "required": ["colour", "color"] } }, { "not": { "required": ["hit_colour", "hit_color"] } }, { "not": { "required": ["miss_colour", "miss_color"] } } ],
       "if": { "properties": { "from": { "enum": ["notches", "props"] } }, "required": ["from"] },
       "then": { "required": ["along"] },
       "properties": {
@@ -213,13 +216,16 @@
         "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "The flash's ARGB colour, signed or unsigned (default white)." },
         "hit_colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "A right answer's ARGB colour, signed or unsigned (default gold)." },
         "miss_colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "A wrong answer's ARGB colour, signed or unsigned (default red)." },
+        "color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
+        "hit_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
+        "miss_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
         "sound": { "$ref": "#/$defs/sound", "maxLength": 64, "description": "A sound event, at most 64 characters, played on each client as each flash lights." },
         "loop": { "type": "boolean", "description": "0.4.0: the showing repeats, with loop_gap_ticks between passes, until the first answer (default false: once); with it, a right-click asks for no replay and says nothing." },
         "loop_gap_ticks": { "type": "integer", "minimum": 2, "maximum": 200, "description": "0.4.0: the pause between a looping showing's passes (default 40)." },
         "outline": {
           "type": "object",
           "description": "0.5.0: each flash also drawn as its block's outline (the 12 edges), seen through everything unless through is false. None by default.",
-          "required": ["colour"],
+          "oneOf": [ { "required": ["colour"] }, { "required": ["color"] } ],
           "additionalProperties": false,
           "properties": {
             "colour": {
@@ -229,6 +235,7 @@
               ],
               "description": "The outline's ARGB colour, signed or unsigned; 0.6.0: or \"flash\", drawn in each flash's own colour."
             },
+            "color": { "$ref": "#/$defs/recall/properties/outline/properties/colour", "description": "The American spelling." },
             "width": { "enum": ["thin", "medium", "thick"], "description": "How wide its lines are, in fixed pixels (1.5, 2.5, 4); default medium." },
             "through": { "type": "boolean", "description": "Seen through everything (default true); a player's outline_through setting may turn it off on their screen." }
           }
@@ -261,16 +268,19 @@
           "additionalProperties": false,
           "properties": {
             "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "Its ARGB colour (default hit_colour)." },
+            "color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
             "ticks": { "type": "integer", "minimum": 4, "maximum": 60, "description": "How long it lasts (default 16)." }
-          }
+          },
+          "not": { "required": ["colour", "color"] }
         },
         "dots": {
           "type": "object",
           "description": "0.6.0: a dot on the web at each notch, every point a flash may use. None by default; drawn only where a web is.",
-          "required": ["colour"],
+          "oneOf": [ { "required": ["colour"] }, { "required": ["color"] } ],
           "additionalProperties": false,
           "properties": {
             "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "Its ARGB colour." },
+            "color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
             "length": { "type": "number", "minimum": 0.04, "maximum": 0.5, "description": "How long a stretch of the web each dot is, in blocks (default 0.12)." }
           }
         }
@@ -288,7 +298,7 @@
         "drive_ticks": { "type": "integer", "minimum": 1, "maximum": 40, "description": "Ticks one prop takes to go in (default 8)." },
         "depth": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far a prop sinks, in blocks (default 0.35)." },
         "sound": { "$ref": "#/$defs/sound" },
-        "effect_at": { "enum": ["props", "centre"], "description": "The effect at every prop (default) or once at the centre." }
+        "effect_at": { "enum": ["props", "centre", "center"], "description": "The effect at every prop (default) or once at the centre (or center)." }
       }
     },
     "argb": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "An ARGB colour as a number, signed (-1) or unsigned (4294967295), never a hex string." },
@@ -319,8 +329,10 @@
           "properties": {
             "side": { "$ref": "#/$defs/id" },
             "end": { "$ref": "#/$defs/id" },
-            "guide_colour": { "$ref": "#/$defs/argb" }
-          }
+            "guide_colour": { "$ref": "#/$defs/argb" },
+            "guide_color": { "$ref": "#/$defs/argb", "description": "The American spelling." }
+          },
+          "not": { "required": ["guide_colour", "guide_color"] }
         }
       }
     },
@@ -355,10 +367,13 @@
           "additionalProperties": false,
           "properties": {
             "guide_colour": { "$ref": "#/$defs/argb" },
+            "guide_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
             "cut_colour": { "$ref": "#/$defs/argb" },
+            "cut_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
             "cut_grain": { "type": "number", "minimum": 0, "maximum": 1, "description": "0.13.0: how far apart the brightest and the darkest of the cut rock are, cut_colour in their middle (default 0: even)." },
             "width": { "type": "number", "minimum": 0.01, "maximum": 0.5, "description": "The line's width in blocks (default 0.06)." }
-          }
+          },
+          "allOf": [ { "not": { "required": ["guide_colour", "guide_color"] } }, { "not": { "required": ["cut_colour", "cut_color"] } } ]
         },
         "spread": {
           "type": "object",
@@ -387,10 +402,13 @@
           "additionalProperties": false,
           "properties": {
             "guide_colour": { "$ref": "#/$defs/argb" },
+            "guide_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
             "stroke_colour": { "$ref": "#/$defs/argb" },
+            "stroke_color": { "$ref": "#/$defs/argb", "description": "The American spelling." },
             "width": { "type": "number", "minimum": 0.01, "maximum": 0.5, "description": "The ribbons' width in blocks." },
             "area": { "type": "boolean", "description": "0.8.0: whether the holder sees an outline round the faces to trace (default true)." }
-          }
+          },
+          "allOf": [ { "not": { "required": ["guide_colour", "guide_color"] } }, { "not": { "required": ["stroke_colour", "stroke_color"] } } ]
         }
       }
     },
@@ -408,7 +426,7 @@
         "blow_sound": { "$ref": "#/$defs/sound" },
         "pop_sound": { "$ref": "#/$defs/sound" },
         "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played when the last prop is home." },
-        "effect_at": { "enum": ["props", "centre"], "description": "The effect at every prop (default) or once at the centre." }
+        "effect_at": { "enum": ["props", "centre", "center"], "description": "The effect at every prop (default) or once at the centre (or center)." }
       }
     }
   }

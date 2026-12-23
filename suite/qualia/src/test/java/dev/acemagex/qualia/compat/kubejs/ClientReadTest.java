@@ -108,8 +108,10 @@ class ClientReadTest {
             assertEquals("qualia:recoloured/x", reads.recoloured(flyer, "hue_shift", -170));
             assertEquals("qualia:recoloured/x", reads.recoloured(flyer, "multiply", "#E040C0"), "multiply is a mode since 0.7.0");
             assertEquals(List.of(flyer + " colourise " + 0x3A7BD5, flyer + " hue_shift 190", flyer + " multiply " + 0xE040C0), asked);
+            assertEquals("qualia:recoloured/x", reads.recoloured(flyer, "colorize", "#3A7BD5"), "the American spelling, since 0.9.2");
+            assertEquals(flyer + " colourise " + 0x3A7BD5, asked.remove(3));
             // bad arguments answer the texture unchanged, and never reach the holder
-            assertEquals(flyer, reads.recoloured(flyer, "colorize", "#3A7BD5"));
+            assertEquals(flyer, reads.recoloured(flyer, "colour", "#3A7BD5"));
             assertEquals(flyer, reads.recoloured(flyer, "multiply", 190));
             assertEquals(flyer, reads.recoloured(flyer, "colourise", "3A7BD5"));
             assertEquals(flyer, reads.recoloured(flyer, "colourise", null));

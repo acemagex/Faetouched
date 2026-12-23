@@ -169,4 +169,19 @@ class ReadersTest {
         o.addProperty("child", TestData.id(c));
         return o;
     }
+
+    @Test
+    void theDefenceMultiplierReadsInEitherSpellingAndNotInBoth() {
+        final TrellisReaders.Files f = TestData.files();
+        final JsonObject tier = f.tiers().get(TestData.id("tier5")).getAsJsonObject();
+        tier.remove("defence_multiplier");
+        tier.addProperty("defense_multiplier", 7);
+        final TrellisReaders.Loaded l = TrellisReaders.read(f);
+        assertEquals(List.of(), l.refused());
+        assertEquals(7, l.data().tier(5).orElseThrow().defenceMultiplier());
+        tier.addProperty("defense_multiplier", 0.5);
+        assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: defense_multiplier below 1"));
+        tier.addProperty("defence_multiplier", 7);
+        assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: \"defence_multiplier\" and \"defense_multiplier\" are two spellings of one key"));
+    }
 }

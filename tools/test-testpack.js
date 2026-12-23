@@ -152,7 +152,7 @@ test('checkRequiredCustomMods passes when every active suite mod and Faetouched 
   ];
   checkRequiredCustomMods([
     { path: 'mods/heddle-0.21.0.jar' },
-    { path: 'mods/qualia-0.9.1.jar' },
+    { path: 'mods/qualia-0.9.2.jar' },
     { path: 'mods/faetouched_fixes-1.17.0.jar' },
   ], sampleMods);
 });
