@@ -1,0 +1,10 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "The player stands three blocks up, right beside it: it has arrived and cannot reach. It does not stand there for ever.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 2, "off": 2, "rise": 3, "ahead": "open", "clear_ahead": 32, "going": "arrived", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 11, "expect": "hunt.baffled" },
+  { "at": 332, "expect": "leave_be" }
+ ],
+ "end": 340
+}

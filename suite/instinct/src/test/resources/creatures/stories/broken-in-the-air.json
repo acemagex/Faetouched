@@ -1,0 +1,16 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Cantrip breaks it in the air: it lands first.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 35, "facts": { "crossing": "leap" }, "expect": "hunt.leap" },
+  { "at": 36, "facts": { "crossing": "none", "stage": "lead" } },
+  { "at": 45, "facts": { "stage": "wind_up" }, "expect": "hunt.leap" },
+  { "at": 63, "facts": { "stage": "air", "airborne": 1 }, "expect": "hunt.leap" },
+  { "at": 65, "facts": { "broken": true }, "expect": "hunt.leap" },
+  { "at": 83, "facts": { "stage": "landing" }, "expect": "staggered" }
+ ],
+ "end": 90
+}

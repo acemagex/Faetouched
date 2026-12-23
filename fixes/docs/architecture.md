@@ -3,7 +3,7 @@ title: "Faetouched Fixes Architecture & Gate Rules"
 summary: "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java
   - fixes/src/main/java/net/faetouched/fixes/core/**
@@ -21,7 +21,7 @@ depends_on:
 ```text
 fixes/src/main/java/net/faetouched/fixes/
   FaetouchedFixes.java        @Mod entry: logs armed/total fix count
-  core/                       Fix record, Fixes registry, FixesConfig, FixGate, FixSwitches, VerifyCounter, FixesMixinPlugin
+  core/                       Fix record, Fixes registry, FixesConfig, FixGate, FixSwitches, VerifyCounter, FixesMixinPlugin, MixinRemoval
   fix/<target>/               Plain helper classes (may use Minecraft and target mod classes; fix/signature/ repairs Mixin output)
   mixin/<target>/             Mixin classes only (never referenced directly from non-mixin code)
 fixes/src/main/resources/faetouched_fixes.mixins.json   Empty mixin arrays; FixesMixinPlugin supplies active mixins
@@ -48,6 +48,10 @@ At startup, the plugin logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` fo
 ## Mixin-Free Fixes (`Fixes.WITHOUT_MIXINS`)
 
 Fixes that transform Mixin's own output rather than injecting into a single target class (currently `mixin_signature_repair`) declare `List.of()` for mixins and register in `Fixes.WITHOUT_MIXINS` (enforced by `FixesListTest`). `FixesMixinPlugin.onLoad` attaches an `IExtension` directly to Mixin's transformer `Extensions` while Mixin selects configs — before Mixin chooses active extensions — so `postApply` executes **after** Mixin writes merged generic signatures (`TargetClassContext.applyMixins`: apply → `applySignature` → extensions).
+
+## Replacing Another Mod's Mixins (`MixinRemoval`)
+
+A mixin of another mod that stops the game cannot be cancelled from a mixin. `FixesMixinPlugin.onLoad` removes the named entries from that mod's config while Mixin selects configs, before any of them is prepared, and only when the fix that replaces them is armed. An entry that is not found is logged. The only use is `immersive_portals_sodium`.
 
 ## Test Pack Tier & Upstream Policy
 

@@ -1,0 +1,17 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Hurt, it hunts a player to the edge of its area. They step out, so to it they are nobody: it goes calm, and after five seconds with nobody there it heals fast. They step in again, and it hunts.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 35, "facts": { "health": 0.4, "hurt_ago": 5 }, "expect": "hunt.sprint" },
+  { "at": 40, "facts": { "prey": null, "gap": 999, "off": 180, "going": "no_way", "empty_for": 0, "hurt_ago": 999 } },
+  { "at": 41, "expect": "calm.stand" },
+  { "at": 139, "facts": { "empty_for": 99 }, "holds": { "heals": null } },
+  { "at": 140, "facts": { "empty_for": 100 }, "expect": "calm.mend", "holds": { "heals": "heal_speed", "pace": "still" } },
+  { "at": 200, "facts": { "prey": "player", "gap": 20, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340", "health": 0.7, "empty_for": 0 }, "holds": { "heals": null } },
+  { "at": 201, "expect": "hunt.walk" }
+ ],
+ "end": 205
+}
