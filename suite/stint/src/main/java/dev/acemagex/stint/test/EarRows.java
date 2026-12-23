@@ -144,7 +144,8 @@ final class EarRows {
         CarveRows.later(row, 8, () -> {
             click(p, r, flaw, true);
             if (VeinTest.props(key, "spikes").size() != 1) return "no spike was set on the flaw: " + VeinTest.props(key, "spikes");
-            final String then = told(level, at, SPIKES);
+            // the spikes that stand are everybody's to see
+            final String then = told(level, at, SPIKES.replace(",take_back", ",stint:props,take_back"));
             if (then != null) return "with a spike set, " + then;
             heard(key);
             click(p, r, flaw, false);
