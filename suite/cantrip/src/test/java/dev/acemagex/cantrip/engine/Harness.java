@@ -130,6 +130,7 @@ public final class Harness {
         int summoned;
         /** What the arena was told each bolt and line came to: its kind and whom it acts on, or how far off it ended. */
         final List<String> landed = new ArrayList<>();
+        final List<Delivery> delivered = new ArrayList<>();
 
         @Override
         public void landed(final Delivery.Kind kind, final CastRecord record, final List<UUID> on, final Vec3 at) {
@@ -180,6 +181,7 @@ public final class Harness {
 
         @Override
         public void deliver(final Delivery d, final Consumer<Landing> landed) {
+            delivered.add(d);
             final Stand shooter = stands.get(d.caster());
             final Vec3 from = d.from().orElse(shooter == null ? Vec3.ZERO : shooter.pos);
             final Optional<Vec3> aim = aimOf(d);

@@ -215,7 +215,9 @@ class EnemyRulesTest {
         f.cast(0);
         assertEquals(List.of(13), f.landed());
         assertTrue(f.broken(d));
+        assertTrue(f.h.battle.natural(d), "a control: a creature's own");
         d.summon = Optional.of(new Combatant.SummonRecord(f.caster.id, CastRecord.paid(99, f.caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertFalse(f.h.battle.natural(d), "nor is it shown to have any");
         f.hits.clear();
         f.h.battle.breaks().forget(d.id);
         f.cast(0);

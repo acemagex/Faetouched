@@ -90,11 +90,11 @@ final class WorldArena implements Arena {
             case LINE -> way(d).ifPresent(w -> {
                 final Vec3 end = Aim.toBlock(world.level, w.from(), w.dir(), d.range()).at();
                 final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth()));
-                Shows.line(world.level, w.from(), end, d.record());
+                Shows.line(world.level, w.from(), end, d);
                 landed.accept(new Landing(0, met, end));
             });
             case BURST -> centre(d, shooter).ifPresent(c -> {
-                Shows.burst(world.level, c, d.radiusOrWidth(), d.record());
+                Shows.burst(world.level, c, d);
                 landed.accept(new Landing(0,
                     ids(Aim.around(world.level, c, d.radiusOrWidth()).stream().filter(m -> Aim.clear(world.level, c, Aim.middle(m.part() != null ? m.part() : m.creature()))).toList()), c));
             });
@@ -121,7 +121,7 @@ final class WorldArena implements Arena {
     /** A level fan about the way: each bolt its own instance, and its first step taken now. */
     private void bolts(final Delivery d, final Entity shooter, final Way w, final Consumer<Landing> landed) {
         final Optional<Defs.Spell> spell = d.record().spell().map(Cantrip.definitions().spells()::get);
-        final int by = Shows.shown(world.level, d.record()).isPresent() ? press : 0;          // not one a trigger lets go meanwhile
+        final int by = Shows.shown(world.level, d).isPresent() ? press : 0;                   // not one a trigger, or this one, lets go in turn
         for (int i = 0; i < d.count(); i++) {
             final int index = i;
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
