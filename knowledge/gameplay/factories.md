@@ -51,7 +51,7 @@ Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 20
 
 ## Implementation Architecture (`Multiblocked2` + `Create`)
 
-> **Build status:** Four single-block MBD2 JSON specs exist in `mbd2/machines/` (`gas_vent.json` live, plus 3 test-world specs `h4_machine`, `h12_machine`, `spike_machine`). **No multiblock factory module has been built yet** (`B-004` vertical slice unbuilt), and `tools/mbd2-gen.js` currently generates `.cm` (Create kinetic single-block) and `.sm` (plain single-block) files only — `.mb` multiblock pattern serialization is not yet implemented.
+> **Build status:** `mbd2/machines/` holds one live single-block machine (`gas_vent.json`), three single-block test machines and one test multiblock (`multiblock_test.json`), all four off in normal play. **No multiblock factory module has been built yet** (`B-004` vertical slice unbuilt); `tools/mbd2-gen.js` writes `.cm`, `.sm` and `.mb` files and GeckoLib renderers ([how to draw a structure](../../mbd2/README.md)).
 
 - **Text-generated specs:** Machine definitions live as JSON specs in git compiled to MBD2 plain-NBT files by `tools/mbd2-gen.js`, never hand-edited in the in-game GUI ([MBD2 file format](../technical/mbd2/mbd2-file-format.md), [MBD2 kinetic machines](../technical/mbd2/mbd2-kinetic.md)).
 - **Fillers & tier modifiers:** Filler slots match tags (any block state counts). Tier thresholds use block-count recipe modifiers with explicit block lists generated ahead of time from tag dumps (since MBD2 loads before tags). Fixed thresholds (e.g., *"8 tier-2 fillers: +20% speed"*) need no runtime script; continuous per-slot bonuses need a KubeJS recipe-modify script.
