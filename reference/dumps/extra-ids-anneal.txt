@@ -1,0 +1,26 @@
+# CR-13 (Anneal 0.1.0): what suite/anneal registers and ships; anneal is the mod ID of suite/anneal (gradle.properties),
+# not in reference/modlist.csv until it is installed.
+# items (suite/anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java); anneal:piece is also its data component type
+anneal:piece
+anneal:blade_blank
+anneal:plain_blade
+anneal:smiths_hammer
+# blocks, their items and block entity types (station/AnnealBlocks.java)
+anneal:forge_hearth
+anneal:smiths_anvil
+# the item tag (data/anneal/tags/item/hammers.json)
+anneal:hammers
+# the Stint step type (strike/StrikeStep.java), and the sequence of the same name (data/anneal/stint/sequence/strike.json)
+anneal:strike
+# data files the jar ships: a metal (data/anneal/anneal/metal/iron.json) and a quale (data/anneal/qualia/quale/forging.json)
+anneal:iron
+anneal:forging
+# sounds (station/AnnealSounds.java)
+anneal:strike_hot
+anneal:strike_cold
+anneal:sparks
+anneal:bellows
+anneal:colour
+anneal:ruined
+anneal:laid
+anneal:finished

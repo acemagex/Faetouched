@@ -1,0 +1,117 @@
+---
+title: "Effluvia Data Formats"
+summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach), what makes a file bad, and how the pack's own are exported."
+kind: reference
+status: active
+updated: 2026-12-23
+covers:
+  - suite/effluvia/src/main/java/dev/acemagex/effluvia/data/**
+  - suite/effluvia/schemas/**
+  - tools/effluvia-export.js
+relates_to:
+  - suite/effluvia/docs/engine.md
+---
+
+# Effluvia Data Formats
+
+Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
+
+The files are read and checked, and nothing acts on them yet.
+
+## When a File Is Bad
+
+- It is left out whole, and the log lists all its faults, each with its place in the file. `/effluvia data` (operators) shows the same list and what was loaded.
+- A key the format does not have is a fault. So is a block, fluid, item, mob effect, damage type, particle or game event the game does not have. Tags are not checked: they load beside these files, and one with nothing in it simply never matches.
+- A block state is checked where the file names the block by id, not where it names a tag.
+- A key written twice in one object is not noticed: the last one counts.
+- A file that names a gas whose own file was left out is left out too, and says so.
+
+## Gas
+
+<!-- schema: effluvia_gas -->
+```json
+{
+  "format": 1,
+  "cloud": "example:marsh_gas_cloud",
+  "fluid": "example:marsh_gas",
+  "density": -1400,
+  "interval": 2,
+  "ceiling": "top",
+  "ceilings": { "minecraft:the_nether": 120 },
+  "effects": [{ "effect": "minecraft:nausea", "seconds": 6 }]
+}
+```
+
+- The file's id is the gas's name in every other file. `density` must agree with the way the cloud block hangs.
+- Colour, light and name are not here. They belong to the cloud block and the fluid, which exist before any data is read.
+- A cloud block that `EffluviaApi.cloud` did not make is accepted with a warning: it does not wake the engine.
+
+## Reaction
+
+<!-- schema: effluvia_reaction -->
+```json
+{
+  "format": 1,
+  "order": 320,
+  "gas": "example:frost",
+  "with": [{ "fluid": "#minecraft:water", "source": true }],
+  "when": ["sky"],
+  "chance": 0.25,
+  "consume": 2,
+  "result": { "block": "minecraft:ice", "at": "partner" }
+}
+```
+
+- `with` asks for one neighbour out of a list; `when` asks for all its conditions, at the reacting cell. A rule needs at least one of the two.
+- **`order` matters.** A cell tries its reactions from the lowest up, and the first that fires ends its update. Two rules with the same order are tried by name, with a warning. A gas's first rule with an explosion is also the one a blast sets off.
+- `result` has five forms: `gas`, `block`, `fluid`, `state` (change the partner's properties) and `tick` (random ticks for the partner).
+- A block or fluid put at `self` needs a rule that uses up the whole cell (`consume` 8 or `"all"`). A result that changes the partner needs partners that are all blocks or fluids. Gas placed at the `partner` needs partners that are all gases.
+
+| Condition | Holds when |
+|---|---|
+| `always` | Always: `chance` is then a decay timer |
+| `ultrawarm` | The dimension is ultrawarm, as the Nether is |
+| `day` | Vanilla says it is day; a thunderstorm ends it |
+| `storm` | It thunders and rain falls on the cell |
+| `warm` | The biome's base temperature is 1.0 or more |
+| `snowy` | Snow would fall here, for the biome and the height |
+| `sky` | Open sky, with no stained glass above |
+
+## Intake, Sensor, Mask, Detector, Bleach
+
+A collector touching the block draws the gas:
+
+<!-- schema: effluvia_intake -->
+```json
+{ "format": 1, "gas": "example:frost", "block": "minecraft:blue_ice", "every": 200, "when": ["snowy"] }
+```
+
+A block reads the gas against its faces:
+
+<!-- schema: effluvia_sensor -->
+```json
+{ "format": 1, "block": "example:cold_bed", "gases": ["example:frost"], "faces": ["down"], "min_layers": 4, "spend": 1, "property": "lit" }
+```
+
+A worn item keeps gases out, and a held one gives a signal near them:
+
+<!-- schema: effluvia_mask -->
+```json
+{ "format": 1, "item": "example:hood", "gases": ["example:marsh_gas"] }
+```
+
+<!-- schema: effluvia_detector -->
+```json
+{ "format": 1, "item": "example:lamp", "signals": { "example:marsh_gas": "blue" } }
+```
+
+A reaction with `bleach_radius` turns these blocks plain:
+
+<!-- schema: effluvia_bleach -->
+```json
+{ "format": 1, "order": 10, "from": "#minecraft:wool", "to": "minecraft:white_wool" }
+```
+
+## The Pack's Files
+
+The live script's tables stay the source until the switch. `node tools/effluvia-export.js` writes the pack's files from them, and `--check` names each file that no longer matches. Run it after a change to those tables, and never edit the files by hand. It stops at a table field it does not know, and unless it finds 17 gases and 40 reactions. `verify.js` runs the check. The movement traces hold a copy of the same tables, so a table change also needs `node prototypes/gases/traces/record.js --write`.
