@@ -16,6 +16,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.HeldPortion;
+import dev.acemagex.heddle.api.HoldView;
 import dev.acemagex.heddle.api.MadeEvent;
 import dev.acemagex.heddle.api.MergeContext;
 import dev.acemagex.heddle.api.MergeKind;
@@ -28,6 +29,7 @@ import dev.acemagex.heddle.api.Subject;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.heddle.api.Emission;
 import dev.acemagex.heddle.api.MediumReading;
+import dev.acemagex.heddle.hold.ChunkHoldsImpl;
 import dev.acemagex.heddle.medium.MediumService;
 import dev.acemagex.heddle.merge.MergersImpl;
 import dev.acemagex.heddle.rule.Builtins;
@@ -77,14 +79,16 @@ public final class HeddleCommands {
     private final MergersImpl mergers;
     private final SyncService sync;
     private final MediumService medium;
+    private final ChunkHoldsImpl holds;
     private final Function<CommandSourceStack, Reader> readers;
 
     public HeddleCommands(final TypeLookup lookup, final MergersImpl mergers, final SyncService sync, final MediumService medium,
-            final Function<CommandSourceStack, Reader> readers) {
+            final ChunkHoldsImpl holds, final Function<CommandSourceStack, Reader> readers) {
         this.lookup = lookup;
         this.mergers = mergers;
         this.sync = sync;
         this.medium = medium;
+        this.holds = holds;
         this.readers = readers;
     }
 
@@ -107,6 +111,7 @@ public final class HeddleCommands {
                                 .then(Commands.literal("with")
                                         .then(Commands.argument("item", ItemArgument.item(build)).executes(this::made)))))
                 .then(Commands.literal("sync").executes(this::sync))
+                .then(Commands.literal("holds").executes(this::holds))
                 .then(Commands.literal("medium")
                         .then(Commands.literal("emit")
                                 .then(Commands.argument("fluid", ResourceLocationArgument.id())
@@ -116,6 +121,24 @@ public final class HeddleCommands {
                         .then(Commands.literal("read").executes(this::read))
                         .then(Commands.literal("simulating").executes(this::simulating))
                         .then(Commands.literal("engine").executes(this::engine))));
+    }
+
+    // ---------- /heddle holds ----------
+
+    /** Every chunk hold in line order, and how many chunks they force; returns how many are held. */
+    private int holds(final CommandContext<CommandSourceStack> c) {
+        final List<HoldView> all = holds.all();
+        final long now = c.getSource().getServer().overworld().getGameTime();
+        final List<String> lines = new ArrayList<>();
+        int held = 0;
+        for (final HoldView h : all) {
+            if (h.held()) held++;
+            lines.add(h.service() + " at " + h.at().toShortString() + " in " + h.dimension().location() + ", margin " + h.margin() + ": "
+                    + (h.held() ? "held" : "frozen by the " + h.limit().name().toLowerCase(java.util.Locale.ROOT) + " cap") + " for " + (now - h.since()) + " ticks"
+                    + h.player().map(p -> ", for player " + p).orElse(""));
+        }
+        return answer(c.getSource(), "holds", held + " of " + all.size() + " held, " + holds.forcedChunks() + " chunks forced"
+                + (lines.isEmpty() ? "" : "; " + String.join("; ", lines)), held);
     }
 
     // ---------- /heddle medium ... ----------

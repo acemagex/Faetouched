@@ -21,6 +21,9 @@ public final class ServerConfig {
     private static final ModConfigSpec.DoubleValue TIMED_SLACK;
     private static final ModConfigSpec.IntValue TIMED_GRACE;
     private static final ModConfigSpec.BooleanValue MOB_GUESS_YIELDS;
+    private static final ModConfigSpec.IntValue HOLDS_PER_PLAYER;
+    private static final ModConfigSpec.IntValue HOLDS_PER_SERVER;
+    private static final ModConfigSpec.IntValue HOLD_MARGIN;
     private static volatile boolean mobGuessYields;
 
     /** 0.11.0: whether a mob's griefing guess yields to other notes and to a plant growing (off by default, the author's call). */
@@ -53,6 +56,16 @@ public final class ServerConfig {
                 "growing near it that tick (a crop under a villager is then not put on it). False, the default: as before 0.11.0.")
                 .define("mob_guess_yields", false);
         b.pop();
+        // 0.22.0: the author's rule (2026-11-30): a place fed by live gas stays loaded while it runs, up to a cap, and freezes past it
+        b.push("chunk_holds");
+        HOLDS_PER_PLAYER = b.comment("Places kept loaded with nobody near, while something runs in them that needs it (suite/heddle/docs/chunk-holds.md):",
+                "how many may count for one player. A place past the cap is frozen while it is unloaded, and is held when its turn comes. 0: none.")
+                .defineInRange("per_player", 8, 0, 1000);
+        HOLDS_PER_SERVER = b.comment("How many places the whole server keeps loaded, those nobody is known to own included. 0: none.")
+                .defineInRange("per_server", 32, 0, 1000);
+        HOLD_MARGIN = b.comment("The most chunks kept on every side of such a place, whatever its mod asks for: 1 is nine ticking chunks a place, 2 is twenty-five.",
+                "Land that has not been explored is never generated for it.").defineInRange("max_margin", 1, 0, dev.acemagex.heddle.api.ChunkHolds.MOST_MARGIN);
+        b.pop();
         b.push("debug");
         ALLOW_FAKE_PLAYERS = b.comment("For tests only: let a machine's stand-in player (a FakePlayer) begin activities, which the arbiter otherwise always refuses.",
                 "The test world's headless rows turn it on; leave it off in play.").define("allow_fake_players", false);
@@ -76,6 +89,28 @@ public final class ServerConfig {
         timedSlack = TIMED_SLACK.get();
         timedGrace = TIMED_GRACE.get();
         mobGuessYields = MOB_GUESS_YIELDS.get();
+        holdsPerPlayer = HOLDS_PER_PLAYER.get();
+        holdsPerServer = HOLDS_PER_SERVER.get();
+        holdMargin = HOLD_MARGIN.get();
+    }
+
+    private static volatile int holdsPerPlayer = 8;
+    private static volatile int holdsPerServer = 32;
+    private static volatile int holdMargin = 1;
+
+    /** 0.22.0: how many held places may count for one player. */
+    public static int holdsPerPlayer() {
+        return holdsPerPlayer;
+    }
+
+    /** 0.22.0: how many held places the server allows. */
+    public static int holdsPerServer() {
+        return holdsPerServer;
+    }
+
+    /** 0.22.0: the widest margin of a held place, in chunks. */
+    public static int holdMargin() {
+        return holdMargin;
     }
 
     private static volatile int timedBurst = 3;

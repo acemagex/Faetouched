@@ -7,6 +7,9 @@
     { "name": "watch-unloads", "says": "a watched zone's chunks unload once nothing else holds them, and the watch does not bring them back", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" },
     { "name": "watch-catches-up", "says": "a change made in a watched zone while it was unloaded is told to the holder once it loads again", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" },
     { "name": "single-block", "says": "two blocks of one kind side by side are two targets of heddle:block, and taking one away leaves the other", "file": "heddle/src/main/java/dev/acemagex/heddle/target/Kinds.java" },
-    { "name": "item-is", "says": "item_is answers for a real stack by ID and by tag, and an ID no item has is refused when read", "file": "heddle/src/main/java/dev/acemagex/heddle/rule/WorldRules.java" }
+    { "name": "item-is", "says": "item_is answers for a real stack by ID and by tag, and an ID no item has is refused when read", "file": "heddle/src/main/java/dev/acemagex/heddle/rule/WorldRules.java" },
+    {"name":"hold-ticks","says":"a held place and its margin get random ticks with nobody near, and unload once the hold is released","file":"heddle/src/main/java/dev/acemagex/heddle/hold/ChunkHoldsImpl.java"},
+    {"name":"hold-cap","says":"the place past a player's cap is frozen, says so and unloads, and is held and told once another is released","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldBook.java"},
+    {"name":"hold-new-land","says":"a margin chunk is not forced while that would generate land, and is once the land is there","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldPlan.java"}
   ]
 }
