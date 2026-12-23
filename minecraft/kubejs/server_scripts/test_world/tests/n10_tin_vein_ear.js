@@ -6,13 +6,15 @@
 //                four spikes and a pickaxe
 //   N10 played   a tap on a flaw rings hollow and sets nothing; each spike on a flaw; the web chiselled; the slackest
 //                wedge struck each time until all are home: clean in Cut, no memory quale, a raw tin a block, spikes back
+//   N10 badly    the same vein with its spikes side by side, its web uncut and one wedge driven home after another: a
+//                poorer Cut, and still a raw tin a block
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 TEST_WORLD_RESTORES['tw_n10_forced'] = ['execute in minecraft:overworld run forceload remove 2768 0 2783 15']
 
 TEST_WORLD_TESTS['N10'] = {
   id: 'N10', title: 'Tin veins: /vein ear, the deep vein sounded, chiselled and wedged by ear', from: 'the vein by ear (issue 51)',
-  timeout: 120 * 20, expect: 30,
+  timeout: 180 * 20, expect: 30,
   cleanup: function (t) { if (t.data.cleanup) t.data.cleanup() },
   run: function (t) {
     var e = veinEnv(t)
@@ -34,6 +36,47 @@ TEST_WORLD_TESTS['N10'] = {
       drop(e.record(X - 6, Y, Z))
       t.cmd('execute in minecraft:overworld run fill 2763 149 0 2790 170 21 minecraft:air')
       unforce()
+    }
+    // a vein worked as badly as it can be: every ore is paid all the same (the settled builder's floor)
+    function badly(light) {
+      a.getInventory().clearContent()
+      a.setPos(X + 0.5, Y, Z + 0.5)
+      var source = e.server.createCommandSourceStack().withLevel(e.level).withEntity(a).withPosition(a.position())
+      var size = Number(e.server.getCommands().getDispatcher().execute('vein ear 27', source))
+      if (!rec().isPresent()) { t.row('badly', 'fail', 'no second vein; the command answered ' + size); t.fromRows('tin vein by ear'); return }
+      var key = e.key(rec().get())
+      var Face = Java.loadClass('dev.acemagex.heddle.api.Anchor$Face')
+      var Down = Java.loadClass('net.minecraft.core.Direction').DOWN
+      var set = 0, blows = 0
+      t.poll(6, function () {
+        tinStandBy(a, base)
+        if (set < 3) {
+          e.clickAt(a, rec().get(), e.SPIKES_SCENE, new Face(base, Down, (set++ + 0.5) / 3, 0.5), true)
+          return false
+        }
+        a.setItemInHand(Hand.MAIN_HAND, new e.ItemStack(item('minecraft:iron_pickaxe'), 1))
+        var props = rec().isPresent() ? String(e.VeinTest.props(key, 'spikes')) : ''
+        var next = -1
+        for (var k = 2; k >= 0; k--) if (props.indexOf('p' + k + ' ') >= 0 && props.indexOf('p' + k + ' driven') < 0) next = k
+        if (next >= 0 && blows < 40) {
+          tinStandBy(a, e.VeinTest.propBlock(key, 'spikes', 'p' + next))
+          e.strike(a, key, 'p' + next)
+          blows++
+          return false
+        }
+        t.after(light + 80, function () {
+          e.check('badly', function () {
+            var rawTin = item('faetouched:raw_tin')
+            var n = e.count(a, rawTin)
+            var cut = 'none'
+            var inv = a.getInventory()
+            for (var i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).getItem() == rawTin) cut = Number(Qualia.read(inv.getItem(i), 'faetouched:cut'))
+            return n == size && !rec().isPresent() && cut < 3 ? true : n + ' raw tin of ' + size + ', cut ' + cut + ', record ' + rec().isPresent() + ' after ' + blows + ' blows; ' + props
+          }, 'a vein worked badly pays one raw tin a block too, of a poorer Cut')
+          t.fromRows('tin vein by ear')
+        })
+        return true
+      })
     }
     t.poll(2, function () {
       if (!e.level.isPositionEntityTicking(e.at(X, Y, Z))) return false
@@ -138,7 +181,7 @@ TEST_WORLD_TESTS['N10'] = {
                 var n = e.count(a, item('faetouched:spike'))
                 return n == 4 ? true : n + ' of 4 spikes'
               }, 'the three spikes come back beside the one never set')
-              t.fromRows('tin vein by ear')
+              badly(light)
             })
             return true
           })

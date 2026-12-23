@@ -195,11 +195,17 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
     public void begin(final StepContext<Settings, State> ctx) {
         final int want = wanted(ctx);
         final int set = ctx.props(ctx.step()).size();
-        // 0.15.0: hidden places are turned by an angle drawn once and kept only in what they become, so no vein's are learned by heart
-        final double turn = ctx.settings().sounding().isPresent() ? ctx.level().random.nextDouble() * Math.PI * 2 : 0;
-        final List<Anchor.Face> ideals = ctx.settings().accuracy() ? ideals(ctx.settings(), VeinFaces.members(ctx), VeinFaces.full(ctx.level()), want, turn) : List.of();
-        ctx.state(new State(want, Math.min(want, set), ideals, List.of(), List.of()));
+        ctx.state(begun(ctx.settings(), VeinFaces.members(ctx), VeinFaces.full(ctx.level()), want, set, ctx.level().random::nextDouble));
         if (set >= want) ctx.pass(score(ctx.settings(), ctx.state()));
+    }
+
+    /**
+     * The state a step begins with. 0.15.0: hidden places are turned by an angle drawn once and kept only in what they
+     * become, so no vein's are learned by heart; with none hidden, nothing is drawn.
+     */
+    static State begun(final Settings s, final List<BlockPos> members, final Predicate<BlockPos> full, final int want, final int set, final java.util.function.DoubleSupplier random) {
+        final double turn = s.sounding().isPresent() ? random.getAsDouble() * Math.PI * 2 : 0;
+        return new State(want, Math.min(want, set), s.accuracy() ? ideals(s, members, full, want, turn) : List.of(), List.of(), List.of());
     }
 
     /** The ideal places: spread over the open faces (0.3.0), or, since 0.8.0, round the whole vein, buried faces included. */

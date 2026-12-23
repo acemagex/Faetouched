@@ -375,14 +375,14 @@ final class CraftRows {
     }
 
     /** The stand-in's own ticks, which the server gives it none of. */
-    private static void ticks(final FakePlayer p, final int n) {
+    static void ticks(final FakePlayer p, final int n) {
         for (int i = 0; i < n; i++) {
             p.tickCount++;
             NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(p));
         }
     }
 
-    private static FakePlayer second(final ServerLevel level, final BlockPos pos) {
+    static FakePlayer second(final ServerLevel level, final BlockPos pos) {
         final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(SECOND, "stint_second"));
         p.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 3.1, 180F, 0F);
         p.getInventory().clearContent();

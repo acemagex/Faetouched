@@ -118,6 +118,12 @@ public final class Sounding {
         return s.clear();
     }
 
+    /** Where a tap is judged from: the middle of the cell it falls in, as a prop set there would stand, so the lowest note is a promise. */
+    static Vec3 judged(final BlockPos pos, final net.minecraft.core.Direction face, final float u, final float v, final int grid) {
+        final int[] c = VeinFaces.cellOf(u, v, grid);
+        return VeinFaces.cell(pos, face, grid, c[0], c[1]).world();
+    }
+
     /** When each player's last tap was answered, in the server's game time. */
     private static final Map<UUID, Long> LAST = new HashMap<>();
 
@@ -140,7 +146,7 @@ public final class Sounding {
         if (tooSoon(player.getUUID(), ctx.now(), s.everyTicks())) return;
         ctx.touch();
         final Vec3 at = new Anchor.Face(p.pos(), p.face(), p.u(), p.v()).world();
-        final Band b = answer(s, ctx.state().ideals(), ctx.state().taken(), at, f -> VeinFaces.exposed(members, full, f.pos(), f.face()));
+        final Band b = answer(s, ctx.state().ideals(), ctx.state().taken(), judged(p.pos(), p.face(), p.u(), p.v(), ctx.settings().grid()), f -> VeinFaces.exposed(members, full, f.pos(), f.face()));
         final Vec3 out = at.add(p.face().getStepX() * 0.05, p.face().getStepY() * 0.05, p.face().getStepZ() * 0.05);
         BuiltInRegistries.SOUND_EVENT.getOptional(b.sound()).ifPresent(snd -> ctx.level().playSound(null, at.x, at.y, at.z, snd, SoundSource.BLOCKS, 1F, b.pitch()));
         final BlockState rock = ctx.level().getBlockState(p.pos());

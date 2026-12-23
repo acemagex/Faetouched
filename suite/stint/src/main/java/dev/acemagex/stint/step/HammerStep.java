@@ -95,6 +95,11 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
             return blows.values().stream().mapToInt(Integer::intValue).sum();
         }
 
+        /** A blow on a wedge, its grip drawn at the first and kept from then on. */
+        State blow(final Wedges.Settings w, final String prop, final java.util.function.DoubleSupplier random, final java.util.Collection<String> props) {
+            return driven(w, prop, grips.containsKey(prop) ? grips.get(prop) : Wedges.grip(w, random.getAsDouble()), props);
+        }
+
         /** A blow on a wedge: tighter by its grip, and good or a strain by how tight it was beside {@code props}. */
         State driven(final Wedges.Settings w, final String prop, final double grip, final java.util.Collection<String> props) {
             final boolean ok = Wedges.good(w, tightness(prop), props.stream().map(this::tightness).toList());
@@ -207,13 +212,14 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
         final State st = ctx.state();
         if (act.act().tap()) {
             if (s.wedge().isEmpty()) return;
+            if (ctx.player().map(p -> Sounding.tooSoon(p.getUUID(), ctx.now(), Wedges.TAP_TICKS)).orElse(true)) return;
             ctx.touch();
             prop(ctx, key).ifPresent(l -> ring(ctx, s.wedge().get(), st.tightness(key), l.at()));
             return;
         }
         if (prop(ctx, key).filter(l -> home(l, st, s)).isPresent()) return;
         final Optional<Wedges.Settings> w = s.wedge();
-        final State next = w.isEmpty() ? st.struck(key) : st.driven(w.get(), key, st.grips().getOrDefault(key, Wedges.grip(w.get(), ctx.level().random.nextDouble())),
+        final State next = w.isEmpty() ? st.struck(key) : st.blow(w.get(), key, ctx.level().random::nextDouble,
                 ctx.props(s.props()).stream().map(PropLine::key).toList());
         ctx.state(next);
         ctx.touch();
@@ -280,7 +286,7 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
     public Optional<CompoundTag> shown(final StepContext<Settings, State> ctx) {
         final CompoundTag t = new CompoundTag();
         t.putString("props", ctx.settings().props());
-        // 0.15.0: that they may be tapped, and where the rock strained; never a grip or a tightness
+        // 0.15.0: that they may be tapped, and where the rock strained; no grip or tightness but what a wedge's place shows
         if (ctx.settings().wedge().isPresent()) {
             t.putBoolean("wedge", true);
             final net.minecraft.nbt.ListTag strained = new net.minecraft.nbt.ListTag();

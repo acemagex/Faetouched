@@ -41,6 +41,7 @@ final class EarRows {
         switch (row) {
             case "ear-sound" -> sound(level, row);
             case "ear-wedge" -> wedge(level, row);
+            case "ear-leave" -> leave(level, row);
             default -> {
                 return false;
             }
@@ -81,29 +82,35 @@ final class EarRows {
         }
     }
 
+    /** What a watching client may be sent of each step: a flaw, a distance, a score or a grip under any name is one key too many. */
+    private static final String SPIKES = " keys:spikes=count,grid,lenient,max_gap,min_spacing,pose,prop,set,sounding,take_back";
+    private static final String HAMMER = " keys:hammer=props,strained,wedge";
+
+    /** Null when a client who comes to look now is sent the open step with the allowed keys and no others, else what it was sent. */
+    private static String told(final ServerLevel level, final BlockPos at, final String allowed) {
+        final FakePlayer w = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ear_w".getBytes()), "ear_w"));
+        w.moveTo(at.getX(), at.getY(), at.getZ() - 4.0);
+        Sender.clearForTest("ear_w");
+        Stint.senderForTest().watchForTest(w, level, new ChunkPos(at));
+        final List<String> sent = Sender.sentForTest("ear_w").stream().filter(s -> s.startsWith("summary")).toList();
+        final String step = allowed.substring(0, allowed.indexOf('=') + 1);
+        final List<String> of = sent.stream().flatMap(s -> java.util.Arrays.stream(s.split("(?= keys:)"))).map(s -> s.split(" (?!keys:)")[0]).filter(s -> s.startsWith(step)).toList();
+        return !of.isEmpty() && of.stream().allMatch(allowed::equals) ? null : "a watching client is sent " + of + ", not" + allowed + ": " + sent;
+    }
+
     // ---- ear-sound: no client is told where a flaw is, a tap tells how near, and a spike quiets its flaw ------------
 
     private static void sound(final ServerLevel level, final String row) {
         final BlockPos at = CarveRows.place(level, 42);
         VeinRows.lay(level, at, Blocks.CHISELED_COPPER);
-        final FakePlayer watcher = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ear_w".getBytes()), "ear_w"));
-        watcher.moveTo(at.getX(), at.getY(), at.getZ() - 4.0);
         final FakePlayer p = begin(level, row, at);
         if (p == null) return;
         final RecordView r = VeinRows.record(level, at).orElseThrow();
         final String key = r.identity().asKey();
-        Sender.clearForTest("ear_w");
-        Stint.senderForTest().watchForTest(watcher, level, new ChunkPos(at));
-        final String sent = String.join("\n", Sender.sentForTest("ear_w"));
-        if (!sent.contains("sounding")) {
-            CarveRows.fail(row, "the watcher was sent nothing of the open step, so this shows nothing: " + sent);
+        final String told = told(level, at, SPIKES);
+        if (told != null) {
+            CarveRows.fail(row, told);
             return;
-        }
-        for (final String tell : List.of("ideals", "accuracy", "score:")) {
-            if (sent.contains(tell)) {
-                CarveRows.fail(row, "a client is sent \"" + tell + "\", which tells of the flaws: " + sent);
-                return;
-            }
         }
         final List<Anchor.Face> flaws = flaws(key);
         // all but the north side is rock; dig one flaw open, and the rock over the others keeps them from sounding hollow
@@ -134,6 +141,8 @@ final class EarRows {
         CarveRows.later(row, 8, () -> {
             click(p, r, flaw, true);
             if (VeinTest.props(key, "spikes").size() != 1) return "no spike was set on the flaw: " + VeinTest.props(key, "spikes");
+            final String then = told(level, at, SPIKES);
+            if (then != null) return "with a spike set, " + then;
             heard(key);
             click(p, r, flaw, false);
             final List<String> after = heard(key);
@@ -168,9 +177,10 @@ final class EarRows {
         }
         drain(HammerStep.TEST_SOUNDS, key);
         tap(p, r, "p0");
+        tap(p, r, "p0");
         final List<String> slack = drain(HammerStep.TEST_SOUNDS, key);
         if (!slack.equals(List.of("stint:vein.wedge 0.7")) || wedges(key).struck() != 0) {
-            CarveRows.fail(row, "a tap on a slack wedge gave " + slack + " and " + wedges(key).struck() + " blow(s)");
+            CarveRows.fail(row, "two taps at once on a slack wedge gave " + slack + " and " + wedges(key).struck() + " blow(s)");
             return;
         }
         // grips of 1, home at 2: p0 even, p0 again a strain, then the slack ones
@@ -179,6 +189,11 @@ final class EarRows {
         final List<String> two = drain(HammerStep.TEST_SOUNDS, key);
         if (!two.equals(List.of("stint:vein.wedge 1.15", "stint:vein.strain")) || wedges(key).good() != 1 || !wedges(key).strained().equals(List.of("p0"))) {
             CarveRows.fail(row, "a wedge driven ahead gave " + two + ", " + wedges(key));
+            return;
+        }
+        final String told = told(level, at, HAMMER);
+        if (told != null) {
+            CarveRows.fail(row, told);
             return;
         }
         if (!VeinTest.props(key, "spikes").get(0).startsWith("p0 driven")) {
@@ -193,5 +208,77 @@ final class EarRows {
             final java.util.OptionalDouble s = TestScore.SCORES.get(key);
             return s != null && s.isPresent() && Math.abs(s.getAsDouble() - 5 / 6.0) < 1e-6 ? null : "five good blows of six scored " + s;
         });
+    }
+
+    // ---- ear-leave: no two veins' flaws alike, and what a vein hides outlasts its player and serves the next -----------
+
+    /** Off beyond the reach a stint keeps its player in, and seen to be. */
+    private static boolean away(final FakePlayer p, final BlockPos at) {
+        p.moveTo(at.getX() + 1.5, at.getY(), at.getZ() - 14.0, 180F, 0F);
+        CraftRows.ticks(p, 20);
+        return !holds(p, at);
+    }
+
+    private static boolean holds(final FakePlayer p, final BlockPos at) {
+        return Stint.engine().file().at(p.serverLevel().dimension(), at).filter(r -> Stint.engine().sessions().holds(p, r)).isPresent();
+    }
+
+    private static void leave(final ServerLevel level, final String row) {
+        final BlockPos at = CarveRows.place(level, 47);
+        VeinRows.lay(level, at, Blocks.CHISELED_COPPER);
+        final Set<List<Anchor.Face>> layouts = new HashSet<>();
+        for (int k = 0; k < 6; k++) {
+            final FakePlayer p = begin(level, row, at);
+            if (p == null) return;
+            layouts.add(flaws(VeinRows.record(level, at).orElseThrow().identity().asKey()));
+            if (!away(p, at)) {
+                CarveRows.fail(row, "a player fourteen blocks off still holds the vein");
+                return;
+            }
+            Stint.engine().prune(Stint.engine().file().at(level.dimension(), at).orElseThrow());
+        }
+        if (layouts.size() < 2) {
+            CarveRows.fail(row, "six veins of one shape all hide their flaws in the same places: " + layouts);
+            return;
+        }
+        final FakePlayer p = begin(level, row, at);
+        if (p == null) return;
+        final RecordView r = VeinRows.record(level, at).orElseThrow();
+        final String key = r.identity().asKey();
+        final List<Anchor.Face> flaws = flaws(key);
+        click(p, r, new Anchor.Face(at, OPEN, 0.1F, 0.1F), true);
+        final boolean left = away(p, at);
+        click(p, r, new Anchor.Face(at, OPEN, 0.5F, 0.5F), true);
+        if (!left || VeinTest.props(key, "spikes").size() != 1) {
+            CarveRows.fail(row, "left " + left + ", and the one who left set a spike: " + VeinTest.props(key, "spikes"));
+            return;
+        }
+        final FakePlayer q = CraftRows.second(level, at);
+        q.moveTo(at.getX() + 1.5, at.getY(), at.getZ() - 2.0, 180F, 0F);
+        CarveRows.mark(Stint.engine(), q, at, OPEN);
+        if (!holds(q, at) || !flaws(key).equals(flaws)) {
+            CarveRows.fail(row, "a second player took the vein over " + holds(q, at) + " (" + CarveRows.lastStart + "), its flaws at " + flaws(key) + ", not " + flaws);
+            return;
+        }
+        for (final float u : new float[] {0.5F, 0.9F}) click(q, r, new Anchor.Face(at, OPEN, u, u), true);
+        if (!VeinRows.open(level, at, "hammer")) {
+            CarveRows.fail(row, "the second player's two spikes beside the first's did not open the wedges: " + VeinTest.props(key, "spikes"));
+            return;
+        }
+        VeinRows.strike(q, r, "p0");
+        final HammerStep.State before = wedges(key);
+        final boolean gone = away(q, at);
+        p.moveTo(at.getX() + 1.5, at.getY(), at.getZ() - 2.0, 180F, 0F);
+        CarveRows.mark(Stint.engine(), p, at, OPEN);
+        if (!gone || !holds(p, at) || before.struck() != 1 || !wedges(key).equals(before)) {
+            CarveRows.fail(row, "the first player back " + holds(p, at) + ", the second gone " + gone + ": the wedges were " + before + " and are " + wedges(key));
+            return;
+        }
+        VeinRows.strike(p, r, "p0");
+        if (wedges(key).good() != 1 || !wedges(key).strained().equals(List.of("p0"))) {
+            CarveRows.fail(row, "the blow after the return was not judged by the one before: " + wedges(key));
+            return;
+        }
+        CarveRows.ok(row);
     }
 }

@@ -18,7 +18,7 @@ Two settings (0.15.0) let the player find a vein's flaws and judge its wedges by
 
 ## `sounding` on `stint:set_props`
 
-The step's ideal places become hidden flaws. A left-click on the target's rock is a **tap**: it sets nothing, costs nothing, and answers with how near the nearest flaw without a prop is. A right-click sets a prop as before. It needs `"score": "accuracy"` and `"take_back": false`.
+The step's ideal places become hidden flaws. A left-click on the target's rock is a **tap**: it sets nothing, costs nothing, and answers with how near the nearest flaw without a prop is, measured from the middle of the `grid` cell tapped, where a prop set there would stand. A right-click sets a prop as before. It needs `"score": "accuracy"` and `"take_back": false`.
 
 <!-- schema: stint_sequence#/$defs/sounding -->
 ```json
@@ -36,7 +36,7 @@ The step's ideal places become hidden flaws. A left-click on the target's rock i
 
 An answer is a `sound` at a `pitch` (0.5 to 2, default 1) and `dust`, 0 to 32 puffs of the rock's own dust (0: a spark). `runs` lets dust fall from the face. `open` keeps a band for flaws whose own face is open: one under rock answers the next band out, so its rock sounds dull and never hollow until it is dug free. Everyone near hears and sees an answer.
 
-- **Nothing leaks.** No client is sent where a flaw is, how near a prop came or the score so far. The answer's band is all there is to read.
+- **Nothing leaks.** While the step is open no client is sent where a flaw is, how near a prop came or the score so far. The answer's band is all there is to read. The step's score is sent once it has passed.
 - **A prop quiets its flaw** when it scores above 0 against it. One set too far from any scores 0 and quiets nothing.
 - **The round layout is turned.** With `"layout": "sphere"` the places turn about the vertical by an angle drawn when the step begins. They are saved with the record, so leaving, or a restart, moves none.
 
@@ -58,10 +58,10 @@ Each prop is a wedge the rock grips differently, so its ring tells how tight it 
 | `pitch` | 0.7 to 1.6 | How its ring climbs from slack to home |
 | `ring_sound`, `strain_sound` | `stint:vein.wedge`, `stint:vein.strain` | Heard at a good blow or a tap, and at a bad blow |
 
-- **Left-click drives a wedge, right-click taps it.** A tap rings it, any hand may do it, and it never ends the step before (a blow may, by `ended_by`).
+- **Left-click drives a wedge, right-click taps it.** A tap rings it, at most every 4 ticks, any hand may do it, and it never ends the step before (a blow may, by `ended_by`).
 - **A bad blow strains the rock:** it still drives the wedge, but sounds a crack and leaves one under it for everyone to see.
 - **The step's score is the share of good blows.** A wedge sinks by its share of `depth`, so a careful eye can check the ear.
-- Grips and tightness stay on the server.
+- No grip or tightness is sent as such. How far in a wedge stands is its tightness, which a client can work out as an eye can.
 
 ## A Deep Vein by Ear
 

@@ -329,6 +329,11 @@
       "name": "flaws-kept-secret",
       "says": "no client is sent where a hidden flaw is, nor how near a prop came to one",
       "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "flaws-differ",
+      "says": "veins of one shape hide their flaws in different places, and a vein keeps its own through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
     }
   ]
 }

@@ -41,7 +41,7 @@ The vein hides one flaw for each spike. A tap answers with how far it landed fro
 | 0.2 to 0.5 | Hollow | 4 puffs |
 | Under 0.2 | Hollow, lowest | Dust runs out of the face |
 
-- The bands narrow near the flaw because a spike's score falls from 1 at the flaw to 0 at 1 block. Hearing the lowest note means a score of at least 0.8.
+- The bands narrow near the flaw because a spike's score falls from 1 at the flaw to 0 at 1 block. A tap is judged from the middle of the cell it hits, where a spike would stand, so the lowest note means a score of at least 0.8.
 - **Taps are free and unlimited,** at most one every 6 ticks. The cost of searching is time.
 - **A flaw may lie under rock.** Its nearest open face sounds dull but never hollow, which tells the player to dig there.
 - **A spike set on a flaw quiets it,** so the next taps point to the others. A spike set too far from any flaw scores 0, stays, and quiets nothing.
@@ -83,7 +83,7 @@ Sounding and wedges on the deep vein, in a **test sequence** an operator starts 
 - **Rules (JUnit):** band edges, taken flaws going quiet, same turn after a reload, good and strained blows, scores.
 - **A scripted listener** plays many vein shapes using only what a player hears. It reaches `clean` in most; a player who sets and strikes at random lands in `rough`. This tests the figures, not just the code.
 - **Nothing leaks:** a server row reads what a watching client is sent and finds no flaw and no turn.
-- **Server rows:** leaving and returning mid-step, a second player taking over, running out of spikes, a buried flaw dug open, full ore count at score 0.
+- **Server rows:** leaving and returning mid-step, a second player taking over, a buried flaw dug open, no two veins alike, full ore count for a badly worked vein. **Not built:** running out of spikes halfway.
 
 **Only the author can judge:** whether the notes tell them where to go, whether tapping is fun, and whether the slack wedge stands out with Sound Physics Remastered's echo in a cave.
 

@@ -11,12 +11,16 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * {@code stint:hammer}'s {@code wedge} (0.15.0): each prop is a wedge the rock grips differently, so counting blows does not
  * tell how tight it is and its ring does. A blow is good on a wedge about as slack as the slackest; on a tighter one the
- * rock strains. Pure rules; the step keeps what they work on, and no client is sent a grip or a tightness.
+ * rock strains. Pure rules; the step keeps what they work on. A client is sent no grip or tightness as such, but how far in a wedge
+ * stands is its tightness, for the careful eye.
  */
 public final class Wedges {
 
     private Wedges() {
     }
+
+    /** A player's taps on wedges are answered at most this often. */
+    static final int TAP_TICKS = 4;
 
     private static final Set<String> KEYS = Set.of("grip", "home", "even", "pitch", "ring_sound", "strain_sound");
 

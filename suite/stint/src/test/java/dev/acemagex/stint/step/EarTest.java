@@ -59,6 +59,41 @@ class EarTest {
     }
 
     @Test
+    void aTapIsJudgedFromWhereASpikeWouldStand() {
+        final Sounding.Settings s = Sounding.DEFAULT;
+        final net.minecraft.core.Direction up = net.minecraft.core.Direction.UP;
+        final List<Anchor.Face> flaw = List.of(VeinFaces.cell(BlockPos.ZERO, up, 3, 1, 1));
+        for (int i = 0; i < 50; i++) {
+            for (int k = 0; k < 50; k++) {
+                final float u = (i + 0.5F) / 50, v = (k + 0.5F) / 50;
+                final int[] c = VeinFaces.cellOf(u, v, 3);
+                final boolean lowest = Sounding.answer(s, flaw, List.of(), Sounding.judged(BlockPos.ZERO, up, u, v, 3), OPEN).equals(s.bands().get(0));
+                final double score = SetProps.scored(flaw, List.of(), VeinFaces.cell(BlockPos.ZERO, up, 3, c[0], c[1]), 1, false).accuracy();
+                assertEquals(score >= 0.8, lowest, "a tap at " + u + ", " + v + ", where a spike scores " + score);
+            }
+        }
+    }
+
+    @Test
+    void aTapNamesThePointItStruck() {
+        final net.minecraft.core.Direction up = net.minecraft.core.Direction.UP;
+        final SetPropsPicks.Place p = new SetPropsPicks.Place(BlockPos.ZERO, up, 0.5F, 0.5F);
+        assertTrue(SetPropsPicks.pointed(p, dev.acemagex.heddle.api.PickSample.hit(new Anchor.Face(BlockPos.ZERO, up, 0.2F, 0.5F), up, 0, 0)));
+        assertFalse(SetPropsPicks.pointed(p, dev.acemagex.heddle.api.PickSample.hit(new Anchor.Face(BlockPos.ZERO.above(), up, 0.2F, 0.5F), up, 0, 0)));
+    }
+
+    @Test
+    void eachVeinIsTurnedByWhatItDraws() {
+        final List<BlockPos> vein = box(5, 4, 5);
+        final SetProps.Settings hidden = spikes("\"sounding\": {}").getOrThrow();
+        final SetProps.Settings open = spikes("\"count\": 3").getOrThrow();
+        final SetProps.State a = SetProps.begun(hidden, vein, DUG, 3, 0, () -> 0.1);
+        assertEquals(SetProps.ideals(hidden, vein, DUG, 3, 0.1 * Math.PI * 2), a.ideals());
+        assertNotEquals(a.ideals(), SetProps.begun(hidden, vein, DUG, 3, 0, () -> 0.4).ideals());
+        assertEquals(SetProps.ideals(open, vein, DUG, 3), SetProps.begun(open, vein, DUG, 3, 0, () -> { throw new AssertionError("drew with nothing hidden"); }).ideals());
+    }
+
+    @Test
     void aTakenFlawIsQuietAndTheTapTellsOfTheNext() {
         final Sounding.Settings s = Sounding.DEFAULT;
         final Anchor.Face a = new Anchor.Face(BlockPos.ZERO, net.minecraft.core.Direction.UP, 0.5F, 0.5F);
@@ -142,6 +177,16 @@ class EarTest {
     }
 
     @Test
+    void aWedgeKeepsTheGripItsFirstBlowDrew() {
+        final Wedges.Settings w = Wedges.DEFAULT;
+        final List<String> all = List.of("p0", "p1");
+        final HammerStep.State st = new HammerStep.State(Map.of()).blow(w, "p0", () -> 0, all).blow(w, "p1", () -> 1, all).blow(w, "p0", () -> 1, all);
+        assertEquals(1.4, st.tightness("p0"), 1e-9, "0.7 twice, whatever the second blow would draw");
+        assertEquals(1.5, st.tightness("p1"), 1e-9);
+        assertEquals(Map.of("p0", 0.7, "p1", 1.5), st.grips());
+    }
+
+    @Test
     void aWedgeRingsHigherAsItTightensAndNoHigherOnceHome() {
         final Wedges.Settings w = Wedges.DEFAULT;
         assertEquals(0.7F, Wedges.pitch(w, 0), 1e-6);
@@ -175,7 +220,10 @@ class EarTest {
         final net.minecraft.nbt.CompoundTag blows = new net.minecraft.nbt.CompoundTag();
         blows.putInt("p1", 2);
         old.put("blows", blows);
-        assertEquals(new HammerStep.State(Map.of("p1", 2)), codec.parse(NbtOps.INSTANCE, old).getOrThrow());
+        final var f = new HammerStep().state();
+        assertEquals(2, f.format());
+        final com.mojang.serialization.Dynamic<?> lifted = f.migration(1).apply(new com.mojang.serialization.Dynamic<>(NbtOps.INSTANCE, old));
+        assertEquals(new HammerStep.State(Map.of("p1", 2)), f.codec().parse(lifted).getOrThrow());
     }
 
     // ---- listeners -------------------------------------------------------------------------------------------------
@@ -211,7 +259,8 @@ class EarTest {
                 final List<Anchor.Face> could = cells.stream().filter(c -> !ruledOut.contains(c) && (b == null || c.world().distanceTo(b.world()) <= r)).toList();
                 if (could.isEmpty()) break;
                 final Anchor.Face at = could.get(rnd.nextInt(could.size()));
-                final Sounding.Band heard = Sounding.answer(s, flaws, taken, at.world(), OPEN);
+                final float u = Math.min(0.9999F, Math.max(0, at.u() + (rnd.nextFloat() - 0.5F) / 3)), v = Math.min(0.9999F, Math.max(0, at.v() + (rnd.nextFloat() - 0.5F) / 3));
+                final Sounding.Band heard = Sounding.answer(s, flaws, taken, Sounding.judged(at.pos(), at.face(), u, v, 3), OPEN);
                 taps++;
                 final int i = s.bands().indexOf(heard);
                 final double inside = i == 0 ? 0 : i < 0 ? 2.5 : s.bands().get(i - 1).within();
