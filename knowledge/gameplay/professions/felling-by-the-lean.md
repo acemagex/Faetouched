@@ -76,8 +76,8 @@ On paper, over 200,000 random leans: aiming anywhere with a rough notch and no w
 
 - **Underneath** (within 45 degrees of the fall): every branch breaks into sticks and leaves. Settled.
 - **On top and at the sides:** branches stay on the log. A side branch whose tip lands inside a solid block breaks as well.
-- **The wood** drops at the base as it does now, until the felled log is built. A bad fall costs the place, never logs.
-- **A bad fall** may land on a fence, a pond or a friend. No block breaks.
+- **The wood** drops at the base as it does now, until the felled log is built. It is as much as chopping gives, with the broken branches' share as sticks, eight to a log.
+- **A bad fall** costs only the place: it may land on a fence, a pond or a friend. No block breaks.
 - **The ground:** no stump is left, and the soil becomes ordinary dirt again, as now.
 - **Half done:** a notched or half-sawn tree stands until somebody goes on with it. It never falls by itself. Chopped the ordinary way it falls as today, and the work on it is over.
 - **Ordinary chopping** stays as it is.
