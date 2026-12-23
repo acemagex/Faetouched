@@ -69,6 +69,10 @@ A pack's script or another mod says how a type leaps, by `InstinctApi.crosses(ty
 
 `dev.acemagex.instinct.api.InstinctApi`: `drives` and `state` of a creature, `tell`, `told` and `call` as the commands do, and on both sides `clip` (`<number> <world time> <name>`, empty for none) and `boxed`.
 
+- **`drives` and `tell` stay as they are:** Cantrip builds on both. A change to either is a break for it, and is made in both mods together.
+- **A told word is a level, not an event.** It is kept with the creature until whoever told it takes it back; no tree and nothing in Instinct clears it. A word on for less than 20 ticks can be missed by a creature that thinks every tenth.
+- **`tell` does nothing, and says nothing, while no tree drives the creature.** So a word cannot be taken back in the tick it joins the world (its mind settles at the start of the next), nor after a reload took its tree away: the word stays saved with it, and is there again with the tree. Take it back once `drives` is true.
+
 ## How often it thinks
 
 Each tick. With no player within 64 blocks, every tenth, unless it is in a state that commits, does a task that ends, or is being logged. Its tasks still run each tick, and every time still holds.
