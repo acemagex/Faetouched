@@ -107,6 +107,7 @@ final class PieceRows {
 
     private static FakePlayer player(final ServerLevel level, final BlockPos pos) {
         final FakePlayer p = CarveRows.standIn(level, Vec3.atBottomCenterOf(pos).add(0, 0, 2.6));
+        p.getInventory().selected = 0;
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         return p;
     }
@@ -246,6 +247,8 @@ final class PieceRows {
         if (held(p) != 1 || lying(level, pos) != 0) return "taking it gave " + held(p) + " log(s)";
         r = PIECES.take(p, pos);
         if (r != WorkpieceResult.NOT_THERE || held(p) != 1) return "taken twice: " + r;
+        // the next one goes into an empty hand, beside the log just taken
+        p.getInventory().selected = 1;
         piece(p, pos, false);
         Workpiece.at(level, pos).orElseThrow().carve(IntList.of(0));
         reload(level, pos);
