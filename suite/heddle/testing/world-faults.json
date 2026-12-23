@@ -15,6 +15,7 @@
     {"name":"hold: the player cap is not looked at","key":"heddle/hold-cap","row":"hold-cap","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldBook.java","from":"if (h.player.isPresent() && his >= caps.perPlayer()) limit = HoldLimit.PLAYER;","to":"if (h.player.isPresent() && his < 0) limit = HoldLimit.PLAYER;"},
     {"name":"hold: every place counts as ticked","key":"heddle/hold-clock","row":"hold-cap","file":"heddle/src/main/java/dev/acemagex/heddle/hold/ChunkHoldsImpl.java","from":", k -> ticked(","to":", k -> true || ticked("},
     {"name":"hold: only the margin chunk itself has to exist","key":"heddle/hold-new-land","row":"hold-new-land","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldPlan.java","from":"static final int RINGS = 2;","to":"static final int RINGS = 0;"},
-    {"name":"clocks: the two clocks are swapped","key":"heddle/clocks","row":"clocks","file":"heddle/src/main/java/dev/acemagex/heddle/api/TimeClock.java","from":"return this == GAME ?","to":"return this == DAY ?"}
+    {"name":"clocks: the two clocks are swapped","key":"heddle/clocks","row":"clocks","file":"heddle/src/main/java/dev/acemagex/heddle/api/TimeClock.java","from":"return this == GAME ?","to":"return this == DAY ?"},
+    {"name":"parts: a stack found by its path is not a copy","key":"heddle/parts","row":"parts","file":"heddle/src/main/java/dev/acemagex/heddle/parts/StackPartsImpl.java","from":".map(ItemStack::copy);","to":";"}
   ]
 }

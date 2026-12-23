@@ -23,7 +23,7 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 
 ## Core Mechanics
 
-1. **Nested real item stacks (via deferred Heddle service):** An assembled tool or armor piece stores its constituent real item stacks (working metal head + wooden haft or Tailor cloth lining + binding) via Heddle's deferred nested-stack service (*"this stack contains these named stacks"*), so [Qualia](../../technical/suite-bridges/suite-qualia.md) tooltips, [Knack](../../technical/suite-bridges/suite-knack.md) nested carrier resolution, and Jade see every part directly.
+1. **Nested real item stacks (read through Heddle):** An assembled tool or armor piece stores its constituent real item stacks (working metal head + wooden haft or Tailor cloth lining + binding) in its own components and names them to Heddle's [stack parts](../../../suite/heddle/docs/stack-parts.md) (*"this stack contains these named stacks"*), so [Qualia](../../technical/suite-bridges/suite-qualia.md) tooltips, [Knack](../../technical/suite-bridges/suite-knack.md) nested carrier resolution, and Jade see every part directly.
 2. **Verb-based pack items & per-stack rules:** Pack KubeJS registers ~10 generic verb items backed by Haft and Helm's item class; **haft geometry decides tool function**.
    - Mining speed, correct-tool checks, and tool actions answer per stack from NeoForge's tool component.
    - **Hidden durability:** Because NeoForge routes damage callbacks only to stacks carrying durability components, assembled items keep a hidden durability component that never displays a vanilla bar and **never deletes the item at zero**.
