@@ -61,6 +61,11 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
     },
     {
+      "name": "garden-harvest",
+      "says": "a fully grown plant broken by hand after its garden gives two of its seeds and what its species' data says it leaves, a younger one a seed",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileBlocks.java"
+    },
+    {
       "name": "garden-data-back",
       "says": "a garden whose species are gone from the data stands still, and goes on once they are back",
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"

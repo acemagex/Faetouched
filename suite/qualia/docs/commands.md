@@ -54,13 +54,14 @@ A **carrier** is `item <item> <count>` (vanilla's item argument, components incl
 | `/qualia recipe demands <recipe> [network]` | since 0.8.1: one recipe's demands as the index finds them, each with its item or fluid ([Qualia in recipes](recipes.md)) | how many demands |
 | `/qualia ingredient check <item> <json>` | since 0.8.0: reads a `qualia:quale` ingredient given as text (with or without `"type"`) and tests it on the item, naming each requirement's verdict ([Qualia in recipes](recipes.md)) | 1 passes, 0 does not (or the text is no ingredient) |
 | `/qualia carry run <target> <input carrier> to <output carrier> read <quale>` | **posts Heddle's made notice** (process `<target>`, the input consumed, the output as its one output) and shows the output after the listeners | the quale's stored number on the output; -1 on error |
+| `/qualia test row <name>` | since 0.10.0, only under `-Dqualia.test=true`: runs one of the [server rows](testing.md); it answers in the log alone, some ticks later: `[qualia-test] <name> ok` or `FAIL <why>` | 1 started, 0 not |
 | `/qualia lines <carrier>` | the lines Qualia draws for the carrier ([how qualia are shown](display.md)), as text, joined by ` \| ` | how many lines |
 | `/qualia lines entity <target>` | the lines Qualia draws for an entity's values, as text, joined by ` \| ` | how many lines |
 | `/qualia lines block <pos>` | the lines Qualia's Jade plugin draws for the block's tanks (works with no Jade and no client) | how many lines, fluid name lines included |
 
 A rule's context is built from where the command runs (level and position, the player if any), with the carrier as its item, fluid or entity.
 
-**Entities in these commands:** `get`, `set`, `test` and `rule` take `entity <target>` as a carrier, and `lines` takes `lines entity <target>`. `merge` refuses an entity (`refused: entities do not merge`: it returns 1, or -1 with `read`). `carry run` takes items and fluids only, and refuses an entity with -1. An entity's values are written on the server only, which is where a command runs. Heddle's `/heddle eval ... with <item>` runs Qualia's rule types on an item too ([Heddle's commands](../../heddle/docs/commands.md)).
+**Entities in these commands:** `get`, `set`, `probe` and `rule` take `entity <target>` as a carrier, and `lines` takes `lines entity <target>`. `merge` refuses an entity (`refused: entities do not merge`: it returns 1, or -1 with `read`). `carry run` takes items and fluids only, and refuses an entity with -1. An entity's values are written on the server only, which is where a command runs. Heddle's `/heddle eval ... with <item>` runs Qualia's rule types on an item too ([Heddle's commands](../../heddle/docs/commands.md)).
 
 Examples:
 

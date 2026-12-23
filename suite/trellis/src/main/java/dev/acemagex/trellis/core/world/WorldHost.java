@@ -170,7 +170,7 @@ public final class WorldHost implements GardenHost, Board {
         ALL.remove(key());
         world.ordinary(this::set);
         final Component msg = failed != null ? Component.translatable(failed)
-                : Component.translatable("trellis.end.won", String.join(", ", unlocked == null ? Set.of() : unlocked));
+                : Component.translatable("trellis.end.won", Names.allSpecies(unlocked == null ? Set.of() : unlocked));
         for (final ServerPlayer p : players()) p.sendSystemMessage(msg);
     }
 

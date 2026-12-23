@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 /**
  * What a {@link Describer} is handed: the value and its type, the holder's whole component map, the stack when the holder
- * is an item (a describer such as Qualia's builds its lines from the whole stack), the tooltip context and flag, and the
+ * is an item (a describer may read more of it than its value), the tooltip context and flag, and the
  * player looking, if known. The stack is the caller's: a describer must not change it.
  *
  * <p>Since 0.9.0 (api-sketch-0.9.md, section 8).
