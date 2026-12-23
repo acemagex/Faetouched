@@ -42,6 +42,19 @@ final class ClientFrames {
         return partial;
     }
 
+    /** The game time at this frame, with its partial tick. */
+    double now() {
+        return time(level.getGameTime(), partial);
+    }
+
+    /**
+     * A game time with a frame's partial tick. The cast matters: a {@code long} plus a {@code float} is a {@code float},
+     * which keeps no fraction of a tick from 2^23 ticks on, about 5 days of play (0.23.1).
+     */
+    static double time(final long gameTime, final float partial) {
+        return gameTime + (double) partial;
+    }
+
     /** An anchor's frame now, or empty when its entity is not loaded or a zone point's target is not a zone. */
     Optional<AnchorFrame.Frame> frame(final TargetIdentity target, final Anchor anchor) {
         return switch (anchor) {
