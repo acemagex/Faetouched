@@ -4,14 +4,14 @@ summary: "Research and short design for a walkable fae castle in place of the ti
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 relates_to:
   - knowledge/ideas.md
 ---
 
 # The Lobby World
 
-**It can be done, but not with Immersive Portals, and not as a real world.** The castle is best drawn as scenery, with a doorway that shows the real world once it has loaded. The key trick is untested, so a small trial comes first. Nothing is built.
+**It can be done, but not with Immersive Portals, and not as a real world with its own server.** The castle is best drawn as scenery, with a doorway that shows the real world once it has loaded. A throwaway trial of the doorway is built and waits for its run; nothing of the real mod is built.
 
 The author, 2026-12-22: "Instead of to a regular menu, the player launches straight into a 'lobby' world that is a custom built fae castle interior area or similar"; every necessary menu item gets an in-world replacement worked by hand; and "Add immersive portals. The player will select their chosen world or server, confirm, and it will load into an immersive portal entryway that lets them walk STRAIGHT IN to the world, which then loads their inventory."
 
@@ -25,22 +25,45 @@ The author, 2026-12-22: "Instead of to a regular menu, the player launches strai
 
 There is no loading screen and no cut. A save still takes its normal loading time, and for some seconds of it the picture stands still.
 
-## Why a Portal Mod Can't Do It
+## Could the Castle Be a Real World?
 
-The game holds one world at a time. Opening a save first leaves the current one, waits for its server to stop, and only then starts the next (`Minecraft.doWorldLoad` calls `disconnect`, which sets the level to null).
+**Not with a server of its own.** One game can't run the castle's server and the chosen save's server side by side:
 
-Immersive Portals 6.0.7 shows other dimensions of the world the player is already connected to. It builds every one from that connection, so it can't look into another save or server, or run with no server at all (read in its source by the Immersive Portals session).
+| What there is one of | Where | With two servers |
+|---|---|---|
+| The running server | `Minecraft.singleplayerServer`, `ServerLifecycleHooks.currentServer` | Mods that ask for "the server" get the wrong one |
+| Block and item tags | `MappedRegistry.bindTags`; a load empties them first (`TagCollector`) | The second save's tags replace the first's |
+| Registry numbers | `RegistryManager.applySnapshot` | Joining a server renumbers them for both |
+| The way in | `Minecraft.doWorldLoad` leaves the old world and waits for its server to stop | It would have to be rewritten |
 
-## Three Ways to Build It
+The pack's scripts and most mods also keep their state once per game. That can't be patched for good.
 
-| | A. Scenery (recommended) | B. A real save | C. A dimension in every world |
-|---|---|---|---|
-| What the castle is | Block models drawn by a screen, with simple walking | A bundled world opened at launch | A place inside each save or server |
-| Extra start-up time | Loading the castle's models; not measured | One more world load on every launch | None, but the world must be chosen first |
-| During loading | The castle stays | The castle is gone; only a picture is left | Nothing left to load |
-| Doorway | Live view once loaded | A picture, then a cut | A true portal |
-| Back from a world | At once | Another world load | Walk back |
-| Weak point | The door trick is unproven; it can't use other mods' machines | Slow, and every mod treats it as a real world | **It isn't a title menu** |
+**Without a server it is possible, but dear (way D).** The castle would be a level only the client knows, and the save would load beside it. Immersive Portals already keeps several client levels and swaps between them (`ClientWorldLoader`). What would have to give way:
+
+- **A level needs a connection.** `ClientLevel` takes its registries, recipes and features from it, and the menu has none. So the castle needs a stand-in, then has to be rebuilt on the real connection at the moment of joining.
+- **The portal mod refuses it.** Its worlds must be on the server's own list, one player must exist, and walking through is reported to the server (`isPortalValidClient`, `initializeIfNeeded`, `TeleportPacket`). Each needs a patch into its insides, kept up at every update.
+- **The player would be in two places:** in the castle on the client, at the arrival point on the server. Every mod that reads the player would see the castle.
+
+What D would buy: shaders on the castle, and other mods' blocks working in it.
+
+## Can Immersive Portals Draw the Doorway?
+
+**Only in way D.** It draws a portal that stands in a level, during that level's own drawing, with a player present. Way A has no level around the door.
+
+**It would not be better for shaders either.** In way A the world is drawn in the ordinary way, shader pack and all, before the castle goes over it. Immersive Portals draws a second world inside the first and has separate drawing code for Iris.
+
+**One of its ideas is needed: cutting the world off at the door.** The player's eye is in the castle, some blocks behind the arrival point, so a wall or tree standing there would show in the doorway. The trial moves the near edge of the view onto the door.
+
+## Four Ways to Build It
+
+| | A. Scenery (recommended) | B. A real save | C. A dimension in every world | D. A client-only level |
+|---|---|---|---|---|
+| What the castle is | Block models drawn by a screen, with simple walking | A bundled world opened at launch | A place inside each save or server | A real level with no server |
+| Extra start-up time | Loading the castle's models; not measured | One more world load on every launch | None, but the world must be chosen first | Building the level; not measured |
+| During loading | The castle stays | The castle is gone; only a picture is left | Nothing left to load | The castle stays |
+| Doorway | Live view once loaded | A picture, then a cut | A true portal | A true portal |
+| Back from a world | At once | Another world load | Walk back | At once |
+| Weak point | The door trick is unproven; it can't use other mods' machines | Slow, and every mod treats it as a real world | **It isn't a title menu** | Deep patches into the game and the portal mod, for good |
 
 **World loading here takes 15 to 18 seconds**, measured from the title screen to being in the world in the three quickest starts in the logs of 17 and 18 December. That includes the player's clicking. The title screen itself arrives after 45 to 62 seconds in most launches. So B would make every start about a third longer.
 
