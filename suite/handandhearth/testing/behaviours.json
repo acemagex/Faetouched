@@ -1,0 +1,24 @@
+{
+  "behaviours": [
+    {
+      "name": "the-files-load",
+      "says": "a server loads the station and process files of its packs, and again at a reload; Heddle reads the rules in them, and what a client is sent works out alike",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/HearthData.java"
+    },
+    {
+      "name": "each-by-its-clock",
+      "says": "a station counts by the clock its file names: a slow day is slow and a night asleep whole by the day, neither is by the game, and a day set back takes nothing",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/WorldClock.java"
+    },
+    {
+      "name": "what-is-around-it",
+      "says": "each look takes the readings anew, at the place it is given",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/Looks.java"
+    },
+    {
+      "name": "nobody-there",
+      "says": "a station not looked at for more than two looks had nobody there, and what waits then stood still",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/Looks.java"
+    }
+  ]
+}

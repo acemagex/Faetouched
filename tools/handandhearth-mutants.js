@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// Hand and Hearth's rule mutants: proves that the plain tests catch each rule of the core, the hands and the data readers
+// that could break silently. One copy of suite/ in the temporary folder takes each mutant in turn: one replacement, which
+// must occur exactly once, a run of the test class the mutant names, which must fail, and the file put back. The clean copy
+// runs first, with every test of the mod, and must pass.
+//
+//   node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//
+// About 15 s a mutant on this machine, after the first build of the copy. A build slot is held for a few minutes at a time, not
+// for one mutant, since each turn in the queue can take far longer than the mutant; between two holds others get theirs.
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { findJdk } = require('./fixes.js');
+const { withBuildSlot } = require('./headless-slots.js');
+const { copySuite } = require('./suite.js');
+
+const ROOT = path.resolve(__dirname, '..');
+// How long a build slot is kept before others get their turn.
+const HOLD_MS = 4 * 60 * 1000;
+const JAVA = 'handandhearth/src/main/java/dev/acemagex/handandhearth/';
+
+const MUTANTS = [
+  { name: 'a condition is judged after the tick', file: JAVA + 'rules/Engine.java',
+    from: 'final long jump = Math.min(ticks - gone, nextEvent());', to: 'final long jump = Math.min(ticks - gone, nextEvent() + 1);', expect: 'EngineTest' },
+  { name: 'a pool drains after it is eaten from', file: JAVA + 'rules/Engine.java',
+    from: 'rest[i] = Math.max(0, value[pool(i)] - pools[i].drains());', to: 'rest[i] = value[pool(i)];', expect: 'EngineTest' },
+  { name: 'a dose takes a bite that does not fit', file: JAVA + 'rules/Engine.java',
+    from: 'Math.min(Math.max(0, sum(d, null)), stops(s, i) - s.amounts[i])', to: '(s.amounts[i] < stops(s, i) ? Math.max(0, sum(d, null)) : 0)', expect: 'EngineTest' },
+  { name: 'a dose is fed what is left of a pool', file: JAVA + 'rules/Engine.java',
+    from: 'final boolean fed = wants <= rest[d.eats()];', to: 'final boolean fed = rest[d.eats()] > 0;', expect: 'EngineTest' },
+  { name: 'nobody goes short', file: JAVA + 'rules/Engine.java',
+    from: 'shortOf[k][d.eats()] = true;', to: 'shortOf[k][d.eats()] = false;', expect: 'EngineTest' },
+  { name: 'the last dose of the file eats first', file: JAVA + 'rules/Engine.java',
+    from: 'for (int i = 0; s.on && i < s.amounts.length; i++) {\n                    final DosePlan d = s.stage.doses()[i];\n                    if (d.eats() == NONE) continue;', to: 'for (int i = s.on ? s.amounts.length - 1 : -1; i >= 0; i--) {\n                    final DosePlan d = s.stage.doses()[i];\n                    if (d.eats() == NONE) continue;', expect: 'EngineTest' },
+  { name: 'short of one pool is short of them all', file: JAVA + 'rules/Engine.java',
+    from: 'shortOf != null && shortOf[g.shortOf()]', to: 'shortOf != null && java.util.stream.IntStream.range(0, shortOf.length).anyMatch(j -> shortOf[j])', expect: 'EngineTest' },
+  { name: 'a level jumps to its aim', file: JAVA + 'rules/Engine.java',
+    from: 'aim > value[at] ? l.rises() :', to: 'aim > value[at] ? aim - value[at] :', expect: 'EngineTest' },
+  { name: 'a level goes by the last line that holds', file: JAVA + 'rules/Engine.java',
+    from: 'for (final AimPlan a : level.towards()) {\n                if (holds', to: 'for (final AimPlan a : java.util.Arrays.asList(level.towards()).reversed()) {\n                if (holds', expect: 'EngineTest' },
+  { name: 'a stage already right waits for an edge', file: JAVA + 'rules/Engine.java',
+    from: 'if (goes && s.due() != null) next = 1;', to: '', expect: 'EngineTest' },
+  { name: 'a slot turns once a tick', file: JAVA + 'rules/Engine.java',
+    from: 'while (s.on && s.due() != null) {', to: 'if (s.on && s.due() != null) {', expect: 'EngineTest' },
+  { name: 'every dose carries', file: JAVA + 'rules/Engine.java',
+    from: 'if (same || d.carries())', to: 'if (true)', expect: 'EngineTest' },
+  { name: 'no dose carries', file: JAVA + 'rules/Engine.java',
+    from: 'if (same || d.carries())', to: 'if (same)', expect: 'EngineTest' },
+  { name: 'too little goes before too much', file: JAVA + 'rules/Stage.java',
+    from: 'if (one == Fit.TOO_MUCH) return one;\n            if (one == Fit.TOO_LITTLE) all = one;', to: 'if (one == Fit.TOO_LITTLE) return one;\n            if (one == Fit.TOO_MUCH) all = one;', expect: 'EngineTest' },
+  { name: 'the feeding is not looked at again as a pool runs low', file: JAVA + 'rules/Engine.java',
+    from: 'if (takes > pools[i].drains()) next', to: 'if (false) next', expect: 'EngineTest' },
+  { name: 'the draining is left out of what a pool loses', file: JAVA + 'rules/Engine.java',
+    from: 'value[pool(i)] / takes)', to: 'value[pool(i)] / (takes - pools[i].drains()))', expect: 'EngineTest' },
+  { name: 'an edge is met one tick late', file: JAVA + 'rules/Span.java',
+    from: 'return value <= max && hi > max ? (max - value) / rate + 1 : Amount.NEVER;', to: 'return value <= max && hi > max ? (max - value) / rate + 2 : Amount.NEVER;', expect: 'EngineTest' },
+  { name: 'a falling number crosses no edge', file: JAVA + 'rules/Span.java',
+    from: 'return value >= min && lo < min ? (value - min) / -rate + 1 : Amount.NEVER;', to: 'return Amount.NEVER;', expect: 'EngineTest' },
+  { name: 'the engine looks at every tick', file: JAVA + 'rules/Engine.java',
+    from: 'return Math.max(1, next);', to: 'return 1;', expect: 'EngineTest' },
+  { name: 'a clock of another name counts', file: JAVA + 'rules/Engine.java',
+    from: 'clock.name().equals(state.clock()) ? clock.since(state.at()) : 0', to: 'clock.since(state.at())', expect: 'EngineTest' },
+  { name: 'a look counts without end', file: JAVA + 'rules/Engine.java',
+    from: 'new Run(state, alone).go(Math.min(ticks, LONGEST), false)', to: 'new Run(state, alone).go(Math.min(ticks, 2 * LONGEST), false)', expect: 'EngineTest' },
+  { name: 'a station is alone after one look missed', file: JAVA + 'rules/Engine.java',
+    from: 'game - state.looked() > 2 * LOOK', to: 'game - state.looked() > LOOK', expect: 'EngineTest' },
+  { name: 'what was used up of the time alone is forgotten', file: JAVA + 'rules/Engine.java',
+    from: 'alone ? from.alone() + gone : 0', to: 'alone ? gone : 0', expect: 'EngineTest' },
+  { name: 'a visit gives no time alone back', file: JAVA + 'rules/Engine.java',
+    from: 'alone ? from.alone() + gone : 0', to: 'from.alone() + (alone ? gone : 0)', expect: 'EngineTest' },
+  { name: 'a client counts itself for nobody', file: JAVA + 'rules/Engine.java',
+    from: 'return upTo(state, clock, state.looked(), false);', to: 'return upTo(state, clock, state.looked(), clock.now() - state.looked() > 2 * LOOK);', expect: 'EngineTest' },
+  { name: 'work laid down inherits the time alone', file: JAVA + 'rules/State.java',
+    from: 'return new State(clock, at, looked, 0, seen, levels, pools, next);', to: 'return new State(clock, at, looked, alone, seen, levels, pools, next);', expect: 'EngineTest' },
+  { name: 'a reading alone is what was seen', file: JAVA + 'rules/Reading.java',
+    from: 'return alone ? away.orElse(seen) : seen;', to: 'return seen;', expect: 'EngineTest' },
+  { name: 'the night ends an hour early', file: JAVA + 'rules/Reading.java',
+    from: 'hour < LIGHT ? LIGHT - hour : Reading.DAY - hour', to: 'hour < LIGHT ? LIGHT - hour : Reading.DAY + 1000 - hour', expect: 'EngineTest' },
+  { name: 'work spoils while nobody is there', file: JAVA + 'rules/Dose.java',
+    from: 'return kept && right.max() < most ?', to: 'return false ?', expect: 'ClientsTest' },
+  { name: 'work left alone stops at the edge of its window', file: JAVA + 'rules/Span.java',
+    from: 'return from + (max - from) / 2;', to: 'return max;', expect: 'ClientsTest' },
+  { name: 'a name the file lost is dropped', file: JAVA + 'rules/Engine.java',
+    from: 'final Map<String, Long> out = new HashMap<>(unknown);', to: 'final Map<String, Long> out = new HashMap<>();', expect: 'EngineTest' },
+  { name: 'an empty slot starts nothing', file: JAVA + 'rules/Engine.java',
+    from: 'w.or(() -> first).orElse(null)', to: 'w.orElse(null)', expect: 'ClientsTest' },
+  { name: 'a reading nobody could take is 0', file: JAVA + 'rules/State.java',
+    from: 'final Map<String, Long> now = new HashMap<>(seen);', to: 'final Map<String, Long> now = new HashMap<>();', expect: 'HandsTest' },
+  { name: 'a piece forgets its doses', file: JAVA + 'rules/Hands.java',
+    from: 'case Lift.Piece<R> p -> new Lifted.Piece<>(empty, work);', to: 'case Lift.Piece<R> p -> new Lifted.Piece<>(empty, new Work(work.process(), work.stage(), Map.of()));', expect: 'ClientsTest' },
+  { name: 'lifting leaves the work there as well', file: JAVA + 'rules/Hands.java',
+    from: 'final State empty = state.with(slot, Optional.empty());', to: 'final State empty = state;', expect: 'HandsTest' },
+  { name: 'a refused piece leaves its slot', file: JAVA + 'rules/Hands.java',
+    from: 'new Lifted.Nothing<>(state, true)', to: 'new Lifted.Nothing<>(empty, true)', expect: 'HandsTest' },
+  { name: 'work is laid on work', file: JAVA + 'rules/Hands.java',
+    from: 'if (state.slots().get(slot).isPresent()) throw', to: 'if (false) throw', expect: 'HandsTest' },
+  { name: 'a pool says it took what did not fit', file: JAVA + 'rules/Hands.java',
+    from: 'Math.max(0, Math.min(amount, pool.holds() - had))', to: 'Math.max(0, amount)', expect: 'HandsTest' },
+  { name: 'a line that is never reached is let through', file: JAVA + 'rules/Checks.java',
+    from: 'if (i > 0 && l.towards().get(i - 1).when().isEmpty())', to: 'if (false)', expect: 'DefinitionsTest' },
+  { name: 'a level may go by a level', file: JAVA + 'rules/Checks.java',
+    from: 'if (s.levels().containsKey(w.of())) return Optional.of(at + "when: \\"" + w.of() + "\\" is a level', to: 'if (false) return Optional.of(at + "when: \\"" + w.of() + "\\" is a level', expect: 'DefinitionsTest' },
+  { name: 'work may go back by itself', file: JAVA + 'rules/Checks.java',
+    from: 'if (names.indexOf(to) <= place)', to: 'if (!names.contains(to))', expect: 'DefinitionsTest' },
+  { name: 'a day by the game clock is let through', file: JAVA + 'rules/Checks.java',
+    from: '!= Reading.Only.ALWAYS && !byDay)', to: '!= Reading.Only.ALWAYS && false)', expect: 'DefinitionsTest' },
+  { name: 'what is brought along cannot come right by losing', file: JAVA + 'rules/Checks.java',
+    from: 'd.carries() && d.right().max() < d.most()', to: 'false', expect: 'DefinitionsTest' },
+  { name: 'null passes for a key left out', file: JAVA + 'data/Strict.java',
+    from: 'if (!none.isEmpty())', to: 'if (false)', expect: 'DefinitionsTest' },
+  { name: 'a fourth decimal is dropped without a word', file: JAVA + 'data/Strict.java',
+    from: 'return Amount.fits(v) ?', to: 'return true ?', expect: 'DefinitionsTest' },
+  { name: 'a file that is no JSON is not counted', file: JAVA + 'data/Definitions.java',
+    from: 'files.unread().forEach(refuse);', to: 'files.unread().forEach(error);', expect: 'DefinitionsTest' },
+  { name: 'a tag goes before an item', file: JAVA + 'data/Definitions.java',
+    from: 'Boolean.compare(b.takes().orElseThrow().one(), a.takes().orElseThrow().one())', to: 'Boolean.compare(a.takes().orElseThrow().one(), b.takes().orElseThrow().one())', expect: 'DefinitionsTest' },
+  { name: 'two processes take the same', file: JAVA + 'data/Definitions.java',
+    from: 'if (file.takes().equals(other.getValue().takes()))', to: 'if (false)', expect: 'DefinitionsTest' },
+  { name: 'a client is sent what the server runs', file: JAVA + 'data/Strict.java',
+    from: 'return optional(key, of).xmap(v -> v, v -> Optional.empty());', to: 'return optional(key, of);', expect: 'DefinitionsTest' },
+  { name: 'a client is not told that work spoils alone', file: JAVA + 'data/ProcessFile.java',
+    from: '.forGetter(p -> p.process().spoils())', to: '.forGetter(p -> false)', expect: 'DefinitionsTest' },
+  { name: 'a save forgets the time alone', file: JAVA + 'data/Saved.java',
+    from: '.forGetter(State::alone)', to: '.forGetter(s -> 0L)', expect: 'SavedTest' },
+  { name: 'the list shows a raw key', file: 'handandhearth/src/main/resources/assets/handandhearth/lang/en_us.json',
+    from: '"handandhearth.command.list.none"', to: '"handandhearth.command.list.nothing"', expect: 'LangTest' },
+];
+
+const USAGE = `usage: node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>]
+With no option, all ${MUTANTS.length} mutants run, about 15 s each.`;
+
+function args() {
+  const a = process.argv.slice(2);
+  if (a.includes('--help') || a.includes('-h')) return { help: true };
+  const opts = {};
+  for (let i = 0; i < a.length; i += 2) {
+    if (a[i] !== '--only' && a[i] !== '--java') throw new Error(`handandhearth-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`handandhearth-mutants: ${a[i]} needs a value\n${USAGE}`);
+    opts[a[i].slice(2)] = a[i + 1];
+  }
+  return opts;
+}
+
+// Every test of the mod, or those of one class.
+function modTests(jdk, dir, mark, only) {
+  const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${jdk.home.split(path.sep).join('/')}`, '-PsourceTree=unstamped', ':handandhearth:test', ...(only ? ['--tests', `*.${only}`] : [])];
+  const env = { ...process.env, JAVA_HOME: jdk.home };
+  const r = process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 });
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+function main() {
+  const opts = args();
+  if (opts.help) return console.log(USAGE);
+  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  if (!chosen.length) throw new Error(`handandhearth-mutants: no mutant's name starts with "${opts.only}"`);
+  const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
+  if (stale.length) throw new Error(`handandhearth-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
+  const jdk = findJdk(opts.java);
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'handandhearth-mutants-'));
+  const dir = path.join(base, 'suite');
+  let missed = 0;
+  try {
+    copySuite(path.join(ROOT, 'suite'), dir);
+    const clean = withBuildSlot('handandhearth mutants', (mark) => modTests(jdk, dir, mark));
+    if (clean.status !== 0) {
+      console.log(clean.out.split(/\r?\n/).slice(-40).join('\n'));
+      throw new Error("handandhearth-mutants: the clean copy's tests fail; fix them first");
+    }
+    console.log('handandhearth-mutants: the clean copy passes');
+    const one = (m, mark) => {
+      const file = path.join(dir, m.file);
+      const text = fs.readFileSync(file, 'utf8');
+      fs.writeFileSync(file, text.split(m.from).join(m.to));
+      const r = modTests(jdk, dir, mark, m.expect);
+      fs.writeFileSync(file, text);
+      const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
+      if (!caught) missed++;
+      const why = r.status === 0 ? '; every test passed' : /error: /.test(r.out) ? '; it did not compile' : '';
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${caught ? '' : why})`);
+    };
+    for (let i = 0; i < chosen.length;) {
+      withBuildSlot('handandhearth mutants', (mark) => {
+        const since = Date.now();
+        while (i < chosen.length && Date.now() - since < HOLD_MS) one(chosen[i++], mark);
+      });
+    }
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+  if (missed) {
+    console.log(`handandhearth-mutants: ${missed} of ${chosen.length} mutant(s) not caught`);
+    process.exit(1);
+  }
+  console.log(`handandhearth-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
+}
+
+try {
+  main();
+} catch (e) {
+  console.error(e.message);
+  process.exit(e.exit || 2);
+}

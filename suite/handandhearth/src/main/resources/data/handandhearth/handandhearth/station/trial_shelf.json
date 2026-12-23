@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "clock": "day",
+  "readings": {
+    "sky": { "is": { "type": "light", "kind": "sky" } },
+    "sun": { "is": { "type": "light", "kind": "sky" }, "only": "day" }
+  }
+}

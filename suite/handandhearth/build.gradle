@@ -15,6 +15,9 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // the tests run in build/test-run, not here: they read the sources and the shipped files by these
+    systemProperty 'handandhearth.sources', file('src/main/java').absolutePath
+    systemProperty 'handandhearth.data', file('src/main/resources/data').absolutePath
     testLogging {
         events 'failed'
         exceptionFormat 'full'

@@ -1,0 +1,72 @@
+{
+  "commands": "world.json",
+  "jvmProps": [
+    "heddle.test=true"
+  ],
+  "faults": [
+    {
+      "name": "no process file is looked for",
+      "key": "handandhearth/the-files-load",
+      "row": "handandhearth-loads",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/HearthData.java",
+      "from": "scan(resources, Definitions.PROCESSES, unread)",
+      "to": "new TreeMap<>()"
+    },
+    {
+      "name": "a reload keeps the first files",
+      "key": "handandhearth/the-files-load",
+      "row": "handandhearth-reloads",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/HearthData.java",
+      "from": "server = Definitions.read(",
+      "to": "if (server.definitions().stations().isEmpty()) server = Definitions.read("
+    },
+    {
+      "name": "clients are sent nothing",
+      "key": "handandhearth/the-files-load",
+      "row": "handandhearth-loads",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/HearthData.java",
+      "from": "return server.definitions();\n    }\n\n    public static void onReload",
+      "to": "return Definitions.empty();\n    }\n\n    public static void onReload"
+    },
+    {
+      "name": "a station counts by the game's ticks whatever its file says",
+      "key": "handandhearth/each-by-its-clock",
+      "row": "handandhearth-clocks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/Looks.java",
+      "from": "return new WorldClock(file.clock(), level);",
+      "to": "return new WorldClock(dev.acemagex.heddle.api.TimeClock.GAME, level);"
+    },
+    {
+      "name": "every station counts by the game's own ticks",
+      "key": "handandhearth/each-by-its-clock",
+      "row": "handandhearth-clocks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/WorldClock.java",
+      "from": "return clock.now(level);",
+      "to": "return level.getGameTime();"
+    },
+    {
+      "name": "a day set back is counted from the start",
+      "key": "handandhearth/each-by-its-clock",
+      "row": "handandhearth-clocks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/WorldClock.java",
+      "from": "return TimeClock.elapsed(then, now());",
+      "to": "return Math.abs(now() - then);"
+    },
+    {
+      "name": "a look keeps the readings of the first",
+      "key": "handandhearth/what-is-around-it",
+      "row": "handandhearth-sees",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/Looks.java",
+      "from": "return new Ran(ran.state().seeing(readings(level, from, station)), ran.turns(), ran.looks());",
+      "to": "return ran;"
+    },
+    {
+      "name": "a look forgets how long ago the last was",
+      "key": "handandhearth/nobody-there",
+      "row": "handandhearth-alone",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/Looks.java",
+      "from": "clock(file.get(), level), level.getGameTime());",
+      "to": "clock(file.get(), level), state.looked());"
+    }
+  ]
+}

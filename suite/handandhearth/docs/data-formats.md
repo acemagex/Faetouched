@@ -1,0 +1,160 @@
+---
+title: "Hand and Hearth Data Formats: Stations & Processes"
+summary: "The JSON files that say what a station's slots share and what happens to the work in them: every key, its limits, and how to add one of each."
+kind: reference
+status: active
+updated: 2026-12-23
+covers:
+  - suite/handandhearth/schemas/**
+  - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/data/**
+  - suite/handandhearth/src/main/resources/data/handandhearth/handandhearth/**
+depends_on:
+  - suite/handandhearth/docs/core.md
+---
+
+# Hand and Hearth's Data Files
+
+| Kind | Path | Says |
+|---|---|---|
+| Station | `data/<namespace>/handandhearth/station/<path>.json` | What the slots of one block share. Its ID is the block's own |
+| Process | `data/<namespace>/handandhearth/process/<path>.json` | What happens to one kind of work, and at which stations |
+
+They load with the server's data packs and again at `/reload`, and Heddle sends them to every client, without the rules only the server runs (`is` and `run`). The log says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Hand and Hearth: process file mypack:moth refused: at: no station file mypack:frame has loaded`. A key that is not in these tables is refused, and so is a `null`. Write IDs with their namespace.
+
+**Numbers** have up to three decimals and are at most 1,000,000,000 either way. Changes are per tick of the station's clock, 20 a second. What the words mean and the order of a tick are in [the core](core.md).
+
+**Names** of readings, levels, pools, stages and doses are 1 to 32 of `a-z`, `0-9` and `_`. A reading, a level and a pool of one station never share a name.
+
+**Conditions.** Either file may carry NeoForge's `neoforge:conditions`. When one does not hold, the file is passed over in silence.
+
+`/handandhearth list` shows what the server holds.
+
+## A Station
+
+<!-- schema: hearth_station -->
+```json
+{
+  "format": 1,
+  "clock": "game",
+  "readings": {
+    "rain": { "is": { "type": "if", "condition": { "type": "predicate", "predicate": { "condition": "minecraft:weather_check", "raining": true } }, "then": 1, "else": 0 }, "away": 0 }
+  },
+  "pools": {
+    "leaves": { "holds": 96000 },
+    "fuel": { "holds": 8000, "drains": 1 }
+  },
+  "levels": {
+    "heat": {
+      "starts": 20,
+      "rises": 2,
+      "falls": 0.5,
+      "towards": [
+        { "to": 900, "when": { "fuel": "any", "rain": "none" } },
+        { "to": 20 }
+      ]
+    }
+  }
+}
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `format` | The format the file is written in | 1; required |
+| `clock` | What its time is counted by | `game` (default) or `day` |
+| `readings` | Numbers taken from the surroundings at each look | Up to 16 |
+| `is` | What it reads: a quantity of Heddle's, asked with the station's place | Required |
+| `only` | It counts by day or by night alone, and is 0 otherwise | `day`, `night`; on the `day` clock only |
+| `away` | What it counts as with nobody there | Default: as last seen |
+| `pools` | Stocks the slots share | Up to 16 |
+| `holds` | How much fits | Above 0; required |
+| `drains` | What it loses by itself, while there is any | Default 0 |
+| `levels` | Numbers that move by themselves | Up to 16 |
+| `starts` | Where a new station's level stands | Default 0 |
+| `rises`, `falls` | How far it moves a tick, each way | 0 or more, not both 0; required |
+| `towards` | Where it goes: the first line that holds | 1 to 16 lines; required |
+| `to` | A number, or the name of a reading | Required |
+| `when` | What must hold for the line: see below | Readings and pools only |
+
+**A `when`** names readings, levels or pools, up to 16, and says where each must stand: `any` is more than 0, `none` is exactly 0, and `{ "min": 3, "max": 9 }` is from the one to the other, both included; either may be left out. All of them must hold.
+
+A line after one with no `when` is never reached, and is refused.
+
+## A Process
+
+<!-- schema: hearth_process -->
+```json
+{
+  "format": 1,
+  "at": ["mypack:moth_frame"],
+  "takes": "mypack:moth_egg",
+  "away": 168000,
+  "stages": [
+    {
+      "name": "egg",
+      "doses": [{ "name": "age", "gains": 1, "right": { "min": 2400 } }],
+      "goes": { "right": "worm" }
+    },
+    {
+      "name": "worm",
+      "doses": [
+        { "name": "food", "gains": 1, "eats": "leaves", "right": { "min": 6000 } },
+        { "name": "hunger", "gains": [{ "add": 1, "short_of": "leaves" }], "right": { "max": 4800 } }
+      ],
+      "goes": { "right": "cocoon", "too_much": "dead" },
+      "lift": { "too_little": "refused" }
+    },
+    { "name": "cocoon", "lift": { "right": { "item": "minecraft:string", "count": 3 } } },
+    { "name": "dead", "lift": { "right": { "item": "minecraft:string" } } }
+  ]
+}
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `format` | The format the file is written in | 1; required |
+| `at` | The stations it runs on | 1 to 64 IDs; required |
+| `takes` | What a hand lays down to start it: an item, or `#` and a tag. Without it, the process starts by itself in every empty slot, and is the only one its stations have | Optional |
+| `away` | With nobody there it goes on, or stands still, or goes on for so many ticks | `goes_on` (default), `waits`, or 1 to 6,307,200,000 |
+| `spoils_away` | With nobody there a dose may go over its window. Otherwise it stops halfway through it | Default false |
+| `stages` | What the work goes through; it starts in the first | 1 to 64; required |
+
+An item starts the process that names it, before one that names a tag it is in. Two tags may overlap: the first process by ID goes. Two processes that take the same at one station are refused.
+
+### A Stage
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `name` | Its name | Required |
+| `doses` | What gathers in the slot during it | Up to 16; default none |
+| `goes` | The stage it enters by itself once its doses are `right`, or `too_much` | A later stage |
+| `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |
+
+### A Dose
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `name` | Its name | Required |
+| `gains` | What it gains a tick: one number, or up to 16 lines, of which all that hold add up | Default nothing |
+| `add` | What a line adds; below 0 it takes away | Required |
+| `when` | What must hold for the line | Readings, levels and pools |
+| `short_of` | The line holds only in a tick in which this slot found too little in that pool | A pool another dose of this stage eats |
+| `eats` | The pool it takes what it gains from. Its lines cannot be below 0 or use `short_of` | A pool of the station |
+| `right` | Its window, both ends included | `min`, `max` or both; default: always right |
+| `most` | Where it stops | Above 0; default 1,000,000,000 |
+| `carries` | It goes on from what the slot had under this name in the stage before | Default false |
+
+### What Lifting Gives
+
+| Value | Means |
+|---|---|
+| `"piece"` | The half-worked piece, which remembers its stage and its doses |
+| `"refused"` | It cannot be taken now |
+| `{ "item": ..., "count": ..., "then": ..., "run": ... }` | That item, 1 to 64 of it (default 1). With `then`, the slot stays and starts over from that stage. `run` is what Heddle does with the item: any outcome |
+
+A key of `lift` or `goes` for a way the stage can never stand is refused: `too_little` needs a dose with a `min` above 0, and `too_much` one with a `max` below its `most`. So is a `goes` by `right` where the stage is right from the start: no dose has a `min` above 0, and none that `carries` has a `max`.
+
+## To Add One
+
+**A station:** give the block's ID a station file. **A process:** write the file, name its stations in `at`, and use only the readings, levels and pools those stations have. Run `/reload` and read the log.
+
+The jar ships two stations and two processes, `trial_*`, that no block uses. They are placeholders for the server rows.
