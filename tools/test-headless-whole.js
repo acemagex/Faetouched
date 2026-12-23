@@ -350,12 +350,12 @@ cp.spawnSync = (cmd, args, o) => {
       const scratch = tmp();
       const pidFile = path.join(scratch, 'slots', 'grandchild.txt');
       const code = `const g=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',detached:process.platform==='win32'});require('fs').writeFileSync(process.argv[1],String(g.pid));setInterval(()=>{},1000)`;
-      const c = start(scratch, ['--what', by, '--minutes', by === 'time' ? '0.05' : '5', '--', process.execPath, '-e', code, pidFile]);
+      const c = start(scratch, ['--what', by, '--minutes', by === 'time' ? '0.2' : '5', '--', process.execPath, '-e', code, pidFile]);
       await until('the command runs', () => fs.existsSync(pidFile) && fs.readFileSync(pidFile, 'utf8'));
       const grandchild = Number(fs.readFileSync(pidFile, 'utf8'));
       if (by === 'file') fs.writeFileSync(/create (.*\.stop)\)/.exec(c.text)[1], '');
       assert.strictEqual(await c.done, 1, c.text);
-      once(c.text, by === 'time' ? /LET GO .* its 0\.05 min are over/g : /LET GO .* its stop file appeared/g);
+      once(c.text, by === 'time' ? /LET GO .* its 0\.2 min are over/g : /LET GO .* its stop file appeared/g);
       assert.throws(() => process.kill(grandchild, 0), 'what the command started has ended');
       assert.deepStrictEqual(fs.readdirSync(path.join(scratch, 'slots')).filter((f) => /lock|build|stop/.test(f)), []);
     }

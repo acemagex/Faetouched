@@ -57,6 +57,7 @@ const BUILD_ENV = 'FAETOUCHED_BUILD_SLOT'; // set while this process holds a bui
 const BUILD_MARKER = 'faetouched.build'; // -Dfaetouched.build=<slot> on every Gradle a build slot starts
 const SCRATCH_MARKER = '.faetouched-headless'; // headless-test.js's: only a folder it made holds slots
 const MUTEX_STALE_MS = 60000;
+const BUSY_CODES = ['EPERM', 'EACCES', 'EBUSY']; // what Windows answers while another process deletes or scans a file
 const BROKEN_MS = 10000; // a lock or ticket unreadable for this long was left by a process killed while writing it
 const POLL_MS = 5000;
 const SETTINGS = 'settings.json';
@@ -290,8 +291,9 @@ function withMutex(scratch, fn, deps = {}) {
       fs.writeFileSync(file, `${JSON.stringify({ pid: process.pid, mark, at: now() })}\n`, { flag: 'wx' });
       break;
     } catch (e) {
-      // Windows answers EPERM for a moment while another process removes the file.
-      if (['EPERM', 'EACCES', 'EBUSY'].includes(e.code) && now() - started < 10000) {
+      // Windows answers EPERM for a moment while another process removes the file: retried as long as a held mutex is
+      // (it ended a client run that had queued for 15 minutes, 2026-12-23).
+      if (BUSY_CODES.includes(e.code) && now() - started <= 2 * MUTEX_STALE_MS) {
         spinWait(25);
         continue;
       }
@@ -321,14 +323,16 @@ function withMutex(scratch, fn, deps = {}) {
   try {
     return fn();
   } finally {
-    const held = (() => {
+    // Retried too: a mutex left behind would hold everyone up until it counts as stale.
+    for (let tries = 0; tries < 40; tries++) {
       try {
-        return JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (JSON.parse(fs.readFileSync(file, 'utf8')).mark === mark) fs.rmSync(file, { force: true });
+        break;
       } catch (e) {
-        return null;
+        if (!BUSY_CODES.includes(e.code)) break; // gone, or another's
+        spinWait(25);
       }
-    })();
-    if (held && held.mark === mark) fs.rmSync(file, { force: true });
+    }
   }
 }
 
