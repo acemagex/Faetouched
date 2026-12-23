@@ -3,7 +3,7 @@ title: "Lessons: KubeJS 7 & Rhino"
 summary: "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - "minecraft/kubejs/**"
   - "prototypes/**/kubejs/**"
@@ -39,3 +39,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - KubeJS's class filter also refuses `net.neoforged.fml.LogicalSide`, and a refused `Java.loadClass` inside a test's `run` errors the test: pass an enum parameter by its name as a string, which KubeJS converts (K1 passes `'server'`). (2026-12-09, B-124's module K)
 - KubeJS 7's `event.cancel()`, `event.success()` and `event.exit()` end a handler by throwing `EventExit`: inside the script's own `try`/`catch` the catch swallows it, so the click isn't cancelled and a false failure is logged (the showcase's handlers, 20 times under the author's hand, unseen by headless tests). Call the exit outside the `try`, or rethrow it. The opposite also bites: a KubeJS converter that refuses a value (a wrong argument to a wrapped parameter) throws `KubeRuntimeException`, which a script's `try`/`catch` does not catch (Rhino's own conversion refusals are caught), so in the test world it stalled the runner and the later tests never started (B-120). (2026-12-08)
 - Rhino scripts can't call `getClass()` on a Java object ("Cannot find function getClass", E1 in game), and the headless tool still says its commands ran: read the `[testworld]` line, not only the PASS rows. To ask for a class use `obj instanceof Java.loadClass(...)`. (2026-12-22)
+- In 1.21 a loot table entry of type `minecraft:loot_table` names its table in `value`; with the old `name` the whole table fails to load ("Couldn't parse element ... loot_table") and its block drops nothing. Beautify 2.0.2 ships 11 such tables (9 trellises, the hanging pot, the lamp jar); mended copies are in `minecraft/kubejs/data/beautify/loot_table/blocks/`, checked by `tools/test-loot-tables.js`. Delete them when Beautify mends its own. (2026-12-23)
