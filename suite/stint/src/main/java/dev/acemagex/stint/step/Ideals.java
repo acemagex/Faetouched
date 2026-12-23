@@ -56,22 +56,34 @@ public final class Ideals {
      * face, cell order).
      */
     public static List<Anchor.Face> sphere(final List<BlockPos> members, final List<VeinFaces.FaceRef> shell, final int grid, final int count) {
+        return sphere(members, shell, grid, count, 0);
+    }
+
+    /** The same, its directions turned about the vertical by {@code turn} radians (0.15.0). */
+    public static List<Anchor.Face> sphere(final List<BlockPos> members, final List<VeinFaces.FaceRef> shell, final int grid, final int count, final double turn) {
         final List<Anchor.Face> cells = new ArrayList<>();
         for (final VeinFaces.FaceRef f : shell) {
             for (int cv = 0; cv < grid; cv++) for (int cu = 0; cu < grid; cu++) cells.add(VeinFaces.cell(f.pos(), f.face(), grid, cu, cv));
         }
         if (members.isEmpty()) return new ArrayList<>();
-        return onto(cells, centre(members), half(members), count);
+        return onto(cells, centre(members), half(members), count, turn);
     }
 
     /** The {@code count} lattice directions stretched by {@code half} round {@code centre}, each onto the nearest of {@code cells} not yet taken. */
     static List<Anchor.Face> onto(final List<Anchor.Face> cells, final Vec3 centre, final Vec3 half, final int count) {
+        return onto(cells, centre, half, count, 0);
+    }
+
+    static List<Anchor.Face> onto(final List<Anchor.Face> cells, final Vec3 centre, final Vec3 half, final int count, final double turn) {
+        final double cos = StrictMath.cos(turn);
+        final double sin = StrictMath.sin(turn);
         final List<Vec3> at = new ArrayList<>(cells.size());
         for (final Anchor.Face c : cells) at.add(c.world());
         final boolean[] taken = new boolean[cells.size()];
         final List<Anchor.Face> out = new ArrayList<>();
         for (int k = 0; k < count && out.size() < cells.size(); k++) {
-            final Vec3 d = direction(k, count);
+            final Vec3 e = direction(k, count);
+            final Vec3 d = new Vec3(e.x * cos - e.z * sin, e.y, e.x * sin + e.z * cos);
             final Vec3 want = centre.add(d.x * half.x, d.y * half.y, d.z * half.z);
             int best = -1;
             double bestD = Double.MAX_VALUE;

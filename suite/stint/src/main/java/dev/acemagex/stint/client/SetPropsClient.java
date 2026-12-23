@@ -111,10 +111,12 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
         final List<VeinFaces.FaceRef> faces = new ArrayList<>(VeinFaces.exposed(members, VeinFaces.full(mc.level)));
         faces.sort(Comparator.comparingDouble(f -> new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F).world().distanceToSqr(eye)));
         final List<PickVolume> volumes = new ArrayList<>();
+        // 0.15.0: with sounding, the attack button taps the rock
+        final PickInput input = o.step.shown().map(t -> t.getBoolean("sounding")).orElse(false) ? PickInput.click(PickButton.ATTACK, PickButton.USE) : PickInput.click(PickButton.USE);
         for (final VeinFaces.FaceRef f : faces) {
             if (!o.mine || volumes.size() >= Scene.MAX_PICKS) break;
             volumes.add(new PickVolume(SetPropsPicks.key(f.member(), f.face()), new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F), PropPose.DEFAULT,
-                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), PickInput.click(PickButton.USE)));
+                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), input));
         }
         o.volumes = volumes;
         o.builtAt = eye;

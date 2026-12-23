@@ -42,20 +42,40 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
     /** The state a prop is in once its last blow landed. */
     public static final String HOME = "driven";
 
-    private static final Set<String> KEYS = Set.of("props", "tool", "blows", "depth", "drive_ticks", "blow_sound", "pop_sound", "effect", "effect_at");
+    private static final Set<String> KEYS = Set.of("props", "tool", "blows", "depth", "drive_ticks", "blow_sound", "pop_sound", "effect", "effect_at", "wedge");
 
     /** {@code mines}: the block the striking hand's tool must be the right one for; empty: any hand. */
     public record Settings(String props, Optional<ResourceLocation> mines, int blows, double depth, int driveTicks, Optional<ResourceLocation> blowSound,
-                           Optional<ResourceLocation> popSound, Optional<ResourceLocation> effect, boolean effectAtCentre) { }
+                           Optional<ResourceLocation> popSound, Optional<ResourceLocation> effect, boolean effectAtCentre, Optional<Wedges.Settings> wedge) {
+        /** 0.8.0's settings: every prop alike, home by its blows. */
+        public Settings(final String props, final Optional<ResourceLocation> mines, final int blows, final double depth, final int driveTicks, final Optional<ResourceLocation> blowSound,
+                        final Optional<ResourceLocation> popSound, final Optional<ResourceLocation> effect, final boolean effectAtCentre) {
+            this(props, mines, blows, depth, driveTicks, blowSound, popSound, effect, effectAtCentre, Optional.empty());
+        }
+    }
 
-    /** How many blows each prop has taken, by its key. */
-    public record State(Map<String, Integer> blows) {
+    /**
+     * How many blows each prop has taken, by its key; and with a {@code wedge} (0.15.0, format 2) how the rock grips each,
+     * how tight each is, how many of the blows were good, and which props the rock strained at.
+     */
+    public record State(Map<String, Integer> blows, Map<String, Double> grips, Map<String, Double> tight, int good, List<String> strained) {
         public State {
             blows = Map.copyOf(blows);
+            grips = Map.copyOf(grips);
+            tight = Map.copyOf(tight);
+            strained = List.copyOf(strained);
+        }
+
+        public State(final Map<String, Integer> blows) {
+            this(blows, Map.of(), Map.of(), 0, List.of());
         }
 
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("blows", Map.of()).forGetter(State::blows)).apply(i, State::new));
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("blows", Map.of()).forGetter(State::blows),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("grips", Map.of()).forGetter(State::grips),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("tight", Map.of()).forGetter(State::tight),
+                Codec.INT.optionalFieldOf("good", 0).forGetter(State::good),
+                Codec.STRING.listOf().optionalFieldOf("strained", List.of()).forGetter(State::strained)).apply(i, State::new));
 
         int of(final String prop) {
             return blows.getOrDefault(prop, 0);
@@ -64,14 +84,39 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
         State struck(final String prop) {
             final Map<String, Integer> next = new TreeMap<>(blows);
             next.merge(prop, 1, Integer::sum);
-            return new State(next);
+            return new State(next, grips, tight, good, strained);
+        }
+
+        double tightness(final String prop) {
+            return tight.getOrDefault(prop, 0.0);
+        }
+
+        public int struck() {
+            return blows.values().stream().mapToInt(Integer::intValue).sum();
+        }
+
+        /** A blow on a wedge: tighter by its grip, and good or a strain by how tight it was beside {@code props}. */
+        State driven(final Wedges.Settings w, final String prop, final double grip, final java.util.Collection<String> props) {
+            final boolean ok = Wedges.good(w, tightness(prop), props.stream().map(this::tightness).toList());
+            final Map<String, Double> g = new TreeMap<>(grips);
+            g.put(prop, grip);
+            final Map<String, Double> t = new TreeMap<>(tight);
+            t.put(prop, tightness(prop) + grip);
+            final List<String> s = new java.util.ArrayList<>(strained);
+            if (!ok && !s.contains(prop)) s.add(prop);
+            return new State(struck(prop).blows, g, t, good + (ok ? 1 : 0), s);
         }
     }
 
-    /** One strike on a prop, by its key: server-only, from {@link HammerPicks}. */
-    public record Blow(String prop) { }
+    /** One strike on a prop, by its key, or a tap that only rings it (0.15.0): server-only, from {@link HammerPicks}. */
+    public record Blow(String prop, boolean tap) {
+        public Blow(final String prop) {
+            this(prop, false);
+        }
+    }
 
-    private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> new State(Map.of()));
+    // format 2 (0.15.0) adds optional fields: a format-1 state reads as it is
+    private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> new State(Map.of())).format(2).migrate(1, d -> d);
     private static final StreamCodec<RegistryFriendlyByteBuf, Blow> NO_WIRE = StreamCodec.of(
             (buf, c) -> { throw new UnsupportedOperationException("stint:hammer's blows are the server's own, never sent"); },
             buf -> { throw new UnsupportedOperationException("stint:hammer takes no act from a client"); });
@@ -81,8 +126,9 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
         try {
             final Json j = new Json("stint:hammer", in.json(), in.rules());
             j.only(KEYS);
+            if (j.has("wedge") && j.has("blows")) throw new IllegalArgumentException("stint:hammer: \"wedge\" says when a prop is home, so \"blows\" has no meaning beside it");
             return DataResult.success(new Settings(j.stepId("props"), tool("stint:hammer", in), j.integer("blows", 1, 1, 8), j.number("depth", 0.35, 0, 1), j.integer("drive_ticks", 8, 1, 40),
-                    j.id("blow_sound"), j.id("pop_sound"), j.id("effect"), j.oneOf("effect_at", "props", Set.of("props", "centre")).equals("centre")));
+                    j.id("blow_sound"), j.id("pop_sound"), j.id("effect"), j.oneOf("effect_at", "props", Set.of("props", "centre")).equals("centre"), Wedges.of(in)));
         } catch (final IllegalArgumentException ex) {
             return DataResult.error(ex::getMessage);
         }
@@ -126,7 +172,7 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
      * whatever a reload asks: the client offers no volume on it ({@code HammerClient}), so no blow could ever reach it.
      */
     static boolean home(final PropLine l, final State st, final Settings s) {
-        return l.state().equals(HOME) || st.of(l.key()) >= s.blows();
+        return l.state().equals(HOME) || (s.wedge().isPresent() ? Wedges.home(s.wedge().get(), st.tightness(l.key())) : st.of(l.key()) >= s.blows());
     }
 
     private static Optional<PropLine> prop(final StepContext<Settings, State> ctx, final String key) {
@@ -136,6 +182,7 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
     @Override
     public Optional<Component> mayAct(final StepContext<Settings, State> ctx, final Blow act) {
         if (prop(ctx, act.prop()).isEmpty()) return Optional.of(Component.translatable("stint.hammer.no_prop"));
+        if (act.tap()) return Optional.empty();
         final ItemStack held = ctx.player().map(p -> p.getMainHandItem()).orElse(ItemStack.EMPTY);
         if (mayStrike(ctx.settings().mines(), held)) return Optional.empty();
         return Optional.of(Component.translatable("stint.hammer.tool", BuiltInRegistries.BLOCK.get(ctx.settings().mines().orElseThrow()).getName()));
@@ -158,14 +205,26 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
             return;
         }
         final State st = ctx.state();
+        if (act.act().tap()) {
+            if (s.wedge().isEmpty()) return;
+            ctx.touch();
+            prop(ctx, key).ifPresent(l -> ring(ctx, s.wedge().get(), st.tightness(key), l.at()));
+            return;
+        }
         if (prop(ctx, key).filter(l -> home(l, st, s)).isPresent()) return;
-        final State next = st.struck(key);
+        final Optional<Wedges.Settings> w = s.wedge();
+        final State next = w.isEmpty() ? st.struck(key) : st.driven(w.get(), key, st.grips().getOrDefault(key, Wedges.grip(w.get(), ctx.level().random.nextDouble())),
+                ctx.props(s.props()).stream().map(PropLine::key).toList());
         ctx.state(next);
         ctx.touch();
-        final boolean home = next.of(key) >= s.blows();
-        final double sink = s.depth() / s.blows();
+        final boolean home = w.isEmpty() ? next.of(key) >= s.blows() : Wedges.home(w.get(), next.tightness(key));
+        final double sink = w.isEmpty() ? s.depth() / s.blows() : s.depth() * (Wedges.share(w.get(), next.tightness(key)) - Wedges.share(w.get(), st.tightness(key)));
         ctx.changeProp(s.props(), key, l -> l.changeTo(home ? HOME : "struck", Drive.sunk(l.pose(), sink), ctx.now(), s.driveTicks(), Ease.IN_CUBIC));
         prop(ctx, key).ifPresent(l -> sound(ctx, s.blowSound(), l.at()));
+        if (w.isPresent()) prop(ctx, key).ifPresent(l -> {
+            if (next.good() == st.good()) sound(ctx, Optional.of(w.get().strain()), l.at());
+            else ring(ctx, w.get(), next.tightness(key), l.at());
+        });
         if (ctx.props(s.props()).stream().allMatch(l -> home(l, next, s))) finish(ctx, s.driveTicks());
     }
 
@@ -192,15 +251,24 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
         final List<Anchor> at = Drive.effectAnchors(ctx, props, s.effectAtCentre());
         Drive.split(ctx, s.props(), props, s.effect(), at);
         sound(ctx, s.popSound(), at.isEmpty() ? null : at.get(0));
-        ctx.pass(1);
+        ctx.pass(s.wedge().isEmpty() ? 1 : Wedges.score(ctx.state().good(), ctx.state().struck()));
+    }
+
+    /** A wedge's ring, as high as it is tight: all anyone is told of its tightness. */
+    private static void ring(final StepContext<Settings, State> ctx, final Wedges.Settings w, final double tight, final Anchor at) {
+        sound(ctx, Optional.of(w.ring()), at, Wedges.pitch(w, tight));
     }
 
     private static void sound(final StepContext<Settings, State> ctx, final Optional<ResourceLocation> sound, final Anchor at) {
+        sound(ctx, sound, at, 1F);
+    }
+
+    private static void sound(final StepContext<Settings, State> ctx, final Optional<ResourceLocation> sound, final Anchor at, final float pitch) {
         if (!(at instanceof Anchor.Face f)) return;
         sound.flatMap(BuiltInRegistries.SOUND_EVENT::getOptional).ifPresent(snd -> {
             final Vec3 w = f.world();
-            ctx.level().playSound(null, w.x, w.y, w.z, snd, SoundSource.BLOCKS, 1F, 1F);
-            if (dev.acemagex.stint.Stint.TEST) TEST_SOUNDS.add(ctx.record().identity().asKey() + " " + snd.getLocation());
+            ctx.level().playSound(null, w.x, w.y, w.z, snd, SoundSource.BLOCKS, 1F, pitch);
+            if (dev.acemagex.stint.Stint.TEST) TEST_SOUNDS.add(ctx.record().identity().asKey() + " " + snd.getLocation() + (pitch == 1F ? "" : " " + pitch));
         });
     }
 
@@ -212,6 +280,13 @@ public final class HammerStep implements StepType<HammerStep.Settings, HammerSte
     public Optional<CompoundTag> shown(final StepContext<Settings, State> ctx) {
         final CompoundTag t = new CompoundTag();
         t.putString("props", ctx.settings().props());
+        // 0.15.0: that they may be tapped, and where the rock strained; never a grip or a tightness
+        if (ctx.settings().wedge().isPresent()) {
+            t.putBoolean("wedge", true);
+            final net.minecraft.nbt.ListTag strained = new net.minecraft.nbt.ListTag();
+            for (final String k : ctx.state().strained()) strained.add(net.minecraft.nbt.StringTag.valueOf(k));
+            t.put("strained", strained);
+        }
         return Optional.of(t);
     }
 }

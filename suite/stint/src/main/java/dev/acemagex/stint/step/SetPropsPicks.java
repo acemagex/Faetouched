@@ -1,6 +1,7 @@
 package dev.acemagex.stint.step;
 
 import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickEvent;
 import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.PickPhase;
@@ -42,7 +43,7 @@ public final class SetPropsPicks implements PickHandler {
         final Optional<String> step = openStep(rec.get());
         if (step.isEmpty()) return;
         final Place p = place.get();
-        final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), new SetProps.Place(p.pos, p.face, p.u, p.v));
+        final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), new SetProps.Place(p.pos, p.face, p.u, p.v, r.button() == PickButton.ATTACK));
         if (res instanceof ActResult.Refused no) player.displayClientMessage(no.reason(), true);
     }
 

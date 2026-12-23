@@ -35,6 +35,7 @@ Four step types on Stint's shelf, for ores and anything shaped like them. Each t
 | `score` (0.3.0) | `"set"` | The step's score: `"set"`, 1 once complete (0.2.0's meaning); `"accuracy"`, the mean of its props' accuracy over the count wanted |
 | `accuracy_radius` (0.3.0) | 1 | Blocks from an ideal place at which a prop's accuracy falls to 0, 0.05 to 8 |
 | `layout` (0.8.0) | `"spread"` | Where the ideal places lie: `"spread"`, as far apart over the open faces as they allow; `"sphere"`, evenly round the whole target's outer shell, buried faces included, whatever is dug. A prop still goes on an open face only: an ideal place under rock is reached by digging |
+| `sounding` (0.15.0) | none | Hides the ideal places, to be found by tapping: [a vein by ear](data-formats-veins-ear.md) |
 
 A refusal says why: the face is buried (a full block or another member beside it), too close to another, too far from the last over the faces, not part of it. Before the step begins, a vein whose exposed faces cannot take `count` props at the spacing refuses it ("uncover more of it"), so nothing is drawn; under `"lenient"` placement the check needs only free cells.
 

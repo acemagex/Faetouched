@@ -96,5 +96,7 @@
   { "id": "craft-side", "cmd": "stint test row craft-side", "waitFor": "\\[stint-test\\] craft-side ok", "failOn": "\\[stint-test\\] craft-side FAIL", "timeoutMin": 2 },
   { "id": "craft-tall", "watches": ["stint/results-only-whole"], "cmd": "stint test row craft-tall", "waitFor": "\\[stint-test\\] craft-tall ok", "failOn": "\\[stint-test\\] craft-tall FAIL", "timeoutMin": 2 },
   { "id": "craft-reset", "watches": ["stint/results-only-whole", "stint/paying-ends-its-own"], "cmd": "stint test row craft-reset", "waitFor": "\\[stint-test\\] craft-reset ok", "failOn": "\\[stint-test\\] craft-reset FAIL", "timeoutMin": 2 },
-  { "id": "craft-session", "watches": ["stint_target.session.idle_ticks", "stint_target.session.max_distance"], "cmd": "stint test row craft-session", "waitFor": "\\[stint-test\\] craft-session ok", "failOn": "\\[stint-test\\] craft-session FAIL", "timeoutMin": 2 }
+  { "id": "craft-session", "watches": ["stint_target.session.idle_ticks", "stint_target.session.max_distance"], "cmd": "stint test row craft-session", "waitFor": "\\[stint-test\\] craft-session ok", "failOn": "\\[stint-test\\] craft-session FAIL", "timeoutMin": 2 },
+  { "id": "ear-sound", "watches": ["stint_sequence.$defs.set_props.sounding", "stint/flaws-kept-secret"], "cmd": "stint test row ear-sound", "waitFor": "\\[stint-test\\] ear-sound ok", "failOn": "\\[stint-test\\] ear-sound FAIL", "timeoutMin": 2 },
+  { "id": "ear-wedge", "watches": ["stint_sequence.$defs.hammer.wedge"], "cmd": "stint test row ear-wedge", "waitFor": "\\[stint-test\\] ear-wedge ok", "failOn": "\\[stint-test\\] ear-wedge FAIL", "timeoutMin": 2 }
 ]

@@ -54,7 +54,7 @@ final class VeinRows {
             case "vein-clock" -> clock(level, row);
             case "vein-clock-kept" -> clockKept(level, row);
             default -> {
-                return FinishRows.run(level, row) || SpreadRows.run(level, row);
+                return FinishRows.run(level, row) || SpreadRows.run(level, row) || EarRows.run(level, row);
             }
         }
         return true;

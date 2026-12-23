@@ -38,6 +38,8 @@ Packs can define distinct sequences per ore or tier. The established two-tier re
   5. **Manual hammering (`stint:hammer`, `0.8.0`):** Each placed spike is driven flush into the vein by hand in animated blows (for example, 3 strikes per spike). Configuring `ended_by` on the prior step lets players start hammering early, closing the prior step with its current score after one warning.
   6. **Lit-web progressive `finish` (`0.11.0`):** On the final hammer blow, a light pulse travels along the web and breaks each vein block one by one in the order the light reaches it, running the yield per block. If the server stops or a chunk unloads mid-finish, remaining blocks stay intact and nothing is lost or double-paid.
 
+- **By ear (Stint `0.15.0`):** the same vein with its ideal places hidden. The player taps the rock and goes by its sound to set the spikes, then drives them evenly by their ring ([data-formats-veins-ear.md](data-formats-veins-ear.md)).
+
 Legacy step types (`stint:beat` timed-input streaks, `stint:drive` automatic staggered choreography, and `stint:recall` on web notches) remain supported in Stint for backwards compatibility and alternate ore designs.
 
 ## Higher-Tier Sequence Clocks

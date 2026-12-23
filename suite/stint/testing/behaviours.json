@@ -279,6 +279,11 @@
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "flaws-kept-secret",
+      "says": "no client is sent where a hidden flaw is, nor how near a prop came to one",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
     }
   ]
 }
