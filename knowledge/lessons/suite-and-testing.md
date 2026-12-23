@@ -3,7 +3,7 @@ title: "Lessons: Suite Builds & Headless Testing"
 summary: "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/**
   - fixes/**
@@ -31,4 +31,10 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 - **Read every non-pass row in `report.md` beside `--extra-mod`:** Dropping a mod and supplying a newly built jar via `--extra-mod` puts that mod's IDs under `"From mods left out of this run (not checked)"` (status `look`, not `FAIL`), hiding missing `ignoreIds` / `modNames` entries in `tools/headless-test.json` until merged. Always register new suite IDs in both `tools/headless-test.d/<mod>.json` and `reference/dumps/extra-ids-<mod>.txt`. (2026-12-12, 2026-12-16)
 - **Never install jars while headless slots are active or waiting:** `headless-test.js` snapshots jar names before waiting for a slot and copies them after; replacing a jar mid-wait fails queued runs with `ENOENT`. Check `node tools/headless-test.js slots` (and running start times) before installing. (2026-12-12, 2026-12-13)
 - **Re-run all downstream mutant suites after shared library changes:** Refactoring a shared library (`heddle`, `qualia`) can silently break mutant patch targets in downstream mods (`knack-mutants.js`, `stint-mutants.js`) without `suite.js check` noticing. Always rebuild clean jars after deliberate fault tests, and verify a faulted jar actually differs from the clean jar before accepting a fault check. (2026-12-12, 2026-12-13)
+- `goalSelector.removeAllGoals` leaves the flags of running goals locked, so goals added after it never start: stop each running goal first. (2026-12-22)
+- `EntityLeaveLevelEvent` can come with no join after it: let go of all a creature held when it leaves, and count on nothing later to do it. (2026-12-22)
+- Way-finding (1.21.1): `createPath` gives a partial path for a goal it cannot reach, so ask `path.canReach()`; and it gives back the path the creature is on when it was last asked for the same goal, even if a mod has since laid another with `moveTo(Path)`: call `stop()` before asking anew (read in the source by a reviewer). (2026-12-22)
+- A creature run by Instinct thinks every tenth tick with no player within 64 blocks: a server row that looks sooner needs a stand-in player near by, or it fails at a thing that works (row `box`). (2026-12-22)
+- Plant a fault for each test before trusting it: some of Instinct's first tests passed with their rule taken out, because another check on the way hid it (`LineTest`'s low roof). (2026-12-22)
+- `node tools/verify.js` passes with merge conflict markers in a Knowledge page: a script that merges must stop on `git diff --name-only --diff-filter=U`. (2026-12-22)
 - **Isolate parallel test-world state & scope `where-said.js`:** Key shared test logs by record/scene so parallel test-world rows cannot mix output, and fence/drain dry-ground test pads against flat-world water. Remember `tools/where-said.js` scans `knowledge/` and rules only — also run `git grep` across `suite/` and `minecraft/kubejs/` on renames. (2026-12-13)

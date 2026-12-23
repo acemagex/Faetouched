@@ -57,7 +57,7 @@ public final class Minds {
     /** Those that got a mind since the last tick. */
     private final List<Mob> arrived = new ArrayList<>();
 
-    private final Supplier<AttachmentType<Look>> looks;
+    final Supplier<AttachmentType<Look>> looks;
 
     public Minds(final Supplier<AttachmentType<Kept>> kept, final Supplier<AttachmentType<Look>> looks) {
         this.kept = kept;

@@ -161,6 +161,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Look.java"
     },
     {
+      "name": "box-loaded",
+      "says": "a creature loaded under a roof takes the highest box that fits there",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Look.java"
+    },
+    {
       "name": "low-is-no-wall",
       "says": "under a roof that its low box fits a creature is not walled in",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
