@@ -45,7 +45,8 @@ import org.joml.Matrix4f;
 /**
  * Drawing the shown scenes (H5's props, H6's drawings; api-sketch-0.10.md, section 7): once a frame at
  * {@code AFTER_BLOCK_ENTITIES}, props and bodies through the cue's buffer path ({@code cue_draw}), then
- * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), then the hover outline. A scene that throws stops drawing and picking for the session. Client thread only.
+ * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), then the hover outline. A prop that throws is left out by itself; a scene that
+ * throws otherwise stops at its target until it is removed (0.24.1). Client thread only.
  * Internal.
  */
 final class SceneDraw {
@@ -156,9 +157,7 @@ final class SceneDraw {
         for (final SceneService.Shown s : scenes.live()) if (frames.inLevel(s.scene.target())) here.add(s);
         final List<Laid> laid = new ArrayList<>();
         for (final SceneService.Shown s : here) {
-            guarded(pose, s, () -> {
-                for (final PropLine p : s.scene.props()) drawProp(mc, pose, base, frames, s, p, cam, now, propReach);
-            });
+            s.drawProps(pose, base, (p, to) -> drawProp(mc, pose, to, frames, s, p, cam, now, propReach));
             for (final Drawing d : s.drawingsNow()) laid.add(new Laid(s, d));
         }
         // 0.13.0: bodies of cells, solid, drawn as far as props are; a body's failure stops that body alone. Before the
@@ -243,18 +242,17 @@ final class SceneDraw {
         return own;
     }
 
-    /** Runs a part of a scene's drawing, unless the scene has failed; a failure stops the scene's ID for the session. */
+    /** Runs a part of a scene's drawing, unless the scene has failed; a failure stops the scene at its target. */
     private void guarded(final PoseStack pose, final SceneService.Shown s, final Runnable part) {
-        if (scenes.failed(s.id)) return;
+        if (s.failed) return;
         final PoseStack.Pose outside = pose.last();
         pose.pushPose();
         try {
             part.run();
         } catch (final RuntimeException e) {
-            scenes.fail(s.id, "drawing", e);
+            scenes.fail(s.id, s.scene.target(), "drawing", e);
         } finally {
-            // back to the depth it had, whatever a renderer that threw left pushed: the level renderer checks the stack is empty
-            while (pose.last() != outside && !pose.clear()) pose.popPose();
+            SceneService.back(pose, outside);
         }
     }
 
@@ -277,7 +275,7 @@ final class SceneDraw {
             final PoseStack.Pose outside = pose.last();
             pose.pushPose();
             try {
-                for (final PropLine p : s.scene.props()) drawProp(mc, pose, out, frames, s, p, cam, now, propReach);
+                s.drawProps(pose, out, (p, to) -> drawProp(mc, pose, to, frames, s, p, cam, now, propReach));
                 for (final Drawing d : s.drawingsNow()) drawDrawing(pose, out, frames, s, d, cam, now, reach);
                 for (final BodyState b : s.bodies.values()) {
                     if (!b.live || b.failed || b.mesh == null) continue;
@@ -292,20 +290,21 @@ final class SceneDraw {
                     pose.popPose();
                 }
             } catch (final RuntimeException e) {
-                scenes.fail(s.id, "drawing", e);
+                scenes.fail(s.id, s.scene.target(), "drawing", e);
             } finally {
-                while (pose.last() != outside && !pose.clear()) pose.popPose();
+                SceneService.back(pose, outside);
             }
         }
     }
 
     // ---------------------------------------------------------------- props
 
-    private void drawProp(final Minecraft mc, final PoseStack pose, final MultiBufferSource base, final ClientFrames frames, final SceneService.Shown s,
+    /** Whether there was anything to draw. */
+    private boolean drawProp(final Minecraft mc, final PoseStack pose, final MultiBufferSource base, final ClientFrames frames, final SceneService.Shown s,
                           final PropLine p, final Vec3 cam, final double now, final double reach) {
-        if (p.entity().isPresent() || p.alpha() <= 0) return;   // a backing entity's renderer draws it; alpha 0 is picked only
+        if (p.entity().isPresent() || p.alpha() <= 0) return false;   // a backing entity's renderer draws it; alpha 0 is picked only
         final Optional<AnchorFrame.Frame> anchor = frames.frame(s.scene.target(), p.at());
-        if (anchor.isEmpty() || anchor.get().origin().distanceToSqr(cam) > reach * reach) return;
+        if (anchor.isEmpty() || anchor.get().origin().distanceToSqr(cam) > reach * reach) return false;
         final PropPose.Between at = p.move().map(m -> m.at(p.pose(), now)).orElse(PropPose.Between.of(p.pose()));
         final AnchorFrame.Frame posed = AnchorFrames.posed(anchor.get(), at.offset(), at.rotation());
         final int light = light(frames, s.scene.target(), p.at(), anchor.get());
@@ -317,14 +316,15 @@ final class SceneDraw {
             pose.mulPose(posed.rotation());
             pose.scale(at.scale(), at.scale(), at.scale());
             pose.translate(-at.pivot().x, -at.pivot().y, -at.pivot().z);
-            if (p.geo().isPresent() && hooks.geo().isPresent()) {
+            final Optional<GeoHook> geo = p.geo().flatMap(hooks::geo);
+            if (geo.isPresent()) {
                 final GeoHook.Draw draw = new GeoHook.Draw(new GeoKey(s.id, s.scene.target(), p.key()), p.geo().get(), p.state(), light, p.alpha(), frames.partial());
                 pose.pushPose();
                 try {
                     pose.translate(at.pivot().x, at.pivot().y, at.pivot().z);   // a GeckoLib model's origin, its floor centre, on the anchor
-                    if (hooks.geo().get().draw(pose, base, draw)) return;
+                    if (geo.get().draw(pose, base, draw)) return true;
                 } catch (final RuntimeException | LinkageError e) {
-                    hooks.geoFailed(e);   // its block model is drawn instead from now on
+                    hooks.geoFailed(p.geo().get(), e);   // its block model is drawn instead from now on
                 } finally {
                     pose.popPose();
                 }
@@ -343,6 +343,7 @@ final class SceneDraw {
                             OverlayTexture.NO_OVERLAY, ModelData.EMPTY, type);
                 }
             }
+            return true;
         } finally {
             pose.popPose();
         }

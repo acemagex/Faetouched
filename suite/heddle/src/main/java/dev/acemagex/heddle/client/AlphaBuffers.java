@@ -61,6 +61,9 @@ final class AlphaBuffers {
         }
     }
 
+    /** Draws nothing at all: a prop's first drawing, to see whether it throws (0.24.1). */
+    static final MultiBufferSource NOWHERE = type -> AlphaBuffers.NOTHING;
+
     /** Takes vertices and draws nothing (glint on a ghost). */
     private static final VertexConsumer NOTHING = new VertexConsumer() {
         @Override
