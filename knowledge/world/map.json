@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 326,
-  "total_kb": 2048.6,
+  "doc_count": 327,
+  "total_kb": 2057.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1223,7 +1223,9 @@
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md"
+      ]
     },
     "knowledge/gameplay/professions/craft-designs.md": {
       "id": "knowledge/gameplay/professions/craft-designs.md",
@@ -1231,8 +1233,8 @@
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 8047,
+      "updated": "2026-12-23",
+      "bytes": 8072,
       "kb": 7.9,
       "depth": 2,
       "covers": [],
@@ -1248,6 +1250,7 @@
       "related_by": [
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
         "knowledge/gameplay/professions/golem-assessment.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
@@ -1255,6 +1258,28 @@
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
+    },
+    "knowledge/gameplay/professions/felling-by-the-lean.md": {
+      "id": "knowledge/gameplay/professions/felling-by-the-lean.md",
+      "title": "Felling by the Lean (Notch, Back Cut, Wedges)",
+      "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 8038,
+      "kb": 7.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/pollard/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/vein-by-ear.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/professions/golem-assessment.md": {
       "id": "knowledge/gameplay/professions/golem-assessment.md",
@@ -1285,9 +1310,9 @@
       "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 4566,
-      "kb": 4.5,
+      "updated": "2026-12-23",
+      "bytes": 4749,
+      "kb": 4.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1376,6 +1401,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -1587,12 +1613,12 @@
     "knowledge/gameplay/suite-roadmap/deferred-and-compat.md": {
       "id": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas.",
+      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6967,
-      "kb": 6.8,
+      "updated": "2026-12-23",
+      "bytes": 6858,
+      "kb": 6.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2120,8 +2146,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 10879,
-      "kb": 10.6,
+      "bytes": 11163,
+      "kb": 10.9,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2376,8 +2402,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 12308,
-      "kb": 12,
+      "bytes": 12716,
+      "kb": 12.4,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2449,7 +2475,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7686,
+      "bytes": 7690,
       "kb": 7.5,
       "depth": 1,
       "covers": [],
@@ -2670,8 +2696,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9171,
-      "kb": 9,
+      "bytes": 9641,
+      "kb": 9.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
