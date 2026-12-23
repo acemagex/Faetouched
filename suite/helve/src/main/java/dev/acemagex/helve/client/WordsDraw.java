@@ -27,8 +27,8 @@ final class WordsDraw {
     /** Blocks to a GUI pixel for words in the world. */
     private static final float SCALE = 0.009F;
     private static final int WORLD_ROOM = 130;
-    /** How far words in the world stand nearer to the player than their part, so that the part next to it doesn't hide them. */
-    private static final double NEARER = 0.4;
+    /** Words in the world are drawn this share of the way to their part and as much smaller: they look the same, and the part next to it can't hide them. */
+    private static final float NEARER = 0.5F;
 
     private final ClientSurfaces surfaces;
     private final Looking looking;
@@ -87,9 +87,10 @@ final class WordsDraw {
         // A tall part's words hang at the player's eye rather than at its middle.
         final double y = box.get().getYsize() < 0.5 ? middle.y : Mth.clamp(eye.y - 0.1, box.get().minY, box.get().maxY);
         final PoseStack poses = new PoseStack();
+        poses.scale(NEARER, NEARER, NEARER);
         poses.translate(middle.x - eye.x, y - eye.y, middle.z - eye.z);
         poses.mulPose(e.getCamera().rotation());
-        poses.translate(Math.max(box.get().getXsize(), box.get().getZsize()) / 2 + 0.12, 0, NEARER);
+        poses.translate(Math.max(box.get().getXsize(), box.get().getZsize()) / 2 + 0.12, 0, 0.1);
         poses.scale(SCALE, -SCALE, SCALE);
         final MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         final int top = -rows.size() * WordBox.ROW / 2;
