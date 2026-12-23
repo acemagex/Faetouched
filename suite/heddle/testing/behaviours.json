@@ -5,6 +5,8 @@
     { "name": "forged-chip-refused", "says": "a chip a player could not have made (at a covered face, outside the grid, out of reach) is refused and the server's grid is left as it was", "file": "heddle/src/main/java/dev/acemagex/heddle/api/CellReplay.java" },
     { "name": "carved-collision", "says": "a carved block's collision shape is its cells, so an entity falls through a carved column and stands on a solid half", "file": "heddle/src/main/java/dev/acemagex/heddle/scene/TestWorkpiece.java" },
     { "name": "watch-unloads", "says": "a watched zone's chunks unload once nothing else holds them, and the watch does not bring them back", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" },
-    { "name": "watch-catches-up", "says": "a change made in a watched zone while it was unloaded is told to the holder once it loads again", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" }
+    { "name": "watch-catches-up", "says": "a change made in a watched zone while it was unloaded is told to the holder once it loads again", "file": "heddle/src/main/java/dev/acemagex/heddle/zone/ZoneWatchesImpl.java" },
+    { "name": "single-block", "says": "two blocks of one kind side by side are two targets of heddle:block, and taking one away leaves the other", "file": "heddle/src/main/java/dev/acemagex/heddle/target/Kinds.java" },
+    { "name": "item-is", "says": "item_is answers for a real stack by ID and by tag, and an ID no item has is refused when read", "file": "heddle/src/main/java/dev/acemagex/heddle/rule/WorldRules.java" }
   ]
 }

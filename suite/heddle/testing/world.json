@@ -1,4 +1,6 @@
 [
   {"id":"watch-unloads","watches":["heddle/watch-unloads"],"cmd":"heddle test row watch-unloads","waitFor":"\\[heddle-test\\] watch-unloads ok","failOn":"\\[heddle-test\\] watch-unloads FAIL","timeoutMin":6},
-  {"id":"watch-catches-up","watches":["heddle/watch-catches-up"],"cmd":"heddle test row watch-catches-up","waitFor":"\\[heddle-test\\] watch-catches-up ok","failOn":"\\[heddle-test\\] watch-catches-up FAIL","timeoutMin":6}
+  {"id":"watch-catches-up","watches":["heddle/watch-catches-up"],"cmd":"heddle test row watch-catches-up","waitFor":"\\[heddle-test\\] watch-catches-up ok","failOn":"\\[heddle-test\\] watch-catches-up FAIL","timeoutMin":6},
+  {"id":"single-block","watches":["heddle/single-block"],"cmd":"heddle test row single-block","waitFor":"\\[heddle-test\\] single-block ok","failOn":"\\[heddle-test\\] single-block FAIL","timeoutMin":2},
+  {"id":"item-is","watches":["heddle/item-is"],"cmd":"heddle test row item-is","waitFor":"\\[heddle-test\\] item-is ok","failOn":"\\[heddle-test\\] item-is FAIL","timeoutMin":2}
 ]

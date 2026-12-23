@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "steps": [
+    {
+      "id": "mark",
+      "type": "stint:mark"
+    },
+    {
+      "id": "line",
+      "type": "stint:carve",
+      "settings": {
+        "resolution": 16,
+        "guide": {
+          "workpiece": true
+        },
+        "look": {
+          "guide_colour": 1,
+          "guide_color": 1
+        }
+      }
+    }
+  ]
+}

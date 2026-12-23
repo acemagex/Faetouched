@@ -1,5 +1,9 @@
 package dev.acemagex.qualia.look;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 /**
  * The texture route's arithmetic (api-sketch-0.6.md section 18 a, api-sketch-0.7.md section 3): {@code colourise},
  * {@code hue_shift} and, since 0.7.0, the multiply on ARGB pixels, pure, so plain JUnit checks it on arrays ({@code prototypes/qualia-tint-modes/recolour.js} measured the same
@@ -26,6 +30,9 @@ public final class Recolour {
             return this != MULTIPLY;
         }
     }
+
+    /** The modes' words, in the spelling the code keeps ({@code colorize} is read as {@code colourise}). */
+    public static final Set<String> MODES = Arrays.stream(Mode.values()).map(m -> m.id).collect(Collectors.toUnmodifiableSet());
 
     /** The middle grey that {@code colourise} maps to the entry's colour exactly: (128, 128, 128). */
     private static final double MIDDLE = 128.0 / 255.0;

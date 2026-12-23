@@ -24,7 +24,7 @@ node tools/doc-health.js               # Wiki lint report (oversized docs, stale
 | `technical/` | Scripting APIs (`scripting/`), Multiblocked2 (`mbd2/`), suite pack bridges (`suite-bridges/`), and 51 curated third-party mods (`mods/<group>/`) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 2–12 KB |
 | `generated/` | Auto-generated manifests (`mod-catalog.md`, `testpack-drop-lists.md`) written by `gen-docs-index.js` / `testpack-list.ps1` | Generated (`kind: generated`) | Generated |
 | `guides/` | Contributor & workflow how-to guides (git/PRs, testing, Blockbench, Cascadeur, NPCs, Structure Dev, Visualizer, refreshes, jars) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 3–12 KB |
-| `maintainer/` | Maintainer-local multi-agent tooling, routing, delegation, job board, mod scout (portable, excluded from Pages) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB) | 3–12 KB |
+| `maintainer/` | Maintainer-local multi-agent tooling, agents and models, delegation, job board, mod scout (portable, excluded from Pages) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB) | 3–12 KB |
 | `archive/` | Cold storage: archived proposals, set-aside designs, historical logs, v1 snapshots | Append-only, **never auto-loaded**, preserved publicly for history & `timeline.json` | Unlimited |
 
 ## Rules Every Doc Must Follow
