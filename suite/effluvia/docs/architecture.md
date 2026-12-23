@@ -18,7 +18,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 |---|---|
 | `api/` | `EffluviaApi.cloud(rising, tint, light)`, which makes a cloud block for a pack script to register, and its `CloudLook` |
 | `cloud/` | The block, its face hiding (`CloudFaces`) and the wakes it gives (`Wakes`) |
-| `engine/` | `CellAccess`: no Minecraft types, so an engine written against it runs in a plain test |
+| `engine/` | The [engine](engine.md) and `CellAccess`, which it works through: no Minecraft types, so it runs in a plain test |
 | `world/` | `CellAccess` over cloud blocks (`WorldCells`), and the chunk attachment (`GasTable`, `ChunkTables`) |
 | `client/` | The translucent layer and the tint of every registered cloud block |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
