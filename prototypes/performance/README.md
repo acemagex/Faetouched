@@ -73,6 +73,8 @@ node prototypes/performance/alternate.js alt-ranks1 --a fly-low --b fly-high
 
 `perfrecord.jar` alone in the `mods` folder records from the start of the game to its end, in a new folder under `local/perf/` in the game's folder. It stops by itself after three hours or 300 MB, opens no connection, and writes no name of a player, server or world and no position. Any of the analysis scripts takes that folder in place of a run's name. Take the jar out again afterwards.
 
+The jar sees only the game. `node prototypes/performance/run.js watch <label> <hours>`, started beforehand, logs free memory and the other programs beside it and then copies the recording to `<work>/runs/<label>`.
+
 ## Limits
 
 - Threads that share the processors decide much of what is measured here, so a run beside a build or a server is worth nothing.

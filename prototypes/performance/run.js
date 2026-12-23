@@ -2,6 +2,8 @@
 //
 //   node run.js copy                                   make (or renew) the scratch copy of the game: mods, configs, scripts, options
 //   node run.js <label> <scene file> [options] [+ <label> <scene file> [options]]...
+//   node run.js watch <label> <hours>                  beside the author's own game: waits for it, logs free memory and the other
+//                                                      programs until it ends, then copies its recording. Starts and stops nothing else.
 //
 //   --work <folder>      where the copy and the results live (env.js)
 //   --world <name>       copy worlds/<name> into saves/ before the start (each run gets a fresh copy)
@@ -36,7 +38,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clock = () => new Date().toLocaleTimeString('en-GB');
 const isClient = (p) => /assetIndex|gameDir|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd);
 const mine = (p) => p.cmd.includes('-Dfaetouched.perf=');
-const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq javaw.exe', '/NH'], { encoding: 'utf8' }).stdout || '').includes('javaw.exe');
+// another program's name is only for trying "watch" out: a javaw.exe of ours would make other sessions close their clients
+const GAME = process.env.FAETOUCHED_PERF_GAME || 'javaw.exe';
+const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq ' + GAME, '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes(GAME);
 
 function copy() {
   if (listJavaProcesses().some(mine)) env.fail('one of our clients is running');
@@ -234,9 +238,30 @@ async function one(o) {
   return !/author/.test(why);
 }
 
+/** The author plays with perfrecord.jar in their mods: the state of the computer beside it, since the jar only sees the game. */
+async function watch(label, hours) {
+  if (!/^[\w.-]+$/.test(label || '') || !(hours > 0 && hours <= 12)) env.fail('watch <label> <hours, at most 12>');
+  const recordings = path.join(env.main, 'minecraft/local/perf'), list = () => (fs.existsSync(recordings) ? fs.readdirSync(recordings) : []);
+  const before = new Set(list()), out = path.join(work, 'runs', label), end = Date.now() + hours * 3600000;
+  if (fs.existsSync(out)) env.fail(`runs/${label} is there already`);
+  console.log(`${clock()} waiting for the author's game, at most ${hours} h`);
+  while (!authorPlays()) { if (Date.now() > end) { console.log('no game in that time'); return; } await sleep(5000); }
+  fs.mkdirSync(out, { recursive: true });
+  const who = otherPrograms(path.join(out, 'programs.csv')), queue = machine(path.join(out, 'machine.csv'));
+  process.on('exit', () => { who.kill(); queue.kill(); });
+  console.log(`${clock()} the author's game runs`);
+  while (authorPlays() && Date.now() < end) await sleep(5000);
+  who.kill();
+  queue.kill();
+  const made = list().filter((d) => !before.has(d));
+  if (made.length) fs.cpSync(path.join(recordings, made[made.length - 1]), out, { recursive: true });
+  console.log(`${clock()} over; ${made.length} new recording(s)${made.length ? ', copied to runs/' + label : ': was perfrecord.jar in the mods folder?'}`);
+}
+
 (async () => {
   const argv = process.argv.slice(2);
   if (argv[0] === 'copy') return copy();
+  if (argv[0] === 'watch') return watch(argv[1], Number(argv[2] || 4));
   const runs = [[]];
   for (const a of argv) a === '+' ? runs.push([]) : runs[runs.length - 1].push(a);
   const all = runs.map(readOptions);
