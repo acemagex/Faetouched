@@ -1214,6 +1214,15 @@
       ],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, mobs, utility)."
     },
+    "instinct": {
+      "title": "Instinct",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: runs the behaviour of the pack's own creatures (the Leshy) from data files and scripts."
+    },
     "inventoryessentials": {
       "title": "Inventory Essentials",
       "tier": "full",
