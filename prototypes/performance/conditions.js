@@ -1,6 +1,7 @@
 // How the computer stood during each part of a run, and whether that part counts.
 //   node prototypes/performance/conditions.js <run> [run ...] [--phase name] [--all]
-//   node prototypes/performance/conditions.js --gate       is the computer fit for a timed run now? Looks for up to three minutes.
+//   node prototypes/performance/conditions.js --gate [--busy 40] [--free 11.5]     is the computer fit for a timed run now? Looks for up to three
+//       minutes. A run whose two halves take turns (alternate.js) may start on a busier computer: both halves see the same load.
 //   node prototypes/performance/conditions.js --pair <run a> <run b> --phase name      may these two be compared?
 // From Windows' own figures (machine.csv, each second) and the other programs' processor use (programs.csv, every ten seconds).
 // The limits were set on 2026-12-23 from the first runs, before any matched pair was read.
@@ -77,7 +78,7 @@ const pair = flag('pair'), before = flag('gate'), all = flag('all'), only = opt(
 opt('work');
 if (!before && (!argv.length || (pair && (argv.length !== 2 || !only)))) env.fail('conditions.js <run> [run ...] [--phase name] [--all], or --pair <run a> <run b> --phase name');
 
-if (before) gate();
+if (before) { START.busy = Number(opt('busy') || START.busy); START.freeGb = Number(opt('free') || START.freeGb); gate(); }
 else if (pair) {
   const [a, b] = argv.map((r) => part(read(r), only));
   if (!a || !b) env.fail(`no Windows figures for phase ${only} in one of the two`);

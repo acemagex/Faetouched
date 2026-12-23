@@ -362,6 +362,11 @@ public class PerfDrive {
             case "sampler" -> Watch.always = rest.equals("on");
             case "light" -> Rec.light(rest.equals("on"));
             case "cost" -> cost();
+            case "marker" -> { // marker on|off: the file perf.marker in the game's folder, for a program outside that waits for it
+                Path m = Path.of("perf.marker");
+                if (rest.equals("on")) Files.write(m, new byte[0]);
+                else Files.deleteIfExists(m);
+            }
             case "priority" -> { // priority <1-10> <start of the threads' names>: to prove what a thread's rank costs
                 String name = rest.substring(rest.indexOf(' ') + 1);
                 for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().startsWith(name)) {
