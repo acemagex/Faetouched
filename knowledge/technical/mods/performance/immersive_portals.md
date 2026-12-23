@@ -3,7 +3,7 @@ title: Immersive Portals
 summary: See-through portals between dimensions (6.0.7). Not in the pack's mod list; needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 relates_to:
   - fixes/docs/immersive-portals.md
   - knowledge/technical/mods/performance/sodium.md
@@ -12,7 +12,7 @@ relates_to:
 
 # Immersive Portals
 
-**Mod IDs:** `immersive_portals_core`, `imm_ptl`, `q_misc_util`, all `6.0.7` (Modrinth `immersive-portals-neoforge`, Apache-2.0, client and server). It is not in `reference/modlist.csv`; whether the pack adopts it is the author's decision.
+**Mod IDs:** `immersive_portals_core`, `imm_ptl`, `q_misc_util`, all `6.0.7` (Modrinth `immersive-portals-neoforge`, Apache-2.0, client and server). It is on trial in the author's game and not in `reference/modlist.csv`; whether it stays is the author's decision. The author built a portal of their own in that game (pass AA, 2026-12-23): "Immersive portals work. Very cool. Cogs rendered correctly."
 
 ## Role in Faetouched
 
@@ -28,7 +28,7 @@ A candidate for the lobby world: a see-through portal the player walks through (
 | BadOptimizations `3.0.1` | Wrong light and sky colour through portals | Mended |
 | Iris `1.8.14-beta.1` | Draws portals; one extra world view per portal | Works, costs frame rate |
 | Unium `2.1` | The far land disappears in every world | Mended for the dimension the player stands in (`1.20.0`); needs `distantPreviews = true` |
-| C2ME `0.4.0-alpha.0.124` | Immersive Portals logs `Chunk loading failure` while new chunks generate; none in one run without C2ME; no gap seen in the terrain | Open: harmless so far, cause not traced |
+| C2ME `0.4.0-alpha.0.124` | Immersive Portals logs `Chunk loading failure` while new chunks generate; none in one run without C2ME; no gap seen in the terrain | A false alarm: the chunks named had all loaded, and those near the player were ticking |
 | Lithium `0.15.4` | No failure seen | Lightly tested |
 
 The fixes, their causes and their limits are in [Faetouched Fixes: Immersive Portals](../../../../fixes/docs/immersive-portals.md).
