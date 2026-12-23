@@ -54,7 +54,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
 | `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; a smith who left mid-stroke changed nothing |
 | `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
-| `walled` | With a block against every side of the trough no visit begins; with one side free it does |
+| `walled` | With a block against every side of the trough no visit begins; with one side free it does; with that one blocked and another free, a click draws a new line |
 | `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
 | `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |
 | `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |

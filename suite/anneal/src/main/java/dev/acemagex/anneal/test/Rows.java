@@ -595,14 +595,27 @@ public final class Rows {
         else s.later(8, then);
     }
 
-    /** Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand holds something; one press does no more than that. */
+    /** Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand holds something; one press does no more than that. At the trough it ends the visit, with nothing plunged. */
     private static void sneaks(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         final AnvilEntity anvil = s.anvil();
         final HearthEntity hearth = s.hearth();
         sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> sneaksAt(s, p, s.trough(), () -> {
             s.check(hearth.extra() == 0, "it pulled the bellows");
-            s.ok("");
+            s.later(8, () -> {
+                QuenchRows.filled(s).lay(QuenchRows.forged(s, 1000, 2));
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
+                s.later(8, () -> {
+                    p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    p.setShiftKeyDown(true);
+                    s.use(p, s.troughPos(), Direction.SOUTH);
+                    p.setShiftKeyDown(false);
+                    s.check(!s.visited(s.troughPos()) && s.trough().held().isEmpty() && QuenchRows.untouched(p.getMainHandItem()), "with the line there it was not lifted as it was: " + Scene.at(s.trough()) + ", in hand " + p.getMainHandItem());
+                    s.ok("");
+                });
+            });
         })));
     }
 

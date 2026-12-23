@@ -79,7 +79,7 @@ A visit to the trough begins as a forged piece lies over a bath, whichever came 
 - `plunge`, an optional `stint:trace` of one stroke, done within 20 ticks. Its path source `anneal:plunge_line` runs straight down the open side that faces the smith; `from` and `to` are heights on the block. With a block against every side no visit begins, and the smith is told so (`Plunges.missing`).
 - `quench`, the required `anneal:quench`. It holds the trough and passes once the line is drawn, the piece is lifted off or the smith leaves. A line not begun by then is skipped, and **the piece is as it was**.
 
-**The first stroke is the only one.** Let go, looked away or too slow, the piece is in as far as the line came, and the smith is told why. The attack key undoes nothing meanwhile (`Visit.drawing`). A sneaking click with an empty main hand begins no stroke: it lifts the piece. Only leaving with it half drawn (a logout, a death, walking off) changes nothing: a logout never costs a piece.
+**The first stroke is the only one.** Let go, looked away or too slow, the piece is in as far as the line came, and the smith is told why. The attack key undoes nothing meanwhile (`Visit.drawing`). A sneaking click with an empty main hand begins no stroke: it lifts the piece. A click beside a line not begun draws it anew, on the side the smith stands at. Only leaving with it half drawn (a logout, a death, walking off) changes nothing: a logout never costs a piece.
 
 The stroke over, the piece goes in (`Plunges.drawn`, `Piece.plunged`):
 

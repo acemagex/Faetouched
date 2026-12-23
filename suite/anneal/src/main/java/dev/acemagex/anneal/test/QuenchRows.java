@@ -82,7 +82,7 @@ final class QuenchRows {
         });
     }
 
-    private static TroughEntity filled(final Scene s) {
+    static TroughEntity filled(final Scene s) {
         s.trough().fill(new FluidStack(Fluids.WATER, 1000));
         return s.trough();
     }
@@ -154,7 +154,7 @@ final class QuenchRows {
         });
     }
 
-    /** With a block against every side there is nowhere to draw the line: no visit begins, and one does once a side is free. */
+    /** With a block against every side there is nowhere to draw the line: no visit begins, and one does once a side is free. With that side blocked and another free, the next click draws a new line. */
     private static void walled(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         filled(s);
@@ -166,7 +166,13 @@ final class QuenchRows {
         s.later(8, () -> {
             s.use(p, s.troughPos(), Direction.NORTH);
             s.check(s.visited(s.troughPos()), "no visit began with a side free again");
-            s.ok("");
+            s.level.setBlock(s.troughPos().north(), Blocks.STONE.defaultBlockState(), 3);
+            s.level.setBlock(s.troughPos().south(), Blocks.AIR.defaultBlockState(), 3);
+            s.later(8, () -> {
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(s.visited(s.troughPos()) && visit(s).begun() == s.level.getGameTime() && untouched(s.trough().held()), "the line stayed behind the block, or the piece changed: " + Scene.at(s.trough()));
+                s.ok("");
+            });
         });
     }
 
@@ -231,7 +237,7 @@ final class QuenchRows {
         @Override public Optional<StepReason> reason() { return Optional.of(StepReason.PASSED); }
     }
 
-    private static boolean untouched(final ItemStack stack) {
+    static boolean untouched(final ItemStack stack) {
         final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
         return state != null && state.piece().quenched().equals(Quenched.NEVER) && state.piece().cracks() == 2 && state.piece().blows() == Rows.shaping().blows();
     }
@@ -257,7 +263,7 @@ final class QuenchRows {
                             s.check(Rows.score() >= 0.8, "the made notice carried " + Rows.score());
                             final boolean qualia = ModList.get().isLoaded("qualia");
                             final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
-                            s.check(!qualia || saved.contains("anneal:forging"), "the blade carries no Forging: " + saved);
+                            s.check(!qualia || saved.contains("anneal:forging") && saved.contains("\"anneal:temper\":2"), "the blade does not carry its Forging and straw: " + saved);
                             s.ok("forged at " + Rows.score() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
                         });
                     });
@@ -292,7 +298,7 @@ final class QuenchRows {
                         s.near(0.97, Rows.score(), 1e-6, "a warp of a tenth takes three hundredths");
                         final boolean qualia = ModList.get().isLoaded("qualia");
                         final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
-                        s.check(!qualia || saved.contains("\"anneal:temper\":2"), "the blade does not carry bronze: " + saved);
+                        s.check(!qualia || saved.contains("\"anneal:temper\":3"), "the blade does not carry bronze: " + saved);
                         s.ok(qualia ? "" : "Qualia is not here, so its Temper was not looked for");
                     });
                 });

@@ -62,7 +62,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 |---|---|---|
 | `Purity` | Bloomery | 0 to 100% |
 | `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100% |
-| `Temper` | Tempering | straw, bronze, purple, blue. An untempered piece is not finished yet, so no blade carries that |
+| `Temper` | Tempering | untempered, straw, bronze, purple, blue. An untempered piece is not finished yet, so no smith's blade is that; it is the value of a blade that carries none |
 
 **A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
 

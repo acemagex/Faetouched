@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -54,6 +55,14 @@ class LangTest {
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         asked.removeIf(key -> words.has(key) || key.endsWith(".") && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
         assertEquals(Set.of(), asked);
+    }
+
+    /** Qualia neither stores nor shows a quale's lowest step, so a temper colour there would be a blade that says nothing of its temper. */
+    @Test
+    void everyTemperColourIsAStepAboveTheLowest() throws IOException {
+        final List<String> steps = new ArrayList<>();
+        JsonParser.parseString(Files.readString(DATA.resolve("qualia/quale/temper.json"))).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps").forEach(step -> steps.add(step.getAsString()));
+        Shipped.definitions().metals().forEach((id, metal) -> assertEquals(steps.subList(1, steps.size()), metal.temper().colours().stream().map(colour -> colour.name()).toList(), id.toString()));
     }
 
     private static List<String> ids(final Path folder) throws IOException {

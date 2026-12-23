@@ -146,4 +146,4 @@ A bath that names the fluid itself counts before one that names a tag. The shipp
 
 `anneal:forging` is a quale the mod ships (`data/anneal/qualia/quale/forging.json`, a percentage on items). A work may set another one, or run any other outcome.
 
-A hard piece's temper colour is the Heddle quantity `{ "type": "anneal:temper" }`: 1 for the first colour in the metal's list, 2 for the next, 0 for none. The shipped blade hands it to `qualia:set_quale_from_number`, which sets `anneal:temper` (straw, bronze, purple or blue).
+A hard piece's temper colour is the Heddle quantity `{ "type": "anneal:temper" }`: 1 for the first colour in the metal's list, 2 for the next, 0 for none. The shipped blade hands it, plus one, to `qualia:set_quale_from_number`, which sets the quale `anneal:temper` (untempered, straw, bronze, purple or blue). The one added skips "untempered": Qualia neither stores nor shows a quale's lowest step, so with straw as the lowest a blade tempered to straw would not say so.

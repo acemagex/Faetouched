@@ -49,8 +49,8 @@ public final class Plunges {
             return;
         }
         final BlockPos pos = trough.getBlockPos();
-        // one left by a server that stopped has its line on the side of whoever stood there: it ends, and this smith gets their own
-        if (!Visit.holds(player, pos)) end(player, pos);
+        // a line not begun may be on a side that is blocked now, or on the side of whoever stood there as the server stopped: this smith gets a new one
+        if (!Visit.drawing(player, pos)) end(player, pos);
         if (Visit.holds(player, pos) || Visit.begin(player, pos)) StationBlock.say(player, waiting(trough.reading().orElseThrow(), trough.bath().orElseThrow().rules()));
     }
 

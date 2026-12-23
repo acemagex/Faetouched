@@ -162,6 +162,8 @@ const MUTANTS = [
     from: 'buf.writeDouble(p.quenched().hardness());', to: 'buf.writeDouble(0);', expect: 'PieceStateTest' },
   { name: 'a piece forgets its temper as it is saved', file: JAVA + 'piece/PieceState.java',
     from: '.forGetter(Quenched::peak)', to: '.forGetter(q -> 0.0)', expect: 'PieceStateTest' },
+  { name: 'straw is the lowest step of the temper, which is never shown', file: 'anneal/src/main/resources/data/anneal/qualia/quale/temper.json',
+    from: '["untempered", "straw"', to: '["straw"', expect: 'LangTest' },
 ];
 
 const USAGE = `usage: node tools/anneal-mutants.js [--only <name prefix>] [--java <JDK folder>]

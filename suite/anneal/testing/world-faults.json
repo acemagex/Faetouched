@@ -61,6 +61,14 @@
       "to": "held.copy()"
     },
     {
+      "name": "a blade carries a temper one step too low, straw as none at all",
+      "key": "anneal_work.result",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/resources/data/anneal/anneal/work/plain_blade.json",
+      "from": "\"number\": { \"type\": \"sum\", \"terms\": [ { \"type\": \"anneal:temper\" }, 1 ] }",
+      "to": "\"number\": { \"type\": \"anneal:temper\" }"
+    },
+    {
       "name": "every press is a blow",
       "key": "anneal/one-press-one-blow",
       "row": "anneal-forges",
@@ -427,6 +435,22 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
       "from": "PlungeLine.open(level, trough.getBlockPos()).findAny().isPresent()",
       "to": "true"
+    },
+    {
+      "name": "a line not begun stays behind the block that stands before it now",
+      "key": "anneal/no-line-without-a-side",
+      "row": "anneal-walled",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "if (!Visit.drawing(player, pos)) end(player, pos);",
+      "to": "if (!Visit.holds(player, pos)) end(player, pos);"
+    },
+    {
+      "name": "a sneaking smith at a visit does not lift the piece",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "if (lifting(server) && !station.held().isEmpty()) {",
+      "to": "if (lifting(server) && !station.held().isEmpty() && !Visit.holds(server, pos)) {"
     }
   ]
 }

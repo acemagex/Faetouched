@@ -1,1 +1,1 @@
-{ "format": 1, "shape": { "type": "levels", "steps": ["straw", "bronze", "purple", "blue"] }, "carriers": ["item"] }
+{ "format": 1, "shape": { "type": "levels", "steps": ["untempered", "straw", "bronze", "purple", "blue"] }, "carriers": ["item"] }
