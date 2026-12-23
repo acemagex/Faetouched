@@ -33,8 +33,8 @@ public final class LaidTools {
     private static final int NOWHERE = -100_000;
 
     /**
-     * Each tool by itself: one that cannot be read takes no other with it, and stays in the file as it is until it can. One that
-     * cannot be written is never laid down ({@link #canKeep}).
+     * Each tool by itself: one that cannot be read takes no other with it, and stays in the file as it is until it can. (One
+     * that the game reads without a component of it is had without, as in a pack.) One that cannot be written is never laid down ({@link #canKeep}).
      */
     public static final IAttachmentSerializer<ListTag, LaidTools> SAVED = new IAttachmentSerializer<>() {
         @Override

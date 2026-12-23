@@ -211,6 +211,9 @@
       "from": "if (!still(began, stack, who)) return;", "to": "if (began == null) return;" },
     { "name": "a line takes the other hand's use", "key": "haftandhelm/one-press", "row": "haft-whet-held",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
-      "from": "uses.told(player);", "to": "uses.done(player);" }
+      "from": "uses.told(player);", "to": "uses.done(player);" },
+    { "name": "of two at one place one is gone", "key": "haftandhelm/bench-gone", "row": "haft-laid-nowhere",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java",
+      "from": "out.lying.containsKey(at) ? out.nowhere() : at", "to": "at" }
   ]
 }
