@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** The game's events Trellis listens to: data loads, the test host's ticks, held tiles, the pests' attributes, a seed's tooltip. */
 public final class TrellisEvents {
@@ -30,6 +31,8 @@ public final class TrellisEvents {
             SeedBook.register(e);
             e.describer(TrellisRegistry.SPECIES.get(), SeedLines::describe);
         });
+        modBus.addListener(RegisterPayloadHandlersEvent.class, Picked::register);
+        TileEffect.Sounds.register(modBus);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SeedLines::tooltip);
         Boards.finder((level, pos) -> WorldHost.at(level, pos).map(h -> h));
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new TrellisData()));

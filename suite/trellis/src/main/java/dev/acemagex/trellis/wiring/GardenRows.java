@@ -335,7 +335,7 @@ final class GardenRows {
             throw new Failed("no " + n + " free tiles in a row on this board");
         }
 
-        /** Every block of the board is what the rules say stands there, and every pest they keep has its one entity. */
+        /** Every block of the board is what the rules say stands there, and reads back as it, and every pest they keep has its one entity. */
         void agrees() {
             final GardenSession s = session();
             final BoardWorld w = board().world();
@@ -351,6 +351,7 @@ final class GardenRows {
                         final BlockState found = level.getBlockState(pos);
                         check(found == state, () -> "at " + t + " stands " + found + ", and the rules say " + state);
                     }, t, s.tile(t));
+                    check(w.read(t).equals(Optional.of(s.tile(t))), () -> "the blocks at " + t + " read back as " + w.read(t) + ", and the rules say " + s.tile(t));
                 }
             }
             onePestEach();

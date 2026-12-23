@@ -137,6 +137,13 @@ const MUTANTS = [
   { name: "looks: a file that names no model is not looked for by its ID", file: C + 'client/Looks.java', from: 'model.isEmpty() ? id : model', to: 'model', expect: 'LooksTest' },
   { name: 'looks: weeds are coloured as if they had four shapes', file: C + 'client/Looks.java', from: '0x5F6B2E, alone(place)', to: '0x5F6B2E, head(place)', expect: 'LooksTest' },
   { name: "looks: a model's parent is no file", file: A + 'models/block/soil_edge.json', from: 'minecraft:block/cube_bottom_top', to: 'minecraft:block/cube_botom_top', expect: 'LooksTest' },
+  // 0.5.0: the row by the crosshair, and short effects
+  { name: "row: spares are counted among the tool's own charges", file: C + 'client/HudRow.java', from: 'c.available() - spares, c.cap()', to: 'c.available(), c.cap()', expect: 'HudRowTest' },
+  { name: 'row: the next charge stands still between views', file: C + 'client/HudRow.java', from: 'next - gone', to: 'next', expect: 'HudRowTest' },
+  { name: 'row: the seed named is not the one a click plants', file: C + 'client/HudRow.java', from: 'comparing(s -> !s.bred())', to: 'comparing(s -> s.bred())', expect: 'HudRowTest' },
+  { name: 'row: seeds past the sixth are not counted', file: C + 'client/HudRow.java', from: 'if (more > 0) seeds.add(', to: 'if (false) seeds.add(', expect: 'HudRowTest' },
+  { name: 'effects: a plant that dries looks watered', file: C + 'core/world/TileEffect.java', from: 'q.dry() ? WITHERED : WATERED', to: 'q.dry() ? WATERED : WITHERED', expect: 'TileEffectTest' },
+  { name: 'effects: a tile that did not change makes a burst', file: C + 'core/world/TileEffect.java', from: 'return Optional.empty();', to: 'return Optional.of(TILLED);', expect: 'TileEffectTest' },
 ];
 
 function args() {

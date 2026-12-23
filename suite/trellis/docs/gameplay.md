@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Gameplay Rules & Mechanics
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.4.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
 
 ## Staking, Board Layers & Edge Rules
 
@@ -62,6 +62,12 @@ One item (`trellis:gardening_tool`) performs every action via modes switched wit
   - **Raise charge cap (Tier 1+, `10 × (raises + 1)` mana):** `+1` cap for one mode (up to `8`).
   - **Buy trowel (Tier 4+, `12` mana):** Grants `3` trowel uses.
   - **Spare charge (Tier 5+, `4` mana, only at `0` charges):** Grants `1` single-use charge that never refills.
+
+## What a Gardener Is Shown
+
+- **While staking:** the first corner picked is outlined, and the rectangle to the block aimed at: green where it may be staked, red where not, with its size and the reason above the hotbar. Nothing is outlined over a running garden, where a click works the garden.
+- **While gardening,** two short lines by the crosshair. The first: the tier (with its rounds where it has more than one), mana, each charged mode's charges with the spares apart and the seconds until the next one is back, trowel uses, and a mark while a defence runs. The second: the seeds in hand, up to six kinds and a count of the rest, the one the next click plants first and by name. The mode in hand is underlined. The time left is Stint's clock, as for every stint.
+- **On the plot:** a change of a tile makes a short burst with a sound of its own (tilled, cracked, cleared, a weed risen or hit, planted, watered, withered, pollinating, enchanted, gone); growth is seen and not heard. Pests are coloured by type and sized by grade.
 
 ## Growth, Water, Harvest & Fairy Rings
 
