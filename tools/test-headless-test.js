@@ -50,7 +50,7 @@ test('parseArgs: the slots options (B-143)', () => {
   const jarFile = path.join(require('os').tmpdir(), 'b143-parse-test.jar');
   require('fs').writeFileSync(jarFile, '');
   try {
-    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile]).memory, 2);
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile]).memory, 1);
     assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile, '--memory', '3']).memory, 3);
     assert.strictEqual(h.parseArgs(['run']).memory, 6);
   } finally {
@@ -72,13 +72,13 @@ test('--min-memory sets the starting heap, at most --memory, and nothing without
   assert.throws(() => h.parseArgs(['run', '--min-memory', '2.5']), /whole number/);
   assert.throws(() => h.parseArgs(['run', '--memory', '6.5']), /whole number/);
   assert.throws(() => h.parseArgs(['run', '--min-memory', '7']), /above the heap's 6 GB/);
-  // A bare run's heap is 2 GB unless --memory says otherwise, and --min-memory is checked against that.
+  // A bare run's heap is 1 GB unless --memory says otherwise, and --min-memory is checked against that.
   const fs = require('fs');
   const jar = path.join(require('os').tmpdir(), `min-memory-test-${process.pid}.jar`);
   fs.writeFileSync(jar, '');
   try {
-    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '3']), /above the heap's 2 GB/);
-    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '2']).minMemory, 2);
+    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '2']), /above the heap's 1 GB/);
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '1']).minMemory, 1);
   } finally {
     fs.unlinkSync(jar);
   }

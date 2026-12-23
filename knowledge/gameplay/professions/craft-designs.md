@@ -3,7 +3,7 @@ title: Pack Craft Designs (Suite-Backed)
 summary: Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-23
 relates_to:
   - knowledge/gameplay/professions/index.md
   - knowledge/gameplay/textiles.md
@@ -44,9 +44,9 @@ Implemented on planned [Haft and Helm](../suite-roadmap/haft-and-helm.md) (Phase
 
 Added by author call on 2026-11-30, splitting forestry at tree fall: **Cultivator** owns living trees and crops; **Carpenter** owns felled timber, woodworking, and **charcoal** (making the coal-less overworld's Metallurgist rely on Carpenter from the first furnace).
 
-- **Reading real tree geometry:** Uses the planned [Dynamic Trees Compatibility Mod](../suite-roadmap/deferred-and-compat.md) (`BranchDestructionData` radius/connections) with a **timber scribe** to preview and harvest distinct wood cuts from felled trees (`bole`, `crook`, `fork`, `burl`).
+- **Reading real tree geometry:** Uses [Pollard](../suite-roadmap/deferred-and-compat.md) (`BranchDestructionData` radius/connections) with a **timber scribe** to preview and harvest distinct wood cuts from felled trees (`bole`, `crook`, `fork`, `burl`).
 - **Seasoning, bending & vessels:** Layered seasoning stacks on `Hand and Hearth` (requiring *"roofed and airy"* room/place checks); steam bending via [Gases](../gases/index.md) / [Effluvia](../suite-roadmap/effluvia.md); wooden casks and vats serving as vessels for other crafts; precision wood joints feeding [Haft and Helm](../suite-roadmap/haft-and-helm.md).
-- **Woodcutting stint chain (author selection, 2026-12-18 — `B-237`):** Because pack trees rarely lean naturally (`1%` of `12,197` measured in `prototypes/woodcutting/README.md`), trees receive a system-drawn synthetic lean; players cut an aimed **notch** (`stint:carve`), stop the **back cut** on the tree's creak, and drive **felling wedges**. *(Seeds held in `ideas.md`: limbing under tension, pinched-log bucking, bark peeling via `stint:trace`, riving stave blanks, Leshy answering for its trees.)*
+- **Woodcutting stint chain (author selection, 2026-12-18 — `B-237`):** Because pack trees rarely lean naturally (`1%` of `12,197` measured in `prototypes/woodcutting/README.md`), trees receive a system-drawn synthetic lean; players cut an aimed **notch** (`stint:carve`), stop the **back cut** on the tree's creak, and drive **felling wedges**. The design is [Felling by the Lean](felling-by-the-lean.md). *(Seeds held in `ideas.md`: limbing under tension, pinched-log bucking, bark peeling via `stint:trace`, riving stave blanks, Leshy answering for its trees.)*
 - **Bow-making & fletching stints (author selection, 2026-12-18 — `B-240`, thread = reading bend by eye):** Roughing out, tillering and stringing, designed in [Bows by the Bend](bows-by-the-bend.md), and one unified **sheaf arrow-assembly** stint combining head, shaft, and feathers. *(Seeds held in `ideas.md`: tracing one growth ring on a riven stave, steam-bent tips, sinew/hide backing, twisted fibre bowstrings, sighting/spine-sorting shafts.)*
 
 ## 4. Alchemy (Great Work & Hub Reagents)
