@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +27,10 @@ public final class LaidTools {
 
     private static final Logger LOG = LogUtils.getLogger();
 
-    /** Each tool by itself: one that cannot be written or read whole takes no other with it. */
+    /** A place in no world: a bench is never there, so what lies there is brought back. */
+    private static final int NOWHERE = -100_000;
+
+    /** Each tool by itself: one that cannot be read takes no other with it. One that cannot be written is never laid down ({@link #canKeep}). */
     public static final IAttachmentSerializer<ListTag, LaidTools> SAVED = new IAttachmentSerializer<>() {
         @Override
         public LaidTools read(final IAttachmentHolder holder, final ListTag tag, final HolderLookup.Provider registries) {
@@ -33,7 +38,10 @@ public final class LaidTools {
             for (final Tag each : tag) {
                 if (!(each instanceof CompoundTag one)) continue;
                 final ItemStack tool = ItemStack.parseOptional(registries, one.getCompound("tool"));
-                if (!tool.isEmpty()) GlobalPos.CODEC.parse(NbtOps.INSTANCE, one.getCompound("at")).result().ifPresent(at -> out.lying.put(at, tool));
+                final GlobalPos at = GlobalPos.CODEC.parse(NbtOps.INSTANCE, one.getCompound("at"))
+                        .resultOrPartial(why -> LOG.error("Where {} lay cannot be read, so it goes back to its owner: {}", tool, why))
+                        .orElse(GlobalPos.of(Level.OVERWORLD, new BlockPos(out.lying.size(), NOWHERE, 0)));
+                if (!tool.isEmpty()) out.lying.put(at, tool);
             }
             return out;
         }
@@ -47,7 +55,7 @@ public final class LaidTools {
                 final CompoundTag one = new CompoundTag();
                 one.put("at", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, at).getOrThrow());
                 ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), tool)
-                        .resultOrPartial(why -> LOG.error("The tool lying at {} is not saved whole: {}", at, why)).ifPresent(t -> {
+                        .resultOrPartial(why -> LOG.error("The tool lying at {} is not saved: {}", at, why)).ifPresent(t -> {
                             one.put("tool", t);
                             out.add(one);
                         });
@@ -57,6 +65,15 @@ public final class LaidTools {
     };
 
     private final Map<GlobalPos, ItemStack> lying = new LinkedHashMap<>();
+
+    /** Whether the game can write this tool. One with a component that it cannot would be gone from the file it is laid in. */
+    static boolean canKeep(final ItemStack tool, final HolderLookup.Provider registries) {
+        try {
+            return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), tool).isSuccess();
+        } catch (final RuntimeException broken) {
+            return false;
+        }
+    }
 
     boolean isEmpty() {
         return lying.isEmpty();

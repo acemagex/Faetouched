@@ -1,5 +1,6 @@
 {
   "haftandhelm.bench.back": "%s is back in your pack",
+  "haftandhelm.bench.cannot_keep": "%s cannot be left here",
   "haftandhelm.bench.hand_full": "Take it with an empty hand",
   "haftandhelm.bench.no_room": "There is no room in your pack for %s, and its bench is gone",
   "haftandhelm.bench.not_yours": "That is %s's",

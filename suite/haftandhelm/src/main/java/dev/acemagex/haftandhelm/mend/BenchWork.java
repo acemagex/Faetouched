@@ -106,6 +106,10 @@ public final class BenchWork implements BenchHooks {
     }
 
     private void lay(final ServerLevel level, final GlobalPos at, final MendingBenchEntity bench, final ServerPlayer who, final ItemStack held) {
+        if (!LaidTools.canKeep(held, level.registryAccess())) {
+            say(who, Component.translatable("haftandhelm.bench.cannot_keep", held.getHoverName()));
+            return;
+        }
         final ItemStack tool = held.split(1);
         who.getData(laid).lay(at, tool);
         bench.show(who, tool);

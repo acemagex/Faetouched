@@ -2,6 +2,7 @@ package dev.acemagex.haftandhelm.test;
 
 import com.mojang.authlib.GameProfile;
 import dev.acemagex.haftandhelm.HaftAndHelm;
+import dev.acemagex.haftandhelm.mend.LaidTools;
 import dev.acemagex.haftandhelm.wear.FlyingHead;
 import dev.acemagex.haftandhelm.wear.PartWear;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -34,6 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -86,9 +89,12 @@ final class MendRows {
                 Map.entry("bench-others", joined(MendRows::benchOthers)),
                 Map.entry("bench-no-room", joined(MendRows::benchNoRoom)),
                 Map.entry("bench-crash", joined(MendRows::benchCrash)),
+                Map.entry("bench-older", joined(MendRows::benchOlder)),
+                Map.entry("bench-unfit", joined(MendRows::benchUnfit)),
                 Map.entry("bench-seen", joined(MendRows::benchSeen)),
                 Map.entry("laid-kept", joined(MendRows::laidKept)),
                 Map.entry("laid-death", joined(MendRows::laidDeath)),
+                Map.entry("laid-nowhere", joined(MendRows::laidNowhere)),
                 Map.entry("ground", joined(MendRows::ground)),
                 Map.entry("ground-most", joined(MendRows::groundMost)));
     }
@@ -315,7 +321,8 @@ final class MendRows {
         r.want("told while it is held", List.of("Edge: worn"), who.told());
         r.wearTo("edge", 25);
         who.player.tickCount += 4;
-        r.want("begun while it is held", false, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult().consumesAction());
+        r.want("left for the other hand while it is held", InteractionResult.CONSUME, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult());
+        r.want("begun while it is held", false, who.player.isUsingItem());
         r.wearTo("edge", 10);
         uses(r, who);
         r.want("told once it is used anew", List.of("Flint mends nothing on this as it is"), who.told());
@@ -411,6 +418,17 @@ final class MendRows {
         r.want("sticks left", 4, who.player.getMainHandItem().getCount());
         r.want("begun", false, benchData(r).contains("begun"));
         r.want("still there", "haftandhelm:test_pick", seen(r).getString("id"));
+
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        click(r, who);
+        r.stack = who.player.getMainHandItem();
+        r.wearTo("edge", 0);
+        click(r, who);
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RED_WOOL));
+        who.told();
+        click(r, who);
+        r.want("told of one that is keen", List.of("Red Wool mends nothing on this as it is"), who.told());
+        r.want("begun on it", false, benchData(r).contains("begun"));
     }
 
     private void strokesHeard(final Rows.Row r, final StandIn who) {
@@ -602,6 +620,35 @@ final class MendRows {
         r.want("tools in their save", 0, laid(who).size());
     }
 
+    /** The block is older than the player's file, and shows the tool as it was before its mend. */
+    private static void benchOlder(final Rows.Row r, final StandIn who) {
+        r.hold("test_pick").give(who.player);
+        r.wearTo("edge", 25);
+        clickBench(r, who, true);
+        final CompoundTag old = r.level.getBlockEntity(BENCH).saveWithoutMetadata(r.level.registryAccess());
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RED_WOOL));
+        for (int i = 0; i < 3; i++) click(r, who);
+        r.level.getBlockEntity(BENCH).loadWithComponents(old, r.level.registryAccess());
+        r.want("the old picture first", true, seen(r).equals(old.getCompound("tool")));
+        who.told();
+        click(r, who);
+        r.want("told", List.of("Red Wool mends nothing on this as it is"), who.told());
+        r.want("the old picture still", false, seen(r).equals(old.getCompound("tool")));
+    }
+
+    /** One that the game cannot write stays in the hand: laid down, it would be gone from its owner's file. */
+    private static void benchUnfit(final Rows.Row r, final StandIn who) {
+        r.hold("test_pick").give(who.player);
+        r.stack.set(DataComponents.MAX_STACK_SIZE, 1000);
+        who.told();
+        clickBench(r, who, true);
+        r.want("in the hand", 1, who.player.getMainHandItem().getCount());
+        r.want("told", List.of(r.stack.getHoverName().getString() + " cannot be left here"), who.told());
+        forget(who);
+        r.level.setBlockAndUpdate(BENCH, Blocks.AIR.defaultBlockState());
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);               // or their own file is not written either
+    }
+
     /** What a client is sent once the tool is taken: it stops showing it. */
     private static void benchSeen(final Rows.Row r, final StandIn who) {
         r.hold("test_pick").give(who.player);
@@ -642,15 +689,32 @@ final class MendRows {
         r.want("its wear", 7.0, r.wear().part("edge").wear());
     }
 
-    /** Whoever dies has it lying there still, though their last click comes in after it: the pack that took it up would be lost. */
+    /** Whoever dies has it lying there still, though their last click comes in after it and their bench is broken: the pack that took it would be lost. */
     private static void laidDeath(final Rows.Row r, final StandIn who) {
         r.hold("test_pick").give(who.player);
         clickBench(r, who, true);
         who.dies();
         click(r, who);
         r.want("in the hand of the dead", true, who.player.getMainHandItem().isEmpty());
+        r.level.setBlockAndUpdate(BENCH, Blocks.AIR.defaultBlockState());
+        who.looks();
         who.comesBack();
         r.want("tools in their save", 1, laid(who).size());
+        who.looks();
+        r.want("in the pack of the living", 1, who.player.getInventory().countItem(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))));
+    }
+
+    /** From a file whose place cannot be read, it comes back to the pack. */
+    @SuppressWarnings("unchecked")
+    private static void laidNowhere(final Rows.Row r, final StandIn who) {
+        final Item pick = BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"));
+        final CompoundTag one = new CompoundTag();
+        one.put("tool", new ItemStack(pick).save(r.level.registryAccess()));
+        final ListTag file = new ListTag();
+        file.add(one);
+        who.player.setData((AttachmentType<LaidTools>) NeoForgeRegistries.ATTACHMENT_TYPES.get(HaftAndHelm.id("laid_tools")), LaidTools.SAVED.read(who.player, file, r.level.registryAccess()));
+        who.looks();
+        r.want("in the pack", 1, who.player.getInventory().countItem(pick));
     }
 
     // ---- metal ground away ----

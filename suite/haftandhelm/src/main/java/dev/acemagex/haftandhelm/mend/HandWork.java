@@ -52,14 +52,15 @@ public final class HandWork {
     public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
         final ItemStack stack = player.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND || player.isFakePlayer()) return InteractionResultHolder.pass(stack);
+        if (player.isUsingItem()) return InteractionResultHolder.consume(stack);           // what is begun keeps its own time
         final HeldUse uses = level.isClientSide() ? seen : this.uses;
-        if (uses.goesOn(player)) return InteractionResultHolder.pass(stack);
+        if (uses.goesOn(player)) return uses.whole(player) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.pass(stack);
         final Optional<Mending.Offer> offer = offer(stack, player);
         if (offer.isEmpty()) {
             final Component why = why(stack, player);
             if (why != null) {
                 if (!level.isClientSide()) player.displayClientMessage(why, true);
-                uses.done(player);
+                uses.told(player);
             }
             return InteractionResultHolder.pass(stack);
         }
@@ -87,11 +88,16 @@ public final class HandWork {
     public void tick(final ItemStack stack, final LivingEntity who, final int left) {
         if (who.level().isClientSide()) return;
         final Mending.Offer began = begun.get(who.getUUID());
-        if (began == null || !offer(stack, who).equals(Optional.of(began))) {
+        if (!still(began, stack, who)) {
             who.stopUsingItem();
         } else if ((began.mend().takes() - left) % STROKE_TICKS == 0) {
             began.mend().sound().ifPresent(s -> who.level().playSound(null, who.getX(), who.getY(), who.getZ(), Wearing.sound(s), SoundSource.PLAYERS, 0.5F, 0.9F + who.getRandom().nextFloat() * 0.2F));
         }
+    }
+
+    /** Whether the hands would do now what they began. */
+    private boolean still(@Nullable final Mending.Offer began, final ItemStack stack, final LivingEntity who) {
+        return began != null && offer(stack, who).equals(Optional.of(began));
     }
 
     public void done(final ItemStack stack, final LivingEntity who) {
@@ -100,7 +106,7 @@ public final class HandWork {
             return;
         }
         final Mending.Offer began = begun.remove(who.getUUID());
-        if (began == null) return;
+        if (!still(began, stack, who)) return;
         final Tool tool = wearing.toolOf(stack, who.level()).orElseThrow();
         final Wear after = Mending.after(tool, wearing.wearOf(stack), began);
         wearing.setWear(stack, after);

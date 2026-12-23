@@ -13,6 +13,7 @@ import io.netty.buffer.Unpooled;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
 class WearTest {
@@ -49,6 +50,16 @@ class WearTest {
         assertEquals("keen", Wear.NONE.plus(PICK, Map.of("edge", 19.99)).state(PICK, "edge").id());
         assertEquals("dull", Wear.NONE.plus(PICK, Map.of("edge", 20.0)).state(PICK, "edge").id());
         assertEquals("sound", Wear.NONE.plus(PICK, Map.of("edge", 20.0)).state(PICK, "haft").id());
+    }
+
+    /** The same thousand uses each time, by the seed. */
+    @Test
+    void aPartSlipsAsOftenAsItsChanceSays() {
+        final Tool loose = tool(TestEnv.catalog(line -> { }, "part/edge", "{'format':1,'name':'Edge','most':30,'states':[{'id':'keen','name':'keen','from':0,'symptoms':{'slips':{'chance':0.25,'to':'dull'}}},{'id':'dull','name':'dull','from':20}]}"), "my:pick");
+        final RandomSource random = RandomSource.create(7);
+        int slips = 0;
+        for (int i = 0; i < 1000; i++) if (Effects.slipped(loose, Wear.NONE, Wear.NONE, random).part("edge").wear() == 20) slips++;
+        assertEquals(250, slips, 50);
     }
 
     @Test
