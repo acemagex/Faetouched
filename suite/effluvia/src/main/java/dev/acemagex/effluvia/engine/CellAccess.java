@@ -26,6 +26,13 @@ public interface CellAccess {
      */
     boolean write(int x, int y, int z, int cell, int had);
 
+    /**
+     * Turns a full cell of a gas that settles into its fluid.
+     *
+     * @return whether the world took it
+     */
+    boolean settle(int x, int y, int z, int gas);
+
     static int gas(final int gas, final int layers) {
         if (gas < 0 || layers < 1 || layers > MAX_LAYERS) {
             throw new IllegalArgumentException("no such cell: gas " + gas + ", layers " + layers);
