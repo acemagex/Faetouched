@@ -13,6 +13,8 @@
 //   /leshy grab     where it stands, it grabs an armor stand, lifts it, carries it three blocks and throws it
 //   /leshy miss     where it stands, it grabs at nothing
 //                   (these three only show a move's clips: nothing is hit, held or thrown, and the stands are cleared away)
+//   /leshy course   a course for its leaps, 30 blocks up in clear air: a gap six wide between it and you, and a ledge four high behind
+//                   you with steps only you fit. It puts you there in survival. "course off" takes the course and its Leshys away
 //   /leshy auto     it does as it likes again: hunts, or comes to whom it was called by, or strolls
 //   /leshy stay     it is calm: it hunts nobody, forgets who called it and where it was to leap, and strolls, until auto or come
 //   /leshy info     its state, its pace, its speed and turn right now beside what its clip needs, where the clip came from, and its leap
@@ -525,6 +527,45 @@ ServerEvents.commandRegistry(function (event) {
     say(ctx, 'A Leshy, eight blocks ahead. ' + (global.leshyMind() == null ? 'Without the mod Instinct it only stands' : 'It hunts any player in survival that it senses; /leshy stay calms it'))
     return 1
   }
+  // The course is stone laid only where nothing was, so taking it away again leaves the land as it was.
+  var order = function (ctx, text) { ctx.source.getServer().getCommands().performPrefixedCommand(ctx.source.withSuppressedOutput(), text) }
+  var courseOff = function (ctx) {
+    var kept = ctx.source.getServer().persistentData, w = String(kept.getString('leshy_course')).split(' ').map(Number), at = ctx.source.getPosition()
+    if (w.length != 3) return fail(ctx, 'There is no course')
+    if (Math.abs(Number(at.x()) - w[0] - 29) > 90 || Math.abs(Number(at.z()) - w[2] - 10) > 90) return fail(ctx, 'The course is at ' + w.join(' ') + ': go near it first')
+    var middle = new LeshyPos(w[0] + 29, w[1] + 1, w[2] + 10).getCenter()
+    leshyNear(ctx.source.getLevel(), middle).forEach(function (mob) { if (Number(mob.getY()) > w[1]) mob.discard() })
+    order(ctx, 'fill ' + w.join(' ') + ' ' + (w[0] + 57) + ' ' + (w[1] + 4) + ' ' + (w[2] + 20) + ' minecraft:air replace minecraft:stone')
+    kept.remove('leshy_course')
+    say(ctx, 'The course is gone')
+    return 1
+  }
+  var course = function (ctx) {
+    var level = ctx.source.getLevel(), at = ctx.source.getPosition(), who = ctx.source.getPlayer()
+    if (who == null) return fail(ctx, 'Only a player can be put on the course')
+    if (global.leshyMind() == null) return fail(ctx, 'It leaps by itself only with the mod Instinct')
+    if (ctx.source.getServer().persistentData.contains('leshy_course') && courseOff(ctx) == 0) return 0
+    var x = Math.floor(Number(at.x())) - 3, y = Math.floor(Number(at.y())) + 30, z = Math.floor(Number(at.z())) - 10
+    var mob = level.createEntity('faetouched:leshy'), space = new LeshyAABB(x, y, z, x + 58, y + 12, z + 21)
+    if (y + 12 > Number(level.getMaxBuildHeight()) || !level.noCollision(mob, space) || level.containsAnyLiquid(space)) return fail(ctx, 'The course needs clear air 30 to 42 blocks above you, 58 blocks east and 10 to each side')
+    var lay = function (x0, y0, x1, y1, z0, z1) { order(ctx, 'fill ' + [x + x0, y + y0, z + z0, x + x1, y + y1, z + z1].join(' ') + ' minecraft:stone keep') }
+    lay(0, 0, 19, 0, 0, 20)
+    lay(26, 0, 57, 0, 0, 20)
+    lay(44, 1, 57, 4, 0, 9)
+    lay(44, 1, 57, 4, 11, 20)
+    for (var i = 0; i < 4; i++) lay(44 + i, 1, i < 3 ? 44 + i : 57, 1 + i, 10, 10)
+    ctx.source.getServer().persistentData.putString('leshy_course', [x, y, z].join(' '))
+    var name = String(who.getGameProfile().getName())
+    order(ctx, 'tp ' + name + ' ' + (x + 33.5) + ' ' + (y + 1) + ' ' + (z + 10.5) + ' 90 0')
+    order(ctx, 'gamemode survival ' + name)
+    mob.setPosition(x + 5.5, y + 1, z + 10.5)
+    mob.setYaw(-90)
+    mob.setBodyYaw(-90)
+    mob.setYHeadRot(-90)
+    if (!level.addFreshEntity(mob)) return fail(ctx, 'The Leshy could not be added here')
+    say(ctx, 'A Leshy beyond a gap, and a ledge behind you with steps in its middle. /leshy course off takes it away')
+    return 1
+  }
   var come = function (ctx) {
     var who = ctx.source.getEntity() // kubejs-lint-ignore getEntity: a CommandSourceStack, not a DamageSource
     if (who == null || !who.isLiving()) return fail(ctx, 'Only a player or a creature can call it')
@@ -664,6 +705,7 @@ ServerEvents.commandRegistry(function (event) {
     .then(LeshyCommands.literal('gore').executes(gore))
     .then(LeshyCommands.literal('grab').executes(showing('grab')))
     .then(LeshyCommands.literal('miss').executes(showing('miss')))
+    .then(LeshyCommands.literal('course').executes(course).then(LeshyCommands.literal('off').executes(courseOff)))
     .then(LeshyCommands.literal('auto').executes(auto))
     .then(LeshyCommands.literal('stay').executes(stay))
     .then(LeshyCommands.literal('info').executes(info))
