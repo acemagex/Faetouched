@@ -32,6 +32,8 @@ A ring of small things in the air, each with a short label and a price, around a
 
 **Where it stands:** on the line from the eye to the thing it is about, at most 1.5 blocks away. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
 
+**Nothing hides it.** Over a tile one or two blocks away the ring hangs low, among plants up to a block high. It is drawn over the world, like an outline seen through things. If Heddle can't do that with shaders on, the ring comes nearer to the eye instead.
+
 ### Picking
 
 | The fan opened | Picked by | Closed by |
@@ -41,10 +43,11 @@ A ring of small things in the air, each with a short label and a price, around a
 
 - **One rule for both:** the choice under the crosshair counts, at the moment the button says so.
 - **Letting go right where it opened** picks what lies there. The owner may put one choice in the middle, such as the seed planted last, so a repeat needs no aiming. Otherwise the middle is empty and picks nothing.
-- **A choice can ask for a hold.** The bar fills while the button is down on it, and letting go early picks nothing. This is for what can't be taken back: raising a cap, or planting a bred seed.
+- **A choice can ask for a hold.** The bar fills while the button is down on it. A full bar only makes it ready: letting go picks it, and looking away empties the bar. So reading a price with the button down never buys. Letting go early picks nothing. This is for what can't be taken back: raising a cap, or planting a bred seed.
 - **A left click closes it** and still reaches the world, because pests are hit with the left button.
 - **It also closes** after half a second of looking well away, two blocks of walking, a screen, another fan, or when its owner says so.
-- **A click that closes the fan does nothing else.** It would otherwise work the tile behind.
+- **A right click that closes the fan does nothing else.** It would otherwise work the tile behind.
+- **A pick closes it.**
 
 ### Choices
 
@@ -59,6 +62,8 @@ A ring of small things in the air, each with a short label and a price, around a
 The owner's code on the server, at any moment and for any reason. Helve need not have seen the press that led to it. The garden's own rule stays the garden's: let go within 6 ticks works the tile, longer opens the purchases.
 
 It opens one answer from the server later than the press. At a slow connection a player may have let go by then. The fan then opens as if by a click, and nothing is picked by accident.
+
+The owner can ask whether a player's fan is open, and close it. The garden uses this for a second click so quick that it arrives before the player has the fan: on the same tile it plants the choice in the middle.
 
 ### On the Server
 
@@ -90,7 +95,7 @@ The four seed sockets use it. A click only marks a seed, which stays in the play
 |---|---|---|
 | F1 | Can nine choices be told apart and hit at 1.5 blocks, at interface size 3 and 1280 pixels? | A wider ring, or two rings |
 | F2 | Does two clicks in one place feel quick enough for planting a whole row? | A click plants the last kind, and a hold opens the fan |
-| F3 | Is the ring in the way of pests and tiles? | It stands lower, or fades while the mouse moves fast |
+| F3 | Can the ring be read among grown plants, with shaders on and off, and is it in the way of pests and tiles? | It stands lower, or fades while the mouse moves fast |
 | F4 | Is a hold inside the ring clear without being told? | The words say it |
 
 ## Build Pieces
