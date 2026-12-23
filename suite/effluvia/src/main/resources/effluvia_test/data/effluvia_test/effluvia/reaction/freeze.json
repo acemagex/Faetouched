@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "order": 10,
+  "gas": "effluvia_test:rising",
+  "with": [
+    {
+      "fluid": "#minecraft:water",
+      "source": true
+    }
+  ],
+  "consume": 1,
+  "result": {
+    "block": "minecraft:ice",
+    "at": "partner"
+  }
+}

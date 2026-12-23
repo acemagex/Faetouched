@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "block": "a:b",
+  "gases": [
+    "a:g"
+  ],
+  "faces": [
+    "left"
+  ]
+}

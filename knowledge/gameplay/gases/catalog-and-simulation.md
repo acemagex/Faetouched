@@ -26,7 +26,7 @@ Part of the [Gases](index.md) pack system. Full historical build logs and stub m
 
 ## The 17-Gas Table
 
-Defined once in `startup_scripts/faetouched_gases.js` and shared via `global.faetouchedGases`. Table `interval` is multiplied by `GAS_INTERVAL_SCALE = 3` in the server script (`/reload`-editable). `Light` is a `0..1` fraction (`× 15` block light).
+Defined once in `startup_scripts/faetouched_gases.js` and shared via `global.faetouchedGases`. After a change to its tables run `node tools/effluvia-export.js`, which copies them into the files of the engine being built ([data formats](../../../suite/effluvia/docs/data-formats.md)). Table `interval` is multiplied by `GAS_INTERVAL_SCALE = 3` in the server script (`/reload`-editable). `Light` is a `0..1` fraction (`× 15` block light).
 
 | Gas | Density | Dir | Interval (ticks) | Tint | Light | Entity Effect |
 |---|---|---|---|---|---|---|
