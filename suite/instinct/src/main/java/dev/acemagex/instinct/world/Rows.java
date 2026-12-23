@@ -740,8 +740,8 @@ final class Rows {
         final double[] seen = {9, 0, 0};
         s.run(() -> {
             husk[0] = plot.put(EntityType.HUSK, plot.at(3).add(0, 0, -3.5), m -> { });
-            ends[1] = plot.at(22).add(0, 0, 3);
-            plot.join("slantwise", 22).player.teleportTo(ends[1].x, ends[1].y, ends[1].z);
+            ends[1] = plot.at(21).add(0, 0, 3); // within the 20 blocks it senses
+            plot.join("slantwise", 21).player.teleportTo(ends[1].x, ends[1].y, ends[1].z);
         }).when("it to run", 60, () -> state(husk[0]).equals("hunt.chase"), () -> ends[0] = husk[0].position()).after(15, () -> { }).when("it to have run 40 ticks", 60, () -> {
             final Vec3 way = ends[1].subtract(ends[0]).normalize();
             final Vec3 at = husk[0].position().subtract(ends[0]);
@@ -805,7 +805,7 @@ final class Rows {
         final Mob[] golem = new Mob[1];
         s.run(() -> {
             golem[0] = plot.put(EntityType.IRON_GOLEM, 9);
-            plot.join("near, so that it thinks each tick", 20);
+            plot.join("near", 20); // so that it thinks each tick
         }).after(5, () -> {
             check(Math.abs(golem[0].getBoundingBox().getYsize() - 2.7) < 0.01, () -> "it stands " + golem[0].getBoundingBox().getYsize() + " high");
             minds.tell(golem[0], "low", true);
