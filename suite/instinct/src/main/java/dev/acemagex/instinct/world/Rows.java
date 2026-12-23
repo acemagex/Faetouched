@@ -798,7 +798,10 @@ final class Rows {
     private void box(final Script s) {
         final Plot plot = s.plot;
         final Mob[] golem = new Mob[1];
-        s.run(() -> golem[0] = plot.put(EntityType.IRON_GOLEM, 9)).after(5, () -> {
+        s.run(() -> {
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 9);
+            plot.join("near, so that it thinks each tick", 20);
+        }).after(5, () -> {
             check(Math.abs(golem[0].getBoundingBox().getYsize() - 2.7) < 0.01, () -> "it stands " + golem[0].getBoundingBox().getYsize() + " high");
             minds.tell(golem[0], "low", true);
         }).after(5, () -> {
