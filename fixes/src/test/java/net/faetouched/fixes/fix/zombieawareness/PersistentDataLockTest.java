@@ -2,11 +2,14 @@ package net.faetouched.fixes.fix.zombieawareness;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
@@ -32,8 +35,16 @@ class PersistentDataLockTest {
         return map.get(id);
     }
 
-    /** Nulls seen over {@link #ROUNDS} rounds of {@link #THREADS} threads each looking up fresh ids. */
-    private static int nullsSeen(Function<HashMap<UUID, Object>, Function<UUID, Object>> lookup) throws InterruptedException {
+    /** How long the control may run: a thread still going then is taken to loop in the raced map. */
+    private static final long CONTROL_LIMIT_MS = 30_000;
+
+    /**
+     * Nulls seen over {@link #ROUNDS} rounds of {@link #THREADS} threads each looking up fresh ids; empty if a thread
+     * was still running after {@code limitMs} (0: wait for as long as it takes).
+     */
+    private static OptionalInt nullsSeen(long limitMs, Function<HashMap<UUID, Object>, Function<UUID, Object>> lookup) throws InterruptedException {
+        final long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(limitMs);
+        final AtomicBoolean stop = new AtomicBoolean();
         final AtomicInteger nulls = new AtomicInteger();
         for (int round = 0; round < ROUNDS; round++) {
             final HashMap<UUID, Object> map = new HashMap<>();
@@ -48,7 +59,7 @@ class PersistentDataLockTest {
                         Thread.currentThread().interrupt();
                         return;
                     }
-                    for (int i = 0; i < PER_THREAD; i++) {
+                    for (int i = 0; i < PER_THREAD && !stop.get(); i++) {
                         try {
                             if (get.apply(UUID.randomUUID()) == null) {
                                 nulls.incrementAndGet();
@@ -64,27 +75,55 @@ class PersistentDataLockTest {
             }
             start.countDown();
             for (final Thread thread : threads) {
-                thread.join();
+                if (limitMs == 0) {
+                    thread.join();
+                    continue;
+                }
+                final long leftMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+                if (leftMs > 0) {
+                    thread.join(leftMs);
+                }
+                if (thread.isAlive()) {
+                    stop.set(true); // the threads that do not loop in the map end here; one that does cannot be stopped
+                    return OptionalInt.empty();
+                }
             }
         }
-        return nulls.get();
+        return OptionalInt.of(nulls.get());
     }
 
     @Test
     void underTheLockNoLookupComesBackNull() throws InterruptedException {
-        final int nulls = nullsSeen(map -> id -> PersistentDataLock.locked(() -> getPersistentData(map, id)));
+        final int nulls = nullsSeen(0, map -> id -> PersistentDataLock.locked(() -> getPersistentData(map, id))).getAsInt();
         assertEquals(0, nulls, "lookups that came back null under the lock");
     }
 
     @Test
-    @Timeout(value = 60, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void controlWithoutTheLockIsMeasured() throws InterruptedException {
-        // An unlocked HashMap raced this way can, rarely, loop for ever; the timeout keeps the build from hanging.
         // The race this fix closes. Timing decides whether it shows on a given machine and run, so this
-        // records the count instead of asserting it. With the lock taken out of PersistentDataLock.locked,
+        // records the count instead of asserting it. An unlocked HashMap raced this way can, rarely, loop for
+        // ever: that is the race showing too, so it is recorded and fails nothing. With the lock taken out of PersistentDataLock.locked,
         // underTheLockNoLookupComesBackNull failed in 5 of 5 builds (B-170, 2026-12-13).
-        final int nulls = nullsSeen(map -> id -> getPersistentData(map, id));
-        System.out.println("PersistentDataLockTest control: " + nulls + " null lookups without the lock");
+        final OptionalInt nulls = nullsSeen(CONTROL_LIMIT_MS, map -> id -> getPersistentData(map, id));
+        System.out.println("PersistentDataLockTest control: " + (nulls.isPresent()
+                ? nulls.getAsInt() + " null lookups without the lock"
+                : "a lookup without the lock was still running after " + CONTROL_LIMIT_MS + " ms"));
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void aLookupThatNeverReturnsIsRecordedNotWaitedFor() throws InterruptedException {
+        final CountDownLatch never = new CountDownLatch(1);
+        final OptionalInt nulls = nullsSeen(200, map -> id -> {
+            try {
+                never.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return id;
+        });
+        never.countDown();
+        assertTrue(nulls.isEmpty(), "a lookup that never returned was counted as finished");
     }
 
     @Test

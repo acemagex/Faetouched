@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/README.md
   - tools/suite.js
@@ -31,7 +31,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
-`effluvia`, `instinct`, `handandhearth` and `haftandhelm` exist in `suite/` as empty, loading shells, marked `notInstalled` in `tools/suite.js`. A new mod starts with `node tools/suite-new.js` ([suite README](../../../suite/README.md), "Adding a Mod or Command").
+`effluvia`, `instinct`, `handandhearth`, `haftandhelm`, `helve`, `anneal`, `pollard`, `nock` and `cotter` are empty, loading shells in `suite/`, `notInstalled` in `tools/suite.js`. A new mod starts with `node tools/suite-new.js` ([suite README](../../../suite/README.md), "Adding a Mod or Command").
 
 | Doc | Kind | Scope |
 |---|---|---|

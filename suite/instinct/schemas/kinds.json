@@ -1,0 +1,9 @@
+{
+  "$comment": "Read by tools/suite-schemas.js : Instinct's kinds of data file, each with its schema in this folder and the folder whose files are checked against it. Trees, bodies and declarations have no files in the pack yet (packLater). Stories are tests, not pack data: their folder is Instinct's own test creatures', so every story there is checked against the schema. No world marks (rule 8): 0.1.0 does nothing in the game.",
+  "kinds": {
+    "instinct_tree": { "schema": "tree.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct/tree", "packLater": true },
+    "instinct_body": { "schema": "body.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct/body", "packLater": true },
+    "instinct_declarations": { "schema": "declarations.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct/declares", "packLater": true },
+    "instinct_story": { "schema": "story.schema.json", "pack": "suite/instinct/src/test/resources/creatures/stories" }
+  }
+}
