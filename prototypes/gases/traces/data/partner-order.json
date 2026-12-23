@@ -1,0 +1,63 @@
+[
+{
+  "id": "partner-order/six-fires",
+  "about": "fires on all six sides go out in the order the sides are read",
+  "seed": 11,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:fire","2 1 2 2 1 2 minecraft:fire","2 2 1 2 2 1 minecraft:fire","3 2 2 3 2 2 minecraft:fire","2 2 3 2 2 3 minecraft:fire","1 2 2 1 2 2 minecraft:fire","2 4 2 2 4 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","3 3 2 3 3 2 minecraft:stone","2 3 3 2 3 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","2 0 2 2 0 2 minecraft:stone","2 1 1 2 1 1 minecraft:stone","3 1 2 3 1 2 minecraft:stone","2 1 3 2 1 3 minecraft:stone","1 1 2 1 1 2 minecraft:stone","2 2 0 2 2 0 minecraft:stone","3 2 1 3 2 1 minecraft:stone","1 2 1 1 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone","2 2 4 2 2 4 minecraft:stone","1 2 3 1 2 3 minecraft:stone","0 2 2 0 2 2 minecraft:stone"],"gas":["2 2 2 carbon_dioxide:8"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"smothering":4},
+  "record": [
+    {"n":1,"updates":1,"draws":4},
+    {"n":11,"updates":1,"draws":4},
+    {"n":21,"updates":1,"draws":4},
+    {"n":31,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["2 3 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":37,"updates":1,"draws":4},
+    {"n":47,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["2 1 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":53,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["2 2 1 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":59,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":65,"updates":1,"draws":3,"set":["2 1 2 carbon_dioxide:8","2 2 2 minecraft:air"]},
+    {"n":71,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":71,"queued":0,"draws":26,"gas":{"carbon_dioxide":8},"cells":["2 1 2 carbon_dioxide:8"],"blocks":[]}
+},
+{
+  "id": "partner-order/six-waters",
+  "about": "rime freezes four of six waters, two layers each",
+  "seed": 12,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:water","2 1 2 2 1 2 minecraft:water","2 2 1 2 2 1 minecraft:water","3 2 2 3 2 2 minecraft:water","2 2 3 2 2 3 minecraft:water","1 2 2 1 2 2 minecraft:water","2 4 2 2 4 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","3 3 2 3 3 2 minecraft:stone","2 3 3 2 3 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","2 0 2 2 0 2 minecraft:stone","2 1 1 2 1 1 minecraft:stone","3 1 2 3 1 2 minecraft:stone","2 1 3 2 1 3 minecraft:stone","1 1 2 1 1 2 minecraft:stone","2 2 0 2 2 0 minecraft:stone","3 2 1 3 2 1 minecraft:stone","1 2 1 1 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone","2 2 4 2 2 4 minecraft:stone","1 2 3 1 2 3 minecraft:stone","0 2 2 0 2 2 minecraft:stone"],"gas":["2 2 2 rime:8"]}],
+  "palette": {"minecraft:ice":{"tags":["minecraft:ice"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:water":{"fluid":{"id":"minecraft:water","source":true,"tags":["minecraft:water"],"ownBlock":true},"dimsLight":1,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"freezing":4},
+  "record": [
+    {"n":1,"updates":1,"draws":4},
+    {"n":11,"updates":1,"draws":1,"fired":["freezing 2 2 2"],"set":["2 2 2 rime:6","2 3 2 minecraft:ice"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":17,"updates":1,"draws":1,"fired":["freezing 2 2 2"],"set":["2 1 2 minecraft:ice","2 2 2 rime:4"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":23,"updates":1,"draws":4},
+    {"n":33,"updates":1,"draws":1,"fired":["freezing 2 2 2"],"set":["2 2 1 minecraft:ice","2 2 2 rime:2"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":39,"updates":1,"draws":4},
+    {"n":49,"updates":1,"draws":4},
+    {"n":59,"updates":1,"draws":1,"fired":["freezing 2 2 2"],"set":["2 2 2 minecraft:air","3 2 2 minecraft:ice"],"events":["2 2 2 minecraft:block_activate"]}
+  ],
+  "end": {"ticks":59,"queued":0,"draws":20,"gas":{},"cells":[],"blocks":["2 1 2 minecraft:ice","2 2 1 minecraft:ice","3 2 2 minecraft:ice","2 3 2 minecraft:ice"]}
+},
+{
+  "id": "partner-order/flames",
+  "about": "the first flame on the sides decides for hydrogen",
+  "seed": 13,
+  "reactions": true,
+  "ticks": 100,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 1 2 2 1 2 minecraft:lava","2 2 1 2 2 1 minecraft:fire","2 2 3 2 2 3 minecraft:campfire[facing=east,lit=true]","2 3 2 2 3 2 minecraft:stone","3 2 2 3 2 2 minecraft:stone","1 2 2 1 2 2 minecraft:stone","2 0 2 2 0 2 minecraft:stone","2 1 1 2 1 1 minecraft:stone","3 1 2 3 1 2 minecraft:stone","2 1 3 2 1 3 minecraft:stone","1 1 2 1 1 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","2 2 0 2 2 0 minecraft:stone","3 2 1 3 2 1 minecraft:stone","1 2 1 1 2 1 minecraft:stone","2 3 3 2 3 3 minecraft:stone","3 2 3 3 2 3 minecraft:stone","2 2 4 2 2 4 minecraft:stone","1 2 3 1 2 3 minecraft:stone"],"gas":["2 2 2 hydrogen:4"]}],
+  "palette": {"minecraft:campfire[facing=east,lit=true]":{"tags":["minecraft:campfires"],"dimsLight":15,"blocksMotion":true},"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:lava":{"fluid":{"id":"minecraft:lava","source":true,"tags":["minecraft:lava"],"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"ignition":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["ignition 2 2 2"],"set":["2 1 2 minecraft:air","2 2 1 minecraft:air","2 2 2 minecraft:air","2 2 3 minecraft:air"],"explosions":["2 2 2 4 true tnt"]}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":0,"gas":{},"cells":[],"blocks":[]}
+}
+]

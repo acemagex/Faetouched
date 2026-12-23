@@ -1,0 +1,212 @@
+[
+{
+  "id": "settle/condensate",
+  "about": "a full still cell becomes fluid after 20 ticks",
+  "seed": 460,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 condensate:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:water":{"fluid":{"id":"minecraft:water","source":true,"tags":["minecraft:water"],"ownBlock":true},"dimsLight":1,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":21,"updates":1,"set":["2 2 2 minecraft:water"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":21,"queued":0,"draws":3,"gas":{},"cells":[],"blocks":["2 2 2 minecraft:water"]}
+},
+{
+  "id": "settle/moonwater_condensate",
+  "about": "a full still cell becomes fluid after 20 ticks",
+  "seed": 460,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 moonwater_condensate:8"]}],
+  "palette": {"faetouched:moonwater":{"fluid":{"id":"faetouched:moonwater","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":21,"updates":1,"set":["2 2 2 faetouched:moonwater"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":21,"queued":0,"draws":3,"gas":{},"cells":[],"blocks":["2 2 2 faetouched:moonwater"]}
+},
+{
+  "id": "settle/vitriol_condensate",
+  "about": "a full still cell becomes fluid after 20 ticks",
+  "seed": 460,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 vitriol_condensate:8"]}],
+  "palette": {"faetouched:vitriol":{"fluid":{"id":"faetouched:vitriol","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":21,"updates":1,"set":["2 2 2 faetouched:vitriol"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":21,"queued":0,"draws":3,"gas":{},"cells":[],"blocks":["2 2 2 faetouched:vitriol"]}
+},
+{
+  "id": "settle/vermilion_condensate",
+  "about": "a full still cell becomes fluid after 20 ticks",
+  "seed": 460,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 vermilion_condensate:8"]}],
+  "palette": {"faetouched:vermilion":{"fluid":{"id":"faetouched:vermilion","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":21,"updates":1,"set":["2 2 2 faetouched:vermilion"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":21,"queued":0,"draws":3,"gas":{},"cells":[],"blocks":["2 2 2 faetouched:vermilion"]}
+},
+{
+  "id": "settle/quicksilver_condensate",
+  "about": "a full still cell becomes fluid after 20 ticks",
+  "seed": 460,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 quicksilver_condensate:8"]}],
+  "palette": {"faetouched:quicksilver":{"fluid":{"id":"faetouched:quicksilver","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":21,"updates":1,"set":["2 2 2 faetouched:quicksilver"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":21,"queued":0,"draws":3,"gas":{},"cells":[],"blocks":["2 2 2 faetouched:quicksilver"]}
+},
+{
+  "id": "settle/seven-layers",
+  "about": "a cell that is not full never settles",
+  "seed": 461,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 condensate:7"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"condensate":7},"cells":["2 2 2 condensate:7"],"blocks":[]}
+},
+{
+  "id": "settle/nether",
+  "about": "nothing settles in an ultrawarm dimension",
+  "seed": 462,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:the_nether","ultraWarm":true,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 moonwater_condensate:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"moonwater_condensate":8},"cells":["2 2 2 moonwater_condensate:8"],"blocks":[]}
+},
+{
+  "id": "settle/filled-late",
+  "about": "the last layer arrives after ten ticks, so the time starts then",
+  "seed": 463,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 condensate:7"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:water":{"fluid":{"id":"minecraft:water","source":true,"tags":["minecraft:water"],"ownBlock":true},"dimsLight":1,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","10 0 add 2 2 2 condensate 1","15 0 wake 2 2 2","29 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":10,"updates":1,"draws":3,"set":["2 2 2 condensate:8"]},
+    {"n":30,"updates":1,"set":["2 2 2 minecraft:water"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":30,"queued":0,"draws":6,"gas":{},"cells":[],"blocks":["2 2 2 minecraft:water"]}
+},
+{
+  "id": "settle/drained",
+  "about": "the floor breaks on tick 15, so the gas falls and starts again below",
+  "seed": 464,
+  "reactions": false,
+  "ticks": 300,
+  "levels": [{"size":[5,9,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 6 2 2 6 2 minecraft:stone","2 4 2 2 4 2 minecraft:stone","2 5 1 2 5 1 minecraft:stone","3 5 2 3 5 2 minecraft:stone","2 5 3 2 5 3 minecraft:stone","1 5 2 1 5 2 minecraft:stone","1 0 1 3 0 3 minecraft:stone","1 3 1 3 3 3 minecraft:stone","1 1 1 1 2 3 minecraft:stone","3 1 1 3 2 3 minecraft:stone","2 1 1 2 2 1 minecraft:stone","2 1 3 2 2 3 minecraft:stone"],"gas":["2 5 2 vitriol_condensate:8"]}],
+  "palette": {"faetouched:vitriol":{"fluid":{"id":"faetouched:vitriol","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 5 2","15 0 break 2 4 2","40 0 break 2 3 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":15,"set":["2 4 2 minecraft:air"]},
+    {"n":21,"updates":1,"set":["2 5 2 faetouched:vitriol"],"events":["2 5 2 minecraft:fluid_place"]},
+    {"n":40,"set":["2 3 2 minecraft:air"]}
+  ],
+  "end": {"ticks":40,"queued":0,"draws":3,"gas":{},"cells":[],"blocks":["2 5 2 faetouched:vitriol"]}
+},
+{
+  "id": "settle/refilled",
+  "about": "two full cells stacked over a floor that breaks on tick 15: a full cell is queued for the end of its 20 ticks and keeps that place, so nothing falls before then",
+  "seed": 466,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,7,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 1 2 3 1 minecraft:stone","3 3 2 3 3 2 minecraft:stone","2 3 3 2 3 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","2 5 2 2 5 2 minecraft:stone","2 4 1 2 4 1 minecraft:stone","3 4 2 3 4 2 minecraft:stone","2 4 3 2 4 3 minecraft:stone","1 4 2 1 4 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","2 2 2 2 2 2 minecraft:stone"],"gas":["2 3 2 condensate:8","2 4 2 condensate:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:water":{"fluid":{"id":"minecraft:water","source":true,"tags":["minecraft:water"],"ownBlock":true},"dimsLight":1,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 3 2","1 0 wake 2 4 2","15 0 break 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"draws":6},
+    {"n":15,"set":["2 2 2 minecraft:air"]},
+    {"n":21,"updates":2,"set":["2 3 2 minecraft:water","2 4 2 minecraft:water"],"events":["2 3 2 minecraft:fluid_place","2 4 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":21,"queued":0,"draws":6,"gas":{},"cells":[],"blocks":["2 3 2 minecraft:water","2 4 2 minecraft:water"]}
+},
+{
+  "id": "settle/taken-from",
+  "about": "a collector takes a layer on tick 10 and it is refilled on tick 12: the time starts anew",
+  "seed": 467,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone"],"gas":["2 2 2 condensate:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:water":{"fluid":{"id":"minecraft:water","source":true,"tags":["minecraft:water"],"ownBlock":true},"dimsLight":1,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","10 0 take 2 2 2 1","12 0 add 2 2 2 condensate 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3},
+    {"n":10,"set":["2 2 2 condensate:7"]},
+    {"n":12,"set":["2 2 2 condensate:8"]},
+    {"n":21,"updates":1,"draws":3},
+    {"n":41,"updates":1,"set":["2 2 2 minecraft:water"],"events":["2 2 2 minecraft:fluid_place"]}
+  ],
+  "end": {"ticks":41,"queued":0,"draws":6,"gas":{},"cells":[],"blocks":["2 2 2 minecraft:water"]}
+},
+{
+  "id": "settle/pool",
+  "about": "a pool settles cell by cell as each comes to rest",
+  "seed": 465,
+  "reactions": false,
+  "ticks": 1500,
+  "levels": [{"size":[7,7,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 6 0 6 6 6 minecraft:stone","0 1 0 0 5 6 minecraft:stone","6 1 0 6 5 6 minecraft:stone","1 1 0 5 5 0 minecraft:stone","1 1 6 5 5 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 3 3 3 condensate 48","1 0 add 2 4 2 condensate 30"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":10,"draws":30,"set":["3 1 3 condensate:8","2 2 2 condensate:8","3 2 2 condensate:8","2 2 3 condensate:8","3 2 3 condensate:8","4 2 3 condensate:8","3 2 4 condensate:8","2 3 1 condensate:8","3 3 2 condensate:8","3 3 3 condensate:6"]},
+    {"n":4,"updates":10,"draws":35,"set":["2 1 2 condensate:8","3 1 2 condensate:8","2 1 3 condensate:8","4 1 3 condensate:8","3 1 4 condensate:5","3 1 5 condensate:4","2 2 1 condensate:8","2 2 2 minecraft:air","3 2 2 condensate:6","2 2 3 condensate:1","4 2 3 minecraft:air","3 2 4 condensate:6","2 3 1 minecraft:air","3 3 2 minecraft:air","3 3 3 minecraft:air"]},
+    {"n":7,"updates":12,"draws":71,"set":["2 1 1 condensate:8","3 1 1 condensate:1","1 1 2 condensate:1","2 1 2 condensate:6","4 1 2 condensate:2","1 1 3 condensate:1","2 1 3 condensate:7","5 1 3 condensate:1","2 1 4 condensate:2","3 1 4 condensate:8","4 1 4 condensate:2","2 1 5 condensate:1","3 1 5 condensate:2","4 1 5 condensate:1","2 2 1 condensate:1","3 2 2 condensate:3","2 2 3 minecraft:air","3 2 3 condensate:5","3 2 4 condensate:2"]},
+    {"n":10,"updates":21,"draws":133,"set":["1 1 1 condensate:1","2 1 1 condensate:6","3 1 1 condensate:3","4 1 1 condensate:1","1 1 2 condensate:2","4 1 2 condensate:3","5 1 2 condensate:1","2 1 3 condensate:5","4 1 3 condensate:6","1 1 4 condensate:1","2 1 4 condensate:3","3 1 4 condensate:7","4 1 4 condensate:3","5 1 4 condensate:1","1 1 5 condensate:1","5 1 5 condensate:1","2 2 1 minecraft:air","3 2 2 condensate:1","3 2 3 condensate:4","3 2 4 minecraft:air"]},
+    {"n":13,"updates":26,"draws":167,"set":["1 1 1 condensate:2","2 1 1 condensate:4","3 1 1 condensate:4","4 1 1 condensate:2","5 1 1 condensate:1","1 1 2 condensate:3","2 1 2 condensate:4","3 1 2 condensate:6","5 1 2 condensate:2","1 1 3 condensate:2","4 1 3 condensate:5","5 1 3 condensate:2","1 1 4 condensate:2","3 1 4 condensate:4","5 1 4 condensate:2","2 1 5 condensate:2","4 1 5 condensate:2","3 2 2 minecraft:air","3 2 3 condensate:3"]},
+    {"n":14,"updates":4,"draws":20},
+    {"n":16,"updates":21,"draws":152,"set":["1 1 1 condensate:3","2 1 1 condensate:3","4 1 1 condensate:3","1 1 2 condensate:4","3 1 2 condensate:4","4 1 2 condensate:4","1 1 3 condensate:3","2 1 3 condensate:4","3 1 3 condensate:7","4 1 3 condensate:4","5 1 3 condensate:3","2 1 4 condensate:4","3 1 5 condensate:3","4 1 5 condensate:3","3 2 3 minecraft:air"]},
+    {"n":17,"updates":4,"draws":24},
+    {"n":19,"updates":20,"draws":141,"set":["3 1 1 condensate:3","5 1 1 condensate:2","5 1 2 condensate:3","3 1 3 condensate:5","4 1 3 condensate:5","2 1 4 condensate:3","1 1 5 condensate:2","4 1 5 condensate:2","5 1 5 condensate:2"]},
+    {"n":20,"updates":5,"draws":29},
+    {"n":22,"updates":18,"draws":130,"set":["4 1 3 condensate:4","4 1 5 condensate:3"]},
+    {"n":23,"updates":9,"draws":69},
+    {"n":24,"updates":2,"draws":12},
+    {"n":25,"updates":9,"draws":61},
+    {"n":26,"updates":2,"draws":15}
+  ],
+  "end": {"ticks":26,"queued":0,"draws":1089,"gas":{"condensate":78},"cells":["1 1 1 condensate:3","2 1 1 condensate:3","3 1 1 condensate:3","4 1 1 condensate:3","5 1 1 condensate:2","1 1 2 condensate:4","2 1 2 condensate:4","3 1 2 condensate:4","4 1 2 condensate:4","5 1 2 condensate:3","1 1 3 condensate:3","2 1 3 condensate:4","3 1 3 condensate:5","4 1 3 condensate:4","5 1 3 condensate:3","1 1 4 condensate:2","2 1 4 condensate:3","3 1 4 condensate:4","4 1 4 condensate:3","5 1 4 condensate:2","1 1 5 condensate:2","2 1 5 condensate:2","3 1 5 condensate:3","4 1 5 condensate:3","5 1 5 condensate:2"],"blocks":[]}
+}
+]
