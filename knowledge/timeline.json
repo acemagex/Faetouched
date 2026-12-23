@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 104,
+  "count": 105,
   "entries": [
     {
       "id": "0011-fae-and-fantasy-mobs",
@@ -52,6 +52,30 @@
       "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
     },
     {
+      "id": "craft-designs",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Pack Craft Designs (Suite-Backed)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/craft-designs.md",
+      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
+    },
+    {
+      "id": "felling-by-the-lean",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Felling by the Lean (Notch, Back Cut, Wedges)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/felling-by-the-lean.md",
+      "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
+    },
+    {
       "id": "cast-and-plotline",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -62,6 +86,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/cast-and-plotline.md",
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "haft-and-helm",
@@ -340,18 +376,6 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot."
     },
     {
-      "id": "craft-designs",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Pack Craft Designs (Suite-Backed)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/craft-designs.md",
-      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
-    },
-    {
       "id": "golem-assessment",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -386,18 +410,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/vein-by-ear.md",
       "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
     },
     {
       "id": "effluvia",
