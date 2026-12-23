@@ -16,13 +16,13 @@ depends_on:
 
 | What | Command |
 |---|---|
-| Plain tests: the three kinds of file and each refusal, wear and its states, what causes add up to, the sync | `node tools/suite.js gradle :haftandhelm:test` |
+| Plain tests: the four kinds of file and each refusal, wear and its states, what causes and symptoms add up to, the rules of mending, the sync | `node tools/suite.js gradle :haftandhelm:test` |
 | Schemas: the examples in these pages, and the bad files that must be refused | `node tools/suite-schemas.js` |
 | The rows below, then each fault that must fail its row | `node tools/suite.js world-faults --mod haftandhelm` |
 
 ## The test switch
 
-`-Dhaftandhelm.test=true` adds six test items (`haftandhelm:test_pick` and others), their data from `haftandhelm_test/` in the jar, and `/haftandhelm test <row>`. A row uses a tool the way the game does, through a stand-in player or a machine, and prints `[haftandhelm-test] <row> ok` or `FAIL` and what was wrong. It is off in every other world.
+`-Dhaftandhelm.test=true` adds seven test items (`haftandhelm:test_pick` and others), the bench `haftandhelm:test_bench`, their data from `haftandhelm_test/` in the jar, and `/haftandhelm test <row>`. A row uses a tool the way the game does, through a stand-in player (who can leave, die and come back) or a machine, and prints `[haftandhelm-test] <row> ok` or `FAIL` and what was wrong. It is off in every other world.
 
 - `testing/world.json`: the rows that need no other mod.
 - `testing/world-faults.json`: one deliberate fault for each key and behaviour marked in `schemas/kinds.json` and `testing/behaviours.json`.
@@ -36,4 +36,4 @@ node tools/headless-test.js run --bare --extra-mod <create.jar> --extra-mod <hed
 
 ## Not tested by any of these
 
-What a client shows: the tooltip on screen, the hand, and the parts and tools as they arrive over a real connection.
+A real crash: rows put the bench and the player's save in the states one can leave behind (a picture too many, one missing, an older one), and do not stop the game. A bench that is blown up, moved by a machine, copied by a command, in a place not loaded or outside the world's height, or in a dimension that is gone: the rows only break one. A player with a high ping, or whose client sends a second use while the first goes on. And what a client shows: the tooltip on screen, the hand, the tool lying on the bench, the head in flight, an item model's properties, and the files as they arrive over a real connection.

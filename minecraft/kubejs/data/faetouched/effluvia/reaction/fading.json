@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "order": 350,
+  "gas": "faetouched:glimmermist",
+  "when": [
+    "sky",
+    "day"
+  ],
+  "chance": 0.2,
+  "consume": 1
+}

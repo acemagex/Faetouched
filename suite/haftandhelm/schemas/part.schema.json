@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Haft and Helm part file",
-  "description": "A kind of part: data/<namespace>/haftandhelm/part/<path>.json, read at each data load (suite/haftandhelm/docs/data-files.md). Names the states a part passes through as it wears.",
+  "description": "A kind of part: data/<namespace>/haftandhelm/part/<path>.json, read at each data load (suite/haftandhelm/docs/data-files.md). Names the states a part passes through as it wears, and what each does to its tool.",
   "type": "object",
   "required": ["format", "name", "states", "most"],
   "additionalProperties": false,
@@ -17,16 +17,52 @@
         "required": ["id", "name", "from"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$", "description": "What other files call the state; one of its own in the part." },
+          "id": { "$ref": "#/$defs/state", "description": "What other files call the state; one of its own in the part." },
           "name": { "$ref": "#/$defs/words", "description": "What a player reads, after the part's name: Edge: dull." },
-          "from": { "type": "number", "minimum": 0, "description": "The wear the state begins at." },
-          "fault": { "type": "boolean", "default": false, "description": "Whether a player should want it mended: the tooltip colours it." }
+          "from": { "type": "number", "minimum": 0, "description": "The wear the state begins at, on a part that has lost no metal." },
+          "fault": { "type": "boolean", "default": false, "description": "Whether a player should want it mended: the tooltip colours it, and a line says so as it begins." },
+          "symptoms": { "$ref": "#/$defs/symptoms", "description": "What a part in this state does to its tool. Left out: nothing." }
         }
       }
     },
-    "most": { "type": "number", "exclusiveMinimum": 0, "description": "Where wear stops, at least where the last state begins (checked at load)." }
+    "most": { "type": "number", "exclusiveMinimum": 0, "description": "Where wear stops, at least where the last state begins (checked at load)." },
+    "can_lose": { "type": "number", "minimum": 0, "maximum": 0.9, "default": 0.5, "description": "The largest share of its metal that mending may grind away. Each state begins sooner by the share already lost." }
   },
   "$defs": {
-    "words": { "type": "string", "pattern": "[^ ]" }
+    "words": { "type": "string", "pattern": "[^ ]" },
+    "state": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "symptoms": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "mining_speed": { "type": "number", "minimum": 0, "maximum": 10, "default": 1, "description": "How fast the tool mines, against a sound one's 1; never slower than an empty hand. The parts' numbers multiply." },
+        "damage": { "type": "number", "minimum": 0, "maximum": 10, "default": 1, "description": "How hard it hits, against a sound one's 1. The parts' numbers multiply." },
+        "works": { "type": "boolean", "default": true, "description": "false: the tool digs and hits as an empty hand, has no abilities, and nothing wears it." },
+        "rattle": { "$ref": "#/$defs/id", "description": "A sound at each block, hit and use." },
+        "slips": {
+          "type": "object",
+          "required": ["chance", "to"],
+          "additionalProperties": false,
+          "description": "At each block, hit and use it may go to a later state at once.",
+          "properties": {
+            "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "The chance at each use." },
+            "to": { "$ref": "#/$defs/state", "description": "The later state (checked at load)." }
+          }
+        },
+        "flies": {
+          "type": "object",
+          "required": ["shows", "back_to"],
+          "additionalProperties": false,
+          "description": "As the state begins, the part is seen to fly off. Its owner has it back on by walking into it. Nothing is lost if they never do: a mend puts it back too.",
+          "properties": {
+            "shows": { "$ref": "#/$defs/id", "description": "The item that is seen to fly." },
+            "back_to": { "$ref": "#/$defs/state", "description": "The earlier state it is in once it is back on (checked at load)." }
+          }
+        },
+        "sound": { "$ref": "#/$defs/id", "description": "A sound as the state begins." }
+      }
+    }
   }
 }

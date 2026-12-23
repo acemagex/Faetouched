@@ -1,0 +1,12 @@
+{
+  "$comment": "Read by tools/suite-schemas.js: Effluvia's kinds of data file, each with its schema in this folder and the pack folder checked against it. The pack has no sensor yet (packLater). Loading is watched as behaviours (testing/behaviours.json), not as keys: what each key means is held by plain tests.",
+  "kinds": {
+    "effluvia_gas": { "schema": "gas.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/gas" },
+    "effluvia_reaction": { "schema": "reaction.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/reaction" },
+    "effluvia_intake": { "schema": "intake.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/intake" },
+    "effluvia_sensor": { "schema": "sensor.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/sensor", "packLater": true },
+    "effluvia_mask": { "schema": "mask.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/mask" },
+    "effluvia_detector": { "schema": "detector.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/detector" },
+    "effluvia_bleach": { "schema": "bleach.schema.json", "pack": "minecraft/kubejs/data/faetouched/effluvia/bleach" }
+  }
+}

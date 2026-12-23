@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 324,
-  "total_kb": 2020.1,
+  "doc_count": 326,
+  "total_kb": 2042.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -114,8 +114,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 13107,
-      "kb": 12.8,
+      "bytes": 13176,
+      "kb": 12.9,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
@@ -607,6 +607,48 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/fan.md": {
+      "id": "knowledge/gameplay/diegetic-ui/fan.md",
+      "title": "Helve's Fan and One-Player Surfaces",
+      "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 6995,
+      "kb": 6.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/helve/docs/surfaces.md"
+      ],
+      "relates_to": [
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/garden-fan.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/garden-fan.md": {
+      "id": "knowledge/gameplay/diegetic-ui/garden-fan.md",
+      "title": "The Garden's Fans and Seed Sockets",
+      "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 7051,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/diegetic-ui/index.md": {
       "id": "knowledge/gameplay/diegetic-ui/index.md",
       "title": "Diegetic UI (Hands Instead of Menus)",
@@ -614,8 +656,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2290,
-      "kb": 2.2,
+      "bytes": 2555,
+      "kb": 2.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -633,8 +675,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11304,
-      "kb": 11,
+      "bytes": 11094,
+      "kb": 10.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -646,6 +688,7 @@
         "suite/trellis/docs/gameplay.md"
       ],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
         "knowledge/gameplay/diegetic-ui/plain-words.md",
         "knowledge/gameplay/diegetic-ui/staff-station.md"
       ],
@@ -726,7 +769,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6284,
+      "bytes": 6289,
       "kb": 6.1,
       "depth": 1,
       "covers": [],
@@ -815,8 +858,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11913,
-      "kb": 11.6,
+      "bytes": 12102,
+      "kb": 11.8,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -926,8 +969,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 7491,
-      "kb": 7.3,
+      "bytes": 7572,
+      "kb": 7.4,
       "depth": 2,
       "covers": [
         "prototypes/gases/tests/control-par.js",
@@ -1056,8 +1099,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8431,
-      "kb": 8.2,
+      "bytes": 8462,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
@@ -1292,19 +1335,21 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 7744,
-      "kb": 7.6,
+      "updated": "2026-12-23",
+      "bytes": 8568,
+      "kb": 8.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
-        "suite/stint/docs/architecture.md"
+        "suite/stint/docs/architecture.md",
+        "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1314,12 +1359,12 @@
     "knowledge/gameplay/professions/vein-by-ear.md": {
       "id": "knowledge/gameplay/professions/vein-by-ear.md",
       "title": "Vein by Ear (Sounding, Plug and Feather)",
-      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.",
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6740,
-      "kb": 6.6,
+      "updated": "2026-12-23",
+      "bytes": 6813,
+      "kb": 6.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1603,8 +1648,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 5611,
-      "kb": 5.5,
+      "bytes": 5526,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1666,7 +1711,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6127,
+      "bytes": 6144,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1705,7 +1750,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
     },
     "knowledge/gameplay/textiles.md": {
       "id": "knowledge/gameplay/textiles.md",
@@ -1762,8 +1809,8 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 20416,
-      "kb": 19.9,
+      "bytes": 20497,
+      "kb": 20,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2329,8 +2376,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11184,
-      "kb": 10.9,
+      "bytes": 12308,
+      "kb": 12,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2562,8 +2609,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6118,
-      "kb": 6,
+      "bytes": 6522,
+      "kb": 6.4,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2644,8 +2691,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 12564,
-      "kb": 12.3,
+      "bytes": 14967,
+      "kb": 14.6,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2894,8 +2941,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5695,
-      "kb": 5.6,
+      "bytes": 6080,
+      "kb": 5.9,
       "depth": 1,
       "covers": [
         ".claude/agents/analyst.md",
@@ -4494,8 +4541,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3903,
-      "kb": 3.8,
+      "bytes": 4458,
+      "kb": 4.4,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -4544,8 +4591,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3063,
-      "kb": 3,
+      "bytes": 5218,
+      "kb": 5.1,
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -7295,7 +7342,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8971,
+      "bytes": 9045,
       "kb": 8.8,
       "depth": 3,
       "covers": [
@@ -7370,9 +7417,11 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/garden-fan.md",
         "suite/trellis/docs/tiers-and-balance.md"
       ],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
         "knowledge/gameplay/diegetic-ui/library.md"
       ]
     },
@@ -7404,8 +7453,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3337,
-      "kb": 3.3,
+      "bytes": 4052,
+      "kb": 4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
@@ -7426,8 +7475,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 7500,
-      "kb": 7.3,
+      "bytes": 7569,
+      "kb": 7.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/data/trellis_test/**"

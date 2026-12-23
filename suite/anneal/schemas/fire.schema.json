@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anneal fire file",
+  "description": "One hearth's fire and bellows: data/<namespace>/anneal/fire/<path>.json, whose ID is the hearth block's own (suite/anneal/docs/data-formats.md). The fire by itself never heats a metal to its burning, whatever steady says.",
+  "type": "object",
+  "required": [
+    "format",
+    "steady",
+    "soak",
+    "pull",
+    "most",
+    "fade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "steady": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000,
+      "description": "The degrees the fire stands at by itself."
+    },
+    "soak": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 72000,
+      "description": "How slowly a piece follows the fire: the ticks in which about two thirds of the difference is gone."
+    },
+    "pull": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5000,
+      "description": "The degrees one pull of the bellows adds to the fire."
+    },
+    "most": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5000,
+      "description": "The most the pulls can add together."
+    },
+    "fade": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 72000,
+      "description": "How slowly what the pulls added sinks: the ticks in which about two thirds of it is gone."
+    },
+    "stroke": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1200,
+      "default": 12,
+      "description": "The ticks one pull takes; another before it is over does nothing."
+    }
+  }
+}

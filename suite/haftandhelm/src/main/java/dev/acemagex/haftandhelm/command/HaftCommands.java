@@ -8,7 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Cause;
+import dev.acemagex.haftandhelm.data.Mend;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import java.util.Locale;
@@ -43,6 +45,7 @@ public final class HaftCommands {
     private static int list(final CommandContext<CommandSourceStack> c, final Catalog catalog) {
         say(c, "parts: " + catalog.parts().keySet());
         for (final Tool t : catalog.tools().values()) say(c, "tool " + t.id() + ": " + t.items() + ", parts " + t.parts().keySet());
+        for (final Mend m : catalog.mends().values()) say(c, "mend " + m.id() + " (" + m.where().key() + "): " + m.parts() + " to " + m.to());
         for (final Cause.On on : Cause.On.values()) say(c, "causes of " + on.key() + ": " + catalog.causes(on).stream().map(Cause::id).toList());
         catalog.refused().forEach((file, why) -> say(c, "refused " + file + ": " + why));
         return catalog.tools().size();
@@ -73,7 +76,9 @@ public final class HaftCommands {
     }
 
     private static String line(final Tool tool, final Wear wear, final String place) {
-        return String.format(Locale.ROOT, "%s: %s (%.2f of %.2f)", place, wear.state(tool, place).id(), wear.part(place).wear(), tool.parts().get(place).most());
+        final PartWear own = wear.part(place);
+        return String.format(Locale.ROOT, "%s: %s (%.2f of %.2f)%s", place, wear.state(tool, place).id(), own.wear(), own.of(tool.parts().get(place).most()),
+                own.lost() == 0 && own.marks().isEmpty() ? "" : String.format(Locale.ROOT, ", %.1f%% ground away, marks %s", own.lost() * 100, own.marks()));
     }
 
     /** The tool file of what the player holds, or a refusal. */

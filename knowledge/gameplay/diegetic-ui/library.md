@@ -29,12 +29,13 @@ The smallest set of parts that lets a system be worked by hand. The mod is **Hel
 | **Fan** | A few choices around a point, with paging | Heddle props and picks |
 | **Send** | One click moves a finished thing to a block nearby that accepts it | Two sockets, and a search for blocks nearby |
 
-**What Heddle lacks for this:**
+**What Heddle lacks for this:** text in a scene, for pages and for labels on choices.
 
-- **Text in a scene**, for pages.
-- **A hold that ends when the player looks away.** Today it slides on to the next part but still counts for the first, so a player could finish a final cut while looking at another.
-- **A record of what the player saw.** A pick report carries no contents, so the library sends its own message, and the server refuses a click on something that has changed.
-- **A sign that somebody is looking.** Hovering is known only to the client, so the library tells the server when a player starts and stops.
+**What Helve does itself, because Heddle's picks don't:**
+
+- **A hold ends when the player looks away.** Heddle's slides on to the next part but still counts for the first, so a player could finish a final cut while looking at another.
+- **A record of what the player saw.** A pick report carries no contents, so Helve sends its own message, and the server refuses a click on something that has changed.
+- **Words for whoever looks.** Hovering is known only to the client, so Helve asks the server for the words while the player goes on looking.
 
 Left out on purpose: free cursors, camera flights, typing, scrolling lists and layout files. A system that needs one of those probably wants a book or an ordinary screen.
 
@@ -68,9 +69,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 | Smithing stations | yes | yes | yes | | | | later |
 | Lobby world | yes | | yes | | yes | yes | |
 
-- **Garden, begin:** four seed sockets at the plot's near edge. The caption gives tier, time and plot size. Holding on the stake begins.
-- **Garden, seeds:** a click on an empty tilled tile opens a fan of the shared seeds over it, with counts. Looking away closes it.
-- **Garden, purchases:** holding the tool opens a fan with prices, and a click buys one. The fan hangs over the tile, not a block, so the parts must not assume a station.
+- **Garden:** sockets that one player sees to begin, and a fan for seeds and purchases ([the fan](fan.md)). Both hang in the air, so no part may assume a station.
 - **Smithing** also needs a glowing piece, which its own design draws itself.
 - **Lobby:** a server address must be typed, and before a world loads there is no server to answer clicks. Both stay with the lobby research. It does set one rule now: what a part *is* must stay apart from *where it is drawn and who answers*.
 
@@ -85,7 +84,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 | Heddle's size | Gains text and a stricter hold | Gains seven parts |
 | Suite rules | A third shared library, so the tier rule and `tools/suite.js` change | No change |
 
-Only text in a scene and the stricter hold go into Heddle, because every scene can use them.
+Only text in a scene goes into Heddle, because every scene can use it.
 
 ## How Another Mod Uses It
 
@@ -117,7 +116,7 @@ The author allowed this trial on 2026-12-22. One throwaway jar with two stands, 
 | Trial | Question | If it fails |
 |---|---|---|
 | T1 | Can sockets be hit from a normal distance without looking closer? | A larger staff on the stand |
-| T2 | Caption beside the crosshair, or a tag beside the part, with shaders on and off? | Use the other one |
+| T2 | Caption beside the crosshair, or a tag beside the part? **Answered by the author, 2026-12-23: beside the part, and always drawn in front** | Use the other one |
 | T3 | Is the page readable while looking closer? | The page goes in the spellbook |
 | T4 | Turning ring, or just walking round? | Drop the ring |
 | T5 | Does a fan work with paging? | Fewer choices, larger |
@@ -134,11 +133,11 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 | 0. Trial jar | throwaway | M | |
 | 1. Caption, narrator, settings | Helve | M | 0 |
 | 2. Sockets, sending a block's contents to players, and telling the server who looks and what they saw | Helve | M | 0 |
-| 3. Controls, with the stricter hold in Heddle | Helve, Heddle | M | 0 |
+| 3. Controls | Helve | M | 0 |
 | 4. **Attuning stone:** recharge, make a staff yours | Cantrip | S | 1, 3 |
 | 5. **Staff stand:** set, take, turn, swap, gems | Cantrip | L | 1, 2, 3 |
 | 6. Stands read the nearest staff: comparing | Cantrip | S | 5 |
-| 7. Fan | Helve | M | 1 |
+| 7. [Fan](fan.md) | Helve | M | 1 |
 | 8. **Cutting block** | Cantrip | M | 2, 3, 6, 7 |
 | 9. Text in a scene | Heddle | M | 0 |
 | 10. Look closer and page | Helve | M | 1, 9 |
@@ -149,4 +148,4 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 
 The attuning stone comes first because it is the smallest real block and holds nothing.
 
-**The old screen stays until piece 12**, so staves can always be edited. The garden can start once 1, 2, 3 and 7 are done. Pieces 3 and 9 and any lift of Stint's zoom touch mods other lanes own, so they need their agreement.
+**The old screen stays until piece 12**, so staves can always be edited. The garden can start once 1, 2, 3 and 7 are done. Piece 9 and any lift of Stint's zoom touch mods other lanes own, so they need their agreement.

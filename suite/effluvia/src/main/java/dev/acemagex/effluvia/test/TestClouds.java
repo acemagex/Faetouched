@@ -4,6 +4,7 @@ import dev.acemagex.effluvia.api.CloudLook;
 import dev.acemagex.effluvia.cloud.CloudBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -22,6 +23,7 @@ public final class TestClouds {
 
     public static void register(final IEventBus modBus) {
         BLOCKS.register(modBus);
+        modBus.addListener(AddPackFindersEvent.class, TestData::onAddPackFinders);
         final TestCommand command = new TestCommand();
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> command.tick(e.getServer()));

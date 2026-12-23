@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "cloud": "a:c",
+  "fluid": "a:f",
+  "density": -5,
+  "interval": 2,
+  "effects": [
+    {
+      "effect": "a:e",
+      "seconds": 1,
+      "damage": "a:d",
+      "amount": 1
+    }
+  ]
+}

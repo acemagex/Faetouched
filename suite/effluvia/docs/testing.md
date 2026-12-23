@@ -3,7 +3,7 @@ title: "Effluvia Testing"
 summary: "Effluvia's plain tests, its server rows under -Deffluvia.test=true and what each proves, the pack's test E1, and what only a person can judge."
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/effluvia/src/test/java/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/test/**
@@ -17,11 +17,11 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded movement trace. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded movement trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
-`-Deffluvia.test=true` registers two test clouds and `/effluvia test <row>`. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
+`-Deffluvia.test=true` registers two test clouds and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
 
 | Row | Shows |
 |---|---|
@@ -30,6 +30,7 @@ depends_on:
 | `liquid` | Water flows past a cloud, not into it |
 | `blast` | An explosion clears a cloud |
 | `cells` | Every cell code reads back as written |
+| `data` | A reload reads the test files again, and each wrong one is left out for the right reasons |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
 | `save`, `reload` | A table changed after the last save comes back from an unloaded chunk, and through a restart |
 
