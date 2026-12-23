@@ -21,10 +21,10 @@ const root = path.join(__dirname, '..', '..');
 const lockPath = path.join(__dirname, 'placeholders.lock.json');
 const lock = fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, 'utf8')) : {};
 
-// The sheets: the cow's own texture is 64 x 32, Alex's Mobs' bison.png 128 x 128 (the sketch, section 15).
+// The sheets: the cow's own texture is 64 x 32, the Twilight Forest deer's 64 x 48 (its DeerModel).
 const SHEETS = [
   { file: 'minecraft/kubejs/assets/faetouched/textures/entity/h11_cow_moonlit.png', width: 64, height: 32 },
-  { file: 'minecraft/kubejs/assets/faetouched/textures/entity/h11_bison_moonlit.png', width: 128, height: 128 },
+  { file: 'minecraft/kubejs/assets/faetouched/textures/entity/h11_deer_moonlit.png', width: 64, height: 48 },
 ];
 const STRIPE = { period: 8, width: 3, rgba: [0xB8, 0xD0, 0xFF, 0xD0] };
 

@@ -7,7 +7,7 @@ import org.joml.Vector3d;
  * The lie of the land under a creature that runs on four feet: the straight line that best fits the ground from where its
  * hands land to where its feet do, followed smoothly, and how the body is held to it. Two feet can be fitted by sinking for
  * the lower one; four cannot, since at a gallop hands and feet stand in turn and a body that sank for each would dive at every
- * landing. So the body leans with the line and keeps one height for it (the plan, knowledge/proposals/ik-mod.md). Internal.
+ * landing. So the body leans with the line and keeps one height for it (the plan, knowledge/archive/proposals/ik-mod.md). Internal.
  */
 final class Slope {
 

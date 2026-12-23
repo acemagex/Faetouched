@@ -8,7 +8,7 @@ import org.joml.Vector3d;
 /**
  * One creature's legs over time. {@link #step} takes the animation's pose at one moment and changes it: the climb of a step
  * is eased, the body is lowered until the lower foot reaches, and each leg is bent so its foot stands on the ground under it
- * (the plan, knowledge/proposals/ik-mod.md, section 4; prototypes/ik-mod/walk.js is its sketch). A hand with its palm turned down is
+ * (the plan, knowledge/archive/proposals/ik-mod.md, section 4; prototypes/ik-mod/walk.js is its sketch). A hand with its palm turned down is
  * a foot too, and then the body is held to the {@link Slope} of the ground. Asked again for the same
  * moment it gives the same answer and nothing moves on, since a creature is drawn more than once a frame with shaders. Time
  * is the game's, so a paused game stands still. Client thread. Internal.
