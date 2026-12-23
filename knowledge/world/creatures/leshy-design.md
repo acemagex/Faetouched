@@ -53,6 +53,7 @@ relates_to:
 - **Hunts** whom it senses in its area, 48 blocks round where it was put down and 15 below the surface: turns to them, walks, jogs, goes on all fours beyond 8 blocks, and does not slow as it comes near. On stairs and round obstacles it jogs.
 - **Until its attacks are built** it stands over whom it has caught (`hunt.caught`), its face to theirs.
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
+- **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
 - **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else from standing within 4 blocks of it. For 5 seconds it does not land where it last leapt from.

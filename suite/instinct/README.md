@@ -2,7 +2,7 @@
 
 How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. The design is [the pack's state tree](../../knowledge/archive/proposals/state-tree.md).
 
-**In the game** a creature whose type has a file in a data pack is driven by it: it senses, walks, faces, keeps a pace, is saved and loaded, and says why it did what it did ([docs/in-the-game.md](docs/in-the-game.md)). It keeps to its area, runs in straight lines and shows clips and boxes. It leaps where a pack or another mod says how. Blows are not done there yet: a file that asks for one is refused.
+**In the game** a creature whose type has a file in a data pack is driven by it: it senses, walks, faces, keeps a pace, is saved and loaded, and says why it did what it did ([docs/in-the-game.md](docs/in-the-game.md)). It strolls and hunts only in its area, runs in straight lines and shows clips and boxes. It leaps where a pack or another mod says how. Blows are not done there yet: a file that asks for one is refused.
 
 **The mind itself** names no game class, and runs on the command line and in tests:
 

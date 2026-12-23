@@ -18,7 +18,7 @@ public final class InstinctApi {
         return hands().state(creature) != null;
     }
 
-    /** The state it is in, or null for a creature that no tree drives. */
+    /** The state it is in; empty before its first tick and once it is dead, and null for a creature that no tree drives. */
     @Nullable
     public static String state(@Nullable final Entity creature) {
         return hands().state(creature);

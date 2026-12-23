@@ -89,7 +89,11 @@ public final class Minds {
             // its eyes stay where they are when its box is low: under a roof that its box fits, it is not walled in
             if (e.getSource().is(DamageTypes.IN_WALL) && Look.low(e.getEntity(), looks)) e.setCanceled(true);
         });
-        bus.addListener(EntityTickEvent.Post.class, e -> Look.lay(e.getEntity(), looks)); // on both sides
+        bus.addListener(EntityTickEvent.Post.class, e -> {
+            Look.lay(e.getEntity(), looks); // on both sides
+            final Life life = e.getEntity().level().isClientSide() ? null : of(e.getEntity());
+            if (life != null) life.moved();
+        });
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
         bus.addListener(ServerTickEvent.Pre.class, e -> {
             if (again) bind(e.getServer());
@@ -138,7 +142,7 @@ public final class Minds {
             @Override
             public String state(@Nullable final Entity e) {
                 final Life life = of(e);
-                return life == null ? null : String.valueOf(life.mind.at());
+                return life == null ? null : life.mind.at() == null ? "" : life.mind.at();
             }
 
             @Override
