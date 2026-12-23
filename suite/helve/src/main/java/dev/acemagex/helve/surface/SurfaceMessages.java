@@ -1,0 +1,145 @@
+package dev.acemagex.helve.surface;
+
+import dev.acemagex.helve.Helve;
+import dev.acemagex.helve.api.Look;
+import dev.acemagex.helve.api.Part;
+import dev.acemagex.helve.api.SurfaceId;
+import dev.acemagex.helve.api.Surfaces;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/** What Helve's two halves tell each other. */
+public final class SurfaceMessages {
+
+    private static final StreamCodec<io.netty.buffer.ByteBuf, String> KEY = ByteBufCodecs.stringUtf8(Part.MAX_KEY);
+
+    private SurfaceMessages() {
+    }
+
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(final String path) {
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Helve.MOD_ID, path));
+    }
+
+    /** A part and the revision of what it holds. */
+    public record Seen(Part part, int revision) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Seen> CODEC = StreamCodec.composite(Part.STREAM_CODEC, Seen::part, ByteBufCodecs.VAR_INT, Seen::revision, Seen::new);
+    }
+
+    /** A surface as it is now, whole. */
+    public record Show(SurfaceId id, Vec3 origin, List<Seen> parts) implements CustomPacketPayload {
+        public static final Type<Show> TYPE = SurfaceMessages.type("show");
+        static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.of((b, m) -> {
+            SurfaceId.STREAM_CODEC.encode(b, m.id());
+            b.writeVec3(m.origin());
+            Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).encode(b, m.parts());
+        }, b -> new Show(SurfaceId.STREAM_CODEC.decode(b), b.readVec3(), Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).decode(b)));
+
+        @Override
+        public Type<Show> type() {
+            return TYPE;
+        }
+    }
+
+    /** A surface that is gone. */
+    public record Gone(SurfaceId id) implements CustomPacketPayload {
+        public static final Type<Gone> TYPE = SurfaceMessages.type("gone");
+        static final StreamCodec<RegistryFriendlyByteBuf, Gone> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Gone::id, Gone::new);
+
+        @Override
+        public Type<Gone> type() {
+            return TYPE;
+        }
+    }
+
+    /** "What is this?", asked while the player looks at a part. */
+    public record AskLook(SurfaceId id, String part) implements CustomPacketPayload {
+        public static final Type<AskLook> TYPE = SurfaceMessages.type("ask_look");
+        static final StreamCodec<RegistryFriendlyByteBuf, AskLook> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, AskLook::id, KEY, AskLook::part, AskLook::new);
+
+        @Override
+        public Type<AskLook> type() {
+            return TYPE;
+        }
+    }
+
+    public record Looks(SurfaceId id, String part, Look look) implements CustomPacketPayload {
+        public static final Type<Looks> TYPE = SurfaceMessages.type("looks");
+        private static final StreamCodec<RegistryFriendlyByteBuf, Look> LOOK = StreamCodec.composite(
+                ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(Look.MAX_WORDS)), Look::words, ItemStack.OPTIONAL_STREAM_CODEC, Look::ghost, Look::new);
+        static final StreamCodec<RegistryFriendlyByteBuf, Looks> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Looks::id, KEY, Looks::part, LOOK, Looks::look, Looks::new);
+
+        @Override
+        public Type<Looks> type() {
+            return TYPE;
+        }
+    }
+
+    /** The button went down. {@code seen} is the revision of the part the player saw. */
+    public record PressPart(SurfaceId id, String part, int seen) implements CustomPacketPayload {
+        public static final Type<PressPart> TYPE = SurfaceMessages.type("press");
+        static final StreamCodec<RegistryFriendlyByteBuf, PressPart> CODEC = StreamCodec.composite(
+                SurfaceId.STREAM_CODEC, PressPart::id, KEY, PressPart::part, ByteBufCodecs.VAR_INT, PressPart::seen, PressPart::new);
+
+        @Override
+        public Type<PressPart> type() {
+            return TYPE;
+        }
+    }
+
+    /** The player let go, or looked away. */
+    public record EndPress() implements CustomPacketPayload {
+        public static final Type<EndPress> TYPE = SurfaceMessages.type("end_press");
+        static final StreamCodec<RegistryFriendlyByteBuf, EndPress> CODEC = StreamCodec.unit(new EndPress());
+
+        @Override
+        public Type<EndPress> type() {
+            return TYPE;
+        }
+    }
+
+    /** A hold runs now, for so many ticks, or (0) runs no more. For the bar on the screen only. */
+    public record Holding(int ticks) implements CustomPacketPayload {
+        public static final Type<Holding> TYPE = SurfaceMessages.type("holding");
+        static final StreamCodec<RegistryFriendlyByteBuf, Holding> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Holding::ticks, Holding::new);
+
+        @Override
+        public Type<Holding> type() {
+            return TYPE;
+        }
+    }
+
+    /** The client's half sets these as it loads. */
+    public static volatile Consumer<Show> onShow = m -> { };
+    public static volatile Consumer<Gone> onGone = m -> { };
+    public static volatile Consumer<Looks> onLooks = m -> { };
+    public static volatile Consumer<Holding> onHolding = m -> { };
+
+    public static void register(final RegisterPayloadHandlersEvent e) {
+        final PayloadRegistrar r = e.registrar("1");
+        final SurfaceService s = SurfaceService.INSTANCE;
+        r.playToServer(AskLook.TYPE, AskLook.CODEC, (m, c) -> {
+            if (c.player() instanceof ServerPlayer p) s.asked(p, m);
+        });
+        r.playToServer(PressPart.TYPE, PressPart.CODEC, (m, c) -> {
+            if (c.player() instanceof ServerPlayer p) s.pressed(p, m);
+        });
+        r.playToServer(EndPress.TYPE, EndPress.CODEC, (m, c) -> {
+            if (c.player() instanceof ServerPlayer p) s.end(p);
+        });
+        r.playToClient(Show.TYPE, Show.CODEC, (m, c) -> onShow.accept(m));
+        r.playToClient(Gone.TYPE, Gone.CODEC, (m, c) -> onGone.accept(m));
+        r.playToClient(Looks.TYPE, Looks.CODEC, (m, c) -> onLooks.accept(m));
+        r.playToClient(Holding.TYPE, Holding.CODEC, (m, c) -> onHolding.accept(m));
+    }
+}
