@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 306,
-  "total_kb": 1845.6,
+  "doc_count": 307,
+  "total_kb": 1853,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -994,9 +994,9 @@
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 8210,
-      "kb": 8,
+      "updated": "2026-12-22",
+      "bytes": 8115,
+      "kb": 7.9,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1010,6 +1010,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
@@ -1023,8 +1024,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4054,
-      "kb": 4,
+      "bytes": 4228,
+      "kb": 4.1,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1066,6 +1067,29 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/smithing-by-colour.md": {
+      "id": "knowledge/gameplay/professions/smithing-by-colour.md",
+      "title": "Smithing by Colour (Bloomery, Anvil, Quench, Tempering)",
+      "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 7520,
+      "kb": 7.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/vein-by-ear.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/vein-by-ear.md": {
       "id": "knowledge/gameplay/professions/vein-by-ear.md",
       "title": "Vein by Ear (Sounding, Plug and Feather)",
@@ -1085,7 +1109,9 @@
         "knowledge/technical/suite-bridges/suite-stint.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
     },
     "knowledge/gameplay/progression/contracts-and-choices.md": {
       "id": "knowledge/gameplay/progression/contracts-and-choices.md",
@@ -1373,7 +1399,8 @@
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
-        "knowledge/gameplay/professions/craft-designs.md"
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
@@ -1403,6 +1430,7 @@
         "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
         "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/suite-roadmap/effluvia.md",
         "knowledge/gameplay/textiles.md"
       ]
@@ -6530,6 +6558,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "suite/stint/docs/carving-and-tracing.md",
         "suite/stint/docs/data-formats-targets-and-sequences.md",
         "suite/stint/docs/testing.md",
