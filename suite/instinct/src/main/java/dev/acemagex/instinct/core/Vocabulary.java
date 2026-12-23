@@ -121,15 +121,20 @@ public final class Vocabulary {
             if (key.equals("facts") && !List.of("number", "yesno", "one_of", "creature", "place", "rule").contains(String.valueOf(d.get("gives")))) {
                 faults.add(where + ": \"gives\" must be one of number, yesno, one_of, creature, place, rule");
             }
-            if (key.equals("facts") && "one_of".equals(d.get("gives")) && !(d.get("values") instanceof List)) faults.add(where + ": a one_of needs \"values\"");
+            if (key.equals("facts") && "one_of".equals(d.get("gives")) && !some(d.get("values"))) faults.add(where + ": a one_of needs \"values\", one or more");
             if (key.equals("facts") && "number".equals(d.get("gives")) && !(d.get("range") instanceof List)) faults.add(where + ": a number needs \"range\": [least, most], so that a run at random can vary it");
             if (key.equals("facts") && d.get("unit") != null && !v.units.isEmpty() && !v.units.contains(String.valueOf(d.get("unit")))) faults.add(where + ": there is no unit \"" + d.get("unit") + "\". There are: " + String.join(", ", v.units));
             if (key.equals("tasks") && !(d.get("ends") instanceof Boolean)) faults.add(where + ": needs \"ends\": true or false");
             if (key.equals("aspects") && !(d.get("is") instanceof String)) faults.add(where + ": needs \"is\": what kind of value it holds");
+            if (key.equals("aspects") && "ways".equals(d.get("is")) && !some(d.get("values"))) faults.add(where + ": ways need \"values\", one or more");
             if (!key.equals("aspects") && !(d.get("settings") instanceof Json.Obj)) faults.add(where + ": needs \"settings\", {} for none");
             into.put(e.getKey(), d);
             v.from.put(key + " " + e.getKey(), source);
         }
+    }
+
+    private static boolean some(final Object list) {
+        return list instanceof List<?> l && !l.isEmpty();
     }
 
     /** This vocabulary with these rule names known: from then on a rule nobody declared is flagged. */

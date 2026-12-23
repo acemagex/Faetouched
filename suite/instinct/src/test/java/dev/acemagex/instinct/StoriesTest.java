@@ -92,17 +92,12 @@ class StoriesTest {
             if (st.get("facts") instanceof Json.Obj f && "player".equals(f.get("prey"))) f.put("prey", "none");
             if (st.get("facts") instanceof Json.Obj f && "player".equals(f.get("held"))) f.put("held", "12345");
         }
-        final Path f = Creatures.dir().resolve("stories").resolve("named-none.tmp.json");
-        try {
-            Files.writeString(f, Json.write(s));
-            final Path log = tmp.resolve("named.log");
-            final Stories.Played r = Stories.play(f, log, List.of());
-            assertEquals(List.of(), r.wrong());
-            final Stories.Again back = Stories.again(log, Integer.MAX_VALUE, List.of());
-            assertEquals(back.told(), back.got());
-        } finally {
-            Files.deleteIfExists(f);
-        }
+        final Path f = Creatures.ownStory(tmp, Json.write(s));
+        final Path log = tmp.resolve("named.log");
+        final Stories.Played r = Stories.play(f, log, List.of());
+        assertEquals(List.of(), r.wrong());
+        final Stories.Again back = Stories.again(log, Integer.MAX_VALUE, List.of());
+        assertEquals(back.told(), back.got());
     }
 
     @Test

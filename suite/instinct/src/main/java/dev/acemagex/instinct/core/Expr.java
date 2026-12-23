@@ -84,7 +84,7 @@ public final class Expr {
     private record Tok(String k, String text, Object v, int at) {
     }
 
-    /** JavaScript's whitespace ({@code \s}, {@code trim}): the no-break space and the byte-order mark among it (D10). */
+    /** JavaScript's whitespace ({@code \s}, {@code trim}): the no-break space and the byte-order mark among it. */
     public static boolean space(final char c) {
         return (c >= 9 && c <= 13) || c == 32 || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000 || c == 0xFEFF;
     }

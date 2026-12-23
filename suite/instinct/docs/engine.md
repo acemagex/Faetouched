@@ -48,10 +48,11 @@ Beyond a state that `commits` nothing is asked, and the tasks around it are paus
 | Seam | Call |
 |---|---|
 | Facts in | `Mind.tick(facts, tells)`. A fact keeps the last value given; before the first it reads as with nobody about |
-| Tasks out | `Mind.Host`: `start`, `stop`, `pause`. The host tells which failed, are done, or could not be kept (`Mind.Tells`) |
+| Tasks out | `Mind.Host`: `start`, `stop`, `pause`. The host tells which failed, are done, or could not be kept (`Mind.Tells`). What it tells of a paused task is not heard: it tells it again once the task goes on |
 | What holds | `Mind.holds()`, as written; `Mind.number(setting)` works a number setting out |
 | The log | `Mind.Log`: each change and refusal as a sentence, and each change as a record |
-| Trouble | `Mind.settle(why)`: a state that stays begins anew, a move goes back to `start`. `recent()` gives the last twenty changes |
+| Trouble | `Mind.settle(why)`: a state that stays begins anew, a move goes back to `start`. `recent()` gives the last twenty changes. A failure of what the vocabulary says cannot fail is settled the same way |
+| Calls from inside | A task may end, settle or reload its mind from inside `start` or `stop`: the change under way is made whole first. It may not tick it. What a host call throws comes out of the mind's own call, after the change |
 | Chance | mulberry32 on the creature's seed and a count of draws |
 
 ## Saving, loading, reloading, ending
@@ -65,8 +66,8 @@ A mind has a life before its first tick and after its last, and each call answer
 | `tick(...)` | one tick | begins where it was | begins at `start` | null, and does nothing |
 
 - A creature that `comes_back: fresh` keeps only its dice.
-- Memory is taken up again only where the new file has one of the same name **and kind**. A fact keeps its value over a reload only when it is written exactly as before.
-- Rests and times left are kept relative, and move with `resumeAt`.
+- Memory is taken up again only where the new file has one of the same name **and kind**; a saved creature or place is a text either way, so over a load those two are not told apart. A fact keeps its value over a reload only when it is written, and declared, exactly as before.
+- Rests and times left are kept relative. `resumeAt` moves every time the mind keeps.
 
 ## What the checker refuses
 

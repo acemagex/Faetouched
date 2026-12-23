@@ -35,7 +35,7 @@ public final class Stories {
     // ---- the log ----
 
     /**
-     * A fact's value as the log writes it. Read back by the fact's kind (D11), only a creature or a place named "none" (or
+     * A fact's value as the log writes it. Read back by the fact's kind, only a creature or a place named "none" (or
      * one whose name begins with a quote) would come back as something else, so only such a name is written in single
      * quotes: a player named "none" stays a name. Every other value is written as the trial wrote it.
      */
@@ -46,7 +46,7 @@ public final class Stories {
         return Expr.say(v);
     }
 
-    /** A fact's value as the log is read back, by the fact's kind (D11): a player named "none" or "12345" stays a name. */
+    /** A fact's value as the log is read back, by the fact's kind: a player named "none" or "12345" stays a name. */
     static Object unsay(final Tree tree, final String name, final String s) {
         if (s.length() >= 2 && s.startsWith("'") && s.endsWith("'")) return s.substring(1, s.length() - 1);
         final Expr.Kind k = tree.names.get(name);

@@ -229,6 +229,8 @@ public final class Checker {
                 final String is = String.valueOf(m.get("is"));
                 if (!kinds.contains(is)) err("memory." + n, "\"is\" must be one of " + String.join(", ", kinds));
                 final Object start = m.containsKey("start") ? m.get("start") : is.equals("number") ? (Object) 0.0 : is.equals("yesno") ? (Object) Boolean.FALSE : null;
+                final boolean fits = is.equals("number") ? start instanceof Double : is.equals("yesno") ? start instanceof Boolean : start == null;
+                if (kinds.contains(is) && !fits) err("memory." + n, "\"start\" must be " + (is.equals("number") ? "a number" : is.equals("yesno") ? "true or false" : "left out: a " + is + " begins as nobody"));
                 name(n, "memory", new Expr.Kind(is, null, null, new double[] {-999, 999}, null, unit(m.get("unit"), "memory." + n + ".unit")));
                 tree.memoryStart.put(n, start);
             }
