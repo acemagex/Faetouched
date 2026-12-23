@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 311,
-  "total_kb": 1893.2,
+  "doc_count": 312,
+  "total_kb": 1902.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -609,9 +609,9 @@
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236 stints.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 6403,
-      "kb": 6.3,
+      "updated": "2026-12-22",
+      "bytes": 6270,
+      "kb": 6.1,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -620,15 +620,42 @@
         "knowledge/technical/suite-bridges/suite-lode.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/metals-and-ores.md",
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ],
       "related_by": [
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
+      ]
+    },
+    "knowledge/gameplay/enchantment-ledger.md": {
+      "id": "knowledge/gameplay/enchantment-ledger.md",
+      "title": "Enchantment Ledger",
+      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8240,
+      "kb": 8,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/enchanting-and-mining.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/suite-bridges/suite-knack.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/enchanting-and-mining.md"
       ]
     },
     "knowledge/gameplay/factories.md": {
@@ -805,8 +832,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3120,
-      "kb": 3,
+      "bytes": 3284,
+      "kb": 3.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -858,6 +885,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1473,6 +1501,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
@@ -1925,12 +1954,14 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 9361,
-      "kb": 9.1,
+      "bytes": 10453,
+      "kb": 10.2,
       "depth": 1,
       "covers": [
         "tools/task.js",
         "tools/merge-train.js",
+        "tools/check-docs-follow.js",
+        ".github/workflows/docs-follow.yml",
         "tools/verify.js",
         "tools/kubejs-lint.js",
         ".githooks/pre-commit",
@@ -2412,8 +2443,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4658,
-      "kb": 4.5,
+      "bytes": 4971,
+      "kb": 4.9,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -4228,7 +4259,9 @@
       "used_by": [
         "knowledge/gameplay/enchanting-and-mining.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-lode.md": {
       "id": "knowledge/technical/suite-bridges/suite-lode.md",
