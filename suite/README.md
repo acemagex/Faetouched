@@ -18,6 +18,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Instinct](instinct/README.md) | `instinct` | `0.0.1` | Heddle | [instinct/docs/](instinct/docs/index.md) | Empty shell. Minds for creatures: what a creature senses, decides and does, read from data files. |
 | [Hand and Hearth](handandhearth/README.md) | `handandhearth` | `0.0.1` | Heddle | [handandhearth/docs/](handandhearth/docs/index.md) | Empty shell. Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. |
 | [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.0.1` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Empty shell. Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. |
+| [Helve](helve/README.md) | `helve` | `0.0.1` | Heddle | [helve/docs/](helve/docs/index.md) | Empty shell. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 
