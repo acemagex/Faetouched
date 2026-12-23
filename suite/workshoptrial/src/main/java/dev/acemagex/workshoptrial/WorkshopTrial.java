@@ -366,8 +366,8 @@ public final class WorkshopTrial {
             }
         }
         for (int i = 0; i < row.size(); i++) p.level().setBlockAndUpdate(middle.relative(right, i * 2 - 3), row.get(i).get().defaultBlockState());
-        source.sendSuccess(() -> Component.literal(stock(p, ahead.getOpposite(), middle.relative(right, -3), middle.relative(right, -1), middle.relative(right, 1))
-                ? "Left to right: your staff (the face towards you empty), another staff, the cutting block with raw gems, the attuning stone" : "The blocks stand, but the pack's test staves and gems are not in this game"), false);
+        source.sendSuccess(() -> Component.literal(stock(p, ahead.getOpposite(), middle.relative(right, -1), middle.relative(right, -3), middle.relative(right, 1))
+                ? "Left to right: another staff, your staff (the face towards you empty), the cutting block with raw gems, the attuning stone" : "The blocks stand, but the pack's test staves and gems are not in this game"), false);
         return 1;
     }
 
