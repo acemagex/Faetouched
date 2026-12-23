@@ -77,7 +77,8 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 If the mod ships its own assets, the same files go under its own `assets/` folder instead.
 
+**Settled by the author, 2026-12-22:** a cracked bow loses the stave and leaves sticks, and the mod is called **Nock** (`nock`).
+
 ## Questions for the Author
 
-1. **Does a cracked bow lose the stave?** Default: yes, it leaves sticks.
-2. **Is making the string an act of its own?** Default: a plain recipe first, twisting later.
+1. **Is making the string an act of its own?** Default: a plain recipe first, twisting later.

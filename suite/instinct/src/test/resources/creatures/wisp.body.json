@@ -1,0 +1,6 @@
+{
+  "note": "Invented: there is no such creature.",
+  "paces": { "still": 0, "float": 0.12 },
+  "boxes": {},
+  "clips": { "bob": { "ticks": 30, "marks": {} }, "wink": { "ticks": 40, "marks": {} } }
+}

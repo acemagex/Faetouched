@@ -1,0 +1,13 @@
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 rise=0 off=180 clear_ahead=32 airborne=0 fell=0 depth=0 shore=none hurt_ago=999 health=1 empty_for=0 going=idle ahead=open crossing=none stage=none landed=hands wall=none held=none held_hurt=0 broken=no
+t=1 - -> calm.stand because it begins
+t=10 facts prey=player gap=12 rise=5 off=2 going=no_way wall=812,71,-340
+t=10 calm.stand -> hunt.walk because has(prey (player)) and not told_calm (no) [calm.go[1]]
+t=11 hunt.walk -> hunt.baffled because going (no_way) == 'no_way' [hunt.go[4]]
+t=111 hunt.baffled -> search because time_here (100) >= 100 and not searched (no) [hunt.baffled.go[2]]
+t=231 search -> hunt.walk because stroll done; has(prey (player)) [search.then[1]]
+t=232 hunt.walk -> hunt.baffled because going (no_way) == 'no_way' [hunt.go[4]]
+t=332 hunt.baffled -> leave_be because time_here (100) >= 100 [hunt.baffled.go[3]]
+t=400 facts prey=none gap=999
+t=400 leave_be -> calm.stand because not has(prey (none)) [leave_be.go[1]]
+t=405 end
