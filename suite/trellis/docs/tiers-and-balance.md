@@ -32,7 +32,7 @@ Session tier equals the highest-tier seed brought (`1`–`11`). Each tier inheri
 | **11** | **Round 3 crossbreeding** | `3` |
 
 - At **tiers 1–2**, no pests or weeds spawn; dryness and the tier timer are the entire challenge.
-- **Unique crossbreeds per tier:** The data schema supports crossbreeds at every tier; placeholder starting data keeps tiers 5–8 thin while final pack species (Segment 11) give every tier its own crossbreed pairs.
+- **Unique crossbreeds per tier:** The data schema supports crossbreeds at every tier; the test data below keeps tiers 5–8 thin. A pack that carries its own garden data is held to more by `PackDataTest`: at every tier, a crossbreed no lower tier can make ([testing.md](testing.md)).
 
 ## Board Generator
 

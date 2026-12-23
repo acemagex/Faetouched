@@ -21,6 +21,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Create's start crash is not JDK-8385993:** it came back in a test client with both Java arguments on. The cause is unknown again; Fixes 1.19.0 and later repair it (pull request 177).
 - **Installed on 2026-12-23, about 11:36:** Heddle 0.24.0, Qualia 0.11.0, Trellis 0.5.0 and, for the first time, Instinct 0.2.0, so the Leshy hunts by itself. The full pack passes all 12 checks on a test server with the same jars.
 - **Helve passed a dedicated server with two clients** (races, holds, sending) and a start with the full mod list; a surface seen through a portal is still unshown.
+- **Pillar check on the export of 11:16:** 135 items fail. 17 BetterEnd pieces are decided but not built; 118 need a machine (67 a press, 45 a mixer, 3 crushing wheels, 3 a railway casing), and 102 of those are from Create Deco. Whether a hand hammer counts, and whether brass blocks may stay behind a machine, is the author's to decide.
 
 ## 2026-12-22
 
