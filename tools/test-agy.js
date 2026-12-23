@@ -9,7 +9,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { decide, secretProblem } = require('./agy-guard.js');
-const { latestWeekly, overflowGate, worktreeProblem, runArgs } = require('./agy.js');
+const { latestWeekly, readingFrom, overflowGate, worktreeProblem, runArgs } = require('./agy.js');
 const peek = require('./peek.js');
 
 let failures = 0;
@@ -502,6 +502,39 @@ test('the latest seven_day reading is found past torn and unrelated lines', () =
   assert.deepStrictEqual(latestWeekly(text), { percent: 96, at: '2026-11-23T21:30:00Z', resets: '2026-11-25T00:00:00Z', fiveHour: 50, fiveHourResets: undefined });
   assert.strictEqual(latestWeekly('{"kind":"agent"}'), null);
 });
+test('the newest reading wins, whether in the plugin store or an old decision log', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-reading-'));
+  try {
+    const line = (at, seven) => JSON.stringify({ kind: 'turn', at, limits: { seven_day: seven } });
+    const store = path.join(base, 'store');
+    const log = path.join(base, 'log.jsonl');
+    assert.strictEqual(readingFrom(base, { log, store }), null, 'nothing anywhere');
+    fs.mkdirSync(store);
+    fs.writeFileSync(path.join(store, 'model-router_x-1.json'), JSON.stringify({
+      meterFolders: ['a'],
+      'adjustments:a:why': [line('2026-11-23T23:00:00Z', 99)], // not meter lines
+      'meter:a': [line('2026-11-23T19:00:00Z', 50), line('2026-11-23T20:00:00Z', 60)],
+      'meter:b': [line('2026-11-23T21:00:00Z', 70), '{"kind":"agent"}'],
+      'meter:c': [line('2026-11-23T18:00:00Z', 40)],
+    }));
+    fs.writeFileSync(path.join(store, 'model-router_x-2.json'), '{ half');
+    fs.writeFileSync(path.join(store, 'companion_x-1.json'), JSON.stringify({ 'meter:a': [line('2026-11-23T22:30:00Z', 98)] }));
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 70);
+    fs.writeFileSync(log, line('2026-11-23T20:30:00Z', 65) + '\n');
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 70, 'an older log line loses');
+    fs.appendFileSync(log, line('2026-11-23T22:00:00Z', 80) + '\n');
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 80, 'a newer log line wins');
+    fs.writeFileSync(log, 'x'.repeat(300000) + '\n' + line('2026-11-23T22:10:00Z', 81) + '\n');
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 81, 'the end of a long log is read');
+    fs.writeFileSync(log, line('2026-11-23T22:20:00Z', 82) + '\n' + 'x'.repeat(300000) + '\n');
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 70, 'its start is not');
+    const kept = process.env.FAETOUCHED_PLUGIN_STORE;
+    process.env.FAETOUCHED_PLUGIN_STORE = store;
+    try { assert.strictEqual(readingFrom(base, { log }).percent, 70, 'the store named by the environment'); } finally {
+      if (kept === undefined) delete process.env.FAETOUCHED_PLUGIN_STORE; else process.env.FAETOUCHED_PLUGIN_STORE = kept;
+    }
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
 test('the 5-hour window at 95% turns overflow on too; each window\'s own reset counts', () => {
   const c = { overflow: { weeklyAtLeast: 95, fiveHourAtLeast: 95, maxReadingAgeMinutes: 90 } };
   const r = (percent, fiveHour, fiveHourResets = '2026-11-23T23:00:00Z') => ({ percent, fiveHour, at: '2026-11-23T21:30:00Z', resets: '2026-11-25T00:00:00Z', fiveHourResets });
@@ -613,15 +646,14 @@ test('a write run may not recreate the dropped runs pane, which an installed plu
     no(decide(tool('write_file', { Path: WT + '/tools/agy-runs-pane/' + f, Content: 'x' }), writeRun, false), /protected/);
   }
 });
-test('a delegated run gets its role\'s own instructions from routing.json, adapted (B-056)', () => {
+test('a delegated run gets its role\'s own instructions from .claude/agents, adapted (B-056)', () => {
   const { preamble } = require('./agy.js');
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-role-'));
   try {
-    fs.mkdirSync(path.join(base, '.claude'));
-    fs.writeFileSync(path.join(base, '.claude', 'routing.json'), JSON.stringify({ agents: {
-      scout: { prompt: 'Never guess an ID.' },
-      builder: { prompt: 'Follow CLAUDE.md exactly. Never create image or sound files. Do not commit or push. Report every file you changed.' },
-    } }));
+    fs.mkdirSync(path.join(base, '.claude', 'agents'), { recursive: true });
+    const agent = (name, body, nl = '\n') => fs.writeFileSync(path.join(base, '.claude', 'agents', name + '.md'), ['---', 'name: ' + name, 'model: claude-x', '---', '', body, ''].join(nl));
+    agent('scout', 'Never guess an ID.', '\r\n');
+    agent('builder', 'Follow CLAUDE.md exactly. Never create image or sound files. Do not commit or push. Report every file you changed.');
     const scout = preamble('scout', 'm', false, base, '', base);
     assert.match(scout, /The scout subagent's instructions, which apply to you too: Never guess an ID\./);
     const builder = preamble('builder', 'm', true, 'C:/wt', 'task/B-1', base);
@@ -629,17 +661,17 @@ test('a delegated run gets its role\'s own instructions from routing.json, adapt
     assert.ok(!/CLAUDE\.md|Do not commit/.test(builder), 'CLAUDE.md or "Do not commit" left in a write run');
     assert.match(preamble('builder', 'm', false, base, '', base), /Do not commit or push\./); // a read run keeps it
     assert.ok(!/subagent's instructions/.test(preamble('analyst', 'm', false, base, '', base)), 'a role with no prompt gets none');
-    assert.ok(!/subagent's instructions/.test(preamble('scout', 'm', false, base, '', path.join(base, 'nowhere'))), 'no routing.json, no prompt');
+    assert.ok(!/subagent's instructions/.test(preamble('scout', 'm', false, base, '', path.join(base, 'nowhere'))), 'no agent file, no prompt');
     // The real file has a prompt for every role agy-routes.json routes (when present locally).
     const { loadCfg, resolveLocalClaudeFile } = require('./agy.js');
     const routesFile = resolveLocalClaudeFile(path.join(__dirname, '..'), 'agy-routes.json');
     if (fs.existsSync(routesFile)) {
-      const real = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'routing.json'), 'utf8')).agents;
+      const { rolePrompt } = require('./agy.js');
       const cfg = loadCfg(path.join(__dirname, '..')).roles;
       const routed = Object.keys(cfg);
       // A route that stands in for another agent (`as`, B-115) takes that agent's prompt.
       const agentOf = (r) => cfg[r].as || r;
-      for (const r of routed) assert.ok(real[agentOf(r)] && real[agentOf(r)].prompt, `routing.json has no prompt for ${r} (agent ${agentOf(r)})`);
+      for (const r of routed) assert.ok(rolePrompt(agentOf(r), false), `.claude/agents has no instructions for ${r} (agent ${agentOf(r)})`);
       // A write role's real prompt, adapted, must not forbid the commit its run makes.
       for (const r of routed.filter((x) => cfg[x].write)) {
         const p = preamble(agentOf(r), 'm', true, 'C:/wt', 'task/B-1', path.join(__dirname, '..'));
