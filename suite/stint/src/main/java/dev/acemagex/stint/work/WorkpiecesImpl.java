@@ -86,6 +86,8 @@ public final class WorkpiecesImpl implements Workpieces {
         final boolean tall = kept.map(HalfWorked.Kept::tall).orElse(two);
         final List<BlockPos> places = tall ? List.of(pos, pos.above()) : List.of(pos);
         final BlockState whole = Workpiece.block().defaultBlockState();
+        final Engine engine = Stint.engine();
+        if (engine != null) places.forEach(p -> engine.settleAt(level, p));
         for (final BlockPos p : places) {
             if (level.isOutsideBuildHeight(p)) return WorkpieceResult.NO_ROOM;
             if (!level.isLoaded(p)) return WorkpieceResult.NOT_LOADED;
@@ -94,8 +96,6 @@ public final class WorkpiecesImpl implements Workpieces {
             if (!level.getBlockState(p).canBeReplaced()) return WorkpieceResult.NO_ROOM;
             if (!level.isUnobstructed(whole, p, CollisionContext.of(player))) return WorkpieceResult.IN_THE_WAY;
         }
-        final Engine engine = Stint.engine();
-        if (engine != null) places.forEach(p -> engine.settleAt(level, p));
         final Optional<Workpiece.Entity> placed = set(level, player, face, places, tall);
         if (placed.isEmpty()) return WorkpieceResult.REFUSED;
         final Workpiece.Entity e = placed.get();

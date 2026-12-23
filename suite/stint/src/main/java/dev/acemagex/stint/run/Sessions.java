@@ -252,7 +252,7 @@ public final class Sessions {
                     && holds(player.get(), r.get())) {
                 return Verdict.yes();
             }
-            if (player.isPresent() && player.get().isCreative() && q.origin() == TouchOrigin.GAME) {
+            if (player.isPresent() && player.get().isCreative() && q.origin() == TouchOrigin.GAME && q.asker().equals(GameCauses.BREAK)) {
                 engine.recheckAt(q.level(), q.pos());
                 return Verdict.yes();
             }

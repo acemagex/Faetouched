@@ -319,6 +319,8 @@ public final class Stint {
         ACTS.clear();
         final Engine en = engine;
         if (en != null) {
+            // 0.14.0: what was broken in the last tick, so that no record is saved whose inputs went with its piece
+            en.recheckAll();
             // 0.9.0: the server saves after this event, with no engine left to ask: live states go into their records now
             en.lives().stopAll();
             en.file().beforeSave(null);

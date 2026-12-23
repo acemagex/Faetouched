@@ -409,7 +409,12 @@ final class PieceRows {
 
         final BlockPos to = pos.offset(2, 0, 0);
         click(p, to.below(), false);
-        if (!level.getBlockState(to).isAir()) return "a click held on set the lifted piece straight down again";
+        // the game repeats a held click every 4 ticks; the stand-in's own are counted by hand
+        for (int held = 0; held < 8 && level.getBlockState(to).isAir(); held++) {
+            for (int i = 0; i < 4; i++) p.getCooldowns().tick();
+            click(p, to.below(), false);
+        }
+        if (!level.getBlockState(to).isAir()) return "a click held on set the lifted piece down again";
         rested(p);
         click(p, to.below(), false);
         final Workpiece.Entity e = Workpiece.at(level, to).orElse(null);
@@ -478,8 +483,11 @@ final class PieceRows {
         cancelBreaking = false;
         if (level.getBlockState(pos).isAir() || !p.getMainHandItem().isEmpty() || en.at(level.dimension(), pos).isEmpty()) return "a lifting that another mod cancelled went through";
         leave(en, p, pos);
-        level.explode(q, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() - 1.0, 3F, Level.ExplosionInteraction.TNT);
-        if (level.getBlockState(pos).isAir()) return "a player's explosion broke a piece in work";
+        for (final GameType mode : new GameType[] {GameType.CREATIVE, GameType.SURVIVAL}) {
+            q.gameMode.changeGameModeForPlayer(mode);
+            level.explode(q, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() - 1.0, 3F, Level.ExplosionInteraction.TNT);
+            if (level.getBlockState(pos).isAir()) return "an explosion by a player in " + mode + " broke a piece in work";
+        }
         Block.getDrops(level.getBlockState(pos), level, pos, level.getBlockEntity(pos));
         en.end(r, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
         int n = flints(level, pos);
@@ -571,7 +579,8 @@ final class PieceRows {
         click(p, third.above(), true);
         if (!clear(level, third) || !half(level, p.getMainHandItem())) return "a tall piece with a stint was not lifted by its upper block";
         final int sticks = lying(level, third, s -> s.is(Items.STICK));
-        return sticks == 0 ? null : "a tall piece lifted dropped the stick its stint drew";
+        if (sticks != 0) return "a tall piece lifted dropped the stick its stint drew";
+        return p.getMainHandItem().save(level.registryAccess()).toString().contains("minecraft:stick") ? null : "the stick its stint drew is not in the lifted piece";
     }
 
     /** The points of the tracing begun on a piece, as saved; empty for none. */

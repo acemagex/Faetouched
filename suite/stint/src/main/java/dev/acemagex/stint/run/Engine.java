@@ -1228,11 +1228,7 @@ public final class Engine implements Stints, StintRecords {
                 resolveDue(r.get());
             }
         }
-        if (!recheck.isEmpty()) {
-            final List<TargetIdentity> ids = new ArrayList<>(recheck.values());
-            recheck.clear();
-            for (final TargetIdentity k : ids) file().get(k).ifPresent(this::checkThere);
-        }
+        recheckAll();
         zones.tick();
         lives.tick();
         if (!playing.isEmpty()) endChoreographies(now);
@@ -1353,6 +1349,8 @@ public final class Engine implements Stints, StintRecords {
     /** A chunk unloaded: a held zone touching it stops being watched, and is compared and watched again when all of it is back. */
     public void chunkUnloaded(final ServerLevel level, final ChunkPos pos) {
         for (final Rec r : file().inChunk(level.dimension(), pos)) {
+            // asked what it gives, but it stands: unloading removes its block entity too, and that is no going
+            if (!wentAlong(r)) r.carried = null;
             if (r.released || r.expected == null) continue;
             // 0.9.0: at the first of its chunks a live session's mechanic is told, and its state written
             lives.unloading(r);
@@ -1407,21 +1405,20 @@ public final class Engine implements Stints, StintRecords {
 
     /** The target file a half-worked piece's stint began under, while nobody has taken it up again; empty for any other, or when that file is gone. */
     private Optional<TargetFile> workFile(final ServerLevel level, final BlockPos pos) {
+        if (!level.isLoaded(pos)) return Optional.empty();
         return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(dev.acemagex.stint.work.Workpiece.Entity::work)
                 .map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
     }
 
     /** Whether a record went with its piece: given back with it, and that piece stands there no more. */
     private boolean wentAlong(final Rec r) {
-        if (r.carried == null) return false;
-        final Optional<ServerLevel> level = level(r);
-        final BlockPos at = r.carried.getBlockPos();
-        return level.isPresent() && level.get().isLoaded(at) && dev.acemagex.stint.work.Workpiece.at(level.get(), at).orElse(null) != r.carried;
+        return r.carried != null && r.carried.isRemoved();
     }
 
     /** Before a piece is set where none stands: a record left there this tick, its target gone, ends now and not on the new piece. */
     public void settleAt(final ServerLevel level, final BlockPos pos) {
-        file().at(level.dimension(), pos).ifPresent(this::checkThere);
+        if (!level.isLoaded(pos)) return;
+        file().at(level.dimension(), pos).filter(r -> r.identity().id() instanceof TargetId.AtBlock).ifPresent(this::checkThere);
     }
 
     /** Whether somebody else is working on what stands there. */
@@ -1446,7 +1443,8 @@ public final class Engine implements Stints, StintRecords {
         if (r == null) return Optional.empty();
         final CompoundTag t = r.save(ops());
         // marked only once it is saved; and whatever breaks the piece may ask no guard, so the check is asked for here
-        r.carried = piece;
+        // the piece that stands there, should a copy of it be asked
+        r.carried = dev.acemagex.stint.work.Workpiece.at(level, piece.getBlockPos()).orElse(piece);
         recheck.put(r.identity().asKey(), r.identity());
         return Optional.of(t);
     }
@@ -1486,6 +1484,7 @@ public final class Engine implements Stints, StintRecords {
             e.takenUp();
             return Optional.empty();
         }
+        // with its sequence gone or changed nothing can be moved; it goes on all the same, as only a record can be reset
         final SequenceFile seq = sequenceOf(r);
         for (int i = 0; seq != null && i < r.steps.size(); i++) {
             if (r.steps.get(i).data == null) continue;
@@ -1500,6 +1499,14 @@ public final class Engine implements Stints, StintRecords {
         r.clock.ifPresent(at -> deadlines.add(new Due(at, r.identity(), CLOCK)));
         e.takenUp();
         return Optional.of(takeUp(player, r));
+    }
+
+    /** The records whose members may have been broken, checked now: each tick, and before the server stops. */
+    public void recheckAll() {
+        if (recheck.isEmpty()) return;
+        final List<TargetIdentity> ids = new ArrayList<>(recheck.values());
+        recheck.clear();
+        for (final TargetIdentity k : ids) file().get(k).ifPresent(this::checkThere);
     }
 
     /** A member may have been broken: check the record at the end of the tick. */

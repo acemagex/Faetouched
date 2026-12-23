@@ -30,7 +30,7 @@ public interface Workpieces {
      * Nothing changes unless the answer is {@link WorkpieceResult#DONE}, and that answer is final, also inside an item's own
      * use: the place event has been asked by then. Reach is the caller's to check. Server thread.
      *
-     * <p>Until the piece is used, breaking it by any means drops the item, and {@link #take} gives it back. With a cell carved
+     * <p>Until the piece is used, breaking it by any means but a creative player's drops the item, and {@link #take} gives it back. With a cell carved
      * or a stint under way it is given back half worked: an item of Stint's own that holds the first one, the cells and the
      * stint, and that this method puts down as it was ({@code tall} and {@code pattern} are then the piece's own). It is used
      * once a stint on it completes or fails: from then it gives nothing, so an item is never paid twice.

@@ -111,7 +111,7 @@ public final class HalfWorked {
         return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator();
     }
 
-    /** A piece just lifted is not put down for {@link #REST} ticks: the game repeats a held click every 4, which would set it straight back. */
+    /** A piece just lifted is not put down for {@link #REST} ticks, nor while that click is held: the game repeats it every 4, which would set it straight back. */
     static void rest(final Player player, final ItemStack lifted) {
         if (is(lifted)) player.getCooldowns().addCooldown(lifted.getItem(), REST);
     }
@@ -121,7 +121,11 @@ public final class HalfWorked {
      * holds anything in either hand. A piece with nothing to give is left to every other listener.
      */
     public static void onRightClick(final PlayerInteractEvent.RightClickBlock e) {
-        if (e.getHand() != InteractionHand.MAIN_HAND || !lifting(e.getEntity())) return;
+        if (e.getHand() != InteractionHand.MAIN_HAND) return;
+        // the click that lifted it is still held: it goes on resting
+        final ItemStack inHand = e.getEntity().getMainHandItem();
+        if (is(inHand) && e.getEntity().getCooldowns().isOnCooldown(inHand.getItem())) rest(e.getEntity(), inHand);
+        if (!lifting(e.getEntity())) return;
         final Workpiece.Entity piece = Workpiece.at(e.getLevel(), e.getPos()).orElse(null);
         if (piece == null || !piece.liftable()) return;
         e.setCanceled(true);

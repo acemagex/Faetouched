@@ -356,8 +356,8 @@ public final class Workpiece {
         ItemStack returns(final ServerLevel level) {
             if (!liftable()) return ItemStack.EMPTY;
             final Engine engine = Stint.engine();
-            final Optional<CompoundTag> under = engine == null ? Optional.empty() : engine.carry(level, this);
-            final Optional<CompoundTag> with = under.isPresent() ? under : work();
+            // a stint nobody has taken up again is the piece's own, whatever record was left at its place
+            final Optional<CompoundTag> with = work().or(() -> engine == null ? Optional.empty() : engine.carry(level, this));
             if (with.isEmpty() && grid.solidCount() == grid.size()) return from.copy();
             return HalfWorked.of(new HalfWorked.Kept(from, grid, pattern, with), level.registryAccess());
         }
