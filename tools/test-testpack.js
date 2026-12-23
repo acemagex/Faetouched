@@ -151,7 +151,7 @@ test('checkRequiredCustomMods passes when every active suite mod and Faetouched 
     { id: 'effluvia', name: 'Effluvia', notInstalled: 'unbuilt' },
   ];
   checkRequiredCustomMods([
-    { path: 'mods/heddle-0.20.0.jar' },
+    { path: 'mods/heddle-0.21.0.jar' },
     { path: 'mods/qualia-0.9.1.jar' },
     { path: 'mods/faetouched_fixes-1.17.0.jar' },
   ], sampleMods);
@@ -160,7 +160,7 @@ test('checkRequiredCustomMods passes when every active suite mod and Faetouched 
 test('checkRequiredCustomMods rejects a release missing an active suite mod', () => {
   const sampleMods = [{ id: 'heddle', name: 'Heddle' }, { id: 'lode', name: 'Lode' }];
   assert.throws(
-    () => checkRequiredCustomMods([{ path: 'mods/heddle-0.20.0.jar' }, { path: 'mods/faetouched_fixes-1.17.0.jar' }], sampleMods),
+    () => checkRequiredCustomMods([{ path: 'mods/heddle-0.21.0.jar' }, { path: 'mods/faetouched_fixes-1.17.0.jar' }], sampleMods),
     /missing active systems suite mod\(s\): lode/
   );
 });
@@ -168,7 +168,7 @@ test('checkRequiredCustomMods rejects a release missing an active suite mod', ()
 test('checkRequiredCustomMods rejects a release missing Faetouched Fixes', () => {
   const sampleMods = [{ id: 'heddle', name: 'Heddle' }];
   assert.throws(
-    () => checkRequiredCustomMods([{ path: 'mods/heddle-0.20.0.jar' }], sampleMods),
+    () => checkRequiredCustomMods([{ path: 'mods/heddle-0.21.0.jar' }], sampleMods),
     /missing Faetouched Fixes/
   );
 });

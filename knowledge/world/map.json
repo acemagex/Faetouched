@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 311,
-  "total_kb": 1882.3,
+  "total_kb": 1885.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4173,7 +4173,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -5275,8 +5275,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10531,
-      "kb": 10.3,
+      "bytes": 11051,
+      "kb": 10.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/activity/**"
@@ -5293,12 +5293,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.20.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.21.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11156,
-      "kb": 10.9,
+      "bytes": 11355,
+      "kb": 11.1,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5355,8 +5355,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 14295,
-      "kb": 14,
+      "bytes": 14181,
+      "kb": 13.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -5397,8 +5397,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8307,
-      "kb": 8.1,
+      "bytes": 8058,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -5413,15 +5413,16 @@
     "suite/heddle/docs/data-formats.md": {
       "id": "suite/heddle/docs/data-formats.md",
       "title": "Heddle Data Formats & Version Checks",
-      "summary": "Using DataFormat to enforce integer format versions across suite datapack and resource-pack JSON files.",
+      "summary": "DataFormat: one integer format version on every suite data file; Spelling: American and British spellings of a key.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2284,
-      "kb": 2.2,
+      "bytes": 3882,
+      "kb": 3.8,
       "depth": 3,
       "covers": [
-        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/Spelling.java"
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
@@ -5453,11 +5454,11 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.20.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4389,
+      "bytes": 4435,
       "kb": 4.3,
       "depth": 3,
       "covers": [
@@ -5583,8 +5584,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8340,
-      "kb": 8.1,
+      "bytes": 9058,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -5623,8 +5624,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10598,
-      "kb": 10.3,
+      "bytes": 10885,
+      "kb": 10.6,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/rule.schema.json"
@@ -5768,12 +5769,12 @@
     "suite/heddle/docs/targets.md": {
       "id": "suite/heddle/docs/targets.md",
       "title": "Heddle Target Kinds & Anchors",
-      "summary": "Pluggable target kinds (block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
+      "summary": "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8167,
-      "kb": 8,
+      "bytes": 8460,
+      "kb": 8.3,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/target/**"
@@ -5794,7 +5795,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3542,
+      "bytes": 3543,
       "kb": 3.5,
       "depth": 3,
       "covers": [

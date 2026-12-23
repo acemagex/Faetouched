@@ -35,4 +35,10 @@ public interface Activity {
 
     /** Ends it, by its owner ({@link EndReason#OWNER}). */
     void end();
+
+    /**
+     * Since 0.21.0: {@link #end()}, with the owner's own word for why ("activated_again", "command"), which its listener
+     * reads in {@link ActivityChange#note()}. Heddle never reads it, saves it or sends it.
+     */
+    void end(String note);
 }

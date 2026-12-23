@@ -742,6 +742,9 @@ interface HeddleCondition {
   /** Whether this rule can answer on a client (always `false` for deferred script-read rules). Since 0.6.0. */
   answersOnClient(): boolean;
 
+  /** Whether this rule reads the context's item stack and nothing else, so its answer may be kept with the stack. Since 0.21.0. */
+  readsStackAlone(): boolean;
+
   /** Whether this rule can answer on the given level. Since 0.6.0. */
   answersOn(level: Level): boolean;
 }
@@ -759,6 +762,9 @@ interface HeddleQuantity {
 
   /** Whether this rule can answer on a client (always `false` for deferred script-read rules). Since 0.6.0. */
   answersOnClient(): boolean;
+
+  /** Whether this rule reads the context's item stack and nothing else, so its answer may be kept with the stack. Since 0.21.0. */
+  readsStackAlone(): boolean;
 
   /** Whether this rule can answer on the given level. Since 0.6.0. */
   answersOn(level: Level): boolean;
