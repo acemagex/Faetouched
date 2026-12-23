@@ -13,12 +13,15 @@ import dev.acemagex.heddle.api.Verdict;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.material.Fluid;
@@ -36,7 +39,7 @@ public final class WorldRules {
     private WorldRules() {
     }
 
-    /** Registers the five types into the lookup's Java source. */
+    /** Registers the types into the lookup's Java source: the five above and, since 0.21.0, the condition {@code item_is}. */
     public static void register(final TypeLookup lookup) {
         // B-114, H8: light answers on a client only for sky and block; combined (the default) reads sky darkening,
         // which ClientLevel updates only at creation while ServerLevel updates it every tick.
@@ -57,6 +60,7 @@ public final class WorldRules {
                 ctx -> ctx.level().getMoonPhase()))));
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("health"), Builtins.clientQuantity(WorldRules::health));
         lookup.registerJava(RuleKind.CONDITION, Builtins.id("fluid_is"), Builtins.clientCondition(WorldRules::fluidIs));
+        lookup.registerJava(RuleKind.CONDITION, Builtins.id("item_is"), Builtins.stackCondition(WorldRules::itemIs));
     }
 
     private static boolean lightAnswersOnClient(final JsonObject s) {
@@ -125,21 +129,52 @@ public final class WorldRules {
         return Component.translatableWithFallback(key, fallback, args);
     }
 
-    static DataResult<Condition> fluidIs(final JsonObject s, final RuleReader r) {
-        final JsonElement f = s.get("fluid");
-        if (f == null) return DataResult.error(() -> "fluid: missing (a fluid's ID, or #a tag)");
-        if (!(f instanceof JsonPrimitive p) || !p.isString()) return DataResult.error(() -> "fluid: a fluid's ID or #a tag, not " + f);
+    /** An entry of a registry as a rule names it: its ID, or a tag. */
+    private record Named(String text, ResourceLocation id, boolean tag) {
+    }
+
+    /** The setting {@code key} (which is also the word for what it names): an ID the registry has, never {@code nothing}, or a tag. */
+    private static <T> DataResult<Named> named(final JsonObject s, final RuleReader r, final String key, final String one,
+            final ResourceKey<? extends Registry<T>> registry, final String nothing) {
+        final JsonElement e = s.get(key);
+        if (e == null) return DataResult.error(() -> key + ": missing (" + one + "'s ID, or #a tag)");
+        if (!(e instanceof JsonPrimitive p) || !p.isString()) return DataResult.error(() -> key + ": " + one + "'s ID or #a tag, not " + e);
         final String text = p.getAsString();
         final boolean isTag = text.startsWith("#");
         final ResourceLocation id = ResourceLocation.tryParse(isTag ? text.substring(1) : text);
-        if (id == null) return DataResult.error(() -> "fluid: \"" + text + "\" is not a valid " + (isTag ? "tag" : "fluid ID"));
+        if (id == null) return DataResult.error(() -> key + ": \"" + text + "\" is not a valid " + (isTag ? "tag" : key + " ID"));
         if (!isTag) {
-            if (id.equals(ResourceLocation.withDefaultNamespace("empty"))) return DataResult.error(() -> "fluid: minecraft:empty is no fluid");
+            if (id.equals(ResourceLocation.withDefaultNamespace(nothing))) return DataResult.error(() -> key + ": " + id + " is no " + key);
             final HolderLookup.Provider registries = registriesOrNull(r);
-            if (registries != null && registries.lookup(Registries.FLUID).map(l -> l.get(ResourceKey.create(Registries.FLUID, id)).isEmpty()).orElse(false)) {
-                return DataResult.error(() -> "fluid: no fluid " + id);
+            if (registries != null && registries.lookup(registry).map(l -> l.get(ResourceKey.create(registry, id)).isEmpty()).orElse(false)) {
+                return DataResult.error(() -> key + ": no " + key + " " + id);
             }
         }
+        return DataResult.success(new Named(text, id, isTag));
+    }
+
+    /**
+     * {@code {"type": "item_is", "item": "minecraft:stick"}} or {@code "#a:tag"} (0.21.0): whether the context's stack is
+     * that item or in that tag. It reads the stack alone, so a tool type may pick by it and keep the answer.
+     */
+    static DataResult<Condition> itemIs(final JsonObject s, final RuleReader r) {
+        return named(s, r, "item", "an item", Registries.ITEM, "air").map(n -> {
+            final TagKey<Item> tag = n.tag() ? TagKey.create(Registries.ITEM, n.id()) : null;
+            return new Builtins.Rule.Cond(s, ctx -> {
+                final ItemStack stack = ctx.item().orElse(null);
+                if (stack == null || stack.isEmpty()) return Verdict.no(reason("heddle.condition.item_is.none", "No item here"));
+                final boolean same = tag != null ? stack.is(tag) : n.id().equals(stack.getItem().builtInRegistryHolder().key().location());
+                return same ? Verdict.yes() : Verdict.no(reason("heddle.condition.item_is", "%s is not %s", stack.getHoverName(), n.text()));
+            });
+        });
+    }
+
+    static DataResult<Condition> fluidIs(final JsonObject s, final RuleReader r) {
+        final DataResult<Named> named = named(s, r, "fluid", "a fluid", Registries.FLUID, "empty");
+        if (named.error().isPresent()) return DataResult.error(() -> named.error().get().message());
+        final String text = named.getOrThrow().text();
+        final boolean isTag = named.getOrThrow().tag();
+        final ResourceLocation id = named.getOrThrow().id();
         long min = 0;
         long max = Long.MAX_VALUE;
         final JsonElement a = s.get("amount");

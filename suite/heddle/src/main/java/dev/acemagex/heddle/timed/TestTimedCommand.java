@@ -37,7 +37,7 @@ public final class TestTimedCommand {
     }
 
     public void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        dev.acemagex.heddle.command.CommandPaths.underTest(dispatcher, 2, "heddletimed", Commands.literal("timed").requires(s -> s.hasPermission(2))
+        dev.acemagex.heddle.command.CommandPaths.underTest(dispatcher, 2, Commands.literal("timed").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("start").executes(c -> start(c, 0))
                         .then(Commands.argument("beats", IntegerArgumentType.integer(1, 1000)).executes(c -> start(c, IntegerArgumentType.getInteger(c, "beats")))))
                 .then(Commands.literal("stop").executes(this::stop)));

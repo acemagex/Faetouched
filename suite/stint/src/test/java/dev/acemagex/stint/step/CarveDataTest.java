@@ -167,4 +167,10 @@ class CarveDataTest {
         final CarveStep.State none = CarveStep.State.CODEC.parse(JsonOps.INSTANCE, TestEnv.json("{}")).getOrThrow();
         assertEquals(CarveStep.State.NONE, none, "every key is optional: an empty form reads as none");
     }
+
+    @Test
+    void theGuidesColourReadsInEitherSpellingAndNotInBoth() {
+        assertEquals(5, ok("{ \"resolution\": 16, \"guide\": { \"boxes\": [[0, 0, 0, 1, 1, 1]] }, \"look\": { \"guide_color\": 5 } }").look().guideArgb());
+        refused("both", "{ \"resolution\": 16, \"guide\": { \"boxes\": [[0, 0, 0, 1, 1, 1]] }, \"look\": { \"guide_color\": 5, \"guide_colour\": 5 } }");
+    }
 }

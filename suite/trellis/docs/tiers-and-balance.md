@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Tiers, Board Generation & Balance
 
-Reference data and simulation-checked balance targets for Trellis (`trellis` `0.2.0`). All values live in datapacks under `data/<namespace>/trellis/` ([data-formats.md](data-formats.md)) and are tunable without code changes.
+Reference data and simulation-checked balance targets for Trellis (`trellis` `0.2.1`). All values live in datapacks under `data/<namespace>/trellis/` ([data-formats.md](data-formats.md)) and are tunable without code changes.
 
 ## Eleven-Tier Progression
 
