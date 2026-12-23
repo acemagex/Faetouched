@@ -135,7 +135,9 @@
 ## Custom Mod Suite Docs
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
+- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.0.1): an empty shell that loads and registers nothing yet.
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.5.1), the carved-staff real-time magic and enemy-break mod.
+- [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.0.1): an empty shell that loads and registers nothing yet.
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): an empty shell that loads and registers nothing yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.0.1): an empty shell that loads and registers nothing yet.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
@@ -143,6 +145,8 @@
 - [Instinct Documentation](suite/instinct/docs/index.md): Standalone technical documentation for Instinct (0.0.1): an empty shell that loads and registers nothing yet.
 - [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
+- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.0.1): an empty shell that loads and registers nothing yet.
+- [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.0.1): an empty shell that loads and registers nothing yet.
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities.
 - [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.13.1), the library for in-world physical crafting and gathering stints.
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
