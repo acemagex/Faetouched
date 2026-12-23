@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.acemagex.cantrip.data.Definitions;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.Test;
 /** What the engine gained for the first playable staff (B-212; the sketch of 0.4.0, section 2: N2 to N11): one test for each,
  *  on the slice and a few fixture files. */
 class PlayableRulesTest {
+    private static final Optional<UUID> NOBODY = Optional.empty();
+
 
     private static String q(final String json) {
         return json.replace('\'', '"');
@@ -44,6 +47,10 @@ class PlayableRulesTest {
             "spell", "cantrip_test:root_it", spell("", "", "{'piece':'status','status':'cantrip_test:rooted'}"),
             "spell", "cantrip_test:burn_it", spell("", "", "{'piece':'status','status':'cantrip_test:burning'}"),
             "status", "cantrip_test:aching", q("{'format':1,'stacking':'stack','max_stacks':3,'duration':100,'pulse':{'every':20,'do':[{'piece':'damage','element':'cantrip:fire','amount':1}]}}"),
+            "status", "cantrip_test:echoing", q("{'format':1,'stacking':'stack','max_stacks':50,'duration':100,'show':{'on_start':[],'on_change':[]}}"),
+            "status", "cantrip_test:a_first", q("{'format':1,'duration':40,'show':{'on_end':[]}}"),
+            "status", "cantrip_test:regripping", q("{'format':1,'duration':40,'controls':['root'],'groups':['cantrip:immobilize'],'show':{'on_end':[]}}"),
+            "status", "cantrip_test:stretching", q("{'format':1,'stacking':'extend','duration':40,'pulse':{'every':20,'do':[{'piece':'outcome','outcome':[]}]}}"),
             "status", "cantrip_test:bigger", q("{'format':1,'duration':50,'boon':{'bonuses':[{'scope':'global','stat':'cantrip:damage','flat':10}]}}"),
             "status", "cantrip_test:smaller", q("{'format':1,'duration':50,'boon':{'bonuses':[{'scope':'global','stat':'cantrip:damage','flat':-1}]}}"),
             "enchantment", "cantrip_test:n_marks", q("{'format':1,'break_effect':[{'piece':'damage','element':'cantrip:arcane','amount':1}]}"));
@@ -117,6 +124,94 @@ class PlayableRulesTest {
         assertFalse(f.h.battle.lay(m, rl("cantrip_test:nothing")), "no such status");
         m.health = 0;
         assertFalse(f.h.battle.lay(m, rl("cantrip_test:aching")), "dead");
+    }
+
+    @Test
+    void aRuleGivesAStatusByTheRulesASpellsMeets() {
+        final F f = new F("f10");
+        final Harness.Stand m = f.mob("m", 100);
+        assertTrue(f.h.battle.give(m, rl("cantrip_test:rooted"), NOBODY));
+        assertFalse(f.h.battle.give(m, rl("cantrip_test:rooted"), NOBODY), "held already");
+        f.h.run(45);
+        assertTrue(f.h.battle.statuses().get(m.id, rl("cantrip_test:rooted")).isEmpty(), "it ends by its own time");
+        assertFalse(f.h.battle.give(m, rl("cantrip_test:rooted"), NOBODY), "clear of holds");
+        assertTrue(f.h.battle.give(f.caster, rl("cantrip_test:rooted"), NOBODY), "a player is held as a creature is");
+        assertFalse(f.h.battle.give(m, rl("cantrip_test:nothing"), NOBODY), "no such status");
+        final Harness.Stand spared = f.mob("spared", 100);
+        spared.spared = true;
+        assertFalse(f.h.battle.give(spared, rl("cantrip_test:rooted"), NOBODY), "no hold on who is spared");
+        assertTrue(f.h.battle.give(spared, rl("cantrip_test:bigger"), NOBODY), "what holds nobody they may have");
+        m.health = 0;
+        assertFalse(f.h.battle.give(m, rl("cantrip_test:aching"), NOBODY), "dead");
+    }
+
+    @Test
+    void aStatusThatGivesItselfEndsAtTheDepthLimit() {
+        final F f = new F("f10");
+        final Harness.Stand m = f.mob("m", 100);
+        f.h.host.acts = () -> f.h.battle.give(m, rl("cantrip_test:echoing"), NOBODY);
+        assertTrue(f.h.battle.give(m, rl("cantrip_test:echoing"), NOBODY));
+        assertEquals(5, f.h.battle.statuses().get(m.id, rl("cantrip_test:echoing")).orElseThrow().stacks().size(), "its own, and one at each depth to 4");
+        f.h.host.acts = () -> { };
+        assertTrue(f.h.battle.give(m, rl("cantrip_test:echoing"), NOBODY), "the chain is over: the next is a chain of its own");
+    }
+
+    @Test
+    void aHoldThatEndsIsClearBeforeWhatItsEndGives() {
+        final F f = new F("f10");
+        final Harness.Stand m = f.mob("m", 100);
+        final Harness.Stand two = f.mob("two", 100);
+        assertTrue(f.h.battle.give(m, rl("cantrip_test:regripping"), NOBODY));
+        assertTrue(f.h.battle.give(two, rl("cantrip_test:a_first"), NOBODY));
+        assertTrue(f.h.battle.give(two, rl("cantrip_test:regripping"), NOBODY));
+        final int[] ran = new int[1];
+        f.h.host.acts = () -> {
+            ran[0]++;
+            assertFalse(f.h.battle.give(m, rl("cantrip_test:regripping"), NOBODY), "its own end gives it again");
+            assertFalse(f.h.battle.give(two, rl("cantrip_test:regripping"), NOBODY), "another's end in the same tick gives it again");
+        };
+        f.h.run(45);
+        assertEquals(3, ran[0], "each end ran its outcome");
+        final Harness.Stand early = f.mob("early", 100);
+        f.h.host.acts = () -> assertFalse(f.h.battle.give(early, rl("cantrip_test:regripping"), NOBODY), "taken off early, its end gives it again");
+        assertTrue(f.h.battle.give(early, rl("cantrip_test:regripping"), NOBODY));
+        assertTrue(f.h.battle.removeStatus(early.id, rl("cantrip_test:regripping")));
+        assertTrue(f.h.battle.statuses().get(early.id, rl("cantrip_test:regripping")).isEmpty());
+        assertTrue(f.h.battle.statuses().get(m.id, rl("cantrip_test:regripping")).isEmpty());
+        assertTrue(f.h.battle.statuses().get(two.id, rl("cantrip_test:regripping")).isEmpty());
+    }
+
+    @Test
+    void aStatusThatExtendsItselfEndsAtTheDepthLimit() {
+        final F f = new F("f10");
+        final Harness.Stand m = f.mob("m", 100);
+        f.h.host.acts = () -> f.h.battle.give(m, rl("cantrip_test:stretching"), NOBODY);
+        assertTrue(f.h.battle.give(m, rl("cantrip_test:stretching"), NOBODY));
+        f.h.run(1000);
+        assertTrue(f.h.battle.statuses().get(m.id, rl("cantrip_test:stretching")).isEmpty(), "it is on for ever");
+    }
+
+    @Test
+    void aStatusARuleGivesIsItsActorsOwn() {
+        final F f = new F("f10");
+        final Harness.Stand m = f.mob("m", 100);
+        assertTrue(f.h.battle.give(m, rl("cantrip_test:aching"), Optional.of(f.caster.id)));
+        f.h.run(45);
+        assertTrue(m.health < 100, "it does the actor's damage");
+    }
+
+    @Test
+    void aCreatureIsBrokenForItsWindowAndNobodyElseIs() {
+        final F f = new F("f10");
+        final Harness.Stand m = f.mob("m", 100);
+        assertFalse(f.h.battle.broken(m.id), "nothing has hit it");
+        assertFalse(f.h.battle.broken(f.caster.id), "a player has no meter");
+        f.cast(0);
+        assertFalse(f.h.battle.broken(m.id), "a meter that only fills");
+        for (int i = 0; i < 2; i++) f.cast(0);
+        assertTrue(f.h.battle.broken(m.id));
+        f.h.run(101);
+        assertFalse(f.h.battle.broken(m.id), "the window is over");
     }
 
     @Test

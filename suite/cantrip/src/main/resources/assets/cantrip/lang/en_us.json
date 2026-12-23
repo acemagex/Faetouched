@@ -1,4 +1,5 @@
 {
+  "cantrip.rule.not_broken": "Not broken",
   "cantrip.attuned": "This staff is yours now",
   "cantrip.known": "You know %s of %s cuts",
   "cantrip.staff.yours": "Your staff",

@@ -1,0 +1,9 @@
+{
+  "type": "all",
+  "conditions": [
+    {
+      "type": "cantrip:broken",
+      "by": 1
+    }
+  ]
+}
