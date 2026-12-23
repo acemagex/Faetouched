@@ -38,7 +38,7 @@
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
 // so two runs never share one. Pack slots pack-1 to pack-3 (runs and hold; the author's cap in <scratch>/settings.json,
-// written by `slots --pack-slots N`), and two bare slots (bare runs, a 2 GB heap unless --memory). A run that finds no
+// written by `slots --pack-slots N`), and two bare slots (bare runs, a 1 GB heap unless --memory). A run that finds no
 // free slot, or not enough memory for a new server (the rule and its numbers are at the top of headless-slots.js),
 // waits its turn, oldest first, and says who holds the slots; --wait <min> (default 60) bounds the wait, --no-wait
 // fails at once (exit 2). The game check below is unchanged: no server starts while the game runs, and it is made
@@ -95,7 +95,7 @@
 //                     least one --extra-mod; not with --test-world, --overlay, --collect-dir or --baseline.
 //   --accept-eula     write eula=true for the scratch server (the Minecraft EULA, aka.ms/MinecraftEULA)
 //   --timeout <min>   stop the server after this long, whatever it is doing (default 25)
-//   --memory <GB>     the server's heap, a whole number (default 6; 2 with --bare)
+//   --memory <GB>     the server's heap, a whole number (default 6; 1 with --bare: give 2 if a bare run logs OutOfMemoryError)
 //   --min-memory <GB> the heap the server starts with, a whole number (-Xms; default: the JVM's own, about 1/64 of the machine's
 //                     memory), at most --memory: --min-memory equal to --memory pins the heap, for measuring what the
 //                     collector's resizing and marking cost (B-111). The slots reserve the full --memory either way.
@@ -165,7 +165,7 @@ const { spawn, spawnSync } = require('child_process');
 const jar = require('./jar.js');
 const slots = require('./headless-slots.js');
 
-const BARE_MEMORY_GB = 2; // a bare run's heap unless --memory says otherwise (B-143; NeoForge and a few small jars)
+const BARE_MEMORY_GB = 1; // a bare run's heap unless --memory says otherwise (B-143; NeoForge and a few small jars took 0.4 GB of heap, 2026-12-23)
 
 const WHOLE_MAX_MIN = 120; // a place's too, since whole turns wait for one: a run waits 60 minutes for a slot unless told otherwise, so longer turns make others give up
 
@@ -1054,7 +1054,7 @@ function findClientProcesses(processes, instancePaths) {
 // Java processes with their command lines. On Windows through PowerShell's Get-CimInstance (tasklist can't show them).
 function listJavaProcesses() {
   if (process.platform === 'win32') {
-    const script = "Get-CimInstance Win32_Process -Filter \"Name='java.exe' OR Name='javaw.exe'\" | Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress";
+    const script = slots.PS_UTF8 + "Get-CimInstance Win32_Process -Filter \"Name='java.exe' OR Name='javaw.exe'\" | Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress";
     const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`Get-CimInstance failed (exit ${r.status}): ${(r.stderr || '').trim().slice(0, 200)}`);
     const text = (r.stdout || '').trim();

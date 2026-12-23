@@ -23,7 +23,7 @@
 // runs, told by command line, since Windows reuses pids; a command line that can't be read counts as running. A lock
 // whose processes are both gone is stale and is removed, with a note.
 //
-// The memory rule, for a new slot (numbers below; "reserve" is a server's heap plus NONHEAP_GB):
+// The memory rule, for a new slot (numbers below; "reserve" is a server's heap plus NONHEAP_GB, a bare one's plus BARE_NONHEAP_GB):
 //   1. budget: the reserves of every headless server running or starting (this tool's slots, and any other NeoForge
 //      dedicated server on the machine, by the -Xmx of its command line), plus the new one, stay within the machine's
 //      memory less KEEP_TOTAL_GB;
@@ -35,7 +35,8 @@
 // On 2026-12-12 the machine had 31.1 GB, 19.2 free with no server running: a 6 GB pack run (reserve 7.5) fits at once;
 // a second needs 11.5 free after the first's growth still to come (with 18 GB free, once the first holds about
 // 1 GB); a third waits for more free memory; the budget (31.1 - 8 = 23.1) holds three pack runs (22.5) and nothing
-// more. A bare run (2 GB heap, reserve 3.5) wants 7.5 free.
+// more. A bare run (1 GB heap, reserve 1.75) wants 5.75 free. Three of 2026-12-23, still with a 2 GB heap, held 0.73, 0.94
+// and 1.04 GB at their peaks (one with 0.67 GB had taken 0.41 of heap); booked at 3.5 each, they had kept 20 runs waiting.
 // A build counts as a server of BUILD_RESERVE_GB, less what its processes hold now, and keeps BUILD_KEEP_FREE_GB.
 // Measured on 2026-12-22: `suite.js check` of 12 mods held 2.2 GB at its peak (for two seconds, as the compilers start,
 // its processes had asked Windows for 8 GB and held 1.8). A Gradle started by hand takes no slot: only the free memory
@@ -46,11 +47,13 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const NONHEAP_GB = 1.5; // a server's memory beyond its heap (metaspace, threads, code cache, buffers)
+const BARE_NONHEAP_GB = 0.75; // the same for a bare server, which loads a few small jars
 const KEEP_TOTAL_GB = 8; // the machine's memory kept out of every headless budget (Windows, the author's programs)
 const KEEP_FREE_GB = 4; // free memory left over after a new server takes its reserve
 const MAX_PACK_SLOTS = 3;
 const BARE_SLOTS = ['bare', 'bare-2'];
 const BUILD_SLOTS = ['build-1', 'build-2', 'build-3'];
+const ALL_SLOTS = [...Array.from({ length: MAX_PACK_SLOTS }, (_, i) => `pack-${i + 1}`), ...BARE_SLOTS, ...BUILD_SLOTS];
 const BUILD_RESERVE_GB = 2.5;
 const BUILD_KEEP_FREE_GB = 2;
 const BUILD_ENV = 'FAETOUCHED_BUILD_SLOT'; // set while this process holds a build slot, so a call inside takes no second one
@@ -60,6 +63,7 @@ const MUTEX_STALE_MS = 60000;
 const BUSY_CODES = ['EPERM', 'EACCES', 'EBUSY']; // what Windows answers while another process deletes or scans a file
 const BROKEN_MS = 10000; // a lock or ticket unreadable for this long was left by a process killed while writing it
 const POLL_MS = 5000;
+const RECHECK_MS = 5 * 60000; // a waiter that can tell from the files alone that it still waits lists the processes this often
 const SETTINGS = 'settings.json';
 // Each slot's own server port (B-144), on 127.0.0.1 as every run is; a hold keeps 25565 (headless-test.js).
 const SLOT_PORTS = { 'pack-1': 25571, 'pack-2': 25572, 'pack-3': 25573, bare: 25574, 'bare-2': 25576 }; // not 25575, the game's own rcon port
@@ -111,9 +115,12 @@ function slotNames(kind, settings) {
 
 // Every process with its parent, command line and the memory it holds ({ pid, ppid, name, cmd, memGb }, memGb from the
 // working set): all of them, since a chain of parents may pass through any shell. Throws if they can't be listed.
+// UTF-8, since PowerShell's own encoding turns an arrow or a curly quote in anyone's command line into a control
+// character or a bare quote, and the JSON can't be read (2026-12-23: it ended waits of hours).
+const PS_UTF8 = '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; ';
 function listProcesses() {
   if (process.platform === 'win32') {
-    const script = "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
+    const script = PS_UTF8 + "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
     const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`Get-CimInstance failed (exit ${r.status}): ${(r.stderr || '').trim().slice(0, 200)}`);
     const text = (r.stdout || '').trim();
@@ -461,6 +468,9 @@ function memoryVerdict({ reserveGb, locks, unmanaged, freeGb, totalGb, keepFreeG
   return { ok: true, why: `${gb(freeGb)} free of ${gb(totalGb)}, ${gb(running)} reserved by other headless servers and builds` };
 }
 
+// What a slot's holder is counted at: its heap and what a server of its kind takes beside it, unless it says otherwise.
+const reserveOf = (want) => (want.reserveGb === undefined ? want.heapGb + (want.kind === 'bare' ? BARE_NONHEAP_GB : NONHEAP_GB) : want.reserveGb);
+
 // ---------------------------------------------------------------- taking a slot
 
 // Takes a slot of this kind ('pack', 'bare' or 'build') for the caller's whole run, waiting its turn if none is free, and
@@ -494,6 +504,67 @@ function acquireSlotSync(opts, want, deps = {}) {
 const here = new Map();
 const heldHere = (scratch) => here.get(scratch) || 0;
 
+// ---- waiting quietly. A process list costs about 0.6 s of processor time (a PowerShell start, the WMI service, the virus
+// scanner), and 20 waiters each making one every 5 s cost 2 processors (measured 2026-12-23, beside a timed flight). So a
+// waiter that the files and a look at a few pids show to be waiting still makes none: behind an older waiter, with every
+// slot held, in a held whole turn, or with too little free memory for it whatever runs. It never takes a slot on this alone, and a pid that Windows gave to another program
+// can fool it only until its next full look (RECHECK_MS).
+
+// The live whole turn whose locks stand in the slots: a held one, or with "collecting" one that still collects.
+function turnStanding(scratch, alive, { collecting = false, but = null } = {}) {
+  for (const n of ALL_SLOTS) {
+    const l = readLock(lockFile(scratch, n));
+    if (l && l.whole && l.whole !== but && (collecting || !l.collecting) && alive(l.toolPid)) return l;
+  }
+  return null;
+}
+
+// Whether an older ticket of this kind stands before this one, its program alive.
+function olderTicket(scratch, kind, ticket, alive, skip = () => false) {
+  return fs.readdirSync(queueDir(scratch)).some((f) => {
+    if (!f.startsWith(`${kind}-`) || !f.endsWith('.json') || f >= ticket) return false;
+    const e = readLock(path.join(queueDir(scratch), f));
+    return Boolean(e) && alive(e.toolPid) && !skip(e);
+  });
+}
+
+// The process list for a waiter: null when it can't be had just now, so that one bad list doesn't end a wait of hours.
+// The fifth in a row does, and so does the only one of a call that won't wait.
+const LIST_TRIES = 5;
+function steadyList(processes, log, waits) {
+  let bad = 0;
+  return () => {
+    try {
+      const list = processes();
+      bad = 0;
+      return list;
+    } catch (e) {
+      bad++;
+      if (!waits || bad >= LIST_TRIES) throw e;
+      log(`note: the list of processes could not be read (${e.message}); next try at the next look (${bad} of ${LIST_TRIES})`);
+      return null;
+    }
+  };
+}
+const NO_LIST = { why: 'the list of processes could not be read' };
+
+// A file that can't be read just now means a full look, not an error.
+function orLook(plain) {
+  try {
+    return Boolean(plain());
+  } catch (e) {
+    return false;
+  }
+}
+
+// Whether a run or build plainly waits still. behindWhole: its last full look put it behind a whole turn.
+function plainlyWaits({ scratch, kind, names, ticket, alive, behindWhole }) {
+  const locks = names.map((n) => readLock(lockFile(scratch, n)));
+  if (locks.every((l) => l && (alive(l.toolPid) || alive(l.serverPid)))) return true;
+  if (turnStanding(scratch, alive, { collecting: behindWhole })) return true;
+  return olderTicket(scratch, kind, ticket, alive, (e) => cannotUse(e, kind, locks.filter(Boolean)));
+}
+
 // Yields the milliseconds to wait before it looks again; returns the slot.
 function* slotSteps(opts, want, deps) {
   const scratch = opts.scratch;
@@ -509,7 +580,7 @@ function* slotSteps(opts, want, deps) {
   const freemem = deps.freemem || (() => os.freemem() / 2 ** 30);
   const totalmem = deps.totalmem || (() => os.totalmem() / 2 ** 30);
   const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
-  const reserveGb = want.reserveGb === undefined ? want.heapGb + NONHEAP_GB : want.reserveGb;
+  const reserveGb = reserveOf(want);
   const owner = want.tool ? { tool: want.tool } : {};
   // It could never start, and its ticket would hold up every pack run for its whole wait.
   if (want.place && reserveGb > totalmem() - KEEP_TOTAL_GB) throw new Error(`a place of ${gb(reserveGb)} can never fit: this machine has ${gb(totalmem())}, ${KEEP_TOTAL_GB} GB of it kept free of servers and places`);
@@ -525,10 +596,17 @@ function* slotSteps(opts, want, deps) {
   if (!want.place) queueUp(); // a place does so in its first look, unless it has to stand aside
   let lastWhy = '';
   let lastSaid = 0;
+  const alive = deps.alive || pidAlive;
+  const least = want.place ? 0 : reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb); // a place has more to look at than memory
+  let full = null; // the last look with a process list: { at, why, behindWhole }
+  const listed = steadyList(processes, log, waitMs > 0);
   try {
     for (;;) {
+      const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && !deps.noQueue
+        && (!want.place || fs.existsSync(ticketFile)) // one that stood aside looks each time, to be back in the queue at once
+        && (freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole })));
       const listedAt = Date.now(); // files written after this may belong to processes the list misses
-      const procs = processes();
+      const procs = still ? null : listed();
       const attempt = () => {
         const locks = liveLocks(scratch, procs, log, listedAt);
         if (want.place) {
@@ -545,8 +623,9 @@ function* slotSteps(opts, want, deps) {
         const free = names.filter((n) => !locks.some((l) => l.slot === n));
         if (!free.length) return { why: `every ${want.kind} slot is taken (${held.map(describeLock).join('; ')})${ahead.length ? `; ${ahead.length} run(s) ahead in the queue` : ''}` };
         if (ahead.length) return { why: `${ahead.length} run(s) ahead in the queue for a ${want.kind} slot (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})` };
-        const whole = wholeAhead({ scratch, ticket, locks, procs, listedAt, now });
-        if (whole) return { why: `a whole-computer turn goes first (pid ${whole.toolPid}${whole.what ? `, ${whole.what}` : ''})` };
+        // A held turn holds every slot, one it left unlocked too (a copy of this tool that knows fewer slots would).
+        const whole = locks.find((l) => l.whole && !l.collecting) || wholeAhead({ scratch, ticket, locks, procs, listedAt, now });
+        if (whole) return { behindWhole: true, why: `a whole-computer turn goes first (pid ${whole.toolPid}${whole.what ? `, ${whole.what}` : ''})` };
         const first = want.kind === 'build' && serverAhead({ scratch, settings, locks: withHeld(locks, procs), procs, listedAt, since: ticketTime(ticket), freeGb: freemem() });
         if (first) return { why: `an older server run goes first (pid ${first.toolPid}${first.what ? `, ${first.what}` : ''})` };
         const mem = memoryVerdict({ reserveGb, locks: withHeld(locks, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), keepFreeGb: want.keepFreeGb, what: want.kind === 'build' ? 'build' : 'server' });
@@ -560,11 +639,12 @@ function* slotSteps(opts, want, deps) {
       };
       let got;
       try {
-        got = deps.noMutex ? attempt() : withMutex(scratch, attempt, { now });
+        got = still ? full : !procs ? NO_LIST : deps.noMutex ? attempt() : withMutex(scratch, attempt, { now });
       } catch (e) {
         if (e.code !== 'EEXIST') throw e;
         got = { why: 'another run took the slot at the same moment' };
       }
+      if (procs) full = { at: now(), why: got.why, behindWhole: got.behindWhole };
       if (got.slot) {
         const server = slotServer(scratch, got.slot);
         const file = lockFile(scratch, got.slot);
@@ -702,7 +782,7 @@ async function acquireAll(opts, want, deps = {}) {
   if ((deps.env || process.env)[WHOLE_ENV]) throw new Error('this already runs inside a whole turn: a second one would wait for the first for ever');
   if (!deps.manyRuns && heldHere(scratch)) throw new Error('this process already holds a slot: let it go before taking the whole computer');
   const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
-  const names = [...Array.from({ length: MAX_PACK_SLOTS }, (_, i) => `pack-${i + 1}`), ...BARE_SLOTS, ...BUILD_SLOTS]; // whatever the cap
+  const names = ALL_SLOTS; // whatever the cap
   fs.mkdirSync(queueDir(scratch), { recursive: true });
   const id = `${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
   const ticket = `whole-${String(now()).padStart(15, '0')}-${id}.json`;
@@ -782,10 +862,18 @@ async function acquireAll(opts, want, deps = {}) {
   };
   try {
     fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, since: new Date(started).toISOString() })}\n`, { flag: 'wx' });
+    // Quiet as a run is: behind an older taker or in another's turn, while it holds nothing itself.
+    const alive = deps.alive || pidAlive;
+    const plainly = () => (olderTicket(scratch, 'whole', ticket, alive) || turnStanding(scratch, alive, { but: id }))
+      && !names.some((n) => (readLock(lockFile(scratch, n)) || {}).whole === id);
+    let full = null;
+    const listed = steadyList(processes, log, waitMs > 0);
     for (;;) {
+      const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && orLook(plainly);
       const listedAt = Date.now();
-      const procs = processes();
-      const got = withMutex(scratch, () => attempt(procs, listedAt), { now });
+      const procs = still ? null : listed();
+      const got = still ? full : !procs ? NO_LIST : withMutex(scratch, () => attempt(procs, listedAt), { now });
+      if (procs) full = { at: now(), why: got.why };
       if (got.since) {
         held = true;
         fs.rmSync(ticketFile, { force: true });
@@ -814,14 +902,24 @@ function* borrowSteps(opts, want, deps, id) {
   const log = deps.log || ((s) => console.error(s));
   const now = deps.now || Date.now;
   const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
-  const reserveGb = want.reserveGb === undefined ? want.heapGb + NONHEAP_GB : want.reserveGb;
+  const reserveGb = reserveOf(want);
   const names = slotNames(want.kind, readSettings(scratch));
   const started = now();
   let said = '';
+  // Quiet as outside a turn: while every slot of its kind in this turn is in use, or too little memory is free.
+  const alive = deps.alive || pidAlive;
+  const least = reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb);
+  const plainly = () => {
+    const turn = names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.whole === id);
+    return turn.length > 0 && ((deps.freemem || (() => os.freemem() / 2 ** 30))() < least - 1e-9 || turn.every((l) => alive(l.borrower) || alive(l.serverPid)));
+  };
+  let full = null;
+  const listed = steadyList(deps.processes || listProcesses, log, waitMs > 0);
   for (;;) {
+    const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && orLook(plainly);
     const listedAt = Date.now();
-    const procs = (deps.processes || listProcesses)();
-    const got = withMutex(scratch, () => {
+    const procs = still ? null : listed();
+    const got = still ? full : !procs ? NO_LIST : withMutex(scratch, () => {
       const locks = liveLocks(scratch, procs, log, listedAt);
       const turn = names.map((n) => locks.find((l) => l.slot === n)).filter((l) => l && l.whole === id);
       if (!turn.length) return { over: true };
@@ -840,6 +938,7 @@ function* borrowSteps(opts, want, deps, id) {
       fs.writeFileSync(lockFile(scratch, lock.slot), `${JSON.stringify(taken, null, 2)}\n`);
       return { lock: taken, mem };
     }, { now });
+    if (procs) full = { at: now(), why: got.why };
     if (got.over) return null;
     if (got.lock) {
       const file = lockFile(scratch, got.lock.slot);
@@ -966,7 +1065,7 @@ function status(scratch, deps = {}) {
 }
 
 module.exports = {
-  BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
-  readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks,
+  BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
+  readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8,
   describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };

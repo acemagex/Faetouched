@@ -81,7 +81,8 @@ function listProcs(timeout = 8000) {
       .map(p => (p.pid === 'SELF' ? { ...p, pid: process.pid } : p));
   }
   if (process.platform !== 'win32') return [];
-  const ps = 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine | ConvertTo-Json -Compress';
+  // UTF-8: PowerShell's own encoding breaks the JSON on an arrow or a curly quote in a command line.
+  const ps = '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine | ConvertTo-Json -Compress';
   const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout, maxBuffer: 64 * 1024 * 1024 });
   let list = JSON.parse(raw || '[]');
   if (!Array.isArray(list)) list = [list];
