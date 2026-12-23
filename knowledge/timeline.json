@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 101,
+  "count": 102,
   "entries": [
     {
       "id": "0005-model-routing-mod",
@@ -110,6 +110,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
       "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+    },
+    {
+      "id": "enchanting-and-mining",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Enchanting Removal & Skill Mining",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/enchanting-and-mining.md",
+      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
+    },
+    {
+      "id": "enchantment-ledger",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Enchantment Ledger",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/enchantment-ledger.md",
+      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet."
     },
     {
       "id": "testing-and-open-items",
@@ -446,18 +470,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/economy.md",
       "summary": "Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways."
-    },
-    {
-      "id": "enchanting-and-mining",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Enchanting Removal & Skill Mining",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/enchanting-and-mining.md",
-      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
     },
     {
       "id": "factories",

@@ -7,6 +7,8 @@ updated: 2026-12-22
 covers:
   - tools/task.js
   - tools/merge-train.js
+  - tools/check-docs-follow.js
+  - .github/workflows/docs-follow.yml
   - tools/verify.js
   - tools/kubejs-lint.js
   - .githooks/pre-commit
@@ -59,6 +61,17 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    node tools/task.js gh-remove <issue#> --yes
    ```
    Check active worktrees, open PRs, and `agent-ready` / `status:in-progress` issues anytime with `node tools/task.js gh-status`.
+
+## Docs Follow the Change
+
+A pull request that changes behaviour also updates a page that describes it. `tools/check-docs-follow.js` checks this on every pull request (**Docs follow the change**), and `verify.js --changed` warns about it locally.
+
+- **A mod** (`suite/<mod>/`, `fixes/`): a page in that mod's own `docs/`. Each changed mod needs one.
+- **Anything else:** one of the pages whose `covers:` list matches a changed file. A file that no page covers needs nothing, so a page's `covers:` list decides whether it is kept up.
+- **Never counted:** lesson files, patterns as wide as `tools/**`, and a page where only the `updated:` date changed. **Never asked about:** tests, generated files, art, and edits to white space or comments only.
+- **No page needs it?** Put this line in the pull request's description; editing it runs the check again: `Docs: none needed, because <reason>`
+
+The check is not required by branch protection, but the merge tool below honours it. Test: `node tools/test-check-docs-follow.js`.
 
 ## Merging Several Pull Requests
 
