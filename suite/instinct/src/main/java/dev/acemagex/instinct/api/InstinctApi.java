@@ -98,6 +98,12 @@ public final class InstinctApi {
          * {@link Leg}. Gives whether it stands: not where its state does not allow it, or where it would leave its area.
          */
         boolean offer(String way, String plan, double x, double y, double z);
+
+        /**
+         * Asks it to stand where it is, for a crossing that begins from standing; the next look finds it slower. It does so once,
+         * and again each time it has come a block and a half nearer the edge, so it is never held for good.
+         */
+        void halt();
     }
 
     /** A crossing under way. */

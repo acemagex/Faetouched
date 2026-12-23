@@ -44,6 +44,8 @@
     {"name":"it leaps what it could walk round","key":"instinct/cross-last","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"(path == null || partly || length(path) > off * 1.5 + 2)","to":"off > 0.5"},
     {"name":"nobody is told that it is over","key":"instinct/cross-over","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"            if (!over) {\n","to":"            if (!over && ended == null) {\n"},
     {"name":"it asks for ever","key":"instinct/cross-gives-up","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"clear < 1.5 && ++vain > TRIES","to":"clear < 1.5 && ++vain > 9999"},
-    {"name":"it leaps out of its area","key":"instinct/cross-area","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"!allows(way) || !life.inArea(new Vec3(x, y, z))","to":"!allows(way)"}
+    {"name":"it leaps out of its area","key":"instinct/cross-area","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"!allows(way) || !life.inArea(new Vec3(x, y, z))","to":"!allows(way)"},
+    {"name":"it runs on to the edge","key":"instinct/cross-halt","row":"mind-cross-halt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (clear < 1 || halts)","to":"if (clear < 1)"},
+    {"name":"it is held for good","key":"instinct/cross-halt-ends","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"life.halts && clear <= halted - NEARER","to":"life.halts"}
   ]
 }

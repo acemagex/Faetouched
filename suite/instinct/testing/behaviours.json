@@ -214,6 +214,16 @@
       "name": "cross-area",
       "says": "no crossing leads out of its area",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-halt",
+      "says": "one whose crossing begins from standing can be asked to stand before the edge",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-halt-ends",
+      "says": "asking it to stand does not hold it for good",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     }
   ]
 }

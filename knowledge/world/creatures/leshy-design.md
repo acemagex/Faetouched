@@ -56,7 +56,7 @@ relates_to:
 - **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
-- **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else from standing within 4 blocks of it. For 5 seconds it does not land where it last leapt from.
+- **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else it stops within 5 blocks of the edge and leaps from standing. For 5 seconds it does not land where it last leapt from.
 - **Not built:** deep water. It keeps out by way-finding, but does not swim out of water it is pushed into.
 
 ## Leap System (Built)

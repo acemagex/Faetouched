@@ -57,6 +57,7 @@ final class Crossings {
         final By by = KNOWN.get(type(life));
         if (by == null) return null;
         life.asked++;
+        life.halts = false;
         try {
             by.look.look(life.mob, new InstinctApi.Ask() {
                 @Override
@@ -99,6 +100,11 @@ final class Crossings {
                     if (!allows(way) || !life.inArea(new Vec3(x, y, z))) return false;
                     got[0] = new Offer(way, plan);
                     return true;
+                }
+
+                @Override
+                public void halt() {
+                    life.halts = true;
                 }
             });
         } catch (final RuntimeException | LinkageError ex) {

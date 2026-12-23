@@ -31,7 +31,7 @@ TEST_WORLD_TESTS['M5'] = {
       testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
     } catch (err) { testRun = false }
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
-    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3648, looks = []
+    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3648, looks = [], asks = []
 
     function check(name, fn, describe) {
       var got
@@ -69,12 +69,14 @@ TEST_WORLD_TESTS['M5'] = {
     server.persistentData.putBoolean(TW_M5_KEY, true)
     t.cmd('forceload add ' + TW_M5_AREA)
     // every look is timed: they are what a leap costs the server
-    Mind.crosses('faetouched:leshy', function (m, ask) { var from = Date.now(); leshyAsk(m, ask); looks.push(Date.now() - from) }, leshyCross)
+    Mind.crosses('faetouched:leshy', function (m, ask) { var from = Date.now(); leshyAsk(m, ask); looks.push(Date.now() - from)
+      asks.push([Number(m.tickCount), (Number(m.getX()) - X).toFixed(1), Number(ask.clear()).toFixed(1), Number(ask.speed()).toFixed(3), Number(ask.paced()), String(m.persistentData.getString('leshy_leapt'))].join(' '))
+    }, leshyCross)
 
     // It senses 30 blocks, so whom it shall hunt starts nearer than that.
     // Each ground is laid afresh: the near floor to x + 23, then what it has to get over. land: what it shall land on, or none for no leap.
     var cases = [
-      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 7.5, prey: 36.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
+      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 7.5, prey: 36.5, on: 58.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
       { name: 'up a ledge', lay: function () { stone(24, 150, 0, 63, 154, 31) }, from: 12.5, prey: 40.5, up: 155, land: 'feet', says: 'four blocks up, onto its feet, and on' },
       { name: 'from standing', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 20.5, prey: 45.5, up: 151, kind: 'stand', land: 'hands', says: 'three blocks from the edge, with no run-up' },
       { name: 'round', lay: function () { stone(24, 150, 0, 63, 150, 31); stone(14, 151, 11, 14, 158, 21) }, from: 2.5, prey: 28.5, up: 151, says: 'a wall eleven wide: it walks round it' },
@@ -115,17 +117,23 @@ TEST_WORLD_TESTS['M5'] = {
       var c = cases[++at]
       if (c == null) { course(); return }
       begin(c)
+      asks = []
       var order = [], leaps = [], plan = null, health = -1, after = -1, slow = 9, was = null
       watch(700, function (n) {
         if (health < 0) health = Number(mob.getHealth())
         var s = state(), f = flight(), x = Number(mob.getX()), z = Number(mob.getZ())
         if (order[order.length - 1] != s) order.push(s)
-        if (f != null && f.plan !== plan) { plan = f.plan; leaps.push(plan.kind + ' ' + plan.land) }
+        if (f != null && f.plan !== plan) {
+          plan = f.plan
+          leaps.push(plan.kind + ' ' + plan.land)
+          // it lands beside them, and would stop there at once: they are on from there, for it to run after
+          if (c.on != null) t.cmd('tp ' + String(me.player.getGameProfile().getName()) + ' ' + (X + c.on) + ' ' + c.up + ' 16.5')
+        }
         // the ten ticks after it: how slow it gets
         if (plan != null && f == null && after < 10) { after++; if (was != null) slow = Math.min(slow, Math.sqrt((x - was[0]) * (x - was[0]) + (z - was[1]) * (z - was[1]))) }
         was = [x, z]
       }, function () { return state() == 'hunt.caught' || c.stays && state() == 'leave_be' }, function (there, n) {
-        data[c.name] = { ticks: n, order: order.join(' '), leaps: leaps, slow: slow, end: String(mob.persistentData.getString('leshy_leapt')) }
+        data[c.name] = { ticks: n, asks: asks.slice(0, 40), order: order.join(' '), leaps: leaps, slow: slow, end: String(mob.persistentData.getString('leshy_leapt')) }
         check(c.name, function () {
           var told = order.join(' ') + '; leaps: ' + leaps.join(', ') + '; ' + data[c.name].end
           if (!there || Number(mob.getHealth()) < health) return told + ', health ' + mob.getHealth()
@@ -143,6 +151,7 @@ TEST_WORLD_TESTS['M5'] = {
     function course() {
       if (mob != null) mob.discard()
       clear()
+      asks = []
       var name = String(me.player.getGameProfile().getName()), as = 'execute as ' + name + ' at @s positioned ' + (X + 4) + ' 151 16 run leshy course', seen = [], plan = null
       t.cmd('tp ' + name + ' ' + (X + 4) + ' 151 16')
       t.cmd(as)
@@ -154,13 +163,13 @@ TEST_WORLD_TESTS['M5'] = {
         if (f != null && f.plan !== plan) { plan = f.plan; seen.push(plan.land) }
         if (!up && seen.length == 1 && f == null) { up = true; t.cmd('tp ' + name + ' ' + (X + 54) + ' ' + (y0 + 4) + ' 12.5') }
       }, function () { return up && Number(mob.getY()) > y0 + 3.9 && flight() == null }, function (there) {
-        data.course = { leaps: seen, y: Number(mob.getY()) - y0, state: state() }
+        data.course = { asks: asks.slice(0, 80), leaps: seen, y: Number(mob.getY()) - y0, state: state() }
         var whole = Number(mob.getHealth()) >= health
         t.cmd(as + ' off')
         watch(3, function () {}, function () { return false }, function () {
           var left = 0
           for (var x = 0; x < 60; x += 3) for (var z = 5; z < 28; z++) for (var y = 180; y < 187; y++) if (t.blockId(X + x, y, z) != 'minecraft:air') left++
-          check('course', function () { return there && whole && seen.join(' ') == 'hands feet' && left == 0 && leshyNear(level, t.pos(X + 30, 182, 16).getCenter()).length == 0 ? true : JSON.stringify(data.course) + ', ' + left + ' blocks left' }, '/leshy course: over the gap onto its hands, up the ledge onto its feet, and nothing left after "course off"')
+          check('course', function () { return there && whole && seen.join(' ') == 'hands feet' && left == 0 && leshyNear(level, t.pos(X + 30, 182, 16).getCenter()).length == 0 ? true : seen.join(' ') + ', in ' + data.course.state + ' at height ' + data.course.y + ', ' + mob.persistentData.getString('leshy_leapt') + ', ' + left + ' blocks left' }, '/leshy course: over the gap onto its hands, up the ledge onto its feet, and nothing left after "course off"')
           broken()
         })
       })
