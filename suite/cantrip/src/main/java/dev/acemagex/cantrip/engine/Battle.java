@@ -400,7 +400,7 @@ public final class Battle {
     /** The same; {@code spends} false, in creative: no charge is needed and none is spent, the cooldown and the recovery run. */
     public CastResult cast(final Combatant caster, final int slot, final boolean spends) {
         final Paid p = pay(caster, slot, spends);
-        p.record().ifPresent(r -> new Run(p.spell(), r, p.spell().cast(), Optional.empty(), Optional.empty(), Optional.empty(), 1, null).runNode());
+        p.record().ifPresent(r -> new Run(p.spell(), r, p.spell().cast(), Optional.empty(), Optional.empty(), Optional.empty(), 1, null).first().runNode());
         return p.result();
     }
 
@@ -474,7 +474,7 @@ public final class Battle {
         root(s.record).lastAction = now();                                               // its chain's count is kept while it is held
         // Its own keys: a slow bolt of one pulse and a quick one of the next are two hits, however close they land.
         new Run(s.spell, n == 0 ? s.record : s.record.asPeriodic(), s.spell.cast(), Optional.empty(), Optional.empty(), Optional.empty(), 1, null)
-                .keyBase("stream|" + s.record.castId() + "|" + n).runNode();
+                .keyBase("stream|" + s.record.castId() + "|" + n).first().runNode();
     }
 
     /** A stream is over: its recovery and its cooldown run from now, not from when it was opened. */
@@ -1682,6 +1682,7 @@ public final class Battle {
         private int instance;
         private Optional<UUID> source = Optional.empty();
         private boolean delivered;
+        private boolean first;
         private boolean reachesSelf;
 
         /** What this run acts on was reached by a delivery (a bolt, a line, a burst, a zone's pulse), not chosen (self, a
@@ -1714,6 +1715,12 @@ public final class Battle {
             this.stacks = stacks;
             this.pre = pre;
             this.keyBase = Long.toString(record.castId());
+        }
+
+        /** The first piece of a spell as it is cast; what it lets go in turn is not. */
+        Run first() {
+            first = true;
+            return this;
         }
 
         Run keyBase(final String k) {
@@ -1933,19 +1940,19 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, first),
                     l -> land(Arena.Delivery.Kind.BOLT, l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
         @Override
         public void line(final double range, final double width, final int maxTargets, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, first),
                     l -> land(Arena.Delivery.Kind.LINE, l, child, who, maxTargets));
         }
 
         @Override
         public void burst(final double range, final double radius, final boolean needsSurface, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, first),
                     l -> land(Arena.Delivery.Kind.BURST, l, child, who, Integer.MAX_VALUE));
         }
 

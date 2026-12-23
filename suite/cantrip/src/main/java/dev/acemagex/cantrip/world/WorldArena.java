@@ -90,11 +90,11 @@ final class WorldArena implements Arena {
             case LINE -> way(d).ifPresent(w -> {
                 final Vec3 end = Aim.toBlock(world.level, w.from(), w.dir(), d.range()).at();
                 final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth()));
-                Shows.line(world.level, w.from(), end, d.record());
+                Shows.line(world.level, w.from(), end, d);
                 landed.accept(new Landing(0, met, end));
             });
             case BURST -> centre(d, shooter).ifPresent(c -> {
-                Shows.burst(world.level, c, d.radiusOrWidth(), d.record());
+                Shows.burst(world.level, c, d);
                 landed.accept(new Landing(0,
                     ids(Aim.around(world.level, c, d.radiusOrWidth()).stream().filter(m -> Aim.clear(world.level, c, Aim.middle(m.part() != null ? m.part() : m.creature()))).toList()), c));
             });
