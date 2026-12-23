@@ -74,4 +74,4 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 **Open items for Segment 10+:**
 - **Optional per-species `"magical"` override:** Currently every crossbreed bred in-session is marked `magical` on its tile; a species-level override flag can be added to species data if needed later.
 - **Modded damage & tool compat:** Verify pest damage filter against combat mod AoE/thorns/magic and check how third-party tools interact with `held` Trellis blocks.
-- **Art and sound (author-owned):** every file by path in [art-and-sound.md](art-and-sound.md); radial menu icons come with the menu.
+- **Art and sound (author-owned):** the files by path, and what nothing reads yet, in [art-and-sound.md](art-and-sound.md).

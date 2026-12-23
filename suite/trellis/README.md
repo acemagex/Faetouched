@@ -23,4 +23,5 @@ Start at the **[Trellis Documentation Index](docs/index.md)**:
 - [Gameplay Rules](docs/gameplay.md)
 - [Tiers & Balance Baselines](docs/tiers-and-balance.md)
 - [Data Formats](docs/data-formats.md)
+- [Art & Sound Files](docs/art-and-sound.md)
 - [Testing & Verification](docs/testing.md)

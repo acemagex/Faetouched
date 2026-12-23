@@ -42,6 +42,7 @@ import net.neoforged.neoforge.client.model.IQuadTransformer;
 import net.neoforged.neoforge.client.model.QuadTransformers;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.common.util.TriState;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -95,13 +96,19 @@ final class TileModels {
         }
     }
 
-    /** The kinds as last sent. Where tiles are already built by what was known before, everything is built again. */
+    /**
+     * The kinds as last sent. Where tiles are already built by what was known before, everything is built again; not as a
+     * world is left, when the book is emptied.
+     */
     private static void told(final SeedBook book) {
         final Kinds was = Kinds.now;
         if (was.book.equals(book)) return;
-        Kinds.now = new Kinds(book);
+        final Kinds next = new Kinds(book);
+        final boolean left = book.equals(SeedBook.EMPTY);
+        next.asked = left && was.asked;
+        Kinds.now = next;
         final Minecraft mc = Minecraft.getInstance();
-        if (was.asked && mc.level != null) mc.levelRenderer.allChanged();
+        if (!left && was.asked && mc.level != null) mc.levelRenderer.allChanged();
     }
 
     /** Each species' and weed type's place in the list of all, which its placeholder's colour and shape come from. */
@@ -142,7 +149,7 @@ final class TileModels {
             this(models, new ConcurrentHashMap<>());
         }
 
-        /** Null when its file is missing or broken. */
+        /** Null when its file is missing; a broken one is the game's own "missing model". */
         @Nullable
         BakedModel get(final Look look) {
             final BakedModel plain = models.get(look.model());
@@ -164,8 +171,15 @@ final class TileModels {
         @Override
         public ModelData getModelData(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final ModelData data) {
             final String id = level.getBlockEntity(pos) instanceof TileEntity t ? t.id() : "";
+            // asked again where the kinds were sent anew meanwhile: they rebuild only what they see was asked
+            Kinds by;
+            List<Look> looks;
+            do {
+                by = Kinds.now;
+                looks = by.looks(shelf.models()::containsKey, state, id);
+            } while (by != Kinds.now);
             final List<BakedModel> parts = new ArrayList<>();
-            for (final Look l : Kinds.now.looks(shelf.models()::containsKey, state, id)) {
+            for (final Look l : looks) {
                 final BakedModel m = shelf.get(l);
                 if (m != null) parts.add(m);
             }
@@ -193,6 +207,12 @@ final class TileModels {
             final List<BakedModel> parts = parts(data);
             if (parts.size() == 1) return parts.get(0).getRenderTypes(state, rand, ModelData.EMPTY);
             return ChunkRenderTypeSet.union(parts.stream().map(m -> m.getRenderTypes(state, rand, ModelData.EMPTY)).toList());
+        }
+
+        /** As the plant's own file says, not the block's. */
+        @Override
+        public TriState useAmbientOcclusion(final BlockState state, final ModelData data, final RenderType type) {
+            return parts(data).get(0).useAmbientOcclusion(state, ModelData.EMPTY, type);
         }
 
         @Override

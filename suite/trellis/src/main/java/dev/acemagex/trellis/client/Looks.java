@@ -61,7 +61,7 @@ final class Looks {
             final ResourceLocation own = file("weed", id, model, end);
             if (own != null && has.test(own)) return new Look(own, false, false, -1, -1);
         }
-        return new Look(Trellis.id(FOLDER + "/weed/placeholder/health_" + health), true, false, 0x5F6B2E, head(place));
+        return new Look(Trellis.id(FOLDER + "/weed/placeholder/health_" + health), true, false, 0x5F6B2E, alone(place));
     }
 
     private static Look mark(final String name) {
@@ -72,12 +72,16 @@ final class Looks {
         return named(id, model, FOLDER + "/" + folder + "/", end);
     }
 
-    /** A kind's own file by its model's name; the namespace is the kind's unless the name gives one. Null where there is no name, or it is no path. */
+    /**
+     * A kind's own file by its model's name, or by the kind's ID where its data names none; the namespace is the kind's
+     * unless the name gives one. Null where the kind is not known, or the name is no path.
+     */
     static ResourceLocation named(final String id, final String model, final String before, final String after) {
-        if (model.isEmpty()) return null;
-        final int colon = model.indexOf(':');
-        final String namespace = colon >= 0 ? model.substring(0, colon) : id.substring(0, Math.max(0, id.indexOf(':')));
-        return ResourceLocation.tryBuild(namespace, before + model.substring(colon + 1) + after);
+        final String name = model.isEmpty() ? id : model;
+        if (name.isEmpty()) return null;
+        final int colon = name.indexOf(':');
+        final String namespace = colon >= 0 ? name.substring(0, colon) : id.substring(0, Math.max(0, id.indexOf(':')));
+        return ResourceLocation.tryBuild(namespace, before + name.substring(colon + 1) + after);
     }
 
     // ---- the placeholders' colours -------------------------------------------------------------------------------
@@ -90,6 +94,11 @@ final class Looks {
     /** Eight colours an eighth of the wheel apart among the species of one shape, then the eight between them, so 32 species are told apart. */
     static int head(final int place) {
         return place < 0 ? 0xB0B0B0 : rgb(frac(0.02 + place / HEADS.size() * 0.375 + place / (8 * HEADS.size()) / 16.0 + place % HEADS.size() * 0.13), 0.7, 1);
+    }
+
+    /** For kinds that all have one shape: eighths of the wheel, then those between them. */
+    static int alone(final int place) {
+        return place < 0 ? 0xB0B0B0 : rgb(frac(0.02 + place * 0.375 + place / 8 / 16.0), 0.7, 1);
     }
 
     /** What a colour is on a dry plant. */

@@ -63,7 +63,8 @@ class LooksTest {
         assertEquals("other:trellis/plant/cap_1", first(only("other:trellis/plant/cap_1"), "other:cap", YOUNG).model().toString(), "another mod's model by its full name");
         // a stage not drawn yet is a placeholder, whatever the others are
         assertTrue(first(only("mypack:trellis/plant/dewcap_0", "mypack:trellis/plant/dewcap_dry"), "dewcap", YOUNG).placeholder());
-        for (final String broken : List.of("", "Not A Path", "Up:per")) assertTrue(first(r -> true, broken, YOUNG).placeholder(), broken + " is no model's name");
+        assertEquals("mypack:trellis/plant/herbs/dewcap_1", first(only("mypack:trellis/plant/herbs/dewcap_1"), "", YOUNG).model().toString(), "a file that names no model goes by its own ID");
+        for (final String broken : List.of("Not A Path", "Up:per")) assertTrue(first(r -> true, broken, YOUNG).placeholder(), broken + " is no model's name");
         assertTrue(Looks.plant(r -> true, "", "", -1, YOUNG).get(0).placeholder(), "a plant that has not been told its species");
     }
 
@@ -108,6 +109,15 @@ class LooksTest {
                 final Look a = looks.get(i), b = looks.get(j);
                 assertTrue(!a.model().equals(b.model()) || apart(a.head(), b.head()) > 60, i + " and " + j + " have one shape and nearly one colour");
             }
+        }
+    }
+
+    @Test
+    void noTwoWeedsLookTheSame() {
+        final List<Look> looks = new ArrayList<>();
+        for (int i = 0; i < 8; i++) looks.add(Looks.weed(NOTHING, "mypack:w" + i, "w" + i, i, 4));
+        for (int i = 0; i < 8; i++) {
+            for (int j = i + 1; j < 8; j++) assertTrue(apart(looks.get(i).head(), looks.get(j).head()) > 60, "weeds " + i + " and " + j + " have nearly one colour");
         }
     }
 
@@ -229,16 +239,26 @@ class LooksTest {
         assertEquals(2 + 2 * Looks.HEADS.size() + 4 + 4, used.size());
         assertTrue(most <= MOST_SIDES, "a plant with every mark has " + most + " sides");
         for (final String block : STATES.keySet()) for (final Map<String, String> s : states(STATES.get(block))) used.addAll(models(block, s));
+        used.addAll(List.of("trellis:item/rock", "trellis:item/obstacle"));
         for (final String m : used) {
             // the game's own reader, which throws for a box or a turn it does not allow
-            final BlockModel read = BlockModel.fromString(json(file(m)).toString());
-            final JsonObject textures = json(file(m)).getAsJsonObject("textures");
-            for (final Map.Entry<String, JsonElement> t : textures.entrySet()) {
-                final ResourceLocation id = ResourceLocation.parse(t.getValue().getAsString());
-                assertNotNull(LooksTest.class.getResource("/assets/" + id.getNamespace() + "/textures/" + id.getPath() + ".png"), m + " names a texture there is not: " + id);
-            }
-            read.getElements().forEach(e -> e.faces.values().forEach(f -> assertTrue(textures.has(f.texture().substring(1)), m + " has no texture " + f.texture())));
+            final BlockModel read = read(m);
+            read.resolveParents(parent -> read(parent.toString()));
+            assertTrue(!read.getElements().isEmpty(), m + " draws nothing");
+            read.getElements().forEach(e -> e.faces.values().forEach(f -> assertTexture(m, read, f.texture())));
+            assertTexture(m, read, "#particle");
         }
+    }
+
+    private static BlockModel read(final String model) {
+        return BlockModel.fromString(json(file(model)).toString());
+    }
+
+    /** The texture a face names, by whatever model of the line gives it, is a file. */
+    private static void assertTexture(final String model, final BlockModel read, final String name) {
+        assertTrue(read.hasTexture(name), model + " has no texture " + name);
+        final ResourceLocation id = read.getMaterial(name).texture();
+        assertNotNull(LooksTest.class.getResource("/assets/" + id.getNamespace() + "/textures/" + id.getPath() + ".png"), model + " names a texture there is not: " + id);
     }
 
     private static boolean on(final Map<String, String> state, final String property) {

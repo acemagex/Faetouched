@@ -21,5 +21,5 @@ Standalone NeoForge 1.21.1 gardening mod (`trellis`, `dev.acemagex.trellis`, req
 | [gameplay.md](gameplay.md) | spec | Staking, 2-layer board, edge rules, 6 tool modes, independent charges, watering/wilting, crossbreeding, pests/weeds |
 | [tiers-and-balance.md](tiers-and-balance.md) | reference | 11-tier progression table, board generator shares, starting placeholder roster, balance simulations |
 | [data-formats.md](data-formats.md) | reference | Schema-validated JSON formats for `species`, `pairs`, `pest`, `weed`, `tier`, and `settings` |
-| [art-and-sound.md](art-and-sound.md) | reference | Every model, texture and sound file by exact path, and what stands in while it is missing |
+| [art-and-sound.md](art-and-sound.md) | reference | The model files by exact path, what stands in while one is missing, and what art is not asked for yet |
 | [testing.md](testing.md) | guide | JUnit classes, rule mutants, `ArchitectureTest`, Rule 8 world faults, `-Dtrellis.test=true` |

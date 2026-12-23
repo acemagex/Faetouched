@@ -134,6 +134,9 @@ const MUTANTS = [
   { name: 'looks: a magical plant shows no mark', file: C + 'client/Looks.java', from: 'if (p.magical()) out.add(mark("magical"));', to: '', expect: 'LooksTest' },
   { name: 'looks: a rock of one size has no model', file: A + 'blockstates/rock.json', from: 'trellis:block/rock_3', to: 'trellis:block/rock_4', expect: 'LooksTest' },
   { name: "looks: the weeds' models are lost on the wire", file: C + 'core/world/SeedBook.java', from: 'book -> new TreeMap<>(book.weeds())', to: 'book -> new TreeMap<>()', expect: 'SeedTest' },
+  { name: "looks: a file that names no model is not looked for by its ID", file: C + 'client/Looks.java', from: 'model.isEmpty() ? id : model', to: 'model', expect: 'LooksTest' },
+  { name: 'looks: weeds are coloured as if they had four shapes', file: C + 'client/Looks.java', from: '0x5F6B2E, alone(place)', to: '0x5F6B2E, head(place)', expect: 'LooksTest' },
+  { name: "looks: a model's parent is no file", file: A + 'models/block/soil_edge.json', from: 'minecraft:block/cube_bottom_top', to: 'minecraft:block/cube_botom_top', expect: 'LooksTest' },
 ];
 
 function args() {

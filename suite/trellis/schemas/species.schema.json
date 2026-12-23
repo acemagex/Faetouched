@@ -16,7 +16,7 @@
     "fertility": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds spent pollinating (the mean of the two parents')." },
     "mana": { "type": "integer", "minimum": 0, "description": "Mana a harvest of one plant gives, before the group's multiplier." },
     "wilt": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds a dry plant lives before it dies." },
-    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model (segment 10's)." },
+    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model files (docs/art-and-sound.md); the file's own ID where it is left out." },
     "produce": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The item a fully grown plant drops, one beside its two seeds, when harvested by hand after the garden. No such item: a load warning, and seeds alone." }
   }
 }

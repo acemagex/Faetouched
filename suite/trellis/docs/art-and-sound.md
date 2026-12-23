@@ -1,6 +1,6 @@
 ---
 title: "Trellis Art & Sound Files"
-summary: "Every model, texture and sound a garden asks for by exact path, which are placeholders, and what is shown while a file is missing."
+summary: "The model files a garden is drawn with, by exact path, what is shown while one is missing, where textures go, and what is not asked for yet."
 kind: reference
 status: active
 updated: 2026-12-23
@@ -13,19 +13,29 @@ depends_on:
 
 # Trellis Art & Sound Files
 
-Everything Trellis draws today is a placeholder made of vanilla textures. Final art goes in at the paths below, in the mod or in any resource pack; no code changes. A pack's own species name files in the pack's own namespace.
+Everything Trellis draws today is a placeholder made of vanilla textures. Final art goes in at the paths below, in the mod or in any resource pack; no code changes.
+
+**What a model file needs:**
+
+- **Its textures** under `assets/<namespace>/textures/block/` or `textures/item/`, in any folder there: the game puts no others on blocks, and one from elsewhere shows purple and black.
+- **`"render_type": "minecraft:cutout"`** at the top where a texture has see-through parts. Without it they are drawn filled.
+- **Few sides.** A model is built into the chunk and costs by its number of sides: a placeholder plant has up to 28 and a weed 50, and one with many more wants a new measurement ([architecture.md](architecture.md)).
 
 ## Plants and Weeds, by Species
 
-`<namespace>` and `<model>` come from the `model` of the species or weed file (`"mypack:dewcap"` is `assets/mypack/…/dewcap…`); a file with no `model` goes by its own ID.
+`<namespace>` and `<model>` come from the `model` of the species or weed file:
+
+| `model` in `data/mypack/trellis/species/dewcap.json` | `<namespace>` | `<model>` |
+|---|---|---|
+| left out | `mypack` | `dewcap` (the file's own ID) |
+| `"bluebell"` | `mypack` | `bluebell` |
+| `"other:bluebell"` | `other` | `bluebell` |
 
 | What | File under `assets/<namespace>/models/trellis/` | While it is missing |
 |---|---|---|
-| A plant's four stages | `plant/<model>_0.json` to `plant/<model>_3.json` | A placeholder: one of four shapes, in a colour of the species' own |
+| A plant's four stages | `plant/<model>_0.json` to `plant/<model>_3.json` | A placeholder. Fully grown, no two of 32 species look alike: four shapes in eight colours. Stages 0 and 1 have one shape and differ only by their shade of green |
 | A dry plant, at any stage | `plant/<model>_dry.json` (optional) | The stage's model, browned and drooping |
-| A weed by the hits it still wants | `weed/<model>_1.json` to `weed/<model>_4.json`, or one `weed/<model>.json` for all | A placeholder in a colour of the weed's own |
-
-A model is an ordinary block model. It is built into the chunk, so it costs by its number of sides: a placeholder has up to 28, and one with many more wants a new measurement ([architecture.md](architecture.md)).
+| A weed by the hits it still wants | `weed/<model>_1.json` to `weed/<model>_4.json`, or one `weed/<model>.json` for all | A placeholder, with a colour of its own for each of eight types |
 
 ## Models Shared by Every Garden
 
@@ -39,3 +49,7 @@ These exist, as placeholders to be drawn over: `assets/trellis/models/…`
 | Obstacles | `block/obstacle_0.json`, `block/obstacle_1.json`, `block/obstacle_2.json` |
 | Marks on a plant | `trellis/mark/enchanted.json`, `trellis/mark/defended.json`, `trellis/mark/pollinating.json`, `trellis/mark/magical.json` |
 | Items | `item/gardening_tool.json`, `item/seed.json`, `item/rock.json`, `item/obstacle.json` |
+
+## Not Asked for Yet
+
+Nothing in the mod reads a file for these, so none can be put in: pest models and textures and their emerge and eat animations, sounds and effects, a look of the tool for each mode, a seed's look by species, and the radial menu's icons.

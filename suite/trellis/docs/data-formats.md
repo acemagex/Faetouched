@@ -84,6 +84,8 @@ All files merge into one table. Refused at load (logged, the pair dropped): a pa
 }
 ```
 
+`model` (optional, in every kind that has it) names what it is drawn with: [art-and-sound.md](art-and-sound.md).
+
 ## A tier: `trellis/tier/<path>.json`
 
 <!-- schema: trellis_tier -->
