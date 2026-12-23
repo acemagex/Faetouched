@@ -120,6 +120,11 @@ class InstallTest {
             }
 
             @Override
+            public dev.acemagex.heddle.api.ChunkHolds chunkHolds() {
+                return null;                       // 0.22.0: not reached by these tests
+            }
+
+            @Override
             public dev.acemagex.heddle.api.Worn worn() {
                 return null;                       // 0.11.0: not reached by these tests
             }
