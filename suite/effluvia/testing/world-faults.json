@@ -1,0 +1,21 @@
+{
+  "commands": "world.json",
+  "jvmProps": ["effluvia.test=true"],
+  "faults": [
+    { "name": "a cloud nothing can be placed into", "key": "effluvia/cloud-open", "row": "effluvia-cloud",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": "                .replaceable()\n", "to": "" },
+    { "name": "a cloud deaf to its neighbours", "key": "effluvia/cloud-wakes", "row": "effluvia-wakes",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": "final BlockPos from, final boolean moved) {\n        Wakes.wake(level, pos);", "to": "final BlockPos from, final boolean moved) {" },
+    { "name": "the engine wakes what it writes", "key": "effluvia/engine-writes-quiet", "row": "effluvia-wakes",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/Wakes.java",
+      "from": "        quiet = true;", "to": "        quiet = false;" },
+    { "name": "every layer count written as the full cell", "key": "effluvia/cells-read", "row": "effluvia-cells",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldCells.java",
+      "from": "setValue(CloudBlock.LAYERS, CellAccess.layersOf(cell))", "to": "setValue(CloudBlock.LAYERS, CellAccess.MAX_LAYERS)" },
+    { "name": "a new table that does not mark its chunk", "key": "effluvia/table-saved", "row": "effluvia-save",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ChunkTables.java",
+      "from": "chunk.setData(GAS, table);", "to": "chunk.getAttachmentHolder().setData(GAS, table);" }
+  ]
+}

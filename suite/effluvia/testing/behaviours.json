@@ -1,0 +1,9 @@
+{
+  "behaviours": [
+    { "name": "cloud-open", "says": "a cloud can be replaced, has no shape, gives its light and is destroyed by a piston", "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java" },
+    { "name": "cloud-wakes", "says": "a placed cloud, and a cloud whose neighbour is placed or taken, wakes the engine", "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java" },
+    { "name": "engine-writes-quiet", "says": "the engine's own write wakes nothing", "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/Wakes.java" },
+    { "name": "cells-read", "says": "a cell reads as it was written, and air, solid, permeable and unloaded cells are told apart", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldCells.java" },
+    { "name": "table-saved", "says": "a gas table changed after the chunk was last saved comes back once the chunk is unloaded and loaded", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ChunkTables.java" }
+  ]
+}
