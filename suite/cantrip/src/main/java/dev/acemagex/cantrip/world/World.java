@@ -311,7 +311,7 @@ public final class World {
         final LivingCombatant c = of(e);
         final long now = level.getGameTime();
         final List<String> out = new java.util.ArrayList<>();
-        final Nature n = c.nature();
+        final Nature n = battle.natural(c) ? c.nature() : Nature.NONE;
         out.add("Kind " + n.kind().map(ResourceLocation::toString).orElse("none") + ", Types " + (n.types().isEmpty() ? "none" : n.types()) + ", Species " + n.species().map(ResourceLocation::toString).orElse("none")
                 + (c.spared() ? ", spared" : ""));
         final StringBuilder r = new StringBuilder("Resistances:");
