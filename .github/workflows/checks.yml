@@ -37,12 +37,18 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
       - uses: gradle/actions/setup-gradle@v6
       - name: Build & test systems suite
         working-directory: suite
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
+          stamp="$(node ../tools/suite.js stamp)" # after chmod: a file's mode is part of the stamp
+          ./gradlew build --no-daemon "-PsourceTree=$stamp"
+      - name: Check the built suite jars against the rules
+        run: node tools/suite.js check --no-build
       - name: Build & test Faetouched Fixes
         working-directory: fixes
         run: |

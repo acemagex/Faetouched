@@ -1,12 +1,12 @@
 # Helve
 
-Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. NeoForge 1.21.1 (`helve`, package `dev.acemagex.helve`, version `0.0.1`, MIT).
+Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. NeoForge 1.21.1 (`helve`, package `dev.acemagex.helve`, version `0.3.0`, MIT).
 
-**Status:** an empty shell. It loads and registers nothing.
+**Status:** being built. Mods can put parts in the world, players can look at them, work them and send things between them, and the server checks every use. No mod uses it yet.
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.20.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.22.0`
 - **Optional:** None
 
 ## Documentation (`docs/`)

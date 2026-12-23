@@ -28,10 +28,10 @@
     "minecraft:crimson_nylium",
     "minecraft:warped_nylium",
     "minecraft:end_stone",
-    "twilightforest:mazestone",
     "regions_unexplored:chalk"
   ],
   "items": [
+    "minecraft:crafting_table",
     "minecraft:water_bucket",
     "minecraft:lava_bucket",
     "minecraft:powder_snow_bucket",
@@ -58,5 +58,5 @@
     "betternether"
   ],
   "// code_drops": "Mods that decide block drops in code, so their blocks have no loot table in the export (seen 2026-11-12: betterend:flavolite and betternether:nether_reed_stem have none). Unless --strict, a block of theirs with an item form, no loot table and no recipe is presumed to occur in the world and drop itself.",
-  "// additions": "twilightforest:mazestone (labyrinth walls) and regions_unexplored:chalk (terrain) are placed by structures and surface rules; the nether star, turtle egg and frogspawn come from mobs without a loot table. betternether:agave_leaf is dropped by the agave plant in code (BlockAgave in BetterNether 21.0.30 names it; no loot table)."
+  "// additions": "The crafting table is made in the inventory's own 2x2 grid, which the graph has no machine for: without it nothing can be crafted unless some loot holds one. regions_unexplored:chalk (terrain) is placed by surface rules; the nether star, turtle egg and frogspawn come from mobs without a loot table. betternether:agave_leaf is dropped by the agave plant in code (BlockAgave in BetterNether 21.0.30 names it; no loot table)."
 }

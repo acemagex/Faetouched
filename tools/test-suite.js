@@ -594,6 +594,7 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       ROOT: f.root,
       SUITE_MODS: [{ id: 'garden', requires: [] }, { id: 'plain', requires: [] }],
       copySuite: (src, dst) => {
+        if (path.resolve(dst, '..') === path.resolve(os.tmpdir())) wrong.push('a copy straight in the temp folder');
         copies.push(dst);
         fs.cpSync(src, dst, { recursive: true });
       },
@@ -1434,6 +1435,43 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
   }
 });
 
+// A copy of suite/ must build as suite/ does. Effluvia's tests read the recorded gas traces in prototypes/; without them
+// in the copy, Gradle refused the task and every mod's world faults stopped before a row ran (2026-12-23). The paths come
+// from the build files themselves, so the next mod that reads something outside suite/ is held to it too.
+test('copySuite brings along everything the build files read outside suite/', () => {
+  const root = path.join(__dirname, '..');
+  const suite = path.join(root, 'suite');
+  const files = [path.join(suite, 'build.gradle'), path.join(suite, 'settings.gradle'), ...s.SUITE_MODS.map((m) => path.join(suite, m.id, 'build.gradle'))];
+  const outside = files.filter((f) => fs.existsSync(f)).flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/['"]\.\.\/([^'"]+)['"]/g)].map((m) => m[1]));
+  assert.ok(outside.includes('prototypes/gases/traces/data'), 'the search finds the one path known to be there');
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  try {
+    s.copySuite(suite, path.join(base, 'suite'));
+    for (const rel of outside) {
+      assert.ok(fs.existsSync(path.join(base, rel)), `${rel} is not beside the copy: add it to BESIDE_SUITE in tools/suite.js`);
+      assert.deepStrictEqual(fs.readdirSync(path.join(base, rel)).sort(), fs.readdirSync(path.join(root, rel)).sort(), rel);
+    }
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('copySuite refuses a copy straight in the temp folder, and leaves a missing folder to the test that reads it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  try {
+    const src = path.join(root, 'from', 'suite');
+    fs.mkdirSync(src, { recursive: true });
+    fs.writeFileSync(path.join(src, 'settings.gradle'), '');
+    const loose = path.join(os.tmpdir(), `${path.basename(root)}-loose`);
+    assert.throws(() => s.copySuite(src, loose), /folder of its own/);
+    assert.ok(!fs.existsSync(loose), 'nothing is copied');
+    s.copySuite(src, path.join(root, 'to', 'suite'));
+    assert.deepStrictEqual(fs.readdirSync(path.join(root, 'to')), ['suite']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('parseArgs: the commands, --java, --bare only for server', () => {
   assert.deepStrictEqual(s.parseArgs(['check', '--java', 'C:/jdk']), { command: 'check', java: 'C:/jdk' });
   assert.deepStrictEqual(s.parseArgs(['server', '--bare']), { command: 'server', bare: true });
@@ -1481,6 +1519,45 @@ test('sourceTree: suite/ without suite/spike/ and build output, equal once commi
     assert.notStrictEqual(s.sourceTree(root), before);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('check --no-build takes the jars as built, and refuses missing, stale and unstamped ones', () => {
+  assert.strictEqual(s.parseArgs(['check', '--no-build']).noBuild, true);
+  assert.strictEqual(s.parseArgs(['check']).noBuild, undefined);
+  assert.throws(() => s.parseArgs(['build', '--no-build']), /unknown option --no-build/);
+  assert.throws(() => s.parseArgs(['check', '--no-build', '--java', 'x']), /--java/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-built-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'heddle', 'build', 'libs'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'heddle', 'gradle.properties'), 'mod_version=0.1.0\n');
+    const file = path.join(dir, 'heddle', 'build', 'libs', 'heddle-0.1.0.jar');
+    assert.throws(() => s.asBuilt(dir, 'abc', [HEDDLE]), /heddle-0\.1\.0\.jar is not built/);
+    fs.writeFileSync(file, modJar(HEDDLE, { stamp: 'old' }));
+    assert.throws(() => s.asBuilt(dir, 'abc', [HEDDLE]), /heddle-0\.1\.0\.jar was built from suite\/ tree old, and it is abc now/);
+    assert.throws(() => s.asBuilt(dir, null, [HEDDLE]), /no source stamp/);
+    fs.writeFileSync(file, modJar(HEDDLE, { stamp: 'abc' }));
+    assert.deepStrictEqual(s.asBuilt(dir, 'abc', [HEDDLE]).jars.map((j) => [j.mod.id, j.file, j.props.mod_version]), [['heddle', file, '0.1.0']]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the game jar for mixin targets: the merged one, else the one a CI build makes, never sources or resources', () => {
+  const { findMergedJar } = require('./mixin-targets.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-merged-'));
+  try {
+    assert.strictEqual(findMergedJar(dir), null);
+    const at = path.join(dir, 'heddle', 'build', 'moddev', 'artifacts');
+    fs.mkdirSync(at, { recursive: true });
+    for (const n of ['neoforge-21.1.265-client-extra-aka-minecraft-resources.jar', 'neoforge-21.1.265-sources.jar']) fs.writeFileSync(path.join(at, n), '');
+    assert.strictEqual(findMergedJar(dir), null);
+    fs.writeFileSync(path.join(at, 'neoforge-21.1.265.jar'), '');
+    assert.strictEqual(findMergedJar(dir), path.join(at, 'neoforge-21.1.265.jar'));
+    fs.writeFileSync(path.join(at, 'neoforge-21.1.265-merged.jar'), '');
+    assert.strictEqual(findMergedJar(dir), path.join(at, 'neoforge-21.1.265-merged.jar'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 

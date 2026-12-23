@@ -89,18 +89,13 @@ Only text in a scene and the stricter hold go into Heddle, because every scene c
 
 ## How Another Mod Uses It
 
-A mod describes its parts for a block or a point, and answers two questions. Names are not settled.
+A mod describes its parts for a block or a point, and answers what they say, who may use them, how long to hold and what a use does. The calls are in [Helve's own pages](../../../suite/helve/docs/surfaces.md).
 
-```java
-Surface.at(pos)
-    .socket("gem", shape, stack -> rules.fits(stack))      // the reason for a refusal is shown
-    .control("grip", shape, Control.hold(20))
-    .gives("tray", shape)                                  // an arrow appears beside it when a place nearby fits
-    .accepts((player, stack) -> rules.places(player, stack)) // the places it fits, best first, each with its words
-    .caption((part, held) -> words.about(part, held));     // client side, at most three lines
-// on the server, after reach, order, claims, held item and what was seen are checked:
-void used(ServerPlayer player, String part, ItemStack held, ItemStack seen);
-```
+Three things follow from asking the garden, the mending bench and smithing what they need:
+
+- **Helve never moves an item.** The mending bench keeps a tool in its player's save, and a hot piece changes as it leaves the fire, so only the owner can move them.
+- **A click is out of date for each part, not each surface,** and only when the owner says the contents changed. A shared garden changes several times a second, and metal cools all the time.
+- **Every press has an end the owner hears of,** so a tool just laid down isn't lifted again by the same press.
 
 - **The server decides everything**, as with Heddle's picks today.
 - **Each player has their own captions, pages and fans.** Socket contents are shared.
@@ -132,7 +127,7 @@ The author allowed this trial on 2026-12-22. One throwaway jar with two stands, 
 
 ## Build Pieces
 
-S is up to about 300 lines, M up to about 800, L more, tests included. These are estimates.
+S is up to about 300 lines, M up to about 800, L more, tests included. These are estimates. [Helve's own pages](../../../suite/helve/docs/index.md) say what is built.
 
 | Piece | Where | Size | After |
 |---|---|---|---|

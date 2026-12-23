@@ -189,6 +189,13 @@ class CheckerTest {
     }
 
     @Test
+    void refusedSteepGroundThatIsHalfSaid() {
+        final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"steep\": { \"rise\": 6, \"within\": 8 },");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): steep must have rise, within, level and ahead, each a number of blocks"), r.errors().toString());
+    }
+
+    @Test
     void refusedADeclarationOfANameTakenAlready() {
         final List<String> faults = new ArrayList<>();
         try {

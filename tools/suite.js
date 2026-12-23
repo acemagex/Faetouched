@@ -5,6 +5,9 @@
 //
 //   node tools/suite.js build [--java <path>]    build suite/<mod>/build/libs/<mod>-<version>.jar for every mod
 //   node tools/suite.js check [--java <path>]    build, then enforce the build's rules on the jars (below)
+//   node tools/suite.js check --no-build         the rules on the jars already built (GitHub's build job, after
+//                                                gradlew build -PsourceTree=<suite.js stamp>). Refuses if a jar is
+//                                                missing or its stamp is not suite/'s current one. Needs no JDK
 //   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
 //                                                Every Gradle run of this tool takes one of the machine's build slots
 //                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not
@@ -156,14 +159,14 @@ const SUITE_MODS = [
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
   // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Instinct: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
+  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Helve: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Helve: being built, held out of the game until a player can use it.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
   // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'anneal', name: 'Anneal', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -922,6 +925,22 @@ function build(opts, suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), 
   return { jars, stamp };
 }
 
+// The jars already built, for check --no-build: every one there and built from suite/ as it is now, or none are read.
+function asBuilt(suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), mods = SUITE_MODS) {
+  const refuse = (why) => { throw Object.assign(new Error(`${why}: build with node tools/suite.js build, or gradlew build -PsourceTree=<node tools/suite.js stamp>`), { exit: 2 }); };
+  if (!stamp) refuse('suite/ has no source stamp to compare the jars with');
+  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) }));
+  const bad = [];
+  for (const j of jars) {
+    const name = path.basename(j.file);
+    if (!fs.existsSync(j.file)) { bad.push(`${name} is not built`); continue; }
+    const has = jarStamp(fs.readFileSync(j.file));
+    if (has !== stamp) bad.push(`${name} was built from suite/ tree ${has}, and it is ${stamp} now`);
+  }
+  if (bad.length) refuse(bad.join('; '));
+  return { jars, stamp };
+}
+
 const TEST_WORLD_TESTS = path.join(ROOT, 'minecraft', 'kubejs', 'server_scripts', 'test_world', 'tests');
 // testsDir: the test-world tests rule 8 reads (the mutants pass a copy holding the stand-in's test too, B-179).
 function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUITE_MODS, testsDir = TEST_WORLD_TESTS) {
@@ -986,7 +1005,7 @@ function langProblems(buf, mod) {
 }
 
 function check(opts) {
-  const { jars, stamp } = build(opts);
+  const { jars, stamp } = opts.noBuild ? asBuilt() : build(opts);
   const problems = checkJars(jars, stamp);
   if (problems.length) {
     for (const p of problems) console.error(`suite check: ${p}`);
@@ -1208,14 +1227,26 @@ const FIXTURE_MOD = {
   ],
 };
 
-// Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169).
+// What the mods' build files read outside suite/, from the repository's root: a copy of suite/ gets it beside it, in the
+// same place. test-suite.js holds this list against the build files.
+const BESIDE_SUITE = ['prototypes/gases/traces/data'];
+
+// Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169), and
+// BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails and says so.
 function copySuite(suiteDir, dir) {
+  const beside = path.resolve(dir, '..');
+  if (beside === path.resolve(os.tmpdir())) throw new Error(`copySuite: ${dir} needs a folder of its own around it, because ${BESIDE_SUITE.join(', ')} goes next to it`);
   const skip = new Set(['build', '.gradle', 'run']);
   const spike = path.join(suiteDir, 'spike');
   // Build output sits at the suite's top or a mod's top (suite/build, suite/<mod>/run): skipped only there, so a Java
   // package of the same name (Knack's dev/acemagex/knack/run/) is copied (B-124).
   const outputAt = (src) => skip.has(path.basename(src)) && path.relative(suiteDir, src).split(path.sep).length <= 2;
   fs.cpSync(suiteDir, dir, { recursive: true, filter: (src) => path.resolve(src) !== spike && !outputAt(src) });
+  for (const rel of BESIDE_SUITE) {
+    const from = path.resolve(suiteDir, '..', rel);
+    const to = path.join(beside, rel);
+    if (from !== to && fs.existsSync(from)) fs.cpSync(from, to, { recursive: true });
+  }
 }
 
 // Copies suite/ (without suite/spike/ and build output) into dir, adds the stand-in mod, and applies every mutant.
@@ -1265,7 +1296,8 @@ function makeMutantCopy(suiteDir, dir) {
 }
 
 function mutants(opts) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-'));
+  const dir = path.join(base, 'suite');
   // The test-world tests rule 8 reads, with the stand-in's own (B-179): a copy, so the pack's folder is never written.
   const testsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-tests-'));
   try {
@@ -1293,7 +1325,7 @@ function mutants(opts) {
     if (missed || stray.length) throw Object.assign(new Error(`${missed} rule(s) did not bite, ${stray.length} unexpected problem(s)`), { exit: 1 });
     console.log(`suite mutants: OK, each of the ${MUTANTS.length} breaches failed the check with its own problem`);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(base, { recursive: true, force: true });
     fs.rmSync(testsDir, { recursive: true, force: true });
   }
 }
@@ -1528,6 +1560,7 @@ function parseArgs(argv) {
   };
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
+    else if (argv[i] === '--no-build' && opts.command === 'check') opts.noBuild = true;
     else if (argv[i] === '--bare' && opts.command === 'server') opts.bare = true;
     else if (argv[i] === '--wait' && opts.command === 'server' && i + 1 < argv.length) opts.wait = number(argv[++i], 'wait');
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
@@ -1539,8 +1572,9 @@ function parseArgs(argv) {
       opts[name] = number(argv[++i], name);
     } else throw new Error(`unknown option ${argv[i]}`);
   }
+  if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1564,4 +1598,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
+module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
