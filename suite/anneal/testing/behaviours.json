@@ -66,6 +66,11 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
     },
     {
+      "name": "sneaking-lifts-it",
+      "says": "sneaking with an empty main hand lifts the piece from any side of a station, whatever the off hand holds",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
       "name": "a-blank-comes-back",
       "says": "a blank lifted off cold and untouched is as it was laid down, its name and all",
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java"

@@ -191,6 +191,7 @@ final class Scene {
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();
+        p.setShiftKeyDown(false);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
         return p;
     }

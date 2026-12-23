@@ -51,6 +51,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
+| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |

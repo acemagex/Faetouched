@@ -65,6 +65,10 @@ public abstract class StationBlock extends BaseEntityBlock {
         if (level.isClientSide() || !(player instanceof ServerPlayer server) || !(level.getBlockEntity(pos) instanceof StationEntity station)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
+        if (lifting(server)) {
+            take(server, station);
+            return ItemInteractionResult.SUCCESS;
+        }
         final Definitions<Item> defs = AnnealData.server();
         final Optional<InteractionHand> carrying = Hands.carrying(defs, server);
         if (station.held().isEmpty() && carrying.isPresent()) {
@@ -82,6 +86,11 @@ public abstract class StationBlock extends BaseEntityBlock {
             used(server, station, hit.getDirection());
         }
         return ItemInteractionResult.SUCCESS;
+    }
+
+    /** The gesture that lifts a piece off any station, from any side of it, whatever the off hand holds: sneaking, with an empty main hand. */
+    public static boolean lifting(final Player player) {
+        return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty();
     }
 
     /** Lifts what lies here into a free hand or the pack; with no room it stays where it is and the player is told (server). */

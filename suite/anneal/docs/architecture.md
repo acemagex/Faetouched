@@ -56,6 +56,7 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 | `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
+- **Sneaking with an empty main hand** lifts the piece from any side of either station, whatever the off hand holds (`StationBlock.lifting`). It only lifts: it never lays a piece or pulls the bellows. This is the gesture of rule 11 in the [station contract](../../../knowledge/gameplay/suite-roadmap/station-contract.md).
 - A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows.
 - Each station holds one stack in its block entity and **never ticks on the server**. No hopper or pipe reaches it.
 - Before any hand goes on a station it asks Heddle (`HeddleApi.actions().mayTouch`), so a visit in progress or a claim has the last word.

@@ -75,6 +75,7 @@ public final class Rows {
         ROWS.put("blank-back", Rows::blankBack);
         ROWS.put("not-loaded", Rows::notLoaded);
         ROWS.put("crumbles", Rows::crumbles);
+        ROWS.put("sneaks", Rows::sneaks);
     }
 
     private Rows() {
@@ -426,6 +427,7 @@ public final class Rows {
             s.tick(p);
             return !s.visited(s.anvilPos());
         }, "the visit to end with its smith gone", () -> {
+            s.check(!anvil.held().isEmpty(), "the piece went with its smith");
             s.check(stored(anvil).blows() == 1, "the piece forgot its blow");
             // the anvil takes no two blows closer than the step's interval, whoever strikes
             s.later(8, () -> {
@@ -445,6 +447,7 @@ public final class Rows {
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
         s.later(5, () -> {
             s.check(!s.visited(s.anvilPos()), "the visit outlived its smith");
+            s.check(!anvil.held().isEmpty(), "the piece went with its smith");
             s.check(stored(anvil).blows() == 1 && stored(anvil).cracks() == 3, "the piece changed: " + Scene.at(anvil));
             s.check(s.dropped(Items.IRON_NUGGET) == 0, "metal was lost");
             s.ok("");
@@ -561,6 +564,29 @@ public final class Rows {
         s.check(!station.held().isEmpty() == lies, "the key held down " + (lies ? "took the piece off again: " : "laid the piece down again: ") + Scene.at(station));
         if (left > 0) s.later(4, () -> hold(s, p, pos, left - 1, lies, then));
         else s.later(8, then);
+    }
+
+    /** Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full; it only ever lifts. */
+    private static void sneaks(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final ItemStack hammer = p.getMainHandItem().copy();
+        for (final StationEntity station : new StationEntity[] {s.hearth(), s.anvil()}) {
+            final BlockPos pos = station.getBlockPos();
+            station.lay(piece(s, HOT, 0, 2, 1));
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.OFF_HAND, hammer.copy());
+            p.setShiftKeyDown(true);
+            s.use(p, pos, Direction.SOUTH);
+            s.check(station.held().isEmpty() && p.getMainHandItem().is(AnnealItems.PIECE.get()), "it stayed where it was: " + Scene.at(station) + ", in hand " + p.getMainHandItem());
+            s.check(p.getMainHandItem().get(AnnealItems.PIECE_STATE.get()).piece().blows() == 2, "it came off changed: " + p.getMainHandItem());
+            p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem().copy());
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            s.use(p, pos, Direction.SOUTH);
+            s.check(station.held().isEmpty(), "the gesture laid a piece down");
+        }
+        s.check(s.hearth().extra() == 0, "it pulled the bellows");
+        p.setShiftKeyDown(false);
+        s.ok("");
     }
 
     /** A blank laid down by mistake comes back as it was, its name and all. */

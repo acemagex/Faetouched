@@ -101,12 +101,12 @@
       "to": "    public void left(final StepContext<Settings, State> ctx) {"
     },
     {
-      "name": "leaving takes the piece",
+      "name": "leaving takes a cracked piece",
       "key": "anneal/nothing-lost-by-leaving",
       "row": "anneal-logs-out",
       "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
       "from": "    public void left(final StepContext<Settings, State> ctx) {\n",
-      "to": "    public void left(final StepContext<Settings, State> ctx) {\n        anvil(ctx).ifPresent(AnvilEntity::clear);\n"
+      "to": "    public void left(final StepContext<Settings, State> ctx) {\n        anvil(ctx).filter(a -> a.reading().filter(r -> r.now().cracks() > 0).isPresent()).ifPresent(AnvilEntity::clear);\n"
     },
     {
       "name": "a refusal is said and not kept",
@@ -243,6 +243,22 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java",
       "from": "        blank.applyComponents(stack.getComponentsPatch().forget(type -> type == PIECE_STATE.get()));",
       "to": ""
+    },
+    {
+      "name": "a full off hand keeps a sneaking smith from the station",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/Anneal.java",
+      "from": " e.setUseBlock(TriState.TRUE);",
+      "to": " e.setUseBlock(TriState.DEFAULT);"
+    },
+    {
+      "name": "a sneaking smith pulls the bellows from the side",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (lifting(server)) {",
+      "to": "        if (lifting(server) && hit.getDirection() == Direction.UP) {"
     },
     {
       "name": "a pull drives the fire under a piece nobody can read",
