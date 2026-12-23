@@ -313,7 +313,7 @@ const { prepareAsset } = require('./mutants-cond.js')
 if (process.env.LAST) mutants.splice(0, mutants.length - Number(process.env.LAST))
 // ONLY=<prefix>[,<prefix>...] runs just the mutants whose names start with one of the prefixes (pump-, view-, kvent-,
 // fans-, ...): the area being iterated on, a few minutes instead of the full control's 45. The full control still runs
-// once, on the final text, before the commit (the author's call, 2026-11-21; .claude/routing-policy.md).
+// once, on the final text, before the commit (the author's call, 2026-11-21; knowledge/maintainer/model-routing.md).
 if (process.env.ONLY) {
   const prefixes = process.env.ONLY.split(',').map(s => s.trim()).filter(Boolean)
   const kept = mutants.filter(m => prefixes.some(p => m.name.startsWith(p)))

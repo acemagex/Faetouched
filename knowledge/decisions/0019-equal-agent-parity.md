@@ -31,9 +31,9 @@ Settled by the author (2026-12-19), retiring [ADR 0015](../archive/decisions/001
 ## Consequences
 
 - `tools/agy.js` remains available as an optional cross-tool utility when explicitly requested, never a mandatory creative-routing gate.
-- GitHub CI + branch protection enforce merge integrity uniformly across all tools; local `model-router:reviewer` is an optional pre-PR quality check. No local merge gate or review queue exists.
+- GitHub CI + branch protection enforce merge integrity uniformly across all tools; the local `reviewer` agent is an optional pre-PR quality check. No local merge gate or review queue exists.
 - Commits on `main` are refused locally for both agents: `.githooks/prepare-commit-msg` for Claude Code, `tools/agy-guard.js` for Antigravity.
-- ADR 0008's session usage meter stays in use ([Model Routing](../maintainer/model-routing.md)).
+- ADR 0008's session usage meter stays in use ([Agents, Models & Usage Meter](../maintainer/model-routing.md)).
 - Project art and audio finals remain author-owned regardless of which agent drafts scripts, placeholders, or proposals.
 
 ## Revisit If
