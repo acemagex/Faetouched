@@ -21,7 +21,7 @@ Four kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also i
 
 ## The body
 
-Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
+`steep` (may be left out) says which ground is too steep for the creature to run: a rise or fall of `rise` blocks `within` so many of a straight way. It knows of it `ahead` blocks before, and until fewer than `level` blocks of the climb are left. Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
 
 <!-- schema: instinct_body -->
 ```json

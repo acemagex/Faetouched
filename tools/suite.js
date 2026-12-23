@@ -159,8 +159,8 @@ const SUITE_MODS = [
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
   // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Instinct: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
+  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.

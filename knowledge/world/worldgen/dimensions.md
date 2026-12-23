@@ -23,7 +23,7 @@ relates_to:
 
 - **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp).
 - **Twilight Forest dimension = closed (author, 2026-12-23):** no new portal can be made (`disablePortalCreation = true`; portals made before still work), bosses are unused, items with no source left that no design names are hidden in EMI, and the Uncrafting Table is disabled. How it is done: [The Twilight Forest](../../technical/mods/mobs-and-combat/twilightforest.md).
-- **BetterNether & BetterEnd crafting stations = disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge are disabled and hidden (author call, 2026-11-18).
+- **BetterNether & BetterEnd crafting stations = to be disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge (author call, 2026-11-18). Not applied yet: no pack script or config does it (pending cuts below).
 - **BetterNether & BetterEnd items/materials remain open for pack chains (author call, 2026-12-19):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
 - **Twilight Drying Rack = early hand route only:** Optional Stage 1 standalone route, never a mandatory step in processing chains (2026-11-18).
 - **No End strongholds or vanilla End portals:** Strongholds are disabled ([ADR 0016](../../decisions/0016-structure-keep-list.md)); End access will be player-earned.

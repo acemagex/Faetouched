@@ -32,6 +32,8 @@ public final class GardenSession {
     public static final int TPS = 20;
     /** The view is sent at most this often (ticks). */
     public static final int VIEW_EVERY = 5;
+    /** How long a wait told once may go untold, in ticks: whoever comes back, or starts to watch, is given the last view. */
+    static final int WAIT_TOLD_EVERY = 20;
 
     final GardenData data;
     final GardenHost host;
@@ -801,7 +803,7 @@ public final class GardenSession {
         if (p.under()) return GardenAct.Outcome.no("trellis.refuse.pest.under");
         if (p.health() <= 1) {
             pests.remove(id);
-            host.removePest(id);
+            host.removePest(id, true);
         } else {
             pests.put(id, p.health(p.health() - 1));
         }
@@ -871,7 +873,7 @@ public final class GardenSession {
                 sync(i);
             }
         }
-        for (final UUID id : new ArrayList<>(pests.keySet())) host.removePest(id);
+        for (final UUID id : new ArrayList<>(pests.keySet())) host.removePest(id, false);
         pests.clear();
         // a pollination still running ends with the session: its parents are left fully grown and not pollinating
         for (final Poll p : polls) {
@@ -977,9 +979,10 @@ public final class GardenSession {
     /** Places a tile through the host when its coarse state changed. */
     void sync(final int i) {
         final TileState now = state(i);
-        if (!now.equals(placed[i])) {
+        final TileState was = placed[i];
+        if (!now.equals(was)) {
             placed[i] = now;
-            host.place(at(i), now);
+            host.place(at(i), now, was != null && !over);
         }
     }
 
@@ -1004,8 +1007,9 @@ public final class GardenSession {
         if (!force && tick - lastViewTick < VIEW_EVERY) return;
         final GardenView v = view();
         if (!force && v.equals(lastView)) return;
-        // charges' return ticks count down every tick: compare without them, so a quiet board sends nothing
-        if (!force && lastView != null && sameButCountdown(v, lastView)) return;
+        // charges' return ticks count down every tick: compared without them, so a quiet board sends nothing
+        final boolean untold = tick - lastViewTick >= WAIT_TOLD_EVERY && v.charges().stream().anyMatch(c -> !c.returning().isEmpty());
+        if (!force && !untold && lastView != null && sameButCountdown(v, lastView)) return;
         lastView = v;
         lastViewTick = tick;
         host.send(v);

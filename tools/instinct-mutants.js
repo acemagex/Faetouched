@@ -22,6 +22,7 @@ const C = 'dev/acemagex/instinct/core/';
 const T = 'dev/acemagex/instinct/tool/';
 const MIND = C + 'Mind.java';
 const CHECK = C + 'Checker.java';
+const LINE = 'dev/acemagex/instinct/way/Line.java';
 
 const MUTANTS = [
   // ---- the mind ----
@@ -111,7 +112,9 @@ const MUTANTS = [
   { name: 'a state never left is let pass', file: CHECK,
     from: '&& !anytimeTakes(n)) {', to: '&& false) {', expect: 'CheckerTest' },
   { name: 'a clip with no length is let pass', file: CHECK,
-    from: 'if (!whole) err(b0,', to: 'if (false) err(b0,', expect: 'CheckerTest' },
+    from: 'if (!whole) err(b0, "clips."', to: 'if (false) err(b0, "clips."', expect: 'CheckerTest' },
+  { name: 'steep ground half said is let pass', file: CHECK,
+    from: 'if (!whole) err(b0, "steep', to: 'if (false) err(b0, "steep', expect: 'CheckerTest' },
   { name: 'units are not compared', file: C + 'Expr.java',
     from: 'if (a.unit() != null && b.unit() != null && !a.unit().equals(b.unit())) {', to: 'if (false) {', expect: 'ExprTest' },
   { name: 'a key written twice is let pass', file: C + 'json/Json.java',
@@ -123,6 +126,19 @@ const MUTANTS = [
     from: 'if (e.at() != null && dice.draw() < 0.02) {', to: 'if (e.at() != null && dice.draw() < 0.0) {', expect: 'AgreementTest' },
   { name: 'the mind names a game class', file: MIND,
     from: 'public final class Mind {\n', to: 'public final class Mind {\n    static final String GAME = "net.minecraft.world.entity.Mob";\n', expect: 'ArchitectureTest' },
+  // ---- a straight way ----
+  { name: 'a straight way goes through walls', file: LINE,
+    from: ' || !land.room(nx, ground, nz)) break;', to: ') break;', expect: 'LineTest' },
+  { name: 'it is lifted by a step into a roof', file: LINE,
+    from: 'if (ground > at + 0.01 && !land.room(nx - dx * go, ground, nz - dz * go)) break;', to: '', expect: 'LineTest' },
+  { name: 'it forgets how high it is', file: LINE,
+    from: '            at = ground;\n', to: '', expect: 'LineTest' },
+  { name: 'stairs are steep only once it is on them', file: LINE,
+    from: 'first = back[0];', to: 'first = far;', expect: 'LineTest' },
+  { name: 'a short flight is steep too', file: LINE,
+    from: 'if (Math.abs(at - back[1]) >= steep.rise())', to: 'if (Math.abs(at - back[1]) >= 2)', expect: 'LineTest' },
+  { name: 'the climb before it is not told', file: LINE,
+    from: 'if (b[0] <= steep.within() + 0.01) begins = b[1];', to: 'if (b[0] < 0) begins = b[1];', expect: 'LineTest' },
 ];
 
 // Runs the named test classes (all of them for none) and prints "<Class> > <test> FAILED" for each failure.
@@ -196,7 +212,7 @@ async function main() {
   const suite = path.join(ROOT, 'suite');
   const src = path.join(suite, 'instinct', 'src', 'main', 'java');
   const tests = path.join(suite, 'instinct', 'src', 'test');
-  const plain = (f) => /[\\/]instinct[\\/](core|tool)[\\/]/.test(f);
+  const plain = (f) => /[\\/]instinct[\\/](core|tool|way)[\\/]/.test(f);
   const cp = (...p) => p.join(path.delimiter);
   const jars = junitJars();
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'instinct-mutants-'));
