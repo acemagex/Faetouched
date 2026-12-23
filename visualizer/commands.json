@@ -4,6 +4,7 @@
   "switches": [
     { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's `test` branch" },
     { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
+    { "id": "qualia", "name": "Qualia test switch", "how": "`-Dqualia.test=true` (Java argument only).", "gates": "`/qualia test row` and the test qualia" },
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
@@ -21,7 +22,7 @@
   },
   "roots": {
     "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/hold/HoldRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/clock/ClockRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/target/TargetRows.java"] },
-    "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
+    "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/test/QualiaRows.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
     "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
@@ -149,6 +150,7 @@
         { "cmd": "/qualia ingredient check <item> <json>", "does": "Tests a `qualia:quale` ingredient given as text on an item.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe index [network]", "does": "Builds the recipe viewer's index and gives its summary.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe demands <recipe> [network]", "does": "One recipe's demands as the index finds them.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia test row describer|effect-follows|conversion-keeps", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a mob's attack following a quale, or a drowned as tough as the zombie was.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
         { "cmd": "/qualia lines <carrier>", "does": "The lines Qualia draws for a carrier, as text.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia lines item|fluid|entity|block ...", "does": "The same for an item, fluid, entity or a block's tanks.", "side": "server", "op": 2, "use": "check", "also": ["item", "fluid", "entity", "block"] },
         { "cmd": "/qualia sync [client]", "does": "The definitions sent to clients; `client`: how many this game received.", "side": "server", "op": 2, "use": "check" },
