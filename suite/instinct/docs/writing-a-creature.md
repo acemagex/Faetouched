@@ -182,7 +182,7 @@ A step may also say what the world did: `"fail": { "go_to": "walled in" }`, `"do
 
 - **A move nobody may break off `commits`,** and lies inside the state it interrupts (`hunt.leap` in `hunt`), so that the way and the hunt go on after it. It ends by `then` or `otherwise`.
 - **Leave a gap between the doors of two states that lead to each other:** jog beyond 6, walk again under 4.
-- **A state that goes somewhere** (`go_to`) names its `ways`, and has, there or on the states inside, doors for `going == 'no_way'`, for `going == 'arrived'`, and for each crossing it allows: `crossing == 'leap'`, to a state that commits and does `{ "type": "cross" }`. The way plays the crossing, clips and all.
+- **A state that goes somewhere** (`go_to`) names its `ways`, and has, there or on the states inside, doors for `going == 'no_way'`, for `going == 'arrived'`, and for each crossing it allows: `crossing == 'leap'`, to a state that commits and does `{ "type": "cross" }`. The script registered for the type moves and draws it ([Crossings](in-the-game.md#crossings)); without one `leap` among its `ways` does nothing.
 - **A time you plan is a door:** `time_here >= 200`. `most` and `otherwise` are the safety net, for when something has gone wrong.
 - **Hold a pose** with `"while": { "pose": "palm_out" }`. `play` is for a clip played once, after which something follows.
 - **Undo nothing by hand.** What must end with a state belongs in `while`.

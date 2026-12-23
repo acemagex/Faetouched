@@ -72,8 +72,8 @@ TEST_WORLD_TESTS['M5'] = {
 
     // Each ground is laid afresh: the near floor to x + 23, then what it has to get over. land: what it shall land on, or none for no leap.
     var cases = [
-      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 2.5, prey: 31.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
-      { name: 'up a ledge', lay: function () { stone(24, 150, 0, 63, 154, 31) }, from: 2.5, prey: 31.5, up: 155, land: 'feet', says: 'four blocks up, onto its feet, and on' },
+      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 2.5, prey: 48.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
+      { name: 'up a ledge', lay: function () { stone(24, 150, 0, 63, 154, 31) }, from: 2.5, prey: 44.5, up: 155, land: 'feet', says: 'four blocks up, onto its feet, and on' },
       { name: 'from standing', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 20.5, prey: 45.5, up: 151, kind: 'stand', land: 'hands', says: 'three blocks from the edge, with no run-up' },
       { name: 'round', lay: function () { stone(24, 150, 0, 63, 150, 31); stone(14, 151, 11, 14, 158, 21) }, from: 2.5, prey: 28.5, up: 151, says: 'a wall eleven wide: it walks round it' },
       { name: 'will not', lay: function () { stone(31, 150, 15, 33, 150, 17) }, from: 4.5, prey: 32.5, up: 151, stays: true, says: 'a player on an island three wide: it stares at them, and stays' }
@@ -129,6 +129,7 @@ TEST_WORLD_TESTS['M5'] = {
           if (!there || Number(mob.getHealth()) < health) return told + ', health ' + mob.getHealth()
           if (c.land == null) return leaps.length == 0 ? true : told
           if (leaps.length != 1 || leaps[0].split(' ')[1] != c.land || c.kind != null && leaps[0].split(' ')[0] != c.kind) return told
+          if (order.indexOf('hunt.baffled') >= 0) return 'it finds no way though it leapt: ' + told
           if (c.kind == 'run' && slow < Number(LeshyPaces.sprint.blocksPerTick) * 0.8) return 'it runs on at only ' + slow.toFixed(3) + ' blocks a tick'
           return Math.abs(Number(mob.getY()) - c.up) < 0.1 ? true : 'it stands at ' + mob.getY()
         }, c.says)

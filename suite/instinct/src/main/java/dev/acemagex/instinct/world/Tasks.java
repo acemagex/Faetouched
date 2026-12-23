@@ -130,9 +130,14 @@ final class Tasks {
         private double edge;
         /** It keeps to the straight line up to what cuts it, to cross that: walking leads nowhere, or a long way round. */
         private boolean crosses;
-        /** Looks in vain from as near as it gets, and until when it does not try again to get where it then wanted. */
+        /**
+         * Looks in vain from as near as it gets, and once there were enough: until when it does not look again, and where it stood
+         * and wanted to go. Then it tries anew only for another place, and only where walking leads nowhere.
+         */
         private int vain;
+        private boolean gaveUp;
         private int walksUntil;
+        private Vec3 gaveUpAt = Vec3.ZERO;
         private Vec3 refused = Vec3.ZERO;
 
         GoTo(final Life life, final Tree.TaskSpec spec) {
@@ -185,16 +190,19 @@ final class Tasks {
         private boolean across(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
             life.offer = Crossings.look(life, to, clear);
-            if (life.offer == null && clear < 1.5 && ++vain > TRIES) {
+            // one that is offered and not taken is in vain too
+            if (clear < 1.5 && ++vain > TRIES) {
                 crosses = false;
+                gaveUp = true;
+                gaveUpAt = mob.position();
                 walksUntil = life.age + WALKS;
                 refused = to;
                 return false;
             }
             // open ground still for one with the room to keep its stride, and to come into it at first
             open = clear > (open ? 7 : 12);
-            final double far = Math.max(1, clear);
-            make(mob.getX() + (to.x - mob.getX()) / gap * far, edge, mob.getZ() + (to.z - mob.getZ()) / gap * far);
+            if (clear < 1) mob.getNavigation().stop(); // it stands at the edge
+            else make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
             return true;
         }
 
@@ -208,8 +216,20 @@ final class Tasks {
         void pause(final boolean on) {
             waits = on;
             crosses = false; // it may stand elsewhere when it goes on
-            if (on) life.mob.getNavigation().stop();
-            else looked = -NO_WAY_AGAIN;
+            if (on) {
+                life.mob.getNavigation().stop();
+                return;
+            }
+            // what it knew of the way was for where it stood
+            looked = -NO_WAY_AGAIN;
+            going = "looking";
+            partly = false;
+            gaveUp = false;
+        }
+
+        /** Whether it may look for a crossing: not where it has just looked in vain, nor off a way round that it then took. */
+        private boolean mayTry(final Vec3 to, final boolean leads) {
+            return !gaveUp || !leads && life.age >= walksUntil && (to.distanceTo(refused) > 3 || life.mob.position().distanceTo(gaveUpAt) > 3);
         }
 
         @Override
@@ -256,6 +276,7 @@ final class Tasks {
             if (clearWay || !Crossings.may(life)) crosses = false;
             if (clearWay) {
                 partly = false;
+                gaveUp = false;
                 going = "under_way";
                 return null;
             }
@@ -265,7 +286,7 @@ final class Tasks {
             // where nothing leads there, the game gives a way to the nearest place instead
             final Path path = way.createPath(BlockPos.containing(to), Math.max(0, (int) within - 1));
             partly = path != null && !path.canReach();
-            if (off > 0.5 && Crossings.may(life) && (life.age >= walksUntil || to.distanceTo(refused) > 3) && (path == null || partly || length(path) > off * 1.5 + 2)) {
+            if (off > 0.5 && Crossings.may(life) && mayTry(to, path != null && !partly) && (path == null || partly || length(path) > off * 1.5 + 2)) {
                 crosses = true;
                 open = false;
                 vain = 0;

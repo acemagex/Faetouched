@@ -138,6 +138,7 @@
     },
 
     "called.leap": {
+      "rest": 20,
       "says": "Leaps over what it cannot walk, and breaks off for nothing.",
       "commits": true,
       "ignores": ["shown", "fall", "calm"],
@@ -197,6 +198,7 @@
       ]
     },
     "hunt.leap": {
+      "rest": 20,
       "says": "Leaps over what it cannot walk, and breaks off for nothing.",
       "commits": true,
       "ignores": ["shown", "fall", "calm"],

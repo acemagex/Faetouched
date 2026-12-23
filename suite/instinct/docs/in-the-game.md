@@ -57,7 +57,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 A pack's script or another mod says how a type leaps, by `InstinctApi.crosses(type, look, move)`; without that a creature only walks.
 
-- **When it looks:** a state allows `leap`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` every 5 ticks. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge it walks as near as it can, says `no_way`, and does not try again for 100 ticks, unless its goal has moved 3 blocks.
+- **When it looks:** a state allows `leap`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` every 5 ticks. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge, or offers that no door takes, it gives up: it takes the way round if one leads there, however long, or says `no_way`. It tries again after 100 ticks, if walking leads nowhere and it or its goal has moved 3 blocks.
 - **An offer holds for one tick.** `look` gives a plan of its own by `ask.offer(way, plan, x, y, z)`, refused where it would land outside the area. A door that asks `crossing == 'leap'` takes it into a state that commits and does `cross`.
 - **`move` is called each tick from that one on** with the plan and its age. It moves the creature, tells the `stage`, and ends with `done("hands")`, `done("feet")` or `fail(why)`. However it ends, death and reload too, one more call has `over()` true.
 - **Its box is laid by `move` as well:** the state's is not, until it is over.

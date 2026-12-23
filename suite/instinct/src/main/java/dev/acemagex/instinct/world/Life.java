@@ -229,9 +229,9 @@ public final class Life {
         Cost.thought();
     }
 
-    /** How often it thinks: each tick, but seldom while nobody is near, it is in no move and no log needs every tick. */
+    /** How often it thinks: each tick, but seldom while nobody is near, it is in no move, no log needs every tick and nothing is offered. */
     int every() {
-        if (log != null || mind.at() == null) return 1;
+        if (log != null || offer != null || mind.at() == null) return 1; // an offer holds for this tick alone
         final Tree tree = grown.tree();
         for (final String s : mind.line()) if (tree.states.get(s).commits) return 1;
         for (final Mind.Task k : mind.tasks()) if (k.spec.ends) return 1;
