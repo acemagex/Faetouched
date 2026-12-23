@@ -164,8 +164,8 @@ const SUITE_MODS = [
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Helve: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Anneal: the forge hearth and the smith's anvil (CR-13), held out of the game until the author has tried them.
-  { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [], notInstalled: 'its first station pair waits for the author to try it' },
+  // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
+  { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
