@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 305,
-  "total_kb": 1836.3,
+  "total_kb": 1836,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1272,11 +1272,11 @@
     "knowledge/gameplay/suite-roadmap/deferred-and-compat.md": {
       "id": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, parked Instinct, and shelved ideas.",
+      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7221,
+      "updated": "2026-12-22",
+      "bytes": 7246,
       "kb": 7.1,
       "depth": 2,
       "covers": [],
@@ -1299,8 +1299,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6424,
-      "kb": 6.3,
+      "bytes": 6543,
+      "kb": 6.4,
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -1333,7 +1333,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5432,
+      "bytes": 5431,
       "kb": 5.3,
       "depth": 2,
       "covers": [],
@@ -1360,7 +1360,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5931,
+      "bytes": 5928,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1391,8 +1391,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5908,
-      "kb": 5.8,
+      "bytes": 5643,
+      "kb": 5.5,
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2031,8 +2031,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8535,
-      "kb": 8.3,
+      "bytes": 8438,
+      "kb": 8.2,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2346,7 +2346,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4024,
+      "bytes": 4010,
       "kb": 3.9,
       "depth": 1,
       "covers": [
