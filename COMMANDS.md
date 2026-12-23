@@ -14,6 +14,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
 | Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...` and the six test tools |
+| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
@@ -213,6 +214,15 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 | `/haftandhelm held` | Each part of the held tool, its state and its wear. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
+
+## Check Effluvia
+
+The Java gas engine being built beside the live one. Its commands need its test switch.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 
 ## Check how creatures stand
 

@@ -1,0 +1,31 @@
+{
+  "commands": "world.json",
+  "jvmProps": ["effluvia.test=true"],
+  "faults": [
+    { "name": "a cloud nothing can be placed into", "key": "effluvia/cloud-open", "row": "effluvia-cloud",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": "                .replaceable()\n", "to": "" },
+    { "name": "a cloud deaf to its neighbours", "key": "effluvia/cloud-wakes", "row": "effluvia-wakes",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": "final BlockPos from, final boolean moved) {\n        Wakes.wake(level, pos);", "to": "final BlockPos from, final boolean moved) {" },
+    { "name": "a random tick wakes nothing", "key": "effluvia/cloud-random-tick", "row": "effluvia-wakes",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": "final BlockPos pos, final RandomSource random) {\n        Wakes.wake(level, pos);", "to": "final BlockPos pos, final RandomSource random) {" },
+    { "name": "a cloud that withstands a blast", "key": "effluvia/cloud-blast", "row": "effluvia-blast",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": ".strength(1.5F, 0.0F)", "to": ".strength(1.5F, 1200.0F)" },
+    { "name": "a cloud that takes liquids", "key": "effluvia/cloud-liquid", "row": "effluvia-liquid",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/CloudBlock.java",
+      "from": "final BlockState state, final Fluid fluid) {\n        return false;\n    }\n\n    @Override\n    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluid) {\n        return false;",
+      "to": "final BlockState state, final Fluid fluid) {\n        return true;\n    }\n\n    @Override\n    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluid) {\n        return level.setBlock(pos, fluid.createLegacyBlock(), 3);" },
+    { "name": "the engine wakes what it writes", "key": "effluvia/engine-writes-quiet", "row": "effluvia-wakes",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/cloud/Wakes.java",
+      "from": "        quiet = true;", "to": "        quiet = false;" },
+    { "name": "every layer count written as the full cell", "key": "effluvia/cells-read", "row": "effluvia-cells",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldCells.java",
+      "from": "setValue(CloudBlock.LAYERS, CellAccess.layersOf(cell))", "to": "setValue(CloudBlock.LAYERS, CellAccess.MAX_LAYERS)" },
+    { "name": "a new table that does not mark its chunk", "key": "effluvia/table-saved", "row": "effluvia-save",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ChunkTables.java",
+      "from": "chunk.setData(GAS, table);", "to": "chunk.getAttachmentHolder().setData(GAS, table);" }
+  ]
+}
