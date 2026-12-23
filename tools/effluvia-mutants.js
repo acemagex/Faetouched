@@ -15,6 +15,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
+const { withBuildSlot } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'effluvia/src/main/java/dev/acemagex/effluvia/';
@@ -105,9 +106,9 @@ const MUTANTS = [
 function run(suite, java) {
   const args = [':effluvia:test', '--max-workers=2', '--console=plain'];
   const opts = { cwd: suite, encoding: 'utf8', env: { ...process.env, JAVA_HOME: java }, timeout: 300000 };
-  const r = process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `""${path.join(suite, 'gradlew.bat')}" ${args.join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
-    : spawnSync('sh', ['gradlew', ...args], opts);
+  const r = withBuildSlot('effluvia mutants', (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(suite, 'gradlew.bat'), ...mark, ...args].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
+    : spawnSync('sh', ['gradlew', ...mark, ...args], opts));
   return { ok: r.status === 0, out: `${r.stdout || ''}${r.stderr || ''}${r.error ? r.error.message : ''}` };
 }
 
