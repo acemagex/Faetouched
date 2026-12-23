@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "anneal:block/forge_hearth"
+    },
+    "facing=east": {
+      "model": "anneal:block/forge_hearth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "anneal:block/forge_hearth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "anneal:block/forge_hearth",
+      "y": 270
+    }
+  }
+}

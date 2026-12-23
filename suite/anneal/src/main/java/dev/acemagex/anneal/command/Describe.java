@@ -1,0 +1,46 @@
+package dev.acemagex.anneal.command;
+
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.station.HearthEntity;
+import dev.acemagex.anneal.station.StationEntity;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+/** A piece in one line of figures, worked out on the side that asks: the server's and a client's lines should be the same. */
+public final class Describe {
+
+    private Describe() {
+    }
+
+    /** The piece on the station a player looks at, else the one in their main hand. */
+    public static Component looked(final Player player, final String side) {
+        if (player == null) return Component.translatable("anneal.look.nothing");
+        final HitResult hit = player.pick(player.blockInteractionRange(), 1, false);
+        if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
+            final BlockPos pos = block.getBlockPos();
+            if (player.level().getBlockEntity(pos) instanceof StationEntity station) return Component.literal(side + ": " + station(station));
+        }
+        return Reading.inAir(AnnealData.of(player.level()), player.getMainHandItem(), player.level().getGameTime())
+                .<Component>map(r -> Component.literal(side + ": " + piece(r))).orElseGet(() -> Component.translatable("anneal.look.nothing"));
+    }
+
+    public static String station(final StationEntity station) {
+        final Optional<Reading> r = station.reading();
+        final String fire = station instanceof HearthEntity hearth
+                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own", hearth.extra()) : "";
+        return r.map(Describe::piece).orElseGet(() -> station.held().isEmpty() ? "empty" : station.held().toString()) + fire;
+    }
+
+    public static String piece(final Reading r) {
+        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f",
+                r.state().work(), r.now().degrees(), r.band().name(), r.metal().colour(r.now().degrees()), r.metal().glow(r.now().degrees()),
+                r.now().blows(), r.work().shaping().blows(), r.now().heats(), r.now().cracks(), r.work().shaping().crack().most(),
+                r.now().burnt(), r.work().shaping().burn().most(), r.work().shaping().score(r.now()));
+    }
+}
