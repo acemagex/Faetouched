@@ -85,6 +85,7 @@
 - [0017 Faetouched Fixes Compat Mod](knowledge/decisions/0017-faetouched-fixes.md): House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles.
 - [0018 Knowledge v2 Bounded-Fractal Architecture](knowledge/decisions/0018-knowledge-v2-fractal-architecture.md): Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized...
 - [0019 Equal Agent Parity and Universal PR Workflow](knowledge/decisions/0019-equal-agent-parity.md): Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow.
+- [0020 A Public Project Built for Contributors and Agents](knowledge/decisions/0020-public-project-for-contributors.md): Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines.
 
 ## Lessons (Categorized)
 

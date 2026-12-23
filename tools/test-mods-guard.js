@@ -102,6 +102,7 @@ try {
       FAETOUCHED_MODS_GUARD_SESSIONS: sessionsDir,
       FAETOUCHED_MODS_GUARD_FAKE_PROCS: noProcs,
       FAETOUCHED_MODS_GUARD_NO_SPAWN: '1',
+      FAETOUCHED_MAINTAINER: '1',
       ...env,
       CLAUDE_PROJECT_DIR: tmp,
     };
@@ -110,6 +111,10 @@ try {
     assert.strictEqual(r.status, 0, r.stderr);
     return r.stdout;
   };
+  test('hook: silent on a clone that has not opted in, mods missing or not', () => {
+    assert.strictEqual(run({ CLAUDECODE: '1', CLAUDE_COMMIT_GATE: undefined, FAETOUCHED_MAINTAINER: '0' }), '');
+    assert.ok(!fs.existsSync(markerPath(sessionId)), 'it leaves no marker either');
+  });
   test('hook: silent with the gate set', () => {
     assert.strictEqual(run({ CLAUDECODE: '1', CLAUDE_COMMIT_GATE: '{}' }), '');
   });
@@ -121,7 +126,7 @@ try {
     assert.strictEqual(second.hookSpecificOutput.additionalContext, SHORT);
   });
   test('hook: bad stdin still exits 0', () => {
-    const r = spawnSync(process.execPath, [path.join(__dirname, 'mods-guard.js'), '--hook'], { input: 'not json', encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: tmp } });
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'mods-guard.js'), '--hook'], { input: 'not json', encoding: 'utf8', env: { ...process.env, FAETOUCHED_MAINTAINER: '1', CLAUDE_PROJECT_DIR: tmp } });
     assert.strictEqual(r.status, 0);
   });
   const m = markerPath(sessionId);

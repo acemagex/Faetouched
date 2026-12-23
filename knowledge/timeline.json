@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 90,
+  "count": 91,
   "entries": [
+    {
+      "id": "0020-public-project-for-contributors",
+      "category": "decision",
+      "date": "2026-12-22",
+      "title": "0020 A Public Project Built for Contributors and Agents",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0020-public-project-for-contributors.md",
+      "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines."
+    },
     {
       "id": "0002-okf-knowledge-base",
       "category": "decision-archived",

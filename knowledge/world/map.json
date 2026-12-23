@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
-  "generated_at": "2026-12-20",
-  "doc_count": 305,
-  "total_kb": 1831.9,
+  "generated_at": "2026-12-23",
+  "doc_count": 306,
+  "total_kb": 1836.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -522,7 +522,8 @@
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0009-session-integrity.md",
-        "knowledge/decisions/0019-equal-agent-parity.md"
+        "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/decisions/0020-public-project-for-contributors.md"
       ]
     },
     "knowledge/decisions/0019-equal-agent-parity.md": {
@@ -551,10 +552,34 @@
       "related_by": [
         "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+        "knowledge/decisions/0020-public-project-for-contributors.md",
         "knowledge/guides/git-and-prs.md",
         "knowledge/maintainer/antigravity-delegation.md",
         "knowledge/maintainer/model-routing.md"
       ]
+    },
+    "knowledge/decisions/0020-public-project-for-contributors.md": {
+      "id": "knowledge/decisions/0020-public-project-for-contributors.md",
+      "title": "0020 A Public Project Built for Contributors and Agents",
+      "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 3354,
+      "kb": 3.3,
+      "depth": 1,
+      "covers": [
+        "CONTRIBUTING.md",
+        ".claude/settings.json",
+        "tools/maintainer.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+        "knowledge/decisions/0019-equal-agent-parity.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/decisions/index.md": {
       "id": "knowledge/decisions/index.md",
@@ -562,9 +587,9 @@
       "summary": "Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3651,
-      "kb": 3.6,
+      "updated": "2026-12-22",
+      "bytes": 3844,
+      "kb": 3.8,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1979,13 +2004,15 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5405,
-      "kb": 5.3,
+      "bytes": 5944,
+      "kb": 5.8,
       "depth": 1,
       "covers": [
         "tools/testpack.js",
         "tools/testpack.json",
-        "tools/test-testpack.js"
+        "tools/test-testpack.js",
+        "tools/dev-setup.js",
+        "tools/test-dev-setup.js"
       ],
       "depends_on": [],
       "relates_to": [
@@ -2536,8 +2563,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7041,
-      "kb": 6.9,
+      "bytes": 7401,
+      "kb": 7.2,
       "depth": 1,
       "covers": [
         ".claude/knowledge.json",

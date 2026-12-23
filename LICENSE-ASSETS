@@ -7,7 +7,10 @@ This notice covers original visual art, textures, Blockbench models (`.bbmodel`
 and exported geometry), Cascadeur animations, sound effects, and original
 worldbuilding/story/character writing authored for Faetouched under `art/`,
 `minecraft/kubejs/assets/`, `visualizer/cast-and-places.json`, and narrative
-documents in `knowledge/design/`.
+documents in `knowledge/`: chiefly `knowledge/vision/`,
+`knowledge/gameplay/story/`, `knowledge/world/folklore/`,
+`knowledge/world/creatures/`, and earlier versions of them in
+`knowledge/archive/`.
 
 Permissions:
 - You may view, study, fork this repository, and submit Pull Requests or
