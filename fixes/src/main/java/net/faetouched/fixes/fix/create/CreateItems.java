@@ -95,16 +95,17 @@ public final class CreateItems {
             }
             return;
         }
+        int left;
         try {
             for (int i = 0; i < missing.size(); i++) {
                 rescue.repair(itemKey(missing.get(i).item().key()), faults.get(i),
                         key -> register(registrate, key, registry));
             }
             forgetAir();
+            left = missing(listed, registry).size();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             throw new RepairFailed(TAG + "the repair failed, so the start stops", e);
         }
-        int left = missing(listed, registry).size();
         if (left > 0) {
             throw new RepairFailed(TAG + "the repair did not work, so the start stops; still missing: " + left, null);
         } else {

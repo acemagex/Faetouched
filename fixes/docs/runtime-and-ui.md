@@ -51,9 +51,9 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 | Anything else, or a mix | None: the start goes on as without the fix | Unknown state |
 
 - **A repair that fails** once it has begun stops the start, since a world opened without some items would lose them.
-- **Not covered:** a crash with no `create_item_rescue` line before it. The registry was then whole, and the fault lies in the item's `DeferredHolder`: two threads binding it at the same moment could leave it empty (from reading `DeferredHolder`, never seen).
+- **Not covered:** a crash with no `create_item_rescue` line before it. The registry was then whole, and the fault lies in the item's `DeferredHolder`: a thread that looked the item up before it was registered could write its empty answer over a good one (from reading `DeferredHolder`, never seen).
 - **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
-- **Not the cause: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the second had it on. A stress of about 45 million registry-style keys also lost none, with or without it. Both crashes happened on Java 25.
+- **Not needed for the crash: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the second had it on. A stress of about 45 million registry-style keys also lost none, with or without it. Both crashes happened on Java 25.
 - **Proved by:** fault injection on a server with only Create and this mod, on Java 21 ([development.md](development.md), "Fault injection"). Untested: a repaired client start, a repair on Java 25, and a client joining a repaired server.
 - **Remove when:** the cause is found and fixed.
 
