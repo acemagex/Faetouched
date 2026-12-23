@@ -185,15 +185,17 @@ TEST_WORLD_TESTS['M2'] = {
       lay(cases[0])
       place(3405.5)
       var seen = {}, health = 0
-      watch(80, function (n) {
-        // its goals are let be: none of them touches its pace while it strolls or stands
+      watch(88, function (n) {
+        // a lane that leads nowhere: its tree stands aside, and none of the scripts' goals touches its pace
+        if (n == 1) mob.persistentData.putString('leshy_lane', 'none')
+        n -= 8
         if (n == 3) { seen.stands = high(); health = Number(mob.getHealth()); leshySetPace(mob, 'sprint') }
         if (n == 5) { seen.sprint = high(); fill('3392 155 6 3415 155 26', 'minecraft:stone') } // four blocks of room
         if (n == 6) leshySetPace(mob, 'walk')
         if (n == 25) { seen.under = high(); fill('3392 155 6 3415 155 26', 'minecraft:air') }
         if (n == 28) { seen.after = high(); seen.spared = Number(mob.getHealth()) >= health; fill('3392 154 6 3415 156 26', 'minecraft:stone') }
         if (n == 60) { seen.buried = Number(mob.getHealth()) < health; fill('3392 154 6 3415 156 26', 'minecraft:air') }
-      }, function (n) { return n >= 62 }, function () {
+      }, function (n) { return n >= 70 }, function () {
         data.box = seen
         check('box', function () {
           var got = [seen.stands, seen.sprint, seen.under, seen.after].map(function (h) { return h.toFixed(2) }).join()

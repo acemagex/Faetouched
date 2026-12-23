@@ -85,6 +85,7 @@ final class Rows {
         rows.put("box", this::box);
         rows.put("clip", this::clip);
         rows.put("own", this::own);
+        rows.put("area", this::area);
         rows.put("cost", this::cost);
     }
 
@@ -384,7 +385,7 @@ final class Rows {
             final List<String> goals = new ArrayList<>();
             for (final var g : m[0].goalSelector.getAvailableGoals()) if (g.isRunning()) goals.add(g.getGoal().getClass().getSimpleName());
             for (final var g : m[0].targetSelector.getAvailableGoals()) if (g.isRunning()) goals.add(g.getGoal().getClass().getSimpleName());
-            check(goals.equals(List.of("MindGoal", "Hush", "Hush")), () -> "these goals run: " + goals);
+            check(goals.equals(List.of("Hush", "MindGoal", "Hush")), () -> "these goals run: " + goals);
             check(m[0].goalSelector.getAvailableGoals().size() > 3, () -> "its own goals are gone, not only still");
             check(minds.of(m[1]) == null, () -> "a tree drives one that thinks with the game's Brain");
             check(minds.of(m[2]) == null, () -> "one without a tree has a mind");
@@ -840,6 +841,23 @@ final class Rows {
             check(!greedy.getAsBoolean(), () -> "its own goal runs beside its mind");
             minds.tell(golem[0], "free", true);
         }).when("its own goal to run", 25, greedy, () -> minds.tell(golem[0], "free", false)).when("it to be calm", 25, () -> state(golem[0]).equals("calm"), () -> { }).after(4, () -> check(!greedy.getAsBoolean(), () -> "its own goal runs on"));
+    }
+
+    /** Whoever is outside its area is nobody, near as they are: beyond its edge, or too far below the surface. */
+    private void area(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        s.run(() -> {
+            pig[0] = plot.put(EntityType.PIG, 9);
+            p[0] = plot.join("at the edge", 19);
+        }).after(20, () -> {
+            check(state(pig[0]).equals("calm"), () -> "it sees one 10 blocks off, 2 beyond its area");
+            look(plot, p[0], 15);
+        }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> check((Double) life(pig[0]).senses.read("empty") < 15, () -> "someone is in it, and it counts " + life(pig[0]).senses.read("empty")))
+                .after(1, () -> plot.fill(14, 16, 10, 10, Blocks.STONE)).when("them to be too deep", 20, () -> state(pig[0]).equals("calm"), () -> plot.fill(14, 16, 10, 10, Blocks.AIR))
+                .when("it to see them again", 20, () -> state(pig[0]).equals("sees"), () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
+                .after(20, () -> check(!state(pig[0]).equals("alone"), () -> "it takes its area for empty at once")).when("it to know that it is alone", 60, () -> state(pig[0]).equals("alone"), () -> { });
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */

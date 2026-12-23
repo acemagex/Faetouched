@@ -1,7 +1,7 @@
 // The Leshy (B-213): the pack's first creature of its own, registered through EntityJS (knowledge/technical/mods/core-and-tooling/entityjs.md).
-// What is here is its body: model, glow, clips, size, and a walk that keeps pace with its feet. Its behaviour
-// (server_scripts/faetouched_leshy.js) is a placeholder; its fight, drops, sounds and spawning are the author's to
-// design. It never spawns by itself: /leshy spawn or /summon.
+// What is here is its body: model, glow, clips, size, and a walk that keeps pace with its feet. What it does by itself is
+// its state tree's (data/faetouched/instinct/leshy.tree.json, played by Instinct); what /leshy shows is
+// server_scripts/faetouched_leshy.js's. Its drops, sounds and spawning are the author's to design. It never spawns by itself: /leshy spawn or /summon.
 //
 // Its model, clips, glow texture and gait are written by `node tools/mob-export.js leshy`, never by hand. EntityJS finds
 // them at its default paths, under assets/faetouched/: geo/entity/leshy.geo.json, animations/entity/leshy.animation.json
@@ -20,6 +20,16 @@ var LESHY_TURN = 4 // the most degrees it turns in a tick, while walking
 // the gait file says, for each change and each sixteenth of the stride it can come at: which copy to start, how many ticks to
 // blend, and how many ticks to let the old clip run on first. tools/mob-paces.js works those out so that the feet slide least.
 var leshyShown = {} // by the creature's UUID: the clip it shows and where in it GeckoLib is
+
+// Instinct's side for scripts, or null without that mod. Asked for on first use, once.
+var LeshyInstinct = null, leshyInstinctSought = false
+global.leshyMind = () => {
+  if (!leshyInstinctSought) {
+    leshyInstinctSought = true
+    try { LeshyInstinct = Java.loadClass('dev.acemagex.instinct.api.InstinctApi') } catch (err) { LeshyInstinct = null }
+  }
+  return LeshyInstinct
+}
 
 function leshySpeedOf(pace) { return Number(LeshyGait.paces[pace].blocksPerTick) }
 
@@ -272,6 +282,7 @@ function leshyShowSteps(kind, show, now) {
     return [{ at: begin, blend: 2, clip: String(M.gore.clip) + (copy == 0 ? '' : '.' + copy) },
       { at: begin + 2 + Number(M.gore.ticks), blend: 2, pace: 'sprint', start: (end + 1) % 8 * Number(LeshyGait.starts) / 8 }]
   }
+  if (M[kind] != null && kind != 'grab') return [{ at: 0, blend: 3, clip: String(M[kind].clip) }] // its tree's: Instinct says when it is over
   let steps = [{ at: 0, blend: G.blend, clip: String(M.grab.clip) }]
   if (kind == 'miss') {
     let shut = G.blend + Math.floor(Number(M.grab.ticks) / 3) // where the miss parts from it
@@ -285,14 +296,15 @@ function leshyShowSteps(kind, show, now) {
 
 // One frame: the clip to show, or null when the paces decide.
 function leshyShowClip(show, mob, now, partial, blend) {
-  let told = mob.getSyncedData('leshy_show'), text = told == null ? '' : String(told)
+  let told = mob.getSyncedData('leshy_show'), text = told == null ? '' : String(told), mind = text == '' ? global.leshyMind() : null
+  if (mind != null) text = String(mind.clip(mob)) // the clip its own state plays: "<number> <game time> <name>"
   if (text != show.told) {
     show.told = text
     show.act = null
     show.carries = false
     let w = text.split(' ')
     // not one that was over before this player saw the creature
-    if (w.length == 4 && Number(mob.level.getTime()) - Number(w[1]) < 20) show.act = { kind: w[2], stand: Number(w[3]), tick: Number(mob.tickCount), steps: null, clip: null }
+    if (w.length >= 3 && Number(mob.level.getTime()) - Number(w[1]) < 20) show.act = { kind: w[2], stand: w.length == 4 ? Number(w[3]) : 0, tick: Number(mob.tickCount), steps: null, clip: null }
     else if (show.pace != null) { show.pace = 'idle'; show.start = 0; show.speed = 0; show.blend = 5; show.from = now; show.next = null; blend(5) }
   }
   let act = show.act
@@ -455,7 +467,14 @@ StartupEvents.registry('entity_type', event => {
       delete global.leshyFlights[id]
       leap = null
     }
-    leshyBox(entity, (client ? 'c' : 's') + id, leap == null ? leshyPaceHigh(entity) : global.leshyPlan.high(leap.plan, leap.t))
+    // while a command shows a move, its tree lets the scripts' goals run (its state "shown"), and no longer
+    let mind = global.leshyMind()
+    if (!client && mind != null) {
+      let data = entity.persistentData, busy = leap != null || data.contains('leshy_lane') || data.contains('leshy_spot') || data.contains('leshy_show')
+      if (mind.told(entity, 'shown') != busy) mind.tell(entity, 'shown', busy)
+    }
+    // its state's box is Instinct's to lay; a leap's, and that of a move shown, are laid here
+    if (leap != null || mind == null || !mind.boxed(entity)) leshyBox(entity, (client ? 'c' : 's') + id, leap == null ? leshyPaceHigh(entity) : global.leshyPlan.high(leap.plan, leap.t))
   })
 
   // Not GeckoLib's isMoving(): that wants an average speed of 0.015 along x and z after friction. At full pace along an

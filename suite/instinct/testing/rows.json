@@ -24,5 +24,6 @@
   {"id":"mind-box","watches":["instinct/box","instinct/low-is-no-wall"],"cmd":"instinct test box","waitFor":"\\[instinct-test\\] box ok","failOn":"\\[instinct-test\\] box FAIL","timeoutMin":2},
   {"id":"mind-clip","watches":["instinct/clip"],"cmd":"instinct test clip","waitFor":"\\[instinct-test\\] clip ok","failOn":"\\[instinct-test\\] clip FAIL","timeoutMin":2},
   {"id":"mind-own","watches":["instinct/own-goals-run"],"cmd":"instinct test own","waitFor":"\\[instinct-test\\] own ok","failOn":"\\[instinct-test\\] own FAIL","timeoutMin":2},
+  {"id":"mind-area","watches":["instinct/area","instinct/area-empty"],"cmd":"instinct test area","waitFor":"\\[instinct-test\\] area ok","failOn":"\\[instinct-test\\] area FAIL","timeoutMin":2},
   {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
 ]

@@ -1,0 +1,202 @@
+// The Leshy hunts by itself on a server: its state tree (data/faetouched/instinct/leshy.tree.json), played by Instinct, against a
+// stand-in player in survival. What the mind and its senses do in general is Instinct's own to test (suite/instinct/testing).
+//   far            a player 35 blocks off is not sensed
+//   hunts          one 27 blocks off is: it walks, jogs, goes down on all fours, and stands over them, at each clip's pace and with each
+//                  pace's box
+//   creative       it lets go of a player it cannot hurt
+//   stay, auto     told to stay it hunts nobody; let go again, it does
+//   shown          a move shown by command stands before the hunt, which goes on after it
+//   out of reach   on a pillar: it stares, looks about for a way once, then leaves them be, and hunts again when they come down beside it
+//   falls          off a height it comes down on its feet, and everyone is told the clip
+// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About 2 minutes.
+// Needs Instinct, and -Dcantrip.standin=true for the player.
+var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
+var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
+var TW_M4_KEY = 'tw_m4_leshy_hunts'
+var TW_M4_AREA = '3520 0 3583 47'
+TEST_WORLD_RESTORES[TW_M4_KEY] = ['execute in minecraft:overworld run forceload remove ' + TW_M4_AREA]
+
+TEST_WORLD_TESTS['M4'] = {
+  id: 'M4',
+  title: 'The Leshy senses, hunts and leaves be by itself, and its commands stand before that',
+  from: 'Instinct (issue 45)',
+  where: 'overworld',
+  timeout: 20 * 60 * 5,
+  expect: 130,
+  run: function (t) {
+    if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
+    var StandIn, testRun = false
+    try {
+      StandIn = Java.loadClass('dev.acemagex.cantrip.test.StandIn')
+      testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
+    } catch (err) { testRun = false }
+    if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
+    var level = t.level, server = t.server, dispatcher = server.getCommands().getDispatcher(), Mind = global.leshyMind()
+    var source = server.createCommandSourceStack().withSuppressedOutput(), mob = null, me = null, data = {}, over = false
+
+    function run(command) { return Number(dispatcher.execute('execute in minecraft:overworld ' + command, source)) }
+    function check(name, fn, describe) {
+      var got
+      try { got = fn() } catch (err) { t.row(name, 'error', 'threw ' + err); return false }
+      t.row(name, got === true ? 'pass' : 'fail', describe + (got === true ? '' : ' (got ' + got + ')'))
+      return got === true
+    }
+    function finish() {
+      over = true
+      if (me != null) try { me.leave() } catch (err) { t.log('leave: ' + err) }
+      leshyNear(level, t.pos(3552, 151, 24).getCenter()).forEach(function (m) { m.discard() })
+      t.cmd('fill 3520 150 0 3583 158 47 minecraft:air')
+      t.cmd('forceload remove ' + TW_M4_AREA)
+      server.persistentData.remove(TW_M4_KEY)
+      t.data(data)
+      t.fromRows('the Leshy hunts on a server')
+    }
+    function watch(ticks, each, done, then) {
+      var n = 0
+      t.poll(1, function () {
+        n++
+        var there
+        try { each(n); there = done(n) } catch (err) { t.row('watching', 'error', 'threw ' + err); finish(); return true }
+        if (!there && n < ticks) return false
+        try { then(there === true, n) } catch (err) { t.row('after watching', 'error', 'threw ' + err); finish() }
+        return true
+      })
+    }
+    function nothing() {}
+    function state() { return String(Mind.state(mob)) }
+    function high() { var b = mob.getBoundingBox(); return Number(b.maxY) - Number(b.minY) }
+    function name() { return String(me.player.getGameProfile().getName()) }
+    function put(x, y, z) { t.cmd('tp ' + name() + ' ' + x + ' ' + y + ' ' + z) }
+    function mode(m) { t.cmd('gamemode ' + m + ' ' + name()) }
+    function back(x) {
+      if (mob != null) mob.discard()
+      mob = level.createEntity('faetouched:leshy')
+      mob.setPosition(x, 151, 24.5)
+      mob.setYaw(-90)
+      mob.setBodyYaw(-90)
+      mob.setYHeadRot(-90)
+      level.addFreshEntity(mob)
+    }
+    function here(c) { return run('positioned ' + Number(mob.getX()).toFixed(1) + ' 151 ' + Number(mob.getZ()).toFixed(1) + ' run leshy ' + c) }
+
+    server.persistentData.putBoolean(TW_M4_KEY, true)
+    t.cmd('forceload add ' + TW_M4_AREA)
+    watch(400, nothing, function () {
+      return [[3521, 1], [3582, 1], [3521, 46], [3582, 46]].every(function (p) { return level.isPositionEntityTicking(t.pos(p[0], 151, p[1])) })
+    }, function (ready) {
+      if (!ready) { t.row('setup', 'error', 'the chunks did not load'); finish(); return }
+      t.cmd('fill 3520 150 0 3583 150 47 minecraft:stone')
+      me = StandIn.join(level, 'm4_player', 3562, 151, 24.5)
+      t.poll(1, function () {
+        if (over) return true
+        try { me.tick() } catch (err) { t.log('a tick of the stand-in: ' + err) }
+        return false
+      })
+      back(3526.5)
+      far()
+    })
+
+    function far() {
+      var odd = ''
+      watch(60, function (n) { if (n > 2 && !/^calm/.test(state())) odd = state() }, function () { return false }, function () {
+        check('far', function () { return odd == '' ? true : 'it is in ' + odd }, 'a player 35 blocks off is left in peace')
+        back(3526.5)
+        put(3553.5, 151, 24.5)
+        hunts()
+      })
+    }
+
+    function hunts() {
+      var order = [], held = 0, seen = { walk: [], jog: [], sprint: [] }, boxes = {}
+      watch(900, function () {
+        var s = state()
+        if (order[order.length - 1] != s) { order.push(s); held = 0 }
+        var pace = s.split('.')[1]
+        if (++held > 6 && seen[pace] != null) { seen[pace].push(leshyMotion(mob).speed); boxes[pace] = high() }
+      }, function () { return state() == 'hunt.caught' }, function (there, n) {
+        data.hunts = { ticks: n, order: order.join(' '), boxes: boxes, gap: Number(mob.distanceToEntity(me.player)) }
+        check('hunts', function () {
+          if (!there || !/hunt\.walk hunt\.jog hunt\.sprint hunt\.caught$/.test(order.join(' '))) return order.join(' ')
+          var low = Math.min.apply(null, seen.sprint), want = Number(LeshyPaces.sprint.blocksPerTick), most = Math.max.apply(null, seen.sprint)
+          data.hunts.sprint = [seen.sprint.length, low, most]
+          if (seen.sprint.length < 15 || most > want * 1.03 || seen.sprint[seen.sprint.length - 1] < want * 0.97) return 'it sprints at ' + low.toFixed(4) + ' to ' + most.toFixed(4) + ' in ' + seen.sprint.length + ' ticks'
+          if (Math.abs(boxes.sprint - 3.4) > 0.01) return 'on all fours it is ' + boxes.sprint.toFixed(2) + ' high'
+          return data.hunts.gap < 4 ? true : 'it caught them ' + data.hunts.gap.toFixed(1) + ' blocks off'
+        }, 'a player 27 blocks off: it walks, jogs, sprints at its clip\'s pace with the low box, and stands over them')
+        mode('creative')
+        watch(20, nothing, function () { return /^calm/.test(state()) }, function (calm) {
+          check('creative', function () { return calm ? true : 'it is in ' + state() }, 'it lets go of a player it cannot hurt')
+          stay()
+        })
+      })
+    }
+
+    function stay() {
+      back(3526.5)
+      var odd = ''
+      watch(60, function (n) {
+        if (n == 5) here('stay')
+        if (n == 10) mode('survival')
+        if (n > 12 && !/^calm/.test(state())) odd = state()
+      }, function () { return false }, function () {
+        here('auto')
+        watch(30, nothing, function () { return /^hunt/.test(state()) }, function (hunts) {
+          check('stay, auto', function () { return odd == '' && hunts ? true : 'told to stay it went to "' + odd + '"; let go it is in ' + state() }, 'told to stay it hunts nobody; let go again it does')
+          shown()
+        })
+      })
+    }
+
+    function shown() {
+      back(3526.5)
+      var sent = -1, during = 0, seen = ''
+      watch(260, function (n) {
+        if (n == 10) sent = here('miss')
+        if (n > 10 && state() == 'shown') { during++; seen = String(mob.getSyncedData('leshy_show')) || seen }
+      }, function (n) { return n > 20 && during > 0 && state() != 'shown' }, function (ended) {
+        watch(10, nothing, function () { return /^hunt/.test(state()) }, function (hunts) {
+          data.shown = { ticks: during, told: seen }
+          check('shown', function () { return sent == 1 && ended && during > 38 && during < 60 && / miss /.test(seen) && hunts ? true : 'the command returned ' + sent + ', ' + during + ' ticks shown, told "' + seen + '", now in ' + state() },
+            'in the middle of a hunt it shows its miss when asked, and hunts on')
+          outOfReach()
+        })
+      })
+    }
+
+    function outOfReach() {
+      back(3530.5)
+      t.cmd('fill 3542 151 24 3542 156 24 minecraft:stone')
+      put(3542.5, 157, 24.5)
+      var order = []
+      watch(1500, function () { var s = state().replace(/^calm.*/, 'calm'); if (order[order.length - 1] != s) order.push(s) }, function () { return state() == 'leave_be' }, function (there, n) {
+        data.outOfReach = { ticks: n, order: order.join(' ') }
+        var baffled = order.filter(function (s) { return s == 'hunt.baffled' }).length, searched = order.filter(function (s) { return s == 'search' }).length
+        watch(100, nothing, function () { return state() != 'leave_be' }, function (left) {
+          var held = state()
+          put(Number(mob.getX()) + 4, 151, Number(mob.getZ()))
+          watch(20, nothing, function () { return /^hunt/.test(state()) }, function (hunts) {
+            check('out of reach', function () { return there && baffled >= 1 && searched == 1 && !left && hunts ? true : order.join(' ') + '; five seconds on ' + held + '; with them beside it ' + state() },
+              'a player on a pillar: it stares, searches once and leaves them be, and hunts when they come down beside it')
+            falls()
+          })
+        })
+      })
+    }
+
+    function falls() {
+      mode('creative')
+      back(3560.5)
+      var clip = '', order = []
+      watch(200, function (n) {
+        if (n == 5) mob.setPosition(3560.5, 158, 24.5)
+        var s = state().replace(/^calm.*/, 'calm')
+        if (order[order.length - 1] != s) order.push(s)
+        if (s == 'land') clip = String(Mind.clip(mob)) || clip
+      }, function (n) { return n > 20 && order.length > 2 && /^calm/.test(state()) }, function () {
+        data.falls = { order: order.join(' '), clip: clip }
+        check('falls', function () { return order.join(' ') == 'calm fall land calm' && / land_feet$/.test(clip) ? true : order.join(' ') + ', told "' + clip + '"' }, 'seven blocks down: it falls, and lands on its feet with that clip')
+        finish()
+      })
+    }
+  }
+}

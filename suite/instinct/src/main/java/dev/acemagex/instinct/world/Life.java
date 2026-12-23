@@ -13,8 +13,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import org.jetbrains.annotations.Nullable;
@@ -58,6 +61,8 @@ public final class Life {
     private double top;
     private Vec3 last;
     private int hurtAt = -999;
+    /** When a player was last in its area. */
+    private int visited;
 
     private final Deque<Integer> faults = new ArrayDeque<>();
     /** Why it stands still, or null. */
@@ -163,6 +168,27 @@ public final class Life {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
         }
+        if (grown.tree().area != null && age % SELDOM == 0) {
+            for (final ServerPlayer p : level().players()) {
+                if (!Senses.fair(p) || !inArea(p.position())) continue;
+                visited = age;
+                break;
+            }
+        }
+    }
+
+    /** Ticks since a player was in its area; those are looked for every {@link #SELDOM}. */
+    int empty() {
+        return age - visited;
+    }
+
+    /** Whether a place is in the area it keeps to: round its home, and so far below the surface there, or no nearer to it. */
+    boolean inArea(final Vec3 at) {
+        final Map<String, Double> area = grown.tree().area;
+        if (area == null) return true;
+        if (kept.home == null || Math.hypot(at.x - kept.home.x, at.z - kept.home.z) > area.get("radius")) return false;
+        final int surface = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+        return area.get("under") != null ? at.y >= surface - area.get("under") : at.y <= surface - area.get("free");
     }
 
     private void live() {

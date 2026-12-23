@@ -82,11 +82,12 @@ TEST_WORLD_TESTS['M3'] = {
 
     function grab() {
       place(3400.5, 80.5)
-      var sent = -1, first = null, word = '', x0 = 0, walked = [999, -999], total = G.grab + G.carry + G.settle + Math.ceil(Number(LeshyMoves.throw.ticks)) + 6, during = 0, early = 0
-      watch(20 + total + 30, function (n) {
+      var sent = -1, first = null, word = '', x0 = 0, walked = [999, -999], began = -1, total = G.grab + G.carry + G.settle + Math.ceil(Number(LeshyMoves.throw.ticks)) + 6, during = 0, early = 0
+      watch(20 + total + 34, function (n) {
         if (n == 20) { x0 = Number(mob.getX()); sent = run(here('grab')) }
-        if (n == 23) { first = stands().map(function (s) { return [Number(s.getX()) - x0, Number(s.getY()), Number(s.getZ()) - Number(mob.getZ()), s.isNoGravity()] }); word = told() }
-        var at = n - 22
+        if (n > 20 && began < 0 && told() != '') began = n // its tree stands aside first
+        if (began > 0 && n == began + 1) { first = stands().map(function (s) { return [Number(s.getX()) - x0, Number(s.getY()), Number(s.getZ()) - Number(mob.getZ()), s.isNoGravity()] }); word = told() }
+        var at = began < 0 ? 0 : n - began
         if (at > 0 && at < G.grab - 2 && Math.abs(Number(mob.getX()) - x0) > 0.05) early++
         if (at > G.grab + 10 && at < G.grab + G.carry - 4) { var m = leshyMotion(mob).speed; walked = [Math.min(walked[0], m), Math.max(walked[1], m)] }
         if (at > 0 && at < total - 4 && mob.persistentData.contains('leshy_show')) during++
@@ -113,9 +114,9 @@ TEST_WORLD_TESTS['M3'] = {
     function miss() {
       place(3400.5, 80.5)
       var sent = -1, n1 = -1, word = '', x0 = 0, far = 0
-      watch(20 + 40 + 20, function (n) {
+      watch(20 + 40 + 24, function (n) {
         if (n == 20) { x0 = Number(mob.getX()); sent = run(here('miss')) }
-        if (n == 23) { n1 = stands().length; word = told() }
+        if (n == 27) { n1 = stands().length; word = told() }
         if (n > 20 && n < 60) far = Math.max(far, Math.abs(Number(mob.getX()) - x0))
       }, function () {
         data.miss = { sent: sent, stands: n1, told: word, far: far, after: told() }
@@ -135,7 +136,7 @@ TEST_WORLD_TESTS['M3'] = {
       var sent = [], first = '', second = '', ids = [], count = -1, kept = -1
       watch(20 + 20 + 12 + 30, function (n) {
         if (n == 20) sent.push(run(here('grab')))
-        if (n == 23) { first = told(); ids.push(stands().map(function (s) { return s.getId() }).join(',')) }
+        if (n == 27) { first = told(); ids.push(stands().map(function (s) { return s.getId() }).join(',')) }
         if (n == 40) sent.push(run(here('grab')))
         if (n == 45) { second = told(); ids.push(stands().map(function (s) { return s.getId() }).join(',')); count = stands().length }
         // a gore asked for in the middle of a show keeps the stand it sets up

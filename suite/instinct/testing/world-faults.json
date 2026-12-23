@@ -36,6 +36,8 @@
     {"name":"grown into the roof","key":"instinct/box","row":"mind-box","file":"instinct/src/main/java/dev/acemagex/instinct/world/Look.java","from":"box(e, wide, want).deflate(0.01))) want = was;","to":"box(e, wide, want).deflate(0.01))) want = full;"},
     {"name":"its eyes in the roof","key":"instinct/low-is-no-wall","row":"mind-box","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"e.getSource().is(DamageTypes.IN_WALL) && Look.low(e.getEntity(), looks)","to":"e.getSource().is(DamageTypes.IN_WALL) && e.getEntity() == null"},
     {"name":"one clip for all","key":"instinct/clip","row":"mind-clip","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"            clips++;\n","to":""},
-    {"name":"its own goals never stopped","key":"instinct/own-goals-run","row":"mind-own","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"                Minds.still(life.mob);\n","to":""}
+    {"name":"its own goals never stopped","key":"instinct/own-goals-run","row":"mind-own","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"                Minds.still(life.mob);\n","to":""},
+    {"name":"no edge","key":"instinct/area","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Senses.java","from":" || !l.inArea(p.position())) continue;","to":") continue;"},
+    {"name":"always empty","key":"instinct/area-empty","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"                visited = age;\n","to":""}
   ]
 }
