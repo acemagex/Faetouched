@@ -87,8 +87,10 @@ test('pack: nothing our design pages name is hidden, but for what the author swi
   assert.ok(pages.length > 50, 'found almost no pages')
   const found = []
   for (const f of pages) {
-    const words = new Set(fs.readFileSync(path.join(REPO, f), 'utf8').match(/[a-z0-9_]+:[a-z0-9_/]+/g))
-    for (const id of hidden) if (words.has(id)) found.push(`${id} in ${f}`)
+    const text = fs.readFileSync(path.join(REPO, f), 'utf8')
+    const words = new Set(text.match(/[a-z0-9_]+:[a-z0-9_/]+/g))
+    const bare = new Set((text.match(/`[a-z0-9_]+`/g) ?? []).map((w) => `twilightforest:${w.slice(1, -1)}`))
+    for (const id of hidden) if (words.has(id) || bare.has(id)) found.push(`${id} in ${f}`)
   }
   assert.deepStrictEqual(found, [])
 })

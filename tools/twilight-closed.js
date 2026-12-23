@@ -60,6 +60,9 @@ const WORLD = [
   [['minecraft:creeper_head', 'minecraft:candle'], 'creeper_skull_candle'],
   [['minecraft:piglin_head', 'minecraft:candle'], 'piglin_skull_candle'],
   [['minecraft:player_head', 'minecraft:candle'], 'player_skull_candle'],
+  // Dynamic Trees makes a mega species' seed from four of the plain one's, by code. Two other add-ons name their own giant
+  // spruce for the same tree, and which one wins is not settled, so this one counts as made.
+  [['dynamictrees:mega_spruce_seed'], 'dttwilightforest:giga_spruce_seed'],
 ]
 
 // The four magic trees (issue 16): removed whether or not something would give them. Other mods make signs, boats,

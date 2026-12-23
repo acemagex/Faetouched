@@ -18,7 +18,6 @@ RecipeViewerEvents.removeEntries('item', e => e.remove([
   'dramaticdoors:tall_transwood_door',
   'dttwilightforest:canopy_branch',
   'dttwilightforest:darkwood_branch',
-  'dttwilightforest:giga_spruce_seed',
   'dttwilightforest:mining_branch',
   'dttwilightforest:mining_seed',
   'dttwilightforest:mushgloom_branch',
