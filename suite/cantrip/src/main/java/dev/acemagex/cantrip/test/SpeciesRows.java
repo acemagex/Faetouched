@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +41,7 @@ final class SpeciesRows {
         rows.put("species-driven-told", SpeciesRows::drivenTold);
         rows.put("species-driven-away", SpeciesRows::drivenAway);
         rows.put("species-instinct", SpeciesRows::instinct);
+        rows.put("species-instinct-away", SpeciesRows::instinctAway);
     }
 
     private static int presses;
@@ -112,16 +114,16 @@ final class SpeciesRows {
 
     private record Word(String word, long at) { }
 
-    /** Another mod's mind for this one creature, by its ID: it writes down what it is told and when. Everyone else is left to
-     *  whoever drove them before. */
-    private static List<Word> mind(final Row r, final Mob m) {
+    /** Another mod's mind for this one creature, by its ID, while it is {@code there}: it writes down what it is told and when, there
+     *  or not. Everyone else is left to whoever drove them before. */
+    private static List<Word> mind(final Row r, final Mob m, final BooleanSupplier there) {
         final List<Word> heard = new ArrayList<>();
         final UUID who = m.getUUID();
         final Driver before = Cantrip.worlds().driver();
         Cantrip.worlds().driver(new Driver() {
             @Override
             public boolean drives(final Entity e) {
-                return who.equals(e.getUUID()) || before.drives(e);
+                return who.equals(e.getUUID()) ? there.getAsBoolean() : before.drives(e);
             }
 
             @Override
@@ -149,7 +151,7 @@ final class SpeciesRows {
             give(r, p, data("s1"));
             m[0] = goat(r);
             was[0] = m[0].position();
-            heard.add(mind(r, m[0]));
+            heard.add(mind(r, m[0], () -> true));
         }).then(2, () -> {
             lookAt(p, m[0]);
             press(p);
@@ -164,23 +166,29 @@ final class SpeciesRows {
         });
     }
 
-    /** One that is out of the world when its word's time comes has it taken back as it returns, out of what was saved. */
+    /** One that is out of the world when its word's time comes has it taken back after it returns, out of what was saved; and only
+     *  once its mind is there again, which a reload can take away and give back. */
     private static void drivenAway(final Row r) {
         final ServerPlayer p = r.player(r.name).player;
         final Mob[] m = new Mob[1];
         final CompoundTag saved = new CompoundTag();
         final List<List<Word>> heard = new ArrayList<>();
+        final boolean[] there = {true};
         r.then(2, () -> {
             m[0] = goat(r);
-            heard.add(mind(r, m[0]));
+            heard.add(mind(r, m[0], () -> there[0]));
         }).then(2, () -> r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: the blow did not land")).then(2, () -> {
             r.equal(List.of("dodge on"), words(heard.get(0)), "what its mind was told");
             r.check(m[0].save(saved), "a control: it was not saved");
             m[0].discard();
         }).then(40, () -> {
             r.equal(1, heard.get(0).size(), "a control: words told to one that is away");
+            there[0] = false;
             r.level.addFreshEntity(r.keep(EntityType.loadEntityRecursive(saved, r.level, e -> e)));
-        }).then(4, () -> r.equal(List.of("dodge on", "dodge off"), words(heard.get(0)), "what its mind was told in the end"));
+        }).then(4, () -> {
+            r.equal(List.of("dodge on"), words(heard.get(0)), "what it was told before its mind was there");
+            there[0] = true;
+        }).then(2, () -> r.equal(List.of("dodge on", "dodge off"), words(heard.get(0)), "what its mind was told in the end"));
     }
 
     /** With Instinct there, and its own test creatures ({@code -Dinstinct.test=true}): its cow lets nothing hurt it while it is
@@ -201,6 +209,28 @@ final class SpeciesRows {
             m[0].invulnerableTime = 0;
             r.check(!m[0].hurt(r.level.damageSources().playerAttack(p), 1), "its tree was not told: a blow landed in the word's time");
         }).then(36, () -> {
+            m[0].invulnerableTime = 0;
+            r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "the word was never taken back: no blow lands");
+        });
+    }
+
+    /** Instinct's cow that was away when its "guard" ran out: its tree has the word out of its own save, and gets it taken back. */
+    private static void instinctAway(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[1];
+        final CompoundTag saved = new CompoundTag();
+        r.then(2, () -> {
+            m[0] = mob(r, EntityType.COW, 0, 5);
+            m[0].setNoAi(false);
+        }).then(4, () -> r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: the blow did not land")).then(4, () -> {
+            m[0].invulnerableTime = 0;
+            r.check(!m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: its tree was not told");
+            r.check(m[0].save(saved), "a control: it was not saved");
+            m[0].discard();
+        }).then(40, () -> {
+            m[0] = (Mob) r.keep(EntityType.loadEntityRecursive(saved, r.level, e -> e));
+            r.level.addFreshEntity(m[0]);
+        }).then(8, () -> {
             m[0].invulnerableTime = 0;
             r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "the word was never taken back: no blow lands");
         });

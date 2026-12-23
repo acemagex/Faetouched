@@ -1,3 +1,4 @@
 [
-  { "id": "species-instinct", "cmd": "cantrip test row species-instinct", "waitFor": "\\[cantrip-test\\] species-instinct ok", "failOn": "\\[cantrip-test\\] species-instinct FAIL", "timeoutMin": 2, "watches": ["cantrip/instinct-drives-its-own"] }
+  { "id": "species-instinct", "cmd": "cantrip test row species-instinct", "waitFor": "\\[cantrip-test\\] species-instinct ok", "failOn": "\\[cantrip-test\\] species-instinct FAIL", "timeoutMin": 2, "watches": ["cantrip/instinct-drives-its-own"] },
+  { "id": "species-instinct-away", "cmd": "cantrip test row species-instinct-away", "waitFor": "\\[cantrip-test\\] species-instinct-away ok", "failOn": "\\[cantrip-test\\] species-instinct-away FAIL", "timeoutMin": 2, "watches": ["cantrip/a-told-word-is-taken-back"] }
 ]
