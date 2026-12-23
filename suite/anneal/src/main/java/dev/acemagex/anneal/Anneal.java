@@ -12,12 +12,10 @@ import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.stint.api.RegisterStintEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -43,14 +41,8 @@ public final class Anneal {
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, AnnealData::onReload);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> AnnealCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.LeftClickBlock.class, Anneal::struckInCreative);
-        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, Anneal::liftedSneaking);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, StationBlock::usedSneaking);
         LOG.info("Anneal {} loaded", container.getModInfo().getVersion());
-    }
-
-    /** The game passes a block over when somebody sneaks with anything in either hand: a hammer in the off hand would keep the piece on its station. */
-    private static void liftedSneaking(final PlayerInteractEvent.RightClickBlock e) {
-        if (e.getHand() != InteractionHand.MAIN_HAND || !e.getUseBlock().isDefault() || !StationBlock.lifting(e.getEntity())) return;
-        if (e.getLevel().getBlockState(e.getPos()).getBlock() instanceof StationBlock) e.setUseBlock(TriState.TRUE);
     }
 
     /** In creative a press breaks a block and never strikes it: a hammer leaves the anvil whole on both sides, and says why nothing happens. */

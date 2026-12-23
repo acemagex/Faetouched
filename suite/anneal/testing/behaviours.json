@@ -67,7 +67,7 @@
     },
     {
       "name": "sneaking-lifts-it",
-      "says": "sneaking with an empty main hand lifts the piece from any side of a station, whatever the off hand holds",
+      "says": "sneaking with an empty main hand lifts the piece from any side of a station, whatever the off hand holds, and that press does nothing more",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
     },
     {

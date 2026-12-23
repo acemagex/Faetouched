@@ -68,9 +68,15 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
     /** What the piece has lost already and how close it is to being lost; empty while it is sound. */
     public Optional<Component> danger() {
         if (doomed()) return Optional.of(Component.translatable("anneal.danger.doomed").withStyle(ChatFormatting.RED));
+        if (now.spent(work.shaping())) return Optional.of(Component.translatable("anneal.danger.spent").withStyle(ChatFormatting.RED));
         if (burningAway()) return Optional.of(Component.translatable(band().burns() ? "anneal.danger.burning" : "anneal.danger.burnt", burntShare()).withStyle(ChatFormatting.RED));
         if (crackingApart()) return Optional.of(Component.translatable("anneal.danger.cracking", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED));
         return Optional.empty();
+    }
+
+    /** The danger of burning, where saying it counts as telling the smith ({@link Piece#warned}); for a line that is about something else. */
+    public Optional<Component> burnWord() {
+        return burningAway() && (band().burns() || now.spent(work.shaping())) ? danger() : Optional.empty();
     }
 
     /** How much of what it can burn is burnt, in percent. */

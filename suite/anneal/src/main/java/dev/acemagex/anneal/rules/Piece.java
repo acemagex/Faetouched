@@ -12,11 +12,11 @@ package dev.acemagex.anneal.rules;
  * @param blows   the good blows it has taken
  * @param cracks  the blows it took too cold
  * @param told    when, in the burning it is in now, its smith was first told that it burns away; {@link #UNTOLD} before that, and
- *                again as soon as it burns no more
+ *                again as soon as it burns no more, unless it is burnt to its limit: then the word is for good
  */
 public record Piece(double degrees, long at, int burnt, int heats, boolean fresh, int blows, int cracks, long told) {
 
-    /** Nothing was said of the burning it is in, or it does not burn. */
+    /** Nothing was said of the burning it is in, or it does not burn and may burn again. */
     public static final long UNTOLD = -1;
 
     /** A piece nothing has been done to. */
@@ -42,9 +42,21 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     /** The same piece read again at a time: what it was between is now in it. */
     public Piece settled(final Course course, final Metal metal, final Shaping shaping, final long now) {
         final double is = degrees(course, now);
-        // burning at both ends of a gap it burnt all through it, since a fire only sinks between two pulls
-        final long word = metal.band(is).burns() && told <= now ? told : UNTOLD;
-        return new Piece(is, now, burnt(course, metal, shaping, now), heats, fresh, blows, cracks, word);
+        final int all = burnt(course, metal, shaping, now);
+        return new Piece(is, now, all, heats, fresh, blows, cracks, told <= now ? kept(is, all, metal, shaping) : UNTOLD);
+    }
+
+    /**
+     * The word it keeps so hot and so far burnt. Burning at both ends of a gap it burnt all through it, since a fire only sinks
+     * between two pulls. At its limit it keeps the word cold too: a moment under white must not buy a burning more.
+     */
+    private long kept(final double is, final int all, final Metal metal, final Shaping shaping) {
+        return metal.band(is).burns() || all >= shaping.burn().most() ? told : UNTOLD;
+    }
+
+    /** Burnt as far as it can be: its next burning is its last, once its smith has been told ({@link #taken}). */
+    public boolean spent(final Shaping shaping) {
+        return burnt >= shaping.burn().most();
     }
 
     /** Taken from the fire: the next good blow begins a new heat. */
@@ -52,14 +64,14 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);
     }
 
-    /** Burnt as far as it can be and burning still: a pull or a blow destroys it, once its smith has been told in time ({@link #taken}). */
+    /** {@link #spent} and burning still: a pull or a blow destroys it, once its smith has been told in time ({@link #taken}). */
     public boolean doomed(final Metal metal, final Shaping shaping) {
-        return burnt >= shaping.burn().most() && metal.band(degrees).burns();
+        return spent(shaping) && metal.band(degrees).burns();
     }
 
     /** Its smith is told, at its reading, how it burns. The first word in a burning counts, and goes with the piece from hand to hand. */
     public Piece warned(final Metal metal, final Shaping shaping) {
-        if (told != UNTOLD || burnt < shaping.burn().warn() || !metal.band(degrees).burns()) return this;
+        if (told != UNTOLD || burnt < shaping.burn().warn() || !metal.band(degrees).burns() && !spent(shaping)) return this;
         return new Piece(degrees, at, burnt, heats, fresh, blows, cracks, at);
     }
 
@@ -101,7 +113,7 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     public Struck struck(final Metal metal, final Shaping shaping) {
         if (taken(metal, shaping)) return new Struck(this, Blow.CRUMBLED);
         final double cooler = Math.max(Math.min(degrees, metal.air()), degrees - shaping.chill());
-        final long word = metal.band(cooler).burns() ? told : UNTOLD;
+        final long word = kept(cooler, burnt, metal, shaping);
         if (metal.band(degrees).works()) {
             final Piece next = new Piece(cooler, at, burnt, fresh ? heats + 1 : heats, false, blows + 1, cracks, word);
             return new Struck(next, next.blows() >= shaping.blows() ? Blow.FINISHED : Blow.SHAPED);

@@ -566,27 +566,43 @@ public final class Rows {
         else s.later(8, then);
     }
 
-    /** Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full; it only ever lifts. */
+    /** Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand holds something; one press does no more than that. */
     private static void sneaks(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
-        final ItemStack hammer = p.getMainHandItem().copy();
-        for (final StationEntity station : new StationEntity[] {s.hearth(), s.anvil()}) {
-            final BlockPos pos = station.getBlockPos();
-            station.lay(piece(s, HOT, 0, 2, 1));
-            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            p.setItemInHand(InteractionHand.OFF_HAND, hammer.copy());
-            p.setShiftKeyDown(true);
-            s.use(p, pos, Direction.SOUTH);
-            s.check(station.held().isEmpty() && p.getMainHandItem().is(AnnealItems.PIECE.get()), "it stayed where it was: " + Scene.at(station) + ", in hand " + p.getMainHandItem());
-            s.check(p.getMainHandItem().get(AnnealItems.PIECE_STATE.get()).piece().blows() == 2, "it came off changed: " + p.getMainHandItem());
-            p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem().copy());
-            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            s.use(p, pos, Direction.SOUTH);
-            s.check(station.held().isEmpty(), "the gesture laid a piece down");
-        }
-        s.check(s.hearth().extra() == 0, "it pulled the bellows");
-        p.setShiftKeyDown(false);
-        s.ok("");
+        final AnvilEntity anvil = s.anvil();
+        final HearthEntity hearth = s.hearth();
+        sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> {
+            s.check(hearth.extra() == 0, "it pulled the bellows");
+            s.ok("");
+        }));
+    }
+
+    private static void sneaksAt(final Scene s, final FakePlayer p, final StationEntity station, final Runnable then) {
+        final BlockPos pos = station.getBlockPos();
+        station.lay(piece(s, HOT, 0, 2, 1));
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+        p.setShiftKeyDown(true);
+        s.use(p, pos, Direction.SOUTH);
+        s.check(station.held().isEmpty() && p.getMainHandItem().is(AnnealItems.PIECE.get()), "it stayed where it was: " + Scene.at(station) + ", in hand " + p.getMainHandItem());
+        s.check(p.getMainHandItem().get(AnnealItems.PIECE_STATE.get()).piece().blows() == 2, "it came off changed: " + p.getMainHandItem());
+        s.later(4, () -> {
+            // a key held down: a hand that does nothing passes the press on to the other hand
+            s.check(s.use(p, pos, Direction.SOUTH).consumesAction(), "the key held on went over to the off hand");
+            p.setShiftKeyDown(false);
+            s.later(4, () -> {
+                s.use(p, pos, Direction.SOUTH);
+                s.check(station.held().isEmpty(), "the key held on laid the piece back");
+                s.later(8, () -> {
+                    p.setShiftKeyDown(true);
+                    p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem().copy());
+                    p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    s.check(!s.use(p, pos, Direction.SOUTH).consumesAction() && station.held().isEmpty(), "with nothing to lift the click was not left to the game");
+                    p.setShiftKeyDown(false);
+                    then.run();
+                });
+            });
+        });
     }
 
     /** A blank laid down by mistake comes back as it was, its name and all. */

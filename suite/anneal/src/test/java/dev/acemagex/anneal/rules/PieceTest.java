@@ -88,11 +88,21 @@ class PieceTest {
     }
 
     @Test
+    void atTheLimitTheWordIsForGood() {
+        final double hot = IRON.burnsFrom() + 1;
+        final Piece spent = told(hot, BURN, 10);
+        assertEquals(spent.told(), spent.settled(IRON.cooling(hot), IRON, SHAPING, 6000).told(), "cooled in the hand");
+        assertEquals(spent.told(), struck(spent).piece().told(), "cooled by a blow");
+        assertFalse(told(950, BURN, 5000).taken(IRON, SHAPING), "yet it can be worked while it does not burn");
+    }
+
+    @Test
     void theFirstWordCountsAndIsGivenOnlyOfABurningPieceInDanger() {
         final int warn = SHAPING.burn().warn();
         assertEquals(0, at(1200, warn, 0).warned(IRON, SHAPING).told());
         assertEquals(Piece.UNTOLD, at(1200, warn - 1, 0).warned(IRON, SHAPING).told(), "not in danger yet");
-        assertEquals(Piece.UNTOLD, at(950, BURN, 0).warned(IRON, SHAPING).told(), "it does not burn");
+        assertEquals(Piece.UNTOLD, at(950, BURN - 1, 0).warned(IRON, SHAPING).told(), "it does not burn");
+        assertEquals(0, at(950, BURN, 0).warned(IRON, SHAPING).told(), "at its limit it is told cold too: its next burning is its last");
         final Piece once = told(1200, BURN, 30);
         assertEquals(once, once.warned(IRON, SHAPING), "said again it is no later");
     }
@@ -103,8 +113,10 @@ class PieceTest {
         assertEquals(white.told(), white.fromFire().told(), "out of the fire");
         assertEquals(white.told(), struck(white).piece().told(), "through a blow");
         assertEquals(white.told(), white.settled(IRON.cooling(1300), IRON, SHAPING, 5020).told(), "through a while in the hand");
-        assertEquals(Piece.UNTOLD, white.settled(IRON.cooling(1300), IRON, SHAPING, 6000).told(), "cooled, its next burning is another");
-        assertEquals(Piece.UNTOLD, struck(told(IRON.burnsFrom() + 1, BURN, 10)).piece().told(), "cooled by a blow");
+        final int warn = SHAPING.burn().warn();
+        final double hot = IRON.burnsFrom() + 1;
+        assertEquals(Piece.UNTOLD, told(hot, warn, 10).settled(IRON.cooling(hot), IRON, SHAPING, 6000).told(), "cooled, its next burning is another");
+        assertEquals(Piece.UNTOLD, struck(told(hot, warn, 10)).piece().told(), "cooled by a blow");
         assertEquals(Piece.UNTOLD, white.settled(IRON.cooling(1300), IRON, SHAPING, 100).told(), "a word from a clock ahead of this one");
     }
 

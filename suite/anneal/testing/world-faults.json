@@ -248,16 +248,24 @@
       "name": "a full off hand keeps a sneaking smith from the station",
       "key": "anneal/sneaking-lifts-it",
       "row": "anneal-sneaks",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/Anneal.java",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
       "from": " e.setUseBlock(TriState.TRUE);",
       "to": " e.setUseBlock(TriState.DEFAULT);"
+    },
+    {
+      "name": "a sneaking smith's key held on is a new press",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (station.stillHeld(player)) {",
+      "to": "        if (false) {"
     },
     {
       "name": "a sneaking smith pulls the bellows from the side",
       "key": "anneal/sneaking-lifts-it",
       "row": "anneal-sneaks",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
-      "from": "        if (lifting(server)) {",
+      "from": "        if (lifting(server) && !station.held().isEmpty()) {",
       "to": "        if (lifting(server) && hit.getDirection() == Direction.UP) {"
     },
     {

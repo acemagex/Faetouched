@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -35,6 +36,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * A station worked by hand: a piece is laid on it and lifted off with the use key. Every hand on it is asked of Heddle first,
@@ -62,10 +65,13 @@ public abstract class StationBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(final ItemStack stack, final BlockState state, final Level level, final BlockPos pos, final Player player,
             final InteractionHand hand, final BlockHitResult hit) {
-        if (level.isClientSide() || !(player instanceof ServerPlayer server) || !(level.getBlockEntity(pos) instanceof StationEntity station)) {
+        if (!(level.getBlockEntity(pos) instanceof StationEntity station)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        if (level.isClientSide() || !(player instanceof ServerPlayer server)) {
+            // the client knows this press again too, or the key held on would go over to the off hand
+            if (lifting(player) && !station.held().isEmpty()) station.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        if (lifting(server)) {
+        if (lifting(server) && !station.held().isEmpty()) {
             take(server, station);
             return ItemInteractionResult.SUCCESS;
         }
@@ -89,8 +95,24 @@ public abstract class StationBlock extends BaseEntityBlock {
     }
 
     /** The gesture that lifts a piece off any station, from any side of it, whatever the off hand holds: sneaking, with an empty main hand. */
-    public static boolean lifting(final Player player) {
+    private static boolean lifting(final Player player) {
         return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty();
+    }
+
+    /**
+     * A use key pressed on a station by somebody who sneaks. The game passes a block over then when either hand holds anything, so a
+     * torch in the off hand would keep the piece where it is. And it goes on asking while the key is down: the press that lifted
+     * the piece does nothing more, with the off hand or once the sneak key is let go.
+     */
+    public static void usedSneaking(final PlayerInteractEvent.RightClickBlock e) {
+        final Player player = e.getEntity();
+        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof StationEntity station)) return;
+        if (station.stillHeld(player)) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.CONSUME);
+        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && !station.held().isEmpty()) {
+            e.setUseBlock(TriState.TRUE);
+        }
     }
 
     /** Lifts what lies here into a free hand or the pack; with no room it stays where it is and the player is told (server). */

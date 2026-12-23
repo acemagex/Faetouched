@@ -72,7 +72,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and tempers), **smith's anvil**, **quench trough**. Each holds its piece itself. The game's own anvil opens a menu on right-click, so it cannot be used.
 
-**Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack ([Station Contract](../suite-roadmap/station-contract.md)). At the hearth and the anvil a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
+**Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack. On the anvil, and on the hearth's top, a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
 
 **Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The hearth of the first build is always lit and takes no fuel yet.
 

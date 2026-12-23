@@ -50,7 +50,8 @@ final class Forge {
 
     /** What a station says of the piece as a pull, a blow or lifting it off leaves it. */
     private Piece word(final Piece is) {
-        if (!IRON.band(is.degrees()).burns()) told = -1;
+        final boolean spent = is.burnt() >= SHAPING.burn().most();
+        if (!IRON.band(is.degrees()).burns() && !spent) told = -1;
         else if (told < 0 && is.burnt() >= SHAPING.burn().warn()) told = now;
         return is.warned(IRON, SHAPING);
     }

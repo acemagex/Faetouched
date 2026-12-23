@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -197,8 +198,8 @@ final class Scene {
     }
 
     /** A press of the use key on a face, as the game's own handler takes it. */
-    void use(final FakePlayer p, final BlockPos pos, final Direction face) {
-        p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false));
+    InteractionResult use(final FakePlayer p, final BlockPos pos, final Direction face) {
+        return p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false));
     }
 
     /** A press of the attack key, as the game's own handler takes it. */

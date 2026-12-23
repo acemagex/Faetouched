@@ -166,7 +166,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 } else {
                     // the piece as the blow left it: a colour gone too cold is said before the next blow cracks it
                     final Reading after = new Reading(r.state(), r.work(), r.metal(), l.after());
-                    if (!after.band().works()) StationBlock.say(smith, Component.translatable("anneal.strike.gone_cold").withStyle(ChatFormatting.GOLD));
+                    if (!after.band().works()) StationBlock.say(smith, withWord(Component.translatable("anneal.strike.gone_cold").withStyle(ChatFormatting.GOLD), after));
                     else StationBlock.say(smith, after.danger().orElseGet(() -> Component.translatable("anneal.strike.shaped", l.after().blows(), r.work().shaping().blows())));
                 }
             }
@@ -177,10 +177,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 final String why = r.metal().tooHot(r.now().degrees()) ? "anneal.strike.cracked_hot" : "anneal.strike.cracked";
                 final MutableComponent line = Component.translatable(near ? why + ".near" : why, l.after().cracks(), r.work().shaping().crack().most())
                         .withStyle(near ? ChatFormatting.RED : ChatFormatting.GOLD);
-                // a metal may burn too hot to be worked: this blow says that danger as well
-                final Reading after = new Reading(r.state(), r.work(), r.metal(), l.after());
-                if (after.burningAway() && after.band().burns()) after.danger().ifPresent(danger -> line.append(" ").append(danger));
-                StationBlock.say(smith, line);
+                StationBlock.say(smith, withWord(line, new Reading(r.state(), r.work(), r.metal(), l.after())));
             }
             case BROKEN, CRUMBLED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, l.blow() == Blow.BROKEN ? 1 : 0.7f);
@@ -188,5 +185,11 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 StationBlock.say(smith, lost(l.blow()));
             }
         }
+    }
+
+    /** A blow's own line, and after it the danger of burning, where there is one: a metal may burn too hot to be worked, or be spent. */
+    private static Component withWord(final MutableComponent line, final Reading after) {
+        after.burnWord().ifPresent(danger -> line.append(" ").append(danger));
+        return line;
     }
 }

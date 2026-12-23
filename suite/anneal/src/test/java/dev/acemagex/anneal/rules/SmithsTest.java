@@ -161,6 +161,23 @@ class SmithsTest {
     }
 
     @Test
+    void aMomentUnderWhiteBuysNoTime() {
+        final Forge f = atTheLimit();
+        int rounds = 0;
+        for (; rounds < 40 && !f.lost; rounds++) {
+            f.outOfFire();
+            while (Forge.IRON.band(f.read().degrees()).burns()) f.wait(1);
+            f.intoFire();
+            for (int t = 0; t < TIME - 10 && !f.lost; t++) {
+                f.pull();
+                f.wait(1);
+            }
+        }
+        assertTrue(f.lost, "kept at its limit for " + rounds + " rounds, never white for as long as the word gives");
+        assertTrue(f.now - f.told >= TIME, "told at " + f.told + ", lost at " + f.now);
+    }
+
+    @Test
     void liftingItOutAndLayingItBackBuysNoTime() {
         final Forge f = atTheLimit();
         for (int t = 0; t < 600 && !f.lost; t++) {
