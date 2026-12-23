@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 310,
-  "total_kb": 1875.5,
+  "doc_count": 311,
+  "total_kb": 1882.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1499,6 +1499,7 @@
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md",
         "knowledge/gameplay/textiles.md"
       ]
     },
@@ -1509,8 +1510,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5908,
-      "kb": 5.8,
+      "bytes": 6104,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -1529,6 +1530,26 @@
       "related_by": [
         "knowledge/gameplay/professions/index.md"
       ]
+    },
+    "knowledge/gameplay/suite-roadmap/station-contract.md": {
+      "id": "knowledge/gameplay/suite-roadmap/station-contract.md",
+      "title": "Station Contract",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 6791,
+      "kb": 6.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "suite/heddle/docs/targets.md",
+        "suite/stint/docs/architecture.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/textiles.md": {
       "id": "knowledge/gameplay/textiles.md",
@@ -5762,7 +5783,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
     },
     "suite/heddle/docs/testing.md": {
       "id": "suite/heddle/docs/testing.md",
@@ -6638,7 +6661,9 @@
         "suite/stint/docs/veins.md",
         "suite/stint/docs/woodcutting-and-roadmap.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
     },
     "suite/stint/docs/carving-and-tracing.md": {
       "id": "suite/stint/docs/carving-and-tracing.md",

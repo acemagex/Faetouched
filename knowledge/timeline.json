@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 96,
+  "count": 97,
   "entries": [
     {
       "id": "0008-commit-gate-and-session-meter",
@@ -134,6 +134,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
+    },
+    {
+      "id": "station-contract",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Station Contract",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
     },
     {
       "id": "custom-mob-engineering",
