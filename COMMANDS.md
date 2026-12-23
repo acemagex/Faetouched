@@ -53,6 +53,7 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle merge <item a> <item b>` | Joins two stacks' components through Heddle's mergers: joined or refused. | op 2 |
 | `/heddle made <process> with <item>` | Posts a made notice with the item as its one output, and shows the outputs after the listeners. | op 2 |
 | `/heddle sync` | The sync channels and the last round sent. | op 2 |
+| `/heddle holds` | Every place kept loaded with nobody near, in line order: held or frozen, by which cap, and how many chunks they keep. | op 2 |
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
@@ -248,6 +249,8 @@ The author never types these; the test scripts do.
 | Command | What it does | Needs |
 |---|---|---|
 | `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
+| `/heddle test row hold-ticks\|hold-cap\|hold-new-land` | Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin. | test switch: heddle, op 2 |
+| `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
