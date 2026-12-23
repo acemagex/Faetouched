@@ -131,7 +131,12 @@ final class StickRenderer implements BlockEntityRenderer<StickEntity> {
         pose.translate(0.5 + at.x, at.y, 0.5 + at.z);
         pose.mulPose(eyes.cameraOrientation());
         pose.scale(0.0125F, -0.0125F, 0.0125F);
-        font.drawInBatch(text, -font.width(text) / 2F, -4, word.warns ? 0xFFFF6A5A : 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0x90000000, LightTexture.FULL_BRIGHT);
+        // the backing first and by itself, then the letters a little nearer: drawn in one go, or at one depth under a shader pack, the backing covers them
+        final float half = font.width(text) / 2F;
+        final VertexConsumer back = buffers.getBuffer(RenderType.textBackgroundSeeThrough());
+        for (int i = 0; i < 4; i++) back.addVertex(pose.last().pose(), i < 2 ? -half - 1 : half + 1, i == 1 || i == 2 ? 5 : -5, 0).setColor(0x90000000).setLight(LightTexture.FULL_BRIGHT);
+        pose.translate(0, 0, 0.5F);
+        font.drawInBatch(text, -half, -4, word.warns ? 0xFFFF6A5A : 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 

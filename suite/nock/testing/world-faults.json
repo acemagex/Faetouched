@@ -17,8 +17,8 @@
       "key": "nock/asks-for-nothing",
       "row": "nock-draws",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (pull == null) return;\n        if (puller",
-      "to": "        if (pull == null) { level.scheduleTick(worldPosition, getBlockState().getBlock(), 1); return; }\n        if (puller"
+      "from": "        if (pull == null) return;\n        if (now()",
+      "to": "        if (pull == null) { level.scheduleTick(worldPosition, getBlockState().getBlock(), 1); return; }\n        if (now()"
     },
     {
       "name": "nothing tells of a full draw",
@@ -101,6 +101,14 @@
       "to": ""
     },
     {
+      "name": "a lost release draws on",
+      "key": "nock/silence-lets-go",
+      "row": "nock-falls-silent",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "now() - heard > SILENT || ",
+      "to": ""
+    },
+    {
       "name": "anyone lets go of the string",
       "key": "nock/one-draws-at-a-time",
       "row": "nock-two-bowyers",
@@ -157,6 +165,14 @@
       "to": ""
     },
     {
+      "name": "the rules of the game are not asked",
+      "key": "nock/asks-before-it-touches",
+      "row": "nock-guarded",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java",
+      "from": "if (!level.mayInteract(player, foot) || !player.mayBuild()) {",
+      "to": "if (false) {"
+    },
+    {
       "name": "a bow is laid where nothing may be touched",
       "key": "nock/asks-before-it-touches",
       "row": "nock-guarded",
@@ -177,8 +193,8 @@
       "key": "nock/asks-before-it-touches",
       "row": "nock-guarded",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java",
-      "from": " && StickBlock.may(player, stick.getBlockPos(), TouchKind.INTERACT)",
-      "to": ""
+      "from": "else if (StickBlock.may(player, stick.getBlockPos(), TouchKind.INTERACT)) stick.draw",
+      "to": "else stick.draw"
     },
     {
       "name": "a bow is scraped where nothing may be touched",
@@ -189,12 +205,28 @@
       "to": ""
     },
     {
+      "name": "a stick anywhere is taken for one in reach",
+      "key": "nock/only-within-reach",
+      "row": "nock-far-hands",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java",
+      "from": "if (!ends && !reaches(player, at.pos())) return;",
+      "to": ""
+    },
+    {
+      "name": "a stick of another dimension is taken for this one",
+      "key": "nock/only-within-reach",
+      "row": "nock-far-hands",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java",
+      "from": " || !r.target().equals(target(level.dimension(), at.pos()))",
+      "to": ""
+    },
+    {
       "name": "the key that lifted a bow is forgotten",
       "key": "nock/one-press-one-thing",
       "row": "nock-held-key",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java",
-      "from": "        stick.clear();\n        stick.pressed(player);\n",
-      "to": "        stick.clear();\n"
+      "from": "if (lifting(server) && take(server, stick)) stick.pressed(server);",
+      "to": "if (lifting(server)) take(server, stick);"
     },
     {
       "name": "a held key is a new press after a while",

@@ -19,18 +19,22 @@ import dev.acemagex.nock.stick.StickPicks;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -46,6 +50,8 @@ final class Scene {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final List<Pending> PENDING = new ArrayList<>();
+    /** The rows in which a hand holds a string: as Heddle does, they say so while it is held. */
+    private static final Set<Scene> HOLDING = new LinkedHashSet<>();
 
     private record Pending(Scene scene, long at, Runnable what) { }
 
@@ -62,6 +68,7 @@ final class Scene {
     final BlockPos at;
     private boolean over;
     private int strokes;
+    private final Set<FakePlayer> hands = new LinkedHashSet<>();
 
     Scene(final ServerLevel level, final String row, final BlockPos at) {
         this.level = level;
@@ -78,6 +85,8 @@ final class Scene {
 
     static void tick(final ServerLevel overworld) {
         final long now = overworld.getGameTime();
+        HOLDING.removeIf(s -> s.over || s.hands.isEmpty());
+        for (final Scene s : HOLDING) for (final FakePlayer p : s.hands) s.pick(p, StickPicks.STRING, PickButton.USE, PickPhase.SAMPLES);
         for (final Pending p : List.copyOf(PENDING)) {
             if (now < p.at()) continue;
             PENDING.remove(p);
@@ -208,10 +217,18 @@ final class Scene {
 
     void press(final FakePlayer p) {
         strokes++;
+        hands.add(p);
+        HOLDING.add(this);
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.PRESS);
     }
 
+    /** The hand is heard from no more, and its letting go is lost on the way. */
+    void goesSilent(final FakePlayer p) {
+        hands.remove(p);
+    }
+
     void letGo(final FakePlayer p) {
+        hands.remove(p);
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.RELEASE);
     }
 
@@ -222,7 +239,12 @@ final class Scene {
 
     /** What Heddle hands over once it has checked a client's pick. */
     private void pick(final FakePlayer p, final String volume, final PickButton button, final PickPhase phase) {
+        pick(p, level.dimension(), volume, button, phase);
+    }
+
+    /** The same, naming a stick in any dimension, as a changed client may. */
+    void pick(final FakePlayer p, final ResourceKey<Level> dimension, final String volume, final PickButton button, final PickPhase phase) {
         final PickSample sample = PickSample.hit(new Anchor.Face(at, Direction.UP, 0.5F, 0.5F), Direction.SOUTH, 0, 0);
-        new StickPicks().picked(new PickEvent(p, new PickReport(StickPicks.SCENE, StickPicks.target(level.dimension(), at), volume, button, phase, strokes, List.of(sample))));
+        new StickPicks().picked(new PickEvent(p, new PickReport(StickPicks.SCENE, StickPicks.target(dimension, at), volume, button, phase, strokes, List.of(sample))));
     }
 }

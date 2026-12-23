@@ -57,9 +57,10 @@ The tooltip tells how often a bow was scraped and never where it is stiff: the b
 | Sneaking with an empty main hand, use key | Lifts the bow off, slack |
 
 - **The bow holds everything done to it** (component `nock:bow`: `limbs`, `notch`, `strokes`), so it can be left at any moment and gone on with by anyone.
-- **One bowyer draws at a time.** The others are told so. Whoever walks off, dies or logs out lets go.
+- **One bowyer draws at a time.** The others are told so. Whoever walks off, dies or logs out lets go. So does a hand not heard from for half a second: a release lost on the way never breaks a bow.
 - **It never ticks.** While somebody draws, the block asks for its next tick each time. A pull is not saved: after a restart the string is in its last notch.
-- Each hand on it is asked of Heddle first (`HeddleApi.actions().mayTouch`), so a claim has the last word.
+- **Each hand on it is asked for first** (`StickBlock.may`): the game's own rules, so nobody works a bow in adventure mode, under spawn protection or past the border, then any guard registered with Heddle.
+- **A pick is taken only from a player who reaches the stick** (`StickPicks`). Heddle checks where the hand was, not which target a changed client names.
 - A knife that misses the bow does not break the stick. A stick that is removed drops its bow once.
 
 **Tillering is not a Stint.** A Stint keeps the steps and the score of a visit. Here the bow keeps them, there is one act, and what is judged is the wood. A Stint would hold the same facts twice.
@@ -67,8 +68,8 @@ The tooltip tells how often a bow was scraped and never where it is stiff: the b
 ## Seeing and Picking
 
 - `client/StickRenderer` draws the bow from `rules/BowMesh`. The faces are worked out anew only while something moves. The four parts of a limb alternate between two shades, so a place can be named.
-- `client/StickScenes` gives Heddle one held pick for the string and eight clicked ones for the parts, within 8 blocks of the player and only when the bow changed. Far from any bow nothing is done.
-- **Words** stand beside the part or the string they are about and are drawn in front of everything. The server sends one as a block event, so everyone near sees it. Each comes with a sound that has a subtitle.
+- `client/StickScenes` gives Heddle two held picks for the string (the post, and the whole bow) and eight clicked ones for the parts, within 8 blocks of the player and only when the bow changed. Far from any bow nothing is done.
+- **Words** stand beside the part or the string they are about and are drawn in front of everything. The server sends one as a block event, so everyone near sees it. A creak, a crack, a slip and a full draw have a sound with a subtitle too; the words that only explain why nothing happened have none.
 
 ## Commands
 

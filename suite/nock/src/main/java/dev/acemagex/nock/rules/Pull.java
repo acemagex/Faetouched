@@ -31,12 +31,20 @@ public record Pull(double from, double limit, long start) {
         return Math.min(1, from + f.speed() * Math.max(0, now - start));
     }
 
-    /** The tick the wood begins to creak. */
+    /**
+     * Whether this pull, held on, breaks the bow: the limbs bear no full draw. Only then does the wood creak, so a creak always
+     * means it; and only then is the bow not tillered ({@link Bow#tillered}).
+     */
+    public boolean breaks() {
+        return limit < 1;
+    }
+
+    /** The tick the wood begins to creak, if it breaks. */
     public long creaks(final Figures f) {
         return start + ticks(limit - f.creak() - from, f);
     }
 
-    /** The tick the wood cracks: never before it has creaked for as long as it takes to draw through the warning. */
+    /** The tick the wood cracks, if it breaks: never before it has creaked for as long as it takes to draw through the warning. */
     public long cracks(final Figures f) {
         return Math.max(start + ticks(limit - from, f), creaks(f) + ticks(f.creak(), f));
     }
@@ -47,11 +55,9 @@ public record Pull(double from, double limit, long start) {
     }
 
     public Wood wood(final long now, final Figures f) {
-        // limbs that bear a full draw never creak: a creak always means that this pull, held on, breaks them
-        final boolean breaks = cracks(f) < full(f);
-        if (now >= cracks(f) && breaks) return Wood.CRACKED;
+        if (breaks() && now >= cracks(f)) return Wood.CRACKED;
         if (now >= full(f)) return Wood.FULL;
-        return now >= creaks(f) && breaks ? Wood.CREAKS : Wood.QUIET;
+        return breaks() && now >= creaks(f) ? Wood.CREAKS : Wood.QUIET;
     }
 
     /** The notch the string falls back into when it is let go. */

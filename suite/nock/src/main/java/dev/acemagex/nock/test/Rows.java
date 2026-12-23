@@ -1,5 +1,7 @@
 package dev.acemagex.nock.test;
 
+import dev.acemagex.heddle.api.PickButton;
+import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.nock.command.Describe;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
@@ -8,6 +10,7 @@ import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.rules.Pull;
 import dev.acemagex.nock.stick.NockBlocks;
 import dev.acemagex.nock.stick.StickEntity;
+import dev.acemagex.nock.stick.StickPicks;
 import dev.acemagex.nock.stick.Word;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,6 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.NeoForge;
@@ -45,11 +49,13 @@ public final class Rows {
         ROWS.put("scrapes", Rows::scrapes);
         ROWS.put("slips", Rows::slips);
         ROWS.put("walks-off", Rows::walksOff);
+        ROWS.put("falls-silent", Rows::fallsSilent);
         ROWS.put("two-bowyers", Rows::twoBowyers);
         ROWS.put("broken", Rows::broken);
         ROWS.put("saved", Rows::saved);
         ROWS.put("shown", Rows::shown);
         ROWS.put("guarded", Rows::guarded);
+        ROWS.put("far-hands", Rows::farHands);
         ROWS.put("held-key", Rows::heldKey);
         ROWS.put("sneaks", Rows::sneaks);
         ROWS.put("missed", Rows::missed);
@@ -237,6 +243,21 @@ public final class Rows {
         });
     }
 
+    /** A hand nobody hears of any more lets go, before the wood could crack. */
+    private static void fallsSilent(final Scene s) {
+        final FakePlayer p = s.bowyer("nock-silent");
+        s.withStiff();
+        s.press(p);
+        s.later(to(1) + 5, () -> {
+            s.check(s.stick().pull().isPresent(), "held for a while, it is still drawn");
+            s.goesSilent(p);
+            s.later(15, () -> {
+                s.check(s.stick().pull().isEmpty() && s.bow().notch() == 1, "it was let go: " + Describe.stick(s.stick()));
+                s.ok("");
+            });
+        });
+    }
+
     /** While one draws, nobody else draws, scrapes or lifts; afterwards anyone goes on where it was left. */
     private static void twoBowyers(final Scene s) {
         final FakePlayer a = s.bowyer("nock-first");
@@ -334,21 +355,45 @@ public final class Rows {
         s.ok("");
     }
 
-    /** A key held down is one press: it lifts the bow and does not lay it back. */
+    /** A client that names a stick out of reach, or one in another dimension, gets nothing done. */
+    private static void farHands(final Scene s) {
+        final FakePlayer p = s.bowyer("nock-far");
+        s.withStiff();
+        final Bow before = s.bow();
+        s.pick(p, Level.NETHER, StickPicks.STRING, PickButton.USE, PickPhase.PRESS);
+        s.check(s.stick().pull().isEmpty(), "a stick in another dimension is not this one");
+        p.setPos(p.getX() + 12, p.getY(), p.getZ());
+        s.scrape(p, 2);
+        s.press(p);
+        s.check(s.stick().pull().isEmpty() && s.bow().equals(before), "worked from afar: " + Describe.stick(s.stick()));
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        p.setShiftKeyDown(true);
+        s.press(p);
+        s.check(s.stick().bow().isPresent() && p.getMainHandItem().isEmpty(), "taken from afar");
+        s.ok("");
+    }
+
+    /** A key held down is one press: it lifts the bow and does not lay it back, or lays it and does not lift it. */
     private static void heldKey(final Scene s) {
         final FakePlayer p = s.bowyer("nock-key");
         s.withEven();
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         p.setShiftKeyDown(true);
-        s.press(p);
+        s.use(p, s.at);
         s.check(p.getMainHandItem().is(NockItems.ROUGH_BOW), "lifted");
+        // sneaking on with a full hand, the game would pass the stick over by itself
+        p.setShiftKeyDown(false);
         again(s, p, 5, () -> {
             s.check(s.stick().held().isEmpty(), "the key held on laid it back");
             s.later(8, () -> {
-                p.setShiftKeyDown(false);
                 s.use(p, s.at);
                 s.check(s.stick().bow().isPresent(), "a new press lays it");
-                s.ok("");
+                again(s, p, 2, () -> {
+                    p.setShiftKeyDown(true);
+                    s.use(p, s.at);
+                    s.check(s.stick().bow().isPresent(), "the key held on lifted it again");
+                    s.ok("");
+                });
             });
         });
     }

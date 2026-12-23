@@ -13,6 +13,7 @@
   "nock.word.thin": "No more wood to take here",
   "nock.word.knife": "Scrape it with a knife",
   "nock.word.busy": "Somebody is drawing it",
+  "nock.not_here": "You cannot work a bow here",
   "nock.subtitle.creak": "Wood creaks",
   "nock.subtitle.crack": "Bow cracks",
   "nock.subtitle.scrape": "Knife scrapes",

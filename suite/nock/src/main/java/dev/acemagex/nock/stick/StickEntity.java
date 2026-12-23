@@ -65,6 +65,11 @@ public final class StickEntity extends BlockEntity implements Clearable {
     private static final int CREAKING = 8;
     /** Ticks the drawing takes to follow a stroke or a letting go. */
     private static final int SETTLES = 4;
+    /**
+     * A hand that holds the string is heard from about every 2 ticks. After this many ticks without a word the string is let go: a
+     * lost release must not break a bow. Well below the ticks between the first creak and the crack.
+     */
+    private static final int SILENT = 10;
     /** How much farther than their reach a puller may step back before the string slips from their hand. */
     private static final double SLACK = 2;
 
@@ -72,6 +77,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
     /** The pull going on; never saved, so a stick that was unloaded in the middle of one has its string in the last notch. */
     private Pull pull;
     private ServerPlayer puller;
+    private long heard;
     /** The deepest notch this pull passed, the ticks it has creaked, and whether it reached a full draw. */
     private int passed;
     private int creaked;
@@ -161,11 +167,17 @@ public final class StickEntity extends BlockEntity implements Clearable {
         }
         pull = Pull.begin(bow().get(), figures(), now());
         puller = player;
+        heard = now();
         passed = bow().get().notch();
         creaked = 0;
         full = false;
         level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         changed();
+    }
+
+    /** This player's hand still holds the string. */
+    public void holds(final ServerPlayer player) {
+        if (puller == player) heard = now();
     }
 
     /** Lets go of the string, which falls back into the last notch it passed; nothing when somebody else holds it. */
@@ -184,7 +196,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
     /** One tick of a pull; asks for the next one while it lasts. */
     void pulled(final ServerLevel level) {
         if (pull == null) return;
-        if (puller.isRemoved() || !puller.isAlive() || puller.level() != level || !puller.canInteractWithBlock(worldPosition.above(), SLACK)) {
+        if (now() - heard > SILENT || puller.isRemoved() || !puller.isAlive() || puller.level() != level || !puller.canInteractWithBlock(worldPosition.above(), SLACK)) {
             letGo();
             return;
         }

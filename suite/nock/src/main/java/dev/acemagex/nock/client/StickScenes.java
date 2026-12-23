@@ -37,13 +37,15 @@ final class StickScenes {
     private static final double PIXEL = 1 / 16.0;
     /** The string is taken anywhere on the post, which this box covers with a little to spare (the bow lies before it). */
     private static final AABB STRING = new AABB(-3.6 * PIXEL, -StickFrame.TOP / 2, -2.1 * PIXEL, 3.6 * PIXEL, StickFrame.TOP / 2 + 1.6 * PIXEL, 5.1 * PIXEL);
+    /** And anywhere on the bow, from its back to its lowest tips. */
+    private static final AABB LIMBS = new AABB(-17 * PIXEL, -9 * PIXEL, -2 * PIXEL, 17 * PIXEL, 3 * PIXEL, 2 * PIXEL);
     /** Half the height and depth of a part's box: thicker than the wood, so it is easy to aim at. */
     private static final double ROUND = 1.6 * PIXEL;
 
     /** What a scene was made from. */
-    private record Shown(Bow bow, boolean drawn, Direction facing, TargetIdentity target) { }
+    private record Shown(StickEntity stick, Bow bow, boolean drawn, Direction facing) { }
 
-    private static final Map<StickEntity, Shown> SHOWN = new HashMap<>();
+    private static final Map<TargetIdentity, Shown> SHOWN = new HashMap<>();
 
     private StickScenes() {
     }
@@ -54,21 +56,29 @@ final class StickScenes {
 
     /** A stick with a bow, once a tick. */
     static void tick(final StickEntity stick) {
-        if (!SHOWN.containsKey(stick) && near(stick) && stick.bow().isPresent()) show(stick);
+        if (!near(stick) || stick.bow().isEmpty()) return;
+        final Shown s = SHOWN.get(target(stick));
+        if (s == null || s.stick() != stick) show(stick);
     }
 
-    /** The bows shown now: any that changed is shown again, any that is gone or far off is taken back. */
+    /** The bows shown now: any that changed, or whose scene Heddle dropped (at a respawn), is shown again; any that is gone or far off is taken back. */
     static void tick() {
         if (SHOWN.isEmpty()) return;
-        for (final StickEntity stick : List.copyOf(SHOWN.keySet())) {
-            final Shown s = SHOWN.get(stick);
+        for (final Map.Entry<TargetIdentity, Shown> e : List.copyOf(SHOWN.entrySet())) {
+            final Shown s = e.getValue();
+            final StickEntity stick = s.stick();
             if (!near(stick) || stick.bow().isEmpty()) {
-                SHOWN.remove(stick);
-                HeddleClientApi.scenes().remove(StickPicks.SCENE, s.target());
-            } else if (!stick.bow().get().equals(s.bow()) || stick.pull().isPresent() != s.drawn() || stick.facing() != s.facing()) {
+                SHOWN.remove(e.getKey());
+                HeddleClientApi.scenes().remove(StickPicks.SCENE, e.getKey());
+            } else if (!stick.bow().get().equals(s.bow()) || stick.pull().isPresent() != s.drawn() || stick.facing() != s.facing()
+                    || HeddleClientApi.scenes().get(StickPicks.SCENE, e.getKey()).isEmpty()) {
                 show(stick);
             }
         }
+    }
+
+    private static TargetIdentity target(final StickEntity stick) {
+        return StickPicks.target(stick.getLevel().dimension(), stick.getBlockPos());
     }
 
     private static boolean near(final StickEntity stick) {
@@ -85,6 +95,7 @@ final class StickScenes {
         final Anchor at = new Anchor.Face(foot, Direction.UP, 0.5F, 0.5F);
         final List<PickVolume> picks = new ArrayList<>();
         picks.add(new PickVolume(StickPicks.STRING, at, pose(facing, 0, -StickFrame.TOP / 2, 0), new PickShape.Box(STRING), PickInput.hold(PickButton.USE)));
+        picks.add(new PickVolume(StickPicks.LIMBS, at, pose(facing, 0, 0, 0), new PickShape.Box(LIMBS), PickInput.hold(PickButton.USE)));
         if (!drawn) {
             for (int part = 0; part < Limbs.PARTS; part++) {
                 final StickFrame.Place p = StickFrame.part(bow.limbs(), part, bow.draw(Figures.PLACEHOLDER));
@@ -92,9 +103,9 @@ final class StickScenes {
                 picks.add(new PickVolume(StickPicks.PART + part, at, pose(facing, p.x(), p.y(), p.slope()), new PickShape.Box(box), PickInput.click(PickButton.ATTACK)));
             }
         }
-        final TargetIdentity target = StickPicks.target(stick.getLevel().dimension(), foot);
+        final TargetIdentity target = target(stick);
         HeddleClientApi.scenes().put(StickPicks.SCENE, Scene.of(target).withPicks(picks));
-        SHOWN.put(stick, new Shown(bow, drawn, facing, target));
+        SHOWN.put(target, new Shown(stick, bow, drawn, facing));
     }
 
     /** A place of the bow's frame as a pose on the top of the stick's foot. */

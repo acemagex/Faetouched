@@ -22,11 +22,14 @@ class BowyersTest {
         long ticks = 0;
         for (int round = 0; round < 60; round++) {
             final Pull p = Pull.begin(b, F, 0);
-            final long stop = listens ? Math.min(p.creaks(F) + 10, p.full(F)) : Math.min(p.cracks(F), p.full(F));
+            final long stop = !p.breaks() ? p.full(F) : listens ? Math.min(p.creaks(F) + 10, p.full(F) - 1) : p.cracks(F);
             ticks += stop;
             if (p.wood(stop, F) == Pull.Wood.CRACKED) return new Made(b, true, ticks);
             b = b.hooked(p.notch(stop, F));
-            if (b.notch() == F.notches()) return new Made(b, false, ticks);
+            if (b.notch() == F.notches()) {
+                assertTrue(b.tillered(F), "told that it holds a full draw, and it does not: limit " + b.limbs().limit(F));
+                return new Made(b, false, ticks);
+            }
             if (!looks) {
                 for (int k = 0; k < 3; k++) b = b.scraped(random.nextInt(Limbs.PARTS), F).bow();
                 ticks += 30;

@@ -39,11 +39,12 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `lays` | A bow comes back as it was laid on and worked, its string slack, its name kept |
 | `creaks`, `cracks` | A second to let go after the creak, then the break, and sticks once |
 | `scrapes`, `slips` | One stroke takes from one part and wears the knife by one; too uneven, the string slips back |
-| `walks-off`, `two-bowyers` | A bowyer who leaves lets go; one draws at a time, and anyone goes on |
+| `walks-off`, `falls-silent`, `two-bowyers` | A bowyer who leaves, or whose client is not heard from, lets go; one draws at a time, and anyone goes on |
 | `broken`, `saved` | The bow falls once, both halves go together; a pull is not saved |
 | `shown` | The packets a client gets tell of a pull, its end and an empty stick |
 | `guarded` | In adventure mode nothing is laid, drawn, scraped or lifted |
-| `held-key`, `sneaks` | A key held down lifts and does not lay back; the off hand may hold anything |
+| `far-hands` | A client that names a stick out of reach or in another dimension gets nothing done |
+| `held-key`, `sneaks` | A key held down lifts or lays, never both; the off hand may hold anything |
 | `missed` | A knife beside the bow leaves the stick standing; in creative it drops nothing |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 

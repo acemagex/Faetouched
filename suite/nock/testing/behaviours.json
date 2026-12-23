@@ -56,6 +56,11 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
     },
     {
+      "name": "silence-lets-go",
+      "says": "a hand that is not heard from lets go before the wood could crack",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
       "name": "one-draws-at-a-time",
       "says": "while one draws, nobody else lets go, scrapes or lifts; afterwards anyone goes on",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
@@ -82,12 +87,17 @@
     },
     {
       "name": "asks-before-it-touches",
-      "says": "laying, drawing, scraping and lifting are each asked of Heddle first",
+      "says": "laying, drawing, scraping and lifting are each asked for first",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
     },
     {
+      "name": "only-within-reach",
+      "says": "a client that names a stick out of reach or in another dimension gets nothing done",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java"
+    },
+    {
       "name": "one-press-one-thing",
-      "says": "a use key held down lifts the bow and does not lay it back",
+      "says": "a use key held down lifts the bow or lays it, never both",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
     },
     {

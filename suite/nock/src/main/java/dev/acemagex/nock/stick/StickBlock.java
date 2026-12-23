@@ -95,9 +95,10 @@ public final class StickBlock extends BaseEntityBlock {
             if (!stick.stillHeld(player) && (stick.held().isEmpty() ? carrying.isPresent() : lifting(player))) stick.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
+        if (stick.stillHeld(server)) return ItemInteractionResult.SUCCESS;
         if (!stick.held().isEmpty()) {
-            if (lifting(server)) take(server, stick);
-        } else if (carrying.isPresent() && !stick.stillHeld(server) && may(server, stick.getBlockPos(), TouchKind.INSERT)) {
+            if (lifting(server) && take(server, stick)) stick.pressed(server);
+        } else if (carrying.isPresent() && may(server, stick.getBlockPos(), TouchKind.INSERT)) {
             final ItemStack bow = server.getItemInHand(carrying.get());
             stick.lay(bow);
             bow.shrink(1);
@@ -138,22 +139,30 @@ public final class StickBlock extends BaseEntityBlock {
         if (state.is(NockBlocks.TILLERING_STICK) && stick(e.getLevel(), state, e.getPos()).filter(s -> !s.held().isEmpty()).isPresent()) e.setCanceled(true);
     }
 
-    /** Lifts the bow into the main hand, which {@link #lifting} found empty; while somebody draws it, it stays (server). */
-    static void take(final ServerPlayer player, final StickEntity stick) {
-        if (stick.held().isEmpty() || stick.stillHeld(player) || !may(player, stick.getBlockPos(), TouchKind.EXTRACT)) return;
+    /** Lifts the bow into the main hand, which {@link #lifting} found empty; while somebody draws it, it stays (server). Whether it was lifted. */
+    static boolean take(final ServerPlayer player, final StickEntity stick) {
+        if (stick.held().isEmpty() || !may(player, stick.getBlockPos(), TouchKind.EXTRACT)) return false;
         if (stick.pull().isPresent()) {
             stick.say(Word.BUSY, 0);
-            return;
+            return false;
         }
         final ItemStack out = stick.lifted();
         stick.clear();
-        stick.pressed(player);
         player.setItemInHand(InteractionHand.MAIN_HAND, out);
+        return true;
     }
 
-    /** Whether this player may touch the stick so; when not, they are told why. */
+    /**
+     * Whether this player may touch the stick so; when not, they are told why. The game's own rules first (spawn protection, the
+     * border, adventure mode), which Heddle asks only of breaking and placing; then whoever registered a guard with Heddle.
+     */
     static boolean may(final ServerPlayer player, final BlockPos foot, final TouchKind kind) {
-        final Verdict v = HeddleApi.actions().mayTouch(new TouchActor.Player(player), (ServerLevel) player.level(), foot, kind, ASKER);
+        final ServerLevel level = player.serverLevel();
+        if (!level.mayInteract(player, foot) || !player.mayBuild()) {
+            say(player, Component.translatable("nock.not_here"));
+            return false;
+        }
+        final Verdict v = HeddleApi.actions().mayTouch(new TouchActor.Player(player), level, foot, kind, ASKER);
         v.reason().ifPresent(why -> say(player, why));
         return v.passed();
     }
