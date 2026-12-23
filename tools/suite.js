@@ -166,8 +166,8 @@ const SUITE_MODS = [
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Haft and Helm: tools of parts that wear and are mended by hand. Held out of the game until the author tries its test tools.
+  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its test tools first' },
   // Helve: being built, held out of the game until a player can use it.
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
@@ -1271,7 +1271,7 @@ const FIXTURE_MOD = {
 const BESIDE_SUITE = ['prototypes/gases/traces/data', 'minecraft/kubejs/data'];
 
 // Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169), and
-// BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails and says so.
+// BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails or is skipped, and says so.
 function copySuite(suiteDir, dir) {
   const beside = path.resolve(dir, '..');
   if (beside === path.resolve(os.tmpdir())) throw new Error(`copySuite: ${dir} needs a folder of its own around it, because ${BESIDE_SUITE.join(', ')} goes next to it`);
