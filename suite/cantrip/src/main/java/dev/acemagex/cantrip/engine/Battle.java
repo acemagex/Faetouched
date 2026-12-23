@@ -741,9 +741,9 @@ public final class Battle {
         final boolean broke = breaks.fill(target.id(), Breaks.fills(landed, onWeakness, s().breaks().weaknessFill()), rule, now());
         // Where the creature stands, not the hit's impact: an area's is its centre, and a break is each creature's own.
         final Optional<Vec3> at = Optional.of(target.position());
-        if (broke || !breaks.broken(target.id(), now())) showFill(target, rule.size());
+        if (broke || !breaks.broken(target.id(), now())) showFill(target, rule.size(), record);
         if (broke) {
-            defs.breakDisplay().flatMap(Defs.BreakDisplay::onBreak).ifPresent(o -> host.outcome(o, host.of(target)));
+            defs.breakDisplay().flatMap(Defs.BreakDisplay::onBreak).ifPresent(o -> run(o, target, record));
             fire(new Event(Model.EventKind.BREAK, record, Optional.of(record.caster()), Optional.of(target.id()), at, Optional.empty(),
                     Event.Fields.NONE.of(element).with(Event.WEAPON, weapon)));
         }
@@ -767,10 +767,10 @@ public final class Battle {
         for (final Consumer<Admitted> l : actionListeners) l.accept(new Admitted(under, action, Optional.empty(), true, Optional.of(target.id())));
     }
 
-    private void showFill(final Combatant c, final int size) {
+    private void showFill(final Combatant c, final int size, final CastRecord record) {
         if (defs.breakDisplay().isEmpty()) return;
         final int step = breaks.crossed(c.id(), size, defs.breakDisplay().get().steps());
-        if (step >= 0) defs.breakDisplay().get().onFill().ifPresent(o -> host.outcome(o, host.of(c, BREAK_STEP, step)));
+        if (step >= 0) defs.breakDisplay().get().onFill().ifPresent(o -> run(o, host.of(c, BREAK_STEP, step), record));
     }
 
     /** Ends a creature's break if its window has run out. Asked at each hit too, so a hit never meets a window that is over. */
@@ -1206,6 +1206,53 @@ public final class Battle {
         return true;
     }
 
+    /** The record whose outcome runs now, if one does: what the outcome gives belongs to its chain. */
+    private Optional<CastRecord> running = Optional.empty();
+
+    /** Runs a pack's outcome on a combatant, for what this record did. */
+    private void run(final Outcome o, final Combatant on, final CastRecord record) {
+        run(o, host.of(on), record);
+    }
+
+    private void run(final Outcome o, final RuleContext ctx, final CastRecord record) {
+        final Optional<CastRecord> before = running;
+        running = Optional.of(record);
+        try {
+            host.outcome(o, ctx);
+        } finally {
+            running = before;
+        }
+    }
+
+    /**
+     * Gives a status for a rule ({@code cantrip:give_status}), by the rules a spell's meets: none past {@code max_depth}, and a
+     * hold takes on nobody spared, held or clear. One given inside a chain is the chain's, one deeper than what gave it, so a
+     * status that gives itself ends; else it is the source's, or its bearer's own with none. Whether it was given.
+     *
+     * @param source the player the rule names as its actor
+     */
+    public boolean give(final Combatant c, final ResourceLocation status, final Optional<UUID> source) {
+        final Defs.Status d = defs.statuses().get(status);
+        if (d == null || !c.alive()) return false;
+        final CastRecord record = running.map(r -> r.deeper(id())).orElseGet(() -> CastRecord.reactive(id(), source.orElse(c.id())));
+        if (record.depth() > s().maxDepth()) return refuse(record.caster(), Instruments.Drop.DEPTH);
+        if (!d.groups().isEmpty() && c.spared()) {
+            instruments.drop(Instruments.Drop.SPARED);
+            return false;
+        }
+        if (!d.groups().isEmpty() && heldOrClear(c.id(), d.groups())) {
+            instruments.drop(Instruments.Drop.CONTROL);
+            return false;
+        }
+        apply(c, d, record, d.duration());
+        return true;
+    }
+
+    /** Whether a creature is broken now ({@code cantrip:broken}): never one this battle has no meter of, nor a player. */
+    public boolean broken(final UUID who) {
+        return breaks.broken(who, now());
+    }
+
     /** A player is here: their staff recharges from now on, whether or not they have cast. */
     public void present(final UUID player) {
         knownCasters.add(player);
@@ -1367,7 +1414,12 @@ public final class Battle {
                         .keyBase("pulse|" + due.record().castId() + "|" + due.status()).window(p.every()).runNode();
             }
         }
-        for (final Statuses.Change c : statuses.expire(now)) {
+        final List<Statuses.Change> changes = statuses.expire(now);
+        for (final Statuses.Change c : changes) {                                             // all that end now are over before the first of their outcomes runs
+            final Defs.Status d = defs.statuses().get(c.status());
+            if (d != null && c.after() == 0) gone(d, c.who(), c.record(), "ran_out");
+        }
+        for (final Statuses.Change c : changes) {
             final Defs.Status d = defs.statuses().get(c.status());
             if (d == null) {                                                              // its file went in a reload: no outcome, no event, but what mirrors it is told
                 if (c.after() == 0) tellEnded(c.who(), c.status());
@@ -1375,17 +1427,17 @@ public final class Battle {
             }
             final Optional<Combatant> who = arena.get(c.who());
             if (c.after() == 0) {
-                ended(d, c.who(), c.record(), "ran_out");
+                afterEnd(d, c.who(), c.record(), "ran_out");
                 continue;
             }
-            d.show().change().ifPresent(o -> who.ifPresent(w -> host.outcome(o, host.of(w))));
+            d.show().change().ifPresent(o -> who.ifPresent(w -> run(o, w, c.record())));
             tell(c.who(), c.status());
         }
         for (final UUID who : breaks.tracked()) {
             final Optional<Combatant> c = arena.get(who);
             if (c.isEmpty()) continue;
             settleBreak(c.get());
-            if (breaks.decayed(who, s().breaks().decay(), now)) showFill(c.get(), breakRule(c.get()).size());
+            if (breaks.decayed(who, s().breaks().decay(), now)) showFill(c.get(), breakRule(c.get()).size(), CastRecord.reactive(id(), who));
         }
         for (final Zone z : List.copyOf(zones)) {
             if (now >= z.nextPulse && now <= z.endsAt) {                                  // a pulse at the end tick counts: 160 ticks of 20 are 8 pulses
@@ -1448,7 +1500,7 @@ public final class Battle {
             final Defs.Status clarity = group == null ? null : defs.statuses().get(group.clarity());
             if (clarity == null) continue;
             final Statuses.Applied a = statuses.apply(who, clarity, record, now(), clarityLasts(c.get(), g, clarity));
-            if (a.fresh()) clarity.show().start().ifPresent(o -> host.outcome(o, host.of(c.get())));
+            if (a.fresh()) clarity.show().start().ifPresent(o -> run(o, c.get(), record));
             if (a.changed()) tell(who, clarity.id());
         }
     }
@@ -1472,8 +1524,8 @@ public final class Battle {
         if (replaced) ended(d, t, held.get().oldest().record(), "replaced");
         tell(t, d.id());
         touch(t, record.caster());
-        if (a.fresh() || replaced) d.show().start().ifPresent(o -> host.outcome(o, host.of(who)));
-        else if (a.before() != a.after()) d.show().change().ifPresent(o -> host.outcome(o, host.of(who)));
+        if (a.fresh() || replaced) d.show().start().ifPresent(o -> run(o, who, record));
+        else if (a.before() != a.after()) d.show().change().ifPresent(o -> run(o, who, record));
         if (!d.controls().blocks().isEmpty()) return;                                     // clarity fires no event, whoever puts it on
         fire(new Event(Model.EventKind.STATUS_APPLIED, record, Optional.of(record.caster()), Optional.of(t), Optional.of(who.position()), Optional.empty(),
                 new Event.Fields(Optional.empty(), Optional.of(d.id()), Optional.of(a.fresh()), false, Optional.empty(), 0, 0, 0, a.after(),
@@ -1483,10 +1535,19 @@ public final class Battle {
     /** A status gone from a combatant: its show outcome's end, STATUS_ENDED with the reason (ran_out, removed, death,
      *  replaced), and a hold's clarity, which a death does not give. Clarity itself ends without an event. */
     private void ended(final Defs.Status d, final UUID who, final CastRecord record, final String reason) {
-        final Optional<Combatant> c = arena.get(who);
-        d.show().end().ifPresent(o -> c.ifPresent(w -> host.outcome(o, host.of(w))));
+        gone(d, who, record, reason);
+        afterEnd(d, who, record, reason);
+    }
+
+    /** The first half of an end: it is told, and clarity is on, before any outcome could give a hold again. */
+    private void gone(final Defs.Status d, final UUID who, final CastRecord record, final String reason) {
         if (!reason.equals("replaced")) tellEnded(who, d.id());
         if (!reason.equals("death")) giveClarity(d, who, record);
+    }
+
+    private void afterEnd(final Defs.Status d, final UUID who, final CastRecord record, final String reason) {
+        final Optional<Combatant> c = arena.get(who);
+        d.show().end().ifPresent(o -> c.ifPresent(w -> run(o, w, record)));
         if (!d.controls().blocks().isEmpty()) return;
         fire(new Event(Model.EventKind.STATUS_ENDED, record, Optional.of(record.caster()), Optional.of(who), c.map(Combatant::position),
                 Optional.empty(), new Event.Fields(Optional.empty(), Optional.of(d.id()), Optional.empty(), false, Optional.empty(), 0, 0, 0, 0,
@@ -1798,7 +1859,7 @@ public final class Battle {
 
         @Override
         public void outcome(final Outcome o, final UUID subject) {
-            arena.get(subject).ifPresent(c -> host.outcome(o, host.of(c)));
+            arena.get(subject).ifPresent(c -> run(o, c, record));
         }
 
         @Override
