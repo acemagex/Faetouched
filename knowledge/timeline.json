@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 102,
+  "count": 104,
   "entries": [
     {
       "id": "0011-fae-and-fantasy-mobs",
@@ -14,6 +14,30 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
       "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
+    },
+    {
+      "id": "fan",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Helve's Fan and One-Player Surfaces",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/fan.md",
+      "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both."
+    },
+    {
+      "id": "garden-fan",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "The Garden's Fans and Seed Sockets",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/garden-fan.md",
+      "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold."
     },
     {
       "id": "catalog-and-simulation",

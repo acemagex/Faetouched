@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "order": 30,
+  "gas": "effluvia_test:rising",
+  "with": [
+    {
+      "block": "minecraft:furnace",
+      "state": {
+        "litt": true
+      }
+    }
+  ],
+  "consume": 1,
+  "result": {
+    "fluid": "minecraft:empty",
+    "at": "partner"
+  },
+  "burst": {
+    "particle": "minecraft:dust"
+  }
+}

@@ -3,7 +3,7 @@ type: Status
 title: Now
 summary: Executive snapshot of Faetouched's current focus; live task tracking lives on GitHub Issues and the Project board.
 status: active
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T04:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:39:33Z }
 ---
 
 # Current Focus
@@ -13,7 +13,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T04:00:00Z }
 
 ## Active Pillars
 
-- **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. In parallel build since 2026-12-22, on the author's go for all paused suite work: shared Heddle and Qualia services, Effluvia's Java gas engine (beside the live KubeJS one, not switched on), Instinct ([#45](https://github.com/acemagex/Faetouched/issues/45)), and the five hand crafts ([#51](https://github.com/acemagex/Faetouched/issues/51)–[#55](https://github.com/acemagex/Faetouched/issues/55)). Next: Cantrip segments 5–7, Trellis client visuals, Haft and Helm's wear slice, and Hand and Hearth's gas-free parts.
+- **Performance (first, the author's call, 2026-12-23):** gameplay must run without hitches, worst when moving into new land. A session measures, diagnoses and reports; solutions are researched and chosen only after that. Hitches per minute are the measure, not average frame rate.
+- **Systems Suite (`suite/`):** Nine NeoForge 1.21.1 mods in the game (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`, `instinct`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. In parallel build since 2026-12-22, on the author's go for all paused suite work: shared Heddle and Qualia services, Effluvia's Java gas engine (beside the live KubeJS one, not switched on), Instinct ([#45](https://github.com/acemagex/Faetouched/issues/45)), and the five hand crafts ([#51](https://github.com/acemagex/Faetouched/issues/51)–[#55](https://github.com/acemagex/Faetouched/issues/55)). Smithing (`anneal`), parts worked by hand in the world (`helve`) and tools that wear (`haftandhelm`) are built and on their way into the game. Next: Cantrip segments 5–7 and Hand and Hearth's gas-free parts.
 - **Pack Content (`minecraft/`):** Gases ([gameplay/gases/index.md](/gameplay/gases/index.md)), biomes & structure remapping ([0012](/decisions/0012-disabling-biomes.md), [0016](/decisions/0016-structure-keep-list.md)), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` archived for fresh PR).
 - **Project Infrastructure & Knowledge v2 Rollout (Complete):** Cross-platform `tools/verify.js` (`11/11` checks including `check-knowledge-v2.js` and `check-mods.js`), Linux GitHub Actions CI, public GitHub Pages Docs Portal, and Knowledge v2 Waves 1–6 complete across every live domain (`36 → 0` grandfathered, `0` strict check-docs warnings).
 - **Visualizer Rework (Upcoming):** Local React/Vite pack explorer (`visualizer/`) scheduled for rework separately from the public Docs Portal.

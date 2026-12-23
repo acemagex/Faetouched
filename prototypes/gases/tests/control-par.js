@@ -12,15 +12,23 @@
 // K1 engine, filters and rig layout, before the table mutant; r39-after-r37 is built from the startup text.
 // builder-qg4 (quest-gas slice 4): the 36 in rig-no-pair's expectation became 40; the slice 4 mutants are in mutants-qg4.js.
 // builder-qg5 (quest-gas slice 5): the rig counts follow the gear section (157 to 164 chambers); the slice 5 mutants are in mutants-qg5.js.
-// Usage: node control-par.js <server script> <startup script>   (SEED is passed through to the test)
-//   ONLY=<prefix>[,...]  just the mutants whose names start with these (while iterating; no start window up to 40)
-//   WORKERS=<n>          the full worker count (default: cores - 2); more than 40 mutants opens the author's start
-//                        window (tools/cpu-gate.js) and waits for a mouse click; exit 3 = Not now, nothing ran
-//   CONTROL_REQUESTER    who asked, shown in the window
+// Usage: node control-par.js <server script> <startup script> [--wait <min>]   (SEED is passed through to the test)
+//   ONLY=<prefix>[,...]  just the mutants whose names start with these (while iterating; up to 40 run at once, no queue)
+//   WORKERS=<n>          the worker count (default: cores - 2)
+//   CONTROL_REQUESTER    who asked, shown in the queue
+// More than 40 mutants wait their turn for the whole computer (tools/whole-run.js), up to --wait minutes (default 480),
+// never start while the game runs, and give the computer back at the end. Nobody has to approve (the author, 2026-12-23).
+// Exit 0: all caught. 1: some not caught. 2: could not run as asked. 3: its turn never came, nothing ran. 4: it began
+// and ended without a verdict (stopped, crashed or out of time).
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
-const [serverPath, startupPath] = process.argv.slice(2)
+const ARGS = process.argv.slice(2)
+const option = (name, fallback) => { const i = ARGS.indexOf(name); return i < 0 ? fallback : ARGS.splice(i, 2)[1] }
+const WAIT = Number(option('--wait', 480))
+const SCRATCH = option('--scratch') // the queue's folder, for tools/test-whole-run.js
+if (!(WAIT >= 0)) { console.log('CONTROL ERROR: --wait is a number of minutes, 0 or more'); process.exit(2) }
+const [serverPath, startupPath] = ARGS
 const src = fs.readFileSync(serverPath, 'utf8')
 const usrc = fs.readFileSync(startupPath, 'utf8')
 const dir = path.join(__dirname, 'mutants')
@@ -321,16 +329,16 @@ if (process.env.ONLY) {
   mutants.splice(0, mutants.length, ...kept)
 }
 const { spawn } = require('child_process')
-// Workers: 14 of this machine's 16 cores by default (WORKERS overrides). A run of more than GATE_ABOVE mutants is a
-// heavy run: it opens the author's start window (tools/cpu-gate.js) and waits for a click: Start now (all workers),
-// Start light (4: the machine stays usable) or Not now (nothing runs). There is no switch to skip the window.
-const FULL_WORKERS = Math.max(1, Math.floor(Number(process.env.WORKERS || require('os').cpus().length - 2)) || 1)
-const LIGHT_WORKERS = 4
-const GATE_ABOVE = 40
+// Workers: 14 of this machine's 16 cores by default (WORKERS overrides). A run of more than QUEUE_ABOVE mutants is a
+// heavy run and takes its turn for the whole computer.
+const WORKERS = Math.min(mutants.length, Math.max(1, Math.floor(Number(process.env.WORKERS || require('os').cpus().length - 2)) || 1))
+const QUEUE_ABOVE = 40
 const SECS_PER_RUN = 46 // one sim-test5 run, measured 2026-11-21 (705 checks)
-let WORKERS = Math.min(FULL_WORKERS, mutants.length)
-const gate = require('../../../tools/cpu-gate.js')
-const GATE_TITLE = 'Faetouched: gas control'
+// Runs in parallel stop scaling at about 9 at once on this 16-core machine (2026-11-21: 498 mutants took 60 min at 6
+// workers, 533 took 45 min at 12).
+const EFFECTIVE_CAP = 9
+const turn = require('../../../tools/whole-run.js')
+const running = new Set()
 function runOne(m) {
   return new Promise(resolve => {
     const am = m.asset ? prepareAsset(m, dir, serverPath) : null
@@ -342,9 +350,11 @@ function runOne(m) {
     if (!am) fs.writeFileSync(file, base.split(m.from).join(m.to))
     const args = am || spec ? [path.join(__dirname, 'sim-test5.js'), serverPath, startupPath] : m.file === 'startup' ? [path.join(__dirname, 'sim-test5.js'), serverPath, file] : [path.join(__dirname, 'sim-test5.js'), file, startupPath]
     const p = spawn(process.execPath, args, { env: am ? Object.assign({}, process.env, { ASSETS_ROOT: am.root }) : spec ? Object.assign({}, process.env, { MBD2_VENT_SPEC: file }) : process.env })
+    running.add(p)
     let out = '', err = ''
     p.stdout.on('data', d => { out += d }); p.stderr.on('data', d => { err += d })
     p.on('close', code => {
+      running.delete(p)
       const fails = out.split(/\r?\n/).filter(l => l.startsWith('FAIL ')).map(l => l.slice(5))
       const missing = m.expect.filter(e => !fails.some(f => f.startsWith(e)))
       const caught = code !== 0 && missing.length === 0
@@ -359,19 +369,18 @@ function runOne(m) {
 ;(async () => {
   // An empty list (LAST=0, a negative LAST) would otherwise report "all 0 mutants caught": a false pass.
   if (!mutants.length) { console.log('CONTROL ERROR: no mutants to run'); process.exit(2) }
-  const heavy = mutants.length > GATE_ABOVE
-  let startedAt = Date.now()
-  if (heavy) {
-    const choice = await gate.ask({
-      title: GATE_TITLE,
-      what: 'The gas stub control is ready to run: ' + mutants.length + ' broken copies of the gas scripts, each checked by the stub test' + (process.env.ONLY ? ' (ONLY=' + process.env.ONLY + ')' : ''),
-      requester: process.env.CONTROL_REQUESTER || 'a Claude session',
-      items: mutants.length, secsPerItem: SECS_PER_RUN, fullWorkers: FULL_WORKERS, lightWorkers: Math.min(LIGHT_WORKERS, FULL_WORKERS)
+  if (mutants.length > QUEUE_ABOVE && !turn.inTurn()) {
+    const estimate = Math.ceil(mutants.length * SECS_PER_RUN / Math.min(WORKERS, EFFECTIVE_CAP) / 60)
+    if (estimate > turn.MAX_MINUTES) { console.log('CONTROL ERROR: about ' + estimate + ' minutes on ' + WORKERS + ' worker(s), and a turn has at most ' + turn.MAX_MINUTES + ': raise WORKERS, or split the run with ONLY'); process.exit(2) }
+    process.exitCode = await turn.runInTurn({
+      script: __filename, args: process.argv.slice(2), wait: WAIT, scratch: SCRATCH,
+      what: 'gas stub control, ' + mutants.length + ' mutants' + (process.env.CONTROL_REQUESTER ? ', for ' + process.env.CONTROL_REQUESTER : ''),
+      minutes: Math.ceil(estimate * 1.5) + 5,
+      verdict: /^CONTROL: (all \d+ mutants caught|\d+ mutant\(s\) not caught)$/m
     })
-    if (!choice) { console.log('CONTROL NOT STARTED: the author chose Not now (or the start window could not be shown); nothing ran'); process.exit(3) }
-    WORKERS = Math.min(choice.workers, mutants.length)
-    startedAt = Date.now()
+    return
   }
+  turn.endWithStarter(() => { for (const p of running) p.kill() })
   console.log('control: ' + mutants.length + ' mutants on ' + WORKERS + ' workers')
   const results = new Array(mutants.length)
   let next = 0
@@ -381,6 +390,5 @@ function runOne(m) {
   for (const r of results) { console.log(r.text); bad += r.bad }
   const summary = bad ? 'CONTROL: ' + bad + ' mutant(s) not caught' : 'CONTROL: all ' + mutants.length + ' mutants caught'
   console.log(summary)
-  if (heavy) await gate.done({ title: GATE_TITLE, message: (bad ? bad + ' of ' + mutants.length + ' mutants not caught.' : 'all ' + mutants.length + ' mutants caught.'), startedAt })
-  process.exit(bad ? 1 : 0)
+  process.exitCode = bad ? 1 : 0 // not process.exit: it can cut off the output above
 })()

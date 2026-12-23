@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effluvia sensor file",
+  "description": "A block that reads the gas lying against it. File: data/<namespace>/effluvia/sensor/<path>.json, read on every data load (suite/effluvia/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "block",
+    "gases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "block": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The block that reads."
+    },
+    "gases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "description": "Any of these counts."
+    },
+    "faces": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "up",
+          "down",
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "description": "The faces read. Without it all six."
+    },
+    "min_layers": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 1,
+      "description": "Layers a face's cell needs to count."
+    },
+    "min_faces": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "default": 1,
+      "description": "Faces that must count, at most as many as are read."
+    },
+    "spend": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 48,
+      "default": 0,
+      "description": "Layers a reading that is met takes, fullest cell first, at most 8 for each face read. With fewer there it is not met."
+    },
+    "every": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 1000000,
+      "default": 20,
+      "description": "Ticks between two readings."
+    },
+    "property": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "A true-or-false property of the block that shows the reading."
+    }
+  }
+}
