@@ -16,7 +16,7 @@
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
 // so two runs never share one. Pack slots pack-1 to pack-3 (runs and hold; the author's cap in <scratch>/settings.json,
-// written by `slots --pack-slots N`), and one bare slot (bare runs, a 2 GB heap unless --memory). A run that finds no
+// written by `slots --pack-slots N`), and two bare slots (bare runs, a 2 GB heap unless --memory). A run that finds no
 // free slot, or not enough memory for a new server (the rule and its numbers are at the top of headless-slots.js),
 // waits its turn, oldest first, and says who holds the slots; --wait <min> (default 60) bounds the wait, --no-wait
 // fails at once (exit 2). The game check below is unchanged: no server starts while the game runs, and it is made
@@ -51,7 +51,8 @@
 //
 // Options (all commands):
 //   --scratch <dir>   where the server lives (default: ~/faetouched-headless)
-//   --wait <min>      run, bare and hold: wait up to this long for a slot (default 60; hold: 0); --no-wait: fail at once
+//   --wait <min>      run, bare and hold: wait up to this long for a slot (default 60; hold: 0); --no-wait: fail at once.
+//                     run and bare: --wait given also waits, up to as long again, for the game to be closed
 //   --pack <dir>      the pack folder to test (default: the folder above tools/; for hold, the instance --mods is in)
 //   --mods <dir>      the jars (default: <pack>/minecraft/mods); a worktree has none
 //   --tier full|test|light   which of the playbook's drop lists to apply (default test)
@@ -1018,7 +1019,23 @@ function checkNoClient(opts) {
   const instance = path.resolve(opts.mods, '..', '..');
   const found = findClientProcesses(procs, [...new Set([opts.pack, instance])]);
   if (found.length) {
-    throw new Error(`a Minecraft client seems to be running (pid ${found.map((p) => p.pid).join(', ')}): memory is tight, so close it first, or pass --allow-client`);
+    throw Object.assign(new Error(`a Minecraft client seems to be running (pid ${found.map((p) => p.pid).join(', ')}): memory is tight, so close it first, or pass --allow-client`), { clientOpen: true });
+  }
+}
+
+// A run or bare run given --wait also waits, up to that long, for the game to be closed (INF-4). Without --wait it
+// stops at once. deps (tests): check, now, sleep, log.
+async function waitForNoClient(opts, deps = {}) {
+  const now = deps.now || Date.now;
+  const until = now() + (opts.wait || 0) * 60000;
+  for (let said = false; ; said = true) {
+    try {
+      return (deps.check || checkNoClient)(opts);
+    } catch (e) {
+      if (!e.clientOpen || now() >= until) throw e;
+      if (!said) (deps.log || console.error)(`waiting for the game to be closed (up to ${opts.wait} min): ${e.message}`);
+      await (deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms))))(30000);
+    }
   }
 }
 
@@ -1975,7 +1992,7 @@ async function runCommand(opts) {
   }
   const commands = opts.commands ? parseCommands(fs.readFileSync(opts.commands, 'utf8')) : opts.testWorld ? testWorldCommands(opts.testWorld) : null;
   if (opts.overlay) readConfigEdits(opts.overlay); // a bad config-edits.json stops the run before anything is deleted
-  checkNoClient(opts);
+  await waitForNoClient(opts);
   const java = findJava(opts);
   const selection = loadSelection(opts);
   opts.pins = findPins(opts);
@@ -2043,7 +2060,7 @@ async function runBare(opts) {
   if (!opts.acceptEula && !/^eula=true/m.test(fs.existsSync(eula) ? fs.readFileSync(eula, 'utf8') : '')) {
     throw new Error('a dedicated server only starts once the Minecraft EULA (https://aka.ms/MinecraftEULA) is accepted: run with --accept-eula if you agree to it');
   }
-  checkNoClient(opts);
+  await waitForNoClient(opts);
   const java = findJava(opts);
   const metas = opts.extraMods.map((p) => readJarMeta(p));
   // Read before a slot is taken, so a bad file stops the run at once (B-169).
@@ -2059,7 +2076,7 @@ async function runBare(opts) {
 
 async function bareInSlot(opts, versions, java, metas, commands = null, then = null) {
   const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  const runDir = path.join(opts.scratch, 'runs', `${stamp.replace(/:/g, '')}-bare`);
+  const runDir = path.join(opts.scratch, 'runs', `${stamp.replace(/:/g, '')}-${opts.slot.slot}`);
   fs.mkdirSync(runDir, { recursive: true });
   const server = serverDir(opts);
   for (const f of FRESH) removeInScratch(opts, path.join(server, f));
@@ -2761,4 +2778,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
+module.exports = { waitForNoClient, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };

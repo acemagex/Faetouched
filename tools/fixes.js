@@ -27,6 +27,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const jar = require('./jar.js');
+const { withBuildSlot } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIXES = path.join(ROOT, 'fixes');
@@ -152,9 +153,10 @@ function gradle(jdk, args) {
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, ...args];
   const env = { ...process.env, JAVA_HOME: jdk.home };
   // A .bat needs cmd.exe; every part is quoted so paths with spaces survive (/s strips only the outer pair).
-  const r = process.platform === 'win32'
+  // one of the machine's build slots (tools/headless-slots.js), waited for
+  const r = withBuildSlot(`gradle in ${FIXES}`, () => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: FIXES, stdio: 'inherit', env, windowsVerbatimArguments: true })
-    : spawnSync(wrapper, all, { cwd: FIXES, stdio: 'inherit', env });
+    : spawnSync(wrapper, all, { cwd: FIXES, stdio: 'inherit', env }));
   if (r.status !== 0) throw Object.assign(new Error(`gradle ${args.join(' ')} failed (exit ${r.status})`), { exit: 1 });
 }
 

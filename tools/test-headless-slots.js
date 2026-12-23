@@ -66,7 +66,7 @@ function writeLock(scratch, slot, lock) {
     assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [grown('pack-1')], unmanaged: [], freeGb: 15, totalGb: 31.1 }).ok, true);
     const v = s.memoryVerdict({ reserveGb: 7.5, locks: [young('pack-1')], unmanaged: [], freeGb: 15, totalGb: 31.1 });
     assert.strictEqual(v.ok, false);
-    assert.match(v.why, /15\.0 GB free, 7\.0 GB of it still to be taken by servers already running or starting/);
+    assert.match(v.why, /15\.0 GB free, 7\.0 GB of it still to be taken by servers and builds already running or starting/);
     // The same holds for an older copy's server, by the memory its process holds.
     assert.strictEqual(s.memoryVerdict({ reserveGb: 7.5, locks: [], unmanaged: [{ pid: 5, reserveGb: 7.5, heldGb: 0.5 }], freeGb: 15, totalGb: 31.1 }).ok, false);
     // Control: too little free memory.
@@ -122,10 +122,11 @@ function writeLock(scratch, slot, lock) {
   await test('a held slot: --no-wait fails at once naming the holder; the wait gives up at its timeout', async () => {
     const scratch = tmp();
     writeLock(scratch, 'bare', { toolPid: 4242, what: 'run --bare heddle.jar' });
+    writeLock(scratch, 'bare-2', { toolPid: 4242, what: 'run --bare qualia.jar' });
     const procs = () => [me, { pid: 4242, name: 'node.exe', cmd: TOOL }];
     const c = fakeClock();
     const deps = Object.assign({ processes: procs, now: c.now, sleep: c.sleep, log: quiet }, roomy);
-    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps), /no bare slot now \(--no-wait\): every bare slot is taken \(bare: run by pid 4242 .*run --bare heddle\.jar/);
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps), /no bare slot now \(--no-wait\): every bare slot is taken \(.*bare: run by pid 4242 .*run --bare heddle\.jar/);
     assert.strictEqual(c.sleeps, 0);
     const said = [];
     await assert.rejects(s.acquireSlot({ scratch, wait: 1 }, { kind: 'bare', command: 'run', heapGb: 2 }, Object.assign({}, deps, { log: (x) => said.push(x) })), /gave up waiting for a bare slot after 1 min/);
@@ -198,6 +199,85 @@ function writeLock(scratch, slot, lock) {
     hb.release();
     // Processes that can't be listed: refused, never taken as "nothing runs".
     await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, Object.assign({}, deps, { processes: () => { throw new Error('Get-CimInstance failed'); } })), /Get-CimInstance failed/);
+  });
+
+  await test('two bare runs hold two slots with ports of their own; a third waits', async () => {
+    const scratch = tmp();
+    const deps = Object.assign({ processes: () => [me], log: quiet }, roomy);
+    const want = { kind: 'bare', command: 'run', heapGb: 2 };
+    const a = await s.acquireSlot({ scratch, noWait: true }, want, deps);
+    const b = await s.acquireSlot({ scratch, noWait: true }, want, deps);
+    assert.deepStrictEqual([a.slot, b.slot], ['bare', 'bare-2']);
+    assert.notStrictEqual(a.server, b.server);
+    const ports = Object.values(s.SLOT_PORTS);
+    assert.strictEqual(new Set(ports).size, ports.length);
+    assert.ok(!ports.includes(25565) && !ports.includes(25575), 'not the game\'s own port or its rcon port');
+    await assert.rejects(s.acquireSlot({ scratch, noWait: true }, want, deps), /every bare slot is taken/);
+    a.release();
+    b.release();
+  });
+
+  // ---- build slots (INF-4)
+  const BUILD = 'node C:/x/tools/suite.js check';
+  const build = { kind: 'build', command: 'build', reserveGb: s.BUILD_RESERVE_GB, keepFreeGb: s.BUILD_KEEP_FREE_GB, tool: 'suite.js', what: 'gradle build' };
+  const builder = { pid: process.pid, name: 'node.exe', cmd: BUILD };
+
+  await test('builds: three at most, each lock kept while its own tool runs and dropped after', () => {
+    const scratch = tmp();
+    const deps = Object.assign({ processes: () => [builder], log: quiet }, roomy);
+    const held = [1, 2, 3].map(() => s.acquireSlotSync({ scratch, noWait: true }, build, deps));
+    assert.deepStrictEqual(held.map((h) => h.slot), s.BUILD_SLOTS);
+    assert.throws(() => s.acquireSlotSync({ scratch, noWait: true }, build, deps), /every build slot is taken/);
+    for (const h of held) backdate(h.lockFile);
+    assert.strictEqual(s.liveLocks(scratch, [builder], quiet).length, 3);
+    // The pid now runs another script: the build is over.
+    assert.strictEqual(s.liveLocks(scratch, [{ ...builder, cmd: 'node C:/x/other.js' }], quiet).length, 0);
+  });
+
+  await test('builds and servers share one memory rule', async () => {
+    const at = (freeGb, scratch = tmp()) => ({ scratch, deps: Object.assign({}, roomy, { processes: () => [builder, { ...me, pid: 4242 }], log: quiet, freemem: () => freeGb }) });
+    const low = at(4.4);
+    assert.throws(() => s.acquireSlotSync({ scratch: low.scratch, noWait: true }, build, low.deps), /memory: 4\.4 GB free: a 2\.5 GB build wants 4\.5 GB \(2\.0 GB left over\)/);
+    // The control: a tenth more and it starts. Then a second one may not count on the memory the first has yet to take.
+    const enough = at(4.5);
+    s.acquireSlotSync({ scratch: enough.scratch, noWait: true }, build, enough.deps).release();
+    const two = at(6.9);
+    const first = s.acquireSlotSync({ scratch: two.scratch, noWait: true }, build, two.deps);
+    assert.throws(() => s.acquireSlotSync({ scratch: two.scratch, noWait: true }, build, two.deps), /2\.5 GB of it still to be taken by servers and builds/);
+    first.release();
+    // A starting server's growth holds a build back, and a starting build's holds a server back.
+    const server = at(11);
+    writeLock(server.scratch, 'pack-1', { toolPid: 4242 });
+    assert.throws(() => s.acquireSlotSync({ scratch: server.scratch, noWait: true }, build, server.deps), /7\.5 GB of it still to be taken/);
+    const other = at(13);
+    const b = s.acquireSlotSync({ scratch: other.scratch, noWait: true }, build, other.deps);
+    await assert.rejects(s.acquireSlot({ scratch: other.scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, other.deps), /2\.5 GB of it still to be taken/);
+    b.release();
+  });
+
+  await test('a build\'s memory is that of every Java under its tool, through cmd.exe', () => {
+    const procs = [{ pid: 1, ppid: 0, name: 'node.exe', memGb: 0.1 }, { pid: 4, ppid: 3, name: 'java.exe', memGb: 1 }, { pid: 3, ppid: 2, name: 'java.exe', memGb: 0.2 },
+      { pid: 2, ppid: 1, name: 'cmd.exe', memGb: 0.01 }, { pid: 9, ppid: 8, name: 'java.exe', memGb: 7 }];
+    assert.strictEqual(s.treeGb(procs, 1), 1.2);
+  });
+
+  await test('withBuildSlot: waits for memory, frees the slot after a failure, takes none inside another or without a test folder', () => {
+    const scratch = tmp();
+    const locks = () => (fs.existsSync(path.join(scratch, 'slots')) ? fs.readdirSync(path.join(scratch, 'slots')).filter((f) => f.endsWith('.lock.json')) : []);
+    const env = {};
+    let free = 1;
+    let slept = 0;
+    const self = { ...builder, cmd: 'node C:/x/tools/test-headless-slots.js' }; // withBuildSlot names the running script
+    const deps = { scratch, env, processes: () => [self], log: quiet, totalmem: () => 31, freemem: () => free, sleepSync: () => { slept++; free = 20; } };
+    // No marker: a clone where no test server was set up. Nothing is written.
+    assert.deepStrictEqual(s.withBuildSlot('x', () => locks(), deps), []);
+    assert.deepStrictEqual(fs.readdirSync(scratch), []);
+    fs.writeFileSync(path.join(scratch, '.faetouched-headless'), '');
+    const inside = s.withBuildSlot('x', () => [locks(), env.FAETOUCHED_BUILD_SLOT, s.withBuildSlot('y', () => locks(), deps)], deps);
+    assert.deepStrictEqual(inside, [['build-1.lock.json'], 'build-1', ['build-1.lock.json']]);
+    assert.strictEqual(slept, 1);
+    assert.throws(() => s.withBuildSlot('x', () => { throw new Error('gradle broke'); }, deps), /gradle broke/);
+    assert.deepStrictEqual([locks(), env], [[], {}]);
   });
 
   await test('a slot folder: libraries hard-linked (or copied) from the install, the EULA line carried, nothing redone', () => {
@@ -345,18 +425,31 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
     }
   });
   const holders = (r) => r.filter((x) => x.got).length;
+  // A scratch folder capped at one pack slot, so that every process wants the same one.
+  const onePack = () => {
+    const d = tmp();
+    s.writeSettings(d, 1);
+    return d;
+  };
 
-  await test('the race for one slot: of three processes started at the same moment, exactly one holds the bare slot (three rounds)', async () => {
+  await test('the race for the two bare slots: never two processes in one (three rounds)', async () => {
     for (let round = 0; round < 3; round++) {
-      const r = await race(tmp(), 'none', ['bare', 'bare', 'bare']);
+      const got = (await race(tmp(), 'none', ['bare', 'bare', 'bare'])).filter((x) => x.got).map((x) => x.got);
+      assert.ok(got.length >= 1 && got.length <= 2 && new Set(got).size === got.length, `round ${round}: ${got}`);
+    }
+  });
+
+  await test('the race for one slot: of three processes started at the same moment, exactly one holds the only slot (three rounds)', async () => {
+    for (let round = 0; round < 3; round++) {
+      const r = await race(onePack(), 'none', ['pack', 'pack', 'pack']);
       assert.strictEqual(holders(r), 1, `round ${round}: ${JSON.stringify(r)}`);
-      for (const x of r.filter((y) => y.err)) assert.match(x.err, /no bare slot now \(--no-wait\)/, JSON.stringify(r));
+      for (const x of r.filter((y) => y.err)) assert.match(x.err, /no pack slot now \(--no-wait\)/, JSON.stringify(r));
     }
   });
 
   await test('controls for one slot: with all three guards off it is double-booked; the exclusive create alone keeps it to one', async () => {
-    assert.ok(holders(await race(tmp(), 'mutex,queue,exclusive', ['bare', 'bare', 'bare'])) >= 2, 'with every guard off the slot should be double-booked');
-    assert.strictEqual(holders(await race(tmp(), 'mutex,queue', ['bare', 'bare', 'bare'])), 1, 'the lock file\'s exclusive create alone keeps one slot to one run');
+    assert.ok(holders(await race(onePack(), 'mutex,queue,exclusive', ['pack', 'pack', 'pack'])) >= 2, 'with every guard off the slot should be double-booked');
+    assert.strictEqual(holders(await race(onePack(), 'mutex,queue', ['pack', 'pack', 'pack'])), 1, 'the lock file\'s exclusive create alone keeps one slot to one run');
   });
 
   // The mutex's own job: two runs taking different slots (a pack slot and the bare slot) when memory has room for one
@@ -366,7 +459,7 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
     for (let round = 0; round < 2; round++) {
       const r = await race(tmp(), 'none', ['pack', 'bare'], 16.5);
       assert.strictEqual(holders(r), 1, `round ${round}: ${JSON.stringify(r)}`);
-      assert.match(r.find((x) => x.err).err, /memory: the headless servers would reserve 11\.0 GB, over the budget of 8\.5 GB/);
+      assert.match(r.find((x) => x.err).err, /memory: the headless servers and builds would reserve 11\.0 GB, over the budget of 8\.5 GB/);
     }
     assert.strictEqual(holders(await race(tmp(), 'mutex', ['pack', 'bare'], 16.5)), 2, 'with the mutex off both should pass the memory rule');
   });

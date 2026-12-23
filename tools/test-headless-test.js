@@ -1012,6 +1012,23 @@ function staleScratch() {
 }
 
 const runAsync = (async () => {
+  await testAsync('waitForNoClient: with --wait it waits for the game to close, without it stops at once; another error is not waited for (INF-4)', async () => {
+    const open = () => { throw Object.assign(new Error('a Minecraft client seems to be running'), { clientOpen: true }); };
+    const clock = (looks) => { const c = { t: 0, n: 0 }; return Object.assign(c, { now: () => c.t, sleep: async (ms) => { c.t += ms; }, log: () => {}, check: () => { if (++c.n <= looks) open(); } }); };
+    const c = clock(3);
+    await h.waitForNoClient({ wait: 5 }, c);
+    assert.deepStrictEqual([c.n, c.t], [4, 90000]);
+    const never = clock(99);
+    await assert.rejects(h.waitForNoClient({ wait: 1 }, never), /seems to be running/);
+    assert.strictEqual(never.t, 60000);
+    const none = clock(1);
+    await assert.rejects(h.waitForNoClient({}, none), /seems to be running/);
+    assert.strictEqual(none.n, 1);
+    const broken = Object.assign(clock(0), { check: () => { throw new Error('could not check'); } });
+    await assert.rejects(h.waitForNoClient({ wait: 5 }, broken), /could not check/);
+    assert.strictEqual(broken.t, 0);
+  });
+
   await testAsync('prepare: a plain run gets the committed machine files and none of the leftovers (with a control)', async () => {
     const s = staleScratch();
     try {
