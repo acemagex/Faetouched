@@ -1,0 +1,3 @@
+[
+  { "id": "species-instinct", "cmd": "cantrip test row species-instinct", "waitFor": "\\[cantrip-test\\] species-instinct ok", "failOn": "\\[cantrip-test\\] species-instinct FAIL", "timeoutMin": 2, "watches": ["cantrip/instinct-drives-its-own"] }
+]
