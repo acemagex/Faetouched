@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 322,
-  "total_kb": 1998.2,
+  "total_kb": 1999.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1762,7 +1762,7 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 20415,
+      "bytes": 20416,
       "kb": 19.9,
       "depth": 1,
       "covers": [],
@@ -2073,8 +2073,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 10453,
-      "kb": 10.2,
+      "bytes": 10545,
+      "kb": 10.3,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2537,9 +2537,9 @@
       "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10433,
-      "kb": 10.2,
+      "updated": "2026-12-23",
+      "bytes": 10892,
+      "kb": 10.6,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2644,8 +2644,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 9713,
-      "kb": 9.5,
+      "bytes": 10059,
+      "kb": 9.8,
       "depth": 1,
       "covers": [
         "suite/**",
