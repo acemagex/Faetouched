@@ -64,6 +64,8 @@ const MUTANTS = [
     from: 'files.unread().forEach(refuse);', to: 'files.unread().forEach(log);', expect: 'DefinitionsTest' },
   { name: 'taking a piece out begins a heat', file: JAVA + 'rules/Piece.java',
     from: 'return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);', to: 'return new Piece(degrees, at, burnt, heats + 1, true, blows, cracks, told);', expect: 'PieceTest' },
+  { name: 'the score of a finished blade shows as a raw key', file: 'anneal/src/main/resources/assets/anneal/lang/en_us.json',
+    from: '"quale.anneal.forging"', to: '"quale.anneal.forged"', expect: 'LangTest' },
   { name: 'every blow is a heat', file: JAVA + 'rules/Piece.java',
     from: 'fresh ? heats + 1 : heats, false, blows + 1', to: 'heats + 1, false, blows + 1', expect: 'PieceTest' },
   { name: 'a cold blow shapes', file: JAVA + 'rules/Piece.java',

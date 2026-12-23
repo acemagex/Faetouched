@@ -36,7 +36,8 @@ public final class Cues {
             if (random.nextInt(3) == 0) level.addParticle(ParticleTypes.LAVA, at.x, at.y, at.z, 0, 0, 0);
             if (seen != band && seen != NONE || random.nextInt(12) == 0) play(level, at, AnnealSounds.SPARKS, 0.7f, 0.9f + random.nextFloat() * 0.3f);
         }
-        if (r.burningAway() && now.burns() || r.doomed()) {
+        // now and then: a puff each tick hid the piece from the smith who has to save it
+        if ((r.burningAway() && now.burns() || r.doomed()) && random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.LARGE_SMOKE, at.x + spread(random), at.y, at.z + spread(random), 0, 0.05, 0);
         }
         return band;
