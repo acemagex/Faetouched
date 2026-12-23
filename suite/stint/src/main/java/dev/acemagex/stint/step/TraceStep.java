@@ -259,8 +259,10 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
 
     /** 0.16.0: the one stroke is over: the player is told why, if it was cut short, and the step passes with what it covered. */
     private static void over(final StepContext<Settings, State> ctx, final StrokeEnd how) {
-        ctx.state(ctx.state().with(ctx.state().stroke().orElseThrow().ended(how)));
-        how.word().ifPresent(ctx::refuse);
+        final Stroke stroke = ctx.state().stroke().orElseThrow();
+        ctx.state(ctx.state().with(stroke.ended(how)));
+        // the one who drew it, if they are still there to read it: whoever takes a stint up after a restart did not
+        if (ctx.player().filter(p -> p.getUUID().equals(stroke.by()) && p.isAlive() && !p.hasDisconnected()).isPresent()) how.word().ifPresent(ctx::refuse);
         passSoFar(ctx);
     }
 
@@ -279,40 +281,26 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     public void act(final StepAct<Settings, State, Act> act) {
         final StepContext<Settings, State> ctx = act.ctx();
         if (ctx.state().counts().isEmpty()) return;
-        if (ctx.settings().within().isPresent() && !goesOn(ctx, act.act(), ctx.settings().within().getAsInt())) return;
+        if (ctx.settings().within().isPresent() && !hear(ctx, act.act(), ctx.settings().within().getAsInt())) return;
         if (act.act() instanceof Sample sample) sample(ctx, sample);
     }
 
-    /** 0.16.0: what an act does to the one stroke; whether it goes on, so that a sample counts. */
-    private static boolean goesOn(final StepContext<Settings, State> ctx, final Act act, final int within) {
-        final Optional<ServerPlayer> player = ctx.player();
-        if (player.isEmpty()) return false;
-        final long now = ctx.now();
-        final Optional<Stroke> begun = ctx.state().stroke();
-        if (begun.isEmpty()) {
-            // a button already down as the step opened tells nothing but samples: only a press begins the stroke
-            if (!(act instanceof Pressed)) return false;
-            ctx.state(ctx.state().with(Stroke.pressed(player.get().getUUID(), act.stroke(), now)));
-            ctx.deadlineIn(within);
-            ctx.touch();
-            return true;
-        }
-        final Stroke stroke = begun.get();
-        if (!stroke.goes(player.get().getUUID(), act.stroke())) return false;
-        // the deadline is looked at once a tick, and once a second when many wait: what comes after it never counts
-        if (stroke.late(now, within)) {
-            over(ctx, StrokeEnd.OUT_OF_TIME);
+    /** 0.16.0: what an act does to the one stroke ({@link Stroke#hear}); whether it goes on with a sample that counts. */
+    private static boolean hear(final StepContext<Settings, State> ctx, final Act act, final int within) {
+        final Optional<Stroke> was = ctx.state().stroke();
+        final Optional<Stroke.Heard> heard = ctx.player().flatMap(p -> Stroke.hear(was, p.getUUID(), act, ctx.now(), within));
+        if (heard.isEmpty()) return false;
+        final Stroke now = heard.get().stroke();
+        if (now.end().isPresent()) {
+            over(ctx, now.end().get());
             return false;
         }
-        switch (act) {
-            case Over o -> over(ctx, o.how());
-            case Missed m -> {
-                if (stroke.away(now)) over(ctx, StrokeEnd.LOOKED_AWAY);
-            }
-            case Sample s -> ctx.state(ctx.state().with(stroke.seen(now)));
-            case Pressed p -> { }
+        if (!was.equals(Optional.of(now))) ctx.state(ctx.state().with(now));
+        if (was.isEmpty()) {
+            ctx.deadlineIn(within);
+            ctx.touch();
         }
-        return act instanceof Sample;
+        return heard.get().counts();
     }
 
     private static void sample(final StepContext<Settings, State> ctx, final Sample sample) {
@@ -354,10 +342,21 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     @Override
     public void deadline(final StepContext<Settings, State> ctx) {
         if (ctx.state().stroke().isPresent()) {
-            over(ctx, StrokeEnd.OUT_OF_TIME);
+            over(ctx, drawing(ctx) ? StrokeEnd.OUT_OF_TIME : StrokeEnd.LEFT);
             return;
         }
         ctx.fail(soFar(ctx));
+    }
+
+    /** Whether the player of this call is drawing the one stroke. */
+    private static boolean drawing(final StepContext<Settings, State> ctx) {
+        return ctx.player().isPresent() && ctx.state().stroke().filter(s -> s.drawnBy(ctx.player().get().getUUID())).isPresent();
+    }
+
+    /** 0.16.0: a stroke that a restart cut off, no session left to end it, ends as one whose player left. A touch while they draw comes here too. */
+    @Override
+    public void resumed(final StepContext<Settings, State> ctx) {
+        if (ctx.state().stroke().isPresent() && !drawing(ctx)) over(ctx, StrokeEnd.LEFT);
     }
 
     /** 0.16.0: the player is gone, and the one stroke they had begun with them; one not begun waits, as any trace does. */

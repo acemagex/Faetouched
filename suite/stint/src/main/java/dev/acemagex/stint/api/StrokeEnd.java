@@ -19,8 +19,8 @@ public enum StrokeEnd {
     /** The player left: logged out, died, walked off or changed dimension. */
     LEFT;
 
-    /** What tells the player why their stroke was cut short; empty when they covered the line or are no longer there. */
+    /** What tells the player why their stroke was cut short; empty when they covered the line. Stint tells it to one who is still there. */
     public Optional<Component> word() {
-        return this == COVERED || this == LEFT ? Optional.empty() : Optional.of(Component.translatable("stint.trace.stroke." + name().toLowerCase(Locale.ROOT)));
+        return this == COVERED ? Optional.empty() : Optional.of(Component.translatable("stint.trace.stroke." + name().toLowerCase(Locale.ROOT)));
     }
 }
