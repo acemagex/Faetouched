@@ -572,6 +572,49 @@ function writeLock(scratch, slot, lock) {
     assert.deepStrictEqual([failed1, hiccup.lists], [1, 3]);
   });
 
+  await test('inside a whole turn a waiter is quiet too, and leaves at once when a slot or the turn ends', async () => {
+    const inner = (m) => s.acquireSlot({ scratch: m.scratch, wait: 3 }, { kind: 'bare', command: 'run', heapGb: 1 }, { ...m.deps, env: { [s.WHOLE_ENV]: 'other' } });
+    const used = (m, slots, borrower = 4343) => slots.forEach((n) => writeLock(m.scratch, n, { command: 'whole', whole: 'other', toolPid: 4242, reserveGb: 0, borrower, borrowed: {} }));
+    const make = () => {
+      const m = machine([other(4242), other(4343)]);
+      turn(m, 4242, false);
+      used(m, s.BARE_SLOTS);
+      return m;
+    };
+    const oneFree = make();
+    oneFree.steps[7] = (m) => used(m, [s.BARE_SLOTS[1]], null);
+    (await inner(oneFree)).release();
+    assert.deepStrictEqual([oneFree.clock.sleeps, oneFree.lists], [7, 2]);
+    const killed = make();
+    killed.steps[7] = (m) => m.end(4343);
+    (await inner(killed)).release();
+    assert.deepStrictEqual([killed.clock.sleeps, killed.lists], [7, 2]);
+    const low = make();
+    used(low, s.BARE_SLOTS, null);
+    low.free = 5.7;
+    low.steps[7] = (m) => { m.free = 5.75; };
+    (await inner(low)).release();
+    assert.deepStrictEqual([low.clock.sleeps, low.lists], [7, 2]);
+    const over = make();
+    over.free = 2;
+    over.steps[7] = (m) => { s.ALL_SLOTS.forEach((n) => fs.rmSync(s.lockFile(m.scratch, n))); m.free = 20; };
+    const h = await inner(over);
+    assert.deepStrictEqual([over.clock.sleeps, h.lock.whole], [7, undefined]);
+    h.release();
+  });
+
+  await test('a place that stood aside for a client is back in the queue at its next look, though every slot is still held', async () => {
+    const m = machine([other(4242), { pid: 4343, name: 'javaw.exe', cmd: 'javaw net.minecraft.client.main.Main --assetIndex 17' }]);
+    ['pack-1', 'pack-2', 'pack-3'].forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 0 }));
+    const tickets = () => fs.readdirSync(path.join(m.scratch, 'slots', 'queue')).length;
+    m.steps[3] = (x) => { assert.strictEqual(tickets(), 0); x.end(4343); };
+    m.steps[4] = () => assert.strictEqual(tickets(), 1);
+    m.steps[20] = (x) => { assert.strictEqual(x.lists, 4, 'quiet again once it is in the queue'); x.end(4242); };
+    const h = await s.acquireSlot({ scratch: m.scratch, wait: 3 }, { kind: 'pack', command: 'hold', reserveGb: 1, place: { minutes: 5 } }, m.deps);
+    h.release();
+    assert.strictEqual(m.clock.sleeps, 20);
+  });
+
   await test('a pid that now belongs to another program fools a waiter only until its next full look', async () => {
     const m = machine([other(4242)]);
     s.BARE_SLOTS.forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 1 }));
@@ -588,7 +631,7 @@ function writeLock(scratch, slot, lock) {
     assert.strictEqual(m.lists, 2);
   });
 
-  await test('a held whole turn that knows fewer slots (an older copy of the tool) keeps the unlocked ones too', async () => {
+  await test('a held whole turn keeps a slot it left unlocked too (a copy of the tool that knows fewer slots would leave one)', async () => {
     const m = machine([other(4242)]);
     turn(m, 4242, false, s.ALL_SLOTS.filter((n) => n !== s.BARE_SLOTS[s.BARE_SLOTS.length - 1]));
     await assert.rejects(s.acquireSlot({ scratch: m.scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 1 }, m.deps), /a whole-computer turn goes first \(pid 4242/);

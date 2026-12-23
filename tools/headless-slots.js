@@ -504,7 +504,7 @@ const heldHere = (scratch) => here.get(scratch) || 0;
 // ---- waiting quietly. A process list costs about 0.6 s of processor time (a PowerShell start, the WMI service, the virus
 // scanner), and 20 waiters each making one every 5 s cost 2 processors (measured 2026-12-23, beside a timed flight). So a
 // waiter that the files and a look at a few pids show to be waiting still makes none: behind an older waiter, with every
-// slot held, or in a held whole turn. It never takes a slot on this alone, and a pid that Windows gave to another program
+// slot held, in a held whole turn, or with too little free memory for it whatever runs. It never takes a slot on this alone, and a pid that Windows gave to another program
 // can fool it only until its next full look (RECHECK_MS).
 
 // The live whole turn whose locks stand in the slots: a held one, or with "collecting" one that still collects.
@@ -579,6 +579,7 @@ function* slotSteps(opts, want, deps) {
   try {
     for (;;) {
       const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && !deps.noQueue
+        && (!want.place || fs.existsSync(ticketFile)) // one that stood aside looks each time, to be back in the queue at once
         && (freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole })));
       const listedAt = Date.now(); // files written after this may belong to processes the list misses
       const procs = still ? null : processes();
@@ -598,7 +599,7 @@ function* slotSteps(opts, want, deps) {
         const free = names.filter((n) => !locks.some((l) => l.slot === n));
         if (!free.length) return { why: `every ${want.kind} slot is taken (${held.map(describeLock).join('; ')})${ahead.length ? `; ${ahead.length} run(s) ahead in the queue` : ''}` };
         if (ahead.length) return { why: `${ahead.length} run(s) ahead in the queue for a ${want.kind} slot (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})` };
-        // A turn of a copy of this tool that knows fewer slots leaves one unlocked: it holds that one all the same.
+        // A held turn holds every slot, one it left unlocked too (a copy of this tool that knows fewer slots would).
         const whole = locks.find((l) => l.whole && !l.collecting) || wholeAhead({ scratch, ticket, locks, procs, listedAt, now });
         if (whole) return { behindWhole: true, why: `a whole-computer turn goes first (pid ${whole.toolPid}${whole.what ? `, ${whole.what}` : ''})` };
         const first = want.kind === 'build' && serverAhead({ scratch, settings, locks: withHeld(locks, procs), procs, listedAt, since: ticketTime(ticket), freeGb: freemem() });
@@ -880,10 +881,19 @@ function* borrowSteps(opts, want, deps, id) {
   const names = slotNames(want.kind, readSettings(scratch));
   const started = now();
   let said = '';
+  // Quiet as outside a turn: while every slot of its kind in this turn is in use, or too little memory is free.
+  const alive = deps.alive || pidAlive;
+  const least = reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb);
+  const plainly = () => {
+    const turn = names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.whole === id);
+    return turn.length > 0 && ((deps.freemem || (() => os.freemem() / 2 ** 30))() < least - 1e-9 || turn.every((l) => alive(l.borrower) || alive(l.serverPid)));
+  };
+  let full = null;
   for (;;) {
+    const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && orLook(plainly);
     const listedAt = Date.now();
-    const procs = (deps.processes || listProcesses)();
-    const got = withMutex(scratch, () => {
+    const procs = still ? null : (deps.processes || listProcesses)();
+    const got = still ? full : withMutex(scratch, () => {
       const locks = liveLocks(scratch, procs, log, listedAt);
       const turn = names.map((n) => locks.find((l) => l.slot === n)).filter((l) => l && l.whole === id);
       if (!turn.length) return { over: true };
@@ -902,6 +912,7 @@ function* borrowSteps(opts, want, deps, id) {
       fs.writeFileSync(lockFile(scratch, lock.slot), `${JSON.stringify(taken, null, 2)}\n`);
       return { lock: taken, mem };
     }, { now });
+    if (!still) full = { at: now(), why: got.why };
     if (got.over) return null;
     if (got.lock) {
       const file = lockFile(scratch, got.lock.slot);
