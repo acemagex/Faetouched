@@ -205,16 +205,22 @@ class ReadersTest {
     void numbersTheRulesCannotCountInTicksAreRefused() {
         // arrivals are counted off one by one: an interval of nearly nothing, or a rush without end, held the server's tick for good
         for (final String key : List.of("weed_interval", "pest_interval", "timer")) refusedAt("tier", "tier5", key, 1e-300, " must be at least 0.05");
-        refusedAt("tier", "tier5", "defence_multiplier", 1e300, " above 1000");
+        refusedAt("tier", "tier5", "defence_multiplier", 101, " above 100");
         // a step under a tick is none: a plant was ripe while its tile showed a seedling for good
         for (final String key : List.of("growth", "water", "wilt", "fertility")) refusedAt("species", "dewcap", key, 0.02, " must be at least 0.05");
         refusedAt("weed", "creepvine", "fertility", 0.02, " must be at least 0.05");
         for (final String key : List.of("refill", "eat_seconds")) refusedAt("settings", "settings", key, 0.02, " must be at least 0.05");
-        // the control: the least of each is read, and a tick with it ends
+        // and past what a tick count holds, it turned around: a plant that takes for ever was ripe at once, a spent charge back at once
+        final String most = " must be at most 1000000";
+        for (final double huge : new double[] { 1_000_001, 2e17, 1e300 }) {
+            for (final String key : List.of("weed_interval", "pest_interval", "timer")) refusedAt("tier", "tier5", key, huge, most);
+            for (final String key : List.of("growth", "water", "wilt", "fertility", "hardiness")) refusedAt("species", "dewcap", key, huge, most);
+            refusedAt("weed", "creepvine", "fertility", huge, most);
+            refusedAt("pest", "nibbler", "strength", huge, most);
+            for (final String key : List.of("refill", "eat_seconds", "water_boost")) refusedAt("settings", "settings", key, huge, most);
+        }
+        // the control: the least growth is read, and is a step
         final TrellisReaders.Files f = TestData.files();
-        final JsonObject tier = f.tiers().get(TestData.id("tier5")).getAsJsonObject();
-        for (final String key : List.of("weed_interval", "pest_interval", "timer")) tier.addProperty(key, 0.05);
-        tier.addProperty("defence_multiplier", 1000);
         f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("growth", 0.05);
         final TrellisReaders.Loaded l = TrellisReaders.read(f);
         assertEquals(List.of(), l.refused());
@@ -230,6 +236,7 @@ class ReadersTest {
             case "tier" -> f.tiers();
             case "species" -> f.species();
             case "weed" -> f.weeds();
+            case "pest" -> f.pests();
             default -> f.settings();
         };
         files.get(TestData.id(file)).getAsJsonObject().addProperty(key, value);

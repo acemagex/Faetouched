@@ -38,12 +38,12 @@ import java.util.function.Predicate;
 public final class TrellisReaders {
 
     private static final java.util.regex.Pattern ITEM_ID = java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
-    /** The rules add a mix's weights up in an int. */
-    private static final int MOST_WEIGHT = 1_000_000;
+    /** The most any number may be: the rules add weights up in an int, and count times in ticks. */
+    private static final int MOST = 1_000_000;
     /** The shortest time the rules can count, in seconds. */
     private static final double TICK = 1.0 / GardenSession.TPS;
-    /** With it, arrivals at the shortest interval still end within their tick. */
-    private static final int MOST_DEFENCE = 1_000;
+    /** At the shortest interval it is a hundred arrivals in one tick. */
+    private static final int MOST_DEFENCE = 100;
 
     private TrellisReaders() {
     }
@@ -358,7 +358,7 @@ public final class TrellisReaders {
         final JsonObject weights = object(o.get(key));
         for (final String type : weights.keySet()) {
             if (!known.contains(type)) throw new Refused(key + " names " + type + ", which is no " + what + " type");
-            out.put(type, whole(number(weights, type), key + ": " + type, 1, MOST_WEIGHT));
+            out.put(type, whole(number(weights, type), key + ": " + type, 1, MOST));
         }
         return out;
     }
@@ -395,8 +395,8 @@ public final class TrellisReaders {
 
     static double positive(final JsonObject o, final String key) {
         final double v = number(o, key);
-        if (!(v > 0) || Double.isInfinite(v)) throw new Refused(key + " must be above 0");
-        return v;
+        if (!(v > 0)) throw new Refused(key + " must be above 0");
+        return atMost(v, key);
     }
 
     /** A time: the rules count it in ticks, so one shorter than a tick would be none at all. */
@@ -408,7 +408,12 @@ public final class TrellisReaders {
 
     static double nonNegative(final JsonObject o, final String key) {
         final double v = number(o, key);
-        if (!(v >= 0) || Double.isInfinite(v)) throw new Refused(key + " must be 0 or more");
+        if (!(v >= 0)) throw new Refused(key + " must be 0 or more");
+        return atMost(v, key);
+    }
+
+    private static double atMost(final double v, final String key) {
+        if (v > MOST) throw new Refused(key + " must be at most " + MOST);
         return v;
     }
 
