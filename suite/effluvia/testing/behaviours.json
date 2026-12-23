@@ -9,6 +9,13 @@
     { "name": "cells-read", "says": "a cell reads as it was written, and air, solid, permeable and unloaded cells are told apart", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldCells.java" },
     { "name": "table-saved", "says": "a gas table changed after the chunk was last saved comes back once the chunk is unloaded and loaded", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ChunkTables.java" },
     { "name": "data-read", "says": "gas and reaction files are read from the data packs on every load", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java" },
-    { "name": "data-names", "says": "a file that names what the game does not have, or a gas that moves against its cloud, is left out with every fault told", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/RegistryNames.java" }
+    { "name": "data-names", "says": "a file that names what the game does not have, or a gas that moves against its cloud, is left out with every fault told", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/RegistryNames.java" },
+    { "name": "block-results", "says": "a reaction turns its partner into a block, changes one property of it and keeps the rest, or becomes a block or a fluid itself, and never takes a waterlogged block for a source", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
+    { "name": "vibrations", "says": "a reaction gives one game event where it fires", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
+    { "name": "random-ticks", "says": "a reaction grows a crop that can still grow, and leaves a block that holds lava alone", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
+    { "name": "bleaching", "says": "a reaction bleaches the blocks in a sphere, but no exception and no block that holds things", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
+    { "name": "explosions", "says": "an explosion breaks blocks only when its rule says so", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
+    { "name": "conditions", "says": "stained glass shades the sky, plain glass does not, and water dries up in an ultrawarm dimension", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
+    { "name": "never-waits", "says": "a cell in a chunk that is still being made is blocked, and reading it does not wait for the chunk", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ReadyBlocks.java" }
   ]
 }

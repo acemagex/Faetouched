@@ -1,9 +1,9 @@
 ---
 title: "Effluvia Engine"
-summary: "How gas moves: the queue, the order of moves in one update, waking, settling, and the recorded runs the engine is held to."
+summary: "How gas moves and reacts: the queue, the order of one update, reactions and explosions, waking, settling, and the recorded runs the engine is held to."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/engine/**
   - suite/effluvia/src/test/java/dev/acemagex/effluvia/engine/**
@@ -14,12 +14,14 @@ depends_on:
 
 # Effluvia Engine
 
-The engine moves gas between cells. It names nothing of Minecraft: it reads and writes through `CellAccess`, is told the game time, and is given its random numbers. It has no reactions yet, and nothing in the game runs it yet.
+The engine moves gas between cells and carries out its reactions. It names nothing of Minecraft: it reads and writes gas through `CellAccess` and everything else through `Surroundings`, is told the game time, and is given its random numbers. Nothing in the game runs it yet.
 
 | Class | Holds |
 |---|---|
 | `GasEngine` | The tick and its limits, and how one cell moves |
 | `GasLevel` | One world: its queue, putting gas in and taking it out, waking, holding, settling |
+| `Reactions` | Finding the reaction that fires, and carrying it out |
+| `Rules`, `Rule` | Every gas, and its reactions from the [data files](data-formats.md) in the order they are tried |
 | `Gas` | How one gas moves: direction, density, pace, drift, ceilings, settling |
 | `DueQueue` | Cells waiting for an update, by the time they are due |
 
@@ -28,16 +30,28 @@ The engine moves gas between cells. It names nothing of Minecraft: it reads and 
 "Ahead" is up for a rising gas and down for a sinking one. A cell that is due does the first of these that works:
 
 1. **Settle:** a full cell of a settling gas that has lain still long enough becomes its fluid. Never in an ultrawarm world.
-2. **Thin out:** at its ceiling a rising gas loses a layer. A sinking gas that reaches the bottom of the world is gone.
-3. **Stay,** if it is held. Nothing wakes it when the hold runs out; `GasLevel.release` does.
-4. **Trade places** with a different gas ahead that it passes by density.
-5. **Go ahead,** through up to 64 permeable blocks. Into the very next cell it may drift: half goes diagonally.
-6. **Go diagonally ahead,** only along an open path, so gas never slips through a seam between wall and roof.
-7. **Spread** a layer to each side that has at least two fewer. A last layer goes sideways only to where it can then go on ahead.
-8. **Flow** a layer toward the nearest way ahead within 4 cells.
-9. **Be pushed:** a layer goes to the nearest cell further ahead that is connected through the cloud. One search visits at most 48 cells.
+2. **Go off,** if a blast has set it alight.
+3. **Thin out:** at its ceiling a rising gas loses a layer. A sinking gas that reaches the bottom of the world is gone.
+4. **React.**
+5. **Stay,** if it is held. Nothing wakes it when the hold runs out; `GasLevel.release` does.
+6. **Trade places** with a different gas ahead that it passes by density.
+7. **Go ahead,** through up to 64 permeable blocks. Into the very next cell it may drift: half goes diagonally.
+8. **Go diagonally ahead,** only along an open path, so gas never slips through a seam between wall and roof.
+9. **Spread** a layer to each side that has at least two fewer. A last layer goes sideways only to where it can then go on ahead.
+10. **Flow** a layer toward the nearest way ahead within 4 cells.
+11. **Be pushed:** a layer goes to the nearest cell further ahead that is connected through the cloud. One search visits at most 48 cells.
 
-A cell that does none of these leaves the queue and costs nothing until something wakes it. A full cell of a settling gas instead waits for its time to settle.
+A cell that does none of these leaves the queue and costs nothing until something wakes it. A full cell of a settling gas instead waits for its time to settle, and one whose reaction only missed its chance tries again after its pace, at least 10 ticks.
+
+## Reactions
+
+- A cell tries its reactions by `order`, those in which it is the partner gas too, so a pair of gases gets a chance from each side. The first that fires ends the update. One that misses its chance leaves the turn to the next.
+- Neighbours are looked at up, down, north, east, south, west. Conditions are read once an update, at the reacting cell, and only when a rule needs them.
+- **Gas is never made from nothing, and is lost only where a rule says so:** the odd layer of a `ratio`, and a product with no room in its cell, ahead of it or beside it. A product that belongs at the partner needs room for all of it. Without that the partner counts as none, or the whole cell turns with `when_full: flip`.
+- A changed block takes its gas first and gives it back if the world refuses the block. `Surroundings.canPut` is asked before either.
+- A firing gives one vibration: 10 for a changed block, 11 for gas made, 12 for gas used up, 13 for a fluid put in the cell. An explosion is heard by itself.
+
+**Explosions:** two a tick from reactions, all worlds together; the rest wait a tick. What a blast reaches goes through `GasLevel.exploded`, which wakes the gas around and spares each cell of a gas that explodes. Such a cell goes off at its own next update, so a cloud burns through as a chain. A blast ignores what the rule asks for: partner, conditions, fewest layers.
 
 ## Limits
 
@@ -51,7 +65,7 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 
 ## Held to the Script Engine
 
-`TraceReplayTest` replays every movement trace in `prototypes/gases/traces/` and expects the same cells, updates and random numbers after every tick. So the order of writes and random numbers is part of the behaviour: a tidier order fails the test. An intended difference from the script engine is listed here, never slipped in.
+`TraceReplayTest` replays every trace in `prototypes/gases/traces/`, 332 of them with reactions, and expects the same cells, vibrations, explosions, particles, updates and random numbers after every tick. It reads the gases and reactions from the pack's own data files. `ReactionsTest` covers what a file may ask for and none of the pack's does. So the order of writes and random numbers is part of the behaviour: a tidier order fails the test. An intended difference from the script engine is listed here, never slipped in.
 
 **Known differences,** none of which a trace covers:
 
@@ -59,5 +73,6 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - Pipe ends that fill a layer in the same tick take their turns in the order they were first poured into. The script uses hash order.
 - Gas written into the current of an idle fan does not wake the fan: there are no fans here yet.
 - What a blocked pipe end has saved up stops at the largest `int`.
+- A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 
 `node tools/effluvia-mutants.js` breaks the code one line at a time and expects the tests to notice.

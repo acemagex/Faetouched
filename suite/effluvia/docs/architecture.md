@@ -18,9 +18,9 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 |---|---|
 | `api/` | `EffluviaApi.cloud(rising, tint, light)`, which makes a cloud block for a pack script to register, and its `CloudLook` |
 | `cloud/` | The block, its face hiding (`CloudFaces`) and the wakes it gives (`Wakes`) |
-| `engine/` | The [engine](engine.md) and `CellAccess`, which it works through: no Minecraft types, so it runs in a plain test |
+| `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
-| `world/` | `CellAccess` over cloud blocks (`WorldCells`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
+| `world/` | `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
 | `client/` | The translucent layer and the tint of every registered cloud block |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
 
@@ -33,6 +33,8 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 ## Cells
 
 A cell is one number: gas index times 16 plus layers, or `AIR` (-1), `BLOCKED` (-2), `PERMEABLE` (-3). A chunk that is not ticking reads as `BLOCKED`, so gas never leaves for a place where it would not move.
+
+**Nothing waits for a chunk.** `shouldTickBlocksAt`, `isLoaded` and `hasChunkAt` say yes for a chunk that is still being made, and `getBlockState` then holds the server until it is done, for seconds at a time while many chunks are made. `ReadyBlocks.at` asks `getChunkNow` instead, and such a chunk is blocked. Read a block that may lie in another chunk only through it.
 
 Writes use block update flags 3 when a cloud appears or goes, and 18 (clients only, no neighbour updates) when only its layers change.
 

@@ -17,7 +17,7 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded movement trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
@@ -30,6 +30,12 @@ depends_on:
 | `liquid` | Water flows past a cloud, not into it |
 | `blast` | An explosion clears a cloud |
 | `cells` | Every cell code reads back as written |
+| `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; each is heard once |
+| `ticks` | Wheat grows by a reaction; full-grown wheat and lava are left alone |
+| `bleach` | Wool in the sphere turns white, but no exception and no chest |
+| `bursts` | One explosion breaks glass, the other does not |
+| `conditions` | Sky, stained glass and the Nether are told apart, and water dries up there |
+| `making` | A chunk still being made is blocked, and nothing waits for it |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
 | `save`, `reload` | A table changed after the last save comes back from an unloaded chunk, and through a restart |
@@ -37,6 +43,8 @@ depends_on:
 Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run always fails two of the tool's own checks: C2ME's client mixins ask for client classes on a server, and it lists its nested mods.
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
+
+**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes, or how a blast spreads through clouds in a real world: nothing hands real explosions to the engine yet.
 
 ## In the Pack
 
