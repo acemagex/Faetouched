@@ -103,7 +103,7 @@ test("a clip its tree plays is shown once, from when it is told until it is over
 
 test('a gore its tree plays is shown to its end, though its tree is done first, and is cut short by a stagger', () => {
   const P = gait.paces.sprint.blocksPerTick;
-  for (const from of [60, 61, 62, 63]) for (const ends of [24, 12]) {
+  for (const from of [6, 60, 61, 62, 63]) for (const ends of [24, 12]) {
     const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, z: 0, getX: () => 0, getY: () => 0, getZ: () => mob.z, getStringUuid: () => 'gores', getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
     s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= from && mob.tickCount < from + ends ? `3 ${from} gore` : ''), boxed: () => true });
     const c = new Controller(s.controller, mob);

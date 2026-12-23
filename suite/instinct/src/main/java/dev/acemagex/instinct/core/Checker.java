@@ -365,6 +365,10 @@ public final class Checker {
         }
 
         void rule(final String where, final Object v) {
+            if (v instanceof List<?> several) {
+                for (int i = 0; i < several.size(); i++) rule(where + "[" + (i + 1) + "]", several.get(i));
+                return;
+            }
             final String type = v instanceof Json.Obj o ? String.valueOf(o.get("type")) : String.valueOf(v);
             if (voc.rules.contains(type) || voc.rules.contains(type.replaceFirst("^heddle:", ""))) return;
             if (!voc.rulesKnown) {
@@ -380,6 +384,15 @@ public final class Checker {
                 final Set<String> marks = tree.body.clips.get(clip).marks().keySet();
                 err(where, "the clip \"" + clip + "\" has no mark \"" + m + "\"" + (marks.isEmpty() ? ". It has none" : near(m, marks)));
             }
+        }
+
+        /** What waits from one mark to another is looked at first the tick after its clip began: before that it can do nothing. */
+        void window(final String where, final Json.Obj t, final Tree.Clip clip, final int from) {
+            final Integer at = clip.marks().get(String.valueOf(t.get("at")));
+            final Integer until = t.containsKey("until") ? clip.marks().get(String.valueOf(t.get("until"))) : at;
+            if (at == null || until == null) return;
+            if (until < at) err(where + ".until", "the mark \"" + t.get("until") + "\" comes before \"" + t.get("at") + "\", so it would never act");
+            else if (until <= from) err(where + ".at", "its last mark is where the clip begins, so it would never act: it acts from the tick after");
         }
 
         // ---- the area it never leaves, and how it comes back ----
@@ -493,8 +506,10 @@ public final class Checker {
                 if (s.containsKey("needs")) c.needs = node(read(n + ".needs", s.get("needs"), "yesno"));
                 final List<?> dos = s.get("do") instanceof List<?> x ? x : List.of();
                 String clip = null;
+                String from = null;
                 for (final Object t : dos) if (obj(t).get("clip") instanceof String cl) {
                     clip = cl;
+                    from = obj(t).get("from") instanceof String fr ? fr : null;
                     break;
                 }
                 for (int i = 0; i < dos.size(); i++) {
@@ -506,6 +521,8 @@ public final class Checker {
                         continue;
                     }
                     settings(at, t, obj(type.get("settings")), clip);
+                    final Tree.Clip plays = clip == null ? null : tree.body.clips.get(clip);
+                    if (plays != null && obj(type.get("settings")).containsKey("until")) window(at, t, plays, from == null ? 0 : plays.marks().getOrDefault(from, 0));
                     final Tree.TaskSpec k = new Tree.TaskSpec();
                     k.type = String.valueOf(t.get("type"));
                     k.settings = t;

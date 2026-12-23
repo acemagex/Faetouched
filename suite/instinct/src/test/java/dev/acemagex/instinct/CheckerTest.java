@@ -155,6 +155,24 @@ class CheckerTest {
     }
 
     @Test
+    void aBlowThatCouldNeverFallIsRefused() {
+        final String text = Creatures.text("leshy.tree.json");
+        final String back = text.replace("\"at\": \"hook\", \"until\": \"hook_end\"", "\"at\": \"hook_end\", \"until\": \"hook\"");
+        final Checker.Result r = Checker.check("leshy.tree.json", back, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
+        assertTrue(r.errors().stream().anyMatch(e -> e.contains("comes before \"hook_end\", so it would never act")), r.errors().toString());
+        final String body = Creatures.text("leshy.body.json").replace("\"hook\": 9, \"hook_end\": 13", "\"hook\": 0, \"hook_end\": 0");
+        final Checker.Result s = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(s.errors().stream().anyMatch(e -> e.contains("its last mark is where the clip begins")), s.errors().toString());
+    }
+
+    @Test
+    void everyRuleInAListIsLookedAt() {
+        final String text = Creatures.text("leshy.tree.json").replace("\"at\": \"hook\",", "\"then\": [{ \"type\": \"nobody:has_this\" }], \"at\": \"hook\",");
+        final Checker.Result r = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
+        assertTrue(r.warnings().stream().anyMatch(w -> w.contains(".then[1]") && w.contains("nobody:has_this")), r.warnings().toString());
+    }
+
+    @Test
     void seenARuleWhoseNameNobodyHereKnows() {
         final Json.Obj t = Creatures.raw("wisp.tree.json");
         ((Json.Obj) t.get("facts")).put("light", o("{\"type\": \"rule\", \"quantity\": {\"type\": \"faetouched:light_level\"}, \"range\": [0, 15]}"));

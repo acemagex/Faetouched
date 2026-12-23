@@ -226,6 +226,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "hit-once",
+      "says": "a blow falls once, however long its reach is over them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "hit-pushes",
       "says": "a blow pushes whom it hurts the way the creature faces",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

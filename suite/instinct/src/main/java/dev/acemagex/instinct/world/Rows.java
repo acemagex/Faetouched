@@ -1019,9 +1019,13 @@ final class Rows {
         }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> was[0] = golem[0].getX())
                 .after(4, () -> check(!hurt.getAsBoolean() && STRUCK.isEmpty(), () -> "it strikes before its mark, " + (p[0].player.getX() - golem[0].getX()) + " blocks off"))
                 .when("its blow", 8, () -> {
+                    p[0].player.invulnerableTime = 0; // or the game itself refuses a second blow
                     was[1] = Math.max(was[1], p[0].player.getDeltaMovement().x);
                     return hurt.getAsBoolean();
-                }, () -> was[1] = Math.max(was[1], p[0].player.getDeltaMovement().x)).when("it to be done", 30, () -> state(golem[0]).equals("spent"), () -> {
+                }, () -> was[1] = Math.max(was[1], p[0].player.getDeltaMovement().x)).when("it to be done", 30, () -> {
+                    p[0].player.invulnerableTime = 0;
+                    return state(golem[0]).equals("spent");
+                }, () -> {
                     final double went = golem[0].getX() - was[0];
                     check(went > 5.4 && went < 6.6, () -> "its clip carried it " + went + " blocks, not 6");
                     check(Math.abs(golem[0].getZ() - plot.at(0).z) < 0.3, () -> "it did not go straight: " + plot.say());
@@ -1049,6 +1053,7 @@ final class Rows {
         }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> { }).when("it to be done at the wall", 40, () -> state(golem[0]).equals("spent"), () -> {
             check(p[0].player.distanceTo(golem[0]) < 3.5, () -> "it is out of reach, so this shows nothing: " + plot.say());
             check(!struck.getAsBoolean(), () -> "it strikes through a wall");
+            check(golem[0].getX() - plot.at(0).x < 8.9, () -> "it was carried into the wall: " + plot.say());
             minds.tell(golem[0], "charge", false);
             minds.call(golem[0], null);
             plot.fill(10, 10, 1, 4, Blocks.AIR);

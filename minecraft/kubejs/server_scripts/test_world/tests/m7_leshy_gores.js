@@ -139,7 +139,7 @@ TEST_WORLD_TESTS['M7'] = {
     }
 
     function edge() {
-      begin(32.5, 35)
+      begin(32.5, 33)
       var seen = false, low = 999, far = 0
       watch(400, function () {
         if (state() == 'gore') seen = true
@@ -147,7 +147,7 @@ TEST_WORLD_TESTS['M7'] = {
         far = Math.max(far, Number(mob.getX()) - X)
       }, function () { return seen && state() != 'gore' }, function (there) {
         data.edge = { low: low, far: far, then: state() }
-        check('edge', function () { return there && low > 150.9 && far < 36.2 ? true : JSON.stringify(data.edge) }, 'three blocks of floor behind them: it stops before the drop')
+        check('edge', function () { return there && low > 150.9 && far < 34.5 ? true : JSON.stringify(data.edge) }, 'one block of floor behind them, where its clip would take it three: it stops before the drop')
         staggered()
       })
     }

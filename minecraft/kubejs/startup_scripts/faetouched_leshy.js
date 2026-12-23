@@ -298,9 +298,9 @@ function leshyShowSteps(kind, show, now) {
 function leshyShowClip(show, mob, now, partial, blend) {
   let told = mob.getSyncedData('leshy_show'), text = told == null ? '' : String(told), mind = text == '' ? global.leshyMind() : null
   if (mind != null) text = String(mind.clip(mob)) // the clip its own state plays: "<number> <game time> <name>"
-  // a gore starts here up to an eighth of a stride after it is told, so it is over as much later: its last step still plays
-  let due = text == '' && show.act != null && show.act.kind == 'gore' && show.act.steps != null && show.act.steps.length == 1 ? show.act.steps[0].at - (Number(mob.tickCount) + partial - show.act.tick) : 99
-  if (text != show.told && due <= Number(LeshyGait.paces.sprint.seconds) * 20 / 8 + 1) show.told = text
+  // a gore starts here once it is in its stride, so later than it is told, and it is over as much later: told to its end, it still plays out
+  let last = text == '' && show.act != null && show.act.kind == 'gore' && show.act.steps != null && show.act.steps.length == 1
+  if (last && text != show.told && Number(mob.level.getTime()) - Number(show.told.split(' ')[1]) > Number(LeshyGait.moves.gore.ticks)) show.told = text
   if (text != show.told) {
     show.told = text
     show.act = null

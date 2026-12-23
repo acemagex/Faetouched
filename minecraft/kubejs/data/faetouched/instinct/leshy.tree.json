@@ -235,7 +235,7 @@
       ]
     },
     "gore": {
-      "says": "Hooks its antlers into them without slowing, and runs on past. It breaks off for nothing but a stagger.",
+      "says": "Hooks its antlers into them without slowing, and runs on past. It breaks off for a stagger or a fall.",
       "rest": 60,
       "commits": true,
       "ignores": ["shown", "calm"],

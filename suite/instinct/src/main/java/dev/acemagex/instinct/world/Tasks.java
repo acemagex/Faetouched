@@ -448,6 +448,7 @@ final class Tasks {
         @Override
         void pause(final boolean on) {
             waits = on;
+            was = life.mob.position(); // what it went meanwhile is no reach
         }
 
         @Override
