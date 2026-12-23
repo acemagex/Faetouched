@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 327,
-  "total_kb": 2062.9,
+  "doc_count": 328,
+  "total_kb": 2067.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1675,8 +1675,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 5526,
-      "kb": 5.4,
+      "bytes": 5598,
+      "kb": 5.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1738,7 +1738,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6144,
+      "bytes": 6125,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -2697,8 +2697,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9641,
-      "kb": 9.4,
+      "bytes": 9905,
+      "kb": 9.7,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2718,8 +2718,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15642,
-      "kb": 15.3,
+      "bytes": 16272,
+      "kb": 15.9,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -4429,8 +4429,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1498,
-      "kb": 1.5,
+      "bytes": 1641,
+      "kb": 1.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4459,6 +4459,29 @@
       "used_by": [
         "knowledge/gameplay/magic.md"
       ],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
+      "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
+      "title": "Haft and Helm (Faetouched Pack Integration)",
+      "summary": "How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 3923,
+      "kb": 3.8,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_haft.js",
+        "minecraft/kubejs/server_scripts/faetouched_haft.js",
+        "minecraft/kubejs/data/faetouched/haftandhelm/**",
+        "prototypes/haft/commands.json"
+      ],
+      "depends_on": [
+        "suite/haftandhelm/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "knowledge/technical/suite-bridges/suite-heddle.md": {
