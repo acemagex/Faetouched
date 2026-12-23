@@ -1,0 +1,12 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "The way closes before its head is up: it breaks off and wheels round.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 40, "facts": { "gap": 4.6 }, "expect": "gore" },
+  { "at": 44, "facts": { "clear_ahead": 1.5 }, "expect": "turn" }
+ ],
+ "end": 46
+}

@@ -62,7 +62,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 | `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100% |
 | `Temper` | Tempering | untempered, straw, bronze, purple, blue |
 
-A bad smith gets a poor piece, **never a lost one**: metal is not destroyed by any mistake. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
+**A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
 
 **Colour is never the only sign.** A blow on good metal clangs and on dull metal clacks, white metal spits sparks, and the piece's tooltip names its colour.
 
@@ -70,7 +70,7 @@ A bad smith gets a poor piece, **never a lost one**: metal is not destroyed by a
 
 Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and tempers), **smith's anvil**, **quench trough**. Each holds its piece itself. The game's own anvil opens a menu on right-click, so it cannot be used.
 
-Smithing is a suite mod of its own. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
+Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
 
 ## What It Uses and What Is Missing
 
@@ -108,7 +108,6 @@ Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, a
 
 ## Questions for the Author
 
-1. **May a bad smith lose metal, or only quality?** Default: only quality.
-2. **Does bog iron from the bloomery harden and temper, or only steel?** Default: iron goes through all four acts; steel later reaches a higher best.
-3. **What is the first real thing forged?** Default: a plain knife blade, for testing only.
-4. **Does a second player strike?** Default: not together, but anyone may take over a piece.
+1. **Does bog iron from the bloomery harden and temper, or only steel?** Default: iron goes through all four acts; steel later reaches a higher best.
+2. **What is the first real thing forged?** Default: a plain knife blade, for testing only.
+3. **Does a second player strike?** Default: not together, but anyone may take over a piece.

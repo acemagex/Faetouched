@@ -1,0 +1,134 @@
+# Every enchantment in the pack, read from data/<namespace>/enchantment/*.json in the enabled mod jars
+# (jars inside them included) and in Minecraft 1.21.1, on 2026-12-22. Used by knowledge/gameplay/enchantment-ledger.md.
+
+# aileron (2)
+aileron:cloudskipper
+aileron:smokestack
+
+# alexscaves (51)
+alexscaves:arrow_inducting
+alexscaves:astral_transferring
+alexscaves:bonking
+alexscaves:bouncing_bolt
+alexscaves:bouncy_ball
+alexscaves:charting_call
+alexscaves:chomping_spirit
+alexscaves:crystallization
+alexscaves:dark_nock
+alexscaves:dazing_sweep
+alexscaves:detonating_death
+alexscaves:double_stab
+alexscaves:energy_efficiency
+alexscaves:enveloping_bubble
+alexscaves:explosive_flavor
+alexscaves:far_flung
+alexscaves:ferrous_haste
+alexscaves:field_extension
+alexscaves:flinging
+alexscaves:gamma_ray
+alexscaves:heavy_slam
+alexscaves:herd_phalanx
+alexscaves:humungous_hex
+alexscaves:impending_stab
+alexscaves:lasting_morale
+alexscaves:multiple_mint
+alexscaves:peppermint_punting
+alexscaves:plummeting_flight
+alexscaves:precise_volley
+alexscaves:rapid_possession
+alexscaves:relentless_darkness
+alexscaves:sated_blade
+alexscaves:sea_swing
+alexscaves:seapairing
+alexscaves:second_wave
+alexscaves:seekcandy
+alexscaves:shaded_respite
+alexscaves:sharp_cane
+alexscaves:sightless
+alexscaves:soak_seeking
+alexscaves:solar
+alexscaves:spell_lasting
+alexscaves:straight_hook
+alexscaves:swiftwood
+alexscaves:targeted_ricochet
+alexscaves:taxing_bellow
+alexscaves:triple_splash
+alexscaves:triple_split
+alexscaves:tsunami
+alexscaves:twilight_perfection
+alexscaves:x_ray
+
+# betterend (2)
+betterend:end_veil
+betterend:resonance
+
+# betternether (2)
+betternether:obsidian_breaker
+betternether:ruby_fire
+
+# create (2)
+create:capacity
+create:potato_recovery
+
+# farmersdelight (1)
+farmersdelight:backstabbing
+
+# minecraft (42)
+minecraft:aqua_affinity
+minecraft:bane_of_arthropods
+minecraft:binding_curse
+minecraft:blast_protection
+minecraft:breach
+minecraft:channeling
+minecraft:density
+minecraft:depth_strider
+minecraft:efficiency
+minecraft:feather_falling
+minecraft:fire_aspect
+minecraft:fire_protection
+minecraft:flame
+minecraft:fortune
+minecraft:frost_walker
+minecraft:impaling
+minecraft:infinity
+minecraft:knockback
+minecraft:looting
+minecraft:loyalty
+minecraft:luck_of_the_sea
+minecraft:lure
+minecraft:mending
+minecraft:multishot
+minecraft:piercing
+minecraft:power
+minecraft:projectile_protection
+minecraft:protection
+minecraft:punch
+minecraft:quick_charge
+minecraft:respiration
+minecraft:riptide
+minecraft:sharpness
+minecraft:silk_touch
+minecraft:smite
+minecraft:soul_speed
+minecraft:sweeping_edge
+minecraft:swift_sneak
+minecraft:thorns
+minecraft:unbreaking
+minecraft:vanishing_curse
+minecraft:wind_burst
+
+# supplementaries (3)
+supplementaries:carousel
+supplementaries:stasis
+supplementaries:whimsy
+
+# twilightforest (4)
+twilightforest:chill_aura
+twilightforest:destruction
+twilightforest:fire_react
+twilightforest:renewal
+
+# walljump (3)
+walljump:double_jump
+walljump:speed_boost
+walljump:wall_jump

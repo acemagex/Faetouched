@@ -3,12 +3,13 @@ title: Enchanting Removal & Skill Mining
 summary: Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236 stints.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-22
 depends_on:
   - knowledge/technical/suite-bridges/suite-knack.md
   - knowledge/technical/suite-bridges/suite-stint.md
   - knowledge/technical/suite-bridges/suite-lode.md
 relates_to:
+  - knowledge/gameplay/enchantment-ledger.md
   - knowledge/gameplay/materials/metals-and-ores.md
   - knowledge/gameplay/magic.md
   - knowledge/gameplay/suite-roadmap/haft-and-helm.md
@@ -23,15 +24,13 @@ Pack-level design replacing vanilla enchanting with skill-expressive tool abilit
 Settled direction (author call, 2026-11-30): **vanilla enchanting is removed whole** — enchanting table, enchanted books in loot, anvil combining, enchanted villager trades, enchanted mob gear, Mending, and Unbreaking — replaced by skill-based tool knacks, Cantrip staff magic ([Magic](magic.md)), and physical equipment care ([Haft and Helm](suite-roadmap/haft-and-helm.md)).
 
 - **Do not flip the switch early:** Vanilla enchanting stays enabled until survival Knack acquisition is live (currently only a debug `faetouched:knack_swapper` exists; survival loop — candidate: Enchanter cords/mastery — is unbuilt).
-- **Mandatory Enchantment Ledger (pre-switch checklist):** Before removing enchanting, settle every vanilla enchantment's replacement, starting with:
-  - **Silk Touch** (highest priority: where does intact-block harvesting move?).
-  - **Fortune & Looting** (dropped outright, or replaced by Qualia / vein cut / mob interactions?).
-  - **Plain item renaming** (new home once anvil screens are retired).
-  - **Four extra modded anvils:** BetterEnd and BetterNether anvils (already covered by disabling BetterNether/BetterEnd stations per [Dimensions](../world/worldgen/dimensions.md)).
+- **The ledger comes first:** the [Enchantment Ledger](enchantment-ledger.md) lists all 112 enchantments with a proposed fate for each, and what can't be replaced yet. The author settles it before the switch.
+- **Four extra modded anvils:** Better End's and Better Nether's go when their stations are disabled ([Dimensions](../world/worldgen/dimensions.md)).
+- **Villager trades look closed already:** No Villager Trades empties every villager's offers once a second (read in its files, not tried in the game).
 - **Tooling & candidate mods to disable/rework (author approval required):**
   - `Reliable Remover` (installed) reaches anvils, loot, and trades — verify in game before writing custom removal code.
   - `Easy Anvils` stays (with enchanting blocked) until [Haft and Helm](suite-roadmap/haft-and-helm.md)'s mending bench replaces it.
-  - Candidate mods losing purpose on switch-off: `Mending Rework`, `Mending + Infinity`, `Enchantment Descriptions`, `EMI Enchanting` *(note: `Modest Magic` was already disabled on 2026-12-17)*.
+  - Candidate mods losing purpose on switch-off: `Mending + Infinity`, `Enchantment Descriptions`, `EMI Enchanting` *(note: `Modest Magic` was already disabled on 2026-12-17)*.
   - Ore-viewer EMI cards will mislead once all ores migrate to Lode/Stint veins and must be hidden or replaced with Lode/Stint info pages.
 
 ## Scale Mining Abilities (`Knack`)
@@ -57,8 +56,8 @@ Author premise (2026-11-30): abilities should bolster distinct ways of playing r
 
 ## Open Questions
 
-1. Final Enchantment Ledger assignments (especially Silk Touch, Fortune/Looting, and plain renaming).
-2. Exact approval to disable `Mending Rework`, `Mending + Infinity`, `Enchantment Descriptions`, and `EMI Enchanting` when survival Knack acquisition ships.
+1. The seven decisions at the top of the [Enchantment Ledger](enchantment-ledger.md).
+2. How a survival player gets a knack, and how many tools need one before the switch.
 3. Remaining unread third-party vein block-remover audits (`suite-stint.md`).
 
 ## Sources
