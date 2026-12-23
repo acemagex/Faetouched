@@ -1,16 +1,29 @@
 ---
-title: "Instinct Documentation"
-summary: "Standalone technical documentation for Instinct (0.0.1): an empty shell that loads and registers nothing yet."
+title: Instinct
+summary: "Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change."
 kind: router
 status: active
 updated: 2026-12-22
 covers:
-  - suite/instinct/gradle.properties
-  - suite/instinct/src/main/java/dev/acemagex/instinct/**
+  - suite/instinct/src/**
+  - suite/instinct/schemas/**
 ---
 
-# Instinct (`0.0.1`)
+# Instinct
 
-Minds for creatures: what a creature senses, decides and does, read from data files.
+The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.instinct`). A creature's behaviour is one file of states: what it knows, what it does, and when it changes its mind.
 
-The mod is an empty shell: it requires Heddle `>= 0.20.0`, loads on both sides and registers nothing.
+## Invariants
+
+- **The mind names no game class.** `core` and `tool` use the JDK alone, so the same code runs in the game and on the command line.
+- **A file with a fault is never run.** Each fault is named with its place and its cure.
+- **One change a tick, each with a reason in words.**
+- **Only creatures given a file use it.** Nothing else in the game changes.
+
+## Docs
+
+| File | Kind | Read when you need... |
+|---|---|---|
+| [writing-a-creature.md](writing-a-creature.md) | guide | to write or change a creature: everything for it, with a whole one |
+| [data-formats.md](data-formats.md) | reference | the body, declarations, stories and the log |
+| [engine.md](engine.md) | reference | the tick's order, saving and reloading, the host's seams, the packages |

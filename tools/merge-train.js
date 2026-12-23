@@ -33,6 +33,9 @@ const MAIN = 'main';
 const MAIN_REF = `refs/heads/${MAIN}`;
 const GENERATED = ['llms.txt', 'knowledge/timeline.json', 'knowledge/world/map.json', 'knowledge/world/llms-pilot.txt'];
 const GENERATORS = ['tools/gen-docs-index.js', 'tools/gen-knowledge-v2-map.js'];
+// Honoured like a required check wherever the commit has its workflow, though GitHub does not require it.
+const DOCS_CHECK = { name: 'Docs follow the change', app: 15368 }; // 15368: GitHub Actions
+const DOCS_WORKFLOW = '.github/workflows/docs-follow.yml';
 const LOCK_NAME = 'merge-train.lock.json'; // in the git folder all worktrees share
 const POLL_MS = 15000;
 const START_MS = 5 * 60000; // a required check that has not appeared by then never started
@@ -326,6 +329,9 @@ async function requiredChecks(t) {
   return checks;
 }
 
+const checksFor = (t, cwd, required, sha) => (t.gitRaw(cwd, 'cat-file', '-e', `${sha}:${DOCS_WORKFLOW}`).code === 0
+  && !required.some((c) => c.name === DOCS_CHECK.name) ? [...required, DOCS_CHECK] : required);
+
 // The required checks on one commit: { state: 'passed' | 'failed' | 'pending' | 'missing', text }.
 async function checkState(t, required, sha) {
   const r = await t.ghJson('api', `repos/${REPO}/commits/${sha}/check-runs?per_page=100`);
@@ -457,7 +463,7 @@ async function mergeOne(t, deps, ctx, n) {
     await assertNotStacked(t, folder, n, headSha, mainSha);
     let sha = headSha;
     if (!t.contains(folder, headSha, mainSha)) {
-      const now = await checkState(t, required, headSha);
+      const now = await checkState(t, checksFor(t, folder, required, headSha), headSha);
       if (now.state === 'failed' && !now.cancelledOnly) throw new Aside(`a required check already failed on ${short(headSha)}: ${now.text}`);
       const temp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'merge-train-')), 'wt');
       ctx.temp = temp;
@@ -481,7 +487,7 @@ async function mergeOne(t, deps, ctx, n) {
       deps.log(`   already up to date at ${short(sha)}`);
     }
 
-    await waitForChecks(t, deps, required, sha, ctx.waitMs);
+    await waitForChecks(t, deps, checksFor(t, folder, required, sha), sha, ctx.waitMs);
     if ((await settle(t, deps, folder, n, list, sha)) === 'behind') { again = `${MAIN} moved`; continue; }
 
     // The last look, straight before the merge.
@@ -554,7 +560,7 @@ async function previewOne(t, deps, ctx, n) {
   noteSame(deps, same, pr.headRefName);
   const base = ctx.predicted || mainSha;
   await assertNotStacked(t, folder, n, headSha, base);
-  const c = await checkState(t, required, headSha);
+  const c = await checkState(t, checksFor(t, folder, required, headSha), headSha);
   if (c.state === 'failed' && !c.cancelledOnly) throw new Aside(`a required check failed on ${short(headSha)}: ${c.text}`);
   const m = t.gitRaw(folder, 'merge-tree', '--write-tree', '--name-only', '--no-messages', '-z', headSha, base);
   if (m.code !== 0 && m.code !== 1) throw new Error(`git merge-tree failed: ${m.err.trim()}`);
@@ -567,6 +573,7 @@ async function previewOne(t, deps, ctx, n) {
   if (fresh && c.state === 'missing') deps.log(`   warning: up to date, but a required check is missing: ${c.text}`);
   deps.log(fresh ? `   up to date at ${short(headSha)}, checks ${c.state}: would merge once they pass`
     : `   would merge ${MAIN} in${conflicts.length ? ` (rebuilding ${say(conflicts)})` : ''}, push, wait for new checks, then merge`);
+  if (checksFor(t, folder, required, next).length > checksFor(t, folder, required, headSha).length) deps.log(`   it would then also need the check "${DOCS_CHECK.name}", which has not run on it yet`);
   if (!fresh && res.folders.length) deps.log(`   its session would have to pull: ${say(res.folders)}`);
   ctx.predicted = next;
   res.merged = true;

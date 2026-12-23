@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Development, Building & Testing"
 summary: "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - fixes/build.gradle
   - fixes/gradle.properties
@@ -25,13 +25,14 @@ relates_to:
 2. Inspect the target class in its jar (`node tools/jar.js class <mod> <class>`) and record the exact method descriptor and hook point.
 3. If the fix needs target types at compile time, pin the immutable Modrinth version ID from `minecraft/mods/.index/<mod>.pw.toml` as `<mod>_modrinth_version` in `fixes/gradle.properties` and add `compileOnly "maven.modrinth:<slug>:${<mod>_modrinth_version}"` in `fixes/build.gradle`.
    - **Shell jars (nested mods in `META-INF/jars/` or `META-INF/jarjar/`):** Put the shell in a non-transitive configuration and extract the nested jar with `zipTree` (see `c2meShell` in `fixes/build.gradle`).
+   - **Mods outside the pack's list:** Name the pin differently (`immersive_portals_version_id`); `fixes.js check` compares every `*_modrinth_version` with a `.index` file.
    - **No target types needed:** Reference `@Mixin(targets = "...")` as a string and skip adding a Gradle dependency.
 4. Add a `Fix` entry to `Fixes.java` (lower_snake_case ID, side, `Map.of("<modid>", List.of("<fml-version>"))`, mixin names relative to `net.faetouched.fixes.mixin`, one-line summary) and place code in `fix/<target>/` and `mixin/<target>/`.
    - Prefer MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`, `@WrapWithCondition`) over `@Redirect`/`@Overwrite`.
    - Prefix handler methods with `faetouched_fixes$`; keep lambdas out of mixin classes (delegate to static helpers in `fix/<target>/`).
    - For mixin-free Mixin extensions, pass `List.of()`, register in `Fixes.WITHOUT_MIXINS`, and install from `FixesMixinPlugin.onLoad`.
    - For exactness-critical speed fixes, add a verify mode (`FixSwitches.verify`, `VerifyCounter`, optional `*VerifyMixin` class) and bit-for-bit unit tests against a copy of the original logic.
-5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md) or [worldgen-and-c2me.md](worldgen-and-c2me.md) and update the status matrix in [index.md](index.md).
+5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md) or [immersive-portals.md](immersive-portals.md) and update the status matrix in [index.md](index.md).
 
 ## Building & Checking
 
