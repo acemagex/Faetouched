@@ -59,16 +59,13 @@ jobs:
       - name: Build & test systems suite
         working-directory: suite
         run: |
-          chmod +x gradlew
-          stamp="$(node ../tools/suite.js stamp)" # after chmod: a file's mode is part of the stamp
+          stamp="$(node ../tools/suite.js stamp)"
           ./gradlew build --no-daemon "-PsourceTree=$stamp"
       - name: Check the built suite jars against the rules
         run: node tools/suite.js check --no-build
       - name: Build & test Faetouched Fixes
         working-directory: fixes
-        run: |
-          chmod +x gradlew
-          ./gradlew build --no-daemon
+        run: ./gradlew build --no-daemon # no chmod: gradlew is committed executable, and a clone needs it so
       - name: None of Minecraft's own files among the libraries
         run: |
           # A jar's list of names is not compressed, so grep finds them: the game's classes or source, its textures,
