@@ -47,7 +47,7 @@ Five showcase-only qualia (`faetouched:showcase_*`) weave through the court, cov
 
 ### Station 3 — The Fae-Touched Paddock *(Herder & Breeder)*
 
-- **What you are given:** Timber-fenced pens holding Peaceful-safe fae livestock — a Silver-Crowned Cow (silvered mark, 8.5 vigour), a Dusk-Hide Cow (dusk mark, 8.5 vigour), an Iron-Blighted Cow (cold iron mark, 1.5 vigour), a glowing Moonlit Ram and a dull Low-Vigour Sheep (plus an Alex's Mobs Bison wearing silvered and moonlit marks if Alex's Mobs is loaded) — alongside a small stone viewing wall to see client glow through solid stone, and a chest holding wheat, shears, and a milk bucket.
+- **What you are given:** Timber-fenced pens holding Peaceful-safe fae livestock — a Silver-Crowned Cow (silvered mark, 8.5 vigour), a Dusk-Hide Cow (dusk mark, 8.5 vigour), an Iron-Blighted Cow (cold iron mark, 1.5 vigour), a glowing Moonlit Ram and a dull Low-Vigour Sheep (plus a Twilight Forest Deer wearing silvered and moonlit marks) — alongside a small stone viewing wall to see client glow through solid stone, and a chest holding wheat, shears, and a milk bucket.
 - **What you do:**
   1. Walk the pens and compare the three cows side by side: colourise tint, hue-shift tint, multiply tint, giant vs stunted stature, glowing outline seen through the stone wall, dynamic crosshair names, particles, and Jade entity lines (and inspect the bison's emissive stripes over a tinted body).
   2. Feed wheat to the Silver-Crowned Cow and the Dusk-Hide Cow to breed a calf; compare by breeding with the Iron-Blighted Cow.
@@ -164,7 +164,7 @@ Every Heddle 0.6.0 and Qualia 0.9.0 feature mapped to the stations that demonstr
 | Effect: item attributes (`mainhand`, `offhand`, `armor`) | — | — | — | **Yes** | **Yes** | **Yes** | — | **Yes** | Multi-slot stacking, multi-file composition |
 | Effect: item formula (client-safe + `time_of_day`) | — | — | — | **Yes** | — | — | — | — | Live gold tooltip changing day/night |
 | Look: all 3 tint modes (`multiply`, `colourise`, `hue_shift`) | — | — | **Yes** | — | — | — | **Yes** | **Yes** | All three side by side at S3 |
-| Look: `emissive` overlay (vanilla + modded mob) | — | — | **Yes** | — | — | — | — | — | Cow + optional Alex's Mobs Bison |
+| Look: `emissive` overlay (vanilla + modded mob) | — | — | **Yes** | — | — | — | — | — | Cow + Twilight Forest Deer |
 | Look: client `glow` (incl. over server glow) | — | — | **Yes** | — | — | — | **Yes** | **Yes** | S3 through stone wall; S8 gold over white |
 | Look: client particles & dynamic `name` | — | — | **Yes** | — | — | — | **Yes** | **Yes** | |
 | Item model override (value & label) | **Yes** | — | — | **Yes** | — | — | — | — | S1 ingot by purity; S4 sword by temper & `wightbane` |
@@ -212,7 +212,7 @@ Walk south-to-north along the central path (from Station 1 to Station 8), carryi
    - Right-click the **Pure Alembic Cauldron** holding your Station 1 Silver Ingot -> receives a **Moonlit Draught** (high Purity & Vigour, `silvered + moonlit + strong_ward`) and a **Lead Nugget dross** (carrying `cut` only). Compare at the **Turbid Alembic**.
    - Drink a pure Moonlit Draught when ready -> extra max hearts, faster stride, night vision, golden dust particles, and a chat notice from `QualiaEvents.entityChanged`.
 3. **Station 3 — Fae-Touched Paddock:**
-   - Walk past the three cows (Silver-Crowned = `colourise`, giant; Dusk-Hide = `hue_shift`, giant; Iron-Blighted = `multiply`, stunted), look through the stone viewing wall at the silver cow's glowing outline, and check the Moonlit Ram (infinite regeneration, survives milk) and optional Alex's Mobs Bison (emissive stripes over tinted body).
+   - Walk past the three cows (Silver-Crowned = `colourise`, giant; Dusk-Hide = `hue_shift`, giant; Iron-Blighted = `multiply`, stunted), look through the stone viewing wall at the silver cow's glowing outline, and check the Moonlit Ram (infinite regeneration, survives milk) and the Twilight Forest Deer (emissive stripes over tinted body).
    - Breed the Silver-Crowned Cow and Dusk-Hide Cow with wheat -> calf inherits ~8.5 Vigour and rolls the high-vigour mutation for `moonlit` (emissive stripes, pale blue glow, birth burst, dynamic name "Moonlit Calf", chat announcement).
    - Shear the Moonlit Ram and Low-Vigour Sheep with shears -> graded wool carrying each sheep's Vigour, Cut, and Marks.
 4. **Station 4 — Quench Forge & Iron Shadow:**

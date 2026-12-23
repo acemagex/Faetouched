@@ -56,7 +56,7 @@ All bones rest unrotated. Clips translate only `body`, `left_leg`, and `right_le
 - `node tools/test-mob-export.js`: Verifies Blockbench compile parity, Cascadeur round-trip, `leshy` root bone & 28-bone idle guards, and Tendon bone-name matching.
 - `node tools/test-mob-paces.js`: Verifies 8-phase copies, sprint measurement, clock playback across 13–144 FPS, hysteresis anti-flicker, and stair detection.
 - `node tools/test-leshy-leap.js`: Verifies leap arc physics, clearance/lava/island rejection, clock sync across 0–5 tick lag and 13–144 FPS, and pose hitbox rules.
-- Headless test-world rows (`node tools/headless-test.js run --flat --test-world M1 M2`): `M1` (14 rows: straight speeds within 0.03%, 54-block diagonal recall, stair jog cap) and `M2` (10 rows: gap/up/down/lava/standing leaps within 0.06 b/tick, mid-air cancel/death, roof hitbox, 4–8 ms search time).
+- Headless test-world rows (`node tools/headless-test.js run --flat --test-world M1 M2 M3`): `M1` (14 rows: straight speeds within 0.03%, 54-block diagonal recall, stair jog cap) and `M2` (10 rows: gap/up/down/lava/standing leaps within 0.06 b/tick, mid-air cancel/death, roof hitbox, 4–8 ms search time), and `M3` (the gore, grab and miss shown by command, with a stand for the player). `node tools/test-leshy-moves.js` plays the same moves' client half without the game.
 
 ## Open Visual Notes
 
