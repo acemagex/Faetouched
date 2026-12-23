@@ -45,7 +45,7 @@ Sound, each tool mines and hits as the game's iron one does. Without the mod's j
 
 ## Testing
 
-`prototypes/haft/commands.json` asks a server with the whole pack for the files, the tools, the mends, the bench and what the kit gives:
+`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kit gives:
 
 ```bash
 node tools/headless-test.js run --tier test --drop-mod immersive_portals_core --commands prototypes/haft/commands.json --wait 60
