@@ -49,7 +49,7 @@
 - [Choice Matrix (C1-C10)](knowledge/gameplay/story/choice-matrix.md): Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut.
 - [Merchant & Story Delivery](knowledge/gameplay/story/merchant-and-delivery.md): Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes.
 - [Deferred Suite Features, Compat Mods & Parked Work](knowledge/gameplay/suite-roadmap/deferred-and-compat.md): Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas.
-- [Effluvia (Planned Phase 3a Gas Mod)](knowledge/gameplay/suite-roadmap/effluvia.md): Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.
+- [Effluvia (Planned Phase 3a Gas Mod)](knowledge/gameplay/suite-roadmap/effluvia.md): Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.
 - [Haft and Helm (Planned Phase 5 Equipment Mod)](knowledge/gameplay/suite-roadmap/haft-and-helm.md): Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.
 - [Hand and Hearth (Planned Phase 3b/4 Mod)](knowledge/gameplay/suite-roadmap/hand-and-hearth.md): Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand...
 - [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.
@@ -142,7 +142,7 @@
 - [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.0.1): an empty shell that loads and registers nothing yet.
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.5.1), the carved-staff real-time magic and enemy-break mod.
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.0.1): an empty shell that loads and registers nothing yet.
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): an empty shell that loads and registers nothing yet.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, the cell interface and the saved gas table. Nothing moves yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.0.1): an empty shell that loads and registers nothing yet.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
 - [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.

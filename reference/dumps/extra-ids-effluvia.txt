@@ -1,0 +1,12 @@
+# Effluvia's IDs (suite/effluvia), one per line, with where each was confirmed. Read with extra-ids.txt.
+
+# EFF-0: two placeholder clouds registered by kubejs/startup_scripts/faetouched_effluvia.js behind a gate that is off
+faetouched:effluvia_rising_cloud
+faetouched:effluvia_sinking_cloud
+
+# EFF-0: registered by the mod only under -Deffluvia.test=true (TestClouds.java)
+effluvia:test_rising
+effluvia:test_sinking
+
+# EFF-0: the chunk attachment (ChunkTables.java)
+effluvia:gas

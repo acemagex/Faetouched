@@ -7,6 +7,7 @@
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
+    { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...` and two test clouds, used by the headless tests" },
     { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
@@ -19,6 +20,7 @@
     "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
+    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
@@ -223,6 +225,15 @@
         { "cmd": "/lode rod [<file>]", "does": "Lode's rod report for a vein file.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/lode here", "does": "The veins in the chunk you stand in.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/lode test run|check <key>|rod <key>", "does": "Runs Lode's server test rows on its test ores.", "side": "server", "op": 2, "use": "check", "switch": "lode" }
+      ]
+    },
+    {
+      "id": "effluvia",
+      "title": "Check Effluvia",
+      "blurb": "The Java gas engine being built beside the live one. Its commands need its test switch.",
+      "commands": [
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },
     {

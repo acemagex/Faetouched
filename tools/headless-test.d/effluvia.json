@@ -1,0 +1,6 @@
+{
+  "ignoreIds": {
+    "faetouched:effluvia_rising_cloud": "a placeholder cloud registered by startup_scripts/faetouched_effluvia.js only when Effluvia is loaded and minecraft/local/effluvia.json exists; E1 checks it with the gate open",
+    "faetouched:effluvia_sinking_cloud": "as faetouched:effluvia_rising_cloud"
+  }
+}
