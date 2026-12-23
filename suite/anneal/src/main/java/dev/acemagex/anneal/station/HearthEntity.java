@@ -62,11 +62,11 @@ public final class HearthEntity extends StationEntity {
         final Optional<Reading> reading = reading();
         if (reading.isEmpty() && !held().isEmpty()) return Pull.UNKNOWN;
         blaze = fire.get().pulled(blaze, now());
-        if (reading.isPresent() && takes(reading.get())) {
+        if (reading.isPresent() && reading.get().now().taken(reading.get().metal(), reading.get().work().shaping())) {
             lose(reading.get().work().burntLeaves());
             return Pull.BURNT_AWAY;
         }
-        reading.ifPresentOrElse(r -> write(r.now()), this::changed);
+        reading.ifPresentOrElse(r -> write(r.warned().now()), this::changed);
         return Pull.PULLED;
     }
 

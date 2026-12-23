@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /** The small codecs every one of Anneal's files is read with: known keys only, either spelling, colours and names as text. */
-final class Strict {
+public final class Strict {
 
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]{1,32}");
     private static final Pattern HEX = Pattern.compile("#[0-9A-Fa-f]{6}");
@@ -37,7 +37,7 @@ final class Strict {
     }
 
     /** A whole number: the game's own reader drops what is after the point without a word. */
-    static Codec<Integer> whole(final int min, final int max) {
+    public static Codec<Integer> whole(final int min, final int max) {
         return number(min, max).comapFlatMap(v -> v == Math.rint(v) ? DataResult.success((int) (double) v) : DataResult.error(() -> v + " is not a whole number"), Integer::doubleValue);
     }
 

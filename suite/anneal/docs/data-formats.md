@@ -108,7 +108,7 @@ The file's ID is the hearth block's ID, so the shipped hearth reads `anneal:forg
 | `result` | What the last blow leaves: `item`, and `count` (default 1; no more than the item stacks to) | Not air; required |
 | `blows` | The good blows that finish it | 1 to 1000; required |
 | `chill` | The degrees a blow takes | 0 to 2000; required |
-| `burn` | `limit`: the ticks it can burn for. `warn`: from here the player is told; from the first word they always have the ticks between the two. `leaves`: what is left when it is lost | `limit` from 2, `warn` below it; `leaves` up to 9, default nothing; required |
+| `burn` | `limit`: the ticks it can burn for. `warn`: from here the player is told; from the first word in a burning there are always the ticks between the two. `leaves`: what is left when it is lost | `limit` from 2, `warn` below it; `leaves` up to 9, default nothing; required |
 | `crack` | The same for cracks: the crack numbered `limit` breaks it | As above; required |
 | `forging` | What faults take from a score of 1: `per_heat` for each heat past `heats`, `per_crack`, and `burnt` for burning right up to the limit | 0 to 1 each, `heats` 1 to 64; required |
 | `finish` | One Heddle outcome run on the result, with the score in its context | Optional |

@@ -17,9 +17,8 @@ final class Forge {
     static final Shaping SHAPING = WORK.shaping();
 
     long now = 1000;
-    final Warning warning = new Warning();
     Blaze blaze = Blaze.NONE;
-    /** When the smith was first told that this piece burns away; -1 while nothing was said. */
+    /** When the smith was first told of the burning it is in, kept here apart from the piece's own word; -1 while nothing was said. */
     long told = -1;
     Piece piece = Piece.blank(IRON.air(), now);
     boolean inFire;
@@ -41,42 +40,35 @@ final class Forge {
 
     void intoFire() {
         piece = read();
-        laid();
         inFire = true;
     }
 
     void outOfFire() {
-        piece = read().fromFire();
-        laid();
+        piece = word(read().fromFire());
         inFire = false;
     }
 
-    private void laid() {
-        warning.clear();
-        told = -1;
-    }
-
-    /** What the station asks before a pull or a blow. */
-    private boolean takes(final Piece is) {
-        final boolean takes = warning.takes(is, IRON, SHAPING, now);
-        if (told < 0 && is.burnt() >= SHAPING.burn().warn()) told = now;
-        return takes;
+    /** What a station says of the piece as a pull, a blow or lifting it off leaves it. */
+    private Piece word(final Piece is) {
+        if (!IRON.band(is.degrees()).burns()) told = -1;
+        else if (told < 0 && is.burnt() >= SHAPING.burn().warn()) told = now;
+        return is.warned(IRON, SHAPING);
     }
 
     boolean pull() {
         if (!HEARTH.ready(blaze, now)) return false;
         final Piece is = read();
         blaze = HEARTH.pulled(blaze, now);
-        if (takes(is)) lost = true;
-        piece = is;
+        if (is.taken(IRON, SHAPING)) lost = true;
+        else piece = word(is);
         return true;
     }
 
     Blow strike() {
         final Piece is = read();
-        final Piece.Struck s = is.struck(IRON, SHAPING, takes(is));
-        piece = s.piece();
+        final Piece.Struck s = is.struck(IRON, SHAPING);
         lost |= s.blow().lost();
+        piece = lost ? is : word(s.piece());
         finished |= s.blow() == Blow.FINISHED;
         return s.blow();
     }

@@ -74,6 +74,7 @@ public final class Rows {
         ROWS.put("held-key", Rows::heldKey);
         ROWS.put("blank-back", Rows::blankBack);
         ROWS.put("not-loaded", Rows::notLoaded);
+        ROWS.put("crumbles", Rows::crumbles);
     }
 
     private Rows() {
@@ -135,7 +136,7 @@ public final class Rows {
     }
 
     private static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
-        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks)));
+        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks, Piece.UNTOLD)));
     }
 
     private static final double HOT = 1080;
@@ -290,12 +291,11 @@ public final class Rows {
                 final String saved = s.anvil().held().save(s.level.registryAccess()).toString();
                 s.check(saved.contains("anneal:forging"), "the blade carries no Forging: " + saved);
             }
-            s.later(8, () -> {
-                s.use(p, s.anvilPos(), Direction.UP);
-                s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.anvil().held().isEmpty(), "the blade was not lifted off: " + p.getOffhandItem());
-                breaks(s, p);
-                s.ok("forged at " + made.getAsDouble() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
-            });
+            // at once: the last blow is no press of the use key
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.anvil().held().isEmpty(), "the blade was not lifted off: " + p.getOffhandItem());
+            breaks(s, p);
+            s.ok("forged at " + made.getAsDouble() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
             return;
         }
         final Reading r = reading(s, s.anvil());
@@ -310,7 +310,8 @@ public final class Rows {
         s.attack(p, s.anvilPos());
         s.attack(p, s.anvilPos());
         s.check(s.anvil().held().is(AnnealItems.PLAIN_BLADE.get()) || stored(s.anvil()).blows() == before + 1, "two presses in one tick are one blow: " + before + ", then " + Scene.at(s.anvil()));
-        s.later(8, () -> strikes(s, p, left));
+        if (s.anvil().held().is(AnnealItems.PLAIN_BLADE.get())) strikes(s, p, left);
+        else s.later(8, () -> strikes(s, p, left));
     }
 
     /** A pickaxe takes the anvil: no visit left behind guards it. */
@@ -347,7 +348,7 @@ public final class Rows {
         });
     }
 
-    /** Burnt to its limit it still lies there, and can be lifted out; a pull takes it once its smith has had the time to do so since the first word. */
+    /** Burnt to its limit it still lies there, and can be lifted out, which is its smith's first word; laid back it is taken by a pull once they have had their time. */
     private static void burns(final Scene s) {
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
@@ -364,16 +365,45 @@ public final class Rows {
                     s.check(!hearth.held().isEmpty(), "it was not laid in again");
                     s.later(10, () -> {
                         s.use(p, s.hearthPos(), Direction.SOUTH);
-                        s.check(!hearth.held().isEmpty() && reading(s, hearth).doomed(), "the pull that first says the danger took the piece");
-                        s.later(48, () -> {
+                        s.check(!hearth.held().isEmpty() && reading(s, hearth).doomed(), "a pull 18 ticks after the first word took the piece");
+                        s.later(30, () -> {
                             s.use(p, s.hearthPos(), Direction.SOUTH);
                             s.check(!hearth.held().isEmpty(), "a pull 48 ticks after the first word took the piece, not 60");
-                            s.later(12, () -> {
+                            s.later(14, () -> {
                                 s.withoutBlockDrops(() -> s.use(p, s.hearthPos(), Direction.SOUTH));
-                                s.check(hearth.held().isEmpty(), "a pull on a doomed piece did not take it: " + Scene.at(hearth));
+                                s.check(hearth.held().isEmpty(), "a pull 62 ticks after the first word did not take it: " + Scene.at(hearth));
                                 s.check(s.dropped(Items.IRON_NUGGET) == 3, "it left " + s.dropped(Items.IRON_NUGGET) + " nuggets, not 3");
                                 s.ok("");
                             });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** A smith told at the hearth who carries the piece over still white has had their word: blows soon after it shape, a later one crumbles it. */
+    private static void crumbles(final Scene s) {
+        final HearthEntity hearth = s.hearth();
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        hearth.lay(piece(s, 1400, 99, 2, 0));
+        s.later(10, () -> {
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.check(!hearth.held().isEmpty() && stored(hearth).told() == s.level.getGameTime(), "the pull did not give the first word: " + Scene.at(hearth));
+            s.later(24, () -> {
+                s.use(p, s.hearthPos(), Direction.UP);
+                s.later(8, () -> {
+                    s.use(p, s.anvilPos(), Direction.UP);
+                    s.later(8, () -> {
+                        s.attack(p, s.anvilPos());
+                        s.check(!anvil.held().isEmpty() && stored(anvil).blows() == 3 && reading(s, anvil).doomed(), "a blow 40 ticks after the first word: " + Scene.at(anvil));
+                        s.later(22, () -> {
+                            s.withoutBlockDrops(() -> s.attack(p, s.anvilPos()));
+                            s.check(anvil.held().isEmpty(), "a blow 62 ticks after the first word did not crumble it: " + Scene.at(anvil));
+                            s.check(s.dropped(Items.IRON_NUGGET) == 3, "it left " + s.dropped(Items.IRON_NUGGET) + " nuggets, not 3");
+                            s.check(!s.visited(s.anvilPos()), "the visit outlived the piece");
+                            s.ok("");
                         });
                     });
                 });
@@ -510,7 +540,15 @@ public final class Rows {
         s.hearth();
         final FakePlayer p = s.smith("anneal_a");
         p.setItemInHand(InteractionHand.OFF_HAND, piece(s, HOT, 0, 2, 0));
-        hold(s, p, s.anvilPos(), 8, true, () -> hold(s, p, s.anvilPos(), 8, false, () -> hold(s, p, s.hearthPos(), 8, true, () -> hold(s, p, s.hearthPos(), 8, false, () -> s.ok("")))));
+        hold(s, p, s.anvilPos(), 8, true, () -> hold(s, p, s.anvilPos(), 8, false, () -> hold(s, p, s.hearthPos(), 8, true, () -> hold(s, p, s.hearthPos(), 8, false, () -> {
+            // the key one smith holds is nothing to another
+            final FakePlayer next = s.smith("anneal_b");
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.check(!s.anvil().held().isEmpty(), "it was not laid down again");
+            s.use(next, s.anvilPos(), Direction.UP);
+            s.check(next.getOffhandItem().is(AnnealItems.PIECE.get()), "another smith had to wait for the first one's key: " + Scene.at(s.anvil()));
+            s.ok("");
+        }))));
     }
 
     /** Presses as often as the game does for a held key, then lets go for as long as it takes to be a new press. */
@@ -543,7 +581,7 @@ public final class Rows {
         s.check(AnnealData.ITEM.parse(JsonOps.INSTANCE, new JsonPrimitive("minecraft:air")).isError(), "a file may name air as an item");
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
-        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0));
+        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0, Piece.UNTOLD));
         hearth.lay(AnnealItems.piece(state));
         s.later(10, () -> {
             s.use(p, s.hearthPos(), Direction.SOUTH);

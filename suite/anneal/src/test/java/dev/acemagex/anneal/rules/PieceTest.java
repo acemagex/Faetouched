@@ -16,11 +16,11 @@ class PieceTest {
     private static final int CRACK = SHAPING.crack().most();
 
     private static Piece at(final double degrees, final int burnt, final int cracks) {
-        return new Piece(degrees, 0, burnt, 1, false, 3, cracks);
+        return new Piece(degrees, 0, burnt, 1, false, 3, cracks, Piece.UNTOLD);
     }
 
     private static Piece.Struck struck(final Piece piece) {
-        return piece.struck(IRON, SHAPING, false);
+        return piece.struck(IRON, SHAPING);
     }
 
     @Test
@@ -57,7 +57,7 @@ class PieceTest {
 
     @Test
     void theLastGoodBlowFinishesIt() {
-        final Piece nearly = new Piece(1000, 0, 0, 2, false, SHAPING.blows() - 1, 1);
+        final Piece nearly = new Piece(1000, 0, 0, 2, false, SHAPING.blows() - 1, 1, Piece.UNTOLD);
         assertEquals(Blow.FINISHED, struck(nearly).blow());
     }
 
@@ -68,29 +68,44 @@ class PieceTest {
         assertEquals(BURN, left.burnt(), "it stops at the limit");
         assertFalse(left.doomed(IRON, SHAPING), "and once it is cool again nothing threatens it");
         assertEquals(Blow.SHAPED, struck(at(950, BURN, 0)).blow(), "cooled to yellow it can be worked on");
-        assertEquals(Blow.CRUMBLED, at(1200, BURN, 0).struck(IRON, SHAPING, true).blow(), "struck while it burns, its smith told in time, it is gone");
+        assertEquals(Blow.CRUMBLED, struck(told(1200, BURN, TIME)).blow(), "struck while it burns, its smith told in time, it is gone");
     }
 
     private static final int TIME = BURN - SHAPING.burn().warn();
 
-    @Test
-    void aPieceIsTakenOnlyAtItsLimitWhileItBurns() {
-        final Warning w = new Warning();
-        assertFalse(w.takes(at(1200, SHAPING.burn().warn(), 0), IRON, SHAPING, 0), "that is the first word");
-        assertFalse(w.takes(at(1200, BURN - 1, 0), IRON, SHAPING, 5000), "one tick before the limit");
-        assertFalse(w.takes(at(950, BURN, 0), IRON, SHAPING, 5000), "cooled to yellow");
-        assertTrue(w.takes(at(1200, BURN, 0), IRON, SHAPING, 5000));
+    /** A piece whose smith was told this many ticks ago. */
+    private static Piece told(final double degrees, final int burnt, final int ago) {
+        return new Piece(degrees, 5000, burnt, 1, false, 3, 0, 5000 - ago);
     }
 
     @Test
-    void aSmithHasTheWholeTimeFromTheFirstWord() {
-        final Warning w = new Warning();
-        final Piece doomed = at(1200, BURN, 0);
-        assertFalse(w.takes(doomed, IRON, SHAPING, 1000), "nobody had been told");
-        assertFalse(w.takes(doomed, IRON, SHAPING, 1000 + TIME - 1), "a key held down goes on pulling");
-        assertTrue(w.takes(doomed, IRON, SHAPING, 1000 + TIME));
-        w.clear();
-        assertFalse(w.takes(doomed, IRON, SHAPING, 1000 + TIME), "another piece, another warning");
+    void aPieceIsTakenOnlyAtItsLimitWhileItBurnsAndToldInTime() {
+        assertTrue(told(1200, BURN, TIME).taken(IRON, SHAPING));
+        assertFalse(told(1200, BURN, TIME - 1).taken(IRON, SHAPING), "one tick too soon after the first word");
+        assertFalse(told(1200, BURN - 1, 5000).taken(IRON, SHAPING), "one tick before the limit");
+        assertFalse(told(950, BURN, 5000).taken(IRON, SHAPING), "cooled to yellow");
+        assertFalse(at(1200, BURN, 0).taken(IRON, SHAPING), "nobody was told");
+    }
+
+    @Test
+    void theFirstWordCountsAndIsGivenOnlyOfABurningPieceInDanger() {
+        final int warn = SHAPING.burn().warn();
+        assertEquals(0, at(1200, warn, 0).warned(IRON, SHAPING).told());
+        assertEquals(Piece.UNTOLD, at(1200, warn - 1, 0).warned(IRON, SHAPING).told(), "not in danger yet");
+        assertEquals(Piece.UNTOLD, at(950, BURN, 0).warned(IRON, SHAPING).told(), "it does not burn");
+        final Piece once = told(1200, BURN, 30);
+        assertEquals(once, once.warned(IRON, SHAPING), "said again it is no later");
+    }
+
+    @Test
+    void theWordGoesWithThePieceUntilItBurnsNoMore() {
+        final Piece white = told(1300, BURN, 10);
+        assertEquals(white.told(), white.fromFire().told(), "out of the fire");
+        assertEquals(white.told(), struck(white).piece().told(), "through a blow");
+        assertEquals(white.told(), white.settled(IRON.cooling(1300), IRON, SHAPING, 5020).told(), "through a while in the hand");
+        assertEquals(Piece.UNTOLD, white.settled(IRON.cooling(1300), IRON, SHAPING, 6000).told(), "cooled, its next burning is another");
+        assertEquals(Piece.UNTOLD, struck(told(IRON.burnsFrom() + 1, BURN, 10)).piece().told(), "cooled by a blow");
+        assertEquals(Piece.UNTOLD, white.settled(IRON.cooling(1300), IRON, SHAPING, 100).told(), "a word from a clock ahead of this one");
     }
 
     @Test
@@ -117,12 +132,12 @@ class PieceTest {
 
     @Test
     void forgingFallsWithEveryFault() {
-        final double best = SHAPING.score(new Piece(20, 0, 0, SHAPING.forging().heats(), false, 18, 0));
+        final double best = SHAPING.score(new Piece(20, 0, 0, SHAPING.forging().heats(), false, 18, 0, Piece.UNTOLD));
         assertEquals(1, best);
-        assertTrue(SHAPING.score(new Piece(20, 0, 0, SHAPING.forging().heats() + 1, false, 18, 0)) < best, "a heat too many");
-        assertTrue(SHAPING.score(new Piece(20, 0, 0, 2, false, 18, 1)) < best, "a crack");
-        assertTrue(SHAPING.score(new Piece(20, 0, BURN / 2, 2, false, 18, 0)) < best, "burning");
-        assertEquals(0, SHAPING.score(new Piece(20, 0, BURN, 40, false, 18, 3)), "never below nothing");
+        assertTrue(SHAPING.score(new Piece(20, 0, 0, SHAPING.forging().heats() + 1, false, 18, 0, Piece.UNTOLD)) < best, "a heat too many");
+        assertTrue(SHAPING.score(new Piece(20, 0, 0, 2, false, 18, 1, Piece.UNTOLD)) < best, "a crack");
+        assertTrue(SHAPING.score(new Piece(20, 0, BURN / 2, 2, false, 18, 0, Piece.UNTOLD)) < best, "burning");
+        assertEquals(0, SHAPING.score(new Piece(20, 0, BURN, 40, false, 18, 3, Piece.UNTOLD)), "never below nothing");
     }
 
     @Test

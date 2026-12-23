@@ -192,9 +192,25 @@
       "name": "a burning piece is taken at the first word",
       "key": "anneal/told-before-it-burns-away",
       "row": "anneal-burns",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Warning.java",
-      "from": "now - since >= shaping.burn().most() - shaping.burn().warn()",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java",
+      "from": "at - told >= shaping.burn().most() - shaping.burn().warn()",
       "to": "true"
+    },
+    {
+      "name": "lifting a burning piece out is no word",
+      "key": "anneal/told-before-it-burns-away",
+      "row": "anneal-burns",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "lifted(Reading::warned)",
+      "to": "lifted()"
+    },
+    {
+      "name": "a piece out of the fire forgets the word",
+      "key": "anneal/the-word-goes-with-the-piece",
+      "row": "anneal-crumbles",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java",
+      "from": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);",
+      "to": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, UNTOLD);"
     },
     {
       "name": "an emptied station sends nothing",
@@ -209,8 +225,16 @@
       "key": "anneal/one-press-one-thing",
       "row": "anneal-held-key",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
-      "from": "        if (!justPressed()) return false;\n        pressedAt = now();",
-      "to": "        if (!justPressed()) return false;"
+      "from": "        if (!justPressed(player)) return false;\n        pressed(player);",
+      "to": "        if (!justPressed(player)) return false;"
+    },
+    {
+      "name": "a held key holds up every other smith",
+      "key": "anneal/one-press-one-thing",
+      "row": "anneal-held-key",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "final Long at = presses.get(player.getUUID());",
+      "to": "final Long at = presses.values().stream().findAny().orElse(null);"
     },
     {
       "name": "a blank comes back plain",

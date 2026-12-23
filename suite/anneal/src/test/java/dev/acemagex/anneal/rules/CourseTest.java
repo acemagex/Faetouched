@@ -102,7 +102,7 @@ class CourseTest {
     @Test
     void twoSidesReadTheSame() {
         // a client is sent the files and the stored reading, never the temperature: from those and the clock both work out the same bits
-        final Piece stored = new Piece(1093.7251, 777, 12, 1, false, 5, 0);
+        final Piece stored = new Piece(1093.7251, 777, 12, 1, false, 5, 0, Piece.UNTOLD);
         final Course server = IRON.cooling(stored.degrees());
         final Course client = Shipped.sent(Forge.DEFS).metals().values().iterator().next().cooling(stored.degrees());
         for (long t = 777; t < 2000; t += 7) {

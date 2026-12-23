@@ -3,6 +3,7 @@ package dev.acemagex.anneal.station;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
@@ -67,12 +68,13 @@ public abstract class StationBlock extends BaseEntityBlock {
         final Definitions<Item> defs = AnnealData.server();
         final Optional<InteractionHand> carrying = Hands.carrying(defs, server);
         if (station.held().isEmpty() && carrying.isPresent()) {
-            if (!station.stillHeld() && may(server, pos, TouchKind.INSERT)) {
+            if (!station.stillHeld(server) && may(server, pos, TouchKind.INSERT)) {
                 final ItemStack held = server.getItemInHand(carrying.get());
                 final ItemStack piece = AnnealItems.laid(defs, held, level.getGameTime());
                 if (!piece.isEmpty()) {
                     held.shrink(1);
                     station.lay(piece);
+                    station.pressed(server);
                     AnnealSounds.play(level, pos, AnnealSounds.LAID, 0.6f, 1);
                 }
             }
@@ -85,12 +87,14 @@ public abstract class StationBlock extends BaseEntityBlock {
     /** Lifts what lies here into a free hand or the pack; with no room it stays where it is and the player is told (server). */
     protected final void take(final ServerPlayer player, final StationEntity station) {
         final BlockPos pos = station.getBlockPos();
-        if (station.held().isEmpty() || station.stillHeld() || !may(player, pos, TouchKind.EXTRACT)) return;
+        if (station.held().isEmpty() || station.stillHeld(player) || !may(player, pos, TouchKind.EXTRACT)) return;
         if (!Hands.room(player)) {
             say(player, Component.translatable("anneal.no_room"));
             return;
         }
-        Hands.give(player, station.take());
+        // lifting it off is a word too: what danger it is in goes with it from here
+        station.reading().flatMap(Reading::danger).ifPresent(line -> say(player, line));
+        Hands.give(player, station.take(player));
         lifted(player, pos);
     }
 

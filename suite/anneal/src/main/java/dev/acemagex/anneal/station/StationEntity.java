@@ -7,9 +7,12 @@ import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
-import dev.acemagex.anneal.rules.Warning;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +23,7 @@ import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,9 +40,10 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     private ItemStack held = ItemStack.EMPTY;
     /** The client's own: the band the piece was last seen in, for its sound as the colour turns. */
     private int seenBand = Cues.NONE;
-    /** The last press of the use key that laid a piece here or lifted it off, or came so soon after one that the key was still held; never saved. */
-    private long pressedAt = Long.MIN_VALUE / 2;
-    private final Warning warning = new Warning();
+    /** A use key held down presses again every 4 ticks: presses of one player closer than this are one. */
+    private static final int HELD = 6;
+    /** Each player's last press of the use key that laid a piece here or lifted it off, or that was still the same press; never saved. */
+    private final Map<UUID, Long> presses = new HashMap<>();
 
     protected StationEntity(final BlockEntityType<?> type, final BlockPos pos, final BlockState state) {
         super(type, pos, state);
@@ -63,26 +68,35 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     /** Lays a piece here (server): one taken by {@link AnnealItems#laid}, read at this moment. */
     public void lay(final ItemStack piece) {
         held = piece;
-        pressedAt = now();
-        warning.clear();
         changed();
     }
 
-    /** Whether a piece was laid here or lifted off a moment ago: the same press of the use key, held a little long, does nothing else yet. */
-    public boolean justPressed() {
-        return now() - pressedAt < 8 && now() >= pressedAt;
+    /** This player's use key laid a piece here or lifted it off (server). */
+    void pressed(final Player player) {
+        presses.values().removeIf(at -> now() - at >= HELD || now() < at);
+        presses.put(player.getUUID(), now());
+    }
+
+    /** Whether this player laid a piece here or lifted it off a moment ago: the same press, held a little long, does nothing else yet. */
+    boolean justPressed(final Player player) {
+        final Long at = presses.get(player.getUUID());
+        return at != null && now() - at < HELD && now() >= at;
     }
 
     /** The same for a press that would undo that: a key held down goes on being that one press, however long. */
-    boolean stillHeld() {
-        if (!justPressed()) return false;
-        pressedAt = now();
+    boolean stillHeld(final Player player) {
+        if (!justPressed(player)) return false;
+        pressed(player);
         return true;
     }
 
     /** What would be lifted off now, read at this moment. Nothing changes: the caller empties the station once it is safe elsewhere. */
     public ItemStack lifted() {
-        return reading().map(r -> AnnealItems.lifted(held.copy(), taken(r))).orElseGet(held::copy);
+        return lifted(r -> r);
+    }
+
+    private ItemStack lifted(final UnaryOperator<Reading> as) {
+        return reading().map(r -> AnnealItems.lifted(held.copy(), as.apply(taken(r)))).orElseGet(held::copy);
     }
 
     /** What leaving this station does to a piece. */
@@ -96,17 +110,12 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         changed();
     }
 
-    /** Hands over what {@link #lifted} reads now and empties the station: a press of the use key took it (server). */
-    ItemStack take() {
-        final ItemStack out = lifted();
+    /** Hands over what {@link #lifted} reads now, its danger said, and empties the station: this player's use key took it (server). */
+    ItemStack take(final Player player) {
+        final ItemStack out = lifted(Reading::warned);
         clear();
-        pressedAt = now();
+        pressed(player);
         return out;
-    }
-
-    /** Whether a pull or a blow on this piece takes it; one that does not must tell the smith its danger ({@link Warning}). */
-    protected final boolean takes(final Reading r) {
-        return warning.takes(r.now(), r.metal(), r.work().shaping(), now());
     }
 
     /** The piece as something just left it (server). */

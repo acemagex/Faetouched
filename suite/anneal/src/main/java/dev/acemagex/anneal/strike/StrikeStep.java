@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.anneal.data.Strict;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Piece.Blow;
 import dev.acemagex.anneal.station.AnnealSounds;
@@ -26,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +45,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
     /** @param interval the fewest ticks between two blows; one sooner does nothing */
     public record Settings(int interval) {
         static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.intRange(1, 100).optionalFieldOf("interval", 5).forGetter(Settings::interval)).apply(i, Settings::new));
+                Strict.whole(1, 100).optionalFieldOf("interval", 5).forGetter(Settings::interval)).apply(i, Settings::new));
     }
 
     /** This visit's blows, and how many of them were good. */
@@ -173,8 +175,12 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 level.sendParticles(ParticleTypes.CRIT, x, y, z, 5, 0.15, 0.02, 0.15, 0.1);
                 final boolean near = l.after().cracks() >= r.work().shaping().crack().warn();
                 final String why = r.metal().tooHot(r.now().degrees()) ? "anneal.strike.cracked_hot" : "anneal.strike.cracked";
-                StationBlock.say(smith, Component.translatable(near ? why + ".near" : why, l.after().cracks(), r.work().shaping().crack().most())
-                        .withStyle(near ? ChatFormatting.RED : ChatFormatting.GOLD));
+                final MutableComponent line = Component.translatable(near ? why + ".near" : why, l.after().cracks(), r.work().shaping().crack().most())
+                        .withStyle(near ? ChatFormatting.RED : ChatFormatting.GOLD);
+                // a metal may burn too hot to be worked: this blow says that danger as well
+                final Reading after = new Reading(r.state(), r.work(), r.metal(), l.after());
+                if (after.burningAway() && after.band().burns()) after.danger().ifPresent(danger -> line.append(" ").append(danger));
+                StationBlock.say(smith, line);
             }
             case BROKEN, CRUMBLED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, l.blow() == Blow.BROKEN ? 1 : 0.7f);

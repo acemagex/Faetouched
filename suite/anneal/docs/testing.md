@@ -24,7 +24,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `CourseTest` | One long gap equals many short ones, in air and in the fire, for heat and for ticks burnt; an unattended hearth never burns |
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
 | `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
-| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; and no way of pulling and waiting burns one away before its smith had the time to save it |
+| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
+| `StrikeSettingsTest` | The strike step's interval is a whole number in its range |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
 | `PureTest` | No game class is named in `rules` |
@@ -45,12 +46,12 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `heats`, `bellows` | The hearth's heat, one pull a stroke, and how far the pulls can drive it |
 | `unloads` | A real chunk unload on both stations comes to the same as time passed |
 | `forges` | A blade made whole by hand, scored, lifted off, and the anvil broken after |
-| `cracks`, `burns` | The warning comes before the limit and leaves its time, then the loss and what it leaves |
-| `leaves`, `logs-out`, `creative` | However a smith goes, the piece is as it was and the anvil is free |
+| `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |
+| `leaves`, `logs-out`, `creative` | A smith walks off, logs out or turns creative: the piece is as it was and the anvil is free |
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
-| `held-key`, `blank-back` | A held use key is one press; a blank laid down by mistake comes back as it was |
+| `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |
 
@@ -60,4 +61,5 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 
 ## Not Covered by a Server
 
-How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
+- How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
+- A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

@@ -42,6 +42,11 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return now.doomed(metal, work.shaping());
     }
 
+    /** The same moment with its danger said: for whoever has just been shown {@link #danger}. */
+    public Reading warned() {
+        return new Reading(state, work, metal, now.warned(metal, work.shaping()));
+    }
+
     /** Burnt so far that the player is told how close the end is. */
     public boolean burningAway() {
         return now.burnt() >= work.shaping().burn().warn();

@@ -26,7 +26,7 @@
   "anneal.piece.degrees": "%s degrees",
   "anneal.danger.burning": "Burning away: %s%% of what it can take. Take it out",
   "anneal.danger.burnt": "Badly burnt: %s%% of what it can take. Do not let it burn again",
-  "anneal.danger.doomed": "Burnt to its limit: let it cool. Another pull or blow destroys it",
+  "anneal.danger.doomed": "Burnt to its limit: let it cool, or a pull or a blow destroys it",
   "anneal.danger.cracking": "Cracked %s of %s times: close to breaking",
   "anneal.no_room": "No room to carry it",
   "anneal.strike.no_target": "This anvil has no strike sequence loaded",

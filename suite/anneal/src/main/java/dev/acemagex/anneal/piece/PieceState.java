@@ -20,7 +20,8 @@ public record PieceState(ResourceLocation work, Piece piece) {
             Codec.INT.optionalFieldOf("heats", 0).forGetter(Piece::heats),
             Codec.BOOL.optionalFieldOf("fresh", true).forGetter(Piece::fresh),
             Codec.INT.optionalFieldOf("blows", 0).forGetter(Piece::blows),
-            Codec.INT.optionalFieldOf("cracks", 0).forGetter(Piece::cracks)
+            Codec.INT.optionalFieldOf("cracks", 0).forGetter(Piece::cracks),
+            Codec.LONG.optionalFieldOf("told", Piece.UNTOLD).forGetter(Piece::told)
     ).apply(i, Piece::new));
 
     public static final Codec<PieceState> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -38,8 +39,9 @@ public record PieceState(ResourceLocation work, Piece piece) {
         buf.writeBoolean(p.fresh());
         buf.writeVarInt(p.blows());
         buf.writeVarInt(p.cracks());
+        buf.writeLong(p.told());
     }, buf -> new PieceState(ResourceLocation.STREAM_CODEC.decode(buf), new Piece(buf.readDouble(), buf.readLong(), buf.readVarInt(), buf.readVarInt(),
-            buf.readBoolean(), buf.readVarInt(), buf.readVarInt())));
+            buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readLong())));
 
     public PieceState with(final Piece next) {
         return new PieceState(work, next);

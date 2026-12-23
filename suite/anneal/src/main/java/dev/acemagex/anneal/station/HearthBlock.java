@@ -39,7 +39,7 @@ public final class HearthBlock extends StationBlock {
     @Override
     protected void used(final ServerPlayer player, final StationEntity station, final Direction face) {
         if (face == Direction.UP) take(player, station);
-        else if (station instanceof HearthEntity hearth && !hearth.justPressed() && may(player, station.getBlockPos(), TouchKind.INTERACT)) pull(player, hearth);
+        else if (station instanceof HearthEntity hearth && !hearth.justPressed(player) && may(player, station.getBlockPos(), TouchKind.INTERACT)) pull(player, hearth);
     }
 
     private static void pull(final ServerPlayer player, final HearthEntity hearth) {

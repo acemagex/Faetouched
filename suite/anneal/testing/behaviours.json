@@ -17,7 +17,7 @@
     },
     {
       "name": "leaving-ends-the-visit",
-      "says": "a smith who walks off, stands idle or dies ends the visit, and the piece stays as it was worked",
+      "says": "a smith who walks off ends the visit, and the piece stays as it was worked",
       "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java"
     },
     {
@@ -47,8 +47,13 @@
     },
     {
       "name": "told-before-it-burns-away",
-      "says": "a pull or a blow takes a burning piece only once its smith has had, since the first word, the time from the warning to the limit",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Warning.java"
+      "says": "a pull or a blow takes a burning piece only once its smith has had, since the first word, the time from the warning to the limit; lifting it out is such a word",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java"
+    },
+    {
+      "name": "the-word-goes-with-the-piece",
+      "says": "a smith told at the hearth loses a piece they strike while it still burns, once they have had their time",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java"
     },
     {
       "name": "clients-see-it-go",
@@ -57,7 +62,7 @@
     },
     {
       "name": "one-press-one-thing",
-      "says": "a use key held down lays a piece or lifts it off, never both in turn",
+      "says": "a use key held down lays a piece or lifts it off, never both in turn, and holds up nobody else",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
     },
     {

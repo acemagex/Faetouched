@@ -20,7 +20,7 @@ depends_on:
 
 | Package | Holds |
 |---|---|
-| `rules` | The heat rule and the piece, in plain Java with no game class: `Course`, `Metal`, `Fire`, `Shaping`, `Piece`, `Warning` |
+| `rules` | The heat rule and the piece, in plain Java with no game class: `Course`, `Metal`, `Fire`, `Shaping`, `Piece` |
 | `data` | The three kinds of data file, their checks, and sending them to clients |
 | `piece` | The piece as an item: its stored state, its reading at a moment, its tooltip |
 | `station` | The hearth and the anvil, their sounds and what a hot piece gives off |
@@ -40,7 +40,7 @@ So one long gap equals many short ones, an unloaded chunk or a stopped server is
 
 ## The Piece
 
-`anneal:piece` is one item for every work. Its component `anneal:piece` holds the work's ID and the `Piece`: degrees, time, ticks burnt, heats, good blows, cracks, and whether it has been in the fire since the last good blow.
+`anneal:piece` is one item for every work. Its component `anneal:piece` holds the work's ID and the `Piece`: degrees, time, ticks burnt, heats, good blows, cracks, whether it has been in the fire since the last good blow, and when its smith was told that it burns away.
 
 - **A heat** is counted at the first good blow after the fire, so putting a piece in and out costs nothing.
 - **A blow** takes the work's `chill` from the piece. In a band that works it shapes; elsewhere it leaves a crack.
@@ -56,7 +56,7 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 | `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
-- A use key held down is one press: it lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`).
+- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows.
 - Each station holds one stack in its block entity and **never ticks on the server**. No hopper or pipe reaches it.
 - Before any hand goes on a station it asks Heddle (`HeddleApi.actions().mayTouch`), so a visit in progress or a claim has the last word.
 - The hearth's fire is the fire file named as its block is. It is always lit. **By itself it never heats a metal to burning**, whatever the file says (`Fire.heating` stops 20 degrees short), so a forgotten piece is safe.
@@ -74,10 +74,10 @@ Only two things take metal, and each is a player's own act on a piece already at
 
 | Loss | Limit | Happens at | Shown before |
 |---|---|---|---|
-| Burnt | The work's `burn.limit` in ticks | A pull or a blow while it still burns, once the smith has been told in time | From `burn.warn`: smoke, a red tooltip line, a red line at each pull |
+| Burnt | The work's `burn.limit` in ticks | A pull or a blow while it still burns, once the smith has been told in time | From `burn.warn`: smoke, a red tooltip line, a red line at each pull and blow and when it is lifted off |
 | Broken | The work's `crack.limit` | The blow that makes that crack | From `crack.warn`: a red line at each such blow, a red tooltip line |
 
-**Told in time** (`Warning`): from the first pull or blow that said the danger, the smith always has the ticks from `burn.warn` to `burn.limit`. So a piece that burnt while nobody touched it is not taken by the next pull, and a bellows key held down leaves time to let go. The station keeps this for the piece on it and does not save it, so after a restart they are told again.
+**Told in time** (`Piece.warned`, `Piece.taken`): from the first pull, blow or lifting off that said the danger, there are always the ticks from `burn.warn` to `burn.limit` before a pull or a blow takes the piece. So a piece that burnt while nobody touched it is not taken by the next pull, and a bellows key held down leaves time to let go. The piece itself keeps when that was, from the hearth to the hand to the anvil, until it burns no more; its next burning has a word of its own. It is given once for a burning, to whoever had their hands on the piece: another smith who takes over has the smoke, the sparks and the tooltip.
 
 Time alone never takes a piece: at its burning limit it lies there, smoking, and lifting it out saves it. A crash, a logout, an unloaded chunk or a full pack takes nothing: with no room the piece stays on the station, and a station that is removed drops it once, whatever the game rule for block drops says.
 

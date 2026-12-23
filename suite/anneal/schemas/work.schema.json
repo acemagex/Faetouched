@@ -71,7 +71,7 @@
           "type": "integer",
           "minimum": 2,
           "maximum": 72000,
-          "description": "The ticks it can burn for. Time alone never destroys it: at the limit a pull or a blow does, while it still burns, and only once the player has had the ticks from warn to limit since they were first told."
+          "description": "The ticks it can burn for. Time alone never destroys it: at the limit a pull or a blow does, while it still burns, and only once the ticks from warn to limit have passed since the danger was first said in that burning."
         },
         "warn": {
           "type": "integer",
