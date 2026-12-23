@@ -31,7 +31,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
-Empty: `handandhearth`, `pollard`, `nock`, `cotter`. Begun: `effluvia`, `instinct`, `helve`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). Only Anneal installs (`tools/suite.js`); `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Empty: `handandhearth`, `pollard`, `cotter`. Begun: `effluvia`, `instinct`, `helve`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), `nock`. Only Anneal installs (`tools/suite.js`); `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|

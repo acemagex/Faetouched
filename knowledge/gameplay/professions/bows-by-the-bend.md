@@ -4,19 +4,20 @@ summary: Short design for bow making read by how the limbs bend: carve the stave
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - suite/stint/docs/carving-and-tracing.md
 relates_to:
   - knowledge/gameplay/professions/craft-designs.md
   - knowledge/gameplay/professions/smithing-by-colour.md
+  - suite/nock/docs/architecture.md
 ---
 
 # Bows by the Bend
 
 A bowyer reads wood by how it bends. Three acts make a bow ([issue 55](https://github.com/acemagex/Faetouched/issues/55)): **roughing out**, **tillering** and **stringing**. Arrows are a separate stint and wait for the author's look at the spinning-arrow trial.
 
-**Every figure and sound here is a placeholder.**
+**Every figure and sound here is a placeholder.** The mod is Nock; tillering is built ([Nock](../../../suite/nock/docs/index.md)).
 
 ## The Three Acts
 
@@ -25,7 +26,7 @@ A bowyer reads wood by how it bends. Three acts make a bow ([issue 55](https://g
 **2. Tillering, the heart of it.** The rough bow hangs on a tillering stick.
 - **Hold right-click** and the string is drawn down, slowly. Both limbs bend.
 - **Look for the flat place.** Each limb has four parts, each with its own stiffness. A stiff part stays straight while the rest curves; a weak one kinks. The bend is drawn larger than life.
-- **Let go, then left-click the stiff part** with a knife to scrape it. Each scrape makes it a little softer. Wood never goes back on.
+- **Let go, then left-click the stiff part** with a knife to scrape it. The string stays in the last notch it passed, so the bend can be seen while scraping. Each scrape makes it a little softer. Wood never goes back on.
 - **Draw further.** The stick has five notches. Each needs the limbs more even than the last.
 - **Listen for the creak.** It sounds just before the limbs are too uneven for that depth. Drawing on past it **cracks the bow**.
 
@@ -49,7 +50,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 **Uses:** Stint's `carve`, two-block workpiece, patterns and `remains`; Heddle's held picks and posed props for the limb parts; Qualia for the two properties.
 
-**The bow mod brings:** the stiffness and bend rule, the tillering stick block, step types for tillering and stringing with their own drawing (a step may own only 8 props, too few for eight limb parts, a grip and a string), and **a bow item of its own**. The game's bow lets an item change an arrow's speed and spread as it is shot; its draw time is fixed, so the item brings its own.
+**Nock brings:** the stiffness and bend rule, the tillering stick with its own drawing (a Stint step may own only 8 props, too few for eight limb parts, a grip and a string), and **a bow item of its own**. Tillering is not a Stint: the bow itself keeps all that was done to it. The game's bow lets an item change an arrow's speed and spread as it is shot; its draw time is fixed, so the item brings its own.
 
 **Needed from Stint and Heddle:**
 
@@ -59,7 +60,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 ## Smallest Version First
 
-**The tillering stick, with a ready-made rough bow from a command.** It is the part nobody has seen work, and it needs neither carving nor a stave. Then the bow item, then roughing out and stringing.
+**The tillering stick, with a ready-made rough bow from a command.** It needs neither carving nor a stave. Then the bow item, then roughing out and stringing.
 
 ## Tests Without the Author
 
@@ -71,14 +72,10 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 ## Sounds and Art Needed
 
-- **Models** (`minecraft/kubejs/assets/faetouched/models/`): `block/tillering_stick.json`, `item/bow_stave.json`, `item/rough_bow.json`, `item/bowstring.json`, and `item/longbow.json` with its three drawn stages `longbow_pulling_0.json` to `longbow_pulling_2.json`.
-- **Sounds** (`minecraft/kubejs/assets/faetouched/sounds/bow/`): `creak.ogg`, `crack.ogg`, `scrape.ogg`, `string_on.ogg`.
-- **Stand-ins:** the game's bow and stick models; `minecraft:item.crossbow.loading_middle`, `minecraft:entity.item.break`, `minecraft:item.axe.strip`, `minecraft:block.tripwire.attach`.
+Nock ships its own assets, under `suite/nock/src/main/resources/assets/nock/`. What tillering uses is listed with its stand-ins in [its architecture](../../../suite/nock/docs/architecture.md). Still to come:
 
-If the mod ships its own assets, the same files go under its own `assets/` folder instead.
+- **Models** (`models/`): `item/bow_stave.json`, `item/bowstring.json`, and `item/longbow.json` with its three drawn stages `longbow_pulling_0.json` to `longbow_pulling_2.json`.
+- **Sound:** `sounds/string_on.ogg`.
+- **Stand-ins:** the game's bow and stick models; `minecraft:block.tripwire.attach`.
 
-**Settled by the author, 2026-12-22:** a cracked bow loses the stave and leaves sticks, and the mod is called **Nock** (`nock`).
-
-## Questions for the Author
-
-1. **Is making the string an act of its own?** Default: a plain recipe first, twisting later.
+**Settled by the author, 2026-12-22:** a cracked bow loses the stave and leaves sticks, the string is a plain recipe first, and the mod is called **Nock** (`nock`).

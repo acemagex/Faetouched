@@ -21,7 +21,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Helve](helve/README.md) | `helve` | `0.3.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built, and not used by any mod yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 | [Anneal](anneal/README.md) | `anneal` | `0.1.0` | Heddle, Stint (opt: Qualia) | [anneal/docs/](anneal/docs/index.md) | Smithing by colour: a hot piece that keeps its own heat, worked by hand at the forge hearth and the smith's anvil. One test blade |
 | [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
-| [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
+| [Nock](nock/README.md) | `nock` | `0.1.0` | Heddle | [nock/docs/](nock/docs/index.md) | Being built. Bow making by hand: a rough bow drawn on a tillering stick, its bend read by eye and evened with a knife |
 | [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*

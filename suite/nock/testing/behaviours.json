@@ -1,0 +1,109 @@
+{
+  "behaviours": [
+    {
+      "name": "falls-back",
+      "says": "let go, the string falls back into the last notch it passed",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "asks-for-nothing",
+      "says": "a stick nobody draws at asks for no ticks",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "tells-a-full-draw",
+      "says": "the stick says when the limbs hold a full draw",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "keeps-what-was-done",
+      "says": "a bow lifted off is as it was laid on and worked: its limbs, its strokes, its name",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java"
+    },
+    {
+      "name": "carried-slack",
+      "says": "a bow is carried with its string slack",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "creaks-first",
+      "says": "the wood creaks a second or more before it cracks, and says so",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "cracks-to-sticks",
+      "says": "a bow drawn on past its creak breaks, leaves sticks once, and frees the stick",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "takes-a-knife",
+      "says": "only a scraping knife takes wood off",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "wears-by-the-stroke",
+      "says": "the knife wears by one for every shaving, and not where nothing comes off",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "slips-back",
+      "says": "limbs scraped too uneven for the notch let the string slip back, and do not break",
+      "file": "nock/src/main/java/dev/acemagex/nock/rules/Bow.java"
+    },
+    {
+      "name": "leaving-lets-go",
+      "says": "whoever is gone or out of reach lets go of the string",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "one-draws-at-a-time",
+      "says": "while one draws, nobody else lets go, scrapes or lifts; afterwards anyone goes on",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "falls-once",
+      "says": "whatever takes the stick away, the bow on it falls once",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "two-halves",
+      "says": "one half of the stick never stands alone",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "no-pull-is-kept",
+      "says": "a stick unloaded in the middle of a pull has its bow whole and nobody drawing",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "clients-see-the-pull",
+      "says": "a client is told since when the string is drawn, and that it was let go",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "asks-before-it-touches",
+      "says": "laying, drawing, scraping and lifting are each asked of Heddle first",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "one-press-one-thing",
+      "says": "a use key held down lifts the bow and does not lay it back",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "sneaking-lifts-it",
+      "says": "sneaking with an empty main hand lifts the bow, whatever the off hand holds",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "a-missed-stroke-cuts-nothing",
+      "says": "a knife that misses the bow does not cut down the stick, in creative too",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "creative-drops-nothing",
+      "says": "in creative the upper half takes the lower along without a drop",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    }
+  ]
+}
