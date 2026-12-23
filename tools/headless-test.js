@@ -12,6 +12,19 @@
 //   node tools/headless-test.js stop             stop a held server (from any terminal)
 //   node tools/headless-test.js slots [--pack-slots <1-3>]  show the slots, who holds them and the memory; cap them
 //                                                (it also clears stale locks and the tickets of waiters that are gone)
+//   node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]  have the whole computer: no run or build
+//                                                of this tool beside it (see below)
+//
+// Whole: one place in one queue for every slot at once, for work that must run alone (a timed run, a scripted client).
+// Runs and builds already waiting go first, running ones finish, later ones wait. It waits while a Minecraft client runs
+// outside the slots or a server is held (hold), up to --wait <min> (default 60; --no-wait: exit 2). It prints one line when it holds everything and
+// one when it lets go: when its command ends, after --minutes (counted from then), when its stop file appears (the first
+// line names it), or on Ctrl+C. The last three end the command and what
+// it started (not a program whose own parent has ended, as after `start`). A run, bare run or build that the
+// command starts works in the turn's own slots. Without a command it holds until the time or the stop file. If this
+// process is killed the slots are free at once, but its command may run on. Exit: the command's own code; 1 if the time
+// or the stop file ended it; 2 if it never held the computer. A script that needs the computer to itself is started
+// this way; taking slots one by one jams (2026-12-23), and a process that holds one can no longer wait for another.
 //
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
@@ -145,6 +158,8 @@ const slots = require('./headless-slots.js');
 
 const BARE_MEMORY_GB = 2; // a bare run's heap unless --memory says otherwise (B-143; NeoForge and a few small jars)
 
+const WHOLE_MAX_MIN = 120; // a run waits 60 minutes for a slot unless told otherwise, so longer turns make others give up
+
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
 // Copied from the pack into the server folder before each run.
@@ -171,11 +186,16 @@ const POOL_FILE = /^(kubejs|datapacks\/[^/]+)\/data\/[^/]+\/worldgen\/template_p
 
 function parseArgs(argv) {
   const opts = { command: argv[0], tier: 'test', timeout: 25, memory: 6 };
+  if (opts.command === 'whole' && argv.includes('--')) {
+    opts.run = argv.slice(argv.indexOf('--') + 1);
+    argv = argv.slice(0, argv.indexOf('--'));
+    if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
+  }
   const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait' };
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
-  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots' };
+  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--what': 'what', '--minutes': 'minutes' };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (flags[a]) opts[flags[a]] = true;
@@ -211,6 +231,11 @@ function parseArgs(argv) {
     if (opts.command !== 'slots') throw new Error('--pack-slots is for the slots command: node tools/headless-test.js slots --pack-slots <1-3>');
     opts.packSlots = Number(opts.packSlots);
   }
+  if (opts.command === 'whole') {
+    opts.minutes = Number(opts.minutes);
+    if (!(opts.minutes > 0 && opts.minutes <= WHOLE_MAX_MIN)) throw new Error(`whole needs --minutes <n>, above 0 and at most ${WHOLE_MAX_MIN}`);
+    if (!opts.what || !opts.what.trim()) throw new Error('whole needs --what "<why>": others waiting read it');
+  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole only');
   opts.memoryGiven = argv.includes('--memory');
   // B-111: the starting heap (-Xms), checked once --memory's final value is known (below, after --bare's default).
   if (opts.minMemory !== undefined) {
@@ -2033,20 +2058,27 @@ async function runCommand(opts) {
   if (opts.overlay) readConfigEdits(opts.overlay); // a bad config-edits.json stops the run before anything is deleted
   await waitForNoClient(opts);
   const java = findJava(opts);
-  const selection = loadSelection(opts);
-  opts.pins = findPins(opts);
-  if (opts.pins.list.length) console.log(`pinned to HEAD (uncommitted changes left out): ${opts.pins.list.map((p) => p.rel).join(', ')}`);
-  if (opts.pins.unusedUseWorking.length) console.log(`note: --use-working matched no changed file: ${opts.pins.unusedUseWorking.join(', ')}`);
+  loadSelection(opts); // a bad mods folder or --drop-mod stops the run before it queues
+  findPins(opts);
   if (commands) {
     const total = commands.reduce((n, c) => n + c.timeoutMin, 0);
     if (total > opts.timeout) console.log(`note: the commands' timeouts add up to ${total} min, more than --timeout ${opts.timeout}: the run limit may end them first`);
   }
   const handle = await takeSlotNoClient(opts, 'pack');
   try {
+    // Read again now: jars and commits may have changed while the run waited.
+    const selection = loadSelection(opts);
+    opts.pins = findPins(opts);
+    printPins(opts);
     return await runInSlot(opts, versions, java, selection, commands);
   } finally {
     handle.release();
   }
+}
+
+function printPins(opts) {
+  if (opts.pins.list.length) console.log(`pinned to HEAD (uncommitted changes left out): ${opts.pins.list.map((p) => p.rel).join(', ')}`);
+  if (opts.pins.unusedUseWorking.length) console.log(`note: --use-working matched no changed file: ${opts.pins.unusedUseWorking.join(', ')}`);
 }
 
 async function runInSlot(opts, versions, java, selection, commands) {
@@ -2101,13 +2133,13 @@ async function runBare(opts) {
   }
   await waitForNoClient(opts);
   const java = findJava(opts);
-  const metas = opts.extraMods.map((p) => readJarMeta(p));
+  opts.extraMods.forEach((p) => readJarMeta(p)); // an unreadable jar stops the run before it queues
   // Read before a slot is taken, so a bad file stops the run at once (B-169).
   const commands = opts.commands ? parseCommands(fs.readFileSync(opts.commands, 'utf8')) : null;
   const then = opts.then ? parseCommands(fs.readFileSync(opts.then, 'utf8')) : null;
   const handle = await takeSlotNoClient(opts, 'bare');
   try {
-    return await bareInSlot(opts, versions, java, metas, commands, then);
+    return await bareInSlot(opts, versions, java, opts.extraMods.map((p) => readJarMeta(p)), commands, then); // read again: a jar may have been rebuilt meanwhile
   } finally {
     handle.release();
   }
@@ -2786,6 +2818,81 @@ async function stopCommand(opts) {
   return 0;
 }
 
+// ---------------------------------------------------------------- the whole computer
+
+// Ends a command and what it started.
+function endTree(child) {
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']);
+  else {
+    try {
+      process.kill(-child.pid, 'SIGKILL'); // it leads its own group (detached, below)
+    } catch (e) {
+      child.kill('SIGKILL');
+    }
+  }
+}
+
+async function wholeCommand(opts) {
+  checkScratch(opts);
+  if (!fs.existsSync(path.join(opts.scratch, MARKER))) throw new Error(`no test server was set up in ${opts.scratch}, so there are no slots to take: run "node tools/headless-test.js setup" first`);
+  const stopFile = path.join(opts.scratch, 'slots', `whole-${process.pid}.stop`);
+  removeInScratch(opts, stopFile); // an earlier process may have had this pid
+  let end = null; // ends the turn, with the reason
+  const ended = new Promise((r) => (end = r));
+  let child = null;
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(signal, () => {
+      if (turn) end({ why: signal === 'SIGINT' ? 'Ctrl+C' : signal, code: 130, cut: true });
+      else process.exit(130); // still waiting: the exit handler takes its ticket and slots back
+    });
+  }
+  let turn = null;
+  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)` }, { stopped: () => fs.existsSync(stopFile) });
+  const from = Date.now();
+  const timers = [];
+  try {
+    console.log(`WHOLE COMPUTER HELD since ${turn.since}, for up to ${opts.minutes} min: ${opts.what} (to end it early, create ${stopFile})`);
+    timers.push(setTimeout(() => end({ why: `its ${opts.minutes} min are over`, code: opts.run ? 1 : 0, cut: true }), opts.minutes * 60000));
+    timers.push(setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: opts.run ? 1 : 0, cut: true }), 1000));
+    let closed = Promise.resolve();
+    if (opts.run) {
+      const env = Object.assign({}, process.env, { [slots.WHOLE_ENV]: turn.id, [slots.BUILD_ENV]: 'whole' });
+      const failed = (e) => {
+        child = null;
+        end({ why: `its command could not start (${e.message}; a .bat or .cmd needs cmd /c before it)`, code: 2 });
+      };
+      try {
+        child = spawn(opts.run[0], opts.run.slice(1), { stdio: 'inherit', env, detached: process.platform !== 'win32' });
+      } catch (e) {
+        failed(e); // a .bat or .cmd is refused at once (EINVAL)
+      }
+      if (child) closed = new Promise((r) => {
+        child.on('error', (e) => {
+          failed(e);
+          r();
+        });
+        child.on('exit', (code, signal) => {
+          child = null;
+          end({ why: `its command ended (${signal || `exit code ${code}`})`, code: code === null ? 1 : code });
+          r();
+        });
+      });
+    }
+    const how = await ended;
+    if (how.cut && child) {
+      endTree(child);
+      await Promise.race([closed, new Promise((r) => timers.push(setTimeout(r, 30000)))]);
+    }
+    turn.release();
+    console.log(`WHOLE COMPUTER LET GO after ${((Date.now() - from) / 60000).toFixed(1)} min: ${how.why}`);
+    return how.code;
+  } finally {
+    for (const t of timers) clearTimeout(t);
+    turn.release();
+    removeInScratch(opts, stopFile);
+  }
+}
+
 async function main(argv) {
   const opts = parseArgs(argv);
   if (opts.command === 'run' && opts.bare) return runBare(opts);
@@ -2797,13 +2904,14 @@ async function main(argv) {
   if (opts.command === 'run') return runCommand(opts);
   if (opts.command === 'hold') return holdCommand(opts);
   if (opts.command === 'stop') return stopCommand(opts);
+  if (opts.command === 'whole') return wholeCommand(opts);
   if (opts.command === 'slots') {
     checkScratch(opts);
     if (opts.packSlots !== undefined) console.log(`pack slots capped at ${opts.packSlots}: written to ${slots.writeSettings(opts.scratch, opts.packSlots)}`);
     console.log(slots.status(opts.scratch));
     return 0;
   }
-  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots [options]  (see the top of the file)');
+  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole [options]  (see the top of the file)');
   return 2;
 }
 

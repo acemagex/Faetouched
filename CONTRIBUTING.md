@@ -42,6 +42,7 @@ No Minecraft launcher or modpack install is required to build and test:
    This downloads all enabled third-party mods from `minecraft/mods/.index/*.pw.toml` in **mods-only** mode (never touching your `kubejs/` or `config/` edits), compiles and installs `Faetouched Fixes` + all 8 `suite/` jars into `minecraft/mods/`, writes a starter `instance.cfg` (with no auto-updater pre-launch command), and verifies all 280 enabled jars are present.
    - Rebuilding only custom jars after Java edits: `node tools/dev-setup.js --skip-mods`
    - Previewing without writing: `node tools/dev-setup.js --dry-run`
+   - Leave Prism's automatic Java choice on (Java 21). If you run the game on Java 23 or newer, add `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` to the instance's Java arguments, in that order: they avoid a Java compiler bug that can give wrong values ([details](fixes/docs/runtime-and-ui.md)).
    - Just playtesting without editing files? Import `Faetouched-test.zip` from [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) instead.
 3. Read [minecraft/kubejs/AGENTS.md](minecraft/kubejs/AGENTS.md).
 4. Remember:

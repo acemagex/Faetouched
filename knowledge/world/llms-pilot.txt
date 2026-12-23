@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 318 canonical v2 docs (1953.4 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 320 canonical v2 docs (1975.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -16,18 +16,18 @@
 - `suite/qualia/docs/index.md` (router, 3.5 KB): Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**] [used_by: 1]
 - `suite/lode/docs/index.md` (router, 1.1 KB): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods. [covers: suite/lode/gradle.properties, suite/lode/src/main/java/dev/acemagex/lode/api/**] [used_by: 1]
 - `suite/knack/docs/index.md` (router, 1.8 KB): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation. [covers: suite/knack/gradle.properties, suite/knack/src/main/java/dev/acemagex/knack/api/**] [used_by: 1]
-- `suite/heddle/docs/index.md` (router, 4.3 KB): Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**] [used_by: 1]
+- `suite/heddle/docs/index.md` (router, 4.5 KB): Canonical standalone technical documentation for Heddle (0.22.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**] [used_by: 1]
 - `suite/cantrip/docs/index.md` (router, 2.2 KB): Canonical standalone technical documentation for Cantrip (0.6.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**] [used_by: 1]
 
 ## Decisions Router
 - `knowledge/decisions/index.md` (router, 4.1 KB): Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 
 ## Faetouched Fixes Router
-- `fixes/docs/index.md` (router, 4.7 KB): Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 4.9 KB): Canonical router and status matrix for Faetouched Fixes (1.19.0): 11 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 - `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 3.8 KB): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js] [used_by: 1]
-- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 4.5 KB): Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md] [used_by: 1]
+- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 4.5 KB): Faetouched pack integration notes for Heddle (0.22.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3.5 KB): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3.5 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4.1 KB): Faetouched pack integration notes for Qualia (0.9.2), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md] [used_by: 1]
@@ -62,7 +62,7 @@
 - `knowledge/technical/mods/worldgen/index.md` (router, 2.3 KB): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
 - `knowledge/technical/mods/performance/index.md` (router, 1.6 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 - `knowledge/technical/mods/mobs-and-combat/index.md` (router, 1.4 KB): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
-- `knowledge/technical/mods/index.md` (router, 1.5 KB): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
+- `knowledge/technical/mods/index.md` (router, 1.6 KB): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 - `knowledge/technical/mods/core-and-tooling/index.md` (router, 1.9 KB): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).
 - `knowledge/technical/mods/content-and-qol/index.md` (router, 1.1 KB): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
 - `knowledge/technical/mbd2/index.md` (router, 1.8 KB): Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.

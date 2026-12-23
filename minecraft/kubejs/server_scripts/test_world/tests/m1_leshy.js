@@ -22,6 +22,23 @@ var TW_M1_STOP = 4 // blocks short of whom it was called by, as its tree has it
 var TW_M1_AREA = '3200 0 3247 47'
 TEST_WORLD_RESTORES[TW_M1_KEY] = ['execute in minecraft:overworld run forceload remove ' + TW_M1_AREA]
 
+// The mind thinks only every tenth tick while no player is within 64 blocks, and whoever types /leshy always is: so somebody looks on, a
+// spectator, whom it never hunts. A player already there will do. Gives { leave }, or null when there is nobody and no stand-in to be had.
+function leshyOnlooker(t, name, x, y, z) {
+  var StandIn = null
+  try {
+    if (Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')) StandIn = Java.loadClass('dev.acemagex.cantrip.test.StandIn')
+  } catch (err) { StandIn = null }
+  if (StandIn == null) return t.level.getNearestPlayer(x, y, z, 40, false) == null ? null : { leave: function () {} }
+  var who = StandIn.join(t.level, name, x, y, z), gone = false
+  t.cmd('gamemode spectator ' + name)
+  t.poll(1, function () {
+    if (!gone) try { who.tick() } catch (err) { t.log('a tick of the onlooker: ' + err) }
+    return gone
+  })
+  return { leave: function () { gone = true; try { who.leave() } catch (err) { t.log('the onlooker leaves: ' + err) } } }
+}
+
 TEST_WORLD_TESTS['M1'] = {
   id: 'M1',
   title: 'The Leshy: spawned and called by command, walks, jogs and sprints at its clips\' paces, turns slowly, climbs a block, wanders',
@@ -37,6 +54,8 @@ TEST_WORLD_TESTS['M1'] = {
     var gait = JsonIO.read('kubejs/assets/faetouched/gait/leshy.json')
     var need = function (pace) { return Number(gait.paces[pace].blocksPerTick) }
     var mob = null, stand = null, data = {}
+    var onlooker = leshyOnlooker(t, 'm1_onlooker', 3224.5, 156, 50.5)
+    if (onlooker == null) { t.done('skipped', 'nobody is near: the server runs without -Dcantrip.standin=true, and no player is within 64 blocks'); return }
 
     function run(command) { return Number(dispatcher.execute('execute in minecraft:overworld ' + command, source)) }
     function check(name, fn, describe) {
@@ -47,6 +66,7 @@ TEST_WORLD_TESTS['M1'] = {
     }
     function gap() { return Number(mob.distanceToEntity(stand)) }
     function finish() {
+      onlooker.leave()
       if (stand != null) stand.discard()
       leshyNear(level, t.pos(3224, 151, 24).getCenter()).forEach(function (m) { m.discard() })
       t.cmd('fill 3200 150 0 3247 156 47 minecraft:air')
