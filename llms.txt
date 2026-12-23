@@ -19,8 +19,8 @@
 
 ## Gameplay & Systems (v2)
 
-- [Helve: The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Six small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
-- [Diegetic UI: Plain Words and Decisions](knowledge/gameplay/diegetic-ui/plain-words.md): One page for the author: the staff workshop's four blocks, how they feel, what is lost, what is decided, and the one question still open.
+- [Helve: The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
+- [Diegetic UI: Plain Words and Decisions](knowledge/gameplay/diegetic-ui/plain-words.md): One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.
 - [The Staff Workshop, Worked by Hand](knowledge/gameplay/diegetic-ui/staff-station.md): Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.
 - [Economy & Stock Demand (Parked)](knowledge/gameplay/economy.md): Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways.
 - [Enchanting Removal & Skill Mining](knowledge/gameplay/enchanting-and-mining.md): Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236...
@@ -146,6 +146,7 @@
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.0.1): an empty shell that loads and registers nothing yet.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
 - [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.
+- [Helve Documentation](suite/helve/docs/index.md): Standalone technical documentation for Helve (0.0.1): an empty shell that loads and registers nothing yet.
 - [Instinct](suite/instinct/docs/index.md): Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change.
 - [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.

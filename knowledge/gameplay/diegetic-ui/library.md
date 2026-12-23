@@ -1,6 +1,6 @@
 ---
 title: "Helve: The Diegetic UI Library"
-summary: Six small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
+summary: Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -17,7 +17,7 @@ relates_to:
 
 The smallest set of parts that lets a system be worked by hand. The mod is **Helve** (`helve`), after the handle of an axe or hammer (the author's choice of name, 2026-12-22).
 
-## The Six Parts
+## The Seven Parts
 
 | Part | What it does | Built on |
 |---|---|---|
@@ -27,6 +27,7 @@ The smallest set of parts that lets a system be worked by hand. The mod is **Hel
 | **Look closer** | Zoom on a key, with a slower mouse | Stint's pattern editor already has it |
 | **Page** | A solid sheet with text, shown while looking closer | **New in Heddle: text in a scene** |
 | **Fan** | A few choices around a point, with paging | Heddle props and picks |
+| **Send** | One click moves a finished thing to a block nearby that accepts it | Two sockets, and a search for blocks nearby |
 
 **What Heddle lacks for this:**
 
@@ -37,19 +38,35 @@ The smallest set of parts that lets a system be worked by hand. The mod is **Hel
 
 Left out on purpose: free cursors, camera flights, typing, scrolling lists and layout files. A system that needs one of those probably wants a book or an ordinary screen.
 
+## Sending
+
+The author's ruling (2026-12-22): "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
+
+**Any block can say what it gives and what it accepts.** The workshop uses it first. Whether other stations do is a later question, not a ruling.
+
+- **Before the click:** an arrow lies beside the finished thing, a part of its own, because a click on the thing itself takes it by hand. Looking at the arrow marks the target with a ghost and an outline, and the caption names it: "To the stand: north face".
+- **When several fit:** each accepting block ranks its own places and may put the player's own things first. Between blocks the nearest wins, and ties always fall the same way.
+- **To pick another,** sneak and click the arrow: it points at the next place, and after the last at the first. The choice is each player's own and lasts until they look away for a few seconds.
+- **A full place is never the first choice.** It is reached only by stepping to it, and the caption says what would be replaced.
+- **A refusal moves nothing** and gives its reason: no room, wrong kind, already there, somebody working there, or changed since the player looked. Both blocks are asked, so a stint's hold on either one counts.
+- **On the server it is one step.** The click names the thing, the target and what the player saw at both ends. The server asks both blocks first and writes both only if both agree, in the same tick, so nothing is lost or doubled. One limit is shared with hoppers: if the game crashes between saving two chunks, the two blocks may disagree afterwards.
+- **It is seen:** the thing flies over in about half a second, for everyone near (placeholder). It has already arrived on the server, so breaking a block during the flight loses nothing.
+- **Reach:** the player must reach the block they click, not the target. The target is within about 4 blocks (placeholder), and its chunk must be loaded.
+- **Never automatic.** No hopper, redstone or timer can press the arrow.
+
 ## Who Needs What
 
-| System | Caption | Socket | Control | Look closer | Page | Fan |
-|---|---|---|---|---|---|---|
-| Staff stand | yes | yes | yes | yes | yes | |
-| Cutting block | yes | yes | yes | | | yes |
-| Attuning stone | yes | | yes | | | |
-| Reading stand | yes | | yes | yes | yes | yes |
-| Garden: begin | yes | yes | yes | | | |
-| Garden: seeds, tool purchases | yes | | | | | yes |
-| Hearth hosts, such as the 16-place frame | yes | yes | yes | | | |
-| Smithing stations | yes | yes | yes | | | |
-| Lobby world | yes | | yes | | yes | yes |
+| System | Caption | Socket | Control | Look closer | Page | Fan | Send |
+|---|---|---|---|---|---|---|---|
+| Staff stand | yes | yes | yes | yes | yes | | accepts |
+| Cutting block | yes | yes | yes | | | yes | gives |
+| Attuning stone | yes | | yes | | | | |
+| Reading stand | yes | | yes | yes | yes | yes | |
+| Garden: begin | yes | yes | yes | | | | |
+| Garden: seeds, tool purchases | yes | | | | | yes | |
+| Hearth hosts, such as the 16-place frame | yes | yes | yes | | | | later |
+| Smithing stations | yes | yes | yes | | | | later |
+| Lobby world | yes | | yes | | yes | yes | |
 
 - **Garden, begin:** four seed sockets at the plot's near edge. The caption gives tier, time and plot size. Holding on the stake begins.
 - **Garden, seeds:** a click on an empty tilled tile opens a fan of the shared seeds over it, with counts. Looking away closes it.
@@ -65,7 +82,7 @@ Left out on purpose: free cursors, camera flights, typing, scrolling lists and l
 |---|---|---|
 | The author's question: "a mod specifically to solve this problem that others could use" | Yes | Only by taking all of Heddle's rules engine as the thing they came for |
 | Other modders install | Two jars | One |
-| Heddle's size | Gains text and a stricter hold | Gains six parts |
+| Heddle's size | Gains text and a stricter hold | Gains seven parts |
 | Suite rules | A third shared library, so the tier rule and `tools/suite.js` change | No change |
 
 Only text in a scene and the stricter hold go into Heddle, because every scene can use them.
@@ -78,6 +95,8 @@ A mod describes its parts for a block or a point, and answers two questions. Nam
 Surface.at(pos)
     .socket("gem", shape, stack -> rules.fits(stack))      // the reason for a refusal is shown
     .control("grip", shape, Control.hold(20))
+    .gives("tray", shape)                                  // an arrow appears beside it when a place nearby fits
+    .accepts((player, stack) -> rules.places(player, stack)) // the places it fits, best first, each with its words
     .caption((part, held) -> words.about(part, held));     // client side, at most three lines
 // on the server, after reach, order, claims, held item and what was seen are checked:
 void used(ServerPlayer player, String part, ItemStack held, ItemStack seen);
@@ -98,7 +117,7 @@ void used(ServerPlayer player, String part, ItemStack held, ItemStack seen);
 
 ## Try in the Game First
 
-The author allowed this trial on 2026-12-22, once the computer is free. One throwaway jar with two stands, a cutting block and an attuning stone, real staves and no saved data. It is not kept.
+The author allowed this trial on 2026-12-22. One throwaway jar with two stands, a cutting block and an attuning stone, real staves and no saved data. It is not kept.
 
 | Trial | Question | If it fails |
 |---|---|---|
@@ -109,6 +128,7 @@ The author allowed this trial on 2026-12-22, once the computer is free. One thro
 | T5 | Does a fan work with paging? | Fewer choices, larger |
 | T6 | Does carrying a staff between blocks feel like a workshop, or a chore? | Recharging moves to every block, and the author looks at the split again |
 | T7 | Is it clear which nearby stand is being compared? | Compare only with the staff in the hand; comparing while trying a gem is lost |
+| T8 | Sending a cut gem to a stand: is the target clear before the click, and is the arrow easy to hit? | A click on the gem sends it, and sneaking takes it |
 
 ## Build Pieces
 
@@ -116,7 +136,7 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 
 | Piece | Where | Size | After |
 |---|---|---|---|
-| 0. Trial jar | throwaway | M | a free computer |
+| 0. Trial jar | throwaway | M | |
 | 1. Caption, narrator, settings | Helve | M | 0 |
 | 2. Sockets, sending a block's contents to players, and telling the server who looks and what they saw | Helve | M | 0 |
 | 3. Controls, with the stricter hold in Heddle | Helve, Heddle | M | 0 |
@@ -130,6 +150,7 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 | 11. The stand's page, with comparison columns | Cantrip | M | 5, 6, 10 |
 | 12. "What you wear" in the spellbook; the old station becomes a stand; the old screen removed | Cantrip | M | 4, 8, 11 |
 | 13. **Reading stand** | Cantrip | L | 7, 10, 12 |
+| 14. **Send,** then the tray and the stand using it | Helve, then Cantrip | M | 2, 8 |
 
 The attuning stone comes first because it is the smallest real block and holds nothing.
 
