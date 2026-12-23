@@ -1,0 +1,16 @@
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 rise=0 off=180 clear_ahead=32 airborne=0 fell=0 depth=0 shore=none hurt_ago=999 health=1 empty_for=0 going=idle ahead=open crossing=none stage=none landed=hands wall=none held=none held_hurt=0 broken=no
+t=1 - -> calm.stand because it begins
+t=10 facts prey=player gap=25 off=2 going=under_way wall=812,71,-340
+t=10 calm.stand -> hunt.walk because has(prey (player)) and not told_calm (no) [calm.go[1]]
+t=19 hunt.walk -> hunt.jog because off (2) < 15 and time_here (9) > 8 [hunt.walk.go[2]]
+t=28 hunt.jog -> hunt.sprint because gap (25) > sprint_beyond (8) and off (2) < 15 and ahead (open) == 'open' and time_here (9) > 8 [hunt.jog.go[3]]
+t=40 facts gap=4.6
+t=40 hunt.sprint -> gore because gap (4.6) <= gore_range (5) and rise (0) < 1.5 and off (2) < 25 [hunt.sprint.go[1]]
+t=60 facts gap=15
+t=64 gore -> hunt.sprint because play done; has(prey (player)); not to turn, since not gap (15) < 12 [gore.then[2]]
+t=130 facts gap=4.6
+t=130 hunt.sprint -> gore because gap (4.6) <= gore_range (5) and rise (0) < 1.5 and off (2) < 25 [hunt.sprint.go[1]]
+t=140 facts prey=none gap=999
+t=154 gore -> recover because play done; not to turn, since not gap (999) < 12; not to hunt.sprint, since not has(prey (none)) [gore.then[3]]
+t=160 end

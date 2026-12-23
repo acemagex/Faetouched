@@ -1,0 +1,15 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Awkward case 2, while it rears back: the ground it meant to land on is dug away. The way looks once more at the top of the rear and gives the leap up; it stands and recovers.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 35, "facts": { "crossing": "leap" }, "expect": "hunt.leap" },
+  { "at": 36, "facts": { "crossing": "none", "stage": "lead" } },
+  { "at": 45, "facts": { "stage": "wind_up" }, "expect": "hunt.leap" },
+  { "at": 55, "facts": { "stage": "none" }, "fail": { "cross": "its landing is gone" }, "expect": "fall" },
+  { "at": 56, "expect": "recover" }
+ ],
+ "end": 90
+}

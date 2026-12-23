@@ -1,0 +1,19 @@
+tree ../wisp.tree.json seed 1
+t=1 facts traveller=none gap=999 light=0 treasure=none bog=none left_to_go=999
+t=1 - -> asleep because it begins
+t=2 facts light=2 treasure=chest bog=mud
+t=2 asleep -> drift because light (2) < 4 [asleep.go[1]]
+t=20 facts traveller=player gap=10
+t=42 world {"roll":0.1}
+t=42 drift -> beckon.kind because has(traveller (player)) and time_here (40) >= 40 [drift.go[3]]
+t=72 facts left_to_go=30
+t=72 beckon.kind -> lead.on because play done [beckon.kind.then[1]]
+t=90 facts gap=13
+t=90 lead.on -> lead.wait because gap (13) > 12 [lead.on.go[1]]
+t=120 facts gap=7
+t=120 lead.wait -> lead.on because gap (7) < 8 [lead.wait.go[1]]
+t=200 facts left_to_go=3
+t=200 lead.on -> gift because left_to_go (3) < 4 and kindly (yes) [lead.go[3]]
+t=230 gift -> wink because play and give done [gift.then[1]]
+t=270 wink -> drift because play done [wink.then[1]]
+t=280 end
