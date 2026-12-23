@@ -17,10 +17,10 @@ Heddle is verified across four layers without requiring a full modpack install f
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. Seventy-eight test classes cover every pure subsystem without starting Minecraft:
+Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. Eighty test classes cover every pure subsystem without starting Minecraft:
 
 - **Rules & registries:** Context subjects, random seeds, vanilla predicates/loot bridge, late binding, reserved keys, `answersOnClient` default safety, mergers with rational remainders, `DataFormat`.
-- **Services & arbitration:** `Activities` exclusivity/priorities/player clock, `InputClaims` band resolution, `PlayerData`, `Targets` flood fills and unloaded-chunk safety, `ZoneWatches` disturbance causes and non-chunk-loading reads, `ChunkHolds` line, caps, clocks and save (`HoldBookTest`) and which chunks they keep (`HoldPlanTest`), clocks and curves (`TimeCurveTest`), `Describers`, `Worn`.
+- **Services & arbitration:** `Activities` exclusivity/priorities/player clock, `InputClaims` band resolution, `PlayerData`, `Targets` flood fills and unloaded-chunk safety, `ZoneWatches` disturbance causes and non-chunk-loading reads, `ChunkHolds` line, caps, clocks and save (`HoldBookTest`) and which chunks they keep (`HoldPlanTest`), clocks and curves (`TimeCurveTest`), stacks in a stack (`PartWalkTest`), `Describers`, `Worn`.
 - **Timed input & calibration:** `BeatClockTest`, `BeatCueTest`, `BeatLedgerTest`, `TimingReadoutTest`, `CalibrationTest`.
 - **Scenes, picking & carving:** Scene size caps, props/drawings/darken-grain layer sorting, pick ray hit tests (`Boxes`, `Cells`, `Faces`), `CellGrid` snapshot/change codecs, `CellReplay` validation, `CellShapes` exact collision, `CarveCubeTest`, `PlaneChipTest`, `FaceOutline` edge visibility, and first-load `ClientConfigTest`.
 
