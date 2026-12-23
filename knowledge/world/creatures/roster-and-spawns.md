@@ -51,7 +51,7 @@ Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](
 
 - **Creeper variants:** Creeper Overhaul (16) spawns alongside vanilla creepers.
 - **Thinner wildlife:** Without the removed and disabled mods, Overworld wildlife is mostly vanilla, Longwings, and the biome mods' own few.
-- **Twilight Forest migration:** 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops and hiding ~290 stranded items from EMI.
+- **Twilight Forest migration:** 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops.
 
 ## Visualizer 3D Extraction Note
 
