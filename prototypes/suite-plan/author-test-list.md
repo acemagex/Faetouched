@@ -19,6 +19,16 @@ In a new creative world of the type "Faetouched Test", on flat open ground, run 
 
 If something is wrong, run `/leshy info` right then and send its line. Known, no need to report: it does not hurt you yet, and it goes nowhere special in deep water.
 
+### EE. Staking a garden (Trellis 0.5.0)
+
+On flat, open grass, run `/give @s trellis:gardening_tool` and hold it.
+
+1. Right-click a grass block: it gets a pale outline.
+2. Look at a block at least 5 away on both sides: a green rectangle shows on the ground, with its size above the hotbar.
+3. Move your aim until the rectangle covers a flower pot, a stone block or a step in the ground: it turns red, and the words say why.
+
+Known, no need to report: a garden can't be begun by hand yet, so a second click only says that the plot can be staked. The tool's look is a placeholder.
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
@@ -33,7 +43,7 @@ Each arrives as one pass.
 
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **Three test tools that wear and are mended by hand.** (Haft and Helm 0.2.0, pull request 145)
-- **The garden's display,** once the pack has its plant data. (Trellis 0.5.0, pull request 180)
+- **Playing a garden, with its display:** waits for the in-world menus that begin one. (Trellis, Helve)
 - **The Leshy's gore with a stun:** after the hunt. (Cantrip 0.6.0)
 - **Vein mining by ear, on tin.** (Issue 51)
 - **The first blade at the anvil,** worked by its colour. (Anneal, issue 53)
