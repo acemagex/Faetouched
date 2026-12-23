@@ -215,7 +215,7 @@ final class Picker implements Picks {
                 try {
                     for (final PropLine p : s.scene.props()) {
                         if (p.pick().isEmpty()) continue;
-                        final PropPose.Between at = p.move().map(m -> m.at(p.pose(), mc.level.getGameTime() + partial)).orElse(PropPose.Between.of(p.pose()));
+                        final PropPose.Between at = p.move().map(m -> m.at(p.pose(), frames.now())).orElse(PropPose.Between.of(p.pose()));
                         final Target t = test(frames, s, p.key(), p.at(), at, p.pick().get().shape(), p.pick().get().input(), eye, end, reach,
                                 blockDist, ignoring(entityHit, p.at(), p.entity().map(b -> b.uuid()).orElse(null)) ? Double.MAX_VALUE : entityDist);
                         if (t != null) near.offer(t, t.distance, t.input);
@@ -526,7 +526,7 @@ final class Picker implements Picks {
     private Target nearestOther(final ClientFrames frames, final SceneService.Shown scene, final Stroke s, final Vec3 eye, final Vec3 end, final double reach,
                                 final double heldBlockDist) {
         if (s.grid) return null;   // 0.13.0: a chip always belongs to the stroke's own grid (the analyst's check, 8 d)
-        final double now = frames.level().getGameTime() + frames.partial();
+        final double now = frames.now();
         Target best = null;
         for (final PickVolume v : scene.scene.picks()) {
             if (v.key().equals(s.volume) || v.input().mode() != PickMode.HOLD || !v.input().takes(s.button) || v.shape() instanceof PickShape.Cells) continue;
