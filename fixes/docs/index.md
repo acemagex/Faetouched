@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked."
+summary: "Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked."
 kind: router
 status: active
 updated: 2026-12-22
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.18.0`)
+# Faetouched Fixes (`1.20.0`)
 
 Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -20,9 +20,9 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | reference | 8 active runtime/UI/startup patches (Caelus, Registrate, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
+| [runtime-and-ui.md](runtime-and-ui.md) | reference | 9 active runtime/UI/startup patches (Caelus, Registrate, the Create item rescue, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
-| [immersive-portals.md](immersive-portals.md) | reference | 5 client fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations; what stays broken |
+| [immersive-portals.md](immersive-portals.md) | reference | 6 fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium; what stays broken |
 | [development.md](development.md) | guide | Adding fixes, Gradle build & shell jars, `tools/fixes.js`, headless/Java 25 testing, target updates, packwiz stamping |
 
 ## Fix Status Matrix (`Fixes.java`)
@@ -31,6 +31,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 |---|---|---|---|---|
 | `caelus_flight_gate` | client | **Active** | `caelus 7.0.1+1.21.1` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `registrate_listener_dedupe` | both | **Active** | `create 6.0.10`, `azimuth 1.4.10` | [runtime-and-ui.md](runtime-and-ui.md) |
+| `create_item_rescue` | both | **Active** | `create 6.0.10`, `neoforge 21.1.265` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `emi_search_order` | client | **Active** | `emi 1.1.24+1.21.1+neoforge`, `emixx 2.1.0` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `attributesetter_apothic_id` | both | **Active** | `attributesetter 2.3-neoforge` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `citadel_tick_rate` | both | **Active** | `citadel 2.7.1` | [runtime-and-ui.md](runtime-and-ui.md) |
@@ -44,6 +45,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `immersive_portals_flywheel` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `flywheel 1.0.6` | [immersive-portals.md](immersive-portals.md) |
 | `immersive_portals_culling` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `entityculling 1.12.3` | [immersive-portals.md](immersive-portals.md) |
 | `immersive_portals_lightmap` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `badoptimizations 3.0.1` | [immersive-portals.md](immersive-portals.md) |
+| `immersive_portals_far_land` | both | **With the mod only** | `immersive_portals_core 6.0.7`, `unium 2.1` | [immersive-portals.md](immersive-portals.md) |
 | `c2me_opencl_lithostitched` | both | **Dormant** | `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl`, `lithostitched 1.8.1` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `litho_density_memo` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [worldgen-and-c2me.md](worldgen-and-c2me.md) |

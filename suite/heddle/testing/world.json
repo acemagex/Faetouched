@@ -2,5 +2,10 @@
   {"id":"watch-unloads","watches":["heddle/watch-unloads"],"cmd":"heddle test row watch-unloads","waitFor":"\\[heddle-test\\] watch-unloads ok","failOn":"\\[heddle-test\\] watch-unloads FAIL","timeoutMin":6},
   {"id":"watch-catches-up","watches":["heddle/watch-catches-up"],"cmd":"heddle test row watch-catches-up","waitFor":"\\[heddle-test\\] watch-catches-up ok","failOn":"\\[heddle-test\\] watch-catches-up FAIL","timeoutMin":6},
   {"id":"single-block","watches":["heddle/single-block"],"cmd":"heddle test row single-block","waitFor":"\\[heddle-test\\] single-block ok","failOn":"\\[heddle-test\\] single-block FAIL","timeoutMin":2},
-  {"id":"item-is","watches":["heddle/item-is"],"cmd":"heddle test row item-is","waitFor":"\\[heddle-test\\] item-is ok","failOn":"\\[heddle-test\\] item-is FAIL","timeoutMin":2}
+  {"id":"item-is","watches":["heddle/item-is"],"cmd":"heddle test row item-is","waitFor":"\\[heddle-test\\] item-is ok","failOn":"\\[heddle-test\\] item-is FAIL","timeoutMin":2},
+  {"id":"hold-ticks","watches":["heddle/hold-ticks"],"cmd":"heddle test row hold-ticks","waitFor":"\\[heddle-test\\] hold-ticks ok","failOn":"\\[heddle-test\\] hold-ticks FAIL","timeoutMin":5},
+  {"id":"hold-cap","watches":["heddle/hold-cap","heddle/hold-clock"],"cmd":"heddle test row hold-cap","waitFor":"\\[heddle-test\\] hold-cap ok","failOn":"\\[heddle-test\\] hold-cap FAIL","timeoutMin":5},
+  {"id":"hold-new-land","watches":["heddle/hold-new-land"],"cmd":"heddle test row hold-new-land","waitFor":"\\[heddle-test\\] hold-new-land ok","failOn":"\\[heddle-test\\] hold-new-land FAIL","timeoutMin":4},
+  {"id":"clocks","watches":["heddle/clocks"],"cmd":"heddle test row clocks","waitFor":"\\[heddle-test\\] clocks ok","failOn":"\\[heddle-test\\] clocks FAIL","timeoutMin":2},
+  {"id":"hold-restart-before","cmd":"heddle test row hold-restart-before","waitFor":"\\[heddle-test\\] hold-restart-before ok","failOn":"\\[heddle-test\\] hold-restart-before FAIL","timeoutMin":6}
 ]

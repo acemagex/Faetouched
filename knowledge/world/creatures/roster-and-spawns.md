@@ -1,9 +1,9 @@
 ---
 title: Mob Roster & Spawns
-summary: Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022).
+summary: Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - minecraft/config/incontrol/**
 depends_on:
@@ -22,37 +22,36 @@ relates_to:
 
 - **Curated third-party sources ([ADR 0011](../../decisions/0011-fae-and-fantasy-mobs.md)):**
   - **Twilight Forest:** Keep fae-fitting mobs only (`redcap`, `redcap_sapper`, `kobold`, `skeleton_druid`, `wraith`, `hostile_wolf`, `mist_wolf`, `deer`, `raven`; secondary: `troll`, `tiny_bird`, `boar`, `dwarf_rabbit`, `quest_ram`). Bosses unused.
-  - **Mowzie's Mobs:** Keep **only** `lantern` (will-o'-the-wisp), `grottol`, and `foliaath`; disable all bosses and other mobs.
   - **Longwings:** Ambient butterflies and moths.
-  - **Alex's Mobs, Alex's Caves & Zombie Awareness:** Added for mechanically engaging creatures and AI depth (subject to B-022 overlap trimming).
+  - **Alex's Caves & Zombie Awareness:** Added for mechanically engaging creatures and AI depth (subject to B-022 overlap trimming).
+  - **Not in the pack since 2026-12-17:** Mowzie's Mobs, Enderman Overhaul, Rotten Creatures, and Variants & Ventures are removed; Alex's Mobs and Critters and Companions are disabled in `reference/modlist.csv`. Nothing may depend on their mobs.
 - **Easy NPC (`43` entity types) & Easy Model Entities (`3`):** Placed NPCs/models, never wild spawns; filter out when auditing natural ecology.
 - **No Born in Chaos, Feywild, or MCreator mob packs:** Explicitly rejected for theme and scriptability ([ADR 0011](../../decisions/0011-fae-and-fantasy-mobs.md)).
 
-## Pack Roster Snapshot (432 Non-Misc Entity Types)
+## Pack Roster Snapshot (272 Non-Misc Entity Types)
 
-Counted from the pack's biome/entity export after [ADR 0012](../../decisions/0012-disabling-biomes.md) biome disabling (before InControl runtime filters). By category: 247 monsters, 108 creatures, 26 ambient, 22 water ambient, 13 water creatures, 13 Alex's Caves cave/deep-sea, 2 underground water creatures, 1 axolotl.
+Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](../../decisions/0012-disabling-biomes.md) biome disabling (before InControl runtime filters). By category: 180 monsters, 53 creatures, 13 Alex's Caves cave/deep-sea, 10 water ambient, 9 ambient, 4 water creatures, 2 underground water creatures, 1 axolotl.
 
 | Mod | Total | Natural Spawns | Structure / Egg / Preset Only | Dimensions with Natural Spawns |
 |---|---:|---:|---:|---|
-| Alex's Mobs | 93 | 79 | 14 | Overworld 67, Nether 8, End 6, Twilight 6 |
 | Minecraft | 79 | 52 | 27 | Overworld 44, Nether 9, Twilight 9, End 2 |
 | The Twilight Forest | 59 | 11 | 48 | Twilight 11 (+ 12 Twilight biomes in Overworld) |
 | Alex's Caves | 44 | 36 | 8 | Overworld 36 (cave zones) |
 | Easy NPC | 43 | 0 | 43 | — (hand/script placed presets) |
-| Enderman Overhaul | 23 | 17 | 6 | Overworld 11, Nether 4, End 2 |
-| Mowzie's Mobs | 17 | 6 | 11 | Overworld 6, Nether 1, End 1, Twilight 1 |
 | Creeper Overhaul | 16 | 16 | 0 | Overworld 16 |
-| Critters and Companions | 16 | 16 | 0 | Overworld 16 |
-| Rotten Creatures | 13 | 7 | 6 | Overworld 6, Nether 1 |
 | BetterEnd / BetterNether | 12 | 12 | 0 | End 6, Nether 6 |
-| Other (V&V, Longwings, BWG, YCB, RU, etc.) | 19 | 10 | 9 | Overworld / Twilight |
+| Faetouched (KubeJS) | 6 | 0 | 6 | — (the Leshy, the Cantrip minion, four test mobs) |
+| Easy Model Entities | 3 | 0 | 3 | — (placed models) |
+| Longwings | 2 | 2 | 0 | Overworld 2, Twilight 2 |
+| Oh The Biomes We've Gone / YUNG's Cave Biomes | 4 | 4 | 0 | Overworld 4 |
+| Regions Unexplored | 1 | 1 | 0 | Overworld 1 |
+| Supplementaries / GraveStone | 3 | 0 | 3 | — |
 
 ## Key Overlap & Curation Notes (Pending B-022)
 
-- **Alex's Mobs vs. Vanilla overlap:** Both fill birds, fish, big cats, and bears across Overworld biomes — trim duplicates during B-022.
-- **Creeper & Enderman variants:** Creeper Overhaul (16) and Enderman Overhaul (23) currently spawn alongside vanilla creepers and endermen.
+- **Creeper variants:** Creeper Overhaul (16) spawns alongside vanilla creepers.
+- **Thinner wildlife:** Without the removed and disabled mods, Overworld wildlife is mostly vanilla, Longwings, and the biome mods' own few.
 - **Twilight Forest migration:** 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops and hiding ~290 stranded items from EMI.
-- **Mowzie's bosses:** Structure bosses are already prevented from spawning by [ADR 0016](../../decisions/0016-structure-keep-list.md) disabling their four structures; natural spawn disables for unwanted Mowzie's mobs remain in B-022.
 
 ## Visualizer 3D Extraction Note
 
@@ -60,7 +59,7 @@ Counted from the pack's biome/entity export after [ADR 0012](../../decisions/001
 
 ## Open Questions
 
-- Exact B-022 keep/trim spawn tables and drop swaps across Twilight Forest, Mowzie's Mobs, Alex's Mobs, Creeper Overhaul, and Enderman Overhaul.
+- Exact B-022 keep/trim spawn tables and drop swaps across Twilight Forest, Alex's Caves, and Creeper Overhaul.
 - Whether the 5 non-rendering mobs in `/mobdump` (Twilight knight phantom, plateau boss, rising zombie, snow guardian; Alex's Caves underzealot) need active-state capture in a future visualizer rebuild.
 
 ## Sources

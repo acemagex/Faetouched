@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 
 /**
  * Reads Trellis's six data kinds from JSON into the rules' records, with the load checks (suite/trellis/docs/data-formats.md).
@@ -34,6 +35,8 @@ import java.util.TreeMap;
  * a warning loads.
  */
 public final class TrellisReaders {
+
+    private static final java.util.regex.Pattern ITEM_ID = java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
 
     private TrellisReaders() {
     }
@@ -60,6 +63,11 @@ public final class TrellisReaders {
     }
 
     public static Loaded read(final Files files) {
+        return read(files, item -> true);
+    }
+
+    /** {@code isItem}: whether the game has an item of this ID, for what a species' plants leave. */
+    public static Loaded read(final Files files, final Predicate<String> isItem) {
         final List<String> refused = new ArrayList<>();
         final List<String> warnings = new ArrayList<>();
         Settings settings = Settings.DEFAULT;
@@ -76,7 +84,10 @@ public final class TrellisReaders {
         final Map<String, Species> species = new TreeMap<>();
         for (final Map.Entry<String, JsonElement> e : files.species().entrySet()) {
             try {
-                species.put(e.getKey(), species(e.getKey(), e.getValue()));
+                final Species s = species(e.getKey(), e.getValue());
+                final boolean leaves = s.produce().isEmpty() || isItem.test(s.produce());
+                if (!leaves) warnings.add("species " + e.getKey() + ": its produce " + s.produce() + " is no item: its plants leave seeds alone");
+                species.put(e.getKey(), leaves ? s : s.withoutProduce());
             } catch (final RuntimeException ex) {
                 refused.add("species " + e.getKey() + ": " + ex.getMessage());
             }
@@ -229,7 +240,7 @@ public final class TrellisReaders {
         format(o);
         return new Species(id, intIn(o, "tier", 1, 11), intIn(o, "difficulty", 1, 1_000), intIn(o, "plot", 1, 1_000),
                 positive(o, "water"), positive(o, "growth"), positive(o, "hardiness"), positive(o, "fertility"),
-                intIn(o, "mana", 0, 1_000_000), positive(o, "wilt"), o.has("model") ? string(o, "model") : "");
+                intIn(o, "mana", 0, 1_000_000), positive(o, "wilt"), o.has("model") ? string(o, "model") : "", o.has("produce") ? itemId(o, "produce") : "");
     }
 
     static WeedType weed(final String id, final JsonElement e) {
@@ -362,6 +373,12 @@ public final class TrellisReaders {
     static String string(final JsonObject o, final String key) {
         if (!o.has(key) || !o.get(key).isJsonPrimitive()) throw new Refused("missing " + key);
         return o.get(key).getAsString();
+    }
+
+    private static String itemId(final JsonObject o, final String key) {
+        final String id = string(o, key);
+        if (!ITEM_ID.matcher(id).matches()) throw new Refused(key + " must be an item's ID with its namespace, such as minecraft:wheat, and is \"" + id + "\"");
+        return id;
     }
 
     static double number(final JsonObject o, final String key) {

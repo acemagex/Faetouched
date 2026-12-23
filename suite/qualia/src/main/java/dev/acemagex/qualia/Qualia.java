@@ -11,6 +11,7 @@ import dev.acemagex.qualia.carry.CarryLoader;
 import dev.acemagex.qualia.carry.ClientCarry;
 import dev.acemagex.qualia.command.QualiaCommands;
 import dev.acemagex.qualia.api.QualeChangedEvent;
+import dev.acemagex.qualia.display.QualiaDescriber;
 import dev.acemagex.qualia.display.TooltipLines;
 import dev.acemagex.qualia.effect.AppliedEffects;
 import dev.acemagex.qualia.effect.EffectLoader;
@@ -32,6 +33,8 @@ import dev.acemagex.qualia.rule.QualeIs;
 import dev.acemagex.qualia.rule.QualeQuantity;
 import dev.acemagex.qualia.rule.SetQuale;
 import dev.acemagex.qualia.shape.Shapes;
+import dev.acemagex.qualia.test.QualiaRows;
+import dev.acemagex.qualia.test.TestPack;
 import dev.acemagex.qualia.value.QualiaValues;
 import dev.acemagex.qualia.value.StackValues;
 import dev.acemagex.qualia.value.Values;
@@ -63,11 +66,13 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -84,6 +89,8 @@ public final class Qualia {
 
     public static final String MOD_ID = "qualia";
     private static final Logger LOG = LogUtils.getLogger();
+    /** {@code -Dqualia.test=true} (0.10.0): the test qualia and the server rows, for a test server only. */
+    private static final boolean TEST = Boolean.getBoolean("qualia.test");
 
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
     /** {@code qualia:values}, on item and fluid stacks. */
@@ -140,6 +147,15 @@ public final class Qualia {
         final QualiaCore c = instance;
         if (c == null) throw new IllegalStateException("Qualia is not loaded yet");
         return c;
+    }
+
+    /** Joins {@code /qualia}, whose own commands are registered before it. */
+    private void listenForRows(final IEventBus modBus) {
+        final QualiaRows rows = new QualiaRows(core, VALUES);
+        modBus.addListener(AddPackFindersEvent.class, TestPack::onAddPackFinders);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, RegisterCommandsEvent.class, e -> rows.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> rows.tick());
+        LOG.warn("Qualia: -Dqualia.test=true: the test qualia and /qualia test are added");
     }
 
     public Qualia(final IEventBus modBus, final ModContainer container) {
@@ -207,6 +223,7 @@ public final class Qualia {
         // The item tooltip, in common code: getTooltipLines posts the event on whichever side calls it.
         final TooltipLines tooltip = new TooltipLines(core, core::threadIsClient);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, tooltip::onTooltip);
+        if (TEST) listenForRows(modBus);
         // On /reload, loot tables (and so any rule inside one) are read before AddReloadListenerEvent fires: start the
         // window when the command that reloads begins, so no rule is checked against the previous load's quale files.
         NeoForge.EVENT_BUS.addListener(CommandEvent.class, e -> {
@@ -239,6 +256,8 @@ public final class Qualia {
         e.outcome(SetQuale.TO_VALUE, SetQuale.toValue(core));
         e.outcome(SetQuale.FROM_NUMBER, SetQuale.fromNumber(core));
         e.merger(VALUES.get(), Values.merger(core.definitions(), core::threadIsClient));
+        // 0.10.0: the values in lines, for a mod that shows a stack and must not name Qualia
+        e.describer(VALUES.get(), new QualiaDescriber(core));
         channel = e.syncChannel(ResourceLocation.fromNamespaceAndPath(MOD_ID, "definitions"), DefinitionsValue.STREAM_CODEC,
                 server -> Definitions.toValue(core.definitions().server()));
         channel.onClientCleared(core.definitions()::clearClient);

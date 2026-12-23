@@ -24,6 +24,8 @@ const R = 'trellis/src/main/java/dev/acemagex/trellis/core/rules/';
 const D = 'trellis/src/main/java/dev/acemagex/trellis/core/data/';
 const S = R + 'GardenSession.java';
 const W = 'trellis/src/main/java/dev/acemagex/trellis/wiring/';
+const C = 'trellis/src/main/java/dev/acemagex/trellis/';
+const A = 'trellis/src/main/resources/assets/trellis/';
 
 const MUTANTS = [
   { name: 'the mattock tills the edge', file: S,
@@ -110,8 +112,31 @@ const MUTANTS = [
     from: '            ctx = outer;\n', to: '            ctx = call;\n', expect: 'WiringTest' },
   { name: 'wiring: a purchase loses its mode on the wire', file: W + 'GardenCodecs.java',
     from: 'mode == 0 ? null : pick(Mode.values(), mode - 1)', to: 'null', expect: 'WiringTest' },
+  // 0.3.0: what a garden leaves, and what a seed says
+  { name: 'leaves: produce that is no item is kept', file: D + 'TrellisReaders.java',
+    from: 'leaves ? s : s.withoutProduce()', to: 's', expect: 'ReadersTest' },
+  { name: 'leaves: produce is read and forgotten', file: D + 'TrellisReaders.java',
+    from: 'o.has("produce") ? itemId(o, "produce") : ""', to: '""', expect: 'ReadersTest' },
+  { name: 'leaves: the seed book loses the crossbreed mark on the wire', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/SeedBook.java',
+    from: 'b.writeBoolean(e.crossbreed());', to: 'b.writeBoolean(false);', expect: 'SeedTest' },
+  { name: 'leaves: a seed gives one growth step as the whole', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/SeedLines.java',
+    from: 'number(3 * s.growth())', to: 'number(s.growth())', expect: 'SeedTest' },
+  { name: 'leaves: a locked crossbreed does not say so', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/SeedLines.java',
+    from: '        if (locked) out.add(', to: '        if (false) out.add(', expect: 'SeedTest' },
+  { name: 'leaves: every crossbreed is called locked', file: 'trellis/src/main/java/dev/acemagex/trellis/core/world/SeedLines.java',
+    from: ' && !unlocked.get().contains(entry.get().species().id())', to: '', expect: 'SeedTest' },
   { name: 'wiring: a view loses its spares on the wire', file: W + 'GardenCodecs.java',
     from: 'ByteBufCodecs.VAR_INT, GardenView.Charges::spares,', to: 'ByteBufCodecs.VAR_INT, c -> 0,', expect: 'WiringTest' },
+  // 0.4.0: tiles that look different
+  { name: "looks: a species' own model is never used", file: C + 'client/Looks.java', from: 'if (own != null && has.test(own)) {', to: 'if (false) {', expect: 'LooksTest' },
+  { name: "looks: a dry plant's own model is never used", file: C + 'client/Looks.java', from: 'dry ? file("plant", id, model, "_dry") : null', to: 'null', expect: 'LooksTest' },
+  { name: 'looks: two species of one shape nearly one colour', file: C + 'client/Looks.java', from: 'place / HEADS.size() * 0.375 + place / (8 * HEADS.size()) / 16.0 + place % HEADS.size() * 0.13', to: 'place * GOLDEN', expect: 'LooksTest' },
+  { name: 'looks: a magical plant shows no mark', file: C + 'client/Looks.java', from: 'if (p.magical()) out.add(mark("magical"));', to: '', expect: 'LooksTest' },
+  { name: 'looks: a rock of one size has no model', file: A + 'blockstates/rock.json', from: 'trellis:block/rock_3', to: 'trellis:block/rock_4', expect: 'LooksTest' },
+  { name: "looks: the weeds' models are lost on the wire", file: C + 'core/world/SeedBook.java', from: 'book -> new TreeMap<>(book.weeds())', to: 'book -> new TreeMap<>()', expect: 'SeedTest' },
+  { name: "looks: a file that names no model is not looked for by its ID", file: C + 'client/Looks.java', from: 'model.isEmpty() ? id : model', to: 'model', expect: 'LooksTest' },
+  { name: 'looks: weeds are coloured as if they had four shapes', file: C + 'client/Looks.java', from: '0x5F6B2E, alone(place)', to: '0x5F6B2E, head(place)', expect: 'LooksTest' },
+  { name: "looks: a model's parent is no file", file: A + 'models/block/soil_edge.json', from: 'minecraft:block/cube_bottom_top', to: 'minecraft:block/cube_botom_top', expect: 'LooksTest' },
 ];
 
 function args() {

@@ -22,7 +22,7 @@ relates_to:
 ## Invariants
 
 - **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp).
-- **Twilight Forest dimension = closed:** Portal creation is to be disabled (`disablePortalCreation = true` + never-granted `portalUnlockedByAdvancement`); bosses unused; Uncrafting Table is disabled (`disableUncraftingTable = true`, 2026-11-17).
+- **Twilight Forest dimension = to be closed (decided, not done):** portals can still be made today (`disablePortalCreation = false`). The plan is to disable portal creation (`disablePortalCreation = true` + never-granted `portalUnlockedByAdvancement`); bosses unused; Uncrafting Table is disabled (`disableUncraftingTable = true`, 2026-11-17).
 - **BetterNether & BetterEnd crafting stations = disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge are disabled and hidden (author call, 2026-11-18).
 - **BetterNether & BetterEnd items/materials remain open for pack chains (author call, 2026-12-19):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
 - **Twilight Drying Rack = early hand route only:** Optional Stage 1 standalone route, never a mandatory step in processing chains (2026-11-18).
@@ -65,7 +65,7 @@ Candidate inputs from BetterNether, BetterEnd, and Twilight Forest kept open for
 ## Open Questions
 
 - **Nether/End biome trim:** Which BetterNether and BetterEnd biomes stay enabled in their config toggles (B-013)?
-- **Cross-dimension mob placement:** Confirm Unseelie Nether (`redcap`, `wraith`, `skeleton_druid`, `hostile_wolf`) and Veil's-Edge End (`mist_wolf`, `wraith`, `mowziesmobs:lantern`, `raven`) spawns, fate of BetterNether `naga`/`skull`, and whether BetterEnd/BetterNether wildlife (`silk_moth`, `dragonfly`, `firefly`) pass spawn checks in the Overworld.
+- **Cross-dimension mob placement:** Confirm Unseelie Nether (`redcap`, `wraith`, `skeleton_druid`, `hostile_wolf`) and Veil's-Edge End (`mist_wolf`, `wraith`, `raven`) spawns, fate of BetterNether `naga`/`skull`, and whether BetterEnd/BetterNether wildlife (`silk_moth`, `dragonfly`, `firefly`) pass spawn checks in the Overworld.
 - **Gear families & transport:** Keep or trim the 12 Nether / 18 End armour pieces and 38 tools; verify whether Create 6.0.10 trains traverse Nether portals.
 
 ## Sources
