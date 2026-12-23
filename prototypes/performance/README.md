@@ -12,6 +12,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
 | `scenes/make-commands.js` | Writes the Create base, the creatures and the gas hall as command files. |
 | `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
+| `conditions.js` | How the computer stood during each part of a run, whether that part counts, whether two runs may be compared, and whether a run may start now. |
 | `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
 | `threads.js` | Which kinds of thread took the processor, phase by phase. |
 | `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
@@ -51,7 +52,7 @@ node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread
 - The parts of a frame that belong to mods drawing inside another part (Flywheel in "entities", for example) count for the part they run in.
 - **Chunk wait** is the time the server thread stood still for a chunk another thread was making; `--sums` says who asked.
 - **Alloc MB/s** is how fast the heap grows between two collections.
-- A run is only worth using when the processor was quiet before it and nothing else ran during it: `run.json` and `programs.csv` of the run say so.
+- A part of a run counts only within the limits of `conditions.js` (other programs, free memory, pages read back from disk), and two runs are compared only when it calls them alike.
 
 ## Recording ordinary play
 
