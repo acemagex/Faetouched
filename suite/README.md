@@ -73,6 +73,7 @@ Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/test
 ## Adding a Mod or Command
 
 - **New mod:** Run `node tools/suite-new.js <id> "<Name>" "<one-line description>"`. It writes a loading, empty mod that requires Heddle, and adds it to `suite/settings.gradle`, `SUITE_MODS` in `tools/suite.js` and the table above. Then run `node tools/gen-docs-index.js --write` and `node tools/suite.js check`. The entry is marked `notInstalled`, so the mod stays out of the game and the test pack until that mark is removed. Add other requirements to three places: the mod's `build.gradle`, its `neoforge.mods.toml` and its `SUITE_MODS` entry.
+- **A build that reads something outside `suite/`:** Add its path to `BESIDE_SUITE` in `tools/suite.js`, because `world-faults` and `mutants` build copies of `suite/` in the temp folder. Declare it with `inputs.files`, not `inputs.dir`, and have the test that reads it say when it is missing. `node tools/test-suite.js` fails while a path is not listed.
 - **A mod's own lists:** put each new entry in the mod's own file, so branches of different mods never edit the same list. A file is made when it is first needed, and a pack system may have one too:
   - confirmed IDs: `reference/dumps/extra-ids-<mod>.txt`
   - headless ID exceptions (`ignoreIds`, `modNames`): `tools/headless-test.d/<mod>.json`
