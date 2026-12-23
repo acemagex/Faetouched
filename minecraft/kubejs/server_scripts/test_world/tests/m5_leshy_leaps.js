@@ -69,14 +69,14 @@ TEST_WORLD_TESTS['M5'] = {
     server.persistentData.putBoolean(TW_M5_KEY, true)
     t.cmd('forceload add ' + TW_M5_AREA)
     // every look is timed: they are what a leap costs the server
-    Mind.crosses('faetouched:leshy', function (m, ask) { var from = Date.now(); leshyAsk(m, ask); looks.push(Date.now() - from)
-      asks.push([Number(m.tickCount), (Number(m.getX()) - X).toFixed(1), Number(ask.clear()).toFixed(1), Number(ask.speed()).toFixed(3), Number(ask.paced()), String(m.persistentData.getString('leshy_leapt'))].join(' '))
+    Mind.crosses('faetouched:leshy', function (m, ask) { var from = Date.now(); leshyAsk(m, ask); var took = Date.now() - from; looks.push(took)
+      asks.push([Number(m.tickCount), (Number(m.getX()) - X).toFixed(1), Number(ask.clear()).toFixed(1), Number(ask.speed()).toFixed(3), Number(ask.paced()), took + 'ms', String(m.persistentData.getString('leshy_leapt'))].join(' '))
     }, leshyCross)
 
-    // It senses 30 blocks, so whom it shall hunt starts nearer than that.
+    // It senses 30 blocks, so whom it shall hunt starts nearer than that, and it lets go whoever is over 48 from where it was put.
     // Each ground is laid afresh: the near floor to x + 23, then what it has to get over. land: what it shall land on, or none for no leap.
     var cases = [
-      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 7.5, prey: 36.5, on: 58.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
+      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 7.5, prey: 36.5, on: 53.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
       { name: 'up a ledge', lay: function () { stone(24, 150, 0, 63, 154, 31) }, from: 12.5, prey: 40.5, up: 155, land: 'feet', says: 'four blocks up, onto its feet, and on' },
       { name: 'from standing', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 20.5, prey: 45.5, up: 151, kind: 'stand', land: 'hands', says: 'three blocks from the edge, with no run-up' },
       { name: 'round', lay: function () { stone(24, 150, 0, 63, 150, 31); stone(14, 151, 11, 14, 158, 21) }, from: 2.5, prey: 28.5, up: 151, says: 'a wall eleven wide: it walks round it' },
@@ -161,7 +161,7 @@ TEST_WORLD_TESTS['M5'] = {
       watch(900, function () {
         var f = flight()
         if (f != null && f.plan !== plan) { plan = f.plan; seen.push(plan.land) }
-        if (!up && seen.length == 1 && f == null) { up = true; t.cmd('tp ' + name + ' ' + (X + 54) + ' ' + (y0 + 4) + ' 12.5') }
+        if (!up && seen.length == 1 && f == null) { up = true; t.cmd('tp ' + name + ' ' + (X + 50) + ' ' + (y0 + 4) + ' 12.5') }
       }, function () { return up && Number(mob.getY()) > y0 + 3.9 && flight() == null }, function (there) {
         data.course = { asks: asks.slice(0, 80), leaps: seen, y: Number(mob.getY()) - y0, state: state() }
         var whole = Number(mob.getHealth()) >= health
@@ -188,10 +188,13 @@ TEST_WORLD_TESTS['M5'] = {
         var s = state(), end = String(mob.persistentData.getString('leshy_leapt'))
         data.broken = { state: s, told: told, end: end }
         check('broken off', function () { return off && told == '' && !/leap/.test(s) && /^broken off/.test(end) ? true : 'cut ' + cut + ', now in ' + s + ', the clients are told "' + told + '", ' + end }, 'a wall in its way in mid-air: it lets go of its leap, and the clients know')
+        var late = []
+        looks.forEach(function (took, i) { if (took >= 40) late.push('look ' + (i + 1) + ' took ' + took + ' ms') })
         looks.sort(function (a, b) { return a - b })
         var sum = looks.reduce(function (a, b) { return a + b }, 0)
-        data.cost = { looks: looks.length, all: sum, most: looks[looks.length - 1] }
-        check('cost', function () { return looks.length > 0 && looks[looks.length - 1] < 40 ? true : looks.join(' ') }, looks.length + ' looks took ' + sum + ' ms together, the longest ' + looks[looks.length - 1])
+        data.cost = { looks: looks.length, all: sum, most: looks[looks.length - 1], late: late }
+        // timed by the clock, so a pause of the computer counts too: one late look is borne, two are not
+        check('cost', function () { return looks.length > 0 && sum < looks.length * 5 && late.length <= 1 ? true : late.join(', ') + '; ' + looks.join(' ') }, looks.length + ' looks took ' + sum + ' ms together, the longest ' + looks[looks.length - 1])
         finish()
       })
     }
