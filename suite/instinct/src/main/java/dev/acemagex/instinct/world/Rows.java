@@ -680,9 +680,9 @@ final class Rows {
             final Entity there = cow[0].changeDimension(new DimensionTransition(plot.level.getServer().getLevel(Level.NETHER), to, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
             final Life l = life((Mob) there);
             try {
-                check(l.mind().at().equals("stood"), () -> "it lost its state: " + l.info());
+                check("stood".equals(l.save().at()), () -> "it lost its state: " + l.save());
                 check(l.kept.home.distanceTo(to) < 1, () -> "its home is " + l.kept.home + ", in the world it left");
-                check(l.mind().memory().containsKey("den") && l.mind().memory().get("den") == null, () -> "it remembers " + l.mind().memory());
+                check(l.save().memory().containsKey("den") && l.save().memory().get("den") == null, () -> "it remembers " + l.save());
             } finally {
                 there.discard();
             }
