@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Haft and Helm's test tools (test data, loaded only with -Dhaftandhelm.test=true)"
+  }
+}

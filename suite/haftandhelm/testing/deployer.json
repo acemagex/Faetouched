@@ -1,0 +1,5 @@
+[
+  { "cmd": "forceload add 0 0 15 15", "waitFor": "(Marked|already|No chunks)", "timeoutMin": 2 },
+  { "id": "haft-deployer-breaks", "cmd": "haftandhelm test deployer-breaks", "waitFor": "\\[haftandhelm-test\\] deployer-breaks ok", "failOn": "\\[haftandhelm-test\\] deployer-breaks FAIL", "timeoutMin": 3 },
+  { "id": "haft-deployer-hits", "cmd": "haftandhelm test deployer-hits", "waitFor": "\\[haftandhelm-test\\] deployer-hits ok", "failOn": "\\[haftandhelm-test\\] deployer-hits FAIL", "timeoutMin": 3 }
+]
