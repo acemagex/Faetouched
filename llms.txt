@@ -19,6 +19,9 @@
 
 ## Gameplay & Systems (v2)
 
+- [The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Six small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
+- [Diegetic UI: Plain Words and Decisions](knowledge/gameplay/diegetic-ui/plain-words.md): One page for the author: the staff station worked by hand, the shared mod behind it, what is lost, and three decisions with recommendations.
+- [The Staff Station, Worked by Hand](knowledge/gameplay/diegetic-ui/staff-station.md): Replaces Cantrip's staff menu with a staff on a stand: every present action and its replacement, three directions, and what code stays.
 - [Economy & Stock Demand (Parked)](knowledge/gameplay/economy.md): Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways.
 - [Enchanting Removal & Skill Mining](knowledge/gameplay/enchanting-and-mining.md): Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236...
 - [Factories](knowledge/gameplay/factories.md): Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open...
