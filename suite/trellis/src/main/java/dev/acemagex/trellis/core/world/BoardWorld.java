@@ -7,9 +7,12 @@ import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.rules.TileState;
 import dev.acemagex.trellis.core.rules.TileState.Top;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
@@ -57,9 +60,11 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
         }
     }
 
-    /** A tile's ground and what stands on it; a plant's species and a weed's type go into its block entity. */
-    public void place(final Setter setter, final Tile at, final TileState state) {
+    /** A tile's ground and what stands on it; a plant's species and a weed's type go into its block entity. {@code shown}: with its short effect. */
+    public void place(final Setter setter, final Tile at, final TileState state, final boolean shown) {
         final BlockPos g = ground(at);
+        final Optional<TileState> was = shown ? read(at) : Optional.empty();
+        final BlockState stood = level.getBlockState(g.above());
         setter.set(g, TrellisRegistry.SOIL.get().defaultBlockState().setValue(TileBlocks.HELD, true)
                 .setValue(TileBlocks.TILLED, state.tilled()).setValue(TileBlocks.RING, state.ring()).setValue(TileBlocks.EDGE, state.edge()));
         final BlockPos up = g.above();
@@ -76,6 +81,26 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
         });
         final String id = top instanceof Top.Weed w ? w.type() : top instanceof Top.Plant pl ? pl.species() : null;
         if (id != null && level.getBlockEntity(up) instanceof TileEntity t) t.id(id);
+        was.flatMap(w -> TileEffect.of(w, state)).ifPresent(e -> e.play(level, up, stood));
+    }
+
+    /** What {@link #place} made of a tile, read back from its blocks; empty where no held tile stands (a garden only now being laid). */
+    public Optional<TileState> read(final Tile at) {
+        final BlockPos g = ground(at);
+        final BlockState soil = level.getBlockState(g);
+        if (!(soil.getBlock() instanceof TileBlocks.Soil) || !soil.getValue(TileBlocks.HELD)) return Optional.empty();
+        final BlockState s = level.getBlockState(g.above());
+        final String id = level.getBlockEntity(g.above()) instanceof TileEntity t ? t.id() : "";
+        final Top top = switch (s.getBlock()) {
+            case TileBlocks.Rock r -> new Top.Rock(s.getValue(TileBlocks.SIZE));
+            case TileBlocks.Grass r -> new Top.Grass(s.getValue(TileBlocks.TALL));
+            case TileBlocks.Obstacle r -> new Top.Obstacle(s.getValue(TileBlocks.VARIANT));
+            case TileBlocks.Weed r -> new Top.Weed(id, s.getValue(TileBlocks.HEALTH));
+            case TileBlocks.Plant r -> new Top.Plant(id, s.getValue(TileBlocks.STAGE), s.getValue(TileBlocks.DRY), s.getValue(TileBlocks.POLLINATING),
+                    s.getValue(TileBlocks.ENCHANTED), s.getValue(TileBlocks.DEFENDED), s.getValue(TileBlocks.MAGICAL));
+            default -> Top.NONE;
+        };
+        return Optional.of(new TileState(soil.getValue(TileBlocks.EDGE), soil.getValue(TileBlocks.TILLED), soil.getValue(TileBlocks.RING), top));
     }
 
     /**
@@ -127,9 +152,14 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
         level.addFreshEntity(e);
     }
 
-    public void remove(final UUID pest) {
+    public void remove(final UUID pest, final boolean shown) {
         final Entity e = level.getEntity(pest);
-        if (e != null) e.discard();
+        if (e == null) return;
+        if (shown) {
+            level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.2, e.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
+            level.playSound(null, e.blockPosition(), TileEffect.Sounds.PEST_GONE.get(), SoundSource.NEUTRAL, 0.7f, 1);
+        }
+        e.discard();
     }
 
     /** A pest the rules keep and no entity carries (its chunk unloaded and loaded again, a restart): made again. */

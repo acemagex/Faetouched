@@ -237,8 +237,8 @@ public final class WorldHost implements GardenHost, Board {
     }
 
     @Override
-    public void place(final Tile at, final TileState state) {
-        world.place(this::set, at, state);
+    public void place(final Tile at, final TileState state, final boolean shown) {
+        world.place(this::set, at, state, shown);
     }
 
     private void set(final BlockPos pos, final net.minecraft.world.level.block.state.BlockState state) {
@@ -251,8 +251,8 @@ public final class WorldHost implements GardenHost, Board {
     }
 
     @Override
-    public void removePest(final UUID pest) {
-        world.remove(pest);
+    public void removePest(final UUID pest, final boolean shown) {
+        world.remove(pest, shown);
     }
 
     @Override

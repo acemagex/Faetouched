@@ -140,11 +140,16 @@ function parseClass(buf) {
 
 // ---------- the game's classes ----------
 
-/** The merged jar of NeoForge's patched game classes the build made, or null. */
+/**
+ * The jar of NeoForge's patched game classes the build made, or null: the merged one (classes and sources), or,
+ * where the environment has CI=true, neoforge-<version>.jar. ModDevGradle doesn't recompile the game there, so it
+ * makes no merged jar; the patched classes are in that one.
+ */
 function findMergedJar(suiteDir) {
   const dir = path.join(suiteDir, 'heddle', 'build', 'moddev', 'artifacts');
   if (!fs.existsSync(dir)) return null;
-  const f = fs.readdirSync(dir).find((n) => /^neoforge-.*-merged\.jar$/.test(n));
+  const names = fs.readdirSync(dir);
+  const f = names.find((n) => /^neoforge-.*-merged\.jar$/.test(n)) || names.find((n) => /^neoforge-[0-9.]+(-beta)?\.jar$/.test(n));
   return f ? path.join(dir, f) : null;
 }
 
