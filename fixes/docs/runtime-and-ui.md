@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes: Runtime, Startup & UI Patches"
-summary: "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
+summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
 kind: reference
 status: active
 updated: 2026-12-22
@@ -9,6 +9,7 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
   - fixes/src/main/java/net/faetouched/fixes/fix/citadel/**
   - fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/create/**
   - fixes/src/main/java/net/faetouched/fixes/fix/emi/**
   - fixes/src/main/java/net/faetouched/fixes/fix/registrate/**
   - fixes/src/main/java/net/faetouched/fixes/fix/signature/**
@@ -44,15 +45,16 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 
 | State | Repair | Why it is safe |
 |---|---|---|
-| `HASH`: name there, same key object, lookup by its hash fails | The entry is filed again under the same key | Same item and id; nothing else changes |
-| `SECOND_KEY`: name there under another key object | The held key is added beside it, for the same item | Same item and id. Code that walks the registry's keys meets the item twice, and `is(key)` on the registry's own holder knows only its own key |
-| `ABSENT`: one item, or all from one place to the end | Registrate's own registration of them runs now, callbacks included | Registries stay open until all register events are over. Worlds store item names; ids move to the end, and a server sends its item ids to each client that joins |
+| `HASH`: name there, same key object, lookup by its hash fails | The registry's two maps by key are emptied and filled again | Same items, keys and ids; only their places in the maps change |
+| `SECOND_KEY`: name there under another key object | The held key is added beside it, for the same item | Same item and id. The two keys stay unequal: code that walks the registry's keys meets the item twice, `is(key)` on the registry's own holder knows only its own key, and data stored by the other key can be missed |
+| `ABSENT`: one item, or all from one place to the end | Registrate's own registration of them runs now, callbacks included. Blocks that already remember air as their item (`Block.asItem` caches its first answer, and Create asks some early) look it up again | Registries stay open until all register events are over. Worlds store item names; ids move to the end, and a server sends its item ids to each client that joins. The late items can lack their Create tooltip |
 | Anything else, or a mix | None: the start goes on as without the fix | Unknown state |
 
-- **Not covered:** a crash with no `create_item_rescue` line before it. The registry was then whole, and the fault lies in the item's `DeferredHolder`: two threads binding it at once can leave it empty.
+- **A repair that fails** once it has begun stops the start, since a world opened without some items would lose them.
+- **Not covered:** a crash with no `create_item_rescue` line before it. The registry was then whole, and the fault lies in the item's `DeferredHolder`: two threads binding it at the same moment could leave it empty (from reading `DeferredHolder`, never seen).
 - **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
-- **Suspect, unproven:** `-XX:+UseCompactObjectHeaders`, on for that launch. The registry finds items by the identity hash of their `ResourceKey`. A stress of about 45 million keys on the same Java (25.0.5) lost none, with or without the flag. `HASH` in a record would point there. The author keeps the flag on (2026-12-22).
-- **Proved by:** fault injection ([development.md](development.md), "Fault injection"). A repaired client start and a client joining a repaired server are untested.
+- **Not the cause: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the second had it on. A stress of about 45 million registry-style keys also lost none, with or without it. Both crashes happened on Java 25.
+- **Proved by:** fault injection on a server with only Create and this mod, on Java 21 ([development.md](development.md), "Fault injection"). Untested: a repaired client start, a repair on Java 25, and a client joining a repaired server.
 - **Remove when:** the cause is found and fixed.
 
 ## `emi_search_order` (client)

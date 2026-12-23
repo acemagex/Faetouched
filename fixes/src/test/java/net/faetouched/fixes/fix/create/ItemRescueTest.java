@@ -64,12 +64,20 @@ class ItemRescueTest {
         assertSame(registry.getHolder(broken.location()).orElseThrow(), registry.getHolder(broken).orElseThrow());
         assertEquals(keys, registry.entrySet().size());
         assertEquals(COUNT, registry.holders().count());
+        assertTrue(registry.registrationInfo(broken).isPresent());
         registry.freeze();
     }
 
     @Test
     void aKeyLostByItsHashIsFiledAgain() throws ReflectiveOperationException {
-        Faults.hash(registry, broken);
+        Faults.hash(registry, broken, false);
+        assertTrue(registry.registrationInfo(broken).isEmpty(), "the fault was not made in the second map");
+        repairAndCheck(HASH, COUNT);
+    }
+
+    @Test
+    void aKeyInTheWrongPlaceIsNotListedTwice() throws ReflectiveOperationException {
+        Faults.hash(registry, broken, true);
         repairAndCheck(HASH, COUNT);
     }
 
@@ -103,6 +111,8 @@ class ItemRescueTest {
         Faults.halfRemoved(registry, broken);
         ItemRescue<Object> rescue = new ItemRescue<>(registry);
         assertEquals(UNKNOWN, rescue.faultOf(broken));
+        assertEquals("create:item_77: the name gives nothing, keys of that name 0, ids of that name 1, "
+                + "values waiting to be registered 0", rescue.traces(broken));
         assertThrows(IllegalArgumentException.class, () -> rescue.repair(broken, UNKNOWN, this::register));
     }
 

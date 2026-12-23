@@ -2,12 +2,12 @@ package net.faetouched.fixes.fix.create;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.RegistrationInfo;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -40,12 +40,14 @@ public final class ItemRescue<T> {
 
     private final MappedRegistry<T> registry;
     private final Map<ResourceKey<T>, Holder.Reference<T>> byKey;
+    private final Map<ResourceKey<T>, RegistrationInfo> infos;
     private final Map<?, ?> unregistered;
 
     @SuppressWarnings("unchecked")
     public ItemRescue(MappedRegistry<T> registry) throws ReflectiveOperationException {
         this.registry = registry;
         this.byKey = (Map<ResourceKey<T>, Holder.Reference<T>>) read(registry, "byKey");
+        this.infos = (Map<ResourceKey<T>, RegistrationInfo>) read(registry, "registrationInfos");
         this.unregistered = (Map<?, ?>) read(registry, "unregisteredIntrusiveHolders");
     }
 
@@ -58,17 +60,10 @@ public final class ItemRescue<T> {
     /** What is wrong with the entry of this key, which the registry did not find. */
     public Fault faultOf(ResourceKey<T> held) {
         ResourceLocation name = held.location();
-        List<Map.Entry<ResourceKey<T>, Holder.Reference<T>>> entries = new ArrayList<>(1);
-        for (Map.Entry<ResourceKey<T>, Holder.Reference<T>> entry : byKey.entrySet()) {
-            if (entry.getKey().location().equals(name)) {
-                entries.add(entry);
-            }
-        }
+        List<Map.Entry<ResourceKey<T>, Holder.Reference<T>>> entries = entriesNamed(name);
         Holder.Reference<T> named = registry.getHolder(name).orElse(null);
         if (named == null) {
-            boolean trace = !entries.isEmpty() || registry.holders().anyMatch(holder -> holder.key().location().equals(name));
-            boolean waiting = unregistered != null && !unregistered.isEmpty();
-            return trace || waiting ? Fault.UNKNOWN : Fault.ABSENT;
+            return !entries.isEmpty() || idsNamed(name) > 0 || waiting() > 0 ? Fault.UNKNOWN : Fault.ABSENT;
         }
         // An alias can answer a name with another entry: that is not this one.
         boolean consistent = named.isBound() && named.key().location().equals(name) && entries.size() == 1
@@ -80,6 +75,27 @@ public final class ItemRescue<T> {
             return Fault.HASH;
         }
         return byKey.get(named.key()) == named ? Fault.SECOND_KEY : Fault.UNKNOWN;
+    }
+
+    private List<Map.Entry<ResourceKey<T>, Holder.Reference<T>>> entriesNamed(ResourceLocation name) {
+        return byKey.entrySet().stream().filter(entry -> entry.getKey().location().equals(name)).toList();
+    }
+
+    private long idsNamed(ResourceLocation name) {
+        return registry.holders().filter(holder -> holder.key().location().equals(name)).count();
+    }
+
+    private int waiting() {
+        return unregistered == null ? 0 : unregistered.size();
+    }
+
+    /** What the registry holds of this key's name, for the record of an entry that is left alone. */
+    public String traces(ResourceKey<T> held) {
+        ResourceLocation name = held.location();
+        String answer = registry.getHolder(name)
+                .map(holder -> holder.key().location() + (holder.isBound() ? "" : " without a value")).orElse("nothing");
+        return name + ": the name gives " + answer + ", keys of that name " + entriesNamed(name).size()
+                + ", ids of that name " + idsNamed(name) + ", values waiting to be registered " + waiting();
     }
 
     /**
@@ -111,18 +127,24 @@ public final class ItemRescue<T> {
     public void repair(ResourceKey<T> held, Fault fault, Registrar<T> registrar) throws ReflectiveOperationException {
         switch (fault) {
             case HASH -> {
-                Holder.Reference<T> holder = registry.getHolder(held.location()).orElseThrow();
-                // The iterator reaches the lost entry without its hash; left in, it would be listed twice.
-                for (Iterator<ResourceKey<T>> keys = byKey.keySet().iterator(); keys.hasNext();) {
-                    if (keys.next() == held) {
-                        keys.remove();
-                    }
-                }
-                byKey.put(held, holder);
+                refile(byKey);
+                refile(infos);
             }
-            case SECOND_KEY -> byKey.put(held, registry.getHolder(held.location()).orElseThrow());
+            case SECOND_KEY -> {
+                Holder.Reference<T> holder = registry.getHolder(held.location()).orElseThrow();
+                byKey.put(held, holder);
+                infos.put(held, infos.get(holder.key()));
+            }
             case ABSENT -> registrar.register(held);
             default -> throw new IllegalArgumentException("no repair for " + fault);
         }
+    }
+
+    /** Files every entry again by its key's hash now. Removing just the lost one can miss it, which lists it twice. */
+    private static <K, V> void refile(Map<K, V> map) {
+        List<Map.Entry<K, V>> entries = new ArrayList<>(map.size());
+        map.forEach((key, value) -> entries.add(Map.entry(key, value)));
+        map.clear();
+        entries.forEach(entry -> map.put(entry.getKey(), entry.getValue()));
     }
 }

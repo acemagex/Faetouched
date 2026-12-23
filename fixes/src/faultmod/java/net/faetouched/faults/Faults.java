@@ -2,6 +2,7 @@ package net.faetouched.faults;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 import net.minecraft.core.Holder;
@@ -16,21 +17,58 @@ public final class Faults {
     private Faults() {
     }
 
-    /** The entry stays under its own key object, but filed by another hash, so a lookup by the key fails. */
-    public static <T> void hash(MappedRegistry<T> registry, ResourceKey<T> key) throws ReflectiveOperationException {
+    /**
+     * The entry stays under its own key object, but filed by another hash, so a lookup by the key fails.
+     *
+     * @param onlyPlace the entry then notes the right hash, and only its place in the map is wrong
+     */
+    public static <T> void hash(MappedRegistry<T> registry, ResourceKey<T> key, boolean onlyPlace)
+            throws ReflectiveOperationException {
         Map<ResourceKey<T>, Holder.Reference<T>> byKey = map(registry, "byKey");
         Holder.Reference<T> holder = byKey.remove(key);
         ResourceKey<T> stand = secondKey(key);
-        while (((stand.hashCode() ^ key.hashCode()) & 0xffff) == 0) {
+        while (((spread(stand) ^ spread(key)) & 0x1ff) == 0) {
             stand = secondKey(key);
         }
         byKey.put(stand, holder);
         for (Map.Entry<ResourceKey<T>, Holder.Reference<T>> node : byKey.entrySet()) {
             if (node.getKey() == stand) {
-                Field field = Class.forName("java.util.HashMap$Node").getDeclaredField("key");
+                Class<?> type = Class.forName("java.util.HashMap$Node");
                 Unsafe unsafe = unsafe();
-                unsafe.putObject(node, unsafe.objectFieldOffset(field), key);
+                unsafe.putObject(node, unsafe.objectFieldOffset(type.getDeclaredField("key")), key);
+                if (onlyPlace) {
+                    unsafe.putInt(node, unsafe.objectFieldOffset(type.getDeclaredField("hash")), spread(key));
+                }
             }
+        }
+        misfile(map(registry, "registrationInfos"), key);
+    }
+
+    /** HashMap's own mix of a hash code. */
+    private static int spread(Object key) {
+        return key.hashCode() ^ key.hashCode() >>> 16;
+    }
+
+    /** The same for the registry's second map by key, which is an IdentityHashMap: one array of keys and values. */
+    private static <T> void misfile(Map<ResourceKey<T>, Object> infos, ResourceKey<T> key)
+            throws ReflectiveOperationException {
+        Unsafe unsafe = unsafe();
+        long offset = unsafe.objectFieldOffset(IdentityHashMap.class.getDeclaredField("table"));
+        Object info = infos.remove(key);
+        while (true) {
+            ResourceKey<T> stand = secondKey(key);
+            infos.put(stand, info);
+            Object[] table = (Object[]) unsafe.getObject(infos, offset);
+            int at = 0;
+            while (table[at] != stand) {
+                at += 2;
+            }
+            table[at] = key;
+            if (!infos.containsKey(key)) {
+                return;
+            }
+            table[at] = stand;
+            infos.remove(stand);
         }
     }
 

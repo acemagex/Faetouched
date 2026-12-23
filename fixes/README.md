@@ -8,7 +8,7 @@ Each fix arms **only** when every target mod it declares is loaded at a tested v
 
 - [Fixes Documentation Index](docs/index.md) — Status matrix of all 20 declared fixes (11 active, 5 for Immersive Portals only, 1 dormant OpenCL, 3 parked) plus 2 retired in `1.17.0`
 - [Architecture & Gate Rules](docs/architecture.md) — `FixGate`, `FixesConfig`, `-D` switches, verify mode, Mixin extensions, and upstream reporting policy
-- [Runtime & UI Fixes](docs/runtime-and-ui.md) — Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signature repair
+- [Runtime & UI Fixes](docs/runtime-and-ui.md) — Create item rescue, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signature repair
 - [Immersive Portals Fixes](docs/immersive-portals.md) — Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations
 - [Worldgen, Unium & C2ME Fixes](docs/worldgen-and-c2me.md) — Lithostitched parameter order, Unium Dynamic Trees previews, C2ME OpenCL translators, and 3 parked worldgen fixes
 - [Development, Building & Testing](docs/development.md) — Adding fixes, shell-jar compilation, `node tools/fixes.js`, headless/Java 25 testing, and packwiz stamping

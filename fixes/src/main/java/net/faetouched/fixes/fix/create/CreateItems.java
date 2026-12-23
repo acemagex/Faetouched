@@ -18,6 +18,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
@@ -34,6 +36,13 @@ public final class CreateItems {
     private CreateItems() {
     }
 
+    /** A repair that began and failed. The start must stop: a world opened without some items would lose them. */
+    private static final class RepairFailed extends IllegalStateException {
+        RepairFailed(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
     /** Silent when the registry finds every Create item, which it does on every healthy start. */
     public static void check() {
         try {
@@ -45,8 +54,10 @@ public final class CreateItems {
                 record(missing, listed.size(), registry);
                 rescue(missing, listed, registry, registrate);
             }
+        } catch (RepairFailed e) {
+            throw e;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            FixesMixinPlugin.LOG.error(TAG + "stopped by an error; the start goes on without it", e);
+            FixesMixinPlugin.LOG.error(TAG + "stopped by an error before any repair; the start goes on without it", e);
         }
     }
 
@@ -76,14 +87,26 @@ public final class CreateItems {
         if (refusal != null) {
             FixesMixinPlugin.LOG.error(TAG + "not repaired ({}): {}. If Create needs one of these items now, the start stops",
                     new TreeSet<>(faults), refusal);
+            for (int i = 0, logged = 0; i < faults.size() && logged < ItemAudit.MAX_LINES; i++) {
+                if (faults.get(i) == ItemRescue.Fault.UNKNOWN) {
+                    FixesMixinPlugin.LOG.error(TAG + "{}", rescue.traces(itemKey(missing.get(i).item().key())));
+                    logged++;
+                }
+            }
             return;
         }
-        for (int i = 0; i < missing.size(); i++) {
-            rescue.repair(itemKey(missing.get(i).item().key()), faults.get(i), key -> register(registrate, key, registry));
+        try {
+            for (int i = 0; i < missing.size(); i++) {
+                rescue.repair(itemKey(missing.get(i).item().key()), faults.get(i),
+                        key -> register(registrate, key, registry));
+            }
+            forgetAir();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            throw new RepairFailed(TAG + "the repair failed, so the start stops", e);
         }
         int left = missing(listed, registry).size();
         if (left > 0) {
-            FixesMixinPlugin.LOG.error(TAG + "the repair did not work: {} items are still missing", left);
+            throw new RepairFailed(TAG + "the repair did not work, so the start stops; still missing: " + left, null);
         } else {
             FixesMixinPlugin.LOG.warn(TAG + "REPAIRED {} missing Create item(s) ({}), so the start goes on. "
                     + "Something is still wrong underneath: please keep this log", missing.size(), new TreeSet<>(faults));
@@ -100,6 +123,20 @@ public final class CreateItems {
         Method register = registration.getClass().getDeclaredMethod("register", RegisterEvent.class);
         register.setAccessible(true);
         register.invoke(registration, event.newInstance(Registries.ITEM, registry));
+    }
+
+    /**
+     * A block asked for its item too early remembers air for good, and Create asks some of its blocks at the end of
+     * the item event. Those that have an item by now are made to look it up again.
+     */
+    private static void forgetAir() throws ReflectiveOperationException {
+        Field cached = Block.class.getDeclaredField("item");
+        cached.setAccessible(true);
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (cached.get(block) == Items.AIR && Item.byBlock(block) != Items.AIR) {
+                cached.set(block, null);
+            }
+        }
     }
 
     static Object registrate(Class<?> create) throws ReflectiveOperationException {

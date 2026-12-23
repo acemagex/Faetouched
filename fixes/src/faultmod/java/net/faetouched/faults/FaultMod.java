@@ -9,15 +9,17 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Gives one Create item the fault named by {@code -Dfaetouched.fault} (hash, key, absent, tail or half), just before
+ * Gives one Create item the fault named by {@code -Dfaetouched.fault} (hash, key, absent, tail, broken or half), just before
  * Create builds its advancements, so {@code create_item_rescue} can be proved on a real server. For tests only.
  */
 @Mod("faetouched_faults")
@@ -29,19 +31,30 @@ public final class FaultMod {
             ResourceLocation.parse(System.getProperty("faetouched.fault.item", "create:chocolate_bucket"));
     private static final Set<ResourceLocation> SKIPPED = new HashSet<>();
     private static boolean reached;
+    private static int retried;
 
     public FaultMod(IEventBus bus) {
         bus.addListener(EventPriority.HIGHEST, FaultMod::beforeAdvancements);
+        bus.addListener(FaultMod::afterRegistration);
     }
 
-    /** Whether Registrate must skip this entry now; each entry is skipped once, so a later try goes through. */
+    /**
+     * Whether Registrate must skip this entry now. Each is skipped once, so a later try goes through, but with the
+     * fault "broken" (a tail) the last of them fails then.
+     */
     public static boolean skip(ResourceKey<?> kind, ResourceLocation name) {
         if (kind != Registries.ITEM || !name.getNamespace().equals(ITEM.getNamespace())) {
             return false;
         }
         reached |= name.equals(ITEM);
-        boolean chosen = FAULT.equals("absent") && name.equals(ITEM) || FAULT.equals("tail") && reached;
-        return chosen && SKIPPED.add(name);
+        boolean chosen = FAULT.equals("absent") && name.equals(ITEM) || (FAULT.equals("tail") || FAULT.equals("broken")) && reached;
+        if (!chosen || SKIPPED.add(name)) {
+            return chosen;
+        }
+        if (FAULT.equals("broken") && ++retried == SKIPPED.size()) {
+            throw new IllegalStateException("made to fail: " + name);
+        }
+        return false;
     }
 
     private static void beforeAdvancements(RegisterEvent event) {
@@ -52,7 +65,7 @@ public final class FaultMod {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ITEM);
         try {
             switch (FAULT) {
-                case "hash" -> Faults.hash(items, key);
+                case "hash" -> Faults.hash(items, key, false);
                 case "key" -> Faults.secondKey(items, key);
                 case "half" -> Faults.halfRemoved(items, key);
                 default -> {
@@ -63,5 +76,12 @@ public final class FaultMod {
         }
         LOG.info("fault {} on {}: found by key {}, by name {}, skipped {}", FAULT, ITEM, items.containsKey(key),
                 items.containsKey(ITEM), SKIPPED.size());
+    }
+
+    /** A block that was asked for its item before it had one hands out air for good. */
+    private static void afterRegistration(FMLCommonSetupEvent event) {
+        long wrong = BuiltInRegistries.BLOCK.stream()
+                .filter(block -> block.asItem() == Items.AIR && Item.byBlock(block) != Items.AIR).count();
+        LOG.info("fault {} on {}: blocks that hand out air instead of their item: {}", FAULT, ITEM, wrong);
     }
 }
