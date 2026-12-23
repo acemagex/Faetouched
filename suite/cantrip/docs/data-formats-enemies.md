@@ -9,6 +9,7 @@ covers:
   - suite/cantrip/schemas/type.schema.json
   - suite/cantrip/schemas/species.schema.json
   - suite/cantrip/schemas/*_display.schema.json
+  - suite/cantrip/schemas/rules.schema.json
 depends_on:
   - suite/cantrip/docs/enemies-and-break.md
 ---
@@ -80,6 +81,21 @@ How a break meter shows on its creature. One for the pack; the slice has none.
 - `steps`: how many equal steps it shows in (default 4).
 - `on_fill`: a Heddle outcome run on the creature when its fill crosses a step, with the number `cantrip:break_step`, never at each hit.
 - `on_break`, `on_end`: outcomes run when it is broken and when that ends.
+
+## Rules for the break and for statuses
+
+Cantrip gives Heddle these words, so any mod's or pack's rules can use them (0.6.0). Both ask about the context's creature or player.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "if", "condition": { "type": "cantrip:broken" }, "then": { "type": "cantrip:give_status", "status": "my_pack:dazed" } }
+```
+
+- `cantrip:broken` (a condition, no settings): whether it is broken now. False for a player, who has no meter, and for a creature Cantrip never met.
+- `cantrip:give_status` (an outcome): gives it the `status` (required), for the status's own time. The rules are a spell's: a hold takes on nobody who is held, clear of its group, or spared (creative, invulnerable, `#cantrip:spared`). **A stun is a status that holds:** `"controls": ["root", "silence"]` in both groups. It holds a player as it does a creature, so its `duration` is how long they lose control. `root` stops walking, flying and jumping, not blows: what else a creature may do is for its own behaviour to ask.
+- A status given by an outcome that Cantrip runs (a trigger's `cantrip:outcome`, a status's `show`, a break display's `on_fill` and `on_break`) is one step deeper in that chain, so one that gives itself ends at `max_depth`. One given as a break ends begins a chain of its own.
+- A status given by any other rule is the rule's `actor`'s, when that is another player than its bearer; else its bearer's own. A pulse that deals damage hurts nobody through their own status, so with no actor it needs `"hits_caster": true`.
+- A hold that ends is clear before its `on_end` runs: nothing its end gives can hold them again at once.
 
 ## A resistance display: `data/<namespace>/cantrip/resistance_display/<path>.json`
 

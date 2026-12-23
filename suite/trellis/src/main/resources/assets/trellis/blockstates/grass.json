@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "trellis:block/grass"
+    "tall=false": {
+      "model": "trellis:block/grass_short"
+    },
+    "tall=true": {
+      "model": "trellis:block/grass_tall"
     }
   }
 }

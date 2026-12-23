@@ -1,0 +1,7 @@
+{
+  "fixtures": [
+    { "file": "rule/bad-cantrip-give-status-none.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "required", "expect": "cantrip:give_status with no \"status\"" },
+    { "file": "rule/bad-cantrip-give-status-name.json", "kind": "rule", "schema": "cantrip", "path": "$.status", "keyword": "pattern", "expect": "a status that is no ID" },
+    { "file": "rule/bad-cantrip-broken-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.conditions[0].by", "keyword": "additionalProperties", "expect": "cantrip:broken with a setting, nested inside \"all\"" }
+  ]
+}

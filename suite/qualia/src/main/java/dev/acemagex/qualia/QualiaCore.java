@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
@@ -172,30 +173,38 @@ public final class QualiaCore implements QualiaApi.Services {
 
     @Override
     public List<QualeValue> values(final RuleContext ctx, final Carrier carrier) {
+        final QualiaValues v = stackOf(ctx, carrier).map(this::valuesOf).orElse(null);
+        return v == null ? new ArrayList<>() : declared(v, q -> q.carries(carrier), set(ctx));
+    }
+
+    /** What is stored of the qualia that belong here, in ID order. */
+    private static List<QualeValue> declared(final QualiaValues v, final Predicate<Quale> here, final QualeSet set) {
         final List<QualeValue> out = new ArrayList<>();
-        final Optional<?> stack = stackOf(ctx, carrier);
-        if (stack.isEmpty()) return out;
-        final QualiaValues v = valuesOf(stack.get());
-        if (v == null) return out;
-        final QualeSet set = set(ctx);
         for (final ResourceLocation id : v.map().keySet()) {
-            set.get(id).filter(q -> q.carries(carrier) && isStored(stack.get(), q)).ifPresent(q -> out.add(new QualeValue(q, read(stack.get(), q), true)));
+            set.get(id).filter(q -> here.test(q) && dev.acemagex.qualia.value.Values.isStored(v, q))
+                    .ifPresent(q -> out.add(new QualeValue(q, dev.acemagex.qualia.value.Values.read(v, q), true)));
         }
         return out;
     }
 
     @Override
     public Map<ResourceLocation, Integer> unread(final RuleContext ctx, final Carrier carrier) {
+        final QualiaValues v = stackOf(ctx, carrier).map(this::valuesOf).orElse(null);
+        return v == null ? new TreeMap<>(QualeSet.ORDER) : unknown(v, q -> q.carries(carrier), set(ctx));
+    }
+
+    /** What is stored that no declared quale belonging here reads, in ID order. */
+    private static Map<ResourceLocation, Integer> unknown(final QualiaValues v, final Predicate<Quale> here, final QualeSet set) {
         final Map<ResourceLocation, Integer> out = new TreeMap<>(QualeSet.ORDER);
-        final Optional<?> stack = stackOf(ctx, carrier);
-        if (stack.isEmpty()) return out;
-        final QualiaValues v = valuesOf(stack.get());
-        if (v == null) return out;
-        final QualeSet set = set(ctx);
         v.map().forEach((id, n) -> {
-            if (set.get(id).filter(q -> q.carries(carrier)).isEmpty()) out.put(id, n);
+            if (set.get(id).filter(here).isEmpty()) out.put(id, n);
         });
         return out;
+    }
+
+    /** A holder's stored values as lines (0.10.0), for one that is known only by its components. */
+    public static List<Component> lines(final QualiaValues v, final Predicate<Quale> here, final QualeSet set) {
+        return Lines.lines(declared(v, here, set), unknown(v, here, set));
     }
 
     /** The server's definitions when the stack is written on the server; writes on a client use the client's. */

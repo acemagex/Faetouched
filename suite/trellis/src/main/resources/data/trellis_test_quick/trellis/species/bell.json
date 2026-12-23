@@ -9,5 +9,6 @@
   "fertility": 1,
   "mana": 2,
   "wilt": 45,
-  "model": "bell"
+  "model": "bell",
+  "produce": "minecraft:sweet_berries"
 }

@@ -1,6 +1,16 @@
 {
   "behaviours": [
     {
+      "name": "rule-broken",
+      "says": "cantrip:broken is true of a broken creature for its window, and false of a player and of one nothing hit",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
+      "name": "rule-give-status",
+      "says": "cantrip:give_status holds a creature and a player for the status's time, and not again while they are clear",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
       "name": "wall-stops-a-line",
       "says": "a line ends at the first thing that collides, and what stands behind it is not hit",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
