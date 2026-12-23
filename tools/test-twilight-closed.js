@@ -79,6 +79,20 @@ test('pack: every magic tree item is hidden, and no spawn egg is', () => {
   assert.deepStrictEqual(ids.filter(t.isEgg), [])
 })
 
+test('pack: nothing our design pages name is hidden, but for what the author switched off', () => {
+  const off = new Set(['twilightforest:uncrafting_table'])
+  const hidden = t.readHidden(fs.readFileSync(t.HIDDEN, 'utf8')).ids.filter((i) => !t.isMagic(i) && !off.has(i))
+  assert.deepStrictEqual(hidden.filter(t.isNamed), [])
+  const pages = require('node:child_process').execFileSync('git', ['-C', REPO, 'ls-files', 'knowledge/gameplay', 'knowledge/world', 'knowledge/vision'], { encoding: 'utf8' }).split('\n').filter((f) => f.endsWith('.md'))
+  assert.ok(pages.length > 50, 'found almost no pages')
+  const found = []
+  for (const f of pages) {
+    const words = new Set(fs.readFileSync(path.join(REPO, f), 'utf8').match(/[a-z0-9_]+:[a-z0-9_/]+/g))
+    for (const id of hidden) if (words.has(id)) found.push(`${id} in ${f}`)
+  }
+  assert.deepStrictEqual(found, [])
+})
+
 test('pack: the script that removes the magic trees\' recipes uses the tool\'s pattern', () => {
   const script = fs.readFileSync(path.join(KJS, 'server_scripts', 'faetouched_magic_trees.js'), 'utf8')
   const m = /output: \/(.*)\/ \}\)/.exec(script)

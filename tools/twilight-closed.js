@@ -70,6 +70,18 @@ const isMagic = (id) => MAGIC.test(id)
 // Spawn eggs have no source in any mod; the author keeps the creatures at hand, so they stay listed.
 const isEgg = (id) => id.endsWith('_spawn_egg')
 
+// Items our design pages name. Twilight materials stay open for the pack's own chains (knowledge/gameplay/materials/
+// chains-and-catalogue.md), so these stay listed even with no source left; the report lists the ones that need a new one.
+const NAMED = {
+  'knowledge/gameplay/story/cast-and-plotline.md': ['steeleaf_ingot', 'knightmetal_ingot', 'arctic_fur', 'fiery_ingot'],
+  // "arctic_fur gear" and "fiery_ingot arms"
+  'knowledge/gameplay/story/choice-matrix.md': ['ice_bomb', 'fiery_block', 'arctic_helmet', 'arctic_chestplate', 'arctic_leggings', 'arctic_boots', 'fiery_sword', 'fiery_pickaxe'],
+  // "Twilight stacking-effect berries" and the noble payments
+  'knowledge/world/worldgen/dimensions.md': ['carminite', 'naga_scale', 'transformation_powder', 'blightberry', 'duskberry', 'maloberry', 'skyberry', 'stingberry'],
+  'knowledge/gameplay/gases/reactions.md': ['coronation_carpet'],
+}
+const isNamed = (id) => Object.values(NAMED).some((ids) => ids.some((i) => TF + i === id))
+
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 const strings = (v, out = []) => {
   if (typeof v === 'string') out.push(v)
@@ -192,8 +204,9 @@ async function solve({ data = REPO, repo = REPO } = {}) {
   const has = (g, id) => { const n = g.graph.index.get(`item:${id}`); return n !== undefined && g.reach.depth[n] >= 0 }
   const items = [...pack.items].sort()
   const own = (id) => id.startsWith(TF) || id.startsWith(DT)
-  const hidden = items.filter((id) => (own(id) || has(open, id)) && (isMagic(id) || !has(closed, id)) && !isEgg(id))
-  return { pack, world, open, closed, has, items, own, hidden }
+  const hidden = items.filter((id) => (own(id) || has(open, id)) && (isMagic(id) || !has(closed, id)) && !isEgg(id) && !isNamed(id))
+  const needSource = items.filter((id) => isNamed(id) && !has(closed, id))
+  return { pack, world, open, closed, has, items, own, hidden, needSource }
 }
 
 /** Whether a recipe makes a magic tree item, or has a slot only a magic tree item fills. */
@@ -232,6 +245,8 @@ function report(s) {
   const others = s.hidden.filter((i) => !s.own(i))
   out.push(`Other mods' items that only the dimension gave (${others.length}): ${others.join(', ') || 'none'}`)
   out.push(`Of the hidden, magic trees: ${s.hidden.filter(isMagic).length}`)
+  out.push('', 'Named by our designs, so they stay listed; each needs a new source:')
+  for (const [page, ids] of Object.entries(NAMED)) out.push(`  ${page}: ${ids.filter((i) => s.needSource.includes(TF + i)).map((i) => TF + i).join(', ') || 'none'}`)
   out.push('', 'Hidden:', ...s.hidden.map((i) => `  ${i}`))
   out.push('', 'Stay:', ...mine.filter((i) => !hiddenSet.has(i)).map((i) => `  ${i}`))
   return out
@@ -257,5 +272,5 @@ async function main(argv) {
   return 0
 }
 
-module.exports = { MAGIC, featuresOf, speciesOf, stillGives, touchesMagic, isMagic, isEgg, readHidden, writeHidden, solve, KEPT, HIDDEN, BEGIN, END }
+module.exports = { MAGIC, featuresOf, speciesOf, stillGives, touchesMagic, isMagic, isEgg, isNamed, NAMED, readHidden, writeHidden, solve, KEPT, HIDDEN, BEGIN, END }
 if (require.main === module) main(process.argv.slice(2)).then((c) => { process.exitCode = c }, (e) => { console.error(e.message); process.exitCode = 2 })
