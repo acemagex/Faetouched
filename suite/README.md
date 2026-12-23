@@ -1,6 +1,6 @@
 # The Systems Suite
 
-A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and four empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
+A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and eight empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
 
 ## Mods in the Suite
 
