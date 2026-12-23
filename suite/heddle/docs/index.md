@@ -1,15 +1,15 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.22.0), the shared library beneath the systems suite."
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.21.0`)
+# Heddle (`0.22.0`)
 
 Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"9"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
@@ -40,6 +40,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 |---|---|---|
 | [actions-and-guards.md](actions-and-guards.md) | spec | `PlayerActions` block breaks, `TouchGuard` checks, and non-breaking tool costs |
 | [zone-watches-and-input.md](zone-watches-and-input.md) | spec | `ZoneWatches`, `Worn` equipment (Curios hook), and `UnusedUseEvent` reporting |
+| [chunk-holds.md](chunk-holds.md) | spec | `ChunkHolds`: places kept ticking with nobody near, caps, freezing, elapsed time |
 | [activities.md](activities.md) | spec | Player activity arbitration, priority bands, lifecycle rules, and player clock |
 | [claims.md](claims.md) | spec | Band-ordered `InputClaims` resolving button ownership across mods |
 | [player-data.md](player-data.md) | spec | Persistent per-player data slots and private client sync |
@@ -60,4 +61,4 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [commands.md](commands.md) | reference | Server and client `/heddle` command reference |
 | [schemas.md](schemas.md) | reference | Embedded JSON Schemas (`META-INF/heddle/schemas/`) and doc markers |
 | [typings.md](typings.md) | reference | Embedded KubeJS TypeScript typings (`META-INF/heddle/typings/heddle.d.ts`) |
-| [testing.md](testing.md) | guide | 75 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |
+| [testing.md](testing.md) | guide | 77 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |

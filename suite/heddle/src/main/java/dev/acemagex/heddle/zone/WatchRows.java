@@ -96,7 +96,15 @@ public final class WatchRows {
         age = 0;
         away = 0;
         gone = 0;
-        force(true);
+        try {
+            force(true);
+        } catch (final RuntimeException ex) {
+            // without this the row would have no steps, and say ok
+            LOG.error("Heddle: row {} threw as it began", row, ex);
+            LOG.info("[heddle-test] {} FAIL threw {}", row, ex.toString());
+            end();
+            return 0;
+        }
         steps.add(new Step("the forced chunks did not load", LOAD_TICKS, () -> {
             if (present() < chunks()) return false;
             watch = watches.watch(new WatchRequest(OWNER, level, box, heard::add));

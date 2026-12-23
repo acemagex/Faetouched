@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 318,
-  "total_kb": 1954.1,
+  "doc_count": 320,
+  "total_kb": 1976.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -38,8 +38,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6280,
-      "kb": 6.1,
+      "bytes": 7149,
+      "kb": 7,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -87,12 +87,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
+      "summary": "Canonical router and status matrix for Faetouched Fixes (1.19.0): 11 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4843,
-      "kb": 4.7,
+      "bytes": 4992,
+      "kb": 4.9,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -110,18 +110,19 @@
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
       "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
-      "summary": "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
+      "summary": "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 10589,
-      "kb": 10.3,
+      "bytes": 13107,
+      "kb": 12.8,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/caelus/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/citadel/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/create/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/emi/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/registrate/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/signature/**",
@@ -1545,7 +1546,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7300,
+      "bytes": 7246,
       "kb": 7.1,
       "depth": 2,
       "covers": [],
@@ -1568,7 +1569,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6305,
+      "bytes": 6338,
       "kb": 6.2,
       "depth": 2,
       "covers": [
@@ -1630,8 +1631,8 @@
       "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 5931,
+      "updated": "2026-12-22",
+      "bytes": 5989,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1760,7 +1761,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "bytes": 20415,
       "kb": 19.9,
       "depth": 1,
@@ -2303,9 +2304,9 @@
       "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4714,
-      "kb": 4.6,
+      "updated": "2026-12-23",
+      "bytes": 4982,
+      "kb": 4.9,
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2327,9 +2328,9 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 9111,
-      "kb": 8.9,
+      "updated": "2026-12-23",
+      "bytes": 11184,
+      "kb": 10.9,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2401,8 +2402,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7014,
-      "kb": 6.8,
+      "bytes": 7371,
+      "kb": 7.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2642,9 +2643,9 @@
       "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 7895,
-      "kb": 7.7,
+      "updated": "2026-12-23",
+      "bytes": 10823,
+      "kb": 10.6,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3110,6 +3111,30 @@
         "knowledge/technical/mbd2/mbd2-kinetic.md"
       ]
     },
+    "knowledge/technical/mods/client-resources.md": {
+      "id": "knowledge/technical/mods/client-resources.md",
+      "title": "Client Resource Warnings & Overrides",
+      "summary": "Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 3593,
+      "kb": 3.5,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/assets/create_power_loader/**",
+        "minecraft/kubejs/assets/oilcanister/**",
+        "minecraft/kubejs/assets/regions_unexplored/**",
+        "minecraft/kubejs/assets/bits_n_bobs/**",
+        "minecraft/kubejs/assets/struts/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mods/worldgen/dtru.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/technical/mods/content-and-qol/agricraft.md": {
       "id": "knowledge/technical/mods/content-and-qol/agricraft.md",
       "title": "AgriCraft ReReloaded",
@@ -3494,9 +3519,9 @@
       "summary": "Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1490,
-      "kb": 1.5,
+      "updated": "2026-12-23",
+      "bytes": 1653,
+      "kb": 1.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4000,7 +4025,9 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/client-resources.md"
+      ]
     },
     "knowledge/technical/mods/worldgen/dtterralith.md": {
       "id": "knowledge/technical/mods/worldgen/dtterralith.md",
@@ -4360,11 +4387,11 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.22.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4575,
+      "updated": "2026-12-22",
+      "bytes": 4636,
       "kb": 4.5,
       "depth": 2,
       "covers": [
@@ -5487,12 +5514,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.21.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.22.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 11355,
-      "kb": 11.1,
+      "updated": "2026-12-22",
+      "bytes": 11652,
+      "kb": 11.4,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5502,6 +5529,7 @@
       "used_by": [
         "suite/heddle/docs/actions-and-guards.md",
         "suite/heddle/docs/activities.md",
+        "suite/heddle/docs/chunk-holds.md",
         "suite/heddle/docs/claims.md",
         "suite/heddle/docs/client-cues-and-hud.md",
         "suite/heddle/docs/commands.md",
@@ -5520,6 +5548,26 @@
         "suite/heddle/docs/timed-input.md",
         "suite/heddle/docs/zone-watches-and-input.md"
       ],
+      "related_by": []
+    },
+    "suite/heddle/docs/chunk-holds.md": {
+      "id": "suite/heddle/docs/chunk-holds.md",
+      "title": "Heddle Chunk Holds",
+      "summary": "Keeping a place loaded and ticking while something runs in it, within caps per player and server; past them it freezes and says so.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 8241,
+      "kb": 8,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/hold/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "suite/heddle/docs/claims.md": {
@@ -5587,12 +5635,12 @@
     "suite/heddle/docs/commands.md": {
       "id": "suite/heddle/docs/commands.md",
       "title": "Heddle Commands",
-      "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, timing/calibration, and test switches.",
+      "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8058,
-      "kb": 7.9,
+      "updated": "2026-12-22",
+      "bytes": 8245,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -5648,12 +5696,12 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.22.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4435,
-      "kb": 4.3,
+      "updated": "2026-12-22",
+      "bytes": 4562,
+      "kb": 4.5,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -5990,9 +6038,9 @@
       "summary": "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3543,
-      "kb": 3.5,
+      "updated": "2026-12-22",
+      "bytes": 4694,
+      "kb": 4.6,
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
