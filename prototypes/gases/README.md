@@ -52,6 +52,9 @@ never loads anything here.
   else, every copy stops at the condensates block with a `path` TypeError, and copies whose checks come later look missed (the
   sign-fix copies did, 2026-11-20).
 
+- `traces/`: recordings of the live engine under fixed seeds, for the Java port to match ([its README](traces/README.md)). It loads
+  the stub from `tests/sim-test5.js` up to the line `// ===== First-slice tests`, so keep that line.
+
 The stub can't prove a call works in game: KubeJS hides or renames some vanilla methods (see `.claude/rules/kubejs.md`),
 so each new world call still needs an in-game check. The run no longer prints the "reaction cooling has a bad partner
 gas condensate" line: `tests/sim-test5.js` filters that expected warning (lines 2663-2669; R-032, done 2026-11-22).
