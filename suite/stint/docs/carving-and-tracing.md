@@ -26,12 +26,15 @@ Stint provides two general-purpose crafting mechanics — **`stint:carve`** (chi
 
 ### Placed From an Item & Taken Back (`0.14.0`)
 
-The block has no item of its own. A mod decides which item starts a carving and calls `placeFrom` when a player uses it; the piece, one block or two tall, keeps a copy of that one item, components and all, in its block entity.
+The block has no item of its own while it is whole. A mod decides which item starts a carving and calls `placeFrom` when a player uses it; the piece, one block or two tall, keeps a copy of that one item, components and all, in its block entity.
 
 - **Placing** follows a block item's rules: it refuses a place that is not replaceable, that a player or mob stands in, or where the player may not build, and it asks the game's place event, so protection mods and Heddle's guards can refuse it. A refused placing changes neither the world nor the stack, and a placing that answers `DONE` is final, also inside an item's own `useOn`.
-- **Unused**, the piece gives its item back exactly once: dropped when a player, an explosion or a machine breaks either block, or handed over by `take`.
-- **Used**, it gives nothing. A single chip uses it, and so does a stint that completes or fails on it, so a harvest or `remains` never comes on top of the item.
-- **Under a stint** it can be neither broken by hand, blown up nor taken: a stint cannot be abandoned. A creative player's break is the exception, and `/stint reset` opens the piece again.
+- **Unused**, the piece gives its item back exactly once: dropped when a player, an explosion or a machine breaks either block, or lifted off by hand.
+- **Half worked**, it comes back as `stint:half_worked`, a stack of one that holds the first item, the cells left and the stint with its scores and inputs. It is an item of its own, so a half-carved log cannot be placed or crafted with as a log and come back whole. Used on a block it is that piece again, and the stint goes on at the next touch. Deadlines run on while it is carried.
+- **Used**, it gives nothing: a stint completed or failed on it, so a harvest or `remains` never comes on top of the item.
+- **Lifting off** is a sneaking right-click with an empty main hand (`take`). What the off hand holds does not matter, and while a player could lift the piece its outline is the full block, since sneaking lowers the eye and a thin piece would slip out of the crosshair. It goes into the empty hand, so a full inventory does not stop it.
+- **In work**, only the player at it lifts it, which ends the stint there (`TARGET_GONE`); a second player is told why not. Nobody breaks it by hand until that player has left. Explosions and machines leave it alone until its stint ends or is reset. A creative player may break it at any time.
+- **A stint with props, a choreography, a live mechanic or a finish under way** belongs to its place: its piece is not lifted or broken by hand until that is over.
 - `placedFrom` reads the item, used or not, so that what is made can depend on it. Clients are not sent it. A creative break drops nothing, and a piece placed by code (`place`) has no item.
 
 ## Carving (`stint:carve`)

@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import dev.acemagex.heddle.api.CellChanges;
 import dev.acemagex.heddle.api.CellGrid;
 import dev.acemagex.heddle.api.CellShapes;
+import dev.acemagex.stint.Stint;
+import dev.acemagex.stint.run.Engine;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayDeque;
@@ -24,6 +26,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -39,6 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
@@ -55,7 +59,8 @@ import org.slf4j.Logger;
  * ({@code RenderShape.INVISIBLE}). Clients get the grid whole with the chunk, and with each change in the block entity's
  * update packet together with the last changes, so a client holding the grid applies them (keeping its predictions) and
  * any other takes the grid whole. No block item: a workpiece is placed by code, from an item or from none. One placed from an
- * item (0.14.0) keeps it and drops it when broken, until it is used ({@link Entity#use}); any other gives nothing.
+ * item (0.14.0) keeps it and gives it back, with the work done on it ({@link HalfWorked}), until it is used ({@link Entity#use});
+ * any other gives nothing.
  * Internal: other mods reach it through {@code StintApi.workpieces()}.
  */
 public final class Workpiece {
@@ -146,6 +151,11 @@ public final class Workpiece {
         return one || tall ? at(level, low) : Optional.empty();
     }
 
+    /** Whether a grid is one a workpiece can have: one block, or two high. */
+    static boolean fits(final CellGrid g) {
+        return g.resolution() == RESOLUTION && g.nx() == RESOLUTION && g.nz() == RESOLUTION && (g.ny() == RESOLUTION || g.ny() == 2 * RESOLUTION);
+    }
+
     /** Server: the workpieces among a target's members are used up: what they were placed from is spent (0.14.0). */
     public static void use(final BlockGetter level, final java.util.List<BlockPos> members) {
         for (final BlockPos m : members) at(level, m).ifPresent(Entity::use);
@@ -178,15 +188,17 @@ public final class Workpiece {
         }
 
         /**
-         * What a piece was placed from, while unused, whatever breaks it. Only the block that holds the grid has it, so a tall
+         * What a piece gives back ({@link Entity#returns}), whatever breaks it. Only the block that holds the grid has it, so a tall
          * piece pays once: its other block goes with it, or takes it along ({@link #updateShape}).
          */
         @Override
         protected List<ItemStack> getDrops(final BlockState state, final LootParams.Builder params) {
             final List<ItemStack> drops = super.getDrops(state, params);
-            if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof Entity e) || e.returns().isEmpty()) return drops;
+            if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof Entity e) ) return drops;
+            final ItemStack back = e.returns(params.getLevel());
+            if (back.isEmpty()) return drops;
             final List<ItemStack> with = new ArrayList<>(drops);
-            with.add(e.returns());
+            with.add(back);
             return with;
         }
 
@@ -212,9 +224,15 @@ public final class Workpiece {
             return state.getValue(PART) == Part.UPPER ? null : new Entity(pos, state);
         }
 
-        /** The outline: on a client, the cells less this client's predicted chips, so aiming into a chip just taken finds the body. */
+        /**
+         * The outline: on a client, the cells less this client's predicted chips, so aiming into a chip just taken finds the
+         * body. To a player about to lift the piece it is the full block: sneaking lowers the eye, and a thin piece would slip
+         * out of the crosshair.
+         */
         @Override
         protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext ctx) {
+            if (ctx instanceof EntityCollisionContext e && e.getEntity() instanceof Player p && HalfWorked.lifting(p)
+                    && at(level, pos).filter(Entity::liftable).isPresent()) return Shapes.block();
             return ofCells(state, level, pos, true);
         }
 
@@ -266,6 +284,9 @@ public final class Workpiece {
     public static final class Entity extends BlockEntity {
         private static final String FROM = "from";
         private static final String USED = "used";
+        private static final String WORK = "work";
+        /** Sent to clients in place of the three above: whether the piece can be lifted off. */
+        private static final String LIFTABLE = "liftable";
         private CellGrid grid;
         private volatile Shaped shape;
         /** The outline shape: the cells, less this client's predicted chips (on a server, always the cells). */
@@ -276,6 +297,10 @@ public final class Workpiece {
         private ItemStack from = ItemStack.EMPTY;
         /** Whether it is used up, so that the item is not given back. */
         private boolean used;
+        /** The stint it was lifted off with, until the next touch takes it up; null for none. */
+        private CompoundTag work;
+        /** Client only: what the server last said of {@link #liftable}. */
+        private boolean told;
         /** Client only: cells this client has chipped and the server has not yet confirmed, with when. Client thread. */
         private final java.util.Map<Integer, Long> predicted = new java.util.HashMap<>();
         /** The changes since the last update packet was built (the server's half): sent beside the whole grid. */
@@ -311,6 +336,7 @@ public final class Workpiece {
         void from(final ItemStack one) {
             from = one;
             used = false;
+            work = null;
             setChanged();
         }
 
@@ -323,9 +349,50 @@ public final class Workpiece {
             return used;
         }
 
-        /** Server: a copy of what breaking it or taking it back gives: the item it was placed from, until it is used. */
-        ItemStack returns() {
-            return used ? ItemStack.EMPTY : from.copy();
+        /**
+         * Server: what breaking it or taking it back gives, until it is used: the item it was placed from while it is as it
+         * was placed, else that item half worked, with its cells and its stint. Asked as it goes: the stint's inputs go with it.
+         */
+        ItemStack returns(final ServerLevel level) {
+            if (!liftable()) return ItemStack.EMPTY;
+            final Engine engine = Stint.engine();
+            final Optional<CompoundTag> under = engine == null ? Optional.empty() : engine.carry(level, worldPosition);
+            final Optional<CompoundTag> with = under.isPresent() ? under : work();
+            if (with.isEmpty() && grid.solidCount() == grid.size()) return from.copy();
+            return HalfWorked.of(new HalfWorked.Kept(from, grid, pattern, with), level.registryAccess());
+        }
+
+        /** Whether it has anything to give back: placed from an item, not used, and some of it left. */
+        public boolean liftable() {
+            if (level != null && level.isClientSide()) return told;
+            return !used && !from.isEmpty() && grid.solidCount() > 0;
+        }
+
+        /** Server: it did not go after all. */
+        void unuse() {
+            used = false;
+            setChanged();
+        }
+
+        /** Server: the stint it was lifted off with, while nobody has taken it up again. */
+        public Optional<CompoundTag> work() {
+            return Optional.ofNullable(work).map(CompoundTag::copy);
+        }
+
+        /** Server: its stint is a record again. */
+        public void takenUp() {
+            work = null;
+            setChanged();
+        }
+
+        /** Server: put down again as it was lifted off: the same cells, under the same identity its carve step knows. */
+        void putDown(final HalfWorked.Kept kept) {
+            from(kept.from());
+            work = kept.work().map(CompoundTag::copy).orElse(null);
+            pattern = kept.pattern();
+            grid = kept.cells();
+            recent.clear();
+            changed();
         }
 
         /** Server: it is used up: its item is spent. */
@@ -333,6 +400,7 @@ public final class Workpiece {
             if (used || from.isEmpty()) return;
             used = true;
             setChanged();
+            if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
 
         /** The grid itself: the server's truth, or a client's copy. Change it only through {@link #carve} and {@link #reset}. */
@@ -358,7 +426,6 @@ public final class Workpiece {
          */
         public void changed(final CellChanges c) {
             if (c.isEmpty()) return;
-            use();
             recent.addLast(c);
             while (recent.size() > RING) recent.removeFirst();
             changed();
@@ -387,6 +454,7 @@ public final class Workpiece {
             if (from.isEmpty()) return;
             tag.put(FROM, from.save(registries));
             if (used) tag.putBoolean(USED, true);
+            if (work != null) tag.put(WORK, work.copy());
         }
 
         @Override
@@ -395,6 +463,8 @@ public final class Workpiece {
             pattern = tag.contains("pattern") ? Optional.ofNullable(net.minecraft.resources.ResourceLocation.tryParse(tag.getString("pattern"))) : Optional.empty();
             from = tag.contains(FROM) ? ItemStack.parseOptional(registries, tag.getCompound(FROM)) : ItemStack.EMPTY;
             used = tag.getBoolean(USED);
+            work = tag.contains(WORK, Tag.TAG_COMPOUND) ? tag.getCompound(WORK).copy() : null;
+            told = tag.getBoolean(LIFTABLE);
             final Tag t = tag.get("cells");
             if (t == null) return;
             CellGrid.CODEC.parse(NbtOps.INSTANCE, t).resultOrPartial(e -> LOG.warn("Stint: a workpiece's cells at {} did not read ({}); it reads as whole", worldPosition, e))
@@ -402,7 +472,7 @@ public final class Workpiece {
         }
 
         private void take(final CellGrid g) {
-            if (g.resolution() != RESOLUTION || g.nx() != RESOLUTION || g.ny() != height() || g.nz() != RESOLUTION) {
+            if (!fits(g) || g.ny() != height()) {
                 LOG.warn("Stint: a workpiece's cells at {} are {}, not {} high at {}: it reads as whole", worldPosition, g, height(), RESOLUTION);
                 return;
             }
@@ -418,6 +488,8 @@ public final class Workpiece {
             final CompoundTag tag = saveWithoutMetadata(registries);
             tag.remove(FROM);
             tag.remove(USED);
+            tag.remove(WORK);
+            tag.putBoolean(LIFTABLE, liftable());
             return tag;
         }
 
@@ -435,6 +507,7 @@ public final class Workpiece {
             for (final CellChanges c : recent) CellChanges.CODEC.encodeStart(NbtOps.INSTANCE, c).ifSuccess(list::add);
             recent.clear();
             tag.put("changes", list);
+            tag.putBoolean(LIFTABLE, liftable());
             return tag;
         }
 
@@ -446,6 +519,7 @@ public final class Workpiece {
         @Override
         public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket pkt, final HolderLookup.Provider registries) {
             final CompoundTag tag = pkt.getTag();
+            told = tag.getBoolean(LIFTABLE);
             final List<CellChanges> changes = new ArrayList<>();
             for (final Tag t : tag.getList("changes", Tag.TAG_COMPOUND)) CellChanges.CODEC.parse(NbtOps.INSTANCE, t).result().ifPresent(changes::add);
             final Tag whole = tag.get("cells");

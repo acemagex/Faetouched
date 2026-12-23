@@ -102,6 +102,7 @@ public final class Stint {
         StintApi.install(new Services());
         // 0.7.0: the workpiece block, always; the test remains item only under the test switch
         dev.acemagex.stint.work.Workpiece.register(modBus);
+        dev.acemagex.stint.work.HalfWorked.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         if (TEST) {
             dev.acemagex.stint.test.TestRemains.register(modBus);
@@ -139,6 +140,7 @@ public final class Stint {
             ACTS.refill();
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UnusedUseEvent.class, Stint::onUnusedUse);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.work.HalfWorked::onRightClick);
         NeoForge.EVENT_BUS.addListener(ChunkWatchEvent.Sent.class, e -> {
             final Sender s = sender;
             if (s != null) s.chunkSent(e.getPlayer(), e.getLevel(), e.getPos());

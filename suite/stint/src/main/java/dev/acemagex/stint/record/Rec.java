@@ -126,6 +126,10 @@ public final class Rec {
     /** 0.14.0: being paid out this moment, so a touch from inside that does not pay it again. Never saved. */
     public boolean paying;
 
+    /** 0.14.0: the game time its workpiece was given back with this record on it, inputs and all, so they are not dropped too (a click comes
+     * before its tick counts, the check for broken members after). Never saved. */
+    public long carried = -100;
+
     /** 0.14.0: how often a stint began on this record since it was read, so a paying sees one begun meanwhile. Never saved. */
     public int plays;
 

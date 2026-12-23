@@ -635,6 +635,8 @@ public final class Engine implements Stints, StintRecords {
     private StintStart start(final ServerPlayer player, final TargetFile tf, final Target target, final Rec released) {
         final Optional<Component> refused = refuseStart(player, tf, target, released);
         if (refused.isPresent()) return new StintStart.Refused(refused.get());
+        final Optional<StintStart> again = goOn(player, tf, target);
+        if (again.isPresent()) return again.get();
         final Optional<SequenceFile> seqOpt = data().sequence(tf.sequence());
         if (seqOpt.isEmpty()) return new StintStart.Refused(Component.translatable("stint.begin.sequence_gone", tf.sequence().toString()));
         final SequenceFile seq = seqOpt.get();
@@ -1361,6 +1363,85 @@ public final class Engine implements Stints, StintRecords {
         return file().at(level.dimension(), pos).filter(r -> !r.released).isPresent();
     }
 
+    // ---- 0.14.0: a workpiece lifted off with its stint, and put down again -------------------------------------------
+
+    /** The piece the break event is being asked about for a lifting, so that Stint's own guard lets it go; null otherwise. */
+    private dev.acemagex.stint.work.Workpiece.Entity lifting;
+
+    public void lifting(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        lifting = piece;
+    }
+
+    private Optional<Rec> inPlay(final ServerLevel level, final BlockPos pos) {
+        return file().at(level.dimension(), pos).filter(r -> !r.released);
+    }
+
+    /**
+     * Whether a stint can go with its piece: only what is in its steps and inputs does. Props, a live mechanic, a
+     * choreography, a watch and a harvest under way belong to the place.
+     */
+    private static boolean carries(final Rec r) {
+        return r.props.isEmpty() && r.live == null && r.playing == null && r.expected == null && r.finish == null && !r.paying;
+    }
+
+    /** Whether somebody else is working on what stands there. */
+    public boolean heldByOther(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
+        return inPlay(level, pos).filter(r -> !sessions.holders(r).isEmpty() && !sessions.holds(player, r)).isPresent();
+    }
+
+    /** Whether the stint on a piece, if there is one, lets this player lift it: their own, or one nobody is at. */
+    public boolean mayLift(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
+        return inPlay(level, pos).filter(r -> !carries(r)).isEmpty() && !heldByOther(level, pos, player);
+    }
+
+    /** Whether Stint's guard lets a player break a piece in work: one being lifted, or one nobody is at that gives itself back. */
+    boolean mayBreakPiece(final Rec r, final ServerLevel level, final BlockPos pos) {
+        final dev.acemagex.stint.work.Workpiece.Entity e = dev.acemagex.stint.work.Workpiece.at(level, pos).orElse(null);
+        return e != null && (e == lifting || sessions.holders(r).isEmpty() && carries(r) && e.liftable());
+    }
+
+    /** The stint under way on a piece that is going, as the item carries it; empty when there is none, or it cannot go along. */
+    public Optional<CompoundTag> carry(final ServerLevel level, final BlockPos pos) {
+        final Optional<Rec> r = inPlay(level, pos).filter(Engine::carries);
+        r.ifPresent(x -> x.carried = now());
+        return r.map(x -> x.save(ops()));
+    }
+
+    /** A piece was lifted off: its record ends in the same tick. */
+    public void lifted(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
+        file().at(level.dimension(), pos).ifPresent(r -> end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.of(player)));
+    }
+
+    /**
+     * A touch on a piece that was put down with its stint: the record again, on the new place, and taken up as any other.
+     * Empty when the piece has none (or its target file is gone, so nothing could go on). Another target file than the one
+     * it began under does not get it.
+     */
+    private Optional<StintStart> goOn(final ServerPlayer player, final TargetFile tf, final Target target) {
+        if (!(target.identity().id() instanceof TargetId.AtBlock)) return Optional.empty();
+        final dev.acemagex.stint.work.Workpiece.Entity e = dev.acemagex.stint.work.Workpiece.whole(player.serverLevel(), target.members()).orElse(null);
+        final CompoundTag t = e == null ? null : e.work().orElse(null);
+        if (t == null) return Optional.empty();
+        final ResourceLocation file = ResourceLocation.tryParse(t.getString("file"));
+        if (!tf.id().equals(file)) return file == null || data().target(file).isEmpty() ? Optional.empty() : Optional.of(new StintStart.NotThis());
+        final Rec r;
+        try {
+            t.put("target", Target.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, target).getOrThrow());
+            r = Rec.load(t, ops());
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: the stint on a half-worked piece at {} did not read: {}", target.identity().asKey(), ex.toString());
+            return Optional.of(new StintStart.Refused(Component.translatable("stint.piece.unreadable")));
+        }
+        file().put(r);
+        places.sync(r);
+        for (final Rec.Step s : r.steps) {
+            if (s.state == StepState.PENDING && s.deadline.isPresent()) deadlines.add(new Due(s.deadline.getAsLong(), r.identity(), s.id));
+        }
+        r.clock.ifPresent(at -> deadlines.add(new Due(at, r.identity(), CLOCK)));
+        e.takenUp();
+        return Optional.of(takeUp(player, r));
+    }
+
     /** A member may have been broken: check the record at the end of the tick. */
     public void recheckAt(final ServerLevel level, final BlockPos pos) {
         file().at(level.dimension(), pos).ifPresent(r -> recheck.put(r.identity().asKey(), r.identity()));
@@ -1644,7 +1725,7 @@ public final class Engine implements Stints, StintRecords {
         deadlines.removeIf(d -> d.key().equals(key));
         waiting.removeIf(d -> d.key().equals(key));
         ending.keySet().removeIf(k -> k.startsWith(key + " "));
-        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty()) dropInputs(r);
+        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty() && now() - r.carried > 1) dropInputs(r);
         // the record changes first, then the event (sketch 4.10: after the record changes, before the change is sent)
         // 0.11.0: one reset halfway through its finish is no longer the target it was: what stands gets a record of its own
         final List<BlockPos> standing = reason == StintEndReason.RESET_BY_COMMAND && r.finish != null ? r.liveMembers() : List.of();
