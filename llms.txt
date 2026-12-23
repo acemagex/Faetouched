@@ -78,7 +78,6 @@
 
 - [0001 Instance Folder Is Project Root](knowledge/decisions/0001-instance-folder-is-project-root.md): Keep the Prism Launcher instance folder as the git repository root rather than moving the pack to D: with a directory junction.
 - [0004 Mod Manifest From Prism Metadata](knowledge/decisions/0004-mod-manifest-from-prism-index.md): Track Prism's mods/.index/*.pw.toml metadata and a generated reference/modlist.csv instead of committing 500 MB of mod jars.
-- [0005 Model Routing Through a Reusable Plugin](knowledge/decisions/0005-model-routing-mod.md): Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).
 - [0006 Knowledge Tooling and Companion as Reusable Plugins](knowledge/decisions/0006-knowledge-and-companion-mods.md): Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json.
 - [0007 Shared Plugins Repository and Hardening](knowledge/decisions/0007-shared-mods-repository.md): Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.
 - [0009 Session Integrity](knowledge/decisions/0009-session-integrity.md): Verify git, plugins, and tool health automatically at session start, treat unknown checks as unknown (never passed), and avoid manual handoff rituals.
@@ -92,6 +91,7 @@
 - [0018 Knowledge v2 Bounded-Fractal Architecture](knowledge/decisions/0018-knowledge-v2-fractal-architecture.md): Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized...
 - [0019 Equal Agent Parity and Universal PR Workflow](knowledge/decisions/0019-equal-agent-parity.md): Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow.
 - [0020 A Public Project Built for Contributors and Agents](knowledge/decisions/0020-public-project-for-contributors.md): Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines.
+- [0021 Agent Files Instead of Routing](knowledge/decisions/0021-agent-files-instead-of-routing.md): Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs.
 
 ## Lessons (Categorized)
 
