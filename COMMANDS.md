@@ -250,13 +250,13 @@ Scripts of the pack itself (KubeJS).
 | `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
 | `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
-| `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It wanders. | op 2 |
-| `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you and follows, sprinting from far, jogging nearer and walking the last of it; or goes back to wandering. | op 2 |
+| `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It hunts any player in survival that it senses (30 blocks, 10 crouching, 5 crouching behind it), within 48 blocks of where it was put. | op 2 |
+| `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you, sprinting from far, jogging nearer and walking the last of it (in survival it hunts you instead); or is calm: it hunts nobody and strolls, until come or auto. | op 2 |
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
 | `/leshy jump` | The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not. | op 2 |
 | `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
-| `/leshy auto` | It chooses its own pace again, and wanders or follows. | op 2 |
-| `/leshy info` | Prints the nearest Leshy's pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
+| `/leshy auto` | It does as it likes again: hunts, comes to whom it was called by, or strolls. | op 2 |
+| `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
 | `/leshy remove` | Removes every Leshy within 64 blocks. | op 2 |
 | `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
 | `/structuredev save\|list <structure>` | Saves a Structure Dev structure's pieces to disk, or lists them. | op 2 |
@@ -289,6 +289,7 @@ The author never types these; the test scripts do.
 |---|---|---|
 | `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
 | `/heddle test row hold-ticks\|hold-cap\|hold-new-land` | Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin. | test switch: heddle, op 2 |
+| `/heddle test row parts` | Runs the row of stacks in a stack on a bare server: a bundle in a bundle, found by its path, and a stack that says it contains itself. | test switch: heddle, op 2 |
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |

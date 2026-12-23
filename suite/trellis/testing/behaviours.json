@@ -86,6 +86,11 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisRegistry.java"
     },
     {
+      "name": "garden-tile-read",
+      "says": "a tile's blocks read back as the tile they were made from, which its short effects are told from",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/BoardWorld.java"
+    },
+    {
       "name": "garden-plant-kept",
       "says": "a plant's species and a weed's type are saved with their chunk",
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileEntity.java"

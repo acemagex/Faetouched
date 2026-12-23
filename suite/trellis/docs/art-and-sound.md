@@ -1,6 +1,6 @@
 ---
 title: "Trellis Art & Sound Files"
-summary: "The model files a garden is drawn with, by exact path, what is shown while one is missing, where textures go, and what is not asked for yet."
+summary: "Every model, texture and sound file of a garden by exact path, what stands in while one is missing, and what is not asked for yet."
 kind: reference
 status: active
 updated: 2026-12-23
@@ -50,6 +50,24 @@ These exist, as placeholders to be drawn over: `assets/trellis/models/…`
 | Marks on a plant | `trellis/mark/enchanted.json`, `trellis/mark/defended.json`, `trellis/mark/pollinating.json`, `trellis/mark/magical.json` |
 | Items | `item/gardening_tool.json`, `item/seed.json`, `item/rock.json`, `item/obstacle.json` |
 
+## Pests, by Type
+
+`assets/<namespace>/textures/entity/trellis/pest/<model>.png`, 64×32, laid out like the vanilla texture of its kind: a walking or burrowing pest like `textures/entity/silverfish.png`, a flying one like `textures/entity/endermite.png`. While it is missing, vanilla's own is drawn in a colour of the type's.
+
+## The Row by the Crosshair
+
+GUI sprites of 9×9, under `assets/trellis/textures/gui/sprites/garden/`. While one is missing, a vanilla item is drawn small in its place.
+
+`tier.png`, `mana.png`, `defence.png`, `mode/mattock.png`, `mode/watering_can.png`, `mode/scythe.png`, `mode/trowel.png`
+
+## Sounds
+
+Each sound has a name of its own in `assets/trellis/sounds.json`, which plays a vanilla sound for now. To use a file of your own at `assets/trellis/sounds/tile/tilled.ogg`, put `"sounds": ["trellis:tile/tilled"]` in its entry, in place of the whole list there: the `"type": "event"` in it makes the game look for a sound event of that name and not for a file. Of one tile sound, four are heard in a tick at most.
+
+`tile.tilled`, `tile.cracked`, `tile.cleared`, `tile.weed_rose`, `tile.weed_hit`, `tile.ring`, `tile.planted`, `tile.harvested`, `tile.watered`, `tile.withered`, `tile.pollinating`, `tile.enchanted`, `tile.gone`, `pest.hit`, `pest.gone`
+
+The bursts themselves are vanilla particles, chosen in `TileEffect`.
+
 ## Not Asked for Yet
 
-Nothing in the mod reads a file for these, so none can be put in: pest models and textures and their emerge and eat animations, sounds and effects, a look of the tool for each mode, a seed's look by species, and the radial menu's icons.
+Nothing in the mod reads a file for these, so none can be put in: pest models of their own shape and their emerge and eat animations, particles, a look of the tool for each mode, a seed's look by species, and the radial menu's icons.

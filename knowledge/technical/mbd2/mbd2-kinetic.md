@@ -3,7 +3,7 @@ title: MBD2 Kinetic Machines
 summary: Create kinetic .cm machines in Multiblocked2: kineticMachineSettings, shaft faces, wrenching, stress/RPM, Flywheel rotating models, and KubeJS ticking.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - minecraft/ldlib2/assets/mbd2/create_machine/**
 relates_to:
@@ -50,7 +50,7 @@ All keys optional (`ConfigKineticMachineSettings`); write UPPERCASE enum names:
 2. **Always set root `rotationRenderer` explicitly:** Unset or non-`json_model` values fall back under Flywheel to `create:block/shaft_half` (which is authored along **Z**, rendering a quarter-turn off!) while non-Flywheel draws nothing. Under Flywheel, child states can change the static `renderer` but **not** `rotationRenderer` — leave `rotationRenderer` disabled on child states so both paths match.
 3. **Orient rotating models along `+Y`:** `MBDKineticInstance` calls single-argument `rotateToFace(R)`, rotating from `+Y` (`UP`) to `R`. One instance renders regardless of `hasBackRotation`, so through-shaft machines need a full-length shaft model. `create:block/shaft` (`from [6,0,6] to [10,16,10]` along `Y`) works out of the box; for one-sided shafts (`hasBackRotation: 0b`), author a half-shaft along `+Y` (`from [6,8,6] to [10,16,10]`).
 4. **Orient static casings facing `north`:** MBD2 rotates static block models from north (`east: Y90`, `south: Y180`, `west: Y270`, `up: X270`, `down: X90`). A `FRONT` through-shaft machine therefore places its shaft openings on north and south (`Z`).
-5. **Standalone model registration:** Any model JSON under `minecraft/kubejs/assets/faetouched/models/block/` is automatically registered standalone by LDLib2 (`IModelRenderer`) and read by Flywheel's `PartialModel` (new model IDs require `F3+T`).
+5. **Standalone model registration:** Any model JSON under `minecraft/kubejs/assets/faetouched/models/block/` is automatically registered standalone by LDLib2 (`IModelRenderer`) and read by Flywheel's `PartialModel` (new model IDs require a game restart).
 6. **Item rendering:** `KineticInstanceRenderer.renderItem` draws static + rotation models combined unless `itemProperties.renderer` overrides it (e.g., `create:block/gearshift/item`).
 
 ### Copying Create's Gearshift Look
