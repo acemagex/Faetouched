@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effluvia detector file",
+  "description": "An item that, held in a hand, gives a signal when some gases are near. File: data/<namespace>/effluvia/detector/<path>.json, read on every data load (suite/effluvia/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "item",
+    "signals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The item. One file for each."
+    },
+    "signals": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      },
+      "description": "Each gas and the name of its signal."
+    }
+  }
+}

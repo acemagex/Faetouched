@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "order": 340,
+  "gas": "faetouched:rime",
+  "when": [
+    "warm"
+  ],
+  "chance": 0.02,
+  "consume": 1,
+  "result": {
+    "gas": "faetouched:steam",
+    "layers": "same"
+  }
+}
