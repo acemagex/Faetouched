@@ -21,7 +21,7 @@ The smallest set of parts that lets a system be worked by hand. The mod is **Hel
 
 | Part | What it does | Built on |
 |---|---|---|
-| **Caption** | Up to three lines beside the crosshair for the thing looked at, after a short pause. Also spoken by the narrator | Heddle's hover events, and its own place on the screen: Heddle's HUD row is shared and sits above the crosshair |
+| **Caption** | Up to three lines beside the thing looked at, after a short pause. They always draw in front (the author, 2026-12-23); a player may move them to the crosshair. Also spoken by the narrator | Heddle's hover events, and its own place on the screen: Heddle's HUD row is shared and sits above the crosshair |
 | **Socket** | A place for one item: set, take or swap by hand, with a ghost of what is held. The owner says what fits and why not | Heddle props and picks |
 | **Control** | Press, hold with a filling bar, or turn by steps | Heddle picks and meters |
 | **Look closer** | Zoom on a key, with a slower mouse | Stint's pattern editor already has it |
@@ -116,7 +116,7 @@ The author allowed this trial on 2026-12-22. One throwaway jar with two stands, 
 | Trial | Question | If it fails |
 |---|---|---|
 | T1 | Can sockets be hit from a normal distance without looking closer? | A larger staff on the stand |
-| T2 | Caption beside the crosshair, or a tag beside the part, with shaders on and off? | Use the other one |
+| T2 | Caption beside the crosshair, or a tag beside the part, with shaders on and off? | Settled (the author, 2026-12-23): beside the part, and nothing in front of it |
 | T3 | Is the page readable while looking closer? | The page goes in the spellbook |
 | T4 | Turning ring, or just walking round? | Drop the ring |
 | T5 | Does a fan work with paging? | Fewer choices, larger |
