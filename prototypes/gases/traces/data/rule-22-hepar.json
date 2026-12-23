@@ -1,0 +1,150 @@
+[
+{
+  "id": "hepar/reek",
+  "about": "hydrogen (8) beside reek",
+  "seed": 100,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 hydrogen:8","3 2 2 reek:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"hepar":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["hepar 2 2 2"],"set":["2 2 2 bog_miasma:8","3 2 2 reek:7"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":4,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":4,"queued":0,"draws":7,"gas":{"bog_miasma":8,"reek":7},"cells":["2 2 2 bog_miasma:8","3 2 2 reek:7"],"blocks":[]}
+},
+{
+  "id": "hepar/reek-woken-by-partner",
+  "about": "only the partner gas is woken, so the rule is reached from its side",
+  "seed": 101,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 hydrogen:8","3 2 2 reek:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 3 2 2"],
+  "rules": {"hepar":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["hepar 2 2 2"],"set":["2 2 2 bog_miasma:8","3 2 2 reek:7"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":4,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":4,"queued":0,"draws":7,"gas":{"bog_miasma":8,"reek":7},"cells":["2 2 2 bog_miasma:8","3 2 2 reek:7"],"blocks":[]}
+},
+{
+  "id": "hepar/reek-1-layer",
+  "about": "a partner of one layer, less than some rules take",
+  "seed": 102,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 hydrogen:8","3 2 2 reek:1"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {"hepar":1},
+  "record": [
+    {"n":1,"updates":2,"draws":8},
+    {"n":11,"updates":2,"draws":8},
+    {"n":21,"updates":2,"draws":8},
+    {"n":31,"updates":2,"draws":8},
+    {"n":41,"updates":2,"draws":8},
+    {"n":51,"updates":2,"draws":8},
+    {"n":61,"updates":2,"draws":8},
+    {"n":71,"updates":2,"draws":8},
+    {"n":81,"updates":2,"draws":1,"fired":["hepar 2 2 2"],"set":["2 2 2 bog_miasma:8","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":84,"updates":1,"draws":3,"set":["2 2 2 bog_miasma:7","3 2 2 bog_miasma:1"]},
+    {"n":96,"updates":2,"draws":6,"set":["2 2 2 bog_miasma:6","3 2 2 bog_miasma:2"]},
+    {"n":108,"updates":1,"draws":3,"set":["2 2 2 bog_miasma:5","3 2 2 bog_miasma:3"]},
+    {"n":120,"updates":2,"draws":6,"set":["2 2 2 bog_miasma:4","3 2 2 bog_miasma:4"]},
+    {"n":132,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":132,"queued":0,"draws":86,"gas":{"bog_miasma":8},"cells":["2 2 2 bog_miasma:4","3 2 2 bog_miasma:4"],"blocks":[]}
+},
+{
+  "id": "hepar/reek-from-3",
+  "about": "an odd number of layers",
+  "seed": 103,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 hydrogen:3","3 2 2 reek:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"hepar":1},
+  "record": [
+    {"n":1,"updates":1,"draws":4},
+    {"n":11,"updates":1,"draws":4},
+    {"n":21,"updates":1,"draws":4},
+    {"n":31,"updates":1,"draws":1,"fired":["hepar 2 2 2"],"set":["2 2 2 bog_miasma:3","3 2 2 reek:7"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":34,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":34,"queued":0,"draws":19,"gas":{"bog_miasma":3,"reek":7},"cells":["2 2 2 bog_miasma:3","3 2 2 reek:7"],"blocks":[]}
+},
+{
+  "id": "hepar/reek-from-5",
+  "about": "an odd number of layers",
+  "seed": 104,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 hydrogen:5","3 2 2 reek:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"hepar":1},
+  "record": [
+    {"n":1,"updates":1,"draws":4},
+    {"n":11,"updates":1,"draws":4},
+    {"n":21,"updates":1,"draws":1,"fired":["hepar 2 2 2"],"set":["2 2 2 bog_miasma:5","3 2 2 reek:7"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":24,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":24,"queued":0,"draws":15,"gas":{"bog_miasma":5,"reek":7},"cells":["2 2 2 bog_miasma:5","3 2 2 reek:7"],"blocks":[]}
+},
+{
+  "id": "hepar/room-1",
+  "about": "a sealed 5x4x5 room with 20 layers of hydrogen and 20 of reek",
+  "seed": 7001,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 hydrogen 20","1 0 add 4 3 4 reek 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":22,"set":["4 1 4 reek:4","4 1 5 reek:4","4 2 3 reek:4","4 2 5 reek:8","2 3 1 hydrogen:4","3 3 2 hydrogen:8","2 4 2 hydrogen:8"]},
+    {"n":4,"updates":3,"draws":20,"set":["2 3 1 minecraft:air","3 3 2 minecraft:air","1 4 1 hydrogen:2","2 4 1 hydrogen:3","1 4 2 hydrogen:1","2 4 2 hydrogen:5","3 4 2 hydrogen:4","2 4 3 hydrogen:1","3 4 3 hydrogen:4"]},
+    {"n":7,"updates":7,"draws":52,"set":["2 4 1 hydrogen:2","3 4 1 hydrogen:2","2 4 2 hydrogen:2","3 4 2 hydrogen:2","4 4 2 hydrogen:1","1 4 3 hydrogen:1","3 4 3 hydrogen:3","4 4 3 hydrogen:1","2 4 4 hydrogen:1","3 4 4 hydrogen:1"]},
+    {"n":10,"updates":16,"draws":113,"set":["4 1 3 reek:5","3 1 4 reek:1","4 1 4 reek:2","5 1 4 reek:1","3 1 5 reek:1","4 1 5 reek:5","5 1 5 reek:1","4 2 3 minecraft:air","4 2 5 reek:4","3 4 1 hydrogen:1","4 4 1 hydrogen:1","2 4 3 hydrogen:2","3 4 3 hydrogen:2"]},
+    {"n":11,"updates":3,"draws":24},
+    {"n":13,"updates":6,"draws":43},
+    {"n":19,"updates":8,"draws":50,"set":["4 1 2 reek:1","3 1 3 reek:1","4 1 3 reek:2","5 1 3 reek:1","4 1 4 reek:3","2 1 5 reek:1","5 1 5 reek:2","4 2 5 reek:1"]},
+    {"n":28,"updates":14,"draws":98,"set":["2 1 4 reek:1","4 1 4 reek:2","5 1 4 reek:2","3 1 5 reek:2","4 1 5 reek:4","4 2 5 minecraft:air"]},
+    {"n":29,"updates":2,"draws":15},
+    {"n":37,"updates":7,"draws":49,"set":["1 1 5 reek:1","4 1 5 reek:3"]},
+    {"n":46,"updates":9,"draws":59},
+    {"n":47,"updates":2,"draws":10}
+  ],
+  "end": {"ticks":47,"queued":0,"draws":555,"gas":{"hydrogen":20,"reek":20},"cells":["4 1 2 reek:1","3 1 3 reek:1","4 1 3 reek:2","5 1 3 reek:1","2 1 4 reek:1","3 1 4 reek:1","4 1 4 reek:2","5 1 4 reek:2","1 1 5 reek:1","2 1 5 reek:1","3 1 5 reek:2","4 1 5 reek:3","5 1 5 reek:2","1 4 1 hydrogen:2","2 4 1 hydrogen:2","3 4 1 hydrogen:1","4 4 1 hydrogen:1","1 4 2 hydrogen:1","2 4 2 hydrogen:2","3 4 2 hydrogen:2","4 4 2 hydrogen:1","1 4 3 hydrogen:1","2 4 3 hydrogen:2","3 4 3 hydrogen:2","4 4 3 hydrogen:1","2 4 4 hydrogen:1","3 4 4 hydrogen:1"],"blocks":[]}
+},
+{
+  "id": "hepar/room-2",
+  "about": "a sealed 5x4x5 room with 20 layers of hydrogen and 20 of reek",
+  "seed": 7002,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 hydrogen 20","1 0 add 4 3 4 reek 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":16,"set":["4 1 4 reek:8","4 2 3 reek:4","5 2 4 reek:8","2 3 1 hydrogen:4","3 3 2 hydrogen:8","2 4 2 hydrogen:8"]},
+    {"n":4,"updates":3,"draws":14,"set":["2 3 1 minecraft:air","3 3 2 minecraft:air","2 4 1 hydrogen:3","3 4 1 hydrogen:2","1 4 2 hydrogen:1","2 4 2 hydrogen:5","3 4 2 hydrogen:8","2 4 3 hydrogen:1"]},
+    {"n":7,"updates":6,"draws":45,"set":["1 4 1 hydrogen:1","2 4 1 hydrogen:2","4 4 1 hydrogen:1","1 4 2 hydrogen:2","2 4 2 hydrogen:3","3 4 2 hydrogen:5","4 4 2 hydrogen:1","1 4 3 hydrogen:1","3 4 3 hydrogen:1"]},
+    {"n":10,"updates":13,"draws":84,"set":["4 1 3 reek:5","3 1 4 reek:1","4 1 4 reek:5","5 1 4 reek:8","4 1 5 reek:1","4 2 3 minecraft:air","5 2 4 minecraft:air","2 4 2 hydrogen:2","3 4 2 hydrogen:3","4 4 3 hydrogen:1","2 4 4 hydrogen:1","3 4 4 hydrogen:1"]},
+    {"n":13,"updates":10,"draws":84,"set":["3 4 2 hydrogen:2","3 4 3 hydrogen:2"]},
+    {"n":14,"updates":2,"draws":15},
+    {"n":16,"updates":3,"draws":21},
+    {"n":19,"updates":5,"draws":39,"set":["4 1 2 reek:1","3 1 3 reek:1","4 1 3 reek:2","5 1 3 reek:1","4 1 4 reek:4","5 1 4 reek:6","3 1 5 reek:1","4 1 5 reek:2","5 1 5 reek:1"]},
+    {"n":28,"updates":11,"draws":85,"set":["5 1 2 reek:1","5 1 3 reek:2","2 1 4 reek:1","4 1 4 reek:2","5 1 4 reek:4","5 1 5 reek:2"]},
+    {"n":37,"updates":10,"draws":73,"set":["5 1 1 reek:1","5 1 4 reek:3"]},
+    {"n":46,"updates":5,"draws":31}
+  ],
+  "end": {"ticks":46,"queued":0,"draws":507,"gas":{"hydrogen":20,"reek":20},"cells":["5 1 1 reek:1","4 1 2 reek:1","5 1 2 reek:1","3 1 3 reek:1","4 1 3 reek:2","5 1 3 reek:2","2 1 4 reek:1","3 1 4 reek:1","4 1 4 reek:2","5 1 4 reek:3","3 1 5 reek:1","4 1 5 reek:2","5 1 5 reek:2","1 4 1 hydrogen:1","2 4 1 hydrogen:2","3 4 1 hydrogen:2","4 4 1 hydrogen:1","1 4 2 hydrogen:2","2 4 2 hydrogen:2","3 4 2 hydrogen:2","4 4 2 hydrogen:1","1 4 3 hydrogen:1","2 4 3 hydrogen:1","3 4 3 hydrogen:2","4 4 3 hydrogen:1","2 4 4 hydrogen:1","3 4 4 hydrogen:1"],"blocks":[]}
+}
+]

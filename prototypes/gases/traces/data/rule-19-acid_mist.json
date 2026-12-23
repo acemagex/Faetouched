@@ -1,0 +1,200 @@
+[
+{
+  "id": "acid_mist/steam",
+  "about": "reek (8) beside steam",
+  "seed": 100,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:8","3 2 2 steam:8"]}],
+  "palette": {"faetouched:vitriol":{"fluid":{"id":"faetouched:vitriol","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"acid_mist":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["acid_mist 2 2 2"],"set":["2 2 2 vitriol_condensate:8","3 2 2 steam:4"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":10,"updates":2,"draws":6},
+    {"n":30,"updates":1,"set":["2 2 2 faetouched:vitriol"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":31,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":31,"queued":0,"draws":10,"gas":{"steam":4},"cells":["3 2 2 steam:4"],"blocks":["2 2 2 faetouched:vitriol"]}
+},
+{
+  "id": "acid_mist/steam-woken-by-partner",
+  "about": "only the partner gas is woken, so the rule is reached from its side",
+  "seed": 101,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:8","3 2 2 steam:8"]}],
+  "palette": {"faetouched:vitriol":{"fluid":{"id":"faetouched:vitriol","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 3 2 2"],
+  "rules": {"acid_mist":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["acid_mist 2 2 2"],"set":["2 2 2 vitriol_condensate:8","3 2 2 steam:4"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":10,"updates":2,"draws":6},
+    {"n":30,"updates":1,"set":["2 2 2 faetouched:vitriol"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":31,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":31,"queued":0,"draws":10,"gas":{"steam":4},"cells":["3 2 2 steam:4"],"blocks":["2 2 2 faetouched:vitriol"]}
+},
+{
+  "id": "acid_mist/steam-1-layer",
+  "about": "a partner of one layer, less than some rules take",
+  "seed": 102,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:8","3 2 2 steam:1"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {"acid_mist":1},
+  "record": [
+    {"n":1,"updates":2,"draws":8},
+    {"n":11,"updates":2,"draws":8},
+    {"n":21,"updates":2,"draws":8},
+    {"n":31,"updates":2,"draws":8},
+    {"n":41,"updates":2,"draws":8},
+    {"n":51,"updates":2,"draws":8},
+    {"n":61,"updates":2,"draws":8},
+    {"n":71,"updates":2,"draws":8},
+    {"n":81,"updates":2,"draws":1,"fired":["acid_mist 2 2 2"],"set":["2 2 2 vitriol_condensate:8","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":90,"updates":1,"draws":3,"set":["2 2 2 vitriol_condensate:7","3 2 2 vitriol_condensate:1"]},
+    {"n":93,"updates":2,"draws":6,"set":["2 2 2 vitriol_condensate:6","3 2 2 vitriol_condensate:2"]},
+    {"n":96,"updates":1,"draws":3,"set":["2 2 2 vitriol_condensate:5","3 2 2 vitriol_condensate:3"]},
+    {"n":99,"updates":2,"draws":6,"set":["2 2 2 vitriol_condensate:4","3 2 2 vitriol_condensate:4"]},
+    {"n":102,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":102,"queued":0,"draws":86,"gas":{"vitriol_condensate":8},"cells":["2 2 2 vitriol_condensate:4","3 2 2 vitriol_condensate:4"],"blocks":[]}
+},
+{
+  "id": "acid_mist/below-minimum",
+  "about": "one layer too few",
+  "seed": 103,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:7","3 2 2 steam:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":6,"gas":{"reek":7,"steam":8},"cells":["2 2 2 reek:7","3 2 2 steam:8"],"blocks":[]}
+},
+{
+  "id": "acid_mist/room-1",
+  "about": "a sealed 5x4x5 room with 20 layers of reek and 20 of steam",
+  "seed": 7001,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 reek 20","1 0 add 4 3 4 steam 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":37,"set":["2 1 1 reek:5","1 1 2 reek:1","2 1 2 reek:5","3 1 2 reek:8","2 1 3 reek:1","3 4 3 steam:4","4 4 3 steam:8","3 4 4 steam:1","4 4 4 steam:5","5 4 4 steam:1","4 4 5 steam:1"]},
+    {"n":7,"updates":6,"draws":48,"set":["3 4 2 steam:1","4 4 2 steam:1","2 4 3 steam:1","3 4 3 steam:2","4 4 3 steam:5","5 4 3 steam:1","2 4 4 steam:1","3 4 4 steam:2","4 4 4 steam:2","3 4 5 steam:1","5 4 5 steam:1"]},
+    {"n":10,"updates":5,"draws":39,"set":["1 1 1 reek:1","2 1 1 reek:3","3 1 1 reek:2","2 1 2 reek:3","3 1 2 reek:5","4 1 2 reek:1","1 1 3 reek:1","3 1 3 reek:1","2 1 4 reek:1"]},
+    {"n":13,"updates":13,"draws":100,"set":["4 4 1 steam:1","5 4 2 steam:1","4 4 3 steam:3"]},
+    {"n":14,"updates":3,"draws":27},
+    {"n":19,"updates":16,"draws":118,"set":["1 1 1 reek:2","2 1 1 reek:2","4 1 1 reek:1","1 1 2 reek:2","2 1 2 reek:2","3 1 2 reek:2","5 1 2 reek:1","3 1 4 reek:1","4 4 2 steam:2","4 4 3 steam:2"]},
+    {"n":20,"updates":2,"draws":12},
+    {"n":25,"updates":6,"draws":48},
+    {"n":28,"updates":12,"draws":93},
+    {"n":29,"updates":5,"draws":33}
+  ],
+  "end": {"ticks":29,"queued":0,"draws":555,"gas":{"reek":20,"steam":20},"cells":["1 1 1 reek:2","2 1 1 reek:2","3 1 1 reek:2","4 1 1 reek:1","1 1 2 reek:2","2 1 2 reek:2","3 1 2 reek:2","4 1 2 reek:1","5 1 2 reek:1","1 1 3 reek:1","2 1 3 reek:1","3 1 3 reek:1","2 1 4 reek:1","3 1 4 reek:1","4 4 1 steam:1","3 4 2 steam:1","4 4 2 steam:2","5 4 2 steam:1","2 4 3 steam:1","3 4 3 steam:2","4 4 3 steam:2","5 4 3 steam:1","2 4 4 steam:1","3 4 4 steam:2","4 4 4 steam:2","5 4 4 steam:1","3 4 5 steam:1","4 4 5 steam:1","5 4 5 steam:1"],"blocks":[]}
+},
+{
+  "id": "acid_mist/room-2",
+  "about": "a sealed 5x4x5 room with 20 layers of reek and 20 of steam",
+  "seed": 7002,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 reek 20","1 0 add 4 3 4 steam 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":38,"set":["2 1 1 reek:5","1 1 2 reek:1","2 1 2 reek:5","3 1 2 reek:8","2 1 3 reek:1","4 4 3 steam:3","5 4 3 steam:2","3 4 4 steam:1","4 4 4 steam:5","5 4 4 steam:1","4 4 5 steam:8"]},
+    {"n":7,"updates":6,"draws":45,"set":["4 4 2 steam:1","5 4 2 steam:1","3 4 3 steam:1","4 4 3 steam:2","5 4 3 steam:1","2 4 4 steam:1","4 4 4 steam:3","5 4 4 steam:2","3 4 5 steam:1","4 4 5 steam:5","5 4 5 steam:1"]},
+    {"n":10,"updates":5,"draws":39,"set":["1 1 1 reek:2","2 1 1 reek:2","3 1 1 reek:2","2 1 2 reek:4","3 1 2 reek:5","4 1 2 reek:1","3 1 3 reek:1","2 1 4 reek:1"]},
+    {"n":13,"updates":12,"draws":88,"set":["3 4 4 steam:2","4 4 4 steam:2","2 4 5 steam:1","4 4 5 steam:3","5 4 5 steam:2"]},
+    {"n":14,"updates":2,"draws":12},
+    {"n":19,"updates":15,"draws":107,"set":["4 1 1 reek:1","2 1 2 reek:2","3 1 2 reek:3","5 1 2 reek:1","1 1 3 reek:1","4 1 3 reek:1","3 4 5 steam:2","4 4 5 steam:2"]},
+    {"n":25,"updates":4,"draws":30},
+    {"n":28,"updates":16,"draws":121,"set":["3 1 2 reek:2","3 1 4 reek:1"]},
+    {"n":29,"updates":7,"draws":49},
+    {"n":37,"updates":4,"draws":33}
+  ],
+  "end": {"ticks":37,"queued":0,"draws":562,"gas":{"reek":20,"steam":20},"cells":["1 1 1 reek:2","2 1 1 reek:2","3 1 1 reek:2","4 1 1 reek:1","1 1 2 reek:1","2 1 2 reek:2","3 1 2 reek:2","4 1 2 reek:1","5 1 2 reek:1","1 1 3 reek:1","2 1 3 reek:1","3 1 3 reek:1","4 1 3 reek:1","2 1 4 reek:1","3 1 4 reek:1","4 4 2 steam:1","5 4 2 steam:1","3 4 3 steam:1","4 4 3 steam:2","5 4 3 steam:1","2 4 4 steam:1","3 4 4 steam:2","4 4 4 steam:2","5 4 4 steam:2","2 4 5 steam:1","3 4 5 steam:2","4 4 5 steam:2","5 4 5 steam:2"],"blocks":[]}
+},
+{
+  "id": "acid_mist/scalding_steam",
+  "about": "reek (8) beside scalding_steam",
+  "seed": 106,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:8","3 2 2 scalding_steam:8"]}],
+  "palette": {"faetouched:vitriol":{"fluid":{"id":"faetouched:vitriol","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"acid_mist":1,"slow_cooling":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["acid_mist 2 2 2"],"set":["2 2 2 vitriol_condensate:8","3 2 2 scalding_steam:4"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":10,"updates":2,"draws":7},
+    {"n":20,"updates":1,"draws":1,"fired":["slow_cooling 3 2 2"],"set":["3 2 2 steam:4"],"events":["3 2 2 minecraft:block_change"]},
+    {"n":23,"updates":1,"draws":3},
+    {"n":30,"updates":1,"set":["2 2 2 faetouched:vitriol"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":31,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":31,"queued":0,"draws":15,"gas":{"steam":4},"cells":["3 2 2 steam:4"],"blocks":["2 2 2 faetouched:vitriol"]}
+},
+{
+  "id": "acid_mist/scalding_steam-woken-by-partner",
+  "about": "only the partner gas is woken, so the rule is reached from its side",
+  "seed": 107,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:8","3 2 2 scalding_steam:8"]}],
+  "palette": {"faetouched:vitriol":{"fluid":{"id":"faetouched:vitriol","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 3 2 2"],
+  "rules": {"acid_mist":1,"slow_cooling":1},
+  "record": [
+    {"n":1,"updates":1,"draws":5},
+    {"n":11,"updates":1,"draws":5},
+    {"n":21,"updates":1,"draws":1,"fired":["acid_mist 2 2 2"],"set":["2 2 2 vitriol_condensate:8","3 2 2 scalding_steam:4"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":30,"updates":2,"draws":7},
+    {"n":40,"updates":1,"draws":4},
+    {"n":50,"updates":2,"draws":4,"set":["2 2 2 faetouched:vitriol"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":60,"updates":1,"draws":4},
+    {"n":70,"updates":1,"draws":4},
+    {"n":80,"updates":1,"draws":4},
+    {"n":90,"updates":1,"draws":1,"fired":["slow_cooling 3 2 2"],"set":["3 2 2 steam:4"],"events":["3 2 2 minecraft:block_change"]},
+    {"n":93,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":93,"queued":0,"draws":42,"gas":{"steam":4},"cells":["3 2 2 steam:4"],"blocks":["2 2 2 faetouched:vitriol"]}
+},
+{
+  "id": "acid_mist/scalding_steam-1-layer",
+  "about": "a partner of one layer, less than some rules take",
+  "seed": 108,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 reek:8","3 2 2 scalding_steam:1"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {"acid_mist":1},
+  "record": [
+    {"n":1,"updates":2,"draws":9},
+    {"n":11,"updates":2,"draws":9},
+    {"n":21,"updates":2,"draws":9},
+    {"n":31,"updates":2,"draws":9},
+    {"n":41,"updates":2,"draws":9},
+    {"n":51,"updates":2,"draws":9},
+    {"n":61,"updates":2,"draws":5,"fired":["acid_mist 2 2 2"],"set":["2 2 2 vitriol_condensate:8","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":71,"updates":1,"draws":3,"set":["2 2 2 vitriol_condensate:7","3 2 2 vitriol_condensate:1"]},
+    {"n":74,"updates":2,"draws":6,"set":["2 2 2 vitriol_condensate:6","3 2 2 vitriol_condensate:2"]},
+    {"n":77,"updates":1,"draws":3,"set":["2 2 2 vitriol_condensate:5","3 2 2 vitriol_condensate:3"]},
+    {"n":80,"updates":2,"draws":6,"set":["2 2 2 vitriol_condensate:4","3 2 2 vitriol_condensate:4"]},
+    {"n":83,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":83,"queued":0,"draws":80,"gas":{"vitriol_condensate":8},"cells":["2 2 2 vitriol_condensate:4","3 2 2 vitriol_condensate:4"],"blocks":[]}
+}
+]
