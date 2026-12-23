@@ -23,3 +23,13 @@
 5. **It asks too near.** It looks for a leap only from where it is, every five ticks, so the one good take-off two blocks to the side is never seen.
 
 The figures above are counted by `count.js`; what cuts the way is read off the land at the place the line stops.
+
+## How the Leshy does there by itself
+
+Measured on a server on 2026-12-23: this land is built in the test world, and in each of the 23 cases with a start a Leshy is called to the goal from there. "There" is within 5 blocks on the level and 2 in height; it has 900 ticks. It is a measurement and not a test: nothing in it can fail, and its script is not kept.
+
+- **21 of 23 get there.** Three of them (8, 9, 11) start within reach, so of the real trips it is 18 of 20.
+- **It leaps in 6** (13, 17, 18, 19, 25, 27), each time once and from standing, and none is hurt. In the other 12 it walks round, or straight there.
+- **Case 5 stops 6.0 blocks off.** The creature does not fit at that goal.
+- **Case 10 goes 4 blocks and no further.** The goal is 63 blocks away: further than the Leshy's area (48) and than it follows prey (45), so no hunt asks it. The cause is not traced.
+- 250 looks for a leap take 378 ms together, the longest 24 ms.

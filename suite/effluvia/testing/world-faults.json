@@ -26,6 +26,18 @@
       "from": "setValue(CloudBlock.LAYERS, CellAccess.layersOf(cell))", "to": "setValue(CloudBlock.LAYERS, CellAccess.MAX_LAYERS)" },
     { "name": "a new table that does not mark its chunk", "key": "effluvia/table-saved", "row": "effluvia-save",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ChunkTables.java",
-      "from": "chunk.setData(GAS, table);", "to": "chunk.getAttachmentHolder().setData(GAS, table);" }
+      "from": "chunk.setData(GAS, table);", "to": "chunk.getAttachmentHolder().setData(GAS, table);" },
+    { "name": "a load whose result is thrown away", "key": "effluvia/data-read", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java",
+      "from": "        loaded = now;\n", "to": "" },
+    { "name": "a particle that needs settings", "key": "effluvia/data-names", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/RegistryNames.java",
+      "from": "BuiltInRegistries.PARTICLE_TYPE.get(at) instanceof SimpleParticleType", "to": "BuiltInRegistries.PARTICLE_TYPE.containsKey(at)" },
+    { "name": "a cloud whose way is not looked at", "key": "effluvia/data-names", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/RegistryNames.java",
+      "from": "cloud.look().rising() ? Cloud.RISING : Cloud.SINKING", "to": "Cloud.FOREIGN" },
+    { "name": "an item looked for among the blocks", "key": "effluvia/data-names", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/RegistryNames.java",
+      "from": "BuiltInRegistries.ITEM.containsKey(at)", "to": "BuiltInRegistries.BLOCK.containsKey(at)" }
   ]
 }

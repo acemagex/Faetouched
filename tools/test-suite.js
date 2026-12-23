@@ -225,6 +225,43 @@ test('rule 2 (B-144): a mod that requires Stint may name its api, and nothing el
   assert.ok(p.some((x) => /declares a dependency on the suite mod stint/.test(x)) && p.some((x) => /does not require stint/.test(x)), p.join('\n'));
 });
 
+test('rule 2: an optional suite mod\'s api is named from its own compat package alone, by a mod whose entry lists it', () => {
+  const GAS = { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] } };
+  const api = { classes: ['dev/acemagex/qualia/api/QualiaApi'] };
+  const inCompat = cls('dev/acemagex/effluvia/compat/qualia/Grades', api);
+  const optional = toml(GAS, [...['neoforge', 'minecraft', 'heddle'].map((d) => dep(d)), dep('qualia', 'optional')]);
+  assert.deepStrictEqual(check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat] })), []);
+  const only = /another suite mod outside heddle's api package and qualia's from compat\/qualia\/$/;
+  const refused = (name, opts) => {
+    const p = check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat, cls(name, opts)] }));
+    expectOne(p, only);
+    assert.ok(p[0].startsWith(`effluvia: ${name}.class: names dev`), p[0]);
+  };
+  // from anywhere else: by class, by name for reflection, from another mod's compat package, from a lookalike folder
+  refused('dev/acemagex/effluvia/engine/Cells', api);
+  refused('dev/acemagex/effluvia/engine/Cells', { strings: ['dev.acemagex.qualia.api.QualiaApi'] });
+  refused('dev/acemagex/effluvia/compat/jade/Cells', api);
+  refused('dev/acemagex/effluvia/compat/qualiax/Cells', api);
+  refused('dev/acemagex/effluvia/engine/compat/qualia/Cells', api);
+  expectOne(check(GAS, modJar(GAS, { files: [['effluvia/x.json', Buffer.from('{ "class": "dev.acemagex.qualia.api.QualiaApi" }')]] })), only);
+  // and even from its compat package nothing of Qualia's but the api
+  refused('dev/acemagex/effluvia/compat/qualia/Core', { classes: ['dev/acemagex/qualia/QualiaCore'] });
+  refused('dev/acemagex/effluvia/compat/qualia/Core', { classes: ['dev/acemagex/qualia/apix/Y'] });
+  // no class outside may name the compat class, and Qualia's client api stays client code
+  expectOne(check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat, cls('dev/acemagex/effluvia/engine/Cells', { classes: ['dev/acemagex/effluvia/compat/qualia/Grades'] })] })), /inside a compat package, from outside it/);
+  expectOne(check(GAS, modJar(GAS, { tomlText: optional, files: [cls('dev/acemagex/effluvia/compat/qualia/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), /common code names dev\/acemagex\/qualia\/api\/client\/Lines, in qualia's api\.client package/);
+  assert.deepStrictEqual(check(GAS, modJar(GAS, { tomlText: optional, files: [cls('dev/acemagex/effluvia/compat/qualia/client/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), []);
+  // the control: a mod whose entry does not list it may not, from the same folder either
+  expectOne(check(KNACK_MOD, modJar(KNACK_MOD, { files: [cls('dev/acemagex/knack/compat/qualia/Grades', api)] })), /names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package$/);
+  // mods.toml: declared by a mod that names it, optional only, and with a range the workspace's Qualia satisfies
+  assert.deepStrictEqual(check(GAS, modJar(GAS)), [], 'listed and not used yet');
+  expectOne(check(GAS, modJar(GAS, { files: [inCompat, cls('dev/acemagex/effluvia/compat/qualia/More', api)] })), /^effluvia: compat\/qualia\/ names qualia's api, and mods\.toml does not declare qualia as optional$/);
+  const required = toml(GAS, ['neoforge', 'minecraft', 'heddle', 'qualia'].map((d) => dep(d)));
+  expectOne(check(GAS, modJar(GAS, { tomlText: required })), /declares a dependency on the suite mod qualia: effluvia may depend only on heddle, as required, and on qualia, as optional/);
+  const late = toml(GAS, [...['neoforge', 'minecraft', 'heddle'].map((d) => dep(d)), dep('qualia', 'optional').replace('[0,)', '[0.11,)')]);
+  expectOne(check(GAS, modJar(GAS, { tomlText: late })), /requires qualia \[0\.11,\), which the workspace's qualia 0\.9\.0 does not satisfy/);
+});
+
 test('rule 2 (B-144): an outside mod is required only where the mod\'s entry allows it, and its classes are allowed there', () => {
   const withLd = toml(CANTRIP, ['neoforge', 'minecraft', 'heddle', 'ldlib2'].map((d) => dep(d)));
   const ui = cls('dev/acemagex/cantrip/client/Ui', { classes: ['com/lowdragmc/lowdraglib2/gui/ui/ModularUI'] });
@@ -283,6 +320,12 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   const cases = [
     [[heddle, m('qualia', ['heddle']), m('x', ['heddle', 'qualia'])], /requires qualia, which is not one of the suite's libraries/],
     [[heddle, m('x', [])], /does not require heddle/],
+    [[heddle, m('knack', ['heddle']), m('x', ['heddle'], { optional: { knack: ['dev/acemagex/knack/api/'] } })], /lists the suite mod knack as optional, which is not one another may \(qualia\)/],
+    [[heddle, m('qualia', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists itself as optional/],
+    [[m('heddle', [], { optional: { qualia: ['dev/acemagex/qualia/api/'] } }), m('qualia', ['heddle'])], /a library or a standalone mod names no such mod/],
+    [[heddle, m('qualia', ['heddle']), m('x', [], { standalone: true, optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /a library or a standalone mod names no such mod/],
+    [[heddle, m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists qualia as optional, which has no entry/],
+    [[heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/'] } })], /gives the optional suite mod qualia other class prefixes than dev\/acemagex\/qualia\/api\//],
     [[heddle, m('x', ['heddle'], { standalone: true })], /is marked standalone and requires heddle/],
     [[heddle, m('x', [], { standalone: 'yes' })], /has standalone set to something other than true/],
     [[m('heddle', [], { standalone: true })], /is marked standalone: the library needs no such mark/],
@@ -307,6 +350,7 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   // an allowance with good prefixes, the client one inside them, passes
   assert.deepStrictEqual(s.tableProblems([heddle, m('cantrip', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/gui/'] } } })]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, stint, m('garden', ['heddle', 'stint'])]), []);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })]), []);
   // a standalone mod (B-214) requires nothing of the suite's
   assert.deepStrictEqual(s.tableProblems([heddle, m('x', [], { standalone: true })]), []);
 });
@@ -594,6 +638,7 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       ROOT: f.root,
       SUITE_MODS: [{ id: 'garden', requires: [] }, { id: 'plain', requires: [] }],
       copySuite: (src, dst) => {
+        if (path.resolve(dst, '..') === path.resolve(os.tmpdir())) wrong.push('a copy straight in the temp folder');
         copies.push(dst);
         fs.cpSync(src, dst, { recursive: true });
       },
@@ -1434,6 +1479,43 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
   }
 });
 
+// A copy of suite/ must build as suite/ does. Effluvia's tests read the recorded gas traces in prototypes/; without them
+// in the copy, Gradle refused the task and every mod's world faults stopped before a row ran (2026-12-23). The paths come
+// from the build files themselves, so the next mod that reads something outside suite/ is held to it too.
+test('copySuite brings along everything the build files read outside suite/', () => {
+  const root = path.join(__dirname, '..');
+  const suite = path.join(root, 'suite');
+  const files = [path.join(suite, 'build.gradle'), path.join(suite, 'settings.gradle'), ...s.SUITE_MODS.map((m) => path.join(suite, m.id, 'build.gradle'))];
+  const outside = files.filter((f) => fs.existsSync(f)).flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/['"]\.\.\/([^'"]+)['"]/g)].map((m) => m[1]));
+  assert.ok(outside.includes('prototypes/gases/traces/data'), 'the search finds the one path known to be there');
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  try {
+    s.copySuite(suite, path.join(base, 'suite'));
+    for (const rel of outside) {
+      assert.ok(fs.existsSync(path.join(base, rel)), `${rel} is not beside the copy: add it to BESIDE_SUITE in tools/suite.js`);
+      assert.deepStrictEqual(fs.readdirSync(path.join(base, rel)).sort(), fs.readdirSync(path.join(root, rel)).sort(), rel);
+    }
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('copySuite refuses a copy straight in the temp folder, and leaves a missing folder to the test that reads it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  try {
+    const src = path.join(root, 'from', 'suite');
+    fs.mkdirSync(src, { recursive: true });
+    fs.writeFileSync(path.join(src, 'settings.gradle'), '');
+    const loose = path.join(os.tmpdir(), `${path.basename(root)}-loose`);
+    assert.throws(() => s.copySuite(src, loose), /folder of its own/);
+    assert.ok(!fs.existsSync(loose), 'nothing is copied');
+    s.copySuite(src, path.join(root, 'to', 'suite'));
+    assert.deepStrictEqual(fs.readdirSync(path.join(root, 'to')), ['suite']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('parseArgs: the commands, --java, --bare only for server', () => {
   assert.deepStrictEqual(s.parseArgs(['check', '--java', 'C:/jdk']), { command: 'check', java: 'C:/jdk' });
   assert.deepStrictEqual(s.parseArgs(['server', '--bare']), { command: 'server', bare: true });
@@ -1481,6 +1563,45 @@ test('sourceTree: suite/ without suite/spike/ and build output, equal once commi
     assert.notStrictEqual(s.sourceTree(root), before);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('check --no-build takes the jars as built, and refuses missing, stale and unstamped ones', () => {
+  assert.strictEqual(s.parseArgs(['check', '--no-build']).noBuild, true);
+  assert.strictEqual(s.parseArgs(['check']).noBuild, undefined);
+  assert.throws(() => s.parseArgs(['build', '--no-build']), /unknown option --no-build/);
+  assert.throws(() => s.parseArgs(['check', '--no-build', '--java', 'x']), /--java/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-built-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'heddle', 'build', 'libs'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'heddle', 'gradle.properties'), 'mod_version=0.1.0\n');
+    const file = path.join(dir, 'heddle', 'build', 'libs', 'heddle-0.1.0.jar');
+    assert.throws(() => s.asBuilt(dir, 'abc', [HEDDLE]), /heddle-0\.1\.0\.jar is not built/);
+    fs.writeFileSync(file, modJar(HEDDLE, { stamp: 'old' }));
+    assert.throws(() => s.asBuilt(dir, 'abc', [HEDDLE]), /heddle-0\.1\.0\.jar was built from suite\/ tree old, and it is abc now/);
+    assert.throws(() => s.asBuilt(dir, null, [HEDDLE]), /no source stamp/);
+    fs.writeFileSync(file, modJar(HEDDLE, { stamp: 'abc' }));
+    assert.deepStrictEqual(s.asBuilt(dir, 'abc', [HEDDLE]).jars.map((j) => [j.mod.id, j.file, j.props.mod_version]), [['heddle', file, '0.1.0']]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the game jar for mixin targets: the merged one, else the one a CI build makes, never sources or resources', () => {
+  const { findMergedJar } = require('./mixin-targets.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-merged-'));
+  try {
+    assert.strictEqual(findMergedJar(dir), null);
+    const at = path.join(dir, 'heddle', 'build', 'moddev', 'artifacts');
+    fs.mkdirSync(at, { recursive: true });
+    for (const n of ['neoforge-21.1.265-client-extra-aka-minecraft-resources.jar', 'neoforge-21.1.265-sources.jar']) fs.writeFileSync(path.join(at, n), '');
+    assert.strictEqual(findMergedJar(dir), null);
+    fs.writeFileSync(path.join(at, 'neoforge-21.1.265.jar'), '');
+    assert.strictEqual(findMergedJar(dir), path.join(at, 'neoforge-21.1.265.jar'));
+    fs.writeFileSync(path.join(at, 'neoforge-21.1.265-merged.jar'), '');
+    assert.strictEqual(findMergedJar(dir), path.join(at, 'neoforge-21.1.265-merged.jar'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 

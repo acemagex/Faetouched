@@ -1,0 +1,102 @@
+package dev.acemagex.effluvia.data;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * One reaction, from {@code data/<namespace>/effluvia/reaction/<path>.json}.
+ *
+ * @param id            the file's id
+ * @param order         reactions are tried from the lowest order up, and the first that fires ends the cell's update
+ * @param gas           the reacting gas
+ * @param with          what a neighbour must be, any one of these; empty if the rule needs no neighbour
+ * @param when          what must hold at the reacting cell, all of these, cheapest first
+ * @param minLayers     layers the reacting cell needs
+ * @param chance        the chance a check fires, above 0 and up to 1
+ * @param consume       layers of the reacting gas used up, or {@link #ALL}; 0 only with a result that changes a block
+ * @param consumeOther  layers of a partner gas used up
+ * @param result        what it makes, or null: the gas is only used up
+ * @param burst         an explosion or particles, or null
+ * @param skipUltrawarm whether it never fires in an ultrawarm dimension
+ * @param vibration     the game event sculk hears; null for the one its result implies (none beside an explosion), {@link #SILENT} for none
+ * @param bleachRadius  the radius of the sphere in which a firing bleaches blocks, never block entities, or 0
+ */
+public record Reaction(String id, int order, String gas, List<Partner> with, List<Condition> when, int minLayers, double chance,
+                       int consume, int consumeOther, Result result, Burst burst, boolean skipUltrawarm, String vibration,
+                       int bleachRadius) {
+
+    /** {@link #consume}: every layer in the cell. */
+    public static final int ALL = -1;
+    public static final String SILENT = "";
+
+    public Reaction {
+        with = List.copyOf(with);
+        when = List.copyOf(when);
+    }
+
+    /** What a neighbour can be asked to be. A {@code ref} is an id, or a tag with its {@code #}. */
+    public sealed interface Partner {
+    }
+
+    public record OfGas(String gas) implements Partner {
+    }
+
+    /** @param growing whether the block must be one that bone meal would still make grow, in raw light of 9 or more */
+    public record OfBlock(String ref, Map<String, String> state, boolean growing) implements Partner {
+        public OfBlock {
+            state = Map.copyOf(state);
+        }
+    }
+
+    /** @param source whether it must be the fluid's own source block, not a waterlogged one */
+    public record OfFluid(String ref, boolean source) implements Partner {
+    }
+
+    public sealed interface Result {
+        /** Whether it changes a block of the world rather than making gas. */
+        default boolean changesBlock() {
+            return !(this instanceof MakeGas);
+        }
+    }
+
+    /**
+     * Gas, in the reacting cell or from the partner's.
+     *
+     * @param layers    at most this many, never more than were used up; 0 for as many as were used up
+     * @param ratio     layers made for each used up, rounded down; 0 if {@code layers} says it
+     * @param atPartner whether it is placed from the partner gas's cell
+     * @param flip      whether the whole reacting cell turns when the partner has no room; consumeOther and burst are then left out
+     */
+    public record MakeGas(String gas, int layers, double ratio, boolean atPartner, boolean flip) implements Result {
+    }
+
+    /** A block in place of the reacting cell or of the partner. */
+    public record PutBlock(String block, boolean atPartner) implements Result {
+    }
+
+    /** A source of a fluid in place of the reacting cell or of the partner. Water put at the partner of an ultrawarm dimension is air. */
+    public record PutFluid(String fluid, boolean atPartner) implements Result {
+    }
+
+    /** The partner keeps its block, with these properties changed. */
+    public record SetState(Map<String, String> state) implements Result {
+        public SetState {
+            state = Map.copyOf(state);
+        }
+    }
+
+    /** The partner is given random ticks, unless it holds lava. */
+    public record Tick(int times) implements Result {
+    }
+
+    public sealed interface Burst {
+    }
+
+    /** An explosion: {@code powerPerLayer} for each layer used up, at most {@code maxPower}. A gas's first rule with
+     * one is also what a blast sets off in it, whatever else that rule asks for. */
+    public record Explosion(double powerPerLayer, double maxPower, boolean fire, boolean breaksBlocks) implements Burst {
+    }
+
+    public record Particles(String particle, int count) implements Burst {
+    }
+}

@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effluvia reaction file",
+  "description": "One reaction: a gas beside something, or in a place or at a time, and what comes of it. File: data/<namespace>/effluvia/reaction/<path>.json, read on every data load (suite/effluvia/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "order",
+    "gas",
+    "consume"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "order": {
+      "type": "integer",
+      "minimum": -1000000,
+      "maximum": 1000000,
+      "description": "A cell tries its reactions from the lowest order up; the first that fires ends its update. A rule with a partner gas is tried from the partner's cell too, at the same place in the order. Leave gaps."
+    },
+    "gas": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The reacting gas."
+    },
+    "with": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What one of the six neighbours must be: any one of these.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "gas"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "gas": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                "description": "Another gas."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "block"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "block": {
+                "type": "string",
+                "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                "description": "A block or a #tag of blocks."
+              },
+              "state": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "integer"
+                  ]
+                },
+                "description": "Properties the block must have. A block named by id must be able to have them."
+              },
+              "growing": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only a block that bone meal would still make grow, and only in raw light of 9 or more."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "fluid"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "fluid": {
+                "type": "string",
+                "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                "description": "A fluid or a #tag of fluids."
+              },
+              "source": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only the fluid's own source block, never a waterlogged block."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "when": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "always",
+          "ultrawarm",
+          "day",
+          "storm",
+          "warm",
+          "snowy",
+          "sky"
+        ]
+      },
+      "description": "What must hold at the reacting cell: all of these."
+    },
+    "min_layers": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 1,
+      "description": "Layers the reacting cell needs."
+    },
+    "chance": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "default": 1,
+      "description": "The chance that a check fires."
+    },
+    "consume": {
+      "anyOf": [
+        {
+          "const": "all"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      ],
+      "description": "Layers of the reacting gas used up. 0 only when the result changes a block."
+    },
+    "consume_other": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "description": "Layers of a partner gas used up."
+    },
+    "result": {
+      "description": "What it makes. Without one the gas is only used up. Exactly one form.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "gas"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "gas": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+              "description": "The gas made."
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "same"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                }
+              ],
+              "default": "same",
+              "description": "At most this many layers, and never more than were used up; \"same\" is as many as were used up."
+            },
+            "ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 8,
+              "description": "Instead of layers: layers made for each used up, rounded down."
+            },
+            "at": {
+              "enum": [
+                "self",
+                "partner"
+              ],
+              "default": "self",
+              "description": "partner: placed from the partner gas's cell, and only if all of it has room."
+            },
+            "when_full": {
+              "const": "flip",
+              "description": "With at partner: when there is no room there, the whole reacting cell turns into the product, and consume_other and burst are left out."
+            }
+          },
+          "not": {
+            "required": [
+              "layers",
+              "ratio"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "block",
+            "at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "block": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+              "description": "The block put there, in its default state."
+            },
+            "at": {
+              "enum": [
+                "self",
+                "partner"
+              ],
+              "description": "self needs a rule that uses up the whole cell."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "fluid",
+            "at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fluid": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+              "description": "The fluid put there, as a source. It must have a block. Water put at the partner in an ultrawarm dimension leaves air."
+            },
+            "at": {
+              "enum": [
+                "self",
+                "partner"
+              ],
+              "description": "self needs a rule that uses up the whole cell."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "boolean",
+                  "integer"
+                ]
+              },
+              "description": "The partner block keeps its other properties."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "tick"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tick": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "description": "Random ticks given to the partner block. A block that holds lava gets none."
+            }
+          }
+        }
+      ]
+    },
+    "burst": {
+      "description": "Particles or an explosion where it fires. An explosion never goes with a result that changes a block. A gas's first rule with an explosion, by order, is also what a blast sets off in it, whatever that rule's partners, conditions, min_layers and skip_ultrawarm say.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "particle"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "particle": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+              "description": "A particle type that needs no settings of its own."
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1,
+              "description": "How many."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "power_per_layer",
+            "max_power"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "power_per_layer": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Strength for each layer used up. TNT is 4."
+            },
+            "max_power": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "fire": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether it sets fires."
+            },
+            "breaks_blocks": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether it breaks blocks, as TNT does."
+            }
+          }
+        }
+      ]
+    },
+    "skip_ultrawarm": {
+      "type": "boolean",
+      "default": false,
+      "description": "Never fires in an ultrawarm dimension such as the Nether."
+    },
+    "vibration": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        }
+      ],
+      "description": "The game event sculk hears, or false for none. Without it the result decides: a changed block (a fluid put at the partner is one), gas made, gas gone and a fluid put at self each have their own, and an explosion adds none to its blast."
+    },
+    "bleach_radius": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "Each firing bleaches the blocks of the bleach files in a sphere of this radius, never one with a block entity."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "with"
+      ]
+    },
+    {
+      "required": [
+        "when"
+      ]
+    }
+  ]
+}

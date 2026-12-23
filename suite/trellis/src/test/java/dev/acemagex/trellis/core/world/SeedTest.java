@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.trellis.TestData;
 import dev.acemagex.trellis.core.rules.Defs.Species;
+import dev.acemagex.trellis.core.rules.Kinds.Grade;
 import dev.acemagex.trellis.core.world.SeedBook.Entry;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -45,9 +46,10 @@ class SeedTest {
         assertEquals(0, b.readableBytes(), "nothing left over");
         assertEquals(17, book.entries().size());
         assertEquals(TestData.data().weeds().keySet(), book.weeds().keySet());
+        assertEquals(TestData.data().pests().keySet(), book.pests().keySet());
         assertTrue(book.weeds().values().stream().noneMatch(String::isEmpty), "a weed's model is its name in the files");
 
-        final SeedBook two = new SeedBook(java.util.Map.of(PLAIN.id(), new Entry(PLAIN, false), LEAVES.id(), new Entry(LEAVES, true)), java.util.Map.of("mypack:bramble", "thorny"));
+        final SeedBook two = new SeedBook(java.util.Map.of(PLAIN.id(), new Entry(PLAIN, false), LEAVES.id(), new Entry(LEAVES, true)), java.util.Map.of("mypack:bramble", "thorny"), java.util.Map.of("mypack:slug", new SeedBook.Pest("slug", Grade.HARD)));
         SeedBook.STREAM_CODEC.encode(b, two);
         assertEquals(two, SeedBook.STREAM_CODEC.decode(b), "every number, the produce and the crossbreed's mark");
     }

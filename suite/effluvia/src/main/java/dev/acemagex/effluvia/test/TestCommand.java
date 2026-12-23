@@ -31,6 +31,7 @@ final class TestCommand {
                 .then(Commands.literal("wakes").executes(c -> row("wakes", c.getSource(), CloudRows::wakes)))
                 .then(Commands.literal("liquid").executes(c -> row("liquid", c.getSource(), CloudRows::liquid)))
                 .then(Commands.literal("blast").executes(c -> row("blast", c.getSource(), CloudRows::blast)))
+                .then(Commands.literal("data").executes(c -> row("data", c.getSource(), TestData::row)))
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
                 .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),
                         s -> CostRows.moves(s, BuiltInRegistries.BLOCK.get(ResourceLocationArgument.getId(c, "block")))))))

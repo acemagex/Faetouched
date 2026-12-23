@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effluvia mask file",
+  "description": "An item that, worn on the head, spares its wearer all that some gases do. File: data/<namespace>/effluvia/mask/<path>.json, read on every data load (suite/effluvia/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "item",
+    "gases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The item. One file for each."
+    },
+    "gases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "description": "The gases it keeps out."
+    }
+  }
+}

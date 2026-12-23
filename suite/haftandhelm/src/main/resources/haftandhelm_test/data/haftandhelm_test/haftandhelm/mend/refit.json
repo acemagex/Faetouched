@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Knocking it back on",
+  "where": "hand",
+  "parts": "haftandhelm_test:head",
+  "to": "loose",
+  "at_least": "off",
+  "takes": 4
+}

@@ -93,7 +93,7 @@ public final class SetQuale implements Outcome {
     private static DataResult<Outcome> read(final QualiaCore core, final ResourceLocation type, final JsonObject settings, final ScoreReader scoreReader) {
         final DataResult<ResourceLocation> q = RuleSupport.quale(settings);
         if (q.error().isPresent()) return q.map(x -> null);
-        final DataResult<Optional<Carrier>> c = RuleSupport.carrier(settings);
+        final DataResult<Optional<Carrier>> c = RuleSupport.writtenCarrier(settings);
         if (c.error().isPresent()) return c.map(x -> null);
         Optional<List<Integer>> positions = Optional.empty();
         final JsonElement p = settings.get("outputs");

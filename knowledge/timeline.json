@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 102,
+  "count": 104,
   "entries": [
     {
       "id": "0011-fae-and-fantasy-mobs",
@@ -16,6 +16,42 @@
       "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
     },
     {
+      "id": "fan",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Helve's Fan and One-Player Surfaces",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/fan.md",
+      "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both."
+    },
+    {
+      "id": "garden-fan",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "The Garden's Fans and Seed Sockets",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/garden-fan.md",
+      "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold."
+    },
+    {
+      "id": "catalog-and-simulation",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Gases — Catalog & Simulation",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
+      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
       "id": "cast-and-plotline",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -26,6 +62,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/cast-and-plotline.md",
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "haft-and-helm",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
     },
     {
       "id": "pack-vision",
@@ -62,6 +110,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "biomes-and-injectors",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Biomes & Lithostitched Injectors",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "dimensions",
@@ -301,7 +361,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/vein-by-ear.md",
-      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes."
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes."
     },
     {
       "id": "deferred-and-compat",
@@ -568,18 +628,6 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
-      "id": "catalog-and-simulation",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Gases — Catalog & Simulation",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
-    },
-    {
       "id": "machines-and-gear",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -722,18 +770,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/merchant-and-delivery.md",
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
-    },
-    {
-      "id": "haft-and-helm",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
     },
     {
       "id": "textiles",
@@ -890,18 +926,6 @@
       "superseded_by": null,
       "path": "knowledge/world/structures/tools-and-rules.md",
       "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
-    },
-    {
-      "id": "biomes-and-injectors",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Biomes & Lithostitched Injectors",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
-      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "fae-glades",

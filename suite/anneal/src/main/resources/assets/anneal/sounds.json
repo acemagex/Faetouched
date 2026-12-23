@@ -1,0 +1,79 @@
+{
+  "strike_hot": {
+    "subtitle": "anneal.subtitle.strike_hot",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "strike_cold": {
+    "subtitle": "anneal.subtitle.strike_cold",
+    "sounds": [
+      {
+        "name": "minecraft:block.netherite_block.hit",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "sparks": {
+    "subtitle": "anneal.subtitle.sparks",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.ambient",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
+  },
+  "bellows": {
+    "subtitle": "anneal.subtitle.bellows",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "colour": {
+    "subtitle": "anneal.subtitle.colour",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "ruined": {
+    "subtitle": "anneal.subtitle.ruined",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.destroy",
+        "type": "event"
+      }
+    ]
+  },
+  "laid": {
+    "subtitle": "anneal.subtitle.laid",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event"
+      }
+    ]
+  },
+  "finished": {
+    "subtitle": "anneal.subtitle.finished",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.use",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -96,6 +97,19 @@ final class TileModels {
         }
     }
 
+    /** A species' colour wherever its placeholder is not drawn whole: the HUD's chip. */
+    static int colour(final String species) {
+        return Looks.head(Kinds.now.species.getOrDefault(species, -1));
+    }
+
+    static Optional<SeedBook.Pest> pest(final String type) {
+        return Optional.ofNullable(Kinds.now.book.pests().get(type));
+    }
+
+    static int pestColour(final String type) {
+        return Looks.alone(Kinds.now.pests.getOrDefault(type, -1));
+    }
+
     /**
      * The kinds as last sent. Where tiles are already built by what was known before, everything is built again; not as a
      * world is left, when the book is emptied.
@@ -111,12 +125,13 @@ final class TileModels {
         if (!left && was.asked && mc.level != null) mc.levelRenderer.allChanged();
     }
 
-    /** Each species' and weed type's place in the list of all, which its placeholder's colour and shape come from. */
+    /** Each species', weed type's and pest type's place in the list of all, which its placeholder's colour and shape come from. */
     private static final class Kinds {
         static volatile Kinds now = new Kinds(SeedBook.EMPTY);
         final SeedBook book;
         private final Map<String, Integer> species;
         private final Map<String, Integer> weeds;
+        private final Map<String, Integer> pests;
         /** A tile was built by it. */
         volatile boolean asked;
 
@@ -124,6 +139,7 @@ final class TileModels {
             this.book = book;
             species = places(book.entries().keySet());
             weeds = places(book.weeds().keySet());
+            pests = places(book.pests().keySet());
         }
 
         private static Map<String, Integer> places(final Set<String> ids) {

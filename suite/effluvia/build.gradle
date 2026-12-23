@@ -15,11 +15,19 @@ dependencies {
 
 // What the live script engine did under fixed seeds, for the engine's tests to replay (prototypes/gases/traces/README.md).
 def gasTraces = rootProject.file('../prototypes/gases/traces/data')
+// The pack's gas files, which the tests hold against the tables those traces ran with. Where they are missing the build goes
+// on, and only the test that reads them fails.
+def gasPack = (rootProject.file('../minecraft/kubejs/data').listFiles() ?: []).collect { new File(it, 'effluvia') }.find { it.directory }
 
 test {
     useJUnitPlatform()
-    inputs.dir(gasTraces)
+    // files, not dir: Gradle refuses the task over a missing dir, and the build stops there. This way the test says it.
+    inputs.files(gasTraces)
     systemProperty 'effluvia.traces', gasTraces.path
+    if (gasPack) {
+        inputs.dir(gasPack)
+        systemProperty 'effluvia.pack', gasPack.path
+    }
     testLogging {
         events 'failed'
         exceptionFormat 'full'

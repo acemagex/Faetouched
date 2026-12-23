@@ -1,0 +1,39 @@
+---
+title: "Haft and Helm Testing"
+summary: "Plain tests, schema checks, the server rows and their faults, the Create Deployer rows, and -Dhaftandhelm.test=true."
+kind: guide
+status: active
+updated: 2026-12-23
+covers:
+  - suite/haftandhelm/src/test/java/**
+  - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/**
+  - suite/haftandhelm/testing/**
+depends_on:
+  - suite/haftandhelm/docs/data-files.md
+---
+
+# Testing
+
+| What | Command |
+|---|---|
+| Plain tests: the four kinds of file and each refusal, wear and its states, what causes and symptoms add up to, the rules of mending, the sync | `node tools/suite.js gradle :haftandhelm:test` |
+| Schemas: the examples in these pages, and the bad files that must be refused | `node tools/suite-schemas.js` |
+| The rows below, then each fault that must fail its row | `node tools/suite.js world-faults --mod haftandhelm` |
+
+## The test switch
+
+`-Dhaftandhelm.test=true` adds seven test items (`haftandhelm:test_pick` and others), the bench `haftandhelm:test_bench`, their data from `haftandhelm_test/` in the jar, and `/haftandhelm test <row>`. A row uses a tool the way the game does, through a stand-in player (who can leave, die and come back) or a machine, and prints `[haftandhelm-test] <row> ok` or `FAIL` and what was wrong. It is off in every other world.
+
+- `testing/world.json`: the rows that need no other mod.
+- `testing/world-faults.json`: one deliberate fault for each key and behaviour marked in `schemas/kinds.json` and `testing/behaviours.json`.
+- `testing/deployer.json`: Create's Deployer breaks three blocks with a tool, and hits a pig. It needs Create's jar:
+
+```bash
+node tools/headless-test.js run --bare --extra-mod <create.jar> --extra-mod <heddle.jar> --extra-mod <haftandhelm.jar> --jvm-prop haftandhelm.test=true --commands suite/haftandhelm/testing/deployer.json --wait 60
+```
+
+  That run ends with exit code 1 even when both rows pass, because the report's "Only the given mods are loaded" counts Flywheel and Ponder, which Create carries inside its jar. Read the lines of the two rows.
+
+## Not tested by any of these
+
+A real crash: rows put the bench and the player's save in the states one can leave behind (a picture too many, one missing, an older one), and do not stop the game. A bench that is blown up, moved by a machine, copied by a command, in a place not loaded or outside the world's height, or in a dimension that is gone: the rows only break one. A player with a high ping, or whose client sends a second use while the first goes on. And what a client shows: the tooltip on screen, the hand, the tool lying on the bench, the head in flight, an item model's properties, and the files as they arrive over a real connection.

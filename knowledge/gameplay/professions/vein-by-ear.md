@@ -1,10 +1,10 @@
 ---
 title: Vein by Ear (Sounding, Plug and Feather)
-summary: Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.
+summary: Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - suite/stint/docs/veins.md
 relates_to:
@@ -14,7 +14,7 @@ relates_to:
 
 # Vein by Ear
 
-Two acts replace the memory flashes in a vein ([issue 51](https://github.com/acemagex/Faetouched/issues/51)): **sounding** finds where the spikes go, and **plug and feather** drives them in evenly. Marking, chiselling and the lit finish stay as they are. Stone is the craft read by ear; the others are read by lean, colour, bend and spin.
+Two acts take the place of the memory flashes, which are out of every vein (the author, 2026-12-23), in a vein ([issue 51](https://github.com/acemagex/Faetouched/issues/51)): **sounding** finds where the spikes go, and **plug and feather** drives them in evenly. Marking, chiselling and the lit finish stay as they are. Stone is the craft read by ear; the others are read by lean, colour, bend and spin.
 
 **Every figure and sound here is a placeholder.**
 

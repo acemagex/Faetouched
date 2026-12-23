@@ -3,7 +3,7 @@ title: Gases — Catalog & Simulation
 summary: Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_gases.js
   - minecraft/kubejs/server_scripts/faetouched_gases.js
@@ -26,7 +26,7 @@ Part of the [Gases](index.md) pack system. Full historical build logs and stub m
 
 ## The 17-Gas Table
 
-Defined once in `startup_scripts/faetouched_gases.js` and shared via `global.faetouchedGases`. Table `interval` is multiplied by `GAS_INTERVAL_SCALE = 3` in the server script (`/reload`-editable). `Light` is a `0..1` fraction (`× 15` block light).
+Defined once in `startup_scripts/faetouched_gases.js` and shared via `global.faetouchedGases`. After a change to its tables run `node tools/effluvia-export.js`, which copies them into the files of the engine being built ([data formats](../../../suite/effluvia/docs/data-formats.md)). Table `interval` is multiplied by `GAS_INTERVAL_SCALE = 3` in the server script (`/reload`-editable). `Light` is a `0..1` fraction (`× 15` block light).
 
 | Gas | Density | Dir | Interval (ticks) | Tint | Light | Entity Effect |
 |---|---|---|---|---|---|---|
@@ -51,6 +51,23 @@ Defined once in `startup_scripts/faetouched_gases.js` and shared via `global.fae
 **Density order (lightest → heaviest):** hydrogen (`-3000`), zephyr (`-2000`), firedamp (`-1400`), scalding steam (`-1200`), steam (`-1000`), glimmermist (`-300`), bog miasma (`+400`), reek (`+900`), carbon dioxide (`+1500`), rime (`+2200`), chlorine (`+3000`), condensate (`+5000`), moonwater condensate (`+5500`), vitriol condensate (`+6500`), argent (`+8000`), vermilion condensate (`+9000`), quicksilver condensate (`+10000`).
 
 - **Entity effects & scald:** Startup `entityInside` refreshes effects on the server when `≤ 40` ticks remain. Scald damage tracks per-entity last hit in `faetouched_gas_damage_at` so overlapping cells still deal at most `1` `minecraft:hot_floor` damage every `10` ticks (blocked by Fire Resistance / fire immunity).
+
+## Adding a Gas
+
+> While the Java port runs, the live gas scripts stay unchanged ([Testing & Open Items](testing-and-open-items.md)).
+
+1. **Append an entry to `GAS_TABLE`** in `startup_scripts/faetouched_gases.js`. The scripts make the fluid, the cloud block, both names and the `#faetouched:gases` tag from it, so it needs no lang entry:
+   ```js
+   { key: 'zephyr', name: 'Zephyr', density: -2000, dir: 1, interval: 1, tint: 0xB8F0E0, light: 0,
+     temperature: 293, ceiling: 'top', ceilings: GAS_RISING_CEILINGS,
+     effects: [{ id: 'minecraft:slow_falling', seconds: 4, amplifier: 0 }] }
+   ```
+   - `dir` is `1` for a negative density (rises) and `-1` for a positive one (sinks). Only rising gases take `ceiling` and `ceilings`. `effects` is `[]` for none.
+   - An effect may be damage: `{ damage: 'minecraft:hot_floor', amount: 1, every: 10 }`. Optional: `settles` and `drift` (below).
+2. **Make its blockstate by hand,** `minecraft/kubejs/assets/faetouched/blockstates/<key>_cloud.json`: copy `steam_cloud.json` for a rising gas or `chlorine_cloud.json` for a sinking one.
+3. **Confirm both IDs,** `faetouched:<key>` and `faetouched:<key>_cloud`, in `reference/dumps/extra-ids-gases.txt` (a new file, one ID a line).
+4. **Add its rules** to `GAS_REACTIONS` in the same script ([Reactions](reactions.md)), and to `GAS_MASKS` or `GAS_DETECTORS` if the mask or lamp should know it.
+5. **Restart the game,** then try `/gas 8 <key>` and `/gas debug gas <key>` ([Testing & Open Items](testing-and-open-items.md)).
 
 ## Density, Settling Condensates & Ceilings
 
