@@ -3,13 +3,13 @@ title: "0007 Shared Plugins Repository and Hardening"
 summary: Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.
 kind: decision
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - .claude/settings.json
   - .githooks/pre-commit
   - tools/update-mods.ps1
 relates_to:
-  - knowledge/decisions/0005-model-routing-mod.md
+  - knowledge/decisions/0021-agent-files-instead-of-routing.md
   - knowledge/decisions/0006-knowledge-and-companion-mods.md
 ---
 
@@ -22,7 +22,7 @@ Early Claude Code plugins lived inside the Faetouched repository with hard-coded
 ## Decision
 
 - **Extract plugins to `acemagex/claude-mods`:** Published as private marketplace `acemagex-mods`. `model-router`, `okf-knowledge`, `companion`, and `project-kit` install at user scope; `game-watch` installs at project scope.
-- **Keep all project policy in `.claude/` config files:** `routing.json`, `routing-policy.md`, `knowledge.json`, `game-watch.json`, and `settings.json`.
+- **Keep all project policy in `.claude/` config files:** `knowledge.json`, `game-watch.json`, and `settings.json`.
 - **Harden local & CI safety:** Add KubeJS registry dumps + `tools/import-dumps.ps1`, shared frontmatter test fixtures, universal `.githooks/pre-commit` secret scanning (`--no-verify` denied), `game-watch` error attachment, and GitHub Actions CI in both repositories.
 
 ## Consequences

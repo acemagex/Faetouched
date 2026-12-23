@@ -38,7 +38,7 @@
 // Gates, in order (exit codes in brackets):
 //   - loop guard: refuses inside a delegated run (FAETOUCHED_DELEGATE=1) [3]
 //   - role: one of the routes; reviewer and escalation stay on Claude [2]
-//   - overflow: the latest reading in .claude/routing-decisions.jsonl must be
+//   - overflow: the latest usage reading (readingFrom below) must be
 //     fresh, with the weekly window at or past `weeklyAtLeast` or the 5-hour
 //     window at or past `fiveHourAtLeast` (each ignored after its own reset);
 //     --force only when the author asks for a run outside overflow [4]
@@ -64,7 +64,7 @@ const { startFeed, feedFileOf, safeNeedle, resultWord } = require('./agy-live.js
 
 const ROOT = path.resolve(__dirname, '..');
 
-// The newest usage reading (7-day and 5-hour windows), from model-router's decision log.
+// The newest usage reading (7-day and 5-hour windows) in the meter lines model-router writes.
 function latestWeekly(text) {
   const lines = text.trimEnd().split('\n');
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -88,7 +88,7 @@ function latestWeekly(text) {
 // 2026-11-23), going by a fresh reading taken before that window's reset.
 function overflowGate(reading, cfg, now = new Date()) {
   const o = cfg.overflow;
-  if (!reading) return { on: false, why: 'no usage reading found in .claude/routing-decisions.jsonl' };
+  if (!reading) return { on: false, why: 'no usage reading found in model-router\'s meter records' };
   const age = (now - new Date(reading.at)) / 60000;
   if (!(age >= 0) || age > o.maxReadingAgeMinutes) {
     return { on: false, why: `the latest usage reading (${reading.at}) is ${Math.round(age)} min old, past ${o.maxReadingAgeMinutes}` };
@@ -139,13 +139,14 @@ function worktreeProblem(wt, root = ROOT) {
 }
 
 // The role's own instructions, as Claude's subagent of that role gets them
-// (`agents.<role>.prompt` in .claude/routing.json, B-056), so a delegated run
+// (the text of .claude/agents/<role>.md, B-056), so a delegated run
 // keeps the same discipline. CLAUDE.md reads as AGENTS.md (Antigravity's
 // rulebook), and a write run drops "Do not commit": it commits on its task
 // branch as told below. Empty when the file or the role is missing.
 function rolePrompt(role, write, root = ROOT) {
   let p = '';
-  try { p = String(JSON.parse(fs.readFileSync(path.join(root, '.claude', 'routing.json'), 'utf8')).agents[role].prompt || ''); } catch { return ''; }
+  try { p = fs.readFileSync(path.join(root, '.claude', 'agents', role + '.md'), 'utf8'); } catch { return ''; }
+  p = p.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/, '');
   p = p.split('CLAUDE.md').join('AGENTS.md');
   if (write) p = p.replace(/\s*Do not commit[^.]*\./g, '');
   return p.trim();
@@ -313,9 +314,34 @@ function loadCfg(root = ROOT) {
   return JSON.parse(fs.readFileSync(resolveLocalClaudeFile(root, 'agy-routes.json'), 'utf8'));
 }
 
-function readingFrom(root = ROOT) {
-  const f = resolveLocalClaudeFile(root, 'routing-decisions.jsonl');
-  return fs.existsSync(f) ? latestWeekly(fs.readFileSync(f, 'utf8')) : null;
+// The end of a file, since a decision log can pass a megabyte.
+function tailOf(file, bytes = 262144) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const size = fs.fstatSync(fd).size;
+    const buf = Buffer.alloc(Math.min(size, bytes));
+    fs.readSync(fd, buf, 0, buf.length, size - buf.length);
+    return buf.toString('utf8');
+  } finally { fs.closeSync(fd); }
+}
+
+// The newest usage reading from every place model-router keeps its meter lines (ADR 0021):
+// its plugin store (one `meter:<folder>` list per project with no routing) and, where a
+// project still routes, .claude/routing-decisions.jsonl. The limits belong to the account,
+// so a reading from any folder counts. FAETOUCHED_PLUGIN_STORE moves the store, for tests.
+function readingFrom(root = ROOT, { log, store } = {}) {
+  const found = [];
+  const add = (read) => { try { const r = latestWeekly(read()); if (r && Number.isFinite(Date.parse(r.at))) found.push(r); } catch { /* missing or half-written: the others count */ } };
+  add(() => tailOf(log || resolveLocalClaudeFile(root, 'routing-decisions.jsonl')));
+  const dir = store || process.env.FAETOUCHED_PLUGIN_STORE || path.join(os.homedir(), '.claude', 'plugins', 'store');
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((n) => /^model-router_.*\.json$/.test(n)); } catch { /* no store */ }
+  for (const n of names) {
+    let data = {};
+    try { data = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')) || {}; } catch { continue; }
+    for (const [key, lines] of Object.entries(data)) if (key.startsWith('meter:') && Array.isArray(lines)) add(() => lines.join('\n'));
+  }
+  return found.reduce((best, r) => (!best || Date.parse(r.at) > Date.parse(best.at) ? r : best), null);
 }
 
 function status() {
@@ -368,7 +394,7 @@ async function run(args) {
   const briefText = fs.readFileSync(brief, 'utf8'); // kept as given: the run may edit its copy
   const title = briefTitle(briefText, args.title);
   // A route may stand in for another agent (`as` in agy-routes.json, B-115): it then takes that
-  // agent's instructions from routing.json, and only its model differs.
+  // agent's instructions from .claude/agents/, and only its model differs.
   const prompt = `${preamble(route.as || role, route.model, write, cwd, branch)}\n\nYour task is in the file ${briefCopy}. Read it with your file viewer, then do it.`;
 
   // No permission grants and accept-edits for both kinds of run: the guard hook
@@ -713,7 +739,7 @@ function runs(args) {
   return 0;
 }
 
-module.exports = { latestWeekly, overflowGate, worktreeProblem, preamble, runArgs, parseArgs, briefTitle, runTree, readRuns, runSummary, runDetails, formatRunList, formatRun, redditQuestion, redditPreamble, redditMissingSections, quotaStop, quotaMessage, QUOTA_EXIT, creativePreamble, creativeMissingSections, creative, loadCfg, resolveLocalClaudeFile };
+module.exports = { latestWeekly, readingFrom, rolePrompt, overflowGate, worktreeProblem, preamble, runArgs, parseArgs, briefTitle, runTree, readRuns, runSummary, runDetails, formatRunList, formatRun, redditQuestion, redditPreamble, redditMissingSections, quotaStop, quotaMessage, QUOTA_EXIT, creativePreamble, creativeMissingSections, creative, loadCfg, resolveLocalClaudeFile };
 
 if (require.main === module) {
   const args = parseArgs(process.argv.slice(2));

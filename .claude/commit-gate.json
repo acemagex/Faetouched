@@ -1,3 +1,0 @@
-{
-  "ignore": ["reference/dumps/**", "reference/modlist.csv", "reference/mod-meta.json", "minecraft/mods/.index/**", "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**", "minecraft/kubejs/data/faetouched/structure/**", "minecraft/config/paxi/datapacks/faetouched_structure_dev/data/faetouched/function/dev/**", "structures/*/manifest.json", "minecraft/kubejs/data/faetouched/worldgen/template_pool/**"]
-}
