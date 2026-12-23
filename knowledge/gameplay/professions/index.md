@@ -21,6 +21,7 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Vein by Ear](vein-by-ear.md) | proposal | draft | Sounding a vein for its flaws and driving wedges evenly by their ring, in place of the memory flashes (issue 51) |
 | [Smithing by Colour](smithing-by-colour.md) | proposal | draft | Bloomery, anvil, quench and tempering read by the metal's glow, with stations and first build (issue 53) |
 | [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
+| [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
 
 ## Settled Direction
 
