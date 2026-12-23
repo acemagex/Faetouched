@@ -674,6 +674,15 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
         thrown = e;
       }
       assert.ok(thrown && thrown.results && thrown.results.length === 1, 'the one fault failed');
+      // no build slot in time (INF-4) stops the run: it is neither the tests' catch nor the compiler's
+      for (const late of [true, false]) {
+        const busy = { ...ok, build: (opts, dir, stamp, mods, how) => {
+          const pest = path.join(dir, 'garden', 'src', 'main', 'java', 'Pest.java');
+          if (!fs.readFileSync(pest, 'utf8').includes(froms[2])) throw how.tests === late ? Object.assign(new Error('gave up waiting for a build slot'), { slotBusy: true }) : new Error('a unit test caught it');
+          return { jars: [{ mod: { id: 'garden' }, file: pest }] };
+        } };
+        assert.throws(() => w.worldFaults({ only: 'fault 2' }, busy), (e) => e.slotBusy === true, `the build with tests: ${late}`);
+      }
       assert.match(thrown.results[0].verdict, /^CAUGHT BY THE BUILD even without the plain tests \(gradle assemble failed \(exit 1\): a compile error\): the compiler or another build step, never its row$/);
     } finally {
       console.log = quiet;
