@@ -185,6 +185,29 @@ function syncProjectReadiness(num, { statusName, readinessName }, cwd) {
   }
 }
 
+// The issue's fields from `gh issue view`, or null when gh can't read it.
+function readIssue(num, fields, cwd) {
+  const r = spawnSync('gh', ['issue', 'view', num, '--json', fields], { cwd, encoding: 'utf8' });
+  return r.status === 0 ? JSON.parse(r.stdout) : null;
+}
+const labelNames = (issue) => issue.labels.map((l) => l.name);
+
+// Claims an issue: status:in-progress replaces every other status: label, since
+// tools/check-issues.js wants exactly one. Returns null, or why it didn't happen.
+// Not fatal: a contributor without label rights still gets a worktree.
+const IN_PROGRESS = 'status:in-progress';
+function claimLabel(num, issue, cwd) {
+  if (!issue) return `could not read issue #${num}, so its labels are unchanged: it should have ${IN_PROGRESS} and no other status: label`;
+  const names = labelNames(issue);
+  const others = names.filter((l) => l.startsWith('status:') && l !== IN_PROGRESS);
+  if (!others.length && names.includes(IN_PROGRESS)) return null;
+  const args = ['issue', 'edit', num, '--add-label', IN_PROGRESS, ...others.flatMap((l) => ['--remove-label', l])];
+  const r = spawnSync('gh', args, { cwd, encoding: 'utf8' });
+  if (r.status === 0) return null;
+  const why = (r.stderr || (r.error && r.error.message) || `exit ${r.status}`).trim();
+  return `the labels of issue #${num} did not change (${why}). To retry: gh ${args.join(' ')}`;
+}
+
 function cmdGhNew(num, cwd) {
   if (!/^\d+$/.test(num || '')) throw new Error('give a numeric GitHub Issue number, e.g. node tools/task.js gh-new 42');
   const main = mainFolder(cwd);
@@ -193,8 +216,8 @@ function cmdGhNew(num, cwd) {
   const startRef = fetched.code === 0 && gitOk(['rev-parse', '-q', '--verify', `refs/remotes/origin/${MAIN}`], main)
     ? `origin/${MAIN}`
     : MAIN;
-  const view = spawnSync('gh', ['issue', 'view', num, '--json', 'title,url'], { cwd: main, encoding: 'utf8' });
-  const info = view.status === 0 ? JSON.parse(view.stdout) : { title: `issue-${num}`, url: `#${num}` };
+  const issue = readIssue(num, 'title,url,labels', main);
+  const info = issue || { title: `issue-${num}`, url: `#${num}` };
   const branch = `task/gh-${num}-${slugify(info.title)}`;
   const wt = taskFolder(main, `gh-${num}`);
   const existing = worktrees(cwd).find((w) => w.path === wt || (w.branch || '').startsWith(`task/gh-${num}-`));
@@ -203,7 +226,7 @@ function cmdGhNew(num, cwd) {
   const hasBranch = gitOk(['rev-parse', '-q', '--verify', `refs/heads/${branch}`], cwd);
   const r = hasBranch ? run(['worktree', 'add', wt, branch], main) : run(['worktree', 'add', '-b', branch, wt, startRef], main);
   if (r.code !== 0) throw new Error(`git worktree add failed:\n${r.out}`);
-  spawnSync('gh', ['issue', 'edit', num, '--add-label', 'status:in-progress', '--remove-label', 'status:ready'], { cwd: main, encoding: 'utf8' });
+  const labelProblem = claimLabel(num, issue, main);
   syncProjectReadiness(num, { statusName: 'In Progress', readinessName: 'In Progress' }, main);
   console.log([
     `task: ready for issue #${num} (${info.url})`,
@@ -212,6 +235,7 @@ function cmdGhNew(num, cwd) {
     `  work with absolute paths or git -C (never cd into the worktree).`,
     `  when done: node tools/task.js gh-pr ${num}`,
   ].join('\n'));
+  if (labelProblem) console.error(`task: warning: ${labelProblem}`);
   return 0;
 }
 
@@ -274,6 +298,13 @@ function cmdGhRemove(num, args, cwd) {
     console.log(`task: deleted merged branch ${branch}.`);
   }
   if (!wt && !branch) console.log(`task: no local worktree or branch found for issue #${num}.`);
+  // A merged "Closes #N" closes the issue. One still open is no longer being worked
+  // on, and only a person knows its next status, so say so instead of guessing.
+  const issue = readIssue(num, 'state,labels', main);
+  if (!issue) console.error(`task: warning: could not read issue #${num}: check that it is closed or has the right status: label.`);
+  else if (issue.state === 'OPEN' && labelNames(issue).includes(IN_PROGRESS)) {
+    console.log(`task: issue #${num} is still open with ${IN_PROGRESS}: close it, or give it the status: label it should have now.`);
+  }
   return 0;
 }
 

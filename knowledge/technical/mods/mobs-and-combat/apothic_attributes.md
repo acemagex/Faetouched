@@ -77,7 +77,7 @@ Read from source (`reference/research/2026-11-27-apothic-mods.md`; mixins target
 - **`minecraft/config/attributefix/apothic_attributes/`:** 21 range files (all `modify_range: false`).
 - **Curios & JEI:** Reads Curios modifiers into the attributes screen; ships `AttributesJEIPlugin`.
 - **Shared mixin audit (loaded cleanly):** [KubeJS](../core-and-tooling/kubejs.md) (`IItemExtension` elytra methods); [Better Combat](bettercombat.md) (player attack/hurt wrapping — interaction with 5% crits & dual wielding unchecked); Caelus/Icarus (`elytra_flight` is independent of Caelus); BCLib elytras self-manage; disabled `Critters and Companions` noted only for historical audit.
-- **Pack scripts:** Gas fire damage has no attacker (no crits, but armour formula applies). Dormant `smoke_entities.js` tail forwarding passes attacker through (could roll crits).
+- **Pack scripts:** Gas fire damage has no attacker (no crits, but armour formula applies).
 
 ## Test Pack
 

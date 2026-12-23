@@ -168,7 +168,7 @@ Every Heddle 0.6.0 and Qualia 0.9.0 feature mapped to the stations that demonstr
 | Look: client `glow` (incl. over server glow) | — | — | **Yes** | — | — | — | **Yes** | **Yes** | S3 through stone wall; S8 gold over white |
 | Look: client particles & dynamic `name` | — | — | **Yes** | — | — | — | **Yes** | **Yes** | |
 | Item model override (value & label) | **Yes** | — | — | **Yes** | — | — | — | — | S1 ingot by purity; S4 sword by temper & `wightbane` |
-| EntityJS read-only `Qualia` / `Qualia.recoloured` | — | — | — | — | — | — | — | — | **Gap:** no new EntityJS creature added here (covered by H11's `smoke_flyer`) |
+| EntityJS read-only `Qualia` / `Qualia.recoloured` | — | — | — | — | — | — | — | — | **Gap:** no EntityJS creature here or in H11 (the smoke flyer is out of the pack while Alex's Mobs is disabled) |
 | Breeding file (`inherit`, `carry`, mutation `outcome`) | — | — | **Yes** | — | — | — | — | — | Cows (either-order mutation) & sheep |
 | Spawn file (`spawn_egg`/`dispenser`, `conversion`) | — | — | — | — | — | — | **Yes** | **Yes** | Dimension-gated to `faetouched:testlab`; conversion verified in S8 |
 | Player `on_death` (`keep`+`then` & `clear`) | — | — | — | — | — | — | — | **Yes** | Vigour halves; marks clear |
@@ -255,6 +255,6 @@ Module `S` (`tests/s1_showcase_ore_yard.js` through `tests/s8_showcase_finale.js
 - **Gas carrier:** Waits on Effluvia (phase 3a); gas cells do not store qualia in Qualia 0.9.0.
 - **Holder remainders:** Qualia 0.9.0 defines holder-remainder behaviour for future suite holder blocks (phase 3a/3b), and no suite holder block exists yet.
 - **Multiblocked2 machine carry:** Omitted here so the showcase requires no startup machine registration or generated `.sm` overlay; MBD2 carry and recipe demands are already proven in tests H4 and H12.
-- **EntityJS custom creature (`Qualia.recoloured`):** Omitted so the showcase adds no startup entity registrations or textures; proven by H11's `smoke_flyer`.
+- **EntityJS custom creature (`Qualia.recoloured`):** Omitted so the showcase adds no startup entity registrations or textures; seen in game on the smoke flyer (`prototypes/custom-mobs/smoke-test/`), which has left the pack.
 - **Client tooltip formulas using `health` or `light`:** Item tooltip formulas evaluate on the client with the item stack alone (no player entity or world position), so `health` and `light` read `0` in item tooltips. Station 4 uses client-safe `time_of_day` on the blade tooltip instead, and Station 7 uses server-side `light` during spawning.
 - **Writing the same quale to two different output slots in one carry rule:** `CarryReader` enforces at most one entry per quale per carry file, so Station 2's Alembic writes `purity`/`vigour`/`marks` to the `elixir` slot and `cut` to the `dross` slot rather than grading purity differently on both outputs in one file.
