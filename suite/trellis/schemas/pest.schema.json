@@ -14,6 +14,6 @@
     "strength": { "type": "number", "exclusiveMinimum": 0, "description": "Divides its eating time." },
     "pattern": { "enum": ["plain", "flee", "swarm"], "default": "plain", "description": "flee: runs from a player within 3 blocks first; swarm: keeps within 2 blocks of its group. Any grade may carry either (the author's G25)." },
     "group": { "type": "integer", "minimum": 1, "maximum": 8, "default": 1, "description": "How many arrive together." },
-    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model (segment 10's)." }
+    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its texture file (docs/art-and-sound.md); the file's own ID where it is left out." }
   }
 }

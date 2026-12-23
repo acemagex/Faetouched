@@ -1,0 +1,1 @@
+{ "format": 1, "items": "haftandhelm:test_axe", "parts": { "edge": "haftandhelm_test:edge", "haft": "haftandhelm_test:haft" }, "abilities": ["axe_dig", "axe_strip", "axe_scrape", "axe_wax_off"] }

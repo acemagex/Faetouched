@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Haft",
+  "states": [
+    { "id": "sound", "name": "sound", "from": 0 },
+    { "id": "cracked", "name": "cracked", "from": 5, "fault": true }
+  ],
+  "most": 8
+}

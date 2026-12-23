@@ -34,6 +34,12 @@ final class PartBook<P> {
         put(key, new Entry<>(part, next.getAsInt()));
     }
 
+    /** The contents changed, though the part looks the same. */
+    void touch(final String key) {
+        final Entry<P> e = parts.get(key);
+        if (e != null) changed(key, e.part());
+    }
+
     private void put(final String key, final Entry<P> e) {
         parts.put(key, e);
         dirty = true;

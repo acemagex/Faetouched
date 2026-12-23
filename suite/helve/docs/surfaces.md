@@ -13,7 +13,7 @@ depends_on:
 
 # Helve Surfaces: Parts and Presses
 
-A **surface** is one thing to work: a bench, a plot's edge, a point in the air. It has up to 48 **parts**, each with a box to look at. Its **owner** is your code.
+A **surface** is one thing to work: a bench, a plot's edge, a point in the air. It has up to 48 **parts**, each with a box to look at. Its **owner** is your code. The client's half isn't built, so no player can work a part yet.
 
 ```java
 SurfaceId id = new SurfaceId(ResourceLocation.fromNamespaceAndPath("mymod", "bench"), pos);
@@ -22,9 +22,22 @@ bench.changed(bench_part.showing(new PropModel.Item(stack)));   // something was
 bench.remove();
 ```
 
+The owner is a `SurfaceOwner`. Only `look` and `used` must be written:
+
+```java
+SurfaceOwner owner = new SurfaceOwner() {
+    public Look look(ServerPlayer player, String part) { return Look.words(Component.literal("Hold to work")); }
+    public Answer mayUse(Use use) {   // default: Answer.YES
+        return use.player().getMainHandItem().isEmpty() ? Answer.YES : Answer.no(Component.literal("Empty your hand first"));
+    }
+    public Hold hold(Use use) { return Hold.of(20); }   // ticks; default: Hold.NONE
+    public void used(Use use) { if (use.phase() == Use.Phase.HELD) work(use.part()); }
+};
+```
+
 - **Surfaces are kept in memory only.** A block entity puts its own as it loads and removes it when it is removed or unloaded. A surface without a block is put and removed whenever your code likes.
 - **One surface for each kind and place.** Putting a second there replaces the first and ends the presses on it.
-- **Boxes and poses are measured from the origin,** along the world's axes.
+- **Boxes and poses are measured from the origin,** along the world's axes, and reach at most 16 blocks from it. The origin is at most 8 blocks from the ID's position. Anything farther is refused as you put it.
 - **You may draw a part yourself:** leave its model empty (`Part.bare`). Helve then gives the box, and later the outline and the words.
 - Players who have the surface's chunk are told of changes at the end of the tick, all of one surface's changes at once.
 
@@ -72,3 +85,12 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 ## What the Player Is Shown
 
 `look` answers with at most three lines, and a ghost if something in the player's hand would fit. It is asked again about four times a second while the player looks, so it may depend on their hands or on the time.
+
+- **Outline:** the part under the crosshair gets Heddle's outline. Only the right button is taken: the left one still reaches the world, except on an [arrow](sending.md).
+- **Ghost:** a pale copy of the held thing, at the part's own pose.
+- **Words:** beside the crosshair, or in the world beside the part. The player chooses in Helve's settings (`words` in `helve-client.toml`). A line too long for the screen wraps, so write each as one line and don't break it yourself.
+- **Hold bar:** under the crosshair while a hold counts. It only shows the time; the server does the counting.
+
+Letting go of the button, looking away or opening a screen ends the press.
+
+**A model that fails to draw hides every surface:** Heddle then stops drawing and picking all of Helve's scenes until the game restarts, whichever mod the model is from.

@@ -99,6 +99,11 @@ public final class HeddleApi {
         return services().chunkHolds();
     }
 
+    /** What a stack is put together from: the named stacks in it, read only. Since 0.24.0. */
+    public static StackParts parts() {
+        return services().parts();
+    }
+
     /**
      * Called once by Heddle itself, from its constructor. Refuses any caller outside Heddle's module and
      * {@code dev.acemagex.heddle}, and refuses a second call.
@@ -158,5 +163,7 @@ public final class HeddleApi {
         Worn worn();
         /** Since 0.22.0. */
         ChunkHolds chunkHolds();
+        /** Since 0.24.0. */
+        StackParts parts();
     }
 }

@@ -131,6 +131,8 @@ public final class Heddle {
             ServerConfig::holdMargin);
     /** The chunk holds' server rows, used only with the test switch on. */
     private final dev.acemagex.heddle.hold.HoldRows holdRows = new dev.acemagex.heddle.hold.HoldRows(chunkHolds, ServerConfig::holdsPerPlayer);
+    /** 0.24.0: what a stack is put together from (suite/heddle/docs/stack-parts.md). */
+    private final dev.acemagex.heddle.parts.StackPartsImpl parts = new dev.acemagex.heddle.parts.StackPartsImpl();
     /** 0.23.0: the two clocks' server row, used only with the test switch on. */
     private final dev.acemagex.heddle.clock.ClockRows clockRows = new dev.acemagex.heddle.clock.ClockRows();
     /** Heddle's own attachment types (0.7.0): the running set of activities and the player's clock. */
@@ -246,6 +248,8 @@ public final class Heddle {
             // 0.9.0: a session kind with a distance rule, for H18's anchors that follow an entity or cover an area
             activities.registerKind(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test_session"), ActivityRules.builder().priority(5).maxDistance(8)
                     .onChangeDimension(dev.acemagex.heddle.api.Keep.KEEP).onLogout(dev.acemagex.heddle.api.Keep.KEEP).build(), new ActivityListener() { });
+            // 0.24.0: the sources of the server row of stacks in a stack
+            dev.acemagex.heddle.parts.PartRows.sources(parts::register);
             // 0.22.0: the service of the chunk holds' server rows
             chunkHolds.registerService(dev.acemagex.heddle.hold.HoldRows.SERVICE, holdRows);
             // 0.10.0: the test scenes' pick handlers, for /heddle test draw and /heddle test scene (testing.md, 0.10.0)
@@ -262,7 +266,7 @@ public final class Heddle {
             NeoForge.EVENT_BUS.addListener(PlayerEvent.StartTracking.class, e -> {
                 if (e.getEntity() instanceof ServerPlayer p) carve.onStartTracking(p, e.getTarget());
             });
-            LOG.warn("Heddle: the test switch is on ({}): {}the test kinds heddle:test_low, heddle:test_high, heddle:test_timed, heddle:test_session, the timed input heddle:test_beat, the describer for minecraft:max_damage, the carving test, the block heddle:test_workpiece, the faces pick handler heddle:test_faces and the chunk hold service heddle:test_hold are registered (a test run only)",
+            LOG.warn("Heddle: the test switch is on ({}): {}the test kinds heddle:test_low, heddle:test_high, heddle:test_timed, heddle:test_session, the timed input heddle:test_beat, the describer for minecraft:max_damage, the carving test, the block heddle:test_workpiece, the faces pick handler heddle:test_faces, the chunk hold service heddle:test_hold and the part sources of minecraft:bundle and minecraft:barrier are registered (a test run only)",
                     dev.acemagex.heddle.api.TestSwitch.byProperty() ? "-D" + ServerConfig.TEST_PROPERTY + "=true" : dev.acemagex.heddle.api.TestSwitch.FILE + ", /heddle test",
                     dev.acemagex.heddle.api.TestSwitch.byProperty() ? "fake players may begin activities, and " : "");
         }
@@ -270,6 +274,7 @@ public final class Heddle {
         timed.fix();
         picks.fix();
         chunkHolds.fix();
+        parts.fix();
         LOG.info("Heddle: {} condition, {} {}, {} outcome types; {} mergers; {} sync channels", lookup.ids(RuleKind.CONDITION).size(), lookup.ids(RuleKind.QUANTITY).size(),
                 RuleKind.QUANTITY.word, lookup.ids(RuleKind.OUTCOME).size(), mergers.count(), sync.channelIds().size());
     }
@@ -398,6 +403,7 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> holdRows.tick());
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, holdRows::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> clockRows.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> new dev.acemagex.heddle.parts.PartRows(parts).register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> clockRows.tick());
     }
 
@@ -561,6 +567,11 @@ public final class Heddle {
             checkNamespace("chunk hold service", id);
             chunkHolds.registerService(id, listener);
         }
+
+        @Override
+        public void parts(final net.minecraft.world.item.Item item, final dev.acemagex.heddle.api.PartSource source) {
+            parts.register(item, source);
+        }
     }
 
     private final class Services implements HeddleApi.Services {
@@ -646,6 +657,11 @@ public final class Heddle {
         @Override
         public dev.acemagex.heddle.api.ChunkHolds chunkHolds() {
             return chunkHolds;
+        }
+
+        @Override
+        public dev.acemagex.heddle.api.StackParts parts() {
+            return parts;
         }
     }
 }
