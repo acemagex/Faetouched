@@ -532,7 +532,8 @@ ServerEvents.commandRegistry(function (event) {
     say(ctx, 'A Leshy, eight blocks ahead. ' + (global.leshyMind() == null ? 'Without the mod Instinct it only stands' : 'It hunts any player in survival that it senses; /leshy stay calms it'))
     return 1
   }
-  // The course is stone laid only where nothing was, so taking it away again leaves the land as it was.
+  // The course is stone laid only where nothing was, so taking it away again leaves the land as it was. All of it lies within
+  // the Leshy's area (48 blocks round where it starts): whoever stood outside would be let go.
   var order = function (ctx, text) { ctx.source.getServer().getCommands().performPrefixedCommand(ctx.source.withSuppressedOutput(), text) }
   var courseOff = function (ctx) {
     var kept = ctx.source.getServer().persistentData, w = String(kept.getString('leshy_course')).split(' ').map(Number), at = ctx.source.getPosition()
@@ -540,7 +541,7 @@ ServerEvents.commandRegistry(function (event) {
     if (Math.abs(Number(at.x()) - w[0] - 29) > 90 || Math.abs(Number(at.z()) - w[2] - 10) > 90) return fail(ctx, 'The course is at ' + w.join(' ') + ': go near it first')
     var middle = new LeshyPos(w[0] + 29, w[1] + 1, w[2] + 10).getCenter()
     leshyNear(ctx.source.getLevel(), middle).forEach(function (mob) { if (Number(mob.getY()) > w[1]) mob.discard() })
-    order(ctx, 'fill ' + w.join(' ') + ' ' + (w[0] + 57) + ' ' + (w[1] + 4) + ' ' + (w[2] + 20) + ' minecraft:air replace minecraft:stone')
+    order(ctx, 'fill ' + w.join(' ') + ' ' + (w[0] + 51) + ' ' + (w[1] + 4) + ' ' + (w[2] + 20) + ' minecraft:air replace minecraft:stone')
     kept.remove('leshy_course')
     say(ctx, 'The course is gone')
     return 1
@@ -551,14 +552,14 @@ ServerEvents.commandRegistry(function (event) {
     if (global.leshyMind() == null) return fail(ctx, 'It leaps by itself only with the mod Instinct')
     if (ctx.source.getServer().persistentData.contains('leshy_course') && courseOff(ctx) == 0) return 0
     var x = Math.floor(Number(at.x())) - 3, y = Math.floor(Number(at.y())) + 30, z = Math.floor(Number(at.z())) - 10
-    var mob = level.createEntity('faetouched:leshy'), space = new LeshyAABB(x, y, z, x + 58, y + 12, z + 21)
-    if (y + 12 > Number(level.getMaxBuildHeight()) || !level.noCollision(mob, space) || level.containsAnyLiquid(space)) return fail(ctx, 'The course needs clear air 30 to 42 blocks above you, 58 blocks east and 10 to each side')
+    var mob = level.createEntity('faetouched:leshy'), space = new LeshyAABB(x, y, z, x + 52, y + 12, z + 21)
+    if (y + 12 > Number(level.getMaxBuildHeight()) || !level.noCollision(mob, space) || level.containsAnyLiquid(space)) return fail(ctx, 'The course needs clear air 30 to 42 blocks above you, 52 blocks east and 10 to each side')
     var lay = function (x0, y0, x1, y1, z0, z1) { order(ctx, 'fill ' + [x + x0, y + y0, z + z0, x + x1, y + y1, z + z1].join(' ') + ' minecraft:stone keep') }
     lay(0, 0, 19, 0, 0, 20)
-    lay(26, 0, 57, 0, 0, 20)
-    lay(44, 1, 57, 4, 0, 9)
-    lay(44, 1, 57, 4, 11, 20)
-    for (var i = 0; i < 4; i++) lay(44 + i, 1, i < 3 ? 44 + i : 57, 1 + i, 10, 10)
+    lay(26, 0, 51, 0, 0, 20)
+    lay(44, 1, 51, 4, 0, 9)
+    lay(44, 1, 51, 4, 11, 20)
+    for (var i = 0; i < 4; i++) lay(44 + i, 1, i < 3 ? 44 + i : 51, 1 + i, 10, 10)
     ctx.source.getServer().persistentData.putString('leshy_course', [x, y, z].join(' '))
     var name = String(who.getGameProfile().getName())
     order(ctx, 'tp ' + name + ' ' + (x + 33.5) + ' ' + (y + 1) + ' ' + (z + 10.5) + ' 90 0')
