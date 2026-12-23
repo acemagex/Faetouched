@@ -96,7 +96,7 @@ dependencies {
     })
     compileOnly "maven.modrinth:badoptimizations:${badoptimizations_modrinth_version}"
     compileOnly "maven.modrinth:entityculling:${entityculling_modrinth_version}"
-    compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version_id}"
+    compileOnly "maven.modrinth:immersive-portals-neoforge:${project.property('immersive-portals-neoforge_modrinth_version')}"
 
     // The faults the rescue is tested against are the ones the fault mod makes on a server.
     testImplementation sourceSets.faultmod.output.classesDirs
