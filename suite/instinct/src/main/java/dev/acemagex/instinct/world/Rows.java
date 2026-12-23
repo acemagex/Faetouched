@@ -790,6 +790,8 @@ final class Rows {
             minds.call(golem[0], null);
             place(plot, golem[0], 4);
             for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(10, 1, 0), plot.origin.offset(10, 4, 5))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            // close behind it, or looking the wrong way would read much the same
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(1, 1, 0), plot.origin.offset(1, 4, 5))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
             look(plot, p[0], 18);
         }).after(5, () -> {
             final double clear = (Double) life(golem[0]).senses.read("clear");
