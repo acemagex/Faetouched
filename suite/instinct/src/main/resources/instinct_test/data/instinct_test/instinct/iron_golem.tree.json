@@ -34,6 +34,13 @@
     },
     "landed": {
       "type": "landed"
+    },
+    "charge": {
+      "type": "told",
+      "word": "charge"
+    },
+    "struck": {
+      "type": "since_struck"
     }
   },
   "states": {
@@ -45,6 +52,10 @@
         "box": "upright"
       },
       "go": [
+        {
+          "to": "charge",
+          "when": "charge and has(caller)"
+        },
         {
           "to": "low",
           "when": "low"
@@ -91,6 +102,53 @@
         }
       ],
       "then": "calm"
+    },
+    "charge": {
+      "says": "Runs on with its head down, and butts whoever called it.",
+      "commits": true,
+      "while": {
+        "pace": "run",
+        "box": "upright"
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "charge"
+        },
+        {
+          "type": "hit",
+          "who": "caller",
+          "within": 3.5,
+          "wide": 1.5,
+          "at": "butt",
+          "until": "butt_end",
+          "damage": 6,
+          "knockback": 1,
+          "then": [
+            {
+              "type": "instinct:test_struck"
+            },
+            {
+              "type": "nobody_has:this"
+            }
+          ]
+        }
+      ],
+      "then": "spent"
+    },
+    "spent": {
+      "says": "Has charged.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "box": "upright"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not charge"
+        }
+      ]
     },
     "free": {
       "says": "Does as the game has it.",

@@ -148,6 +148,13 @@ class CheckerTest {
     }
 
     @Test
+    void aClipCarriesItsBodyByANumber() {
+        final String body = Creatures.text("leshy.body.json").replace("\"gore\": { \"ticks\": 24,", "\"gore\": { \"ticks\": 24, \"carries\": \"far\",");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): clips.gore.carries must be a number of blocks a tick, 0 or more"), r.errors().toString());
+    }
+
+    @Test
     void seenARuleWhoseNameNobodyHereKnows() {
         final Json.Obj t = Creatures.raw("wisp.tree.json");
         ((Json.Obj) t.get("facts")).put("light", o("{\"type\": \"rule\", \"quantity\": {\"type\": \"faetouched:light_level\"}, \"range\": [0, 15]}"));

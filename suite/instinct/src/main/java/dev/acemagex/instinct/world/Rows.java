@@ -1,7 +1,14 @@
 package dev.acemagex.instinct.world;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
+import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.tool.Stories;
@@ -88,6 +95,8 @@ final class Rows {
         rows.put("area", this::area);
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
+        rows.put("hit", this::hit);
+        rows.put("hit-not", this::hitNot);
         rows.put("cost", this::cost);
     }
 
@@ -967,6 +976,90 @@ final class Rows {
             check(life(who[1]).asked > 3, () -> "it asked only " + life(who[1]).asked + " times");
             InstinctApi.crosses("minecraft:iron_golem", null, null);
             InstinctApi.crosses("minecraft:pig", null, null);
+        });
+    }
+
+    /** Whom the test creature's blow ran its outcome on, as often as it did. */
+    private static final List<UUID> STRUCK = new ArrayList<>();
+
+    static void registerHeddle(final RegisterHeddleEvent e) {
+        e.outcome(ResourceLocation.fromNamespaceAndPath("instinct", "test_struck"), (settings, reader) -> DataResult.success(struck(settings)));
+    }
+
+    private static Outcome struck(final JsonObject settings) {
+        return new Outcome() {
+            @Override
+            public void apply(final RuleContext ctx, final Outputs outputs) {
+                ctx.entity().ifPresent(x -> STRUCK.add(x.getUUID()));
+            }
+
+            @Override
+            public JsonElement source() {
+                return settings;
+            }
+        };
+    }
+
+    /** A clip that carries its body takes it straight on at its own speed, and its blow falls once, at its mark: it hurts, it pushes, and its outcome runs. */
+    private void hit(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] was = new double[2];
+        final BooleanSupplier hurt = () -> p[0].player.getHealth() < p[0].player.getMaxHealth();
+        s.run(() -> {
+            STRUCK.clear();
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("struck", 10);
+        }).after(5, () -> {
+            minds.tell(golem[0], "charge", true);
+            minds.call(golem[0], p[0].player);
+        }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> was[0] = golem[0].getX())
+                .after(4, () -> check(!hurt.getAsBoolean() && STRUCK.isEmpty(), () -> "it strikes before its mark, " + (p[0].player.getX() - golem[0].getX()) + " blocks off"))
+                .when("its blow", 8, () -> {
+                    was[1] = Math.max(was[1], p[0].player.getDeltaMovement().x);
+                    return hurt.getAsBoolean();
+                }, () -> was[1] = Math.max(was[1], p[0].player.getDeltaMovement().x)).when("it to be done", 30, () -> state(golem[0]).equals("spent"), () -> {
+                    final double went = golem[0].getX() - was[0];
+                    check(went > 5.4 && went < 6.6, () -> "its clip carried it " + went + " blocks, not 6");
+                    check(Math.abs(golem[0].getZ() - plot.at(0).z) < 0.3, () -> "it did not go straight: " + plot.say());
+                    check(STRUCK.equals(List.of(p[0].player.getUUID())), () -> "its outcome ran on " + STRUCK);
+                    check(was[1] > 0.6, () -> "it pushed them on at only " + was[1] + " blocks a tick");
+                    final double since = (Double) life(golem[0]).senses.read("struck");
+                    check(since > 6 && since < 20, () -> "it says that it struck " + since + " ticks ago");
+                });
+    }
+
+    /** It strikes nobody behind a wall or to its side, and is carried into no wall and over no edge. */
+    private void hitNot(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final BooleanSupplier struck = () -> !STRUCK.isEmpty() || p[0].player.getHealth() < p[0].player.getMaxHealth();
+        s.run(() -> {
+            STRUCK.clear();
+            plot.fill(10, 10, 1, 4, Blocks.STONE);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("behind a wall", 11.4);
+        }).after(5, () -> {
+            minds.tell(golem[0], "charge", true);
+            minds.call(golem[0], p[0].player);
+        }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> { }).when("it to be done at the wall", 40, () -> state(golem[0]).equals("spent"), () -> {
+            check(p[0].player.distanceTo(golem[0]) < 3.5, () -> "it is out of reach, so this shows nothing: " + plot.say());
+            check(!struck.getAsBoolean(), () -> "it strikes through a wall");
+            minds.tell(golem[0], "charge", false);
+            minds.call(golem[0], null);
+            plot.fill(10, 10, 1, 4, Blocks.AIR);
+            plot.fill(16, LONG - 1, 0, 0, Blocks.AIR);
+            place(plot, golem[0], 12);
+            p[0].player.teleportTo(plot.at(14.5).x, plot.at(0).y, plot.at(0).z + 2.3);
+        }).when("it to be calm", 20, () -> state(golem[0]).equals("calm"), () -> {
+            minds.tell(golem[0], "charge", true);
+            minds.call(golem[0], p[0].player);
+        }).when("it to charge at the edge", 10, () -> state(golem[0]).equals("charge"), () -> { }).when("it to be done at the edge", 40, () -> state(golem[0]).equals("spent"), () -> {
+            check(!struck.getAsBoolean(), () -> "it strikes one to its side");
+            check(golem[0].onGround() && Math.abs(golem[0].getY() - Y - 1) < 0.01, () -> "it was carried over the edge: " + plot.say());
+            check(golem[0].getX() - plot.at(0).x > 13.5, () -> "it stopped long before the edge: " + plot.say());
         });
     }
 

@@ -40,6 +40,7 @@
         "additionalProperties": false,
         "properties": {
           "ticks": { "type": "integer", "minimum": 1 },
+          "carries": { "type": "number", "minimum": 0, "description": "Blocks a tick it goes straight ahead while the clip plays; left out, the clip moves nothing." },
           "marks": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" }, "additionalProperties": { "type": "integer", "minimum": 0 } }
         }
       }

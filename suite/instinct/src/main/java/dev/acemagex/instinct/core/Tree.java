@@ -104,7 +104,8 @@ public final class Tree {
         public double[] steep;
     }
 
-    public record Clip(int ticks, Map<String, Integer> marks) {
+    /** @param carries blocks a tick it takes the body straight ahead */
+    public record Clip(int ticks, Map<String, Integer> marks, double carries) {
     }
 
     /** The state a name lies inside, or null. */

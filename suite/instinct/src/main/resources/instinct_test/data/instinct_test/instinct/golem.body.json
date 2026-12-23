@@ -25,6 +25,14 @@
     "wave": {
       "ticks": 12,
       "marks": {}
+    },
+    "charge": {
+      "ticks": 20,
+      "marks": {
+        "butt": 6,
+        "butt_end": 10
+      },
+      "carries": 0.3
     }
   }
 }

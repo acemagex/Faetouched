@@ -1,7 +1,7 @@
 {
   "format": 1,
   "creature": "faetouched:leshy",
-  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. It leaps what it cannot walk. Its attacks come later: until then it stands over whom it has caught.",
+  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. It leaps what it cannot walk, and gores out of its sprint. It stands over whom it has caught: its grab comes later.",
   "body": "leshy.body.json",
   "area": { "radius": "area_radius", "under": "area_under" },
   "comes_back": "fresh",
@@ -21,6 +21,11 @@
     "stare_for": { "value": 100, "says": "ticks it stares at a player whom it cannot reach before it looks about, or leaves them be" },
     "sprint_beyond": { "value": 8, "says": "blocks off at which it goes down on all fours" },
     "reach": { "value": 3.5, "says": "blocks off at which it has caught them" },
+    "gore_range": { "value": 5, "says": "blocks off at which it gores out of its sprint (the author)" },
+    "gore_reach": { "value": 4.5, "says": "blocks from its middle that its antlers reach (placeholder)" },
+    "gore_wide": { "value": 2.8, "says": "blocks to either side that they reach (placeholder)" },
+    "gore_damage": { "value": 8, "says": "what a gore does before armour (placeholder)" },
+    "gore_push": { "value": 1.1, "says": "how hard it throws them along its way (placeholder)" },
     "hold_pace": { "value": 16, "says": "ticks it keeps a pace on its way to a caller" }
   },
 
@@ -45,7 +50,9 @@
     "going": { "type": "going" },
     "ahead": { "type": "ahead" },
     "crossing": { "type": "crossing" },
-    "landed": { "type": "landed" }
+    "landed": { "type": "landed" },
+    "stage": { "type": "stage" },
+    "broken": { "type": "rule", "condition": { "type": "cantrip:broken" } }
   },
 
   "memory": {
@@ -57,6 +64,7 @@
 
   "anytime": [
     { "to": "shown", "when": "told_shown" },
+    { "to": "staggered", "when": "broken and stage != 'air' and airborne < 8" },
     { "to": "fall", "when": "airborne >= 8 and depth == 0" },
     { "to": "calm", "when": "told_calm" }
   ],
@@ -192,6 +200,7 @@
       "while": { "pace": "sprint", "box": "all_fours" },
       "stays": true,
       "go": [
+        { "to": "gore", "when": "gap <= gore_range and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open'" },
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
         { "to": "hunt.walk", "when": "off > 45" },
         { "to": "hunt.jog", "when": "ahead != 'open'" }
@@ -208,7 +217,7 @@
       "otherwise": "calm"
     },
     "hunt.caught": {
-      "says": "Has caught them: rears up and stands over them, its face to theirs. Its attacks begin here.",
+      "says": "Has caught them: rears up and stands over them, its face to theirs. Its grab will begin here.",
       "while": { "pace": "still" },
       "do": [{ "type": "face", "to": "prey" }],
       "stays": true,
@@ -224,6 +233,38 @@
         { "to": "search", "when": "time_here >= stare_for and not searched" },
         { "to": "leave_be", "when": "time_here >= stare_for" }
       ]
+    },
+    "gore": {
+      "says": "Hooks its antlers into them without slowing, and runs on past. It breaks off for nothing but a stagger.",
+      "rest": 60,
+      "commits": true,
+      "ignores": ["shown", "calm"],
+      "while": { "pace": "sprint", "box": "all_fours" },
+      "do": [
+        { "type": "play", "clip": "gore" },
+        {
+          "type": "hit", "who": "prey", "at": "hook", "until": "hook_end", "within": "gore_reach", "wide": "gore_wide", "damage": "gore_damage", "knockback": "gore_push",
+          "then": { "type": "cantrip:give_status", "status": "faetouched:gored" }
+        }
+      ],
+      "then": [{ "to": "turn", "when": "has(prey) and gap < 12" }, { "to": "hunt", "when": "has(prey)" }, { "to": "calm" }],
+      "otherwise": "calm"
+    },
+    "turn": {
+      "says": "Has run past them: stands and turns back.",
+      "while": { "pace": "still", "box": "upright" },
+      "do": [{ "type": "face", "to": "prey" }],
+      "most": 45,
+      "go": [{ "to": "calm", "when": "not has(prey)" }, { "to": "hunt", "when": "off < 30" }],
+      "otherwise": "hunt"
+    },
+    "staggered": {
+      "says": "Its guard is broken: it stands and can do nothing until that is over.",
+      "ignores": ["shown", "fall", "calm"],
+      "while": { "pace": "still", "box": "upright" },
+      "most": 200,
+      "go": [{ "to": "calm", "when": "not broken" }],
+      "otherwise": "calm"
     },
     "search": {
       "says": "Looks about for a way to them, once.",

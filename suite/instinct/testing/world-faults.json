@@ -44,6 +44,14 @@
     {"name":"it leaps what it could walk round","key":"instinct/cross-last","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"(path == null || partly || length(path) > off * 1.5 + 2)","to":"off > 0.5"},
     {"name":"nobody is told that it is over","key":"instinct/cross-over","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"            if (!over) {\n","to":"            if (!over && ended == null) {\n"},
     {"name":"it asks for ever","key":"instinct/cross-gives-up","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"clear < 1.5 && ++vain > TRIES","to":"clear < 1.5 && ++vain > 9999"},
-    {"name":"it leaps out of its area","key":"instinct/cross-area","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"!allows(way) || !life.inArea(new Vec3(x, y, z))","to":"!allows(way)"}
+    {"name":"it leaps out of its area","key":"instinct/cross-area","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"!allows(way) || !life.inArea(new Vec3(x, y, z))","to":"!allows(way)"},
+    {"name":"it runs on the spot","key":"instinct/clip-carries","row":"mind-hit","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"final double step = clear ? carries : 0;","to":"final double step = 0;"},
+    {"name":"it strikes from the start","key":"instinct/hit","row":"mind-hit","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (now < at || now > until) return null;","to":"if (now > until) return null;"},
+    {"name":"no push","key":"instinct/hit-pushes","row":"mind-hit","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (push > 0) {","to":"if (push > 99) {"},
+    {"name":"nothing comes of it","key":"instinct/hit-then","row":"mind-hit","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (settings.get(\"then\") == null || !who.isAlive()) return;","to":"if (over) return;"},
+    {"name":"it does not know that it struck","key":"instinct/since-struck","row":"mind-hit","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"            life.struckAt = life.age;\n","to":""},
+    {"name":"it strikes through walls","key":"instinct/hit-through-nothing","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"return mob.level().clip(line).getType() == HitResult.Type.MISS;","to":"return mob.level().clip(line) != null;"},
+    {"name":"it strikes all round","key":"instinct/hit-wide","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (settings.get(\"wide\") != null) {","to":"if (settings.get(\"wide\") == null) {"},
+    {"name":"it is carried over the edge","key":"instinct/carries-no-further","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"final double step = clear ? carries : 0;","to":"final double step = carries;"}
   ]
 }

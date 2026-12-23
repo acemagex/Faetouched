@@ -186,7 +186,8 @@ public final class Checker {
                     if (!ok) err(b0, "clips." + e.getKey() + ".marks." + m.getKey() + " must be a whole tick within the clip, 0 to " + ticks);
                     marks.put(m.getKey(), (int) Expr.num(m.getValue()));
                 }
-                tree.body.clips.put(e.getKey(), new Tree.Clip(ticks, marks));
+                if (c.get("carries") != null && !(c.get("carries") instanceof Double d && d >= 0)) err(b0, "clips." + e.getKey() + ".carries must be a number of blocks a tick, 0 or more");
+                tree.body.clips.put(e.getKey(), new Tree.Clip(ticks, marks, Expr.num(c.get("carries"))));
             }
             if (bo.get("steep") != null) {
                 final List<String> keys = List.of("rise", "within", "level", "ahead");

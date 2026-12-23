@@ -61,6 +61,8 @@ public final class Life {
     private double top;
     private Vec3 last;
     private int hurtAt = -999;
+    /** When a blow of its own last hurt someone. */
+    int struckAt = -999;
     /** Blocks it went over the ground in the last tick. */
     double overGround;
     /** When its state last gave it another pace. */
@@ -386,6 +388,16 @@ public final class Life {
 
     boolean plays(final Tasks.Running who) {
         return plays == who;
+    }
+
+    /** The clip that is played now, or null. */
+    @Nullable
+    Tree.Clip clip() {
+        return plays == null ? null : grown.tree().body.clips.get(clip);
+    }
+
+    int clipAge() {
+        return age - clipAt;
     }
 
     /** Its task is over. The clip ends with this tick, unless another task has taken it over by then. */

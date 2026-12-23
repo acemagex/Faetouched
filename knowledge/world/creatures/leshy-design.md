@@ -51,7 +51,10 @@ relates_to:
 `data/faetouched/instinct/leshy.tree.json` says what it does and when, and holds every number; [Instinct](../../../suite/instinct/docs/index.md) plays it. `leshy.body.json` repeats the paces, boxes and clip lengths of the gait file (`tools/test-leshy-moves.js` compares them).
 
 - **Hunts** whom it senses in its area, 48 blocks round where it was put down and 15 below the surface: turns to them, walks, jogs, goes on all fours beyond 8 blocks, and does not slow as it comes near. On stairs and round obstacles it jogs.
-- **Until its attacks are built** it stands over whom it has caught (`hunt.caught`), its face to theirs.
+- **Gores** out of its sprint, within 5 blocks of them (the author's figure): one blow as its antlers hook, at the sprint's pace. It throws them along its way, runs on past, stops before a wall or a drop, and turns back. Damage (8), reach (4.5, and 2.8 to a side) and push (1.1) are placeholders.
+- **Stuns whom it gores** with the status `faetouched:gored`: they cannot walk, jump or cast, for a placeholder of 30 ticks. How long a player may lose control is for the author to decide.
+- **Broken** (its guard, by [Cantrip](../../../suite/cantrip/docs/index.md)) it staggers: it stands and does nothing until its guard is back, in the middle of a gore too, but never in the air. Without Cantrip 0.6.0 it gores with neither stun nor stagger.
+- **Until its grab is built** it stands over whom it has caught (`hunt.caught`), its face to theirs. It gores only out of a sprint, so a player who stays close is not struck again.
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
 - **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
@@ -67,9 +70,8 @@ relates_to:
 
 ## Fight Moves & Upcoming Pathfinding (Designed)
 
-Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; damage, stun and throw, drops, sounds, and natural Guardian placement are not built:
+Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; the grab and throw, drops, sounds, and natural Guardian placement are not built. The gore is (The Hunt, above):
 
-- **Antler gore:** While sprinting within 5 blocks of a player, lowers head to gore, knocking back and stunning.
 - **Grab & wall-throw:** At close range (non-sprinting or after a gore), grabs the player one-handed, lifts, paths to the nearest 3+ block wall or tree, and hurls them into it. (Dedicated head/shoulder hit parts planned alongside gore.)
 - **Slopes & 3-block ledge climbs (author call, 2026-12-17):** Future pathing should switch movement states by terrain — physically climbing 2–3 block ledges with hands (B-226) and ascending 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
 

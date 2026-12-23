@@ -182,6 +182,12 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
                 (kind.equals("condition") ? rules0.condition(json).error() : rules0.quantity(json).error()).ifPresent(e -> faults.add("facts." + f.getKey() + "." + kind + ": " + e.message()));
             }
         }
+        for (final Tree.State s : r.tree().states.values()) {
+            for (final Tree.TaskSpec k : s.tasks) {
+                if (!k.type.equals("hit") || k.settings.get("then") == null) continue;
+                HeddleApi.rules(registries).outcome(JsonParser.parseString(Json.write(k.settings.get("then")))).error().ifPresent(e -> faults.add("states." + k.at + ".then: " + e.message()));
+            }
+        }
         return faults.isEmpty() ? new Grown(file, creature, r.tree(), text, beside) : null;
     }
 

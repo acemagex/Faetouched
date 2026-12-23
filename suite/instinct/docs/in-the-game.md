@@ -18,7 +18,7 @@ depends_on:
 A data pack holds trees at `data/<namespace>/instinct/**.tree.json`, each with its body and declarations beside it, as the command line reads them. `creature` names the entity type the tree drives; a type has one tree. They load with the data and again on `/reload`.
 
 - A file with a fault is refused whole, with every fault in the log. The tree it gave before goes on.
-- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `cross`; the aspects `pace`, `box`, `ways` (`walk` and `leap`), `labels`, `untouchable`, `heals`, `own_goals`.
+- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`; the aspects `pace`, `box`, `ways` (`walk` and `leap`), `labels`, `untouchable`, `heals`, `own_goals`.
 - A warning refuses nothing and is logged with its file. One is a rule whose name no mod has: Heddle takes it, and answers no.
 - Living creatures take up changed files where they are, as [the engine's page](engine.md) says of a reload. Creatures whose files are unchanged notice nothing. A tree that is gone gives its creatures back to the game, and what they remember is kept in case it returns.
 
@@ -38,7 +38,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 | `light` | 10 | |
 | `home` | 20 | where it first joined this world: another one has a home of its own |
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
-| `distance`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `going` | 1 | |
+| `distance`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `going` | 1 | |
 
 `area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1.
 
@@ -49,7 +49,8 @@ Read when a door asks, and at most every so many ticks; between readings the las
 - `go_to` goes in one straight line where the creature's whole body can: no step higher than it takes, no gap, no water, nothing its kind is harmed by. Else it uses the game's way-finding, which slows it at every corner. It looks again every 10 ticks, and every 20 where no way leads all the way. There it goes to the nearest place it can get to, and then says `no_way`. `going` is `arrived` within the distance asked and less than 2 blocks above or below, or at the nearest point below or above. Once there, it stays so until they are a block further off.
 - `face` turns the whole body, slower the wider it is: 4 degrees a tick at two blocks wide. While it runs nothing else turns it.
 - `pace` is in blocks a tick over plain ground. Soul sand, potions and the like still slow or speed it; what quickens the game's children does not.
-- `play` tells everyone who sees the creature the clip's name and when it began (the synced attachment `instinct:look`); what draws the creature plays it. It moves nothing.
+- `play` tells everyone who sees the creature the clip's name and when it began (the synced attachment `instinct:look`); what draws the creature plays it. It moves nothing, unless its body file says how far it `carries`: then the creature goes that many blocks a tick straight ahead, the way it faced as the clip began. Before a wall, an edge or what harms it, it stands while the clip runs out.
+- `hit` strikes one creature once, between two marks of the clip its state plays. It reaches whoever comes within `within` blocks, from its middle to theirs, anywhere on its way since the last tick, at the height of its box and with no block between; with `wide` only ahead of it. The damage is the game's for a mob's attack, so difficulty, armour and shields count. A blow that is blocked is spent. What it hurts is pushed `knockback` the way the creature faces, and `then` runs with them as the rule's entity. An outcome whose name no mod has does nothing.
 - `box` is laid after the creature's own tick on both sides, and is never grown into a block. Way-finding goes by the size the creature was registered with. Under a roof that the low box fits, it does not suffocate.
 - `untouchable` stops every damage but what the game lets through to the invulnerable (the void, `/kill`).
 

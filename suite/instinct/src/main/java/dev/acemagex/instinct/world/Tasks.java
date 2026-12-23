@@ -1,5 +1,9 @@
 package dev.acemagex.instinct.world;
 
+import com.google.gson.JsonParser;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.way.Line;
@@ -10,10 +14,13 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -74,6 +81,7 @@ final class Tasks {
         KNOWN.put("stroll", (l, s) -> new Wander(l, s, true));
         KNOWN.put("face", Face::new);
         KNOWN.put("play", Play::new);
+        KNOWN.put("hit", Hit::new);
         KNOWN.put("cross", Crossings.Cross::new);
     }
 
@@ -364,10 +372,12 @@ final class Tasks {
         }
     }
 
-    /** {@code play}: a clip once, or from a mark on; done at its end. It moves nothing: a clip that carries the body is not played so yet. */
+    /** {@code play}: a clip once, or from a mark on; done at its end. One that carries the body moves it from the tick it begins in. */
     private static final class Play extends Running {
         private final String name;
         private final int ends;
+        private final double carries;
+        private final float yaw;
         private int began;
         private boolean waits;
 
@@ -377,6 +387,27 @@ final class Tasks {
             final Tree.Clip c = life.grown.tree().body.clips.get(name);
             ends = c.ticks();
             began = life.play(this, name, settings.get("from") == null ? 0 : c.marks().get(String.valueOf(settings.get("from"))));
+            carries = c.carries();
+            yaw = life.mob.getYRot();
+            carry();
+        }
+
+        /**
+         * Takes the body on, straight ahead the way it faced as the clip began. What is set before a creature moves is how far it
+         * goes in the tick: drag comes after. Before a wall, an edge or what harms it it stands, and lets the clip run out.
+         */
+        private void carry() {
+            if (carries == 0) return;
+            final Mob mob = life.mob;
+            mob.getNavigation().stop();
+            life.heading = yaw;
+            if (!mob.onGround()) return; // in the air it goes on as it flew
+            final double x = -Math.sin(Math.toRadians(yaw));
+            final double z = Math.cos(Math.toRadians(yaw));
+            final double most = Math.max(1, carries);
+            final boolean clear = new Ground(mob).look(x, z, most, Line.Steep.NEVER).far() >= most - 0.01;
+            final double step = clear ? carries : 0;
+            mob.setDeltaMovement(x * step, mob.getDeltaMovement().y, z * step);
         }
 
         @Override
@@ -393,7 +424,83 @@ final class Tasks {
         Ended tick() {
             if (waits) return null;
             // another clip took its place while it waited: it is over
-            return life.age - began >= ends || !life.plays(this) ? Ended.DONE : null;
+            if (life.age - began >= ends || !life.plays(this)) return Ended.DONE;
+            carry();
+            return null;
+        }
+    }
+
+    /**
+     * {@code hit}: between two marks of the clip its state plays, strikes once whom its reach passes over. The way since its last
+     * tick is looked at in short steps, or a fast one would run past whom it should strike.
+     */
+    private static final class Hit extends Running {
+        private static final double STEP = 0.5;
+        private Vec3 was;
+        private boolean over;
+        private boolean waits;
+
+        Hit(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+            was = life.mob.position();
+        }
+
+        @Override
+        void pause(final boolean on) {
+            waits = on;
+        }
+
+        @Override
+        Ended tick() {
+            final Vec3 from = was;
+            was = life.mob.position();
+            final Tree.Clip clip = life.clip();
+            if (over || waits || clip == null) return null;
+            final Integer at = clip.marks().get(String.valueOf(settings.get("at")));
+            if (at == null) return null; // another clip took its place
+            final int now = life.clipAge();
+            final int until = settings.get("until") == null ? at : clip.marks().getOrDefault(String.valueOf(settings.get("until")), at);
+            if (now < at || now > until) return null;
+            final LivingEntity who = life.whom(settings.get("who"));
+            if (who == null) return null;
+            final int steps = Math.max(1, Mth.ceil(from.distanceTo(was) / STEP));
+            for (int i = 0; i <= steps && !over; i++) if (reaches(from.lerp(was, (double) i / steps), who)) strike(who);
+            return null;
+        }
+
+        /** Whether they are in reach of it standing there: near enough, on its level, ahead of it if it says how wide, and nothing solid between. */
+        private boolean reaches(final Vec3 at, final LivingEntity who) {
+            final Mob mob = life.mob;
+            final double x = who.getX() - at.x;
+            final double z = who.getZ() - at.z;
+            if (Math.hypot(x, z) > life.number(settings.get("within"), 0)) return false;
+            final double high = mob.getBoundingBox().getYsize();
+            if (who.getBoundingBox().minY > at.y + high || who.getBoundingBox().maxY < at.y) return false;
+            if (settings.get("wide") != null) {
+                final double yaw = Math.toRadians(mob.getYRot());
+                final double ahead = -Math.sin(yaw) * x + Math.cos(yaw) * z;
+                final double aside = Math.abs(Math.cos(yaw) * x + Math.sin(yaw) * z);
+                if (ahead < 0 || aside > life.number(settings.get("wide"), 0)) return false;
+            }
+            final ClipContext line = new ClipContext(at.add(0, high / 2, 0), who.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob);
+            return mob.level().clip(line).getType() == HitResult.Type.MISS;
+        }
+
+        /** Once, whether or not it hurts them: a shield or a creature that cannot be hurt takes the blow, and nothing follows. */
+        private void strike(final LivingEntity who) {
+            over = true;
+            final Mob mob = life.mob;
+            if (!who.hurt(mob.damageSources().mobAttack(mob), (float) life.number(settings.get("damage"), 0))) return;
+            life.struckAt = life.age;
+            final double push = life.number(settings.get("knockback"), 0);
+            if (push > 0) {
+                final double yaw = Math.toRadians(mob.getYRot());
+                who.knockback(push, Math.sin(yaw), -Math.cos(yaw)); // it pushes away from where this points
+                who.hurtMarked = true; // or a player is not told of it
+            }
+            if (settings.get("then") == null || !who.isAlive()) return;
+            final RuleContext ctx = RuleContext.of(mob.level()).entity(who).position(who.blockPosition()).build();
+            HeddleApi.rules().outcome(JsonParser.parseString(Json.write(settings.get("then")))).getOrThrow().apply(ctx, Outputs.none());
         }
     }
 

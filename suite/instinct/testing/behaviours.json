@@ -214,6 +214,46 @@
       "name": "cross-area",
       "says": "no crossing leads out of its area",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "clip-carries",
+      "says": "a clip that carries its body takes it straight ahead at the clip's own speed",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit",
+      "says": "a blow falls at its mark, not before",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-pushes",
+      "says": "a blow pushes whom it hurts the way the creature faces",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-then",
+      "says": "the outcome a blow names runs once on whom it hurt",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "since-struck",
+      "says": "a creature knows how long ago its last blow hurt someone",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-through-nothing",
+      "says": "no blow goes through a wall",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-wide",
+      "says": "a blow that says how wide it is strikes nobody further to the side",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "carries-no-further",
+      "says": "no clip carries its body over an edge or into a wall",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     }
   ]
 }

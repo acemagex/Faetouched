@@ -60,6 +60,7 @@ final class Senses implements Mind.Source {
         KNOWN.put("own_speed", new Sense(1, (l, f, was) -> l.speed));
         KNOWN.put("health_share", new Sense(1, (l, f, was) -> l.mob.getMaxHealth() <= 0 ? 0.0 : (double) (l.mob.getHealth() / l.mob.getMaxHealth())));
         KNOWN.put("since_hurt", new Sense(1, (l, f, was) -> (double) Math.min(999, l.sinceHurt())));
+        KNOWN.put("since_struck", new Sense(1, (l, f, was) -> (double) Math.min(999, l.age - l.struckAt)));
         KNOWN.put("light", new Sense(10, (l, f, was) -> (double) l.mob.level().getMaxLocalRawBrightness(l.mob.blockPosition())));
         KNOWN.put("depth", new Sense(2, (l, f, was) -> Math.min(8.0, Math.max(l.mob.getFluidHeight(FluidTags.WATER), l.mob.getFluidHeight(FluidTags.LAVA)))));
         KNOWN.put("area_empty", new Sense(1, (l, f, was) -> (double) Math.min(999, l.empty())));

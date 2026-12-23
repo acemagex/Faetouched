@@ -122,7 +122,7 @@ TEST_WORLD_TESTS['M5'] = {
         // the ten ticks after it: how slow it gets
         if (plan != null && f == null && after < 10) { after++; if (was != null) slow = Math.min(slow, Math.sqrt((x - was[0]) * (x - was[0]) + (z - was[1]) * (z - was[1]))) }
         was = [x, z]
-      }, function () { return state() == 'hunt.caught' || c.stays && state() == 'leave_be' }, function (there, n) {
+      }, function () { return state() == 'hunt.caught' || state() == 'gore' || c.stays && state() == 'leave_be' }, function (there, n) {
         data[c.name] = { ticks: n, order: order.join(' '), leaps: leaps, slow: slow, end: String(mob.persistentData.getString('leshy_leapt')) }
         check(c.name, function () {
           var told = order.join(' ') + '; leaps: ' + leaps.join(', ') + '; ' + data[c.name].end
