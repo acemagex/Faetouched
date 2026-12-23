@@ -1,0 +1,3 @@
+[
+  {"id":"hold-restart-after","cmd":"heddle test row hold-restart-after","waitFor":"\\[heddle-test\\] hold-restart-after ok","failOn":"\\[heddle-test\\] hold-restart-after FAIL","timeoutMin":3}
+]

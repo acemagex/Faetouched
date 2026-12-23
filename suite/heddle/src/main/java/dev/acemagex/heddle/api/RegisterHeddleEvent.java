@@ -117,6 +117,15 @@ public class RegisterHeddleEvent extends Event implements IModBusEvent {
         registrar.pickHandler(id, handler);
     }
 
+    /**
+     * A service that asks for chunk holds (since 0.22.0): its ID in the registering mod's namespace, one per kind of place
+     * (a mod with a vat and a clam bed may use one or two), and the listener told when one of its holds changes on its own.
+     * A second service under one ID throws. A saved hold of a service nobody registers is dropped.
+     */
+    public void chunkHolds(final ResourceLocation id, final HoldListener listener) {
+        registrar.chunkHolds(id, listener);
+    }
+
     /** What the event hands registrations to. Implemented by Heddle. */
     public interface Registrar {
         void condition(ResourceLocation id, ConditionType type);
@@ -145,5 +154,7 @@ public class RegisterHeddleEvent extends Event implements IModBusEvent {
         <T> void describer(DataComponentType<T> type, Describer<T> describer);
         /** Since 0.10.0. */
         void pickHandler(ResourceLocation id, PickHandler handler);
+        /** Since 0.22.0. */
+        void chunkHolds(ResourceLocation id, HoldListener listener);
     }
 }
