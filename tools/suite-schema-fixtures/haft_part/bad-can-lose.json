@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "name": "Head",
+  "states": [
+    {
+      "id": "tight",
+      "name": "tight",
+      "from": 0
+    },
+    {
+      "id": "loose",
+      "name": "loose",
+      "from": 2,
+      "symptoms": {
+        "works": false
+      }
+    }
+  ],
+  "most": 5,
+  "can_lose": 1
+}

@@ -20,7 +20,7 @@ event.createCustom('mypack:axe', function () {
 })
 ```
 
-How fast it mines and how hard it hits come from the game's own `minecraft:tool` and `minecraft:attribute_modifiers` components, as for any item. A second argument says how good the enchantments a table offers are (`new WearingItem(properties, 10)`: wood 15, iron 14, diamond 10, gold 22; 0 for none); left out, it is iron's 14. What it may be enchanted with is up to the game's item tags.
+How fast a sound one mines and how hard it hits come from the game's own `minecraft:tool` and `minecraft:attribute_modifiers` components, as for any item. [Symptoms](data-files.md) change that: speed as the last word on the whole dig, so what an enchantment adds is slowed with it, and damage as a modifier `haftandhelm:wear` of the game's own, so a tooltip and other mods see it too. A second argument says how good the enchantments a table offers are (`new WearingItem(properties, 10)`: wood 15, iron 14, diamond 10, gold 22; 0 for none); left out, it is iron's 14. What it may be enchanted with is up to the game's item tags.
 
 ## Nothing uses it up
 
@@ -36,14 +36,14 @@ The game deletes a tool in `ItemStack.hurtAndBreak`, which first asks the item h
 
 ## Where wear is kept
 
-In the stack's component `haftandhelm:wear`, by the part's place: `{"edge": {"wear": 12.5}}`. A new tool has none, and what cannot be read counts as new, so odd data never costs the tool. A stack keeps at most 64 places. It is saved and sent with the stack. A place the tool file no longer has is kept, so a file put back finds its wear again. Wear alone neither dips the hand nor starts the block being mined over.
+In the stack's component `haftandhelm:wear`, by the part's place: `{"edge": {"wear": 12.5, "lost": 0.04, "marks": {"ground": 1}}}`: its wear, the share of its metal ground away, and the marks of its [mends](mending.md). A new tool has none, and what cannot be read counts as new, so odd data never costs the tool. A stack keeps at most 64 places. It is saved and sent with the stack. A place the tool file no longer has is kept, so a file put back finds its wear again. Wear alone neither dips the hand nor starts the block being mined over.
 
 ## Commands
 
 | Command | Level | Returns | What |
 |---|---|---|---|
-| `/haftandhelm list` | 0 | tool files | The parts, tools and causes loaded, and each refused file with its reason |
-| `/haftandhelm held` | 0 | parts | Each part of the held tool, its state and its wear |
+| `/haftandhelm list` | 0 | tool files | The parts, tools, mends and causes loaded, and each refused file with its reason |
+| `/haftandhelm held` | 0 | parts | Each part of the held tool, its state, its wear, the metal it has lost and its marks |
 | `/haftandhelm wear <part> <amount>` | 2 | 1 if it has that part | Wears that part of the held tool; below 0 mends it |
 
 ## What other mods make of it

@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Planned Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class and wear by part; **no pack tool uses it yet**, and symptoms, mending, assembly and armour are not built.
+**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, and mending by hand and at a bench; **no pack tool uses it yet**, and assembly and armour are not built.
 
 ## Goal & Scope
 
@@ -23,7 +23,7 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 
 ## Core Mechanics
 
-1. **Nested real item stacks (via deferred Heddle service):** An assembled tool or armor piece stores its constituent real item stacks (working metal head + wooden haft or Tailor cloth lining + binding) via Heddle's deferred nested-stack service (*"this stack contains these named stacks"*), so [Qualia](../../technical/suite-bridges/suite-qualia.md) tooltips, [Knack](../../technical/suite-bridges/suite-knack.md) nested carrier resolution, and Jade see every part directly.
+1. **Nested real item stacks (read through Heddle):** An assembled tool or armor piece stores its constituent real item stacks (working metal head + wooden haft or Tailor cloth lining + binding) in its own components and names them to Heddle's [stack parts](../../../suite/heddle/docs/stack-parts.md) (*"this stack contains these named stacks"*), so [Qualia](../../technical/suite-bridges/suite-qualia.md) tooltips, [Knack](../../technical/suite-bridges/suite-knack.md) nested carrier resolution, and Jade see every part directly.
 2. **Verb-based pack items & per-stack rules:** Pack KubeJS registers ~10 generic verb items backed by Haft and Helm's item class; **haft geometry decides tool function**.
    - Mining speed, correct-tool checks, and tool actions answer per stack from NeoForge's tool component.
    - **Hidden durability:** Because NeoForge routes damage callbacks only to stacks carrying durability components, assembled items keep a hidden durability component that never displays a vanilla bar and **never deletes the item at zero**. [The item class](../../../suite/haftandhelm/docs/item-class.md) says how, and what each installed mod that reads durability makes of it. Create Deployers hold and wear such a tool.
@@ -41,12 +41,12 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 Composite item rendering is the highest-cost piece (4–6 weeks, mostly rendering/art) and must **not** gate gameplay validation:
 
 1. **Wear slice (before Phase 4/5 drawing):** Implement physical wear states, symptoms, and the mending bench on **2–3 fixed tools** first: new pack items that borrow vanilla looks, so no live tool or recipe changes. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
-2. **Phase 5 full assembly & composite drawing:** Roll out Heddle nested stacks, the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
+2. **Phase 5 full assembly & composite drawing:** Roll out the parts' storage in its own components (read through Heddle's stack parts), the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
 3. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
 
 ## Pending Spikes & Open Questions
 
-- **Assembly loop & open craft calls:** Exact in-world assembly interaction; whether regrinding permanently shrinks blades over repeated repairs; whether Deployers may hold assembled tools; and plain item renaming's new home once anvil screens retire.
+- **Assembly loop & open craft calls:** Exact in-world assembly interaction; and plain item renaming's new home once anvil screens retire.
 
 ## Sources
 

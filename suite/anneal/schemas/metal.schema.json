@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anneal metal file",
+  "description": "How one metal cools and the colours it shows: data/<namespace>/anneal/metal/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: bands rise, each name is there once, one band works, the air's band neither works nor burns, no band above a burning one is safe, and blend fits inside every band.",
+  "type": "object",
+  "required": [
+    "format",
+    "air",
+    "bands"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "air": {
+      "type": "object",
+      "required": [
+        "slow"
+      ],
+      "additionalProperties": false,
+      "description": "What it cools to, and how slowly.",
+      "properties": {
+        "degrees": {
+          "type": "number",
+          "minimum": -300,
+          "maximum": 2000,
+          "default": 20
+        },
+        "slow": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 72000,
+          "description": "The ticks in which a piece loses about two thirds of its heat above the air."
+        }
+      }
+    },
+    "blend": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 500,
+      "default": 20,
+      "description": "The degrees on each side of a band's edge over which one colour turns into the next. For the drawing only: what the metal does changes on the edge itself."
+    },
+    "bands": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "description": "The colours, coldest first.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "from"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "colour"
+            ]
+          },
+          {
+            "required": [
+              "color"
+            ]
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "description": "Its text is the translation key anneal.band.<name>; the name itself where there is none."
+          },
+          "from": {
+            "type": "number",
+            "minimum": -300,
+            "maximum": 10000,
+            "description": "The degrees it starts at; the first band also holds everything below it."
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "What a piece is tinted with."
+          },
+          "color": {
+            "$ref": "#/properties/bands/items/properties/colour",
+            "description": "The American spelling."
+          },
+          "glow": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0,
+            "description": "How much light of its own a piece is drawn with."
+          },
+          "works": {
+            "type": "boolean",
+            "default": false,
+            "description": "A blow here shapes the metal; elsewhere it leaves a crack."
+          },
+          "burns": {
+            "type": "boolean",
+            "default": false,
+            "description": "The metal burns here."
+          }
+        }
+      }
+    }
+  }
+}

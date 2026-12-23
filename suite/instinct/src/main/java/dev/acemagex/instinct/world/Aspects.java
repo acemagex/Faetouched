@@ -51,9 +51,27 @@ final class Aspects {
                 if (speed != null) speed.removeModifier(PACE);
             }
         });
+        KNOWN.put("box", new Aspect() {
+            @Override
+            public void hold(final Life life, final Object value) {
+                final List<?> size = (List<?>) life.grown.tree().body.boxes.get(String.valueOf(value));
+                life.box(((Double) size.get(0)).floatValue(), ((Double) size.get(1)).floatValue());
+            }
+
+            @Override
+            public void drop(final Life life) {
+                life.box(0, 0);
+            }
+        });
         // the ways allowed are what the way may look for; walking is all it does so far, so nothing is laid on
         KNOWN.put("ways", new Quiet());
         KNOWN.put("labels", new Quiet());
+        KNOWN.put("own_goals", new Quiet() { // asked by the goal that holds the others still
+            @Override
+            public void drop(final Life life) {
+                Minds.still(life.mob);
+            }
+        });
         KNOWN.put("untouchable", new Quiet()); // asked as a blow falls: Minds.onHurt
         KNOWN.put("heals", new Quiet() {
             @Override

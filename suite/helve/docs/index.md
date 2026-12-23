@@ -15,7 +15,7 @@ Working things by hand: parts that live in the world, with no menu (`helve`, pac
 
 ## Invariants
 
-- **Helve keeps, moves and uses up nothing.** What lies on a part, where it is saved and what a use costs are the owner's.
+- **Helve keeps and uses up nothing.** What lies on a part, where it is saved and what a use costs are the owner's. It moves a thing only from one owner to another, when a player sends it.
 - **The server decides.** A client only says what was pressed and what it saw there.
 - **No block is needed.** A surface can hang in the air, and leaves nothing behind in the world.
 - **One press does one thing,** however long the button stays down, and every press has an end.
@@ -26,7 +26,8 @@ Working things by hand: parts that live in the world, with no menu (`helve`, pac
 | File | Kind | Read when you need... |
 |---|---|---|
 | [surfaces.md](surfaces.md) | spec | to put parts in the world, or to know what is checked before your code hears of a use |
+| [sending.md](sending.md) | spec | to let a player send a thing to a surface nearby, or to take what is sent |
 
 ## Not Built Yet
 
-The client's half: nothing is drawn or picked, so no player can work a part so far.
+No mod in the suite puts a surface in the world so far. Fans of choices, pages, looking closer, the narrator and a size setting for the words are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).

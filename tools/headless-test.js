@@ -14,6 +14,8 @@
 //                                                (it also clears stale locks and the tickets of waiters that are gone)
 //   node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]  have the whole computer: no run or build
 //                                                of this tool beside it (see below)
+//   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
+//                                                isn't ours, beside our runs and builds (see below)
 //
 // Whole: one place in one queue for every slot at once, for work that must run alone (a timed run, a scripted client).
 // Runs and builds already waiting go first, running ones finish, later ones wait. It waits while a Minecraft client runs
@@ -25,6 +27,13 @@
 // process is killed the slots are free at once, but its command may run on. Exit: the command's own code; 1 if the time
 // or the stop file ended it; 2 if it never held the computer. A script that needs the computer to itself is started
 // this way; taking slots one by one jams (2026-12-23), and a process that holds one can no longer wait for another.
+//
+// Place: starts nothing, only keeps a pack slot and --memory GB (all the other program may use, not a heap) in the
+// slots' memory rule. It waits its turn like a run, up to --wait <min> (default 60; --no-wait: exit 2), and never starts
+// while a Minecraft client runs. Runs and builds go on in the other slots as memory allows; no whole turn, and so no scripted client,
+// starts until it ends. It prints PLACE HELD, and PLACE LET GO when --minutes are over, its stop file
+// (<scratch>/slots/place-<pid>.stop) appears or on Ctrl+C; a killed one's slot is free at once. The other program is
+// never touched: end it first. Exit: 0 after the time or the stop file, 130 on Ctrl+C, 2 if it never held a place.
 //
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
@@ -158,7 +167,7 @@ const slots = require('./headless-slots.js');
 
 const BARE_MEMORY_GB = 2; // a bare run's heap unless --memory says otherwise (B-143; NeoForge and a few small jars)
 
-const WHOLE_MAX_MIN = 120; // a run waits 60 minutes for a slot unless told otherwise, so longer turns make others give up
+const WHOLE_MAX_MIN = 120; // a place's too, since whole turns wait for one: a run waits 60 minutes for a slot unless told otherwise, so longer turns make others give up
 
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
@@ -231,12 +240,16 @@ function parseArgs(argv) {
     if (opts.command !== 'slots') throw new Error('--pack-slots is for the slots command: node tools/headless-test.js slots --pack-slots <1-3>');
     opts.packSlots = Number(opts.packSlots);
   }
-  if (opts.command === 'whole') {
-    opts.minutes = Number(opts.minutes);
-    if (!(opts.minutes > 0 && opts.minutes <= WHOLE_MAX_MIN)) throw new Error(`whole needs --minutes <n>, above 0 and at most ${WHOLE_MAX_MIN}`);
-    if (!opts.what || !opts.what.trim()) throw new Error('whole needs --what "<why>": others waiting read it');
-  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole only');
   opts.memoryGiven = argv.includes('--memory');
+  if (opts.command === 'whole' || opts.command === 'place') {
+    opts.minutes = Number(opts.minutes);
+    if (!(opts.minutes > 0 && opts.minutes <= WHOLE_MAX_MIN)) throw new Error(`${opts.command} needs --minutes <n>, above 0 and at most ${WHOLE_MAX_MIN}`);
+    if (!opts.what || !opts.what.trim()) throw new Error(`${opts.command} needs --what "<why>": others waiting read it`);
+  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole and place only');
+  if (opts.command === 'place') {
+    if (!opts.memoryGiven) throw new Error('place needs --memory <GB>: all the memory the other program may use');
+    if (/whole computer/i.test(opts.what) || /[\r\n]/.test(opts.what)) throw new Error('a place\'s --what is one line and does not say "whole computer": scripts look for that');
+  }
   // B-111: the starting heap (-Xms), checked once --memory's final value is known (below, after --bare's default).
   if (opts.minMemory !== undefined) {
     opts.minMemory = Number(opts.minMemory);
@@ -2893,6 +2906,40 @@ async function wholeCommand(opts) {
   }
 }
 
+// ---------------------------------------------------------------- a place for another program
+
+async function placeCommand(opts) {
+  checkScratch(opts);
+  if (!fs.existsSync(path.join(opts.scratch, MARKER))) throw new Error(`no test server was set up in ${opts.scratch}, so there are no slots to take: run "node tools/headless-test.js setup" first`);
+  const stopFile = path.join(opts.scratch, 'slots', `place-${process.pid}.stop`);
+  removeInScratch(opts, stopFile); // an earlier process may have had this pid
+  let handle = null;
+  let end = null; // ends the place, with the reason
+  const ended = new Promise((r) => (end = r));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(signal, () => {
+      if (handle) end({ why: signal === 'SIGINT' ? 'Ctrl+C' : signal, code: 130 });
+      else process.exit(130); // still waiting: its ticket is dropped with its process
+    });
+  }
+  const timers = [];
+  try {
+    handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind: 'pack', command: 'hold', place: { minutes: opts.minutes }, reserveGb: opts.memory, what: opts.what }, { stopped: () => fs.existsSync(stopFile) });
+    const { started, until } = handle.lock;
+    console.log(`PLACE HELD since ${started}, until ${until}: ${opts.what} (${handle.slot}, ${opts.memory} GB; to end it early, create ${stopFile})`);
+    timers.push(setTimeout(() => end({ why: `its ${opts.minutes} min are over`, code: 0 }), opts.minutes * 60000));
+    timers.push(setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: 0 }), 1000));
+    const how = await ended;
+    handle.release();
+    console.log(`PLACE LET GO after ${((Date.now() - Date.parse(started)) / 60000).toFixed(1)} min: ${how.why}`);
+    return how.code;
+  } finally {
+    for (const t of timers) clearTimeout(t);
+    if (handle) handle.release();
+    removeInScratch(opts, stopFile);
+  }
+}
+
 async function main(argv) {
   const opts = parseArgs(argv);
   if (opts.command === 'run' && opts.bare) return runBare(opts);
@@ -2905,13 +2952,14 @@ async function main(argv) {
   if (opts.command === 'hold') return holdCommand(opts);
   if (opts.command === 'stop') return stopCommand(opts);
   if (opts.command === 'whole') return wholeCommand(opts);
+  if (opts.command === 'place') return placeCommand(opts);
   if (opts.command === 'slots') {
     checkScratch(opts);
     if (opts.packSlots !== undefined) console.log(`pack slots capped at ${opts.packSlots}: written to ${slots.writeSettings(opts.scratch, opts.packSlots)}`);
     console.log(slots.status(opts.scratch));
     return 0;
   }
-  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole [options]  (see the top of the file)');
+  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole|place [options]  (see the top of the file)');
   return 2;
 }
 
