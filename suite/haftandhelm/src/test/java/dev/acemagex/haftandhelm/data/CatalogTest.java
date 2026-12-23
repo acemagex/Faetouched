@@ -98,6 +98,37 @@ class CatalogTest {
         assertEquals(Set.of(ResourceLocation.parse("my:axe")), c.tools().keySet());
     }
 
+    private static String part(final String symptoms) {
+        return "{'format':1,'name':'Head','most':12,'states':[{'id':'tight','name':'tight','from':0},{'id':'loose','name':'loose','from':4,'symptoms':{" + symptoms
+                + "}},{'id':'off','name':'off','from':10}]}";
+    }
+
+    @Test
+    void aBadSymptomIsRefused() {
+        refuses("part/head", part("'speed':1"), "states[1].symptoms: unknown key \"speed\"");
+        refuses("part/head", part("'mining_speed':-1"), "states[1].symptoms.mining_speed");
+        refuses("part/head", part("'slips':{'chance':2,'to':'off'}"), "states[1].symptoms.slips.chance");
+        refuses("part/head", part("'slips':{'chance':1,'to':'tight'}"), "\"tight\" is no later state");
+        refuses("part/head", part("'flies':{'shows':'my:stick','back_to':'off'}"), "\"off\" is no earlier state");
+        refuses("part/head", part("'flies':{'shows':'my:gone','back_to':'tight'}"), "no item my:gone exists");
+        refuses("part/head", part("").replace("'most':12", "'most':12,'can_lose':1"), "can_lose");
+    }
+
+    private static final String WHET = "{'format':1,'name':'Whetting','where':'hand','parts':'my:edge','with':'my:stone','to':'keen','takes':20}";
+
+    @Test
+    void aBadMendIsRefused() {
+        refuses("mend/bad", WHET.replace("'hand'", "'forge'"), "one of bench, hand");
+        refuses("mend/bad", WHET.replace("my:edge", "my:gone"), "at least one part file that was loaded");
+        refuses("mend/bad", WHET.replace("'keen'", "'shiny'"), "my:edge has no state \"shiny\"");
+        refuses("mend/bad", WHET.replace("'takes'", "'at_least':'keen','takes'"), "past \"keen\"");
+        refuses("mend/bad", WHET.replace("my:stone", "my:gone"), "no item my:gone exists");
+        refuses("mend/bad", WHET.replace("'with':'my:stone',", "").replace("'hand'", "'bench'"), "an empty hand takes the tool back");
+        refuses("mend/bad", WHET.replace("'with':'my:stone',", "'uses':1,"), "nothing \"uses\" or \"dulls\" could take from");
+        refuses("mend/bad", WHET.replace("'takes':20", "'takes':0"), "takes");
+        refuses("mend/bad", WHET.replace("'takes':20", "'takes':20,'mark':{'id':'Seam','name':'a seam'}"), "mark.id");
+    }
+
     /** A cause about two tools goes on for the good one. */
     @Test
     void aCauseOutlivesOneOfItsTools() {
@@ -107,9 +138,18 @@ class CatalogTest {
         assertTrue(log.stream().anyMatch(line -> line.contains("cause my:both") && line.contains("no tool file my:pick")), TestEnv.all(log));
     }
 
+    /** And a mend of two parts for the good one. */
+    @Test
+    void aMendOutlivesOneOfItsParts() {
+        final Catalog c = TestEnv.catalog(log::add, "part/haft", "{}", "mend/both", WHET.replace("'my:edge'", "['my:haft','my:edge']"));
+        assertEquals(Set.of("part my:haft", "tool my:pick"), c.refused().keySet());
+        assertEquals(Set.of(ResourceLocation.parse("my:edge")), c.mends().get(ResourceLocation.parse("my:both")).parts());
+        assertTrue(log.stream().anyMatch(line -> line.contains("mend my:both") && line.contains("no part file my:haft")), TestEnv.all(log));
+    }
+
     @Test
     void aFileThatIsNoJsonIsRefusedToo() {
-        final Catalog c = Catalog.read(new Catalog.Files(Map.of(), Map.of(), Map.of(), Map.of("tool my:pick", "it is no JSON")), TestEnv.ENV, log::add);
+        final Catalog c = Catalog.read(new Catalog.Files(Map.of(), Map.of(), Map.of(), Map.of(), Map.of("tool my:pick", "it is no JSON")), TestEnv.ENV, log::add);
         assertEquals(Map.of("tool my:pick", "it is no JSON"), c.refused());
         assertEquals(List.of("refused tool my:pick: it is no JSON"), log);
     }
@@ -126,12 +166,13 @@ class CatalogTest {
     /** What the server accepted goes over the wire and is read the same again. */
     @Test
     void aClientReadsTheSame() {
-        final Catalog server = TestEnv.catalog(log::add, "tool/bad", "{}", "cause/break", "{'format':1,'on':'hit','wear':{'edge':1}}");
+        final Catalog server = TestEnv.catalog(log::add, "tool/bad", "{}", "part/head", part("'works':false,'slips':{'chance':0.5,'to':'off'}"), "mend/whet", WHET, "cause/break", "{'format':1,'on':'hit','wear':{'edge':1}}");
         final ByteBuf wire = Unpooled.buffer();
         CatalogValue.STREAM_CODEC.encode(wire, CatalogValue.of(server));
         final Catalog client = Catalog.read(CatalogValue.STREAM_CODEC.decode(wire).files(), TestEnv.ENV, line -> { });
         assertEquals(server.parts(), client.parts());
         assertEquals(server.tools(), client.tools());
+        assertEquals(server.mends(), client.mends());
         assertEquals(List.of(), client.causes(Cause.On.HIT));
         assertEquals(Set.of(), client.refused().keySet());
     }

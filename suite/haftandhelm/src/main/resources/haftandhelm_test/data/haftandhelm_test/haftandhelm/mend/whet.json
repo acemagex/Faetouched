@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "name": "Whetting",
+  "where": "hand",
+  "parts": "haftandhelm_test:edge",
+  "with": "minecraft:flint",
+  "to": "worn",
+  "takes": 6,
+  "uses": 1,
+  "sound": "minecraft:block.grindstone.use"
+}
