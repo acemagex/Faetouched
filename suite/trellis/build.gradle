@@ -24,10 +24,15 @@ test {
     }
     // The architecture test reads the compiled classes from here.
     systemProperty 'trellis.classes', sourceSets.main.output.classesDirs.asPath
-    // PackDataTest reads the pack's own garden data from here, where the suite stands inside the pack.
-    def pack = rootProject.file('../minecraft/kubejs/data')
-    systemProperty 'trellis.pack', pack.path
-    inputs.files(fileTree(pack) { include '*/trellis/**' }).withPropertyName('packGardenData').withPathSensitivity(PathSensitivity.RELATIVE)
+    // PackDataTest reads the pack's own garden data from here. Only that test knows of it: without the folder the mod
+    // builds, its other tests run, and the build says what was left out (a skipped test's reason is not in its output).
+    def packGarden = rootProject.file('../minecraft/kubejs/data/faetouched/trellis')
+    systemProperty 'trellis.pack', packGarden.path
+    inputs.files(packGarden).withPropertyName('packGardenData').withPathSensitivity(PathSensitivity.RELATIVE)
+    doFirst {
+        if (!packGarden.isDirectory()) logger.warn("trellis: PackDataTest is skipped, the pack's garden data is missing: there is no folder ${packGarden}. "
+                + "It is in the repository at minecraft/kubejs/data/faetouched/trellis, and a copy of suite/ needs it beside it")
+    }
     testLogging {
         events 'failed', 'skipped'
         exceptionFormat 'full'

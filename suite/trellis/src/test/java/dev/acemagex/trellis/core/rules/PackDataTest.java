@@ -3,6 +3,7 @@ package dev.acemagex.trellis.core.rules;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dev.acemagex.trellis.FakeHost;
 import dev.acemagex.trellis.TestData;
@@ -25,9 +26,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * The pack's own garden data beside this suite, whichever namespace it is in: every file read, crossbreeds of its own for
- * every tier, and a scripted player's win at each tier. Without a pack there (the suite built alone) nothing is asked,
- * and the build says so.
+ * The pack's own garden data beside this suite, in the folder the build file names: every file read, crossbreeds of its
+ * own for every tier, and a scripted player's win at each tier. Without that folder (the suite built alone) nothing is
+ * asked, and the build says so and where it belongs.
  */
 class PackDataTest {
 
@@ -43,17 +44,9 @@ class PackDataTest {
 
     @BeforeAll
     static void find() throws Exception {
-        final Path data = Path.of(System.getProperty("trellis.pack", "."));
-        final List<Path> roots = new ArrayList<>();
-        if (Files.isDirectory(data)) {
-            try (Stream<Path> namespaces = Files.list(data)) {
-                namespaces.filter(n -> Files.isDirectory(n.resolve("trellis"))).forEach(roots::add);
-            }
-        }
-        org.junit.jupiter.api.Assumptions.assumeFalse(roots.isEmpty(), "no pack garden data under " + data.toAbsolutePath());
-        assertEquals(1, roots.size(), "one namespace holds the garden's data: " + roots);
-        final Path root = roots.get(0).resolve("trellis");
-        final TrellisReaders.Files f = TestData.files(root, roots.get(0).getFileName() + ":");
+        final Path root = Path.of(System.getProperty("trellis.pack"));
+        assumeTrue(Files.isDirectory(root), "the pack's garden data is missing: there is no folder " + root);
+        final TrellisReaders.Files f = TestData.files(root, root.getParent().getFileName() + ":");
         try (Stream<Path> all = Files.walk(root)) {
             lying = (int) all.filter(Files::isRegularFile).count();
         }
