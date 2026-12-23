@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 307,
-  "total_kb": 1853,
+  "doc_count": 309,
+  "total_kb": 1866.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -651,6 +651,7 @@
       "related_by": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/professions/golem-assessment.md",
         "knowledge/gameplay/professions/reusable-patterns.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/technical/mbd2/mbd2-machine-design.md"
@@ -988,6 +989,27 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bows-by-the-bend.md": {
+      "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 5381,
+      "kb": 5.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/craft-designs.md": {
       "id": "knowledge/gameplay/professions/craft-designs.md",
       "title": "Pack Craft Designs (Suite-Backed)",
@@ -995,7 +1017,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 8115,
+      "bytes": 8047,
       "kb": 7.9,
       "depth": 2,
       "covers": [],
@@ -1010,12 +1032,37 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/golem-assessment.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
+    },
+    "knowledge/gameplay/professions/golem-assessment.md": {
+      "id": "knowledge/gameplay/professions/golem-assessment.md",
+      "title": "Golems That Repeat a Stint (Assessment)",
+      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8098,
+      "kb": 7.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/architecture.md",
+        "suite/heddle/docs/activities.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/world/creatures/guardians.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/professions/index.md": {
       "id": "knowledge/gameplay/professions/index.md",
@@ -1024,8 +1071,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4228,
-      "kb": 4.1,
+      "bytes": 4566,
+      "kb": 4.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1088,7 +1135,9 @@
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md"
+      ]
     },
     "knowledge/gameplay/professions/vein-by-ear.md": {
       "id": "knowledge/gameplay/professions/vein-by-ear.md",
@@ -2517,8 +2566,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7221,
-      "kb": 7.1,
+      "bytes": 7441,
+      "kb": 7.3,
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -4397,7 +4446,9 @@
       "used_by": [
         "knowledge/world/creatures/leshy-design.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/golem-assessment.md"
+      ]
     },
     "knowledge/world/creatures/index.md": {
       "id": "knowledge/world/creatures/index.md",
@@ -5195,7 +5246,9 @@
         "suite/heddle/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/golem-assessment.md"
+      ],
       "related_by": []
     },
     "suite/heddle/docs/architecture.md": {
@@ -6558,6 +6611,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/golem-assessment.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "suite/stint/docs/carving-and-tracing.md",
         "suite/stint/docs/data-formats-targets-and-sequences.md",
@@ -6587,6 +6641,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
         "suite/stint/docs/data-formats-carving-and-patterns.md",
         "suite/stint/docs/pattern-editor.md"
       ],
