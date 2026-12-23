@@ -41,6 +41,14 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 - **Clients:** it waits while a Minecraft client runs outside the slots (told by its command line: a client launch target, `--assetIndex` or Prism's launcher), or a `hold` is up, and holds nothing and nobody up meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
 
+## A Place for Another Program (`headless-test.js place`)
+
+`node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB> [--wait <min>|--no-wait]` keeps one pack slot for a program that isn't ours, and starts nothing.
+
+- It queues like a run. Builds and servers go on in the other slots as memory allows; a `whole` turn, and so a scripted client, waits for it to end. It never begins while a Minecraft client runs, the author's included.
+- It prints `PLACE HELD since ...` and `PLACE LET GO ...`, and ends after `--minutes` (at most 120), on Ctrl+C or at `<scratch>/slots/place-<pid>.stop`. It does not end the other program.
+- `--memory` is all that program may use. It counts in full throughout, so what the program already uses counts twice: give no more than it needs, and take the place before starting it.
+
 ## What a Run Copies (and Pinning Rules)
 
 - **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).

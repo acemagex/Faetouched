@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 103,
+  "count": 104,
   "entries": [
     {
       "id": "0011-fae-and-fantasy-mobs",
@@ -26,6 +26,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/fan.md",
       "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both."
+    },
+    {
+      "id": "garden-fan",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "The Garden's Fans and Seed Sockets",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/garden-fan.md",
+      "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold."
     },
     {
       "id": "catalog-and-simulation",
@@ -62,6 +74,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
+    },
+    {
+      "id": "builder-guidelines",
+      "category": "vision",
+      "date": "2026-12-23",
+      "title": "Decorative & Builder Guidelines",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/builder-guidelines.md",
+      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
       "id": "pack-vision",
@@ -770,18 +794,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles.md",
       "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
-    },
-    {
-      "id": "builder-guidelines",
-      "category": "vision",
-      "date": "2026-12-20",
-      "title": "Decorative & Builder Guidelines",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/builder-guidelines.md",
-      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
       "id": "candidates",

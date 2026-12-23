@@ -71,7 +71,7 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 | **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
-| **11** | Final pack species with unique crossbreeds per tier, tiers/prices tuning | Pending |
+| **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 
 **Open items for Segment 10+:**
