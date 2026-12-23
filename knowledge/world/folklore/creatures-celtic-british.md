@@ -173,7 +173,7 @@ English lore, 23 entries, is strongest in household spirits, black dogs and wate
 | Brag | Northumbrian goblin horse or donkey that lets people mount, then throws them into a pond. | Trickster mount. |
 | Kilmoulis | Lowland mill brownie with a huge nose and no mouth, who both helps and pesters the miller. | Spirit of place in mills. |
 | Brown Man of the Muirs | Dwarfish Northumbrian guardian of moorland animals, hostile to hunters. | Spirit of place on moors. |
-| Will-o'-the-wisp | Marsh light that leads travellers astray; also called jack-o'-lantern, hinkypunk, hobby lantern, spunkie and lantern man. | Ambient light; already in the pack as Mowzie's lantern. |
+| Will-o'-the-wisp | Marsh light that leads travellers astray; also called jack-o'-lantern, hinkypunk, hobby lantern, spunkie and lantern man. | Ambient light; no creature in the pack fills this role. |
 | Asrai | Shy water fae who come up only at night and melt into water if caught by sunlight. | Nocturnal ambient. |
 | Feeorin | Small green Lancashire fae in red caps who love music and dancing. | Ambient. |
 | Orchard guardians | Awd Goggie, the Gooseberry Wife, Churnmilk Peg and Melsh Dick: spirits that guard unripe fruit and nuts from children. | Spirits of place for crops. |

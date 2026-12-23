@@ -21,7 +21,8 @@ def gasPack = (rootProject.file('../minecraft/kubejs/data').listFiles() ?: []).c
 
 test {
     useJUnitPlatform()
-    inputs.dir(gasTraces)
+    // files, not dir: Gradle refuses the task over a missing dir, and the build stops there. This way the test says it.
+    inputs.files(gasTraces)
     systemProperty 'effluvia.traces', gasTraces.path
     if (gasPack) {
         inputs.dir(gasPack)

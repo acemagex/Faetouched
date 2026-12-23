@@ -756,8 +756,8 @@ function scPopulate(server, level) {
   scSummonAnimal(level, 'minecraft:cow', X + 43, Y, Z - 9, { 'faetouched:showcase_marks': ['cold_iron'], 'faetouched:showcase_vigour': 1.5 })
   scSummonAnimal(level, 'minecraft:sheep', X + 47, Y, Z - 7, { 'faetouched:showcase_marks': ['moonlit'], 'faetouched:showcase_vigour': 9.0 })
   scSummonAnimal(level, 'minecraft:sheep', X + 49, Y, Z - 9, { 'faetouched:showcase_marks': ['cold_iron'], 'faetouched:showcase_vigour': 1.5 })
-  if (Platform.isLoaded('alexsmobs')) {
-    scSummonAnimal(level, 'alexsmobs:bison', X + 53, Y, Z - 7, { 'faetouched:showcase_marks': ['silvered', 'moonlit'], 'faetouched:showcase_vigour': 8.5 })
+  if (Platform.isLoaded('twilightforest')) {
+    scSummonAnimal(level, 'twilightforest:deer', X + 53, Y, Z - 7, { 'faetouched:showcase_marks': ['silvered', 'moonlit'], 'faetouched:showcase_vigour': 8.5 })
   }
   scPutChest(level, X + 45, Y, Z - 3, [
     scItem('minecraft:wheat', 32, null),
