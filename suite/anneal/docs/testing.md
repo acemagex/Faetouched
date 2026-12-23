@@ -25,7 +25,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
 | `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
 | `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
-| `StrikeSettingsTest` | The strike step's interval is a whole number in its range |
+| `QuenchTest` | What each colour makes of a plunge, in water and in oil; warp; the temper colours and the hardness lost past them; one long gap beside the fire equals many short ones; a scripted smith goes from blank to blue |
+| `StrikeSettingsTest`, `PlungeLineTest` | The strike step's interval is a whole number in its range; the plunge's line runs down the middle of a side |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
 | `PureTest` | No game class is named in `rules` |
@@ -35,7 +36,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 
 ## Schemas
 
-`node tools/suite-schemas.js` checks the three schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
+`node tools/suite-schemas.js` checks the four schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
 
 ## Server Rows
 
@@ -46,7 +47,11 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `cools` | On the anvil and in the pack a piece cools by the clock, and nothing is written meanwhile |
 | `heats`, `bellows` | The hearth's heat, one pull a stroke, and how far the pulls can drive it |
 | `unloads` | A real chunk unload on both stations comes to the same as time passed |
-| `forges` | A blade made whole by hand, scored, lifted off, and the anvil broken after |
+| `pours` | A bucket fills and empties the trough, once a press, and only with what something is quenched in |
+| `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
+| `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
+| `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
+| `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |
 | `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |
 | `leaves`, `logs-out`, `creative` | A smith walks off, logs out or turns creative: the piece is as it was and the anvil is free |
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
@@ -63,5 +68,6 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 
 ## Not Covered by a Server
 
+- The stroke down the line. It is drawn on the client; the rows call the plunge with the straightness it would have had.
 - How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
 - A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

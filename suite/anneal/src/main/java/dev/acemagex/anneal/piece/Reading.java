@@ -44,7 +44,7 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
 
     /** The same moment with its danger said: for whoever has just been shown {@link #danger}. */
     public Reading warned() {
-        return new Reading(state, work, metal, now.warned(metal, work.shaping()));
+        return new Reading(state, work, metal, now.warned(work.shaping()));
     }
 
     /** Burnt so far that the player is told how close the end is. */
@@ -56,13 +56,41 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return now.cracks() >= work.shaping().crack().warn();
     }
 
-    /** The colour's name, in the colour, and what it means: the piece's glow in words. */
+    /** It has all its blows and is soft: its colour is read for the quench now. */
+    public boolean wantsQuench() {
+        return now.forged(work.shaping()) && !now.quenched().hard();
+    }
+
+    /** Hard, and its edge shows a temper colour: lifted off a station it is done. */
+    public boolean tempered() {
+        return now.quenched().hard() && temper() >= 0;
+    }
+
+    /** The place of its temper colour in its metal's list; -1 while it shows none. */
+    public int temper() {
+        return now.quenched().hard() ? metal.temper().index(now.quenched().peak()) : -1;
+    }
+
+    /** A temper colour's name, in the colour. */
+    public Component temperName() {
+        final Metal.Tint t = metal.temper().colours().get(temper());
+        return Component.translatableWithFallback("anneal.temper." + t.name(), t.name().replace('_', ' ')).withColor(t.colour());
+    }
+
+    /** The colour's name, in the colour, and what it means: the piece's glow in words, or its temper once it is hard. */
     public Component colourLine() {
+        if (now.quenched().hard()) {
+            return (tempered() ? Component.translatable("anneal.temper", temperName()) : Component.translatable("anneal.temper.none")).withStyle(ChatFormatting.GRAY);
+        }
         final Metal.Band b = band();
-        final MutableComponent name = Component.translatableWithFallback("anneal.band." + b.name(), b.name().replace('_', ' ')).withColor(b.colour());
-        final Component means = b.burns() ? Component.translatable("anneal.means.burns") : b.works() ? Component.translatable("anneal.means.works")
+        final MutableComponent name = name(b);
+        final Component means = b.burns() ? Component.translatable("anneal.means.burns") : wantsQuench() ? Component.translatable(quenchKey(b)) : b.works() ? Component.translatable("anneal.means.works")
                 : Component.translatable(metal.tooHot(now.degrees()) ? "anneal.means.hot" : "anneal.means.cold");
         return Component.translatable("anneal.colour", name, means.copy().withStyle(b.burns() ? ChatFormatting.RED : ChatFormatting.GRAY));
+    }
+
+    private String quenchKey(final Metal.Band b) {
+        return b.hardens() ? "anneal.means.quench" : now.degrees() < metal.hardensFrom() ? "anneal.means.dull" : "anneal.means.bright";
     }
 
     /** What the piece has lost already and how close it is to being lost; empty while it is sound. */
@@ -74,7 +102,23 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return Optional.empty();
     }
 
-    /** The danger of burning in a few words, where saying it counts as telling the smith ({@link Piece#warned}); it goes after a line about something else. */
+    /** The name of the colour its metal is quenched at, in the colour; empty where none hardens it. */
+    public Component hardening() {
+        return metal.bands().stream().filter(Metal.Band::hardens).findFirst().map(Reading::name).orElseGet(Component::empty);
+    }
+
+    private static MutableComponent name(final Metal.Band b) {
+        return Component.translatableWithFallback("anneal.band." + b.name(), b.name().replace('_', ' ')).withColor(b.colour());
+    }
+
+    /** A line about something else, and after it the danger the piece is in, where there is one. */
+    public Component withDanger(final MutableComponent line) {
+        burnWord().or(() -> crackingApart() ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED)) : Optional.empty())
+                .ifPresent(danger -> line.append(". ").append(danger));
+        return line;
+    }
+
+    /** The danger of burning in a few words: it goes after a line about something else. */
     public Optional<Component> burnWord() {
         final boolean burns = band().burns();
         final boolean spent = now.spent(work.shaping());

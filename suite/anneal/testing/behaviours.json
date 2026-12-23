@@ -47,7 +47,7 @@
     },
     {
       "name": "told-before-it-burns-away",
-      "says": "a pull or a blow takes a burning piece only once its smith has had, since the first word, the time from the warning to the limit; lifting it out is such a word",
+      "says": "a pull or a blow takes a burning piece only once its smith has had, since they were told that it is at its limit, the time from the warning to the limit; lifting it out tells them too",
       "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java"
     },
     {
@@ -84,6 +84,31 @@
       "name": "creative-leaves-the-anvil",
       "says": "a hammer in creative does not break the anvil",
       "file": "anneal/src/main/java/dev/acemagex/anneal/Anneal.java"
+    },
+    {
+      "name": "tempered-is-done",
+      "says": "a hard piece lifted off a station at a temper colour is handed over as what its work makes",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
+    },
+    {
+      "name": "soft-again-it-stays-beside",
+      "says": "a piece that loses its hardness beside the fire stays beside it: no pull of the bellows moves it into the fire",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "one-press-one-bucket",
+      "says": "a use key held down with a bucket fills the trough or empties it once",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
+    },
+    {
+      "name": "the-colour-as-the-stroke-begins",
+      "says": "a plunge is judged by the colour the piece had as the smith began to draw it, not by the one at the end of the stroke",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java"
+    },
+    {
+      "name": "a-plunge-cut-off-changes-nothing",
+      "says": "a visit to the trough that ends before the line is drawn leaves the piece as it was, and the trough free",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java"
     }
   ]
 }

@@ -3,6 +3,7 @@ package dev.acemagex.anneal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -41,7 +42,14 @@ class LangTest {
         ids(ASSETS.resolve("models/item")).stream().filter(id -> !blocks.contains(id)).forEach(id -> asked.add("item.anneal." + id));
         ids(DATA.resolve("tags/item")).forEach(id -> asked.add("tag.item.anneal." + id));
         ids(DATA.resolve("qualia/quale")).forEach(id -> asked.add("quale.anneal." + id));
-        Shipped.definitions().metals().values().forEach(metal -> metal.bands().forEach(band -> asked.add("anneal.band." + band.name())));
+        ids(DATA.resolve("tags/fluid")).forEach(id -> asked.add("tag.fluid.anneal." + id));
+        Shipped.definitions().metals().values().forEach(metal -> {
+            metal.bands().forEach(band -> asked.add("anneal.band." + band.name()));
+            metal.temper().colours().forEach(colour -> asked.add("anneal.temper." + colour.name()));
+        });
+        for (final JsonElement step : JsonParser.parseString(Files.readString(DATA.resolve("qualia/quale/temper.json"))).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps")) {
+            asked.add("quale.anneal.temper." + step.getAsString());
+        }
 
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         asked.removeIf(key -> words.has(key) || key.endsWith(".") && words.keySet().stream().anyMatch(k -> k.startsWith(key)));

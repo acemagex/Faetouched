@@ -57,6 +57,10 @@ public abstract class StationBlock extends BaseEntityBlock {
     /** What the use key does when no piece is laid down (server). */
     protected abstract void used(ServerPlayer player, StationEntity station, Direction face);
 
+    /** A piece was laid down by this player (server). */
+    protected void laid(final ServerPlayer player, final StationEntity station) {
+    }
+
     /** A piece was lifted off by this player (server). */
     protected void lifted(final ServerPlayer player, final BlockPos pos) {
     }
@@ -87,6 +91,8 @@ public abstract class StationBlock extends BaseEntityBlock {
                     station.lay(piece);
                     station.pressed(server);
                     AnnealSounds.play(level, pos, AnnealSounds.LAID, 0.6f, 1);
+                    station.reading().flatMap(Reading::danger).ifPresent(line -> say(server, line));
+                    laid(server, station);
                 }
             }
         } else {
@@ -125,8 +131,14 @@ public abstract class StationBlock extends BaseEntityBlock {
             return;
         }
         // lifting it off is a word too: what danger it is in goes with it from here
-        station.reading().flatMap(Reading::danger).ifPresent(line -> say(player, line));
-        Hands.give(player, station.take(player));
+        final Optional<Reading> was = station.reading();
+        was.flatMap(Reading::danger).ifPresent(line -> say(player, line));
+        final ItemStack out = station.take(player);
+        was.filter(Reading::tempered).ifPresent(r -> {
+            AnnealSounds.play(player.level(), pos, AnnealSounds.FINISHED, 1, 1);
+            say(player, Component.translatable("anneal.temper.finished", out.getHoverName(), Math.round(r.work().shaping().score(r.now()) * 100), r.temperName()));
+        });
+        Hands.give(player, out);
         lifted(player, pos);
     }
 

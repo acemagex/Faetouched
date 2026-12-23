@@ -11,6 +11,7 @@ import dev.acemagex.anneal.rules.Fire;
 import dev.acemagex.anneal.rules.Fire.Blaze;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.rules.Shaping;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
@@ -48,7 +49,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 public final class Rows {
 
-    private static final ResourceLocation BLADE = ResourceLocation.fromNamespaceAndPath("anneal", "plain_blade");
+    static final ResourceLocation BLADE = ResourceLocation.fromNamespaceAndPath("anneal", "plain_blade");
     private static final Map<String, Consumer<Scene>> ROWS = new LinkedHashMap<>();
     /** The score the last made notice of the blade carried. */
     private static OptionalDouble made = OptionalDouble.empty();
@@ -76,6 +77,7 @@ public final class Rows {
         ROWS.put("not-loaded", Rows::notLoaded);
         ROWS.put("crumbles", Rows::crumbles);
         ROWS.put("sneaks", Rows::sneaks);
+        QuenchRows.register(ROWS);
     }
 
     private Rows() {
@@ -117,7 +119,7 @@ public final class Rows {
         return AnnealData.server().metalOf(work()).orElseThrow();
     }
 
-    private static Shaping shaping() {
+    static Shaping shaping() {
         return work().shaping();
     }
 
@@ -125,11 +127,25 @@ public final class Rows {
         return AnnealData.server().fires().get(ResourceLocation.fromNamespaceAndPath("anneal", "forge_hearth"));
     }
 
-    private static Piece stored(final StationEntity station) {
+    /** From here on no blade was made. */
+    static void nothingMade() {
+        made = OptionalDouble.empty();
+    }
+
+    static boolean somethingMade() {
+        return made.isPresent();
+    }
+
+    /** The score of the last blade made. */
+    static double score() {
+        return made.orElse(Double.NaN);
+    }
+
+    static Piece stored(final StationEntity station) {
         return station.held().get(AnnealItems.PIECE_STATE.get()).piece();
     }
 
-    private static Reading reading(final Scene s, final StationEntity station) {
+    static Reading reading(final Scene s, final StationEntity station) {
         return station.reading().orElseGet(() -> {
             s.fail("no piece lies there: " + Scene.at(station));
             return null;
@@ -137,7 +153,7 @@ public final class Rows {
     }
 
     private static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
-        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks, Piece.UNTOLD)));
+        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks, Piece.UNTOLD, Quenched.NEVER)));
     }
 
     private static final double HOT = 1080;
@@ -251,7 +267,7 @@ public final class Rows {
 
     // ---- the work -------------------------------------------------------------------------------------------------
 
-    /** The whole of it by hand: a blank, two or three heats, and a blade, with nothing left behind that holds the anvil. */
+    /** The whole of it by hand: a blank, two or three heats, the quench, a temper colour and a blade, with nothing left behind that holds a station. */
     private static void forges(final Scene s) {
         s.hearth();
         s.anvil();
@@ -284,19 +300,13 @@ public final class Rows {
     }
 
     private static void strikes(final Scene s, final FakePlayer p, final int left) {
-        if (s.anvil().held().is(AnnealItems.PLAIN_BLADE.get())) {
-            s.check(!s.visited(s.anvilPos()), "the visit was not over with the blade made");
-            s.check(made.isPresent() && made.getAsDouble() >= 0.85, "the made notice carried " + made);
-            final boolean qualia = ModList.get().isLoaded("qualia");
-            if (qualia) {
-                final String saved = s.anvil().held().save(s.level.registryAccess()).toString();
-                s.check(saved.contains("anneal:forging"), "the blade carries no Forging: " + saved);
-            }
+        if (stored(s.anvil()).forged(shaping())) {
+            s.check(!s.visited(s.anvilPos()) && !somethingMade(), "the last blow did not end the visit, or made the blade before the quench");
             // at once: the last blow is no press of the use key
             s.use(p, s.anvilPos(), Direction.UP);
-            s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.anvil().held().isEmpty(), "the blade was not lifted off: " + p.getOffhandItem());
+            s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()) && s.anvil().held().isEmpty(), "the forged piece was not lifted off: " + p.getOffhandItem());
             breaks(s, p);
-            s.ok("forged at " + made.getAsDouble() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
+            s.later(8, () -> QuenchRows.finishes(s, p));
             return;
         }
         final Reading r = reading(s, s.anvil());
@@ -310,8 +320,8 @@ public final class Rows {
         final int before = r.now().blows();
         s.attack(p, s.anvilPos());
         s.attack(p, s.anvilPos());
-        s.check(s.anvil().held().is(AnnealItems.PLAIN_BLADE.get()) || stored(s.anvil()).blows() == before + 1, "two presses in one tick are one blow: " + before + ", then " + Scene.at(s.anvil()));
-        if (s.anvil().held().is(AnnealItems.PLAIN_BLADE.get())) strikes(s, p, left);
+        s.check(stored(s.anvil()).blows() == before + 1, "two presses in one tick are one blow: " + before + ", then " + Scene.at(s.anvil()));
+        if (stored(s.anvil()).forged(shaping())) strikes(s, p, left);
         else s.later(8, () -> strikes(s, p, left));
     }
 
@@ -626,7 +636,7 @@ public final class Rows {
         s.check(AnnealData.ITEM.parse(JsonOps.INSTANCE, new JsonPrimitive("minecraft:air")).isError(), "a file may name air as an item");
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
-        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0, Piece.UNTOLD));
+        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0, Piece.UNTOLD, Quenched.NEVER));
         hearth.lay(AnnealItems.piece(state));
         s.later(10, () -> {
             s.use(p, s.hearthPos(), Direction.SOUTH);

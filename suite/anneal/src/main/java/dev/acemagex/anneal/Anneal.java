@@ -4,12 +4,17 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.command.AnnealCommands;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.TemperQuantity;
+import dev.acemagex.anneal.quench.PlungeLine;
+import dev.acemagex.anneal.quench.Plunges;
+import dev.acemagex.anneal.quench.QuenchStep;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnnealSounds;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.strike.StrikeStep;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.stint.api.RegisterStintEvent;
+import dev.acemagex.stint.api.StepResolvedEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -22,7 +27,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
 
 /**
- * Anneal's entry on both sides: the forge hearth, the smith's anvil and the piece worked at them, all tuned by data
+ * Anneal's entry on both sides: the forge hearth, the smith's anvil, the quench trough and the piece worked at them, all tuned by data
  * (docs/data-formats.md). Internal: other mods use {@code dev.acemagex.anneal.api} only. The client half is
  * {@code dev.acemagex.anneal.client.AnnealClient}.
  */
@@ -36,8 +41,16 @@ public final class Anneal {
         AnnealBlocks.register(modBus);
         AnnealItems.register(modBus);
         AnnealSounds.register(modBus);
-        modBus.addListener(RegisterHeddleEvent.class, AnnealData::register);
-        modBus.addListener(RegisterStintEvent.class, e -> e.stepType(StrikeStep.ID, new StrikeStep()));
+        modBus.addListener(RegisterHeddleEvent.class, e -> {
+            AnnealData.register(e);
+            e.quantity(TemperQuantity.ID, new TemperQuantity());
+        });
+        modBus.addListener(RegisterStintEvent.class, e -> {
+            e.stepType(StrikeStep.ID, new StrikeStep());
+            e.stepType(QuenchStep.ID, new QuenchStep());
+            e.tracePath(PlungeLine.ID, new PlungeLine());
+        });
+        NeoForge.EVENT_BUS.addListener(StepResolvedEvent.class, Plunges::drawn);
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, AnnealData::onReload);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> AnnealCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.LeftClickBlock.class, Anneal::struckInCreative);

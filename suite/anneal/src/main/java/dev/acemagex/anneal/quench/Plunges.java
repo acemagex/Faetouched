@@ -1,0 +1,109 @@
+package dev.acemagex.anneal.quench;
+
+import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Bath;
+import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.station.AnnealSounds;
+import dev.acemagex.anneal.station.QuenchTroughBlock;
+import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.station.TroughEntity;
+import dev.acemagex.anneal.station.Visit;
+import dev.acemagex.stint.api.StepResolvedEvent;
+import dev.acemagex.stint.api.StepState;
+import dev.acemagex.stint.api.StepView;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * A smith's visit to the trough: it begins as a forged piece is laid over the bath, and draws them a line down its side. The
+ * colour as they begin to draw sets how hard the piece gets, the line how straight. Until it is drawn nothing has changed.
+ */
+public final class Plunges {
+
+    /** The step a visit's sequence must have, of type {@link QuenchStep}; the line is an optional {@code stint:trace} before it. */
+    public static final String STEP = "quench";
+    private static final ResourceLocation TRACE = ResourceLocation.fromNamespaceAndPath("stint", "trace");
+
+    private Plunges() {
+    }
+
+    /** The piece lies over the trough: the line is drawn for this smith, or they are told what is missing (server). */
+    public static void begin(final ServerPlayer player, final TroughEntity trough) {
+        final Optional<Component> no = QuenchTroughBlock.refusal(trough);
+        if (no.isPresent()) {
+            StationBlock.say(player, no.get());
+            return;
+        }
+        final BlockPos pos = trough.getBlockPos();
+        // one left by a server that stopped has its line on the side of whoever stood there: it ends, and this smith gets their own
+        if (!Visit.holds(player, pos)) end(player, pos);
+        if (Visit.holds(player, pos) || Visit.begin(player, pos)) StationBlock.say(player, waiting(trough.reading().orElseThrow(), trough.bath().orElseThrow().rules()));
+    }
+
+    /** What its colour says of a plunge now, and what danger the piece is in: a crack more may be the last. */
+    private static Component waiting(final Reading r, final Bath bath) {
+        final MutableComponent line = switch (bath.fit(r.metal(), r.now().degrees())) {
+            case TOO_BRIGHT -> Component.translatable("anneal.quench.wait", r.hardening());
+            case RIGHT -> Component.translatable("anneal.quench.now");
+            case TOO_DULL -> Component.translatable("anneal.quench.dull").withStyle(ChatFormatting.GOLD);
+        };
+        return r.withDanger(line);
+    }
+
+    /** This smith is done here (server); nothing when the visit is not theirs. */
+    public static void end(final ServerPlayer player, final BlockPos pos) {
+        Visit.end(player, pos, STEP, QuenchStep.Act.DONE);
+    }
+
+    /** The line was drawn: the piece goes in. */
+    public static void drawn(final StepResolvedEvent e) {
+        if (!e.step().type().equals(TRACE) || e.step().state() != StepState.PASSED || e.player().isEmpty()) return;
+        final ServerPlayer smith = e.player().get();
+        final Optional<TroughEntity> trough = QuenchStep.trough(smith.serverLevel(), e.record());
+        if (trough.isEmpty()) return;
+        final BlockPos pos = trough.get().getBlockPos();
+        final Optional<Component> no = QuenchTroughBlock.refusal(trough.get());
+        if (no.isPresent()) StationBlock.say(smith, no.get());
+        else trough.get().plunge(e.step().score().orElse(0), begun(e.step(), smith.serverLevel())).ifPresent(q -> show(smith, pos, q));
+        // Stint is still resolving the line: the visit ends once it is done
+        smith.server.tell(new TickTask(smith.server.getTickCount(), () -> end(smith, pos)));
+    }
+
+    /** When the smith began to draw: a stroke that must be done in so many ticks tells it by its deadline. */
+    private static long begun(final StepView line, final ServerLevel level) {
+        return line.deadline().isPresent() && line.length().isPresent() ? line.deadline().getAsLong() - line.length().getAsLong() : level.getGameTime();
+    }
+
+    /** What a plunge sounds and looks like, and its word to the smith. */
+    private static void show(final ServerPlayer smith, final BlockPos pos, final TroughEntity.Quench q) {
+        final ServerLevel level = smith.serverLevel();
+        final double heat = q.plunged().metal().glow(q.plunged().now().degrees());
+        BuiltInRegistries.SOUND_EVENT.getOptional(q.bath().sound()).ifPresent(sound -> AnnealSounds.play(level, pos, () -> sound, 1, (float) (0.8 + 0.4 * heat)));
+        level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6 + (int) (14 * heat), 0.25, 0.05, 0.25, 0.03);
+        final Reading r = q.plunged();
+        final Reading after = new Reading(r.state(), r.work(), r.metal(), q.after());
+        final int crooked = (int) Math.round(q.after().quenched().warp() * 100);
+        switch (q.plunge()) {
+            case HARDENED -> StationBlock.say(smith, after.withDanger(Component.translatable("anneal.quench.hardened", crooked)));
+            case SOFT -> StationBlock.say(smith, after.withDanger(Component.translatable("anneal.quench.soft", r.hardening()).withStyle(ChatFormatting.GOLD)));
+            case CRACKED -> {
+                AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
+                StationBlock.say(smith, Component.translatable(after.crackingApart() ? "anneal.quench.cracked.near" : "anneal.quench.cracked", q.after().cracks(), r.work().shaping().crack().most())
+                        .withStyle(after.crackingApart() ? ChatFormatting.RED : ChatFormatting.GOLD));
+            }
+            case BROKEN -> {
+                AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, 1);
+                StationBlock.say(smith, Component.translatable("anneal.lost.broken").withStyle(ChatFormatting.RED));
+            }
+        }
+    }
+}

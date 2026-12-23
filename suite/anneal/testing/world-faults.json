@@ -9,16 +9,16 @@
       "key": "anneal_metal.air",
       "row": "anneal-cools",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
-      "from": "new Metal(air.degrees(), air.slow(), blend, bands)",
-      "to": "new Metal(air.degrees(), air.slow() * 2, blend, bands)"
+      "from": "new Metal(air.degrees(), air.slow(), blend",
+      "to": "new Metal(air.degrees(), air.slow() * 2, blend"
     },
     {
       "name": "the hearth heats nothing",
       "key": "anneal_fire.steady",
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
-      "from": "fire().map(f -> f.heating(metal, piece, blaze))",
-      "to": "fire().map(f -> metal.cooling(piece.degrees()))"
+      "from": "f.heating(metal, piece, blaze)",
+      "to": "metal.cooling(piece.degrees())"
     },
     {
       "name": "a pull drives nothing",
@@ -53,12 +53,12 @@
       "to": "new Shaping(blows * 4, chill,"
     },
     {
-      "name": "the last blow leaves the piece as it was",
+      "name": "a finished piece comes off as the piece it was",
       "key": "anneal_work.result",
       "row": "anneal-forges",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
-      "from": "new ItemStack(result.item(), result.count())",
-      "to": "held().copy()"
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "new ItemStack(work.result().item(), work.result().count())",
+      "to": "held.copy()"
     },
     {
       "name": "every press is a blow",
@@ -81,8 +81,8 @@
       "key": "anneal_work.crack",
       "row": "anneal-cracks",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
-      "from": "burn.rules(), crack.rules(), forging)",
-      "to": "burn.rules(), new Shaping.Limit(9, 3), forging)"
+      "from": "burn.rules(), crack.rules(), forging",
+      "to": "burn.rules(), new Shaping.Limit(9, 3), forging"
     },
     {
       "name": "a burnt piece leaves what a broken one does",
@@ -146,7 +146,7 @@
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak * 2, pull, most, fade, stroke))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside) -> new Fire(steady, soak * 2, pull, most, fade, stroke, beside))), \"steady\""
     },
     {
       "name": "a pull lasts twice as long as the file gives",
@@ -185,8 +185,8 @@
       "key": "anneal_work.forging",
       "row": "anneal-forges",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
-      "from": "crack.rules(), forging)",
-      "to": "crack.rules(), new Shaping.Forging(1, 1, 1, 1))"
+      "from": "crack.rules(), forging, quench)",
+      "to": "crack.rules(), new Shaping.Forging(1, 1, 1, 1), quench)"
     },
     {
       "name": "a burning piece is taken at the first word",
@@ -209,8 +209,8 @@
       "key": "anneal/the-word-goes-with-the-piece",
       "row": "anneal-crumbles",
       "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java",
-      "from": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);",
-      "to": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, UNTOLD);"
+      "from": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, told, quenched);",
+      "to": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, UNTOLD, quenched);"
     },
     {
       "name": "an emptied station sends nothing",
@@ -291,6 +291,110 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
       "from": "Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);",
       "to": "Block.popResource(level, pos, stack);"
+    },
+    {
+      "name": "a hard blade lies in the fire, not beside it",
+      "key": "anneal_fire.beside",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "beside ? f.tempering(metal, piece) : f.heating",
+      "to": "f.heating"
+    },
+    {
+      "name": "a metal's temper colours are not read",
+      "key": "anneal_metal.temper",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
+      "from": "temper.orElse(Metal.Temper.NONE)",
+      "to": "Metal.Temper.NONE"
+    },
+    {
+      "name": "a tempered blade comes off as the piece it was",
+      "key": "anneal/tempered-is-done",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "reading().filter(Reading::tempered)",
+      "to": "Optional.<Reading>empty()"
+    },
+    {
+      "name": "soft again, a blade falls into the fire",
+      "key": "anneal/soft-again-it-stays-beside",
+      "row": "anneal-temper-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "beside ? f.tempering",
+      "to": "piece.quenched().hard() ? f.tempering"
+    },
+    {
+      "name": "the trough takes any fluid",
+      "key": "anneal_bath.fluid",
+      "row": "anneal-pours",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java",
+      "from": "e -> is(fluid, id, e.getValue().fluid())",
+      "to": "e -> true"
+    },
+    {
+      "name": "a held key fills the trough and empties it in turn",
+      "key": "anneal/one-press-one-bucket",
+      "row": "anneal-pours",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "if (trough.stillHeld(player) || !may",
+      "to": "if (!may"
+    },
+    {
+      "name": "a bath hardens half as hard as its file says",
+      "key": "anneal_bath.hardness",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/BathFile.java",
+      "from": "new Bath(hardness, forgives, to)",
+      "to": "new Bath(hardness / 2, forgives, to)"
+    },
+    {
+      "name": "every bath forgives, whatever its file says",
+      "key": "anneal_bath.forgives",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/BathFile.java",
+      "from": "new Bath(hardness, forgives, to)",
+      "to": "new Bath(hardness, 60, to)"
+    },
+    {
+      "name": "a piece comes out of the bath as warm as the air",
+      "key": "anneal_bath.to",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/BathFile.java",
+      "from": "new Bath(hardness, forgives, to)",
+      "to": "new Bath(hardness, forgives, 20)"
+    },
+    {
+      "name": "warp takes nothing from the score, whatever the file says",
+      "key": "anneal_work.quench",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
+      "from": "crack.rules(), forging, quench)",
+      "to": "crack.rules(), forging, quench.map(q -> new Shaping.Quench(q.soft(), 0)))"
+    },
+    {
+      "name": "the colour at the end of the stroke counts",
+      "key": "anneal/the-colour-as-the-stroke-begins",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java",
+      "from": "readingAt(Math.min(pressed, now()))",
+      "to": "readingAt(now())"
+    },
+    {
+      "name": "a smith who logs out leaves the visit behind",
+      "key": "anneal/a-plunge-cut-off-changes-nothing",
+      "row": "anneal-trough-visit",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java",
+      "from": "    public void left(final StepContext<Unit, Unit> ctx) {\n        ctx.passUnscored();",
+      "to": "    public void left(final StepContext<Unit, Unit> ctx) {"
+    },
+    {
+      "name": "a visit begins at an empty trough",
+      "key": "anneal/a-plunge-cut-off-changes-nothing",
+      "row": "anneal-trough-visit",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "if (trough.bath().isEmpty()) return Optional.of(",
+      "to": "if (false) return Optional.of("
     }
   ]
 }

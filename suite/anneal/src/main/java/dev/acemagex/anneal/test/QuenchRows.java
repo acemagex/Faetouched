@@ -1,0 +1,230 @@
+package dev.acemagex.anneal.test;
+
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceState;
+import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.station.HearthEntity;
+import dev.acemagex.anneal.station.TroughEntity;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+/** The rows of the quench and tempering, beside {@link Rows}. */
+final class QuenchRows {
+
+    private QuenchRows() {
+    }
+
+    static void register(final Map<String, Consumer<Scene>> rows) {
+        rows.put("pours", QuenchRows::pours);
+        rows.put("plunges", QuenchRows::plunges);
+        rows.put("trough-visit", QuenchRows::troughVisit);
+        rows.put("tempers", QuenchRows::tempers);
+        rows.put("temper-gone", QuenchRows::temperGone);
+    }
+
+    /** A forged blade, soft and at a heat. */
+    static ItemStack forged(final Scene s, final double degrees, final int cracks) {
+        return quenched(s, degrees, cracks, Quenched.NEVER);
+    }
+
+    private static ItemStack quenched(final Scene s, final double degrees, final int cracks, final Quenched quenched) {
+        return AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(degrees, s.level.getGameTime(), 0, 2, false, 18, cracks, Piece.UNTOLD, quenched)));
+    }
+
+    /** A bucket fills the trough and empties it, one a press however long the key is held, and only with what something is quenched in. */
+    private static void pours(final Scene s) {
+        final TroughEntity trough = s.trough();
+        final FakePlayer p = s.smith("anneal_a");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+        s.use(p, s.troughPos(), Direction.UP);
+        s.check(trough.fluid().isEmpty() && p.getMainHandItem().is(Items.LAVA_BUCKET), "the trough took lava: " + trough.fluid());
+        s.later(8, () -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+            s.use(p, s.troughPos(), Direction.SOUTH);
+            s.check(trough.fluid().is(Fluids.WATER) && trough.fluid().getAmount() == 1000 && p.getMainHandItem().is(Items.BUCKET), "a bucket of water did not go in: " + trough.fluid() + ", " + p.getMainHandItem());
+            s.later(4, () -> {
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(!trough.fluid().isEmpty(), "the key held on took the water out again");
+                s.later(8, () -> {
+                    s.use(p, s.troughPos(), Direction.SOUTH);
+                    s.check(trough.fluid().isEmpty() && p.getMainHandItem().is(Items.WATER_BUCKET), "the water did not come out: " + trough.fluid() + ", " + p.getMainHandItem());
+                    s.ok("");
+                });
+            });
+        });
+    }
+
+    private static TroughEntity filled(final Scene s) {
+        s.trough().fill(new FluidStack(Fluids.WATER, 1000));
+        return s.trough();
+    }
+
+    /** Lays a forged piece over the water and plunges it at once. */
+    private static TroughEntity.Quench plunged(final Scene s, final double degrees, final int cracks, final double straight) {
+        final TroughEntity trough = filled(s);
+        trough.clear();
+        trough.lay(forged(s, degrees, cracks));
+        return trough.plunge(straight, s.level.getGameTime()).orElseThrow();
+    }
+
+    /** What the colour makes of a plunge into water, by the numbers of the shipped files; the colour that counts is the one it had as the smith began. */
+    private static void plunges(final Scene s) {
+        final TroughEntity.Quench cherry = plunged(s, 815, 1, 0.9);
+        s.check(cherry.plunge() == Piece.Plunge.HARDENED && cherry.after().quenched().hardness() == 1 && cherry.after().cracks() == 1, "at cherry: " + cherry);
+        s.near(60, cherry.after().degrees(), 1e-6, "out of the water");
+        s.near(0.1, cherry.after().quenched().warp(), 1e-6, "the warp of a line drawn nine tenths straight");
+        s.near(0.3 * 0.9, Rows.shaping().score(cherry.after()) - Rows.shaping().score(plunged(s, 815, 1, 0).after()), 1e-6, "what nine tenths more warp take from the score");
+        final TroughEntity.Quench dull = plunged(s, 770, 0, 1);
+        s.check(dull.plunge() == Piece.Plunge.SOFT && !Rows.stored(s.trough()).quenched().hard() && dull.after().cracks() == 0, "under cherry: " + dull);
+        final TroughEntity.Quench bright = plunged(s, 900, 1, 1);
+        s.check(bright.plunge() == Piece.Plunge.CRACKED && Rows.stored(s.trough()).quenched().hard() && Rows.stored(s.trough()).cracks() == 2, "over cherry: " + bright);
+        final TroughEntity.Quench broken = plunged(s, 900, Rows.shaping().crack().most() - 1, 1);
+        s.check(broken.plunge() == Piece.Plunge.BROKEN && s.trough().held().isEmpty() && s.dropped(Items.IRON_NUGGET) > 0, "with a crack left to its limit: " + broken);
+        s.sweep();
+        s.trough().lay(forged(s, 781, 0));
+        final long begun = s.level.getGameTime();
+        s.later(10, () -> {
+            s.check(!Rows.reading(s, s.trough()).band().hardens(), "it kept its cherry for half a second: " + Scene.at(s.trough()));
+            s.check(s.trough().plunge(1, begun).orElseThrow().plunge() == Piece.Plunge.HARDENED, "the colour at the end of the stroke counted: " + Scene.at(s.trough()));
+            s.ok("");
+        });
+    }
+
+    /** A visit begins as a forged piece lies over a bath, and only then; whatever ends it before the line is drawn leaves the piece as it was. */
+    private static void troughVisit(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        s.trough();
+        p.setItemInHand(InteractionHand.OFF_HAND, forged(s, 1000, 2));
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(!s.trough().held().isEmpty() && !s.visited(s.troughPos()), "a visit began at an empty trough");
+        s.later(8, () -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+            s.use(p, s.troughPos(), Direction.SOUTH);
+            s.check(s.visited(s.troughPos()), "no visit began with the water poured in: " + Scene.at(s.trough()));
+            s.later(8, () -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                s.use(p, s.troughPos(), Direction.UP);
+                s.check(!s.visited(s.troughPos()) && untouched(p.getOffhandItem()), "lifted off, the visit went on or the piece changed: " + p.getOffhandItem());
+                s.later(8, () -> {
+                    s.use(p, s.troughPos(), Direction.SOUTH);
+                    s.check(s.visited(s.troughPos()), "no visit began as the piece was laid down");
+                    final FakePlayer other = s.smith("anneal_b");
+                    s.use(other, s.troughPos(), Direction.UP);
+                    s.check(!s.trough().held().isEmpty(), "another smith took the piece");
+                    NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
+                    s.later(5, () -> {
+                        s.check(!s.visited(s.troughPos()) && untouched(s.trough().held()), "logged out, the visit went on or the piece changed: " + Scene.at(s.trough()));
+                        s.use(other, s.troughPos(), Direction.NORTH);
+                        s.check(s.visited(s.troughPos()), "another smith could not go on");
+                        s.attack(other, s.troughPos());
+                        s.check(!s.visited(s.troughPos()) && other.gameMode.destroyBlock(s.troughPos()), "the trough could not be broken after the visit");
+                        s.check(s.dropped(AnnealItems.PIECE.get()) == 1, "the piece did not fall from the broken trough");
+                        s.ok("");
+                    });
+                });
+            });
+        });
+    }
+
+    private static boolean untouched(final ItemStack stack) {
+        final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
+        return state != null && state.piece().quenched().equals(Quenched.NEVER) && state.piece().cracks() == 2 && state.piece().blows() == 18;
+    }
+
+    /** The rest of the way for a forged blade in the off hand: heated, quenched at cherry, tempered to straw and lifted off as what it is. */
+    static void finishes(final Scene s, final FakePlayer p) {
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        s.until(400, () -> Rows.reading(s, s.hearth()).now().degrees() > 870, "a colour over cherry", () -> {
+            s.use(p, s.hearthPos(), Direction.UP);
+            s.later(8, () -> {
+                filled(s);
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
+                s.until(200, () -> Rows.reading(s, s.trough()).band().hardens(), "cherry over the trough", () -> {
+                    s.check(s.trough().plunge(0.95, s.level.getGameTime()).orElseThrow().plunge() == Piece.Plunge.HARDENED, "it did not harden: " + Scene.at(s.trough()));
+                    s.use(p, s.troughPos(), Direction.UP);
+                    s.check(!s.visited(s.troughPos()) && p.getOffhandItem().is(AnnealItems.PIECE.get()), "the hard piece was not lifted off: " + p.getOffhandItem());
+                    s.later(8, () -> {
+                        s.use(p, s.hearthPos(), Direction.SOUTH);
+                        s.until(400, () -> Rows.reading(s, s.hearth()).tempered(), "straw", () -> {
+                            s.use(p, s.hearthPos(), Direction.UP);
+                            s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.hearth().held().isEmpty(), "no blade was lifted off: " + p.getOffhandItem());
+                            s.check(Rows.score() >= 0.8, "the made notice carried " + Rows.score());
+                            final boolean qualia = ModList.get().isLoaded("qualia");
+                            final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
+                            s.check(!qualia || saved.contains("anneal:forging"), "the blade carries no Forging: " + saved);
+                            s.ok("forged at " + Rows.score() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** A hard blade by the fire warms as the file says, whatever the bellows do; lifted off too soon it is what it was, at a temper colour it is done. */
+    private static void tempers(final Scene s) {
+        final HearthEntity hearth = s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        Rows.nothingMade();
+        p.setItemInHand(InteractionHand.OFF_HAND, quenched(s, 60, 0, new Quenched(0.1, 1, 60)));
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        final long from = s.level.getGameTime();
+        final double start = Rows.stored(hearth).degrees();
+        s.later(20, () -> {
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.check(hearth.extra() > 0, "the bellows did not blow");
+            s.later(60, () -> {
+                // the numbers the shipped file gives, not read from it
+                s.near(900 + (start - 900) * Math.exp(-(s.level.getGameTime() - from) / 850.0), Rows.reading(s, hearth).now().degrees(), 1e-6, "beside the fire");
+                s.use(p, s.hearthPos(), Direction.UP);
+                final Reading early = Reading.inAir(AnnealData.server(), p.getOffhandItem(), s.level.getGameTime()).orElseThrow();
+                s.check(early.now().quenched().hard() && !early.tempered() && !Rows.somethingMade(), "lifted before straw it was not as it was: " + early.now());
+                s.later(8, () -> {
+                    s.use(p, s.hearthPos(), Direction.SOUTH);
+                    s.until(400, () -> Rows.reading(s, hearth).temper() == 1, "bronze", () -> {
+                        s.use(p, s.hearthPos(), Direction.UP);
+                        s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && hearth.held().isEmpty(), "at bronze it was not lifted off as a blade: " + p.getOffhandItem());
+                        s.near(0.97, Rows.score(), 1e-6, "a warp of a tenth takes three hundredths");
+                        final boolean qualia = ModList.get().isLoaded("qualia");
+                        final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
+                        s.check(!qualia || saved.contains("\"anneal:temper\":2"), "the blade does not carry bronze: " + saved);
+                        s.ok(qualia ? "" : "Qualia is not here, so its Temper was not looked for");
+                    });
+                });
+            });
+        });
+    }
+
+    /** Past blue the hardness is gone: nothing is made of it, a pull does not throw it into the fire, and it wants the quench again. */
+    private static void temperGone(final Scene s) {
+        final HearthEntity hearth = s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        Rows.nothingMade();
+        hearth.lay(quenched(s, 300, 1, new Quenched(0.2, 1, 300)));
+        s.check(Rows.reading(s, hearth).tempered(), "at 300 degrees it is blue: " + Scene.at(hearth));
+        s.until(80, () -> !Rows.reading(s, hearth).now().quenched().hard(), "the hardness to go", () -> {
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            final double at = Rows.reading(s, hearth).now().degrees();
+            s.later(20, () -> {
+                s.near(900 + (at - 900) * Math.exp(-20 / 850.0), Rows.reading(s, hearth).now().degrees(), 1e-6, "soft again it lies where it lay");
+                s.use(p, s.hearthPos(), Direction.UP);
+                final Piece now = p.getOffhandItem().get(AnnealItems.PIECE_STATE.get()).piece();
+                s.check(!Rows.somethingMade() && now.quenched().equals(new Quenched(0.2, 0, 0)) && now.cracks() == 1 && now.blows() == 18, "it is not as it was, soft: " + now);
+                s.ok("");
+            });
+        });
+    }
+}

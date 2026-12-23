@@ -2,6 +2,7 @@ package dev.acemagex.anneal.command;
 
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
 import java.util.Locale;
@@ -38,9 +39,16 @@ public final class Describe {
     }
 
     public static String piece(final Reading r) {
-        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f",
+        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f%s",
                 r.state().work(), r.now().degrees(), r.band().name(), r.metal().colour(r.now().degrees()), r.metal().glow(r.now().degrees()),
                 r.now().blows(), r.work().shaping().blows(), r.now().heats(), r.now().cracks(), r.work().shaping().crack().most(),
-                r.now().burnt(), r.work().shaping().burn().most(), r.work().shaping().score(r.now()));
+                r.now().burnt(), r.work().shaping().burn().most(), r.work().shaping().score(r.now()), quenched(r));
+    }
+
+    /** Nothing for a piece that was never in a bath. */
+    private static String quenched(final Reading r) {
+        final Quenched q = r.now().quenched();
+        if (q.equals(Quenched.NEVER)) return "";
+        return String.format(Locale.ROOT, ", hard %.2f, warp %.2f, temper %s", q.hardness(), q.warp(), r.temper() < 0 ? "none" : r.metal().temper().colours().get(r.temper()).name());
     }
 }
