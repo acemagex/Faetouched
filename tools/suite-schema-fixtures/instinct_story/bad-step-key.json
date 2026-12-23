@@ -1,0 +1,9 @@
+{
+  "tree": "x.tree.json",
+  "steps": [
+    {
+      "at": 1,
+      "expects": "a"
+    }
+  ]
+}

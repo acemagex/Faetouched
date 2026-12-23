@@ -1,0 +1,13 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "An offer that is gone again the next tick, the land having changed: nothing is begun, and it runs on.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 35, "facts": { "ahead": "round" }, "expect": "hunt.jog" },
+  { "at": 36, "facts": { "ahead": "open" }, "expect": "hunt.jog" },
+  { "at": 45, "expect": "hunt.sprint" }
+ ],
+ "end": 50
+}

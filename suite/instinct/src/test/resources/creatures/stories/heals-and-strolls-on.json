@@ -1,0 +1,9 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Healed, it stands and strolls as before.",
+ "steps": [
+  { "at": 5, "facts": { "health": 0.9, "empty_for": 300 }, "expect": "calm.mend" },
+  { "at": 30, "facts": { "health": 1 }, "expect": "calm.stand" }
+ ],
+ "end": 32
+}
