@@ -31,6 +31,8 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
+`effluvia`, `instinct`, `handandhearth` and `haftandhelm` exist in `suite/` as empty, loading shells, marked `notInstalled` in `tools/suite.js`. A new mod starts with `node tools/suite-new.js` ([suite README](../../../suite/README.md), "Adding a Mod or Command").
+
 | Doc | Kind | Scope |
 |---|---|---|
 | [Effluvia (Phase 3a)](effluvia.md) | proposal | Planned Java gas engine (`effluvia`), per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision, open host-block gaslogging |

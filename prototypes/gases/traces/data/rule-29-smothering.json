@@ -1,0 +1,99 @@
+[
+{
+  "id": "smothering/fire",
+  "about": "carbon_dioxide (8) beside minecraft:fire",
+  "seed": 100,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:fire","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 carbon_dioxide:8"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"smothering":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":7,"updates":1,"draws":3,"set":["2 2 2 carbon_dioxide:7","3 2 2 carbon_dioxide:1"]},
+    {"n":13,"updates":2,"draws":6,"set":["2 2 2 carbon_dioxide:6","3 2 2 carbon_dioxide:2"]},
+    {"n":19,"updates":1,"draws":3,"set":["2 2 2 carbon_dioxide:5","3 2 2 carbon_dioxide:3"]},
+    {"n":25,"updates":2,"draws":6,"set":["2 2 2 carbon_dioxide:4","3 2 2 carbon_dioxide:4"]},
+    {"n":31,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":31,"queued":0,"draws":22,"gas":{"carbon_dioxide":8},"cells":["2 2 2 carbon_dioxide:4","3 2 2 carbon_dioxide:4"],"blocks":[]}
+},
+{
+  "id": "smothering/fire-from-3",
+  "about": "an odd number of layers",
+  "seed": 101,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:fire","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 carbon_dioxide:3"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"smothering":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":7,"updates":1,"draws":3,"set":["2 2 2 carbon_dioxide:2","3 2 2 carbon_dioxide:1"]},
+    {"n":13,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":13,"queued":0,"draws":10,"gas":{"carbon_dioxide":3},"cells":["2 2 2 carbon_dioxide:2","3 2 2 carbon_dioxide:1"],"blocks":[]}
+},
+{
+  "id": "smothering/fire-from-5",
+  "about": "an odd number of layers",
+  "seed": 102,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:fire","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 carbon_dioxide:5"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"smothering":1},
+  "record": [
+    {"n":1,"updates":1,"draws":4},
+    {"n":11,"updates":1,"draws":4},
+    {"n":21,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":27,"updates":1,"draws":3,"set":["2 2 2 carbon_dioxide:4","3 2 2 carbon_dioxide:1"]},
+    {"n":33,"updates":2,"draws":6,"set":["2 2 2 carbon_dioxide:3","3 2 2 carbon_dioxide:2"]},
+    {"n":39,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":39,"queued":0,"draws":21,"gas":{"carbon_dioxide":5},"cells":["2 2 2 carbon_dioxide:3","3 2 2 carbon_dioxide:2"],"blocks":[]}
+},
+{
+  "id": "smothering/room-1",
+  "about": "a sealed 5x4x5 room with 20 layers of carbon_dioxide and minecraft:fire in the middle",
+  "seed": 7001,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone","3 2 3 3 2 3 minecraft:fire"],"gas":[]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 carbon_dioxide 20"],
+  "rules": {"smothering":1},
+  "record": [
+    {"n":1,"updates":3,"draws":18,"set":["2 1 1 carbon_dioxide:3","1 1 2 carbon_dioxide:1","2 1 2 carbon_dioxide:7","3 1 2 carbon_dioxide:8","2 1 3 carbon_dioxide:1"]},
+    {"n":7,"updates":5,"draws":39,"set":["1 1 1 carbon_dioxide:1","2 1 1 carbon_dioxide:2","3 1 1 carbon_dioxide:2","2 1 2 carbon_dioxide:4","3 1 2 carbon_dioxide:6","4 1 2 carbon_dioxide:1","1 1 3 carbon_dioxide:1","3 1 3 carbon_dioxide:1"]},
+    {"n":13,"updates":10,"draws":74,"set":["1 1 1 carbon_dioxide:2","4 1 1 carbon_dioxide:1","2 1 2 carbon_dioxide:2","3 1 2 carbon_dioxide:3","4 1 3 carbon_dioxide:1","2 1 4 carbon_dioxide:1","3 1 4 carbon_dioxide:1"]},
+    {"n":19,"updates":13,"draws":92,"fired":["smothering 3 1 3"],"set":["3 1 2 carbon_dioxide:2","5 1 2 carbon_dioxide:1","3 2 3 minecraft:air"],"events":["3 1 3 minecraft:block_activate"]},
+    {"n":20,"updates":3,"draws":24},
+    {"n":25,"updates":7,"draws":51}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":298,"gas":{"carbon_dioxide":20},"cells":["1 1 1 carbon_dioxide:2","2 1 1 carbon_dioxide:2","3 1 1 carbon_dioxide:2","4 1 1 carbon_dioxide:1","1 1 2 carbon_dioxide:1","2 1 2 carbon_dioxide:2","3 1 2 carbon_dioxide:2","4 1 2 carbon_dioxide:1","5 1 2 carbon_dioxide:1","1 1 3 carbon_dioxide:1","2 1 3 carbon_dioxide:1","3 1 3 carbon_dioxide:1","4 1 3 carbon_dioxide:1","2 1 4 carbon_dioxide:1","3 1 4 carbon_dioxide:1"],"blocks":[]}
+},
+{
+  "id": "smothering/room-2",
+  "about": "a sealed 5x4x5 room with 20 layers of carbon_dioxide and minecraft:fire in the middle",
+  "seed": 7002,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone","3 2 3 3 2 3 minecraft:fire"],"gas":[]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 carbon_dioxide 20"],
+  "rules": {"smothering":1},
+  "record": [
+    {"n":1,"updates":3,"draws":15,"set":["2 1 1 carbon_dioxide:5","1 1 2 carbon_dioxide:1","2 1 2 carbon_dioxide:5","3 1 2 carbon_dioxide:8","2 1 3 carbon_dioxide:1"]},
+    {"n":7,"updates":5,"draws":39,"set":["1 1 1 carbon_dioxide:2","2 1 1 carbon_dioxide:2","3 1 1 carbon_dioxide:2","2 1 2 carbon_dioxide:4","3 1 2 carbon_dioxide:5","4 1 2 carbon_dioxide:1","3 1 3 carbon_dioxide:1","2 1 4 carbon_dioxide:1"]},
+    {"n":13,"updates":10,"draws":68,"fired":["smothering 3 1 3"],"set":["4 1 1 carbon_dioxide:1","1 1 2 carbon_dioxide:2","2 1 2 carbon_dioxide:2","3 1 2 carbon_dioxide:2","5 1 2 carbon_dioxide:1","1 1 3 carbon_dioxide:1","3 1 3 carbon_dioxide:2","3 2 3 minecraft:air"],"events":["3 1 3 minecraft:block_activate"]},
+    {"n":19,"updates":9,"draws":69,"set":["3 1 3 carbon_dioxide:1","4 1 3 carbon_dioxide:1"]},
+    {"n":20,"updates":1,"draws":6},
+    {"n":25,"updates":6,"draws":51}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":248,"gas":{"carbon_dioxide":20},"cells":["1 1 1 carbon_dioxide:2","2 1 1 carbon_dioxide:2","3 1 1 carbon_dioxide:2","4 1 1 carbon_dioxide:1","1 1 2 carbon_dioxide:2","2 1 2 carbon_dioxide:2","3 1 2 carbon_dioxide:2","4 1 2 carbon_dioxide:1","5 1 2 carbon_dioxide:1","1 1 3 carbon_dioxide:1","2 1 3 carbon_dioxide:1","3 1 3 carbon_dioxide:1","4 1 3 carbon_dioxide:1","2 1 4 carbon_dioxide:1"],"blocks":[]}
+}
+]

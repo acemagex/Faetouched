@@ -1,0 +1,162 @@
+[
+{
+  "id": "annihilation/hydrogen",
+  "about": "chlorine (8) beside hydrogen",
+  "seed": 100,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 chlorine:8","3 2 2 hydrogen:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"annihilation":8},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:7","3 2 2 hydrogen:7"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":4,"updates":2,"draws":5,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:6","3 2 2 hydrogen:6"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":7,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:5","3 2 2 hydrogen:5"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":10,"updates":1,"draws":4},
+    {"n":14,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:4","3 2 2 hydrogen:4"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":17,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:3","3 2 2 hydrogen:3"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":20,"updates":2,"draws":2,"fired":["annihilation 2 2 2","annihilation 2 2 2"],"set":["2 2 2 chlorine:1","3 2 2 hydrogen:1"],"events":["2 2 2 minecraft:fluid_pickup","2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8","2 2 2 minecraft:smoke 8"]},
+    {"n":23,"updates":2,"draws":5,"fired":["annihilation 2 2 2"],"set":["2 2 2 minecraft:air","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":33,"updates":1}
+  ],
+  "end": {"ticks":33,"queued":0,"draws":20,"gas":{},"cells":[],"blocks":[]}
+},
+{
+  "id": "annihilation/hydrogen-woken-by-partner",
+  "about": "only the partner gas is woken, so the rule is reached from its side",
+  "seed": 101,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 chlorine:8","3 2 2 hydrogen:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 3 2 2"],
+  "rules": {"annihilation":8},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:7","3 2 2 hydrogen:7"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":4,"updates":2,"draws":8},
+    {"n":14,"updates":2,"draws":2,"fired":["annihilation 2 2 2","annihilation 2 2 2"],"set":["2 2 2 chlorine:5","3 2 2 hydrogen:5"],"events":["2 2 2 minecraft:fluid_pickup","2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8","2 2 2 minecraft:smoke 8"]},
+    {"n":17,"updates":2,"draws":5,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:4","3 2 2 hydrogen:4"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":20,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:3","3 2 2 hydrogen:3"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":23,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:2","3 2 2 hydrogen:2"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":26,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:1","3 2 2 hydrogen:1"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":27,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 minecraft:air","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":29,"updates":1}
+  ],
+  "end": {"ticks":29,"queued":0,"draws":20,"gas":{},"cells":[],"blocks":[]}
+},
+{
+  "id": "annihilation/hydrogen-1-layer",
+  "about": "a partner of one layer, less than some rules take",
+  "seed": 102,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 chlorine:8","3 2 2 hydrogen:1"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {"annihilation":1},
+  "record": [
+    {"n":1,"updates":2,"draws":8},
+    {"n":11,"updates":2,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:7","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":14,"updates":1,"draws":3,"set":["2 2 2 chlorine:6","3 2 2 chlorine:1"]},
+    {"n":17,"updates":2,"draws":6,"set":["2 2 2 chlorine:5","3 2 2 chlorine:2"]},
+    {"n":20,"updates":1,"draws":3,"set":["2 2 2 chlorine:4","3 2 2 chlorine:3"]},
+    {"n":23,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":23,"queued":0,"draws":27,"gas":{"chlorine":7},"cells":["2 2 2 chlorine:4","3 2 2 chlorine:3"],"blocks":[]}
+},
+{
+  "id": "annihilation/hydrogen-from-3",
+  "about": "an odd number of layers",
+  "seed": 103,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 chlorine:3","3 2 2 hydrogen:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"annihilation":3},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:2","3 2 2 hydrogen:7"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":4,"updates":2,"draws":5,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:1","3 2 2 hydrogen:6"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":7,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 minecraft:air","3 2 2 hydrogen:5"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":10,"updates":1,"draws":3,"set":["2 2 2 hydrogen:1","3 2 2 hydrogen:4"]},
+    {"n":13,"updates":1,"draws":3,"set":["2 2 2 hydrogen:2","3 2 2 hydrogen:3"]},
+    {"n":14,"updates":1,"draws":3},
+    {"n":16,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":16,"queued":0,"draws":19,"gas":{"hydrogen":5},"cells":["2 2 2 hydrogen:2","3 2 2 hydrogen:3"],"blocks":[]}
+},
+{
+  "id": "annihilation/hydrogen-from-5",
+  "about": "an odd number of layers",
+  "seed": 104,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 chlorine:5","3 2 2 hydrogen:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"annihilation":5},
+  "record": [
+    {"n":1,"updates":1,"draws":4},
+    {"n":11,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:4","3 2 2 hydrogen:7"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":14,"updates":2,"draws":5,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:3","3 2 2 hydrogen:6"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":17,"updates":1,"draws":4},
+    {"n":24,"updates":1,"draws":4},
+    {"n":27,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:2","3 2 2 hydrogen:5"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":30,"updates":1,"draws":4},
+    {"n":34,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 chlorine:1","3 2 2 hydrogen:4"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":37,"updates":1,"draws":4},
+    {"n":40,"updates":1,"draws":4},
+    {"n":47,"updates":1,"draws":4},
+    {"n":50,"updates":1,"draws":4},
+    {"n":57,"updates":1,"draws":1,"fired":["annihilation 2 2 2"],"set":["2 2 2 minecraft:air","3 2 2 hydrogen:3"],"events":["2 2 2 minecraft:fluid_pickup"],"particles":["2 2 2 minecraft:smoke 8"]},
+    {"n":60,"updates":2,"draws":3,"set":["2 2 2 hydrogen:1","3 2 2 hydrogen:2"]},
+    {"n":63,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":63,"queued":0,"draws":50,"gas":{"hydrogen":3},"cells":["2 2 2 hydrogen:1","3 2 2 hydrogen:2"],"blocks":[]}
+},
+{
+  "id": "annihilation/room-1",
+  "about": "a sealed 5x4x5 room with 20 layers of chlorine and 20 of hydrogen",
+  "seed": 7001,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 chlorine 20","1 0 add 4 3 4 hydrogen 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":37,"set":["2 1 1 chlorine:5","1 1 2 chlorine:1","2 1 2 chlorine:5","3 1 2 chlorine:8","2 1 3 chlorine:1","3 4 3 hydrogen:4","4 4 3 hydrogen:8","3 4 4 hydrogen:1","4 4 4 hydrogen:5","5 4 4 hydrogen:1","4 4 5 hydrogen:1"]},
+    {"n":4,"updates":11,"draws":87,"set":["1 1 1 chlorine:2","2 1 1 chlorine:3","3 1 1 chlorine:2","2 1 2 chlorine:3","3 1 2 chlorine:5","4 1 2 chlorine:1","3 1 3 chlorine:1","2 1 4 chlorine:1","3 4 2 hydrogen:1","4 4 2 hydrogen:1","2 4 3 hydrogen:1","3 4 3 hydrogen:2","4 4 3 hydrogen:5","5 4 3 hydrogen:1","2 4 4 hydrogen:1","4 4 4 hydrogen:3","5 4 4 hydrogen:2","5 4 5 hydrogen:1"]},
+    {"n":7,"updates":22,"draws":170,"set":["4 1 1 chlorine:1","2 1 2 chlorine:2","3 1 2 chlorine:2","1 1 3 chlorine:1","4 1 3 chlorine:1","3 1 4 chlorine:1","4 4 1 hydrogen:1","5 4 2 hydrogen:1","4 4 3 hydrogen:2","3 4 4 hydrogen:2","4 4 4 hydrogen:2","3 4 5 hydrogen:1"]},
+    {"n":8,"updates":3,"draws":24},
+    {"n":10,"updates":23,"draws":177},
+    {"n":11,"updates":16,"draws":120},
+    {"n":12,"updates":9,"draws":69},
+    {"n":13,"updates":2,"draws":18}
+  ],
+  "end": {"ticks":13,"queued":0,"draws":702,"gas":{"chlorine":20,"hydrogen":20},"cells":["1 1 1 chlorine:2","2 1 1 chlorine:3","3 1 1 chlorine:2","4 1 1 chlorine:1","1 1 2 chlorine:1","2 1 2 chlorine:2","3 1 2 chlorine:2","4 1 2 chlorine:1","1 1 3 chlorine:1","2 1 3 chlorine:1","3 1 3 chlorine:1","4 1 3 chlorine:1","2 1 4 chlorine:1","3 1 4 chlorine:1","4 4 1 hydrogen:1","3 4 2 hydrogen:1","4 4 2 hydrogen:1","5 4 2 hydrogen:1","2 4 3 hydrogen:1","3 4 3 hydrogen:2","4 4 3 hydrogen:2","5 4 3 hydrogen:1","2 4 4 hydrogen:1","3 4 4 hydrogen:2","4 4 4 hydrogen:2","5 4 4 hydrogen:2","3 4 5 hydrogen:1","4 4 5 hydrogen:1","5 4 5 hydrogen:1"],"blocks":[]}
+},
+{
+  "id": "annihilation/room-2",
+  "about": "a sealed 5x4x5 room with 20 layers of chlorine and 20 of hydrogen",
+  "seed": 7002,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 chlorine 20","1 0 add 4 3 4 hydrogen 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":38,"set":["2 1 1 chlorine:5","1 1 2 chlorine:1","2 1 2 chlorine:5","3 1 2 chlorine:8","2 1 3 chlorine:1","4 4 3 hydrogen:3","5 4 3 hydrogen:2","3 4 4 hydrogen:1","4 4 4 hydrogen:5","5 4 4 hydrogen:1","4 4 5 hydrogen:8"]},
+    {"n":4,"updates":11,"draws":84,"set":["1 1 1 chlorine:2","2 1 1 chlorine:3","3 1 1 chlorine:2","2 1 2 chlorine:3","3 1 2 chlorine:5","4 1 2 chlorine:1","1 1 3 chlorine:1","3 1 3 chlorine:1","4 4 2 hydrogen:1","5 4 2 hydrogen:1","3 4 3 hydrogen:1","4 4 3 hydrogen:2","5 4 3 hydrogen:1","2 4 4 hydrogen:1","4 4 4 hydrogen:2","5 4 4 hydrogen:2","3 4 5 hydrogen:1","4 4 5 hydrogen:6","5 4 5 hydrogen:1"]},
+    {"n":7,"updates":22,"draws":161,"set":["4 1 1 chlorine:2","2 1 2 chlorine:2","3 1 2 chlorine:2","4 1 3 chlorine:1","2 1 4 chlorine:1","3 4 4 hydrogen:2","2 4 5 hydrogen:1","4 4 5 hydrogen:3","5 4 5 hydrogen:2"]},
+    {"n":8,"updates":6,"draws":45},
+    {"n":10,"updates":15,"draws":112,"set":["4 1 1 chlorine:1","5 1 1 chlorine:1","3 4 5 hydrogen:2","4 4 5 hydrogen:2"]},
+    {"n":11,"updates":6,"draws":40},
+    {"n":13,"updates":11,"draws":77},
+    {"n":14,"updates":4,"draws":33}
+  ],
+  "end": {"ticks":14,"queued":0,"draws":590,"gas":{"chlorine":20,"hydrogen":20},"cells":["1 1 1 chlorine:2","2 1 1 chlorine:3","3 1 1 chlorine:2","4 1 1 chlorine:1","5 1 1 chlorine:1","1 1 2 chlorine:1","2 1 2 chlorine:2","3 1 2 chlorine:2","4 1 2 chlorine:1","1 1 3 chlorine:1","2 1 3 chlorine:1","3 1 3 chlorine:1","4 1 3 chlorine:1","2 1 4 chlorine:1","4 4 2 hydrogen:1","5 4 2 hydrogen:1","3 4 3 hydrogen:1","4 4 3 hydrogen:2","5 4 3 hydrogen:1","2 4 4 hydrogen:1","3 4 4 hydrogen:2","4 4 4 hydrogen:2","5 4 4 hydrogen:2","2 4 5 hydrogen:1","3 4 5 hydrogen:2","4 4 5 hydrogen:2","5 4 5 hydrogen:2"],"blocks":[]}
+}
+]
