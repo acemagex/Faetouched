@@ -328,11 +328,12 @@ cp.spawnSync = (cmd, args, o) => {
 
   await test('whole: one line when it holds everything, one when it lets go; its command runs in between and gives the exit code', async () => {
     const scratch = tmp();
-    const code = `const fs=require('fs');const n=fs.readdirSync(process.argv[1]).filter(f=>/(lock|build)\\.json$/.test(f)).length;require(process.argv[2]).withBuildSlot('b',a=>console.log('SLOTS '+n+' build args '+a),{scratch:process.argv[3],freemem:()=>20,totalmem:()=>31});process.exit(7)`;
+    const code = `console.log('OLDER COPIES BUILD UNDER '+process.env.FAETOUCHED_BUILD_SLOT);const fs=require('fs');const n=fs.readdirSync(process.argv[1]).filter(f=>/(lock|build)\\.json$/.test(f)).length;require(process.argv[2]).withBuildSlot('b',a=>console.log('SLOTS '+n+' build args '+a),{scratch:process.argv[3],freemem:()=>20,totalmem:()=>31});process.exit(7)`;
     const c = start(scratch, ['--what', 'a test', '--minutes', '1', '--', process.execPath, '-e', code, path.join(scratch, 'slots'), path.join(__dirname, 'headless-slots.js'), scratch]);
     assert.strictEqual(await c.done, 7, c.text);
     once(c.text, /WHOLE COMPUTER HELD since .* for up to 1 min: a test/g);
     once(c.text, /WHOLE COMPUTER LET GO after .* its command ended \(exit code 7\)/g);
+    assert.match(c.text, /OLDER COPIES BUILD UNDER whole/);
     assert.match(c.text, /HELD[^]*SLOTS 8 build args -Dfaetouched\.build=build-1[^]*LET GO/);
     assert.deepStrictEqual(locksIn(scratch), []);
     const bad = start(scratch, ['--what', 'x', '--minutes', '1', '--', 'no-such-program-here']);
