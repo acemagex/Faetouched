@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 318,
-  "total_kb": 1947.4,
+  "total_kb": 1948.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -632,8 +632,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 10936,
-      "kb": 10.7,
+      "bytes": 11217,
+      "kb": 11,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -657,7 +657,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4447,
+      "bytes": 4448,
       "kb": 4.3,
       "depth": 2,
       "covers": [],
@@ -676,8 +676,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 14490,
-      "kb": 14.2,
+      "bytes": 14485,
+      "kb": 14.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1564,12 +1564,12 @@
     "knowledge/gameplay/suite-roadmap/effluvia.md": {
       "id": "knowledge/gameplay/suite-roadmap/effluvia.md",
       "title": "Effluvia (Planned Phase 3a Gas Mod)",
-      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.",
+      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 6541,
-      "kb": 6.4,
+      "updated": "2026-12-22",
+      "bytes": 6305,
+      "kb": 6.2,
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -2537,8 +2537,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10151,
-      "kb": 9.9,
+      "bytes": 10433,
+      "kb": 10.2,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2643,8 +2643,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5251,
-      "kb": 5.1,
+      "bytes": 6316,
+      "kb": 6.2,
       "depth": 1,
       "covers": [
         "suite/**",

@@ -13,8 +13,13 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// What the live script engine did under fixed seeds, for the engine's tests to replay (prototypes/gases/traces/README.md).
+def gasTraces = rootProject.file('../prototypes/gases/traces/data')
+
 test {
     useJUnitPlatform()
+    inputs.dir(gasTraces)
+    systemProperty 'effluvia.traces', gasTraces.path
     testLogging {
         events 'failed'
         exceptionFormat 'full'
