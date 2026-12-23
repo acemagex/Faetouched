@@ -270,6 +270,7 @@ public final class Worlds {
         w.showChanged();
         if (level.getGameTime() % 20 == 0) hunted(w);
         w.battle.tick();
+        w.behaves.tick();
         for (final ServerPlayer p : level.players()) staves.write(p);
     }
 

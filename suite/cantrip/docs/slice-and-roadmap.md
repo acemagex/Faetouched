@@ -53,9 +53,10 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.8.0`: Resistance displays run, with `cantrip:resistance`; a creature's Kind, resistances and break meter in Jade.
 - `0.9.0`: A spell's and an element's own `look`: a sound and an effect for each moment; network v3.
 - `0.10.0`: The caster's own bolts are drawn at the press and handed over to the server's; network v4.
+- `0.11.0`: A Species' behaviours answer spells and blows: `cantrip:turn_aside`, `cantrip:blink_away`, and other mods' own.
 
 **Remaining segments:**
-- **Segment 5 (Real Enemies & Polish):** Registered Species Java behaviours, real pack Kinds/Types/Species balanced against full staves.
+- **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
 - **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems, EMI pages.
 - **Segment 7 (Final Pack Roster):** Authoring final spells, glyphs, frames, woods, enchantments, and curios from scratch, audited via `tools/suite.js staves`.
 

@@ -76,7 +76,7 @@ public final class Builtins {
             this.json = json;
             for (final String k : json.keySet()) {
                 if (!allowed.contains(k)) {
-                    fail("unknown setting \"" + k + "\" (this piece reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
+                    fail("unknown setting \"" + k + "\" (it reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
                     break;
                 }
             }

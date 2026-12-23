@@ -47,10 +47,11 @@ public interface Arena {
      * caster's eye. {@code toward} is the combatant a free cast aimed at. A bolt and a line go from the start toward
      * {@code toward} (else along the caster's aim); a burst lands on {@code toward} if given, else at {@code from}, else
      * where the caster aims. A delivery reports everything in its way but the caster's own body on a line or a bolt, allies
-     * too; whom it acts on, and at most how many, is the engine's to say.
+     * too; whom it acts on, and at most how many, is the engine's to say. {@code elements}: those of the spell as cast, its
+     * pair's among them; none for one of no spell's.
      */
     record Delivery(Kind kind, UUID caster, Optional<Vec3> from, Optional<UUID> toward, double range, double radiusOrWidth, int count, double spread,
-            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record) {
+            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record, List<ResourceLocation> elements) {
         public enum Kind { BOLT, LINE, BURST }
     }
 

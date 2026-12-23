@@ -249,6 +249,21 @@
       "name": "a-bolt-names-its-press",
       "says": "a bolt carries the number of the press that let it go and which of its bolts it is, for the client that drew it already; any other carries 0",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-species-turns-a-bolt-aside",
+      "says": "a bolt a Species' cantrip:turn_aside answers does not strike it: it goes on another way, still its caster's, and strikes who is there",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
+    },
+    {
+      "name": "a-species-blinks-away",
+      "says": "a creature whose Species has cantrip:blink_away stands elsewhere at the end of the tick it was hurt in: on the ground, not nearer to who struck, and after the same prey",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
+    },
+    {
+      "name": "a-behaviour-rests",
+      "says": "a behaviour that answered does not answer again until its cooldown is over",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java"
     }
   ]
 }

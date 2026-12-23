@@ -113,5 +113,8 @@
   { "id": "look-none", "cmd": "cantrip test row look-none", "waitFor": "\\[cantrip-test\\] look-none ok", "failOn": "\\[cantrip-test\\] look-none FAIL", "timeoutMin": 2, "watches": ["cantrip/a-spell-with-no-look-shows-the-usual"] },
   { "id": "look-zone", "cmd": "cantrip test row look-zone", "waitFor": "\\[cantrip-test\\] look-zone ok", "failOn": "\\[cantrip-test\\] look-zone FAIL", "timeoutMin": 2, "watches": ["cantrip/a-zone-names-its-spell"] },
   { "id": "look-summon", "cmd": "cantrip test row look-summon", "waitFor": "\\[cantrip-test\\] look-summon ok", "failOn": "\\[cantrip-test\\] look-summon FAIL", "timeoutMin": 2, "watches": ["cantrip/a-summon-is-shown-as-it-comes"] },
-  { "id": "look-break", "cmd": "cantrip test row look-break", "waitFor": "\\[cantrip-test\\] look-break ok", "failOn": "\\[cantrip-test\\] look-break FAIL", "timeoutMin": 2, "watches": ["cantrip/a-break-is-shown"] }
+  { "id": "look-break", "cmd": "cantrip test row look-break", "waitFor": "\\[cantrip-test\\] look-break ok", "failOn": "\\[cantrip-test\\] look-break FAIL", "timeoutMin": 2, "watches": ["cantrip/a-break-is-shown"] },
+  { "id": "species-turn-aside", "cmd": "cantrip test row species-turn-aside", "waitFor": "\\[cantrip-test\\] species-turn-aside ok", "failOn": "\\[cantrip-test\\] species-turn-aside FAIL", "timeoutMin": 2, "watches": ["cantrip_species.behaviours", "cantrip/a-species-turns-a-bolt-aside"] },
+  { "id": "species-blink-away", "cmd": "cantrip test row species-blink-away", "waitFor": "\\[cantrip-test\\] species-blink-away ok", "failOn": "\\[cantrip-test\\] species-blink-away FAIL", "timeoutMin": 2, "watches": ["cantrip/a-species-blinks-away", "cantrip/a-behaviour-rests"] },
+  { "id": "species-blink-walled", "cmd": "cantrip test row species-blink-walled", "waitFor": "\\[cantrip-test\\] species-blink-walled ok", "failOn": "\\[cantrip-test\\] species-blink-walled FAIL", "timeoutMin": 2 }
 ]

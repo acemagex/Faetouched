@@ -1933,19 +1933,19 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, damageTypes()),
                     l -> land(Arena.Delivery.Kind.BOLT, l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
         @Override
         public void line(final double range, final double width, final int maxTargets, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, damageTypes()),
                     l -> land(Arena.Delivery.Kind.LINE, l, child, who, maxTargets));
         }
 
         @Override
         public void burst(final double range, final double radius, final boolean needsSurface, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, damageTypes()),
                     l -> land(Arena.Delivery.Kind.BURST, l, child, who, Integer.MAX_VALUE));
         }
 

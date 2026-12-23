@@ -103,12 +103,13 @@ public final class Cantrip {
         ModLoader.postEventWrapContainerInModOrder(new RegisterCantripEvent(PIECES));
         PIECES.freeze();
         LOG.info("Cantrip: {} piece(s) registered: {}", PIECES.all().size(), PIECES.all().keySet());
+        LOG.info("Cantrip: {} species behaviour(s) registered: {}", PIECES.behaviours().size(), PIECES.behaviours().keySet());
     }
 
     /** The reader's environment for one load: Heddle's rules over its registries, and the game's items, blocks, entity
      *  types and mob effects as that load holds them. */
     private static ReadEnv env(final HolderLookup.Provider registries, final long generation) {
-        return new ReadEnv(HeddleApi.rules(registries), PIECES.all(),
+        return new ReadEnv(HeddleApi.rules(registries), PIECES.all(), PIECES.behaviours(),
                 id -> registries.lookupOrThrow(Registries.ITEM).get(ResourceKey.create(Registries.ITEM, id)).isPresent(),
                 id -> registries.lookupOrThrow(Registries.BLOCK).get(ResourceKey.create(Registries.BLOCK, id)).isPresent(),
                 id -> registries.lookupOrThrow(Registries.ENTITY_TYPE).get(ResourceKey.create(Registries.ENTITY_TYPE, id)).isPresent(),

@@ -24,7 +24,7 @@ class StavesTest {
     /** A folder's definitions, every item, block, creature and mob effect taken as there: a pack's own IDs are not the
      *  business of this run. What the loader refuses or reports is printed above the list. */
     static DataReader.Result read(final Path folder) {
-        return DataReader.read(TestEnv.withFolder(folder), new ReadEnv(TestEnv.RULES, TestEnv.PIECES, x -> true, x -> true, x -> true, x -> true, x -> true, 1));
+        return DataReader.read(TestEnv.withFolder(folder), new ReadEnv(TestEnv.RULES, TestEnv.PIECES, TestEnv.BEHAVIOURS, x -> true, x -> true, x -> true, x -> true, x -> true, 1));
     }
 
     private static Definitions slice() {

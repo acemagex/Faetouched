@@ -105,6 +105,37 @@
           "behavior": {
             "$ref": "common.schema.json#/$defs/id",
             "description": "The American spelling."
+          },
+          "chance": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "In percent, rolled each time it might answer. 100 when left out."
+          },
+          "cooldown": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 72000,
+            "description": "Ticks it rests after an answer. 0 when left out."
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "description": "What it answers: a spell of one of these elements; a blow that is no spell's is of cantrip:physical. All when left out."
+          },
+          "when": {
+            "type": "object",
+            "description": "A Heddle condition, asked of the creature."
+          },
+          "show": {
+            "type": "object",
+            "description": "A Heddle outcome, run on the creature as it answers."
+          },
+          "include_periodic": {
+            "type": "boolean",
+            "description": "Whether a status's and a zone's pulses count as blows. false when left out."
           }
         },
         "oneOf": [
@@ -120,7 +151,7 @@
           }
         ]
       },
-      "description": "How it acts: behaviours by ID, each with its settings beside it. Read and kept; nothing acts on them yet."
+      "description": "How it answers what is done to it: behaviours by ID, asked in this order; the first that does something is the answer. Beside the keys here each reads its own settings (cantrip:turn_aside: arc, angle; cantrip:blink_away: range, least)."
     },
     "behaviors": {
       "$ref": "#/properties/behaviours",

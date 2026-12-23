@@ -19,7 +19,7 @@ Cantrip's enemy model (`0.3.0`) assigns every non-player, non-player-summon livi
 |---|---|---|---|
 | `kind/<path>.json` | `creature_kind` | **At most 1** per enemy (`priority` tiebreak, then lowest ID) | Hard `immunities` (override total resistance) and Kind-wide `triggers`. Pack-defined (Cantrip ships none). |
 | `type/<path>.json` | `creature_type` | **0 or more** per enemy | Additive `resistances` (numbers or Heddle quantities), starting `statuses` on join, and Type `triggers`. |
-| `species/<path>.json` | `species` | **At most 1** per entity type (explicit entity IDs only, no tags) | Overrides Kind/Type `entities` lookup by declaring required `kind` and `types`, plus extra `resistances`, per-species `break` (`share`, `window`, `lockout`), `clarity` overrides, starting `statuses`, `triggers`, and Java `behaviours` (segment 5). |
+| `species/<path>.json` | `species` | **At most 1** per entity type (explicit entity IDs only, no tags) | Overrides Kind/Type `entities` lookup by declaring required `kind` and `types`, plus extra `resistances`, per-species `break` (`share`, `window`, `lockout`), `clarity` overrides, starting `statuses`, `triggers`, and [`behaviours`](data-formats-enemies.md) (turning bolts aside, blinking away). |
 
 Legacy `0.1.0` folders (`creature_kind/`, `creature/`) are ignored with a one-time load warning.
 

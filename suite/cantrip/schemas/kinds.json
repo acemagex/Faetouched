@@ -77,7 +77,8 @@
     },
     "cantrip_species": {
       "schema": "species.schema.json",
-      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/species"
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/species",
+      "world": ["behaviours"]
     },
     "cantrip_break_display": {
       "schema": "break_display.schema.json",

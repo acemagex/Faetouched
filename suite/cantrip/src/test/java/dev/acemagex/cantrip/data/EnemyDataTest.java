@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.cantrip.TestEnv;
 import dev.acemagex.cantrip.engine.Amount;
+import dev.acemagex.cantrip.piece.Behaviours;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -63,7 +65,7 @@ class EnemyDataTest {
         assertEquals(List.of(), r.log());
         final var b = r.definitions().species().get(id("c1")).behaviours().get(0);
         assertEquals(with("species", "c1", GOLEM + ",'behaviours':[{'behaviour':'other:hops','color':3}]}").definitions().species().get(id("c1")).behaviours().get(0), b);
-        assertEquals(3, b.settings().get("color").getAsInt(), "the behaviour's own keys are left as they are");
+        assertEquals(TestEnv.json("{'color':3}"), b.read(), "the behaviour's own keys are left as they are, and Cantrip's are not among them");
         refused("\"behaviours\" and \"behaviors\" are two spellings of one key", "species", "c1", GOLEM + ",'behaviors':[],'behaviours':[]}");
         refused("\"behaviour\" and \"behavior\" are two spellings of one key", "species", "c1", GOLEM + ",'behaviours':[{'behaviour':'other:hops','behavior':'other:hops'}]}");
     }
@@ -77,15 +79,37 @@ class EnemyDataTest {
         assertEquals(new Defs.BreakRule(OptionalInt.of(10), OptionalInt.empty(), OptionalInt.of(0)), s.breaks());
         assertEquals(200, s.clarity().get(ResourceLocation.parse("cantrip:immobilize")));
         assertEquals(List.of(id("chill")), s.statuses());
-        assertEquals(3, s.behaviours().get(0).settings().get("height").getAsInt());
+        assertEquals(TestEnv.json("{'height':3}"), s.behaviours().get(0).read());
         assertInstanceOf(Amount.Const.class, s.resistances().get(ResourceLocation.parse("cantrip:holy")));
         assertInstanceOf(Amount.Rule.class, s.resistances().get(ResourceLocation.parse("cantrip:fire")));
-        assertEquals(List.of("species cantrip_test:c1: its behaviours are read and kept, and nothing acts on them yet (other:hops)"), r.reports());
+        assertEquals(List.of(), r.reports());
         refused("must lie between 1 and 100", "species", "c1", GOLEM + ",'break':{'share':0}}");
         refused("must lie between 1 and 100", "species", "c1", GOLEM + ",'break':{'share':101}}");
         refused("unknown key \"decay\"", "species", "c1", GOLEM + ",'break':{'decay':5}}");
         refused("names control group cantrip_test:nothing", "species", "c1", GOLEM + ",'clarity':{'cantrip_test:nothing':5}}");
         refused("whole number", "species", "c1", GOLEM + ",'resistances':{'cantrip:holy':10.5}}");
+    }
+
+    @Test
+    void aBehaviourHasCantripsKeysAndItsOwn() {
+        final DataReader.Result r = with("species", "c1", GOLEM + ",'behaviours':[{'behaviour':'cantrip:turn_aside'},{'behaviour':'cantrip:blink_away','chance':40,'cooldown':60,"
+                + "'elements':['cantrip:fire'],'when':{'type':'test:anything'},'show':{'type':'test:anything'},'include_periodic':true,'range':6}]}");
+        assertEquals(List.of(), r.log());
+        final List<Defs.Behaviour> b = r.definitions().species().get(id("c1")).behaviours();
+        assertEquals(new Defs.Behaviour(ResourceLocation.parse("cantrip:turn_aside"), TestEnv.BEHAVIOURS.get(ResourceLocation.parse("cantrip:turn_aside")), new Behaviours.Turning(360, 90),
+                100, 0, List.of(), Optional.empty(), false, Optional.empty()), b.get(0), "what is left out");
+        assertEquals(new Behaviours.Blinking(6, 3), b.get(1).read());
+        assertEquals(40, b.get(1).chance());
+        assertEquals(60, b.get(1).cooldown());
+        assertEquals(List.of(ResourceLocation.parse("cantrip:fire")), b.get(1).elements());
+        assertTrue(b.get(1).when().isPresent() && b.get(1).show().isPresent() && b.get(1).periodic());
+        final String head = GOLEM + ",'behaviours':[{'behaviour':";
+        refused("\"behaviours[0]\": there is no behaviour cantrip:hops (there are cantrip:blink_away, cantrip:turn_aside, other:hops)", "species", "c1", head + "'cantrip:hops'}]}");
+        refused("unknown setting \"rnage\" (it reads least, range)", "species", "c1", head + "'cantrip:blink_away','rnage':6}]}");
+        refused("\"least\" must lie between 1.0 and 6.0", "species", "c1", head + "'cantrip:blink_away','range':6,'least':7}]}");
+        refused("\"arc\" must lie between 1.0 and 360.0", "species", "c1", head + "'cantrip:turn_aside','arc':0}]}");
+        refused("must lie between 1 and 100", "species", "c1", head + "'cantrip:turn_aside','chance':0}]}");
+        refused("element cantrip:nothing", "species", "c1", head + "'cantrip:turn_aside','elements':['cantrip:nothing']}]}");
     }
 
     @Test

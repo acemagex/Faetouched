@@ -16,6 +16,8 @@
     { "file": "cantrip_gem/bad-both-spellings.json", "kind": "cantrip_gem", "path": "$", "keyword": "oneOf", "expect": "a gem with colour and color" },
     { "file": "cantrip_species/bad-both-spellings.json", "kind": "cantrip_species", "path": "$", "keyword": "not", "expect": "a species with behaviours and behaviors" },
     { "file": "cantrip_species/bad-behaviour-both-spellings.json", "kind": "cantrip_species", "path": "$.behaviors[0]", "keyword": "oneOf", "expect": "one behaviour with both spellings, under the American key" },
+    { "file": "cantrip_species/bad-behaviour-chance-0.json", "kind": "cantrip_species", "path": "$.behaviours[0].chance", "keyword": "minimum", "expect": "a behaviour that never answers" },
+    { "file": "cantrip_species/bad-behaviour-elements-text.json", "kind": "cantrip_species", "path": "$.behaviours[0].elements", "keyword": "type", "expect": "a behaviour's elements as one text" },
     { "file": "trellis_tier/bad-both-spellings.json", "kind": "trellis_tier", "path": "$", "keyword": "not", "expect": "a tier with defence_multiplier and defense_multiplier" },
     { "file": "stint_target/bad-reveal-both-spellings.json", "kind": "stint_target", "path": "$.reveal", "keyword": "oneOf", "expect": "a reveal with colour and color" },
     { "file": "stint_sequence/bad-recall-both-spellings.json", "kind": "stint_sequence", "path": "$.steps[1].settings", "keyword": "not", "expect": "a recall with hit_colour and hit_color" },

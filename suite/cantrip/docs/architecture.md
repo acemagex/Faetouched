@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.10.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.11.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -63,7 +63,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 ## Public API & Suite Boundaries
 
 - **Public surface (`dev.acemagex.cantrip.api`):**
-  - `RegisterCantripEvent`: lets addon mods register custom `EffectPiece` implementations (each taking a single context object, declaring `openSettings` and `openChildren`).
+  - `RegisterCantripEvent`: lets addon mods register custom `EffectPiece` implementations (each taking a single context object, declaring `openSettings` and `openChildren`), and `SpeciesBehaviour`s: `bolt` answers a bolt about to strike, `struck` a blow, each given an `Answering` (the creature, who did it, which way it came, and the free ground about it).
   - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem` and `api.block.WorkstationBlock`: classes registered by packs under their own item/block IDs.
   - Items registered by Cantrip: `cantrip:broken_staff` alone.
   - Heddle rule hooks registered by Cantrip: outcomes `cantrip:restore_charges` and `cantrip:give_status`, the five that [make staves and gems](data-formats-making.md), condition `cantrip:broken`, quantities `cantrip:break_step` and `cantrip:resistance`, and `cantrip:staff` item describer.

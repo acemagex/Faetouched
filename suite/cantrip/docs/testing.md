@@ -18,7 +18,7 @@ Cantrip's pure rules engine, enemy break system, playable casting core, and LDLi
 
 ## 1. Plain JUnit & Balance Oracle Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Twenty-four test classes verify:
+Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Twenty-six test classes verify:
 
 - **Data loaders & forms:** `DataReaderTest`, `EnemyDataTest`, `LookTest` (whose sound and effect a spell shows), `FormsTest`, `CodexTest` (all 21 data kinds, transitive refusal on broken references).
 - **What a pack writes & what a player reads:** `MakeSettingsTest` (the settings of the five making outcomes), `LangTest` (every text the code asks for is in `en_us.json`).
