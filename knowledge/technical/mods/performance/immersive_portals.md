@@ -1,6 +1,6 @@
 ---
 title: Immersive Portals
-summary: See-through portals between dimensions (6.0.7). Not in the pack's mod list; runs beside the pack's renderer only with Faetouched Fixes 1.18.0.
+summary: See-through portals between dimensions (6.0.7). Not in the pack's mod list; needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.
 kind: reference
 status: active
 updated: 2026-12-22
@@ -27,7 +27,7 @@ A candidate for the lobby world: a see-through portal the player walks through (
 | Entity Culling `1.12.3` | Entities and chests missing through portals | Mended |
 | BadOptimizations `3.0.1` | Wrong light and sky colour through portals | Mended |
 | Iris `1.8.14-beta.1` | Draws portals; one extra world view per portal | Works, costs frame rate |
-| Unium `2.1` | Distant terrain previews off in every world | Cannot be mended here |
+| Unium `2.1` | The far land disappears in every world | Mended for the dimension the player stands in (`1.20.0`); needs `distantPreviews = true` |
 | C2ME `0.4.0-alpha.0.124` | Immersive Portals logs `Chunk loading failure` while new chunks generate; none in one run without C2ME; no gap seen in the terrain | Open: harmless so far, cause not traced |
 | Lithium `0.15.4` | No failure seen | Lightly tested |
 

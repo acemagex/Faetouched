@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 318,
-  "total_kb": 1957.8,
+  "doc_count": 320,
+  "total_kb": 1977.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -61,12 +61,12 @@
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
       "title": "Faetouched Fixes: Immersive Portals",
-      "summary": "Five client fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations, and what they cannot mend.",
+      "summary": "Six fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and what they cannot mend.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6497,
-      "kb": 6.3,
+      "bytes": 10263,
+      "kb": 10,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
@@ -87,12 +87,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.19.0): 11 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
+      "summary": "Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4992,
-      "kb": 4.9,
+      "bytes": 5149,
+      "kb": 5,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -304,12 +304,12 @@
     "knowledge/decisions/0011-fae-and-fantasy-mobs.md": {
       "id": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
       "title": "0011 Fae and Fantasy Mobs",
-      "summary": "Source Faerie's mobs from curated Twilight Forest, Mowzie's Mobs, Longwings, Alex's Mobs/Caves, and Zombie Awareness; reject Feywild and Born in Chaos.",
+      "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in Chaos rejected.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2819,
-      "kb": 2.8,
+      "updated": "2026-12-23",
+      "bytes": 2924,
+      "kb": 2.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -598,7 +598,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4178,
+      "bytes": 4199,
       "kb": 4.1,
       "depth": 1,
       "covers": [],
@@ -1546,7 +1546,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7300,
+      "bytes": 7246,
       "kb": 7.1,
       "depth": 2,
       "covers": [],
@@ -1569,7 +1569,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6305,
+      "bytes": 6338,
       "kb": 6.2,
       "depth": 2,
       "covers": [
@@ -1631,8 +1631,8 @@
       "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 5931,
+      "updated": "2026-12-22",
+      "bytes": 5989,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1761,7 +1761,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "bytes": 20415,
       "kb": 19.9,
       "depth": 1,
@@ -2402,8 +2402,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7288,
-      "kb": 7.1,
+      "bytes": 7686,
+      "kb": 7.5,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2644,8 +2644,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 7690,
-      "kb": 7.5,
+      "bytes": 8565,
+      "kb": 8.4,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3111,6 +3111,30 @@
         "knowledge/technical/mbd2/mbd2-kinetic.md"
       ]
     },
+    "knowledge/technical/mods/client-resources.md": {
+      "id": "knowledge/technical/mods/client-resources.md",
+      "title": "Client Resource Warnings & Overrides",
+      "summary": "Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 3593,
+      "kb": 3.5,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/assets/create_power_loader/**",
+        "minecraft/kubejs/assets/oilcanister/**",
+        "minecraft/kubejs/assets/regions_unexplored/**",
+        "minecraft/kubejs/assets/bits_n_bobs/**",
+        "minecraft/kubejs/assets/struts/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/technical/mods/worldgen/dtru.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/technical/mods/content-and-qol/agricraft.md": {
       "id": "knowledge/technical/mods/content-and-qol/agricraft.md",
       "title": "AgriCraft ReReloaded",
@@ -3495,9 +3519,9 @@
       "summary": "Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1490,
-      "kb": 1.5,
+      "updated": "2026-12-23",
+      "bytes": 1653,
+      "kb": 1.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3650,8 +3674,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5786,
-      "kb": 5.7,
+      "bytes": 6142,
+      "kb": 6,
       "depth": 3,
       "covers": [
         "minecraft/config/zombieawareness/ClientConfig.toml",
@@ -3723,11 +3747,11 @@
     "knowledge/technical/mods/performance/immersive_portals.md": {
       "id": "knowledge/technical/mods/performance/immersive_portals.md",
       "title": "Immersive Portals",
-      "summary": "See-through portals between dimensions (6.0.7). Not in the pack's mod list; runs beside the pack's renderer only with Faetouched Fixes 1.18.0.",
+      "summary": "See-through portals between dimensions (6.0.7). Not in the pack's mod list; needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 2653,
+      "bytes": 2712,
       "kb": 2.6,
       "depth": 3,
       "covers": [],
@@ -3749,8 +3773,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 1676,
-      "kb": 1.6,
+      "bytes": 1701,
+      "kb": 1.7,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3861,8 +3885,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5303,
-      "kb": 5.2,
+      "bytes": 5497,
+      "kb": 5.4,
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -4001,7 +4025,9 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/client-resources.md"
+      ]
     },
     "knowledge/technical/mods/worldgen/dtterralith.md": {
       "id": "knowledge/technical/mods/worldgen/dtterralith.md",
@@ -4361,11 +4387,11 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.22.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4575,
+      "updated": "2026-12-22",
+      "bytes": 4636,
       "kb": 4.5,
       "depth": 2,
       "covers": [
@@ -4415,8 +4441,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3541,
-      "kb": 3.5,
+      "bytes": 3522,
+      "kb": 3.4,
       "depth": 2,
       "covers": [
         "suite/lode/gradle.properties",
@@ -4465,8 +4491,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3950,
-      "kb": 3.9,
+      "bytes": 3903,
+      "kb": 3.8,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -4604,8 +4630,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6015,
-      "kb": 5.9,
+      "bytes": 5978,
+      "kb": 5.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4633,9 +4659,9 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 7212,
-      "kb": 7,
+      "updated": "2026-12-23",
+      "bytes": 7606,
+      "kb": 7.4,
       "depth": 2,
       "covers": [
         "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
@@ -4686,8 +4712,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2891,
-      "kb": 2.8,
+      "bytes": 3006,
+      "kb": 2.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4748,8 +4774,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5514,
-      "kb": 5.4,
+      "bytes": 5684,
+      "kb": 5.6,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/faetouched/tendon/leshy.json",
@@ -4776,12 +4802,12 @@
     "knowledge/world/creatures/roster-and-spawns.md": {
       "id": "knowledge/world/creatures/roster-and-spawns.md",
       "title": "Mob Roster & Spawns",
-      "summary": "Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022).",
+      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5007,
-      "kb": 4.9,
+      "updated": "2026-12-23",
+      "bytes": 4763,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "minecraft/config/incontrol/**"
@@ -4953,7 +4979,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2570,
+      "bytes": 2602,
       "kb": 2.5,
       "depth": 1,
       "covers": [],
@@ -5117,8 +5143,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6742,
-      "kb": 6.6,
+      "bytes": 6817,
+      "kb": 6.7,
       "depth": 2,
       "covers": [
         "minecraft/config/betterend/**",
@@ -5486,12 +5512,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.21.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.22.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 11355,
-      "kb": 11.1,
+      "updated": "2026-12-22",
+      "bytes": 11652,
+      "kb": 11.4,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5501,6 +5527,7 @@
       "used_by": [
         "suite/heddle/docs/actions-and-guards.md",
         "suite/heddle/docs/activities.md",
+        "suite/heddle/docs/chunk-holds.md",
         "suite/heddle/docs/claims.md",
         "suite/heddle/docs/client-cues-and-hud.md",
         "suite/heddle/docs/commands.md",
@@ -5519,6 +5546,26 @@
         "suite/heddle/docs/timed-input.md",
         "suite/heddle/docs/zone-watches-and-input.md"
       ],
+      "related_by": []
+    },
+    "suite/heddle/docs/chunk-holds.md": {
+      "id": "suite/heddle/docs/chunk-holds.md",
+      "title": "Heddle Chunk Holds",
+      "summary": "Keeping a place loaded and ticking while something runs in it, within caps per player and server; past them it freezes and says so.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 8241,
+      "kb": 8,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/hold/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "suite/heddle/docs/claims.md": {
@@ -5586,12 +5633,12 @@
     "suite/heddle/docs/commands.md": {
       "id": "suite/heddle/docs/commands.md",
       "title": "Heddle Commands",
-      "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, timing/calibration, and test switches.",
+      "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8058,
-      "kb": 7.9,
+      "updated": "2026-12-22",
+      "bytes": 8245,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -5647,12 +5694,12 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.22.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4435,
-      "kb": 4.3,
+      "updated": "2026-12-22",
+      "bytes": 4562,
+      "kb": 4.5,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -5989,9 +6036,9 @@
       "summary": "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3543,
-      "kb": 3.5,
+      "updated": "2026-12-22",
+      "bytes": 4694,
+      "kb": 4.6,
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
