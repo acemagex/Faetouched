@@ -338,7 +338,7 @@ final class ScriptedPlayer {
                 s.tick();
                 for (int i = 0; i < s.cells.length; i++) {
                     if (before[i] != null && s.cells[i].plant == null && events.length() < 900) {
-                        events.append(' ').append(before[i].dry ? "wilted " : "eaten ").append(before[i].species.substring(12))
+                        events.append(' ').append(before[i].dry ? "wilted " : "eaten ").append(before[i].species.substring(before[i].species.indexOf(':') + 1))
                                 .append(before[i].defended ? "(defended)" : "").append('@').append(s.tick / GardenSession.TPS).append(';');
                     }
                 }

@@ -4,12 +4,15 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
+import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,7 +63,7 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
 final class Rows {
 
     private static final GameProfile PROFILE = new GameProfile(UUID.fromString("5e1f0b1e-0000-4000-8000-000000000122"), "[haft-test]");
-    private static final BlockPos SPOT = new BlockPos(8, 100, 8);
+    static final BlockPos SPOT = new BlockPos(8, 100, 8);
     /** Where the machine of a row stands; what it works is two below. */
     private static final BlockPos MACHINE = new BlockPos(8, 112, 8);
 
@@ -70,7 +74,7 @@ final class Rows {
 
     Rows(final Wearing wearing) {
         this.wearing = wearing;
-        rows = Map.ofEntries(
+        rows = new HashMap<>(Map.ofEntries(
                 Map.entry("break", r -> {
                     r.hold("test_pick").mines(Blocks.STONE).worn(1, 0);
                     r.want("count", 1, r.stack.getCount());
@@ -105,7 +109,8 @@ final class Rows {
                 Map.entry("spared", Rows::spared),
                 Map.entry("whole", Rows::whole),
                 Map.entry("deployer-breaks", r -> deployer(r, "test_pick", true)),
-                Map.entry("deployer-hits", r -> deployer(r, "test_pick", false)));
+                Map.entry("deployer-hits", r -> deployer(r, "test_pick", false))));
+        rows.putAll(new MendRows().rows());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {
             if (going.getAsBoolean()) going = () -> true;
         });
@@ -114,7 +119,12 @@ final class Rows {
     ArgumentBuilder<CommandSourceStack, ?> node() {
         return Commands.argument("row", StringArgumentType.word()).executes(c -> {
             final Row row = new Row(c);
-            rows.getOrDefault(row.name, r -> r.bad.add("no such row; there are " + rows.keySet())).accept(row);
+            try {
+                rows.getOrDefault(row.name, r -> r.bad.add("no such row; there are " + rows.keySet())).accept(row);
+            } catch (final RuntimeException e) {
+                LogUtils.getLogger().error("The row {} stopped", row.name, e);
+                row.bad.add("it stopped: " + e);
+            }
             if (!row.later) row.report();
             return 1;
         });
@@ -284,7 +294,7 @@ final class Rows {
     }
 
     /** One row being run: the stand-in player, what they hold, and what has been wrong so far. */
-    private final class Row {
+    final class Row {
         final String name;
         final CommandSourceStack source;
         final ServerLevel level;
@@ -342,6 +352,26 @@ final class Rows {
 
         Wear wear() {
             return wearing.wearOf(stack);
+        }
+
+        /** Gives it to another to hold. */
+        Row give(final Player who) {
+            who.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            return this;
+        }
+
+        Row wearTo(final String place, final double wear) {
+            return setPart(place, wear().part(place).wornTo(wear));
+        }
+
+        Row setPart(final String place, final PartWear own) {
+            wearing.setWear(stack, wear().with(place, own));
+            return this;
+        }
+
+        /** The ID of the state that part is in. */
+        String state(final String place) {
+            return wear().state(wearing.toolOf(stack, level).orElseThrow(), place).id();
         }
 
         void worn(final double edge, final double haft) {

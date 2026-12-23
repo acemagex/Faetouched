@@ -1,4 +1,5 @@
-// Tests for a whole-computer turn: acquireAll in tools/headless-slots.js and `headless-test.js whole`. The jam of
+// Tests for a whole-computer turn (acquireAll in tools/headless-slots.js and `headless-test.js whole`) and for a place
+// kept for another program (`headless-test.js place`). The jam of
 // 2026-12-23 (three takers, each holding part) is made with the old way first, then the same three with the new one.
 // No server or client is started, and the machine's real slots and processes are never looked at.
 //   node tools/test-headless-whole.js
@@ -299,6 +300,99 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     after.release();
   });
 
+  // ---- a place for a program that isn't ours
+  const WHAT = 'a place beside others for the ShipCoop run';
+  const place = (e, opts = {}, want = {}) => s.acquireSlot(Object.assign({ scratch: e.scratch, wait: 1 }, opts), Object.assign({ kind: 'pack', command: 'hold', place: { minutes: 30 }, reserveGb: 8, what: WHAT }, want), e.deps);
+  const NOW = { wait: undefined, noWait: true };
+
+  await test('a place: its line gives --what word for word, runs and builds go on beside it, and its memory counts', async () => {
+    const e = setUp();
+    const p = await place(e);
+    assert.match(s.status(e.scratch, e.deps), /pack-1 {2}place by pid \d+ since \d\d:\d\d UTC \(a place beside others for the ShipCoop run\), until \d\d:\d\d UTC/);
+    assert.strictEqual(Date.parse(p.lock.until) - Date.parse(p.lock.started), 30 * 60000);
+    const beside = [await run(e, 'pack', NOW), await run(e, 'build', NOW)];
+    assert.strictEqual(beside[0].slot, 'pack-2');
+    for (const h of beside) h.release();
+    e.deps.freemem = () => 15; // enough for a run (3.5 and 4 to spare), not with the place's 8 to come
+    await assert.rejects(run(e, 'pack', NOW), /memory: 15\.0 GB free, 8\.0 GB of it still to be taken/);
+    p.release();
+    (await run(e, 'pack', NOW)).release();
+    e.deps.freemem = () => 11.9;
+    await assert.rejects(place(e, NOW), /memory:/);
+    await assert.rejects(place(e, {}, { reserveGb: 24 }), /can never fit/); // of 31, less 8 kept
+    assert.strictEqual(queued(e.scratch, 'pack'), 0);
+  });
+
+  await test('a place and a whole turn: the turn waits without holding anything up, and no second place goes before it', async () => {
+    const e = setUp();
+    const p = await place(e);
+    assert.strictEqual(p.lock.command, 'hold', 'what a whole turn of an older copy waits for without collecting');
+    const w = whole(e, 'client run');
+    await until('the turn waits', () => e.said.some((x) => /a place is held for another program \(pack-1: place/.test(x)));
+    assert.strictEqual(locksIn(e.scratch).length, 1);
+    await pause(5);
+    const order = [];
+    const second = place(e).then((h) => (order.push('place'), h));
+    await until('the second place waits', () => e.said.some((x) => /waiting for a pack slot.*a whole-computer turn goes first/.test(x)));
+    assert.strictEqual(queued(e.scratch, 'pack'), 0, 'it stands aside');
+    for (const k of ['pack', 'build']) (await run(e, k, NOW)).release();
+    p.release();
+    const t = await w;
+    order.push('whole');
+    await pause(60);
+    assert.deepStrictEqual(order, ['whole'], 'no place beside a whole turn');
+    t.release();
+    (await second).release();
+    await assert.rejects(s.acquireSlot({ scratch: e.scratch }, { kind: 'pack', command: 'hold', place: { minutes: 1 }, reserveGb: 1 }, Object.assign({}, e.deps, { env: { [s.WHOLE_ENV]: '1' } })), /inside a whole turn/);
+  });
+
+  await test('a place waits in line like a run: behind an older run, before a newer one and before a newer whole turn', async () => {
+    const e = setUp([node(4001), node(4002)]);
+    ticket(e.scratch, 'pack', 4001, Date.now() - 1000);
+    const p = place(e);
+    await until('it is queued', () => queued(e.scratch, 'pack') === 2);
+    assert.match(e.said.join('\n'), /1 run\(s\) ahead in the queue/);
+    await pause(5);
+    await assert.rejects(run(e, 'pack', NOW), /2 run\(s\) ahead in the queue/);
+    const w = whole(e, 'quiet');
+    await until('the turn lets both go first', () => e.said.some((x) => /2 waiting run\(s\) or build\(s\) go first/.test(x)));
+    e.end(4001);
+    (await p).release();
+    (await w).release();
+  });
+
+  await test('a place never starts while a Minecraft client runs, whoever started it, and holds no run up meanwhile', async () => {
+    const e = setUp([node(4001)]);
+    lock(e.scratch, 'bare', 4001);
+    for (const c of [java(5001, 'javaw -cp D:/PrismLauncher/jars/NewLaunch.jar org.prismlauncher.EntryPoint'), java(5001, CLIENT, 4001), java(5001, null)]) {
+      e.list.push(c);
+      await assert.rejects(place(e, NOW), /a Minecraft client runs, or .* \(pid 5001\)/, String(c.cmd));
+      e.end(5001);
+    }
+    e.list.push(java(5001, CLIENT));
+    const p = place(e);
+    await until('it waits', () => e.said.some((x) => /a Minecraft client runs/.test(x)));
+    await pause(5);
+    (await run(e, 'pack', NOW)).release();
+    assert.strictEqual(locksIn(e.scratch).length, 1);
+    e.end(5001);
+    const h = await p;
+    e.list.push(java(5002, CLIENT)); // one that opens later does not end it
+    assert.strictEqual(locksIn(e.scratch).filter((l) => l.place).length, 1);
+    h.release();
+  });
+
+  await test('a place whose process died is free, and one stopped while it waits leaves no slot and no ticket', async () => {
+    const e = setUp([node(4001, 'node C:/x/tools/headless-test.js place --what x')]);
+    lock(e.scratch, 'pack-1', 4001, { command: 'hold', place: true, reserveGb: 30 });
+    await assert.rejects(run(e, 'pack', NOW), /memory/);
+    await assert.rejects(s.acquireSlot({ scratch: e.scratch }, { kind: 'pack', command: 'hold', place: { minutes: 1 }, reserveGb: 8 }, Object.assign({}, e.deps, { stopped: () => true })), /stopped while it waited/);
+    assert.strictEqual(queued(e.scratch, 'pack'), 0);
+    e.end(4001);
+    (await run(e, 'pack', NOW)).release();
+    assert.deepStrictEqual(locksIn(e.scratch), []);
+  });
+
   // ---- the command itself, in processes of its own. FAKE stands in for Windows' process list (and ps): every pid named
   // in a lock or ticket that is alive counts as this tool, so what else runs on this machine changes nothing.
   const FAKE = path.join(tmp(), 'fake.js');
@@ -316,8 +410,8 @@ cp.spawnSync = (cmd, args, o) => {
   return { status: 0, stdout, stderr: '' };
 };
 `);
-  const start = (scratch, args) => {
-    const c = spawn(process.execPath, ['--require', FAKE, path.join(__dirname, 'headless-test.js'), 'whole', '--scratch', scratch, ...args], { env: Object.assign({}, process.env, { WHOLE_TEST_SLOTS: path.join(scratch, 'slots') }), stdio: ['ignore', 'pipe', 'pipe'] });
+  const start = (scratch, args, command = 'whole') => {
+    const c = spawn(process.execPath, ['--require', FAKE, path.join(__dirname, 'headless-test.js'), command, '--scratch', scratch, ...args], { env: Object.assign({}, process.env, { WHOLE_TEST_SLOTS: path.join(scratch, 'slots') }), stdio: ['ignore', 'pipe', 'pipe'] });
     c.text = '';
     c.stdout.on('data', (d) => (c.text += d));
     c.stderr.on('data', (d) => (c.text += d));
@@ -375,6 +469,31 @@ cp.spawnSync = (cmd, args, o) => {
     assert.deepStrictEqual(await Promise.all(three.map((c) => c.done)), [0, 0, 0], three.map((c) => c.text).join('\n'));
     assert.strictEqual(fs.readFileSync(log, 'utf8'), 'in out in out in out ');
     assert.deepStrictEqual(locksIn(scratch), []);
+  });
+
+  await test('place: one line when it begins and one when it ends, by time or stop file; a killed one frees its slot', async () => {
+    const scratch = tmp();
+    const args = (minutes, what = WHAT) => ['--what', what, '--minutes', minutes, '--memory', '1', '--wait', '1'];
+    const timed = start(scratch, args('0.05'), 'place');
+    assert.strictEqual(await timed.done, 0, timed.text);
+    once(timed.text, /^PLACE HELD since \S+Z, until \S+Z: a place beside others for the ShipCoop run \(pack-1, 1 GB; to end it early, create .*\.stop\)$/gm);
+    once(timed.text, /^PLACE LET GO after .* its 0\.05 min are over$/gm);
+    assert.doesNotMatch(timed.text, /WHOLE COMPUTER/i);
+    const byFile = start(scratch, args('5'), 'place');
+    await until('it holds', () => /PLACE HELD/.test(byFile.text));
+    assert.deepStrictEqual(locksIn(scratch).map((l) => [l.slot, l.what, l.reserveGb, l.place, l.command]), [['pack-1', WHAT, 1, true, 'hold']]);
+    fs.writeFileSync(path.join(scratch, 'slots', `place-${byFile.pid}.stop`), '');
+    assert.strictEqual(await byFile.done, 0, byFile.text);
+    once(byFile.text, /LET GO .* its stop file appeared/g);
+    assert.deepStrictEqual(fs.readdirSync(path.join(scratch, 'slots')).filter((f) => /lock|stop/.test(f)), []);
+    const dead = start(scratch, args('5'), 'place');
+    await until('it holds', () => /PLACE HELD/.test(dead.text));
+    dead.kill('SIGKILL');
+    await dead.done;
+    assert.strictEqual(locksIn(scratch).length, 1, 'nothing cleaned up after it');
+    const next = start(scratch, ['--what', 'after', '--minutes', '1', '--', process.execPath, '-e', '0']);
+    assert.strictEqual(await next.done, 0, next.text);
+    for (const bad of [['--what', 'x', '--minutes', '1'], ['--what', 'x', '--memory', '1'], ['--minutes', '1', '--memory', '1'], args('999'), args('1', 'the whole computer')]) assert.strictEqual(await start(scratch, bad, 'place').done, 2, bad.join(' '));
   });
 
   for (const d of roots) fs.rmSync(d, { recursive: true, force: true });

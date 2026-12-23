@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 325,
-  "total_kb": 2030.8,
+  "doc_count": 326,
+  "total_kb": 2042.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -614,8 +614,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6907,
-      "kb": 6.7,
+      "bytes": 6995,
+      "kb": 6.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -625,6 +625,27 @@
       "relates_to": [
         "suite/trellis/docs/gameplay.md"
       ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/garden-fan.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/garden-fan.md": {
+      "id": "knowledge/gameplay/diegetic-ui/garden-fan.md",
+      "title": "The Garden's Fans and Seed Sockets",
+      "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 7051,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "relates_to": [],
       "used_by": [],
       "related_by": []
     },
@@ -635,8 +656,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2409,
-      "kb": 2.4,
+      "bytes": 2555,
+      "kb": 2.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -654,7 +675,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11036,
+      "bytes": 11094,
       "kb": 10.8,
       "depth": 2,
       "covers": [],
@@ -1627,8 +1648,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 5611,
-      "kb": 5.5,
+      "bytes": 5526,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1788,8 +1809,8 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 20416,
-      "kb": 19.9,
+      "bytes": 20497,
+      "kb": 20,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2355,8 +2376,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11479,
-      "kb": 11.2,
+      "bytes": 12308,
+      "kb": 12,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2670,8 +2691,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 13856,
-      "kb": 13.5,
+      "bytes": 14967,
+      "kb": 14.6,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -4570,8 +4591,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3063,
-      "kb": 3,
+      "bytes": 5218,
+      "kb": 5.1,
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -7321,7 +7342,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8971,
+      "bytes": 9045,
       "kb": 8.8,
       "depth": 3,
       "covers": [
@@ -7396,6 +7417,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/garden-fan.md",
         "suite/trellis/docs/tiers-and-balance.md"
       ],
       "related_by": [
@@ -7431,8 +7453,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3337,
-      "kb": 3.3,
+      "bytes": 4052,
+      "kb": 4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
@@ -7453,8 +7475,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 7500,
-      "kb": 7.3,
+      "bytes": 7569,
+      "kb": 7.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/data/trellis_test/**"

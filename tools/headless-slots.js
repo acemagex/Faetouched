@@ -274,7 +274,8 @@ function handOver(l) {
 function describeLock(l) {
   if (l.unreadable) return `${l.slot}: being written`;
   const since = l.started ? l.started.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC') : '?';
-  return `${l.slot}: ${l.command || 'run'} by pid ${l.toolPid} since ${since}${l.what ? ` (${l.what})` : ''}`;
+  const until = l.until ? `, until ${l.until.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC')}` : '';
+  return `${l.slot}: ${l.place ? 'place' : l.command || 'run'} by pid ${l.toolPid} since ${since}${l.what ? ` (${l.what})` : ''}${until}`;
 }
 
 // Runs a function while holding the mutex file. Spins (25 ms) while another holds it; a mutex whose owner has gone or
@@ -464,7 +465,8 @@ function memoryVerdict({ reserveGb, locks, unmanaged, freeGb, totalGb, keepFreeG
 
 // Takes a slot of this kind ('pack', 'bare' or 'build') for the caller's whole run, waiting its turn if none is free, and
 // returns { slot, server, release }. want: { kind, command, heapGb, what, port }. opts: { scratch, wait (minutes),
-// noWait }; want.keepFreeGb replaces KEEP_FREE_GB (a hold keeps its own spare). deps (tests): processes, freemem,
+// noWait }; want.keepFreeGb replaces KEEP_FREE_GB (a hold keeps its own spare); want.place ({ minutes }) holds the slot
+// for a program that isn't ours (below, "a place"). deps.stopped() ends the wait when it answers true. deps (tests): processes, freemem,
 // totalmem, now, sleep, log, pollMs, env, and manyRuns (one process stands in for several runs); and for the race tests' controls only, gapMs (a pause between looking and
 // taking) and noMutex, noQueue and noExclusive, which turn the three guards off one by one: the mutex, the queue and
 // the lock file's exclusive create.
@@ -496,6 +498,7 @@ const heldHere = (scratch) => here.get(scratch) || 0;
 function* slotSteps(opts, want, deps) {
   const scratch = opts.scratch;
   const turn = (deps.env || process.env)[WHOLE_ENV];
+  if (turn && want.place) throw new Error('this already runs inside a whole turn, which leaves no place for another program');
   if (turn) {
     const borrowed = yield* borrowSteps(opts, want, deps, turn);
     if (borrowed) return borrowed;
@@ -508,6 +511,8 @@ function* slotSteps(opts, want, deps) {
   const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
   const reserveGb = want.reserveGb === undefined ? want.heapGb + NONHEAP_GB : want.reserveGb;
   const owner = want.tool ? { tool: want.tool } : {};
+  // It could never start, and its ticket would hold up every pack run for its whole wait.
+  if (want.place && reserveGb > totalmem() - KEEP_TOTAL_GB) throw new Error(`a place of ${gb(reserveGb)} can never fit: this machine has ${gb(totalmem())}, ${KEEP_TOTAL_GB} GB of it kept free of servers and places`);
   const settings = readSettings(scratch);
   const names = slotNames(want.kind, settings);
   fs.mkdirSync(queueDir(scratch), { recursive: true });
@@ -515,8 +520,9 @@ function* slotSteps(opts, want, deps) {
   const ticketFile = path.join(queueDir(scratch), ticket);
   // One exclusive create with its content: an empty ticket is left only by a run killed inside this call, and the
   // queue drops it after BROKEN_MS.
-  fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, since: new Date(now()).toISOString() })}\n`, { flag: 'wx' });
   const started = now();
+  const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, since: new Date(started).toISOString() })}\n`, { flag: 'wx' });
+  if (!want.place) queueUp(); // a place does so in its first look, unless it has to stand aside
   let lastWhy = '';
   let lastSaid = 0;
   try {
@@ -525,6 +531,14 @@ function* slotSteps(opts, want, deps) {
       const procs = processes();
       const attempt = () => {
         const locks = liveLocks(scratch, procs, log, listedAt);
+        if (want.place) {
+          const aside = placeMustWait({ scratch, ticket, locks, procs, listedAt, now });
+          if (aside) {
+            fs.rmSync(ticketFile, { force: true });
+            return { why: aside };
+          }
+          if (!fs.existsSync(ticketFile)) queueUp();
+        }
         const queue = queueEntries(scratch, want.kind, procs, listedAt);
         const ahead = deps.noQueue ? [] : queue.filter((e) => e.file < ticket && !cannotUse(e, want.kind, locks)); // noQueue: the tests' control only
         const held = locks.filter((l) => names.includes(l.slot));
@@ -539,7 +553,8 @@ function* slotSteps(opts, want, deps) {
         if (!mem.ok) return { why: `memory: ${mem.why}${held.length ? `; held: ${held.map(describeLock).join('; ')}` : ''}` };
         if (deps.gapMs) spinWait(deps.gapMs); // tests: widen the window between looking and taking
         const slot = free[0];
-        const lock = { slot, command: want.command, what: want.what, toolPid: process.pid, ...owner, ...(want.kind === 'build' ? { build: true } : {}), serverPid: null, port: want.port || null, heapGb: want.heapGb, reserveGb, started: new Date(now()).toISOString(), memory: mem.why };
+        const at = now();
+        const lock = { slot, command: want.command, what: want.what, toolPid: process.pid, ...owner, ...(want.kind === 'build' ? { build: true } : {}), serverPid: null, port: want.port || null, heapGb: want.heapGb, reserveGb, started: new Date(at).toISOString(), ...(want.place ? { place: true, until: new Date(at + want.place.minutes * 60000).toISOString() } : {}), memory: mem.why };
         fs.writeFileSync(lockFile(scratch, slot), `${JSON.stringify(lock, null, 2)}\n`, { flag: deps.noExclusive ? 'w' : 'wx' });
         return { slot, lock, mem };
       };
@@ -573,6 +588,7 @@ function* slotSteps(opts, want, deps) {
       }
       // Holding one slot while waiting for another is how such programs block each other for good (2026-12-23).
       if (waitMs > 0 && !deps.manyRuns && heldHere(scratch)) throw Object.assign(new Error(`this process holds a slot already and would wait for another (${got.why}): to have the whole computer, use node tools/headless-test.js whole`), { slotBusy: true });
+      if (deps.stopped && deps.stopped()) throw Object.assign(new Error(`stopped while it waited for a ${want.kind} slot`), { stopped: true });
       if (waitMs <= 0) throw Object.assign(new Error(`no ${want.kind} slot now (--no-wait): ${got.why}`), { slotBusy: true });
       if (now() - started >= waitMs) throw Object.assign(new Error(`gave up waiting for a ${want.kind} slot after ${Math.round((now() - started) / 60000)} min (--wait): ${got.why}`), { slotBusy: true });
       if (got.why !== lastWhy || now() - lastSaid >= 5 * 60000) {
@@ -639,7 +655,8 @@ function lastWholeEnd(scratch, locks, now) {
   return ended;
 }
 
-// A held server is up for hours, for a person: a whole turn waits for it to end without holding anything up.
+// A held server is up for hours, for a person, and a place for another program: a whole turn waits for either to end
+// without holding anything up.
 const isHold = (l) => l.command === 'hold';
 
 const goesBefore = (ticketFile, wholeFile, lastEnd) => ticketTime(ticketFile) < Math.max(ticketTime(wholeFile), lastEnd);
@@ -652,6 +669,23 @@ function wholeAhead({ scratch, ticket, locks, procs, listedAt, now }) {
   if (locks.some((l) => l.whole && l.whole === front.id)) return front; // it has begun to collect
   if (clientsOutside(procs, locks).length || locks.some(isHold)) return null; // it can't start now, so nothing waits for it
   return goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now)) ? null : front;
+}
+
+// ---- a place (`headless-test.js place`): one pack slot for a program that isn't ours, beside our builds and servers.
+// Its lock says command "hold", so a whole turn of an older copy of this tool, too, waits for it without taking the free
+// slots; "place" tells it from a held server. It counts at its whole reserve all along: nothing here knows which
+// processes are that program's, so what it already uses is counted a second time through the free memory.
+
+// Why a place must stay out of the queue for now, or null: a ticket that can't be served would hold up the runs behind
+// it. It keeps its ticket's time, so it comes back to where it stood.
+function placeMustWait({ scratch, ticket, locks, procs, listedAt, now }) {
+  const clients = [...clientsOutside(procs, []), ...procs.filter((p) => /java/i.test(p.name || '') && !p.cmd)]; // one that can't be read may be the game
+  if (clients.length) return `a Minecraft client runs, or a Java program that can't be told from one (pid ${clients.map((p) => p.pid).join(', ')})`;
+  // Behind an older whole turn, even while another place or a hold keeps that from starting: else places could follow
+  // each other for ever and it would never have its turn.
+  const front = locks.some(isHold) && queueEntries(scratch, 'whole', procs, listedAt)[0];
+  if (front && !goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now))) return `a whole-computer turn goes first (pid ${front.toolPid}${front.what ? `, ${front.what}` : ''})`;
+  return null;
 }
 
 // Takes every slot for the caller, waiting its turn, and returns { id, slots, since, release }. opts: { scratch, wait
@@ -695,7 +729,7 @@ async function acquireAll(opts, want, deps = {}) {
     const clients = clientsOutside(procs, locks);
     if (clients.length) return stop(`a Minecraft client runs outside the slots (pid ${clients.map((p) => p.pid).join(', ')})`);
     const hold = others.find(isHold);
-    if (hold) return stop(`a held server is up (${describeLock(hold)})`);
+    if (hold) return stop(`a ${hold.place ? 'place is held for another program' : 'held server is up'} (${describeLock(hold)})`);
     const waiting = plainTickets(scratch, procs, listedAt);
     const part = partHolders(waiting, others, procs);
     if (part.length) return stop(`pid ${part[0].toolPid} holds a slot and waits for another${part[0].what ? ` (${part[0].what})` : ''}: it goes first`);
@@ -919,7 +953,7 @@ function status(scratch, deps = {}) {
   }
   for (const l of locks.filter((x) => /^pack-/.test(x.slot) && !slotNames('pack', settings).includes(x.slot))) L.push(`  ${l.slot.padEnd(7)} ${describeLock(l).replace(/^[^:]+: /, '')} (above the cap: it finishes, no new run takes it)`);
   for (const u of unmanaged) L.push(`  other NeoForge server pid ${u.pid}, counted at ${gb(u.reserveGb)} (an older copy of the tool, or started by hand)`);
-  for (const p of clientsOutside(procs, locks)) L.push(`  a Minecraft client runs outside the slots: pid ${p.pid} (no whole turn starts beside it)`);
+  for (const p of clientsOutside(procs, locks)) L.push(`  a Minecraft client runs outside the slots: pid ${p.pid} (no whole turn or place starts beside it)`);
   for (const k of ['whole', 'pack', 'bare', 'build']) {
     const q = queueEntries(scratch, k, procs, listedAt);
     if (q.length) L.push(`  waiting for ${k === 'whole' ? 'the whole computer' : `a ${k} slot`}: ${q.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what})` : ''}`).join('; ')}`);
