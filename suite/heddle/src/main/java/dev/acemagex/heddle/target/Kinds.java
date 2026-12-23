@@ -51,12 +51,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Heddle's three kinds of target (api-sketch-0.9.md, section 3): {@code heddle:block_blob}, {@code heddle:zone} and
- * {@code heddle:entity}. Internal.
+ * Heddle's kinds of target (api-sketch-0.9.md, section 3): {@code heddle:block_blob}, {@code heddle:zone} and
+ * {@code heddle:entity}; and {@code heddle:block}, one block whatever stands beside it (0.21.0). Internal.
  */
 public final class Kinds {
 
     public static final ResourceLocation BLOCK_BLOB = ResourceLocation.fromNamespaceAndPath("heddle", "block_blob");
+    public static final ResourceLocation BLOCK = ResourceLocation.fromNamespaceAndPath("heddle", "block");
     public static final ResourceLocation ZONE = ResourceLocation.fromNamespaceAndPath("heddle", "zone");
     public static final ResourceLocation ENTITY = ResourceLocation.fromNamespaceAndPath("heddle", "entity");
 
@@ -65,6 +66,7 @@ public final class Kinds {
 
     public static void register(final TargetsImpl targets) {
         targets.register(BLOCK_BLOB, Kinds::blob);
+        targets.register(BLOCK, Kinds::block);
         targets.register(ZONE, Kinds::zone);
         targets.register(ENTITY, Kinds::entity);
     }
@@ -143,16 +145,45 @@ public final class Kinds {
                             }
                         }
                     }
-                    final JsonElement u = j.get("unbreakable");
-                    if (u != null && !(u.isJsonPrimitive() && u.getAsJsonPrimitive().isBoolean())) return DataResult.error(() -> "unbreakable: true or false, not " + u);
-                    final boolean unbreakable = u != null && u.getAsBoolean();
+                    final BlobFill.Reach by = reach;
                     final Predicate<BlockState> member = st -> blocks.test(st.getBlock());
-                    return DataResult.success((TargetSpec) new Blob(s.kind(), member, max, reach, unbreakable));
+                    return unbreakable(j).map(u -> (TargetSpec) new Blob(s.kind(), member, (probe, at) -> BlobFill.fill(at, probe, st -> member.test(st), max, by), u));
                 })));
     }
 
-    /** A blob of blocks. Members lowest first; the identity is the lowest. */
-    record Blob(ResourceLocation kind, Predicate<BlockState> member, int maxSize, BlobFill.Reach reach, boolean unbreakable) implements TargetSpec {
+    private static DataResult<Boolean> unbreakable(final JsonObject json) {
+        final JsonElement u = json.get("unbreakable");
+        if (u != null && !(u.isJsonPrimitive() && u.getAsJsonPrimitive().isBoolean())) return DataResult.error(() -> "unbreakable: true or false, not " + u);
+        return DataResult.success(u != null && u.getAsBoolean());
+    }
+
+    // ---------- heddle:block ----------
+
+    static final Set<String> BLOCK_KEYS = Set.of("blocks", "unbreakable");
+
+    /** One block, whatever stands beside it (0.21.0): two of a station side by side are two targets, where a blob of at most one refuses both. */
+    static DataResult<TargetSpec> block(final TargetSettings s) {
+        return only(s.json(), BLOCK_KEYS).flatMap(j -> entries(j.get("blocks"), "blocks", BuiltInRegistries.BLOCK, Registries.BLOCK, Block::builtInRegistryHolder)
+                .flatMap(blocks -> {
+                    final Predicate<BlockState> member = st -> blocks.test(st.getBlock());
+                    return unbreakable(j).map(u -> (TargetSpec) new Blob(s.kind(), member, (probe, at) -> alone(probe.at(at), at, member), u));
+                }));
+    }
+
+    /** The touched block alone, as a fill's answer; {@code found} is null where nothing is loaded. */
+    static <S> BlobFill.Result alone(final S found, final BlockPos at, final Predicate<S> member) {
+        if (found == null) return new BlobFill.Result.Unloaded(at);
+        return member.test(found) ? new BlobFill.Result.Complete(List.of(at.immutable())) : new BlobFill.Result.NotAMember();
+    }
+
+    /** What belongs to the target a touched block is in. */
+    @FunctionalInterface
+    interface Members {
+        BlobFill.Result from(BlobFill.Probe probe, BlockPos touched);
+    }
+
+    /** One or more blocks. Members lowest first; the identity is the lowest. */
+    record Blob(ResourceLocation kind, Predicate<BlockState> member, Members members, boolean unbreakable) implements TargetSpec {
 
         /** 0.11.0: every block whose default state is a member (membership is by block). */
         @Override
@@ -165,7 +196,7 @@ public final class Kinds {
         @Override
         public TargetFound find(final FindContext ctx) {
             if (!(ctx.touched() instanceof Touched.Block b)) return new TargetFound.NotThis();
-            return answer(kind, ctx.level().dimension(), b.pos(), BlobFill.fill(b.pos(), BlobFill.probe(ctx.level()), member, maxSize, reach));
+            return answer(kind, ctx.level().dimension(), b.pos(), members.from(BlobFill.probe(ctx.level()), b.pos()));
         }
 
         /**

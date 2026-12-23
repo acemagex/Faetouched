@@ -27,7 +27,7 @@ final class LookCommand {
         words(root, "edges", "guide_wireframe_edges", ClientConfig.WIREFRAME_EDGES_WORDS);   // 0.16.2
         root.then(Commands.literal("alpha").then(Commands.argument("alpha", DoubleArgumentType.doubleArg(0.1, 1.0))
                 .executes(c -> set(c, "xray_alpha", String.format(Locale.ROOT, "%.2f", DoubleArgumentType.getDouble(c, "alpha"))))));
-        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, "heddlelook", root);
+        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, root);
     }
 
     private void words(final LiteralArgumentBuilder<CommandSourceStack> root, final String word, final String key, final String[] values) {

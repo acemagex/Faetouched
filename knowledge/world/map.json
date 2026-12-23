@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 311,
-  "total_kb": 1882.3,
+  "total_kb": 1891.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -171,31 +171,6 @@
       ],
       "related_by": []
     },
-    "knowledge/decisions/0005-model-routing-mod.md": {
-      "id": "knowledge/decisions/0005-model-routing-mod.md",
-      "title": "0005 Model Routing Through a Reusable Plugin",
-      "summary": "Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).",
-      "kind": "decision",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2072,
-      "kb": 2,
-      "depth": 1,
-      "covers": [
-        ".claude/routing.json",
-        ".claude/routing-policy.md"
-      ],
-      "depends_on": [
-        "knowledge/decisions/0007-shared-mods-repository.md"
-      ],
-      "relates_to": [
-        "knowledge/maintainer/model-routing.md"
-      ],
-      "used_by": [],
-      "related_by": [
-        "knowledge/decisions/0007-shared-mods-repository.md"
-      ]
-    },
     "knowledge/decisions/0006-knowledge-and-companion-mods.md": {
       "id": "knowledge/decisions/0006-knowledge-and-companion-mods.md",
       "title": "0006 Knowledge Tooling and Companion as Reusable Plugins",
@@ -226,8 +201,8 @@
       "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2074,
+      "updated": "2026-12-22",
+      "bytes": 2050,
       "kb": 2,
       "depth": 1,
       "covers": [
@@ -237,14 +212,15 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
       "used_by": [
-        "knowledge/decisions/0005-model-routing-mod.md",
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md"
+      ]
     },
     "knowledge/decisions/0009-session-integrity.md": {
       "id": "knowledge/decisions/0009-session-integrity.md",
@@ -508,7 +484,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3060,
+      "bytes": 3072,
       "kb": 3,
       "depth": 1,
       "covers": [
@@ -553,7 +529,39 @@
         "knowledge/decisions/0019-equal-agent-parity.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md"
+      ]
+    },
+    "knowledge/decisions/0021-agent-files-instead-of-routing.md": {
+      "id": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "title": "0021 Agent Files Instead of Routing",
+      "summary": "Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 2930,
+      "kb": 2.9,
+      "depth": 1,
+      "covers": [
+        ".claude/agents/analyst.md",
+        ".claude/agents/builder.md",
+        ".claude/agents/researcher.md",
+        ".claude/agents/reviewer.md",
+        ".claude/agents/reviewer-deep.md",
+        ".claude/agents/scout.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0007-shared-mods-repository.md",
+        "knowledge/decisions/0020-public-project-for-contributors.md",
+        "knowledge/maintainer/model-routing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0007-shared-mods-repository.md",
+        "knowledge/maintainer/model-routing.md"
+      ]
     },
     "knowledge/decisions/index.md": {
       "id": "knowledge/decisions/index.md",
@@ -562,8 +570,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3958,
-      "kb": 3.9,
+      "bytes": 4178,
+      "kb": 4.1,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1917,8 +1925,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 9188,
-      "kb": 9,
+      "bytes": 9361,
+      "kb": 9.1,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -1948,7 +1956,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2542,
+      "bytes": 2546,
       "kb": 2.5,
       "depth": 1,
       "covers": [],
@@ -2485,9 +2493,9 @@
       "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4024,
-      "kb": 3.9,
+      "updated": "2026-12-22",
+      "bytes": 4558,
+      "kb": 4.5,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2567,9 +2575,9 @@
       "summary": "Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6757,
-      "kb": 6.6,
+      "updated": "2026-12-22",
+      "bytes": 6926,
+      "kb": 6.8,
       "depth": 1,
       "covers": [
         "AGENTS.md",
@@ -2627,10 +2635,10 @@
     "knowledge/maintainer/index.md": {
       "id": "knowledge/maintainer/index.md",
       "title": "Maintainer Operations",
-      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scouting.",
+      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, agents and models, Antigravity delegation, briefs, job board, and mod scouting.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "bytes": 2118,
       "kb": 2.1,
       "depth": 1,
@@ -2678,7 +2686,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8155,
+      "bytes": 8189,
       "kb": 8,
       "depth": 1,
       "covers": [
@@ -2731,27 +2739,31 @@
     },
     "knowledge/maintainer/model-routing.md": {
       "id": "knowledge/maintainer/model-routing.md",
-      "title": "Model Routing & Review Tiers",
-      "summary": "Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, session meter, and config updates.",
+      "title": "Agents, Models & Usage Meter",
+      "summary": "The Claude Code agents in .claude/agents/, when to use each, choosing a session's model and effort, and model-router's usage meter.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6003,
-      "kb": 5.9,
+      "bytes": 5695,
+      "kb": 5.6,
       "depth": 1,
       "covers": [
-        ".claude/routing.json",
-        ".claude/routing-policy.md",
-        ".claude/commit-gate.json"
+        ".claude/agents/analyst.md",
+        ".claude/agents/builder.md",
+        ".claude/agents/researcher.md",
+        ".claude/agents/reviewer.md",
+        ".claude/agents/reviewer-deep.md",
+        ".claude/agents/scout.md"
       ],
       "depends_on": [],
       "relates_to": [
         "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/maintainer/antigravity-delegation.md"
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/lessons/agent-tools.md",
         "knowledge/maintainer/antigravity-delegation.md",
         "knowledge/maintainer/delegation-and-briefs.md"
@@ -4150,7 +4162,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.5.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4173,7 +4185,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4198,11 +4210,11 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3550,
+      "bytes": 3551,
       "kb": 3.5,
       "depth": 2,
       "covers": [
@@ -4246,7 +4258,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.9.2), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4271,7 +4283,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.13.1): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4321,7 +4333,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.2.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4472,9 +4484,9 @@
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 2955,
-      "kb": 2.9,
+      "updated": "2026-12-22",
+      "bytes": 6627,
+      "kb": 6.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -5075,8 +5087,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15012,
-      "kb": 14.7,
+      "bytes": 15185,
+      "kb": 14.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5142,7 +5154,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.5.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.5.1), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5275,8 +5287,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10531,
-      "kb": 10.3,
+      "bytes": 11051,
+      "kb": 10.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/activity/**"
@@ -5293,12 +5305,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.20.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.21.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11156,
-      "kb": 10.9,
+      "bytes": 11355,
+      "kb": 11.1,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5355,8 +5367,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 14295,
-      "kb": 14,
+      "bytes": 14181,
+      "kb": 13.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -5397,8 +5409,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8307,
-      "kb": 8.1,
+      "bytes": 8058,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -5413,15 +5425,16 @@
     "suite/heddle/docs/data-formats.md": {
       "id": "suite/heddle/docs/data-formats.md",
       "title": "Heddle Data Formats & Version Checks",
-      "summary": "Using DataFormat to enforce integer format versions across suite datapack and resource-pack JSON files.",
+      "summary": "DataFormat: one integer format version on every suite data file; Spelling: American and British spellings of a key.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2284,
-      "kb": 2.2,
+      "bytes": 3882,
+      "kb": 3.8,
       "depth": 3,
       "covers": [
-        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/Spelling.java"
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
@@ -5453,11 +5466,11 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.20.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4389,
+      "bytes": 4435,
       "kb": 4.3,
       "depth": 3,
       "covers": [
@@ -5583,8 +5596,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8340,
-      "kb": 8.1,
+      "bytes": 9058,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -5623,8 +5636,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10598,
-      "kb": 10.3,
+      "bytes": 10885,
+      "kb": 10.6,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/rule.schema.json"
@@ -5768,12 +5781,12 @@
     "suite/heddle/docs/targets.md": {
       "id": "suite/heddle/docs/targets.md",
       "title": "Heddle Target Kinds & Anchors",
-      "summary": "Pluggable target kinds (block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
+      "summary": "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8167,
-      "kb": 8,
+      "bytes": 8460,
+      "kb": 8.3,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/target/**"
@@ -5794,7 +5807,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3542,
+      "bytes": 3543,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -5961,11 +5974,11 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.0), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1847,
+      "bytes": 1848,
       "kb": 1.8,
       "depth": 3,
       "covers": [
@@ -5986,8 +5999,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7775,
-      "kb": 7.6,
+      "bytes": 7850,
+      "kb": 7.7,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -6389,11 +6402,11 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.9.1), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3574,
+      "bytes": 3575,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -6435,7 +6448,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11742,
+      "bytes": 11785,
       "kb": 11.5,
       "depth": 3,
       "covers": [
@@ -6458,8 +6471,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13096,
-      "kb": 12.8,
+      "bytes": 13174,
+      "kb": 12.9,
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
@@ -6718,8 +6731,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15690,
-      "kb": 15.3,
+      "bytes": 15826,
+      "kb": 15.5,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -6777,7 +6790,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.13.1), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -7001,8 +7014,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5413,
-      "kb": 5.3,
+      "bytes": 5516,
+      "kb": 5.4,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7039,7 +7052,7 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.2.1), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",

@@ -10,6 +10,7 @@ import dev.acemagex.heddle.api.DataFormat;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.Spelling;
 import dev.acemagex.heddle.api.TargetSpec;
 import dev.acemagex.stint.api.InputReturn;
 import dev.acemagex.stint.api.OnFail;
@@ -202,7 +203,9 @@ public final class Readers {
     /** A target file's {@code reveal}: its colour, its style, and what only an outline takes (0.8.0). */
     private static DataResult<Reveal.Look> reveal(final ResourceLocation id, final JsonElement element) {
         if (!element.isJsonObject()) return err(id, "\"reveal\" is an object: { \"colour\": <an ARGB colour>, \"style\"?: tint or outline }");
-        final JsonObject rv = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), REVEAL_KEYS);
+        if (settled.error().isPresent()) return err(id, "\"reveal\": " + settled.error().get().message());
+        final JsonObject rv = settled.getOrThrow();
         for (final String k : rv.keySet()) if (!REVEAL_KEYS.contains(k)) return err(id, "\"reveal\" has no key \"" + k + "\"");
         final Integer colour = argb(rv.get("colour"));
         if (colour == null) return err(id, "\"reveal\".\"colour\" is an ARGB colour: a whole number from 0 to 4294967295 (or written signed)");
@@ -389,7 +392,9 @@ public final class Readers {
     /** 0.11.0: {@code finish}, how the harvest goes (docs/api-sketch-0.11.md, section 4). */
     private static DataResult<FinishDef> finish(final ResourceLocation id, final JsonElement element, final List<StepDef> steps) {
         if (!element.isJsonObject()) return err(id, "\"finish\" is an object: { \"along\", \"light_ticks\"?, \"pop_ticks\"?, \"light_colour\"?, \"pop_sound\"?, \"effect\"? }");
-        final JsonObject json = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), FINISH_KEYS);
+        if (settled.error().isPresent()) return err(id, "\"finish\": " + settled.error().get().message());
+        final JsonObject json = settled.getOrThrow();
         for (final String k : json.keySet()) if (!FINISH_KEYS.contains(k)) return err(id, "\"finish\" has no key \"" + k + "\"");
         final String along = string(json.get("along"));
         // only these two keep a line in their state
