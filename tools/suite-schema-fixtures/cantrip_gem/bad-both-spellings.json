@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "raw": [
+    "mypack:raw"
+  ],
+  "cut": "mypack:cut",
+  "colour": "#808080",
+  "color": "#808080"
+}
