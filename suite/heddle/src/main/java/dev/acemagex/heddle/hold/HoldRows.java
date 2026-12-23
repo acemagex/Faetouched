@@ -103,7 +103,14 @@ public final class HoldRows implements HoldListener {
             frozen.clear();
             dropped.clear();
         }
-        what.run();
+        try {
+            what.run();
+        } catch (final RuntimeException ex) {
+            // without this a row that failed before its first step would have none left, and say ok
+            LOG.error("Heddle: row {} threw as it began", row, ex);
+            fail("threw " + ex);
+            return 0;
+        }
         return 1;
     }
 
