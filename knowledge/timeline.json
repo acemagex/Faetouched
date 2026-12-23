@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 93,
+  "count": 94,
   "entries": [
     {
       "id": "0008-commit-gate-and-session-meter",
@@ -38,6 +38,18 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0020-public-project-for-contributors.md",
       "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines."
+    },
+    {
+      "id": "bows-by-the-bend",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot."
     },
     {
       "id": "craft-designs",
