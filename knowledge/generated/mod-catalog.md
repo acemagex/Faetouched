@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Mod Catalog
 
-Enabled mods: **280** | Disabled mods: **5** | Curated third-party notes: **53**
+Enabled mods: **281** | Disabled mods: **5** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -169,6 +169,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | ImmediatelyFast | `immediatelyfast` | 1.6.15+1.21.1 | modrinth |
 | Immersive Melodies | `immersive_melodies` | 0.8.6+1.21.1 | modrinth |
 | Immersive Paintings | `immersive_paintings` | 0.8.2 | modrinth |
+| Immersive Portals for (Neo)Forge | `immersive_portals_core`, `q_misc_util`, `imm_ptl` | 6.0.7 | modrinth |
 | [InControl](../technical/mods/core-and-tooling/incontrol.md) | `incontrol` | 1.21-10.4.0 | modrinth |
 | Inventory Essentials | `inventoryessentials` | 21.1.20 | modrinth |
 | [Iris](../technical/mods/performance/iris.md) | `iris` | 1.8.14-beta.1+mc1.21.1 | modrinth |

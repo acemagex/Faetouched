@@ -16,7 +16,7 @@ relates_to:
 
 # Test Pack Tiers
 
-Launching the full modpack takes significant time. Most recipe, script, and machine tests only need a subset of enabled mods, so Faetouched classifies every enabled mod into three tiers stored canonically in `reference/testpack-tiers.json` (280 enabled mods: `light 35`, `test 124`, `full 121`).
+Launching the full modpack takes significant time. Most recipe, script, and machine tests only need a subset of enabled mods, so Faetouched classifies every enabled mod into three tiers stored canonically in `reference/testpack-tiers.json` (281 mods: `light 35`, `test 126`, `full 120`).
 
 - **`light`:** Scripts, recipes, Multiblocked2 factories, and their dependencies (fastest launch for KubeJS/recipe/factory work).
 - **`test`:** Adds all remaining content mods (blocks, items, fluids, entities, worldgen) while dropping client visuals, shaders, HUDs, maps, menus, audio, and cosmetic tweaks.
@@ -34,7 +34,7 @@ The first matching tier wins (`light` → `test` → `full`): any block, item, f
 
 ### Dependency Propagation & Headless Keeps
 
-- **Hard dependencies propagate downward:** Any library or mod required by a `light` or `test` mod (`required_by` in `reference/mod-meta.json`) is promoted into the smallest tier that requires it, repeated to a fixed point.
+- **Hard dependencies propagate downward:** Any library or mod required by a `light` or `test` mod (`required_by` in `reference/mod-meta.json`) is promoted into the smallest tier that requires it, repeated to a fixed point. A need the mod does not declare is set by hand: `cloth_config` is in `test` for Immersive Portals.
 - **Headless `keep` list:** Mods kept across all headless tiers regardless of their manifest tier (e.g., `unium`) live in `keep` inside `tools/headless-test.json`. An explicit `--drop-mod <id>` still overrides `keep`.
 
 ## Updating Drop Lists

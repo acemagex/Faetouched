@@ -2690,6 +2690,23 @@
       "how": "tag 0.8.2+1.21.1 contains the installed version"
     },
     {
+      "id": "immersive_portals_core",
+      "dir": "immersive_portals_core",
+      "name": "Immersive Portals for (Neo)Forge",
+      "version": "6.0.7",
+      "file": "immersive_portals-6.0.7-all.jar",
+      "resolved_at": "2026-12-23T18:38:19Z",
+      "repo": "https://github.com/iPortalTeam/ImmersivePortalsModForNeo",
+      "found_by": "Modrinth project's source link",
+      "license": "Apache-2.0",
+      "default_branch": "1.21",
+      "repo_size_kb": 43833,
+      "ref": "v6.0.7",
+      "commit": "aede93a4865fe4aab5dd2781fb38ab3e5cecd63b",
+      "match": "exact",
+      "how": "tag v6.0.7 equals the installed version"
+    },
+    {
       "id": "incontrol",
       "dir": "incontrol",
       "name": "InControl",
