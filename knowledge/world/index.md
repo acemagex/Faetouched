@@ -11,7 +11,7 @@ relates_to:
 
 # World Domain
 
-Faetouched is set entirely inside Faerie: the Overworld is the realm itself, the Nether frames the hostile Unseelie lands, the End frames the Veil's edge, and the Twilight Forest dimension is closed (with 12 of its biomes rebuilt in the Overworld and select mobs repurposed).
+Faetouched is set entirely inside Faerie: the Overworld is the realm itself, the Nether frames the hostile Unseelie lands, the End frames the Veil's edge, and the Twilight Forest dimension is to be closed (decided, not yet switched off; 12 of its biomes rebuilt in the Overworld and select mobs repurposed).
 
 ## Domain Invariants
 
@@ -27,7 +27,7 @@ Faetouched is set entirely inside Faerie: the Overworld is the realm itself, the
 |---|---|---|
 | [Worldgen](worldgen/index.md) | Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC | active |
 | [Structures](structures/index.md) | Keep-list rules, jigsaw/Beardifier terrain physics, YUNG's/Lithostitched/Structurify/Dynamic Trees knobs, and custom structure candidates | active |
-| [Creatures](creatures/index.md) | 432-mob pack roster, territorial boss Guardians, EntityJS mob engineering, The Leshy spec & IK rig, and creature candidates | active |
+| [Creatures](creatures/index.md) | 272-mob pack roster, territorial boss Guardians, EntityJS mob engineering, The Leshy spec & IK rig, and creature candidates | active |
 | [Folklore](folklore/index.md) | The 13 Rules of Faerie plus the complete 298-creature and 220-place folklore reference lexicons | active |
 
 ## Key Decisions
