@@ -91,6 +91,11 @@ function main() {
       args: [],
     },
     {
+      name: 'effluvia-export',
+      script: 'tools/effluvia-export.js',
+      args: ['--check'],
+    },
+    {
       name: 'suite-typings',
       script: 'tools/suite-typings.js',
       args: hasTsc ? [] : ['--no-tsc'],

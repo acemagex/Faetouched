@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "air": {
+    "degrees": 20,
+    "slow": 600
+  },
+  "blend": 20,
+  "bands": [
+    {
+      "name": "black",
+      "from": 0,
+      "colour": "#8A8A8A",
+      "glow": 0
+    }
+  ]
+}
