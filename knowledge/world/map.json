@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 311,
-  "total_kb": 1890.4,
+  "doc_count": 312,
+  "total_kb": 1902.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -86,9 +86,9 @@
       "summary": "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8603,
-      "kb": 8.4,
+      "updated": "2026-12-22",
+      "bytes": 10589,
+      "kb": 10.3,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
@@ -171,31 +171,6 @@
       ],
       "related_by": []
     },
-    "knowledge/decisions/0005-model-routing-mod.md": {
-      "id": "knowledge/decisions/0005-model-routing-mod.md",
-      "title": "0005 Model Routing Through a Reusable Plugin",
-      "summary": "Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).",
-      "kind": "decision",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2072,
-      "kb": 2,
-      "depth": 1,
-      "covers": [
-        ".claude/routing.json",
-        ".claude/routing-policy.md"
-      ],
-      "depends_on": [
-        "knowledge/decisions/0007-shared-mods-repository.md"
-      ],
-      "relates_to": [
-        "knowledge/maintainer/model-routing.md"
-      ],
-      "used_by": [],
-      "related_by": [
-        "knowledge/decisions/0007-shared-mods-repository.md"
-      ]
-    },
     "knowledge/decisions/0006-knowledge-and-companion-mods.md": {
       "id": "knowledge/decisions/0006-knowledge-and-companion-mods.md",
       "title": "0006 Knowledge Tooling and Companion as Reusable Plugins",
@@ -226,8 +201,8 @@
       "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2074,
+      "updated": "2026-12-22",
+      "bytes": 2050,
       "kb": 2,
       "depth": 1,
       "covers": [
@@ -237,14 +212,15 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
       "used_by": [
-        "knowledge/decisions/0005-model-routing-mod.md",
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md"
+      ]
     },
     "knowledge/decisions/0009-session-integrity.md": {
       "id": "knowledge/decisions/0009-session-integrity.md",
@@ -508,7 +484,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3060,
+      "bytes": 3072,
       "kb": 3,
       "depth": 1,
       "covers": [
@@ -553,7 +529,39 @@
         "knowledge/decisions/0019-equal-agent-parity.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md"
+      ]
+    },
+    "knowledge/decisions/0021-agent-files-instead-of-routing.md": {
+      "id": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "title": "0021 Agent Files Instead of Routing",
+      "summary": "Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 2930,
+      "kb": 2.9,
+      "depth": 1,
+      "covers": [
+        ".claude/agents/analyst.md",
+        ".claude/agents/builder.md",
+        ".claude/agents/researcher.md",
+        ".claude/agents/reviewer.md",
+        ".claude/agents/reviewer-deep.md",
+        ".claude/agents/scout.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0007-shared-mods-repository.md",
+        "knowledge/decisions/0020-public-project-for-contributors.md",
+        "knowledge/maintainer/model-routing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0007-shared-mods-repository.md",
+        "knowledge/maintainer/model-routing.md"
+      ]
     },
     "knowledge/decisions/index.md": {
       "id": "knowledge/decisions/index.md",
@@ -562,8 +570,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3958,
-      "kb": 3.9,
+      "bytes": 4178,
+      "kb": 4.1,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -601,9 +609,9 @@
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236 stints.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 6403,
-      "kb": 6.3,
+      "updated": "2026-12-22",
+      "bytes": 6270,
+      "kb": 6.1,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -612,15 +620,42 @@
         "knowledge/technical/suite-bridges/suite-lode.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/metals-and-ores.md",
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ],
       "related_by": [
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
+      ]
+    },
+    "knowledge/gameplay/enchantment-ledger.md": {
+      "id": "knowledge/gameplay/enchantment-ledger.md",
+      "title": "Enchantment Ledger",
+      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8240,
+      "kb": 8,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/enchanting-and-mining.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/suite-bridges/suite-knack.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/enchanting-and-mining.md"
       ]
     },
     "knowledge/gameplay/factories.md": {
@@ -797,8 +832,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3120,
-      "kb": 3,
+      "bytes": 3284,
+      "kb": 3.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -850,6 +885,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1392,8 +1428,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7246,
-      "kb": 7.1,
+      "bytes": 7198,
+      "kb": 7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1465,6 +1501,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
@@ -1917,12 +1954,14 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 9361,
-      "kb": 9.1,
+      "bytes": 10453,
+      "kb": 10.2,
       "depth": 1,
       "covers": [
         "tools/task.js",
         "tools/merge-train.js",
+        "tools/check-docs-follow.js",
+        ".github/workflows/docs-follow.yml",
         "tools/verify.js",
         "tools/kubejs-lint.js",
         ".githooks/pre-commit",
@@ -1948,7 +1987,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2542,
+      "bytes": 2546,
       "kb": 2.5,
       "depth": 1,
       "covers": [],
@@ -2404,8 +2443,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4658,
-      "kb": 4.5,
+      "bytes": 4971,
+      "kb": 4.9,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2567,9 +2606,9 @@
       "summary": "Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6757,
-      "kb": 6.6,
+      "updated": "2026-12-22",
+      "bytes": 6926,
+      "kb": 6.8,
       "depth": 1,
       "covers": [
         "AGENTS.md",
@@ -2627,10 +2666,10 @@
     "knowledge/maintainer/index.md": {
       "id": "knowledge/maintainer/index.md",
       "title": "Maintainer Operations",
-      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scouting.",
+      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, agents and models, Antigravity delegation, briefs, job board, and mod scouting.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "bytes": 2118,
       "kb": 2.1,
       "depth": 1,
@@ -2678,7 +2717,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8155,
+      "bytes": 8189,
       "kb": 8,
       "depth": 1,
       "covers": [
@@ -2731,27 +2770,31 @@
     },
     "knowledge/maintainer/model-routing.md": {
       "id": "knowledge/maintainer/model-routing.md",
-      "title": "Model Routing & Review Tiers",
-      "summary": "Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, session meter, and config updates.",
+      "title": "Agents, Models & Usage Meter",
+      "summary": "The Claude Code agents in .claude/agents/, when to use each, choosing a session's model and effort, and model-router's usage meter.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6003,
-      "kb": 5.9,
+      "bytes": 5695,
+      "kb": 5.6,
       "depth": 1,
       "covers": [
-        ".claude/routing.json",
-        ".claude/routing-policy.md",
-        ".claude/commit-gate.json"
+        ".claude/agents/analyst.md",
+        ".claude/agents/builder.md",
+        ".claude/agents/researcher.md",
+        ".claude/agents/reviewer.md",
+        ".claude/agents/reviewer-deep.md",
+        ".claude/agents/scout.md"
       ],
       "depends_on": [],
       "relates_to": [
         "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/maintainer/antigravity-delegation.md"
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/lessons/agent-tools.md",
         "knowledge/maintainer/antigravity-delegation.md",
         "knowledge/maintainer/delegation-and-briefs.md"
@@ -4216,7 +4259,9 @@
       "used_by": [
         "knowledge/gameplay/enchanting-and-mining.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-lode.md": {
       "id": "knowledge/technical/suite-bridges/suite-lode.md",

@@ -31,4 +31,4 @@ Operational guides for building, modeling, animating, testing, and shipping Faet
 | [Custom NPCs (Easy NPC & EME)](custom-npcs/index.md) | Choosing NPC bodies, Easy Model Entities Blockbench setup, SNBT presets, translation keys, and behavior rules |
 | [Structure Dev & Jigsaw Wiring](structure-dev/index.md) | Building jigsaw pieces in the Structure Dev world, `spec.json` authoring, pool wiring, and placement testing |
 
-For maintainer-only session tooling, model routing, delegation, job board, and mod scouting, see [Maintainer Operations](../maintainer/index.md).
+For maintainer-only session tooling, agents and models, delegation, job board, and mod scouting, see [Maintainer Operations](../maintainer/index.md).
