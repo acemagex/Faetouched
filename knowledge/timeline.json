@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 96,
+  "count": 98,
   "entries": [
     {
       "id": "0008-commit-gate-and-session-meter",
@@ -76,6 +76,18 @@
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
     },
     {
+      "id": "lobby-world",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "The Lobby World",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-world.md",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+    },
+    {
       "id": "bows-by-the-bend",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -148,6 +160,18 @@
       "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
     },
     {
+      "id": "station-contract",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Station Contract",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2026-12-22",
@@ -158,6 +182,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/custom-mob-engineering.md",
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "Territorial Boss Guardians",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -650,18 +686,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "leshy-design",

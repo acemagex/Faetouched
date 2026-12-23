@@ -199,7 +199,7 @@ final class TestCarveClient {
     }
 
     void register(final CommandDispatcher<CommandSourceStack> d) {
-        dev.acemagex.heddle.command.CommandPaths.underTest(d, 0, "heddlechip", Commands.literal("chip").executes(c -> {
+        dev.acemagex.heddle.command.CommandPaths.underTest(d, 0, Commands.literal("chip").executes(c -> {
             c.getSource().sendSystemMessage(Component.literal("[heddlechip] " + report()));
             return 1;
         }).then(Commands.argument("size", IntegerArgumentType.integer(1, 3)).executes(c -> {

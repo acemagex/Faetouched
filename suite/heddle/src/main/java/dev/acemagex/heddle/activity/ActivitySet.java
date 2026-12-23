@@ -10,6 +10,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -37,8 +39,12 @@ public final class ActivitySet {
 
     public enum Type { PAUSED, RESUMED, ENDED }
 
-    /** One change: what happened to an activity, what caused it, and why it ended. */
-    public record Event(Type type, Live activity, @Nullable Live by, @Nullable EndReason reason) { }
+    /** One change: what happened to an activity, what caused it, why it ended, and its owner's own word for that (0.21.0). */
+    public record Event(Type type, Live activity, @Nullable Live by, @Nullable EndReason reason, @Nullable String note) {
+        Event(final Type type, final Live activity, @Nullable final Live by, @Nullable final EndReason reason) {
+            this(type, activity, by, reason, null);
+        }
+    }
 
     public enum Status { STARTED, ALREADY_RUNNING, REFUSED_ONE_AT_A_TIME, REFUSED_CLAIMED }
 
@@ -51,6 +57,9 @@ public final class ActivitySet {
         public final long begun;
         public final OptionalLong ends;
         public final Optional<ActivityAnchor> anchor;
+        /** Its own idle time and distance, in place of its kind's (0.21.0). */
+        final OptionalInt idle;
+        final OptionalDouble reach;
         boolean paused;
         long pausedSeq;
         long lastTouched;
@@ -60,19 +69,31 @@ public final class ActivitySet {
         Optional<CompoundTag> timed;
         public Object handle;
 
-        Live(final Kind kind, final String key, final long begun, final OptionalLong ends, final Optional<ActivityAnchor> anchor, final Optional<CompoundTag> timed,
-                final long now) {
+        Live(final Kind kind, final String key, final long begun, final OptionalLong ends, final Optional<ActivityAnchor> anchor, final OptionalInt idle,
+                final OptionalDouble reach, final Optional<CompoundTag> timed, final long now) {
             this.kind = kind;
             this.key = key;
             this.begun = begun;
             this.ends = ends;
             this.anchor = anchor;
+            this.idle = idle;
+            this.reach = reach;
             this.timed = timed;
             this.lastTouched = now;
         }
 
         public boolean paused() {
             return paused;
+        }
+
+        /** The idle time it ends by: its own, or its kind's. */
+        OptionalInt idleTicks() {
+            return idle.isPresent() ? idle : kind.rules().idleTicks();
+        }
+
+        /** The distance it ends by: its own, or its kind's. */
+        OptionalDouble maxDistance() {
+            return reach.isPresent() ? reach : kind.rules().maxDistance();
         }
 
         public boolean running() {
@@ -96,7 +117,7 @@ public final class ActivitySet {
         }
 
         ActivityEntry entry() {
-            return new ActivityEntry(kind.id(), key, paused, begun, ends, anchor, timed);
+            return new ActivityEntry(kind.id(), key, paused, begun, ends, anchor, timed, idle, reach);
         }
 
         @Override
@@ -137,7 +158,7 @@ public final class ActivitySet {
                 continue;
             }
             if (set.find(e.kind(), e.key()).isPresent()) continue;
-            final Live a = new Live(kind, e.key(), e.begun(), e.ends(), e.anchor(), e.timed(), now);
+            final Live a = new Live(kind, e.key(), e.begun(), e.ends(), e.anchor(), e.idle(), e.reach(), e.timed(), now);
             if (e.paused()) {
                 a.paused = true;
                 a.pausedSeq = ++set.pauseCounter;
@@ -147,8 +168,14 @@ public final class ActivitySet {
         return set;
     }
 
-    /** Begins an activity (the rules in api-sketch-0.7.md, section 5, "Conflicts"). */
+    /** Begins an activity under its kind's own idle time and distance. */
     public Begin begin(final Kind kind, final String key, final Optional<ActivityAnchor> anchor, final OptionalLong ends, final long now) {
+        return begin(kind, key, anchor, ends, OptionalInt.empty(), OptionalDouble.empty(), now);
+    }
+
+    /** Begins an activity (the rules in api-sketch-0.7.md, section 5, "Conflicts"); an idle time or a distance given here is this activity's own. */
+    public Begin begin(final Kind kind, final String key, final Optional<ActivityAnchor> anchor, final OptionalLong ends, final OptionalInt idle,
+            final OptionalDouble reach, final long now) {
         final Optional<Live> same = find(kind.id(), key);
         if (same.isPresent()) return new Begin(Status.ALREADY_RUNNING, same.get(), null, List.of());
         if (kind.rules().oneAtATime()) {
@@ -164,7 +191,7 @@ public final class ActivitySet {
             if (a.kind.rules().priority() >= kind.rules().priority()) return new Begin(Status.REFUSED_CLAIMED, null, a, List.of());
             if (!a.paused) outranked.add(a);
         }
-        final Live started = new Live(kind, key, now, ends, anchor, Optional.empty(), now);
+        final Live started = new Live(kind, key, now, ends, anchor, idle, reach, Optional.empty(), now);
         final List<Event> events = new ArrayList<>();
         for (final Live a : outranked) {
             if (a.kind.rules().whenOutranked() == WhenOutranked.PAUSE) {
@@ -186,12 +213,17 @@ public final class ActivitySet {
 
     /** Ends one activity, then resumes what nothing still conflicts with. */
     public List<Event> end(final Live a, final EndReason reason, final long now) {
+        return end(a, reason, null, now);
+    }
+
+    /** The same, with the owner's own word for why. */
+    public List<Event> end(final Live a, final EndReason reason, @Nullable final String note, final long now) {
         if (!a.running || !live.contains(a)) return List.of();
         a.running = false;
         a.changes++;
         live.remove(a);
         final List<Event> events = new ArrayList<>();
-        events.add(new Event(Type.ENDED, a, null, reason));
+        events.add(new Event(Type.ENDED, a, null, reason, note));
         events.addAll(resumePass(now));
         return events;
     }
@@ -231,14 +263,15 @@ public final class ActivitySet {
         if (!survival) events.addAll(endWhere(a -> a.kind.rules().survivalOnly(), EndReason.GAME_MODE, now));
         for (final Live a : live()) {
             if (!a.running || a.paused) continue;
-            final ActivityRules r = a.kind.rules();
-            if (r.idleTicks().isPresent() && now - a.lastTouched >= r.idleTicks().getAsInt()) {
+            final OptionalInt idle = a.idleTicks();
+            final OptionalDouble reach = a.maxDistance();
+            if (idle.isPresent() && now - a.lastTouched >= idle.getAsInt()) {
                 events.addAll(end(a, EndReason.IDLE, now));
                 continue;
             }
-            if (r.maxDistance().isPresent() && a.anchor.isPresent()) {
+            if (reach.isPresent() && a.anchor.isPresent()) {
                 final double d = distance.applyAsDouble(a.anchor.get());
-                if (Double.isNaN(d) || d > r.maxDistance().getAsDouble()) events.addAll(end(a, EndReason.TOO_FAR, now));
+                if (Double.isNaN(d) || d > reach.getAsDouble()) events.addAll(end(a, EndReason.TOO_FAR, now));
             }
         }
         return events;

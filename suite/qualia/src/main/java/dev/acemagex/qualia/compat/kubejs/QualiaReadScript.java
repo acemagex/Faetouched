@@ -147,12 +147,13 @@ public final class QualiaReadScript {
      * api-sketch-0.6.md section 18 d): its location as text, or {@code texture} unchanged when it cannot be made (a
      * server, off the render thread, a look switch off, an unreadable texture, a bad argument). Never throws.
      *
-     * @param mode {@code "multiply"} (0.7.0), {@code "colourise"} or {@code "hue_shift"}
+     * @param givenMode {@code "multiply"} (0.7.0), {@code "colourise"} (or {@code "colorize"}, 0.9.2) or {@code "hue_shift"}
      * @param colourOrDegrees {@code "#RRGGBB"} for {@code multiply} and {@code colourise}; a whole number from -360 to 360 for {@code hue_shift}
      */
-    public String recoloured(final String texture, final String mode, final Object colourOrDegrees) {
+    public String recoloured(final String texture, final String givenMode, final Object colourOrDegrees) {
         try {
             if (texture == null) return null;
+            final String mode = givenMode == null ? null : dev.acemagex.heddle.api.Spelling.word(givenMode, Recolour.MODES);
             final Recolour.Mode m = "multiply".equals(mode) ? Recolour.Mode.MULTIPLY : "colourise".equals(mode) ? Recolour.Mode.COLOURISE
                     : "hue_shift".equals(mode) ? Recolour.Mode.HUE_SHIFT : null;
             if (m == null) {

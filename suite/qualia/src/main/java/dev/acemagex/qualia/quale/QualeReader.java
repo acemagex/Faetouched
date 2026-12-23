@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.heddle.api.DataFormat;
+import dev.acemagex.heddle.api.Spelling;
 import dev.acemagex.qualia.api.Band;
 import dev.acemagex.qualia.api.BandRange;
 import dev.acemagex.qualia.api.Carrier;
@@ -70,7 +71,9 @@ public final class QualeReader {
 
     private DataResult<Quale> readInner(final ResourceLocation id, final ResourceLocation file, final JsonElement element) {
         if (element == null || !element.isJsonObject()) return DataResult.error(() -> "a quale file holds one JSON object");
-        final JsonObject json = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), KEYS);
+        if (settled.error().isPresent()) return settled.map(v -> null);
+        final JsonObject json = settled.getOrThrow();
         final DataResult<Integer> format = FORMAT.check(json, file);
         if (format.error().isPresent()) return format.map(v -> null);
         if (id.getNamespace().equals("minecraft") || id.getNamespace().equals("qualia")) {
