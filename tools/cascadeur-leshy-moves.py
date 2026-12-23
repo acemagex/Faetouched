@@ -19,7 +19,7 @@ In a tab with a fresh rig (tools/cascadeur-leshy-rig.py, profile quadruped_sprin
     node tools/cascadeur.js py tools/cascadeur-leshy-moves.py '{"scene":"jump_level","step":"keys"}'
     node tools/cascadeur.js py tools/cascadeur-leshy-moves.py '{"scene":"jump_level","step":"pose"}'
 
-then AutoPhysics as in knowledge/playbooks/cascadeur.md, step 4, and
+then AutoPhysics as in knowledge/guides/cascadeur/posing-physics-and-export.md, and
     '{"scene":"jump_level","step":"claws"}'   the claws and the loincloth, after physics.snap
     '{"scene":"jump_level","step":"path"}'    the creature's own path and the clips' frames, for tools/mob-export.js
 

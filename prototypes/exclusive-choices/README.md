@@ -1,6 +1,6 @@
 # Exclusive choices prototype (F5)
 
-A test for [the exclusive choices proposal](../../knowledge/proposals/exclusive-choices.md): pick side A or B of a choice, get that side's recipes, never both, and get everything at the end. Nothing here is loaded by the pack. It was written from the installed jars and has not run in game, so the first job of the test is to find the lines that need a different spelling.
+A test for [the exclusive choices proposal](../../knowledge/archive/proposals/exclusive-choices.md): pick side A or B of a choice, get that side's recipes, never both, and get everything at the end. Nothing here is loaded by the pack. It was written from the installed jars and has not run in game, so the first job of the test is to find the lines that need a different spelling.
 
 ## Files
 

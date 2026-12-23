@@ -1,5 +1,5 @@
 // B-029 step 5: write the Dynamic Trees populator that gives lost species a home in kept biomes,
-// from the approved rows in tools/tree-hosts.json (knowledge/proposals/tree-hosts.md, "The adopted rule").
+// from the approved rows in tools/tree-hosts.json (knowledge/archive/proposals/tree-hosts.md, "The adopted rule").
 //
 //   node tools/apply-tree-hosts.js            check everything, then write the populator
 //   node tools/apply-tree-hosts.js --check    check only; write nothing

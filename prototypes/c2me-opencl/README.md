@@ -28,5 +28,5 @@ Results on the author's NVIDIA GeForce RTX 3060 (OpenCL 3.0 CUDA), 2026-12-17:
 
 ## In the game's terrain
 
-`prototypes/unium-bench/run.js` has the setups (`b231-*`): see its header and `knowledge/mods/faetouched_fixes.md`,
+`prototypes/unium-bench/run.js` has the setups (`b231-*`): see its header and `knowledge/archive/fixes-v1/faetouched_fixes.md`,
 `c2me_opencl_lithostitched`, for what they measured.

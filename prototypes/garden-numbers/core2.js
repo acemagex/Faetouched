@@ -1,6 +1,6 @@
 'use strict'
 // core2.js - Furrow numbers check 2 (B-153, 2026-12-12). A 1-second model of the rules in
-// knowledge/apis/suite-garden.md as revised on the author's answers G1-G15: per-charge refill,
+// knowledge/archive/apis/suite-garden-legacy.md as revised on the author's answers G1-G15: per-charge refill,
 // magical crossbreeds, wilting, the fist's harvest, eleven tiers, weeds on any empty tile, the
 // untouchable edge (with fixes a, b, c), pests that walk the board. The analyst's reading, not Furrow's code.
 const SP = {

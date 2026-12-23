@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Builds, checks, installs and removes the Faetouched systems suite's mods (B-094, knowledge/proposals/
-// systems-suite-gameplan.md; how to use it: suite/README.md). Their source is suite/, one Gradle build with one
+// Builds, checks, installs and removes the Faetouched systems suite's mods (B-094, knowledge/gameplay/
+// suite-roadmap/index.md; how to use it: suite/README.md). Their source is suite/, one Gradle build with one
 // subproject per mod (the spike's throwaway project, suite/spike/, was retired by B-201). Modelled on tools/fixes.js.
 //
 //   node tools/suite.js build [--java <path>]    build suite/<mod>/build/libs/<mod>-<version>.jar for every mod
@@ -152,7 +152,7 @@ const SUITE_MODS = [
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
-// author, 2026-12-09), first used by the garden (knowledge/apis/suite-stint.md, "The build's rule, changed").
+// author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
 const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
 // Suite mod IDs that are planned but have no entry yet: none may appear among another's dependencies before it exists.
 // The built mods' own IDs join from SUITE_MODS, so a new mod's line is the only place its ID is written.

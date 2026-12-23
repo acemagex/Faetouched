@@ -1,6 +1,6 @@
 # Stock Demand prototype (F2)
 
-A test for [the market proposal](../../knowledge/proposals/stock-demand-market.md): an intake block that buys the day's goods at a capped rate, a ratchet that raises the cap and the price while the rate is held, and pay into a Numismatics bank account. Nothing here is loaded by the pack. It was written from the installed jars and has not run in game, so the first job of the test is to find the lines that need a different spelling. Every number and every good in it is a placeholder.
+A test for [the market proposal](../../knowledge/archive/proposals/stock-demand-market.md): an intake block that buys the day's goods at a capped rate, a ratchet that raises the cap and the price while the rate is held, and pay into a Numismatics bank account. Nothing here is loaded by the pack. It was written from the installed jars and has not run in game, so the first job of the test is to find the lines that need a different spelling. Every number and every good in it is a placeholder.
 
 ## Files
 

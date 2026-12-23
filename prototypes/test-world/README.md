@@ -4,7 +4,7 @@ A world type, **Faetouched Test**, whose worlds run the pack's automatic tests o
 
 ## The two rules
 
-The author's rules for every test (2026-12-01, after the second run; recorded in `knowledge/proposals/systems-suite-spike.md`, "How the checks are run from here"):
+The author's rules for every test (2026-12-01, after the second run; recorded in `knowledge/archive/proposals/systems-suite-spike.md`, "How the checks are run from here"):
 
 1. **A check is a test.** Its setup is placed by script with its items loaded, and its result is read by script. The author is asked only for what a person alone can judge (a feel, a look, whether something is tolerable), and then with the data in front of them. No test hands the author a setup to build, and no chest of items stands in for a test. The runner enforces this: a test with no `run(t)`, or with a `kit`, is refused as an `error`.
 2. **Only what is unsure is tested.** A case known from reading the code is written down as known, not run.
@@ -176,6 +176,6 @@ node prototypes/test-world/stub/a7judge.js
 
 ## For the knowledge base (the delegating session's)
 
-- A playbook or a section of `knowledge/playbooks/testing-loop.md`: how to make a test world, read the results and add a test (this README's first sections).
-- `knowledge/proposals/systems-suite-spike.md`: which tier A checks the world runs and how far (the table above), and that A4 and A7 pass automatically by the author's call.
-- `knowledge/playbooks/structure-dev.md` already shows the preset pattern; the test world is a second user of it.
+- A playbook or a section of `knowledge/guides/testing/headless-server.md`: how to make a test world, read the results and add a test (this README's first sections).
+- `knowledge/archive/proposals/systems-suite-spike.md`: which tier A checks the world runs and how far (the table above), and that A4 and A7 pass automatically by the author's call.
+- `knowledge/guides/structure-dev/index.md` already shows the preset pattern; the test world is a second user of it.

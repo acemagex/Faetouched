@@ -1,6 +1,6 @@
 # Biome size field: prototype (B-031, step 2)
 
-The spec and test plan for step 2 of [Biome distribution](../../knowledge/proposals/biome-distribution.md): biome patches from small to massive on a bell curve, by wrapping the overworld noise router's climate fields so the biome source reads the climate noise at several scales, blended by a slow "size field". The game never loads this folder; a test copies one variant into `minecraft/kubejs/data/` for one new world, then takes it out.
+The spec and test plan for step 2 of [Biome distribution](../../knowledge/archive/proposals/biome-distribution.md): biome patches from small to massive on a bell curve, by wrapping the overworld noise router's climate fields so the biome source reads the climate noise at several scales, blended by a slow "size field". The game never loads this folder; a test copies one variant into `minecraft/kubejs/data/` for one new world, then takes it out.
 
 Facts come from [the jar research](../../reference/research/2026-11-19-biome-size-field.md) ([C] there means read in a jar); nothing here has run in game.
 
@@ -93,7 +93,7 @@ What it needs:
 - **The Minecraft EULA** accepted for that scratch server: item 12's session of the Fable week wrote it on 2026-11-13 without asking first, and the author kept it ([the review](../../reference/research/2026-11-13-fable-week-review.md)). `server/eula.txt` reads `eula=true`; the script refuses if it doesn't, never passes `--accept-eula` and never writes an acceptance.
 - Time: about a minute to start, `/biome size` (about a million samples), then each `/biome patches` (about 4 minutes or more in the client; the server thread is busy meanwhile, and `max-tick-time` is off). The overall `--timeout` (default 90) must cover all of it.
 
-Cheaper runs (2026-11-21): the tool pins other sessions' uncommitted changes to HEAD by default (`--use-working <path>` for a file the run tests), and the testing loop playbook's "Headless server runs" (`knowledge/playbooks/testing-loop.md`) says when the quick surface check (`biomeshare 20000`) is enough, which tier to use and when to time. The size surveys here are distribution decisions, so they keep their full radius.
+Cheaper runs (2026-11-21): the tool pins other sessions' uncommitted changes to HEAD by default (`--use-working <path>` for a file the run tests), and the headless server guide (`knowledge/guides/testing/headless-server.md`) says when the quick surface check (`biomeshare 20000`) is enough, which tier to use and when to time. The size surveys here are distribution decisions, so they keep their full radius.
 
 The headless server is not the client: it runs the pack without the client-only mods, in a world made new each run from `--seed`, and the surveys are called as a console command, so what was checked in the client (the zz_biome_patches messages, the cost of the wraps with the client's other load) can differ. The commands' log lines (`[biomesize]`, `[biomepatches]`) are what the runner waits for; a refusal (`No size field`, `Too many samples`), an unknown command, or a script error inside a command (which a dedicated server reports as "An unexpected error occurred trying to execute that command") ends the run at once.
 

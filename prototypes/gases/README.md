@@ -1,10 +1,10 @@
 # Gases (B-034): specs and stub tests
 
-The design notes and the stub test for the gas system described in [Gases](../../knowledge/systems/gases.md). The game
+The design notes and the stub test for the gas system described in [Gases](../../knowledge/gameplay/gases/index.md). The game
 never loads anything here.
 
 - `specs/`: the build specs in order (`gases-spec.md` to `gases-spec-5.md`), the quest-gas design (`design.md`, adopted as
-  [quest-gases](../../knowledge/proposals/quest-gases.md)) and the later ones (`spec-sculk.md`, `spec-drift.md`,
+  [quest-gases](../../knowledge/archive/proposals/quest-gases.md)) and the later ones (`spec-sculk.md`, `spec-drift.md`,
   `spec-top-split.md`, `spec-rig-signs.md`, `spec-bleach-replace-jade.md`, `spec-fans-pumps.md`: fans, nozzles and gas
   filters, built 2026-11-20).
 - `tests/sim-test5.js`: runs the real server script against the real startup script on a faked level (Java collections and

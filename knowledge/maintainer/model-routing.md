@@ -1,16 +1,14 @@
 ---
 title: Model Routing & Review Tiers
-summary: Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, optional local commit gate, session meter, and config updates.
+summary: Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, session meter, and config updates.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - .claude/routing.json
   - .claude/routing-policy.md
   - .claude/commit-gate.json
-  - tools/commit-gate.ps1
 relates_to:
-  - knowledge/decisions/0008-commit-gate-and-session-meter.md
   - knowledge/decisions/0019-equal-agent-parity.md
   - knowledge/maintainer/antigravity-delegation.md
 ---
@@ -23,13 +21,13 @@ Documents the local Claude Code `model-router` plugin configuration (`.claude/ro
 
 | Role | Model | Effort | Used For |
 |---|---|---|---|
-| Main session (chat / research) | Opus 5.5 | medium | Questions, git inspection, small edits |
-| Main session (plan / build / debug) | Opus 5.5 | high | Subsystem planning, multi-file edits, debugging |
+| Main session (chat / research) | Opus 5.6 | medium | Questions, git inspection, small edits |
+| Main session (plan / build / debug) | Opus 5.6 | high | Subsystem planning, multi-file edits, debugging |
 | `model-router:scout` | Haiku | low | Registry ID lookups, config searches, log summaries |
-| `model-router:researcher` | Sonnet 5.5 | medium | Mod docs, source clones, comparisons |
-| `model-router:builder` | Sonnet 5.5 | medium | Implementing an approved spec |
+| `model-router:researcher` | Sonnet 5.6 | medium | Mod docs, source clones, comparisons |
+| `model-router:builder` | Sonnet 5.6 | medium | Implementing an approved spec |
 | `model-router:reviewer` | By tier | By tier | Optional pre-PR diff audits against `AGENTS.md` / `CLAUDE.md` |
-| `model-router:analyst` | Opus 5.5 | xhigh (fixed) | Fresh-context spec checks, compounding numbers, second bug attempts |
+| `model-router:analyst` | Opus 5.6 | xhigh (fixed) | Fresh-context spec checks, compounding numbers, second bug attempts |
 | `model-router:escalation` | Fable | high (fixed) | Opt-in only when the user explicitly requests Fable |
 
 - **No automatic `max` effort:** Automatic routing caps at `xhigh` (`scalesWithChange: false`, `maxWhen.tiers: []`). `max` runs only when requested explicitly by the user.
@@ -42,9 +40,9 @@ Documents the local Claude Code `model-router` plugin configuration (`.claude/ro
 - **Commands:** `/route` (current routes/offsets), `/route stats` (decision log summary), `/route why` (last 10 route explanations), `/route worse` (bump last route up one step), `/route undo`, `/route reset`.
 - **Automatic adaptation:** Complaints at the start of a message raise effort first, then model; 5 clean turns step raised routes back down toward base (never below base). Every change logs to `.claude/routing-log.md`.
 
-## Optional Pre-PR Review Tiers & Commit Gate
+## Optional Pre-PR Review Tiers
 
-GitHub Actions CI (`verify` + `gradle`) is the canonical merge gate on `main` ([Git, Branches & PRs](../guides/git-and-prs.md)). Local `model-router:reviewer` and `tools/review-queue.js` remain available as **optional pre-PR quality checks** for large or high-risk changes:
+GitHub Actions CI (`verify` + `gradle`) is the canonical merge gate on `main` ([Git, Branches & PRs](../guides/git-and-prs.md)). Local `model-router:reviewer` is an **optional pre-PR quality check** for large or high-risk changes:
 
 | Tier | Route | Matching Paths (`.claude/routing.json`) |
 |---|---|---|
@@ -54,17 +52,18 @@ GitHub Actions CI (`verify` + `gradle`) is the canonical merge gate on `main` ([
 
 - Highest tier wins; put `[deep]` or `[standard]` in a reviewer's description to raise the floor (note: router tier sizing inspects the main checkout rather than a worktree, so pass `[deep]` / `[standard]` explicitly for worktree reviews).
 - `model-router:*` subagents override custom `effort` parameters on every step; to run a custom effort, spawn a `general-purpose` subagent with the reviewer prompt.
-- **Local commit gate (`tools/commit-gate.ps1`, `.claude/commit-gate.json`):** Applies only to Claude Code commits (`CLAUDECODE=1`) touching `>= 8` non-ignored files directly on `main` (never user commits, and feature-branch PR work flows through CI). Only a fresh (non-resumed) reviewer PASS counts; treat any report lacking an explicit `PASS`/`FAIL` line as no review, and say `"skip the review"` to waive once.
+- **What counts as a change (`.claude/commit-gate.json`):** The router skips this file's `ignore` globs (dumps, manifests, generated injectors) when it counts changed files to size a review. The name comes from the retired commit gate; the plugin reads it under that name.
+- **A review counts only with a verdict:** Treat a report that lacks an explicit `PASS` or `FAIL` line as no review.
 
 ## Session Meter & Companion
 
-- **Session meter ([ADR 0008](../decisions/0008-commit-gate-and-session-meter.md)):** `/route chart [session|day|week|window]` plots measured 5-hour or 7-day account usage (dashed ground-truth line), per-agent weighted estimates, and dotted `"elsewhere"` attribution (merging `<claude-mods>` logs via `meterLogs` and listing `tools/agy.js` / `ask-claude` runs from `.claude/agy-log.jsonl` without double-counting Anthropic usage).
+- **Session meter ([archived ADR 0008](../archive/decisions/0008-commit-gate-and-session-meter.md)):** `/route chart [session|day|week|window]` plots measured 5-hour or 7-day account usage (dashed ground-truth line), per-agent weighted estimates, and dotted `"elsewhere"` attribution (merging `<claude-mods>` logs via `meterLogs` and listing `tools/agy.js` / `ask-claude` runs from `.claude/agy-log.jsonl` without double-counting Anthropic usage).
 - **Companion avatar:** `/companion` toggles the mood avatar (sits under the meter pane when open, or above the prompt; `/companion band` hides the prompt band only).
 
 ## Updating Router Config & Code
 
 - Edit `.claude/routing.json` or `.claude/routing-policy.md` (takes effect on the next session).
-- For plugin source changes in `<claude-mods>` (`plugins/model-router`): run `tools\claude.ps1 plugin validate` and `plugin test`, bump version, push, run `tools\update-mods.ps1`, and start a fresh session. Copy updated `commit-gate.ps1` from `project-kit` into `tools/`.
+- For plugin source changes in `<claude-mods>` (`plugins/model-router`): run `tools\claude.ps1 plugin validate` and `plugin test`, bump version, push, run `tools\update-mods.ps1`, and start a fresh session.
 
 ## Sources
 

@@ -19,7 +19,6 @@ Active records of what was chosen, why, alternatives rejected, and when to revis
 | [0005 Model Routing Through a Reusable Plugin](0005-model-routing-mod.md) | Route Claude Code subagents via `model-router` on quality signals only |
 | [0006 Knowledge Tooling and Companion as Reusable Plugins](0006-knowledge-and-companion-mods.md) | Project-agnostic `okf-knowledge` ID guard, pointers, and `companion` |
 | [0007 Shared Plugins Repository and Hardening](0007-shared-mods-repository.md) | Host plugins in `acemagex/claude-mods`, project config in `.claude/`, secret scan + CI |
-| [0008 Commit Gate and Session Meter](0008-commit-gate-and-session-meter.md) | Local pre-commit guard and usage meter; amended by universal PR + CI workflow |
 | [0009 Session Integrity](0009-session-integrity.md) | Automatic session-start health checks, "unknown is not a pass", no handoff ritual |
 | [0010 Pack Visualizer](0010-pack-visualizer.md) | Local React/Vite developer app reading KubeJS runtime dumps |
 | [0011 Fae and Fantasy Mobs](0011-fae-and-fantasy-mobs.md) | Source mobs from curated Twilight Forest, Mowzie's, Longwings, Alex's Mobs/Caves |
@@ -36,4 +35,5 @@ Active records of what was chosen, why, alternatives rejected, and when to revis
 
 - [0002 Knowledge Base Uses OKF 0.2](../archive/decisions/0002-okf-knowledge-base.md) — superseded 2026-12-19 by [ADR 0018](0018-knowledge-v2-fractal-architecture.md)
 - [0003 Factories Use Modular Machinery Reborn](../archive/decisions/0003-factories-use-mmr.md) — superseded 2026-11-20 by [ADR 0013](0013-factories-use-mbd2.md)
+- [0008 Commit Gate and Session Meter](../archive/decisions/0008-commit-gate-and-session-meter.md) — superseded 2026-12-19 by [ADR 0019](0019-equal-agent-parity.md), gate removed 2026-12-22; its session meter stays in use ([Model Routing](../maintainer/model-routing.md))
 - [0015 Creative Work on Gemini Neon XHigh](../archive/decisions/0015-creative-work-on-gemini.md) — retired 2026-12-19 by [ADR 0019](0019-equal-agent-parity.md)

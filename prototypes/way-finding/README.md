@@ -1,6 +1,6 @@
 # Way-finding over block land: a throwaway trial (B-225)
 
-For [the proposal](../../knowledge/proposals/state-tree.md), section 3. No part of the pack, and never loaded by the game.
+For [the proposal](../../knowledge/archive/proposals/state-tree.md), section 3. No part of the pack, and never loaded by the game.
 
     node prototypes/way-finding/trial.js [lands of each kind, 60]
 

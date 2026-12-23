@@ -11,4 +11,4 @@ The scripts that measured mod and biome totals on the headless server and retarg
 - `calib.js`: fits the weirdness spread from a confirming run.
 - `hand-overlay.js`: the table as an overlay for a confirming run; `hand-apply.js`: writes it into the pack (`--plan`, then `tools/recycle.ps1` on the list, then `--write`).
 
-Results are in [the proposal](../../../knowledge/proposals/biome-distribution.md), "Step 3".
+Results are in [the proposal](../../../knowledge/archive/proposals/biome-distribution.md), "Step 3".

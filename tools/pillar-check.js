@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pillar checker: the pack's recipes against three rules from the design pillars
-// (knowledge/design/vision.md, pillar 1, and CLAUDE.md's rule on recipe IDs).
+// (knowledge/vision/pack-vision.md, pillar 1, and CLAUDE.md's rule on recipe IDs).
 //
 //   node tools/pillar-check.js [--data <folder>] [--config <file.json>] [--out <report.md>] [--json <file.json>] [--top <n>]
 //

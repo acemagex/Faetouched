@@ -1,6 +1,6 @@
 'use strict'
 // Garden numbers check (B-147, 2026-12-12): a 1-second discrete-time model of the paper rules in
-// knowledge/apis/suite-garden.md on the task branch B-147. It is the analyst's reading of the page,
+// knowledge/archive/apis/suite-garden-legacy.md on the task branch B-147. It is the analyst's reading of the page,
 // not the garden's code. Shared engine for tier1.js, weeds.js, chain.js; geom.js stands alone.
 const SP = {
   dewcap: { plot: 4, diff: 1, water: 50, growth: 20, hard: 2, fert: 40, mana: 2 },

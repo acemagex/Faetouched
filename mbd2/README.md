@@ -3,8 +3,8 @@
 This folder holds the source of every Multiblocked2 (MBD2) machine in the pack: one JSON spec per machine in
 `machines/<name>.json`. No machine is made by hand in MBD2's editor (the author's call, 2026-11-21).
 `tools/mbd2-gen.js` turns each spec into the plain NBT file MBD2 loads. The file format, every key, enum and
-default, and what MBD2 fails on silently are in [MBD2 machine file format](../knowledge/apis/mbd2-file-format.md);
-kinetic machines in [MBD2 kinetic machines](../knowledge/apis/mbd2-kinetic.md).
+default, and what MBD2 fails on silently are in [MBD2 machine file format](../knowledge/technical/mbd2/mbd2-file-format.md);
+kinetic machines in [MBD2 kinetic machines](../knowledge/technical/mbd2/mbd2-kinetic.md).
 
 ## A spec
 

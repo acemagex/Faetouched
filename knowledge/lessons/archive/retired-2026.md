@@ -1,15 +1,16 @@
 ---
 title: "Retired Lessons (2026)"
-summary: "54 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one."
+summary: "55 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one."
 kind: lexicon
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 relates_to:
   - knowledge/lessons/archive/index.md
 ---
 
 # Retired Lessons (2026)
 
+- Commit gate: only a fresh `model-router:reviewer` that passed counts (not one resumed with SendMessage); after a FAIL, fix and run one narrow delta review. It counts every file (limit 8), so keep generated output out of git. Details: [model routing](../../maintainer/model-routing.md) "Reviews and the commit gate". (2026-10-10, 2026-10-20, 2026-11-13) - archived 2026-12-22: the gate is gone; replaced by pull requests passing CI ([ADR 0019](../../decisions/0019-equal-agent-parity.md)) and `.githooks/prepare-commit-msg`, which refuses Claude's commits on `main`
 - PowerShell: in double quotes write `${c2}:` never `$c2:` (read as a drive-qualified variable: a parse error). (2026-11-19) - archived 2026-11-30: covered by the check `ps-var-colon` (R-035); split out of the Shells lesson, which stays in `lessons.md` without it and read in full: "- PowerShell: in double quotes write `$($nl)` before a letter, never `$nlThe` (read as one undefined variable, so the text is dropped), and `${c2}:` never `$c2:` (read as a drive-qualified variable: a parse error). Names are case-insensitive (`$r` overwrites `$R`). In an array literal the comma binds tighter than `+`: `@(("a" + $x), ("b" + $y))`. (2026-10-20, 2026-11-18, 2026-11-19)"
 - KubeJS mixins rename or hide vanilla methods with @RemapForJS/@HideFromJS on @Shadow members (EntityMixin: getUUID to getUuid, getStringUUID to getStringUuid, level() hidden; LevelMixin: getGameTime to getTime). `node tools/jar.js class` prints no annotations: read core/mixin/<Class>Mixin with `javap -v` before calling a vanilla method. (2026-11-19, 2026-11-20) - archived 2026-11-23: enforced by tools/kubejs-lint.js, which reads those annotations with javap -v and flags the old names (B-048)
 - A headless run copies the pack's working tree, so another session's unfinished script can stop it at startup: three cave runs died on an uncommitted `faetouched_gases.js` (a missing item ID), and `sweep.sh` had to pin the two gases scripts itself. (2026-11-21) - archived 2026-11-21: enforced by `tools/headless-test.js`, which pins every changed tracked file in the pack folders to HEAD by default and lists them in its report ([testing loop](../../guides/testing/index.md) "Headless server runs")

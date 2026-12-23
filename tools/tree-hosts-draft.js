@@ -1,5 +1,5 @@
 // B-029 step 4: draft hosts for every lost Dynamic Trees species, under the adopted rule in
-// knowledge/proposals/tree-hosts.md. A draft only: the author approves rows, which then go in
+// knowledge/archive/proposals/tree-hosts.md. A draft only: the author approves rows, which then go in
 // tools/tree-hosts.json (to build). Read-only on the pack.
 //
 //   node tools/tree-hosts-draft.js    rerun after tools/tree-inventory.js;
@@ -151,7 +151,7 @@ fs.writeFileSync(path.join(out, 'tree-hosts-draft.json'), JSON.stringify({ expor
 const md = [
   '# Tree hosts, draft',
   '',
-  `Made by \`tools/tree-hosts-draft.js\` from the export of ${exportedAt} and \`tree-inventory.json\`; see [the proposal](../../knowledge/proposals/tree-hosts.md), "Host table, rebuilt". Shares are percent of the whole \`/biome share\` sample, oceans included. A draft: rows are the author's to approve.`,
+  `Made by \`tools/tree-hosts-draft.js\` from the export of ${exportedAt} and \`tree-inventory.json\`; see [the proposal](../../knowledge/archive/proposals/tree-hosts.md), "Host table, rebuilt". Shares are percent of the whole \`/biome share\` sample, oceans included. A draft: rows are the author's to approve.`,
   '',
   `${Object.keys(pool).length} species in ${rows.length} rows, over ${Object.keys(perHost).length} hosts: ${hosts.length} eligible by the share rule, plus Twilight's smaller biomes for Twilight's own species.`,
   '',

@@ -3,7 +3,7 @@
 //
 // The desktop app starts some sessions from a pre-started spare process; such a
 // session loads no plugin hooks or agents (no [session] note, model-router
-// agents, commit gate, ID guard or command checks), silently. Hooks in
+// agents, ID guard or command checks), silently. Hooks in
 // .claude/settings.json still fire there, so this one runs on every prompt
 // (UserPromptSubmit).
 //
@@ -47,14 +47,14 @@ const PROMPT_ECHO_MAX = 4000;
 
 const FULL = (why) => [
   '[mods-guard] The Claude Code mods did not load in this session' + why + '.',
-  'Missing: the [session] note, the model-router:* agents and [router] notes, the commit gate, the ID guard and the command checks (okf-knowledge, model-router, game-watch, companion).',
+  'Missing: the [session] note, the model-router:* agents and [router] notes, the ID guard and the command checks (okf-knowledge, model-router, game-watch, companion).',
   'Say so in your first reply, in one plain line, before anything else. Until the session is restarted cold:',
   '- reviews come from a general-purpose subagent briefed with the reviewer\'s checks, and the ID rule and command checks are kept by hand;',
-  '- big commits on main are blocked by tools/commit-gate.ps1; hand work that needs the gate to a session started with start_session, which loads the mods.',
+  '- git\'s own hooks still run (the secret scan, no Claude commits on main); hand work that needs the mods to a session started with start_session, which loads them.',
   'Details: ' + PLAYBOOK + ', "The Claude Code mods" (B-061).',
 ].join('\n');
 
-const SHORT = '[mods-guard] Reminder: the Claude Code mods are still not loaded in this session (no gate, ID guard, command checks or model-router agents; B-061).';
+const SHORT = '[mods-guard] Reminder: the Claude Code mods are still not loaded in this session (no ID guard, command checks or model-router agents; B-061).';
 
 const echo = (prompt) => {
   const p = String(prompt || '');
@@ -81,13 +81,13 @@ function assess({ env, hasRouting, relocated, seen, restarted }) {
   if (env.CLAUDE_COMMIT_GATE) return null;
   if (seen) return SHORT;
   const why = restarted === 'killed'
-    ? ' (a cold restart already ran for this session and did not bring them back, so it is not the known spare-process case; note it in knowledge/lessons.md)'
+    ? ' (a cold restart already ran for this session and did not bring them back, so it is not the known spare-process case; note it in knowledge/lessons/agent-tools.md)'
     : restarted
-      ? ' (a cold restart was tried and did not happen: "' + restarted + '"; the reason is in ~/.claude/faetouched-mods-guard/restart.log; note it in knowledge/lessons.md)'
+      ? ' (a cold restart was tried and did not happen: "' + restarted + '"; the reason is in ~/.claude/faetouched-mods-guard/restart.log; note it in knowledge/lessons/agent-tools.md)'
       : relocated === true
       ? ' (it was started from the desktop app\'s spare process: its transcript has "relocated" records)'
       : relocated === false
-        ? ' (cause unknown: its transcript has no "relocated" record, so it is not the known spare-process case; note it in knowledge/lessons.md)'
+        ? ' (cause unknown: its transcript has no "relocated" record, so it is not the known spare-process case; note it in knowledge/lessons/agent-tools.md)'
         : '';
   return FULL(why);
 }

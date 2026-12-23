@@ -1,5 +1,5 @@
 {
-  "//": "The choice pairs of knowledge/proposals/branching-plotline.md (item 6 of the Fable week), for `node tools/recipe-graph.js pairs`. A side's items are the ones the proposal names; taking a side locks the other side's items. Goals are the pair's 'Both reach' column where it names items. C1 and C10 name none yet, so they cannot be checked. Every faetouched: item that can be reached today is a goal of every pair besides.",
+  "//": "The choice pairs of knowledge/gameplay/story/choice-matrix.md (item 6 of the Fable week), for `node tools/recipe-graph.js pairs`. A side's items are the ones the proposal names; taking a side locks the other side's items. Goals are the pair's 'Both reach' column where it names items. C1 and C10 name none yet, so they cannot be checked. Every faetouched: item that can be reached today is a goal of every pair besides.",
   "pairs": [
     { "id": "C1", "name": "The Merchant's first crate", "a": { "name": "a human-world component set (placeholder)", "items": [] }, "b": { "name": "another (placeholder)", "items": [] } },
     { "id": "C2", "name": "Preserved goods for the road", "a": { "name": "Drying", "items": ["twilightforest:venison_jerky"] }, "b": { "name": "Jellies", "items": ["betterend:sweet_berry_jelly"] } },

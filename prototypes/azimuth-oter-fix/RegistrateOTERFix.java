@@ -1,6 +1,6 @@
 // Proposed patch for Azimuth 1.4.10 (Aztech-Modding/Azimuth,
 // src/main/java/com/cake/azimuth/mixin/fix/RegistrateOTERFix.java), drafted 2026-11-21.
-// Not compiled or tested. Context, evidence and the plan: knowledge/mods/azimuth.md, "Known issues".
+// Not compiled or tested. Context, evidence and the plan: knowledge/technical/mods/performance/azimuth.md, "Known issues".
 // Changes from upstream: the LinkedHashMap import, the synchronized block, and draining the
 // owner's waiting row before registering it, so a second flush finds nothing to register twice.
 

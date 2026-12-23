@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 306 canonical v2 docs (1836.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 305 canonical v2 docs (1835.4 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -20,7 +20,7 @@
 - `suite/cantrip/docs/index.md` (router, 2.2 KB): Canonical standalone technical documentation for Cantrip (0.5.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**] [used_by: 1]
 
 ## Decisions Router
-- `knowledge/decisions/index.md` (router, 3.8 KB): Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
+- `knowledge/decisions/index.md` (router, 3.9 KB): Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 
 ## Faetouched Fixes Router
 - `fixes/docs/index.md` (router, 3.7 KB): Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]

@@ -1,4 +1,4 @@
-// The Leshy (B-213): the pack's first creature of its own, registered through EntityJS (knowledge/mods/entityjs.md).
+// The Leshy (B-213): the pack's first creature of its own, registered through EntityJS (knowledge/technical/mods/core-and-tooling/entityjs.md).
 // What is here is its body: model, glow, clips, size, and a walk that keeps pace with its feet. Its behaviour
 // (server_scripts/faetouched_leshy.js) is a placeholder; its fight, drops, sounds and spawning are the author's to
 // design. It never spawns by itself: /leshy spawn or /summon.
@@ -419,7 +419,7 @@ StartupEvents.registry('entity_type', event => {
   leshy.isPersistenceRequired(true)
   leshy.clientTrackingRange(10)
   // Not set here on purpose: updateInterval, which EntityJS leaves at 1. The mod that bends its legs needs a place from the
-  // server every tick (knowledge/proposals/ik-mod.md, B-214).
+  // server every tick (knowledge/archive/proposals/ik-mod.md, B-214).
   // It walks up a whole block and never hops.
   leshy.canJump(false)
   leshy.attributes(a => {

@@ -1,4 +1,4 @@
-// Phase 2b numbers (B-132): every figure in knowledge/apis/suite-stint.md, "The numbers", from unrounded values.
+// Phase 2b numbers (B-132): every figure in knowledge/archive/apis/suite-stint-legacy.md, "The numbers", from unrounded values.
 // Written by the model-router:analyst that checked them (2026-12-10); kept here so the figures can be repeated.
 // Run: node prototypes/stint/numbers.js [b_fair]   (default 0.12, the page's value; 0.10 was the first draft's).
 // Copper ore crushing figures (5 + 25%, deepslate 7 + 25%) are Create 6.0.10's recipes; loot is vanilla 1.21.1's copper ore.

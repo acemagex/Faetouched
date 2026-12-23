@@ -1,6 +1,6 @@
 # Woodcutting: prototypes
 
-Nothing here is loaded by the game. Woodcutting is not built; its plan on paper is in Stint's contract (`knowledge/apis/suite-stint.md`, "Woodcutting, on paper"), and the ideas for its steps are in `knowledge/ideas.md`.
+Nothing here is loaded by the game. Woodcutting is not built; its plan on paper is in Stint's contract (`knowledge/archive/apis/suite-stint-legacy.md`, "Woodcutting, on paper"), and the ideas for its steps are in `knowledge/ideas.md`.
 
 ## Do the pack's trees lean? (2026-12-18)
 

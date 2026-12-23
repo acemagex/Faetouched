@@ -1,4 +1,4 @@
-// Faetouched gases (B-034, knowledge/systems/gases.md): gases are KubeJS fluids in pipes and tanks, and layered
+// Faetouched gases (B-034, knowledge/gameplay/gases/index.md): gases are KubeJS fluids in pipes and tanks, and layered
 // cloud blocks in the world that rise or sink, spread, layer by density, react and dissipate.
 // This file: the gas table and the reaction table (the single sources of truth), the Java collections the server
 // script shares through `global`, the fluids (the gases, and the fluids reactions make), the cloud blocks (with their
@@ -93,7 +93,7 @@ var GAS_TABLE = [
     key: 'condensate', name: 'Condensate', density: 5000, dir: -1, interval: 1, tint: 0x3F76E4, light: 0,
     temperature: 293, effects: [], settles: { into: { fluid: 'minecraft:water' }, after: 20 }
   },
-  // The quest gases (B-034 quest-gas design, adopted 2026-11-19; knowledge/proposals/quest-gases.md), slice 2. Engine
+  // The quest gases (B-034 quest-gas design, adopted 2026-11-19; knowledge/archive/proposals/quest-gases.md), slice 2. Engine
   // gases keep their table positions, so the six are appended. Condensate is no longer the heaviest (argent and the fluid condensates below are heavier).
   // Zephyr: lift for nets, lofts and launch towers; takes the roof from firedamp and steam.
   {
@@ -425,7 +425,7 @@ var GAS_INTAKES = [
 ]
 
 // K2, blocks that read the gas lying against them. Empty until the professions' machines exist (the annealing bed, the steam
-// hood, the cold and chill heats and the rest; knowledge/systems/gases.md lists them): a machine adds one entry here, and its
+// hood, the cold and chill heats and the rest; knowledge/gameplay/gases/machines-and-gear.md lists them): a machine adds one entry here, and its
 // block gets the reading with no script of its own. The server script polls each entry's block, at most one reading every
 // `every` ticks per block, and reports through the block entity's data and, if asked, a block state property.
 //   id: the entry's name (/gas debug rule <id> builds its chamber).
@@ -743,7 +743,7 @@ StartupEvents.registry('item', e => {
 // end while the output cell is replaceable or air; since the clouds are replaceable (2026-11-20) that includes a cell holding
 // gas, so there is no backpressure any more. The handler only counts the mB; the server tick turns every full 125 mB into a
 // layer at the output cell with gasAdd and keeps the remainder, which has no cap: where gasAdd finds no room (a full cell, or
-// another gas with no room beside it) the count grows while the pipe drains (an open question in knowledge/systems/gases.md).
+// another gas with no room beside it) the count grows while the pipe drains (an open question in knowledge/gameplay/gases/testing-and-open-items.md).
 CreateEvents.pipeFluidEffect(e => {
   e.add('#faetouched:gases', (level, aabb, stack) => {
     if (level.isClientSide()) return

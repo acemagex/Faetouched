@@ -1,5 +1,5 @@
 {
- "about": "B-029: lost Dynamic Trees species and their host biomes. Edit here, then run node tools/apply-tree-hosts.js (knowledge/proposals/tree-hosts.md, \"Staying rerunnable\").",
+ "about": "B-029: lost Dynamic Trees species and their host biomes. Edit here, then run node tools/apply-tree-hosts.js (knowledge/archive/proposals/tree-hosts.md, \"Staying rerunnable\").",
  "approved": {
   "by": "human:acemagex",
   "at": "2026-11-19",

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Refuses a commit that a Claude Code session makes on main (AGENTS.md, rule 2):
+# work reaches main only through a pull request. tools/agy-guard.js does the same
+# for Antigravity.
+#
+# This hook, not pre-commit, because git runs it for a commit, amend, merge commit,
+# cherry-pick and revert, and --no-verify does not skip it. pre-applypatch calls it
+# for git am (there --no-verify does skip it). Not caught: a fast-forward, which makes
+# no commit (so `git pull --ff-only` works), and a rebase, which runs on a detached HEAD.
+#
+# Claude Code sets CLAUDECODE=1 in every shell it starts. Without it (a person's
+# terminal, GitHub Desktop) nothing is refused. Plain sh, so a clone without node
+# or PowerShell works the same. Test: node tools/test-main-guard.js
+[ "$CLAUDECODE" = "1" ] || exit 0
+# The full ref, since --short prints heads/main when a tag is named main too; any case,
+# since Windows takes `git switch Main` for main.
+case "$(git symbolic-ref -q HEAD)" in
+  refs/heads/[Mm][Aa][Ii][Nn]) ;;
+  *) exit 0 ;;
+esac
+cat >&2 <<'EOF'
+main-guard: refused. A Claude session does not commit on main; work reaches main through a pull request.
+  1. Make a branch in its own worktree: node tools/task.js gh-new <issue#>, or without an issue:
+       git worktree add -b fix/<name> .tasks/<name> main
+     Take staged changes along:
+       git diff --cached --binary --output=.tasks/<name>.patch
+       git -C .tasks/<name> apply --index ../<name>.patch
+     Don't switch the folder the game runs from off main. Only in an ordinary clone, use
+     git switch -c fix/<name>, which keeps staged changes.
+  2. Commit there, then open the pull request: node tools/task.js gh-pr <issue#>, or gh pr create.
+If a merge, cherry-pick or am stopped here, end it with its own --abort. A stopped revert leaves its
+change staged: take it to a branch as in step 1.
+See knowledge/guides/git-and-prs.md.
+EOF
+exit 1

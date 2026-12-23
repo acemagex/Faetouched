@@ -1,8 +1,8 @@
 # EntityJS smoke test (B-046)
 
-Tests the claims in the [custom mobs proposal](../../../knowledge/proposals/custom-mobs.md) ("A smoke test", "Borrowing without a Java mod"). It passed in game on 2026-11-23.
+Tests the claims in the [custom mobs proposal](../../../knowledge/archive/pilot-v1-world/custom-mobs.md) ("A smoke test", "Borrowing without a Java mod"). It passed in game on 2026-11-23.
 
-**In the pack since B-073 (the author's go-ahead, 2026-11-26).** EntityJS 1.5.2 is a pack mod ([EntityJS](../../../knowledge/mods/entityjs.md)), and the scripts and placeholders below moved from this folder into `minecraft/kubejs/` (paths in the table are relative to it). Both mobs are summon-only (no natural spawns) and register only when Alex's Mobs is loaded. This folder keeps the checklist and `make-placeholders.js`, which now writes into `minecraft/kubejs/assets/kubejs/` and never overwrites an existing file unless given `--force`. Edit the scripts in place; `/kubejs reload server_scripts` reloads the goals, and the startup script needs a restart.
+**In the pack since B-073 (the author's go-ahead, 2026-11-26).** EntityJS 1.5.2 is a pack mod ([EntityJS](../../../knowledge/technical/mods/core-and-tooling/entityjs.md)), and the scripts and placeholders below moved from this folder into `minecraft/kubejs/` (paths in the table are relative to it). Both mobs are summon-only (no natural spawns) and register only when Alex's Mobs is loaded. This folder keeps the checklist and `make-placeholders.js`, which now writes into `minecraft/kubejs/assets/kubejs/` and never overwrites an existing file unless given `--force`. Edit the scripts in place; `/kubejs reload server_scripts` reloads the goals, and the startup script needs a restart.
 
 ## The test instance (recycled 2026-11-26)
 

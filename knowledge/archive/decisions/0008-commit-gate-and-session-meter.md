@@ -1,20 +1,15 @@
 ---
 title: "0008 Commit Gate and Session Meter"
-summary: Local pre-commit guard against accidental direct main commits plus per-agent usage meter; GitHub PRs and CI are now the primary equal merge gate.
+summary: "Superseded by ADR 0019: a local gate that blocked unreviewed commits of 8+ files on main, plus the per-agent usage meter, which is still in use."
 kind: decision
-status: active
-updated: 2026-12-20
-covers:
-  - tools/commit-gate.ps1
-  - .claude/commit-gate.json
-relates_to:
-  - knowledge/decisions/0019-equal-agent-parity.md
-  - knowledge/maintainer/model-routing.md
+status: superseded
+superseded_by: knowledge/decisions/0019-equal-agent-parity.md
+updated: 2026-12-22
 ---
 
 # 0008 Commit Gate and Session Meter
 
-> **Amended (2026-12-19, [ADR 0019](0019-equal-agent-parity.md)):** Direct commits to `main` are retired for all agents; **GitHub Pull Requests passing CI (`Verify` + `Gradle`)** are the primary equal merge gate. `tools/commit-gate.ps1` remains as a local safety guard against accidental direct `main` commits, and `model-router:reviewer` is an optional pre-PR quality check.
+> **Superseded by [ADR 0019](../../decisions/0019-equal-agent-parity.md); the gate was removed on 2026-12-22.** `main` moves only through pull requests passing CI, so `tools/commit-gate.ps1`, the review queue and the local merge gate are gone, and `.githooks/prepare-commit-msg` refuses a Claude session's commits on `main`, within the limits listed in [Git, Branches & PRs](../../guides/git-and-prs.md). The session usage meter below is still in use: [Model Routing](../../maintainer/model-routing.md). Kept in `knowledge/archive/decisions/` as a historical record.
 
 ## Context
 
@@ -29,7 +24,7 @@ Early multi-file commits on `main` bypassed quality checks while noisy per-messa
 ## Consequences
 
 - Prevents accidental unreviewed bulk commits on `main` even if a desktop spare process fails to load plugins.
-- All normal work flows through feature/task branches and GitHub PRs ([ADR 0019](0019-equal-agent-parity.md)).
+- All normal work flows through feature/task branches and GitHub PRs ([ADR 0019](../../decisions/0019-equal-agent-parity.md)).
 
 ## Revisit If
 
@@ -37,4 +32,4 @@ Early multi-file commits on `main` bypassed quality checks while noisy per-messa
 
 ## Sources
 
-- Archived v1 ADR: [0008-commit-gate-and-session-meter.md](../archive/decisions-v1/0008-commit-gate-and-session-meter.md); `claude-mods` `ARCHITECTURE.md` sections 9 & 12.
+- Archived v1 ADR: [0008-commit-gate-and-session-meter.md](../decisions-v1/0008-commit-gate-and-session-meter.md); `claude-mods` `ARCHITECTURE.md` sections 9 & 12.

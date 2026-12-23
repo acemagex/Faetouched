@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 306,
-  "total_kb": 1836.9,
+  "doc_count": 305,
+  "total_kb": 1835.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -245,31 +245,6 @@
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
       "related_by": []
-    },
-    "knowledge/decisions/0008-commit-gate-and-session-meter.md": {
-      "id": "knowledge/decisions/0008-commit-gate-and-session-meter.md",
-      "title": "0008 Commit Gate and Session Meter",
-      "summary": "Local pre-commit guard against accidental direct main commits plus per-agent usage meter; GitHub PRs and CI are now the primary equal merge gate.",
-      "kind": "decision",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2411,
-      "kb": 2.4,
-      "depth": 1,
-      "covers": [
-        "tools/commit-gate.ps1",
-        ".claude/commit-gate.json"
-      ],
-      "depends_on": [],
-      "relates_to": [
-        "knowledge/decisions/0019-equal-agent-parity.md",
-        "knowledge/maintainer/model-routing.md"
-      ],
-      "used_by": [],
-      "related_by": [
-        "knowledge/decisions/0019-equal-agent-parity.md",
-        "knowledge/maintainer/model-routing.md"
-      ]
     },
     "knowledge/decisions/0009-session-integrity.md": {
       "id": "knowledge/decisions/0009-session-integrity.md",
@@ -532,25 +507,24 @@
       "summary": "Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2745,
-      "kb": 2.7,
+      "updated": "2026-12-22",
+      "bytes": 3060,
+      "kb": 3,
       "depth": 1,
       "covers": [
         "AGENTS.md",
         "CLAUDE.md",
-        "tools/task.js"
+        "tools/task.js",
+        ".githooks/prepare-commit-msg"
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md"
       ],
       "used_by": [
         "knowledge/gameplay/suite-roadmap/index.md"
       ],
       "related_by": [
-        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
         "knowledge/decisions/0020-public-project-for-contributors.md",
         "knowledge/guides/git-and-prs.md",
@@ -588,8 +562,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3844,
-      "kb": 3.8,
+      "bytes": 3958,
+      "kb": 3.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -821,7 +795,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2925,
+      "bytes": 2944,
       "kb": 2.9,
       "depth": 1,
       "covers": [],
@@ -1417,7 +1391,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5624,
+      "bytes": 5643,
       "kb": 5.5,
       "depth": 2,
       "covers": [
@@ -1803,15 +1777,16 @@
       "summary": "Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6514,
-      "kb": 6.4,
+      "updated": "2026-12-22",
+      "bytes": 6935,
+      "kb": 6.8,
       "depth": 1,
       "covers": [
         "tools/task.js",
         "tools/verify.js",
         "tools/kubejs-lint.js",
         ".githooks/pre-commit",
+        ".githooks/prepare-commit-msg",
         ".gitattributes"
       ],
       "depends_on": [],
@@ -2129,8 +2104,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7360,
-      "kb": 7.2,
+      "bytes": 7008,
+      "kb": 6.8,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2148,7 +2123,7 @@
       "summary": "Retired lessons kept verbatim with their retirement reason so any rule can be restored; never auto-loaded into sessions.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "bytes": 725,
       "kb": 0.7,
       "depth": 2,
@@ -2165,12 +2140,12 @@
     "knowledge/lessons/archive/retired-2026.md": {
       "id": "knowledge/lessons/archive/retired-2026.md",
       "title": "Retired Lessons (2026)",
-      "summary": "54 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one.",
+      "summary": "55 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one.",
       "kind": "lexicon",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 19498,
-      "kb": 19,
+      "updated": "2026-12-22",
+      "bytes": 20065,
+      "kb": 19.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2516,7 +2491,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2146,
+      "bytes": 2118,
       "kb": 2.1,
       "depth": 1,
       "covers": [],
@@ -2617,29 +2592,26 @@
     "knowledge/maintainer/model-routing.md": {
       "id": "knowledge/maintainer/model-routing.md",
       "title": "Model Routing & Review Tiers",
-      "summary": "Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, optional local commit gate, session meter, and config updates.",
+      "summary": "Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, session meter, and config updates.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6200,
-      "kb": 6.1,
+      "updated": "2026-12-22",
+      "bytes": 5955,
+      "kb": 5.8,
       "depth": 1,
       "covers": [
         ".claude/routing.json",
         ".claude/routing-policy.md",
-        ".claude/commit-gate.json",
-        "tools/commit-gate.ps1"
+        ".claude/commit-gate.json"
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/decisions/0019-equal-agent-parity.md",
         "knowledge/maintainer/antigravity-delegation.md"
       ],
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0005-model-routing-mod.md",
-        "knowledge/decisions/0008-commit-gate-and-session-meter.md",
         "knowledge/lessons/agent-tools.md",
         "knowledge/maintainer/antigravity-delegation.md",
         "knowledge/maintainer/delegation-and-briefs.md"
