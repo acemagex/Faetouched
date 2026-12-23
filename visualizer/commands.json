@@ -10,7 +10,7 @@
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
   "roots": {
-    "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java"] },
+    "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/target/TargetRows.java"] },
     "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
     "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
@@ -27,17 +27,6 @@
     "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
   },
   "aliases": {
-    "heddletest": "heddle test",
-    "heddlecue": "heddle cue",
-    "heddlelook": "heddle look",
-    "heddledescribe": "heddle describe",
-    "heddletiming": "heddle timing",
-    "heddlecalibrate": "heddle calibrate",
-    "heddledraw": "heddle test draw",
-    "heddlechip": "heddle test chip",
-    "heddlescene": "heddle test scene",
-    "heddlecarve": "heddle test carve",
-    "heddletimed": "heddle test timed",
     "qualialook": "qualia look",
     "test": "testworld",
     "biomepatches": "biome patches",
@@ -279,6 +268,7 @@
       "title": "Only for the headless tests",
       "blurb": "The author never types these; the test scripts do.",
       "commands": [
+        { "cmd": "/heddle test row single-block|item-is", "does": "Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },

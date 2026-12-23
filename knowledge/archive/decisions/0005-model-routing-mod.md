@@ -1,19 +1,15 @@
 ---
 title: "0005 Model Routing Through a Reusable Plugin"
-summary: Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).
+summary: "Superseded by ADR 0021: the model-router plugin picked effort and agent models per message from .claude/routing.json."
 kind: decision
-status: active
-updated: 2026-12-20
-covers:
-  - .claude/routing.json
-  - .claude/routing-policy.md
-depends_on:
-  - knowledge/decisions/0007-shared-mods-repository.md
-relates_to:
-  - knowledge/maintainer/model-routing.md
+status: superseded
+superseded_by: knowledge/decisions/0021-agent-files-instead-of-routing.md
+updated: 2026-12-22
 ---
 
 # 0005 Model Routing Through a Reusable Plugin
+
+> **Superseded on 2026-12-22 by [ADR 0021](../../decisions/0021-agent-files-instead-of-routing.md):** routing is off, agents live in `.claude/agents/`, and only the plugin's usage meter runs. Kept in `knowledge/archive/decisions/` as a historical record.
 
 ## Context
 
@@ -21,7 +17,7 @@ The maintainer wanted Claude Code subagents routed automatically by task complex
 
 ## Decision
 
-Use the generic `model-router` plugin (from `acemagex/claude-mods`, [ADR 0007](0007-shared-mods-repository.md)) configured per project by `.claude/routing.json` and `.claude/routing-policy.md`:
+Use the generic `model-router` plugin (from `acemagex/claude-mods`, [ADR 0007](../../decisions/0007-shared-mods-repository.md)) configured per project by `.claude/routing.json` and `.claude/routing-policy.md`:
 
 - **Main session:** Stays on Opus 5.5, varying effort (medium–xhigh) by task class; model changes occur only in fresh subagent contexts.
 - **Quality-only adaptation (amended 2026-12-01):** Complaints, `/route worse`, or post-builder verification failures escalate a route; five clean runs step it down. Usage-pressure throttling was removed permanently in `model-router 0.16.0` (*"I'd much rather wait than get worse results"*).
@@ -39,4 +35,4 @@ Use the generic `model-router` plugin (from `acemagex/claude-mods`, [ADR 0007](0
 
 ## Sources
 
-- Archived v1 ADR: [0005-model-routing-mod.md](../archive/decisions-v1/0005-model-routing-mod.md); [Model routing](../maintainer/model-routing.md).
+- Archived v1 ADR: [0005-model-routing-mod.md](../decisions-v1/0005-model-routing-mod.md).

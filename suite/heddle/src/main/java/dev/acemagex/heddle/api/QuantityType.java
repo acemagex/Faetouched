@@ -26,4 +26,16 @@ public interface QuantityType {
     default boolean answersOnClient(final JsonObject settings) {
         return false;
     }
+
+    /**
+     * Since 0.21.0: whether a rule of this type, with these settings, reads the context's item stack and nothing else (its
+     * item and components, and data that is the same for every stack until a reload, such as tags): not the level, the
+     * time, the position, the entity, a fluid, another subject or chance. An answer for such a rule can be kept for as long
+     * as the stack is the same, and both sides agree on it. Called and folded in as {@link #answersOnClient} is: every rule
+     * {@code parse} reads through the handed reader must say so too, and one focused on a named {@code subject} never does.
+     * Default {@code false}.
+     */
+    default boolean readsStackAlone(final JsonObject settings) {
+        return false;
+    }
 }

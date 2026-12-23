@@ -26,13 +26,18 @@
 - [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/gameplay/gases/machines-and-gear.md): Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.
 - [Gases — Reactions, Bleaching & Vibrations](knowledge/gameplay/gases/reactions.md): Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
 - [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.
+- [The Lobby World](knowledge/gameplay/lobby-world.md): Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions.
 - [Magic (Faetouched Pack Design)](knowledge/gameplay/magic.md): Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo...
 - [Backbone Chains & Material Catalogue](knowledge/gameplay/materials/chains-and-catalogue.md): Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.
 - [Metals, Ores & Live Veins](knowledge/gameplay/materials/metals-and-ores.md): Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 - [Processing — Extraction, Binding & Thermal (24)](knowledge/gameplay/processing/techniques-extraction-and-thermal.md): First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques.
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
+- [Bows by the Bend (Roughing, Tillering, Stringing)](knowledge/gameplay/professions/bows-by-the-bend.md): Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.
 - [Pack Craft Designs (Suite-Backed)](knowledge/gameplay/professions/craft-designs.md): Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
+- [Golems That Repeat a Stint (Assessment)](knowledge/gameplay/professions/golem-assessment.md): Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what "exactly" can mean, costs, and a proof plan.
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and...
+- [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
+- [Vein by Ear (Sounding, Plug and Feather)](knowledge/gameplay/professions/vein-by-ear.md): Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.
 - [Contracts & Exclusive Choices](knowledge/gameplay/progression/contracts-and-choices.md): Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.
 - [Stage Gating & Progression Scope](knowledge/gameplay/progression/stage-gating.md): Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,...
 - [Stage & Quest Mechanics Reference](knowledge/gameplay/progression/stage-mechanics-reference.md): Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges.
@@ -43,6 +48,7 @@
 - [Effluvia (Planned Phase 3a Gas Mod)](knowledge/gameplay/suite-roadmap/effluvia.md): Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.
 - [Haft and Helm (Planned Phase 5 Equipment Mod)](knowledge/gameplay/suite-roadmap/haft-and-helm.md): Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.
 - [Hand and Hearth (Planned Phase 3b/4 Mod)](knowledge/gameplay/suite-roadmap/hand-and-hearth.md): Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand...
+- [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.
 - [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
 
 ## World Domain (v2)
@@ -71,7 +77,6 @@
 
 - [0001 Instance Folder Is Project Root](knowledge/decisions/0001-instance-folder-is-project-root.md): Keep the Prism Launcher instance folder as the git repository root rather than moving the pack to D: with a directory junction.
 - [0004 Mod Manifest From Prism Metadata](knowledge/decisions/0004-mod-manifest-from-prism-index.md): Track Prism's mods/.index/*.pw.toml metadata and a generated reference/modlist.csv instead of committing 500 MB of mod jars.
-- [0005 Model Routing Through a Reusable Plugin](knowledge/decisions/0005-model-routing-mod.md): Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).
 - [0006 Knowledge Tooling and Companion as Reusable Plugins](knowledge/decisions/0006-knowledge-and-companion-mods.md): Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json.
 - [0007 Shared Plugins Repository and Hardening](knowledge/decisions/0007-shared-mods-repository.md): Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.
 - [0009 Session Integrity](knowledge/decisions/0009-session-integrity.md): Verify git, plugins, and tool health automatically at session start, treat unknown checks as unknown (never passed), and avoid manual handoff rituals.
@@ -85,6 +90,7 @@
 - [0018 Knowledge v2 Bounded-Fractal Architecture](knowledge/decisions/0018-knowledge-v2-fractal-architecture.md): Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized...
 - [0019 Equal Agent Parity and Universal PR Workflow](knowledge/decisions/0019-equal-agent-parity.md): Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow.
 - [0020 A Public Project Built for Contributors and Agents](knowledge/decisions/0020-public-project-for-contributors.md): Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines.
+- [0021 Agent Files Instead of Routing](knowledge/decisions/0021-agent-files-instead-of-routing.md): Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs.
 
 ## Lessons (Categorized)
 
@@ -111,14 +117,14 @@
 - [MBD2 KubeJS & Testing](knowledge/technical/mbd2/mbd2-kubejs-and-testing.md): Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 - [MBD2 Machine Design](knowledge/technical/mbd2/mbd2-machine-design.md): Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
-- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
-- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.
-- [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
+- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.5.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
+- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/.
+- [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
-- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.
-- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
+- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.9.2), linking its canonical standalone docs under suite/qualia/docs/.
+- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.13.1): tin vein sequences, block protection checks, and Cantrip broken staff hook.
 - [Tendon (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-tendon.md): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.
-- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
+- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.2.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
 - [Curated Third-Party Mods](knowledge/technical/mods/index.md): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 - [Core & Tooling Mods](knowledge/technical/mods/core-and-tooling/index.md): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).
 - [Worldgen Mods](knowledge/technical/mods/worldgen/index.md): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
@@ -129,18 +135,18 @@
 ## Custom Mod Suite Docs
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
-- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.5.0), the carved-staff real-time magic and enemy-break mod.
+- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.5.1), the carved-staff real-time magic and enemy-break mod.
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): an empty shell that loads and registers nothing yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.0.1): an empty shell that loads and registers nothing yet.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.20.0), the shared library beneath the systems suite.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.
 - [Instinct Documentation](suite/instinct/docs/index.md): Standalone technical documentation for Instinct (0.0.1): an empty shell that loads and registers nothing yet.
-- [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.0), data-driven tool abilities with unused-right-click activation.
+- [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
-- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.9.1), data-driven properties on items, fluids, gases, and entities.
-- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.13.0), the library for in-world physical crafting and gathering stints.
+- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.13.1), the library for in-world physical crafting and gathering stints.
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
-- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod.
+- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.2.1), the Stint-based live-session gardening mod.
 - [Faetouched Fixes](fixes/docs/index.md): Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.
 
 ## Contributor & Workflow Guides (v2)

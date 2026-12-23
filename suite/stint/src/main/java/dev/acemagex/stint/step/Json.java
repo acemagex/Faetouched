@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleReader;
+import dev.acemagex.heddle.api.Spelling;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.RegistryOps;
@@ -18,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 final class Json {
 
     private final String type;
-    private final JsonObject json;
+    private JsonObject json;
     private final RuleReader rules;
 
     Json(final String type, final JsonObject json, final RuleReader rules) {
@@ -27,7 +28,9 @@ final class Json {
         this.rules = rules;
     }
 
+    /** Refuses a key that is none of these; one of them in its other spelling (American or British) is read as it. */
     void only(final Set<String> keys) {
+        json = Spelling.settle(json, keys).getOrThrow(m -> new IllegalArgumentException(type + ": " + m));
         for (final String k : json.keySet()) if (!keys.contains(k)) throw new IllegalArgumentException(type + " has no setting \"" + k + "\" (it takes " + keys + ")");
     }
 
@@ -76,7 +79,7 @@ final class Json {
     }
 
     String oneOf(final String key, final String def, final Set<String> allowed) {
-        final String s = string(key).orElse(def);
+        final String s = Spelling.word(string(key).orElse(def), allowed);
         if (!allowed.contains(s)) throw new IllegalArgumentException(type + ": \"" + key + "\" is one of " + allowed + ", not \"" + s + "\"");
         return s;
     }

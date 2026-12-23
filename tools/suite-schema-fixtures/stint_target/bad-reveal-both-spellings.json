@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "kind": "heddle:block_blob",
+  "blocks": [
+    "minecraft:stone"
+  ],
+  "floor": "none",
+  "sequence": "mypack:seq",
+  "reveal": {
+    "colour": 1,
+    "color": 1
+  }
+}

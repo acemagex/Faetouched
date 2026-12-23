@@ -263,4 +263,11 @@ class QualeReaderTest {
         final DataResult<Quale> r = TestQualia.reader().read(TestQualia.id("mypack:a"), QualeReader.fileOf(TestQualia.id("mypack:a")), com.google.gson.JsonParser.parseString("[1]"));
         assertTrue(r.error().orElseThrow().message().startsWith("mypack:qualia/quale/a.json"));
     }
+
+    @Test
+    void aColourReadsInEitherSpellingAndNotInBoth() {
+        assertEquals(TestQualia.quale("mypack:cut", CUT).colour(), TestQualia.quale("mypack:cut", CUT.replace("colour", "color")).colour());
+        assertTrue(TestQualia.quale("mypack:cut", CUT.replace("colour", "color")).colour().isPresent());
+        refused("mypack:cut", CUT.replace("\"colour\"", "\"color\":\"gold\",\"colour\""), "\"colour\" and \"color\" are two spellings of one key");
+    }
 }

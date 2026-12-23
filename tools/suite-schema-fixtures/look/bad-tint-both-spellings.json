@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "quale": "mypack:coat",
+  "on": {
+    "entities": [
+      "minecraft:cow"
+    ]
+  },
+  "tint": [
+    {
+      "mode": "hue_shift",
+      "degrees": 90,
+      "colour": "#808080",
+      "color": "#808080"
+    }
+  ]
+}
