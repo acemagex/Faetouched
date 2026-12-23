@@ -38,6 +38,8 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 
 ## In the Pack
 
+A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
+
 `E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. Run it by name: `--test-world E1`.
 
 ## Only a Person Can Judge
