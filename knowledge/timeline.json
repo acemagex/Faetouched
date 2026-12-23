@@ -52,6 +52,18 @@
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
     },
     {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
+    },
+    {
       "id": "0002-okf-knowledge-base",
       "category": "decision-archived",
       "date": "2026-12-20",
@@ -482,18 +494,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/merchant-and-delivery.md",
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, parked Instinct, and shelved ideas."
     },
     {
       "id": "effluvia",

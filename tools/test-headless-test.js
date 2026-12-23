@@ -330,7 +330,29 @@ test('resolveIds: an ID only a --test-world run defines is counted apart, and mu
   assert.deepStrictEqual(r.testWorldOnly, []);
 });
 
-const modNames = () => JSON.parse(require('fs').readFileSync(path.join(__dirname, 'headless-test.json'), 'utf8')).modNames;
+const modNames = () => h.readOverrides().modNames;
+
+test('readOverrides: each file of headless-test.d joins the main one; a doubled entry or a strange key stops it (INF-3)', () => {
+  const fsx = require('fs');
+  const dir = fsx.mkdtempSync(path.join(require('os').tmpdir(), 'headless-overrides-'));
+  const write = (rel, o) => { fsx.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fsx.writeFileSync(path.join(dir, rel), JSON.stringify(o)); };
+  try {
+    assert.deepStrictEqual(h.readOverrides(dir), {});
+    write('headless-test.json', { drop: { a: 'x' }, ignoreIds: { 'faetouched:one': 'why' } });
+    write('headless-test.d/effluvia.json', { ignoreIds: { 'faetouched:two': 'why' }, modNames: { effluvia: { folders: ['gas'], names: ['x'] } } });
+    write('headless-test.d/instinct.json', { ignoreIds: { 'faetouched:three': 'why' } });
+    const o = h.readOverrides(dir);
+    assert.deepStrictEqual(Object.keys(o.ignoreIds), ['faetouched:one', 'faetouched:two', 'faetouched:three']);
+    assert.deepStrictEqual(Object.keys(o.modNames), ['effluvia']);
+    assert.deepStrictEqual(o.drop, { a: 'x' });
+    write('headless-test.d/instinct.json', { ignoreIds: { 'faetouched:two': 'again' } });
+    assert.throws(() => h.readOverrides(dir), /instinct\.json: ignoreIds "faetouched:two" is already listed/);
+    write('headless-test.d/instinct.json', { drop: { lithium: 'no' } });
+    assert.throws(() => h.readOverrides(dir), /instinct\.json: unknown key "drop"/);
+  } finally {
+    fsx.rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('modNames: a name passes only as written, and only in a folder the mod reads (B-212)', () => {
   const spell = 'kubejs/data/faetouched/cantrip/spell/s1.json';

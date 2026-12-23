@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Planned Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm` (tracked in `PLANNED_IDS` in `tools/suite.js`; **unbuilt**).
+**Mod ID:** `haftandhelm` (an empty shell in `suite/haftandhelm/`; **no content yet**).
 
 ## Goal & Scope
 
