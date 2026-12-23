@@ -366,8 +366,8 @@ public final class WorkshopTrial {
             }
         }
         for (int i = 0; i < row.size(); i++) p.level().setBlockAndUpdate(middle.relative(right, i * 2 - 3), row.get(i).get().defaultBlockState());
-        source.sendSuccess(() -> Component.literal(stock(p, middle.relative(right, -3), middle.relative(right, -1), middle.relative(right, 1))
-                ? "Left to right: your staff (west face empty), another staff, the cutting block with raw gems, the attuning stone" : "The blocks stand, but the pack's test staves and gems are not in this game"), false);
+        source.sendSuccess(() -> Component.literal(stock(p, ahead.getOpposite(), middle.relative(right, -3), middle.relative(right, -1), middle.relative(right, 1))
+                ? "Left to right: your staff (the face towards you empty), another staff, the cutting block with raw gems, the attuning stone" : "The blocks stand, but the pack's test staves and gems are not in this game"), false);
         return 1;
     }
 
@@ -375,13 +375,13 @@ public final class WorkshopTrial {
         return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("faetouched", path)));
     }
 
-    /** The pack's first test staves (cantrip_pens.js holds the same two), the first without its west gem; raw gems; every cut known. */
-    private static boolean stock(final ServerPlayer p, final BlockPos first, final BlockPos second, final BlockPos cutting) {
+    /** The pack's first test staves (cantrip_pens.js holds the same two), the first turned so that the face without a gem looks at the player; raw gems; every cut known. */
+    private static boolean stock(final ServerPlayer p, final Direction near, final BlockPos first, final BlockPos second, final BlockPos cutting) {
         if (item("cantrip_staff").isEmpty() || Cantrip.definitions().spells().isEmpty()) return false;
         CantripItems.CASTER.update(p, c -> c.withKnown(Cantrip.definitions().spells().keySet()));
-        final ItemStack mine = staff("1", "s1 l1 s2 l4 s3 l2 - l6");
+        final ItemStack mine = staff("1", "s1 l1 s2 l4 s3 l2 - l6", (Math.floorMod(near.get2DDataValue() + 2, 4) + 1) % 4);
         CantripItems.attune(p, mine);
-        final ItemStack other = staff("2", "s1 l5 s2 l3 s3 l1 s5 l1");
+        final ItemStack other = staff("2", "s1 l5 s2 l3 s3 l1 s5 l1", 0);
         other.set(CantripItems.STAFF.get(), staff(other).withId(java.util.UUID.randomUUID()));
         if (p.level().getBlockEntity(first) instanceof TrialEntity e) e.set(mine);
         if (p.level().getBlockEntity(second) instanceof TrialEntity e) e.set(other);
@@ -393,12 +393,13 @@ public final class WorkshopTrial {
         return true;
     }
 
-    private static ItemStack staff(final String kind, final String parts) {
+    private static ItemStack staff(final String kind, final String parts, final int turn) {
         final String[] w = parts.split(" ");
         StaffData d = StaffData.BARE;
         for (int i = 0; i < 4; i++) {
             final ResourceLocation glyph = ResourceLocation.fromNamespaceAndPath("faetouched", w[i * 2 + 1]);
-            StaffData.Face f = d.faces().get(i).withGlyph(java.util.Optional.of(glyph));
+            final int at = (i + turn) % 4;
+            StaffData.Face f = d.faces().get(at).withGlyph(java.util.Optional.of(glyph));
             if (!w[i * 2].equals("-")) {
                 final ResourceLocation spell = ResourceLocation.fromNamespaceAndPath("faetouched", w[i * 2]);
                 final ResourceLocation type = Cantrip.definitions().spells().get(spell).gem().orElseThrow();
@@ -406,7 +407,7 @@ public final class WorkshopTrial {
                 gem.set(CantripItems.CUT_GEM.get(), dev.acemagex.cantrip.staff.CutGem.of(spell));
                 f = f.withGem(GemStack.of(gem));
             }
-            d = d.withFace(i, f);
+            d = d.withFace(at, f);
         }
         final ItemStack out = item("cantrip_staff");
         out.set(CantripItems.STAFF.get(), new StaffData(d.id(), java.util.Optional.of(ResourceLocation.fromNamespaceAndPath("faetouched", "f" + kind)), java.util.Optional.of(ResourceLocation.fromNamespaceAndPath("faetouched", "w" + kind)),

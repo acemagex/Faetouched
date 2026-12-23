@@ -172,10 +172,11 @@ public final class TrialClient {
         PacketDistributor.sendToServer(new WorkshopTrial.AskSend(pos, steps.getOrDefault(pos, 0)));
     }
 
-    private static void sent(final Minecraft mc) {
+    /** The left button points the arrow at the next place. Sneaking would do it badly: it lowers the eye, and the crosshair falls off the arrow. */
+    private static void sent(final Minecraft mc, final boolean next) {
         final WorkshopTrial.SendsTo a = arrows.get(lookedAt);
         if (a == null || mc.level == null || mc.player == null) return;
-        if (mc.player.isShiftKeyDown()) {
+        if (next) {
             steps.merge(lookedAt, 1, Integer::sum);
             ask(lookedAt);
         } else if (a.face() >= 0 && mc.level.getBlockEntity(lookedAt) instanceof TrialEntity be && mc.level.getBlockEntity(a.to()) instanceof TrialEntity stand) {
@@ -219,14 +220,14 @@ public final class TrialClient {
     }
 
     private static void clicked(final ClientPick pick) {
-        if (pick.phase() != PickPhase.CLICK || pick.button() != PickButton.USE || !(pick.target().id() instanceof TargetId.AtBlock at)) return;
+        if (pick.phase() != PickPhase.CLICK || !(pick.target().id() instanceof TargetId.AtBlock at)) return;
         if (!at.pos().equals(lookedAt) || !pick.volume().equals(part)) {
             forget();
             lookedAt = at.pos();
             part = pick.volume();
         }
         final Minecraft mc = Minecraft.getInstance();
-        if (part.equals("send")) sent(mc);
+        if (part.equals("send")) sent(mc, pick.button() == PickButton.ATTACK);
         else send(false);
         if (part.equals("stone") || mayCut(mc)) held = 1;
         if (mc.player != null) mc.player.swing(InteractionHand.MAIN_HAND);
@@ -336,7 +337,7 @@ public final class TrialClient {
                 final float turn = aim.face() < 0 ? 0 : (float) Math.toDegrees(Math.atan2(aim.to().getX() - be.getBlockPos().getX(), aim.to().getZ() - be.getBlockPos().getZ()));
                 // The arrow's picture points at its upper right corner: rolled upright, laid flat, then turned towards the target.
                 props.add(item("send", new ItemStack(Items.ARROW), on, pose(right, turn, 90, 45, 0.4), aim.face() < 0 ? 0.35F : 1));
-                picks.add(box("send", on, right, 0.15, 0.13));
+                picks.add(new PickVolume("send", on, new PropPose(right, new Vector3f(), 1, Vec3.ZERO), new PickShape.Box(new AABB(-0.15, -0.13, -0.15, 0.15, 0.13, 0.15)), PickInput.click(PickButton.USE, PickButton.ATTACK)));
             }
         }
         if (be.stack().isEmpty()) return;

@@ -15,13 +15,13 @@ Left out on purpose: turning the staff, looking closer, the page, more than one 
 
 Only in a world named "Faetouched Test". What lies on a block is **not saved**: it is gone when the world closes or you walk far away. The blocks vanish when the jar is taken out.
 
-Stand on flat open ground and run `/workshoptrial`. It places the row, puts the pack's two test staves on the stands (yours with its west face empty), fills the cutting block with raw gems, gives you another kind of raw gem and teaches you every cut. Run it again from the same spot to start over.
+Stand on flat open ground and run `/workshoptrial`. It places the row, puts the pack's two test staves on the stands (yours with the face towards you empty), fills the cutting block with raw gems, gives you another kind of raw gem and teaches you every cut. Run it again from the same spot to start over.
 
 ## What to Try
 
 1. **Sockets (T1):** from where you would naturally stand, look at each gem on a staff. With an empty hand a click takes it; with a cut gem in hand a pale copy shows where it goes, and a click sets it.
 2. **Cut:** hold click on a gem floating above the cutting block. Look away halfway and it stops. The cut gem lies on the tray.
-3. **Send (T8):** look at the arrow beside the tray. The socket it would fill shows a pale copy, and the words name the face. Click to send. Sneak and click to point it at another place, a full one included.
+3. **Send (T8):** look at the arrow beside the tray. The socket it would fill shows a pale copy, and the words name the face. Right click to send. Left click points it at another place, a full one included.
 4. **Staves (T6):** click a stand's shaft with an empty hand to take the staff, and again to set it down. Click the stone to recharge; hold on it to make the staff yours.
 5. **Words (T2):** `/workshopview words part` puts them beside the part, `/workshopview words crosshair` puts them back.
 

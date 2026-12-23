@@ -74,7 +74,7 @@ final class Sending {
         return false;
     }
 
-    /** @param step how often this player has sneaked and clicked to point the arrow elsewhere */
+    /** @param step how often this player has left clicked to point the arrow elsewhere */
     static Answer answer(final ServerPlayer p, final TrialEntity cutter, final int step) {
         final Optional<ResourceLocation> spell = CantripItems.spellOf(cutter.tray());
         if (spell.isEmpty() || stands(p, cutter.getBlockPos()).isEmpty()) return Answer.NOTHING;
@@ -82,12 +82,12 @@ final class Sending {
         final MutableComponent what = Component.literal("Send ").append(Words.name("spell", spell.get()));
         if (all.isEmpty()) return new Answer(List.of(what, red("✖ ").append(Words.name("spell", spell.get())).append(" is already on every staff here")), Optional.empty());
         final boolean full = all.getFirst().replaces().isPresent();
-        if (full && step == 0) return new Answer(List.of(what, red("✖ No empty face"), grey("Sneak and click to choose one to replace")), Optional.empty());
+        if (full && step == 0) return new Answer(List.of(what, red("✖ No empty face"), grey("Left click to choose one to replace")), Optional.empty());
         final Place to = all.get(Math.floorMod(full ? step - 1 : step, all.size()));
         final MutableComponent where = Component.literal("→ To the stand: " + Captions.SIDES[to.face()].toLowerCase(java.util.Locale.ROOT) + " face" + (to.mine() ? ", your staff" : ""));
         final Component state = to.replaces().<Component>map(r -> Component.literal("⚠ Replaces ").append(Words.name("spell", r)).withStyle(ChatFormatting.YELLOW))
                 .orElseGet(() -> to.works() ? Component.literal("✔ The glyph works with it").withStyle(ChatFormatting.GREEN) : Component.literal("○ No glyph works with it there").withStyle(ChatFormatting.YELLOW));
-        return new Answer(List.of(where, state, grey("Click to send. Sneak and click for another place")), Optional.of(to));
+        return new Answer(List.of(where, state, grey("Right click to send, left click for another place")), Optional.of(to));
     }
 
     private static MutableComponent red(final String s) {
