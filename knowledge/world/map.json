@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 305,
-  "total_kb": 1835.4,
+  "total_kb": 1835.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2538,8 +2538,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7727,
-      "kb": 7.5,
+      "bytes": 8055,
+      "kb": 7.9,
       "depth": 1,
       "covers": [
         ".claude/knowledge.json",
@@ -2596,8 +2596,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5955,
-      "kb": 5.8,
+      "bytes": 6003,
+      "kb": 5.9,
       "depth": 1,
       "covers": [
         ".claude/routing.json",

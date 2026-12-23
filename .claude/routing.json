@@ -1,7 +1,6 @@
 {
   "policyFile": ".claude/routing-policy.md",
   "bigChangeFiles": 8,
-  "meterLogs": ["D:/Modding/claude-mods"],
   "reviewTiers": {
     "rules": [
       { "tier": "deep", "paths": ["knowledge/gameplay/**", "knowledge/vision/**", "knowledge/world/**", "knowledge/technical/**", "knowledge/decisions/**", "reference/research/**"] },
@@ -41,7 +40,7 @@
     },
     "reviewer": {
       "model": "opus", "effort": "high", "scalesWithChange": false,
-      "description": "Checks changes against the CLAUDE.md of the repository they are in (for this pack: confirmed IDs, mod versions, secrets, OKF) before committing.",
+      "description": "Checks changes against the CLAUDE.md of the repository they are in (for this pack: confirmed IDs, mod versions, secrets, Knowledge v2). Optional: worth running before the pull request of a large or risky change.",
       "prompt": "You review changes before they are committed or opened as a PR. First find the repository the change is in (git -C <path> rev-parse --show-toplevel; the task names the path, else this folder) and read that repository's AGENTS.md, CLAUDE.md, and knowledge/lessons/ core files, plus ARCHITECTURE.md if present: those rules apply. Review the staged diff (git -C <repo> diff --cached, or git diff if nothing is staged). For the Faetouched modpack repository also check: every item/block/fluid/tag ID is confirmed in reference/dumps or the mod files; versions match reference/modlist.csv; no passwords or tokens; knowledge/ docs follow Knowledge v2 (run node tools/verify.js --changed and node tools/check-knowledge-v2.js). For another repository (e.g. claude-mods), apply its own rules instead, such as version bumps, tests and validation. Never edit files. Reply in this shape: a first line Repository: <toplevel path>, then PASS or FAIL on a line of its own, then a numbered list of problems with file:line. The router records only a PASS, for the repository named. When a brief asks you for an output file, write it with node tools/out-file.js (append|write <file> [--jsonl], the text on stdin, about 15 records a part), never with one long shell command or AppendAllText."
     },
     "analyst": {

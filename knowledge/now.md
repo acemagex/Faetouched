@@ -23,7 +23,7 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 - The maintainer's Prism instance is the live workspace on public `acemagex/Faetouched`. `main` is protected: changes enter by PR passing both required CI checks (`Verify` + `Gradle`, `required_approving_review_count: 0` for solo-maintainer parity; external fork PRs require maintainer merge).
 - The public [GitHub Project #1](https://github.com/users/acemagex/projects/1) (*Faetouched Roadmap & Work Board*) tracks all open issues across 5 views (`Roadmap`, `In Progress`, `Ready for Contributors`, `Agent-Ready`, `Needs Playtest`), and the Docs Portal + Decision Timeline deploy automatically on [GitHub Pages](https://acemagex.github.io/Faetouched/).
 - Pre-refactor history and parked work (`B-064`, `B-228`, `B-065`) live in private `acemagex/Faetouched-archive` to port across as fresh PRs when ready.
-- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`), with `okf-knowledge` 0.12.0 reading live GitHub Issues via `.claude/knowledge.json`.
+- Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`), with `okf-knowledge` reading live GitHub Issues via `.claude/knowledge.json`.
 
 ## Open Maintenance Follow-Ups
 
