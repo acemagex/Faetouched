@@ -14,6 +14,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
+| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...` and the six test tools |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
@@ -119,7 +120,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
-| `/qualia test row describer\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -205,6 +206,17 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/lode rod [<file>]` | Lode's rod report for a vein file. | op 2 |
 | `/lode here` | The veins in the chunk you stand in. | op 2 |
 | `/lode test run\|check <key>\|rod <key>` | Runs Lode's server test rows on its test ores. | test switch: lode, op 2 |
+
+## Check Haft and Helm
+
+What wears tools made of parts, and how worn the held one is. Full page: suite/haftandhelm/docs/item-class.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/haftandhelm list` | The parts, tools and causes loaded, and each refused file with its reason. | anyone |
+| `/haftandhelm held` | Each part of the held tool, its state and its wear. | anyone |
+| `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
+| `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia
 

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haft and Helm tool file",
+  "description": "A layout: data/<namespace>/haftandhelm/tool/<path>.json, read at each data load (suite/haftandhelm/docs/data-files.md). Says which items are made of which parts.",
+  "type": "object",
+  "required": ["format", "items", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The version of this kind of file." },
+    "items": {
+      "description": "An item's ID or a list of them. An item belongs to one tool file; a second file naming it is refused at load. Only an item of the mod's own class wears.",
+      "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }]
+    },
+    "parts": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 16,
+      "description": "Each part's place on the tool, and the part file it is of. The tooltip lists them in this order.",
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,32}$" },
+      "additionalProperties": { "$ref": "#/$defs/id" }
+    },
+    "abilities": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "The names of NeoForge's item abilities it has: axe_strip, axe_scrape and axe_wax_off work on a click as an axe's do; sword_sweep sweeps."
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" }
+  }
+}

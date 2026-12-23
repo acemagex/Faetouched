@@ -21,6 +21,38 @@
       "to": "here(d.stack().isEmpty())"
     },
     {
+      "name": "gas in a tank loses its fraction",
+      "key": "qualia/gas",
+      "row": "gas",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/gas/Grades.java",
+      "from": "return held.remainder();",
+      "to": "return null;"
+    },
+    {
+      "name": "gas is written on the empty stack",
+      "key": "qualia/gas",
+      "row": "gas",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/gas/Grades.java",
+      "from": "if (stack.isEmpty()) return null;",
+      "to": ""
+    },
+    {
+      "name": "gas in a rule is asked as a fluid",
+      "key": "qualia/gas",
+      "row": "gas",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/rule/QualeIs.java",
+      "from": "core.read(stack.get(), kind, q.get())",
+      "to": "core.read(stack.get(), q.get())"
+    },
+    {
+      "name": "gas in a quantity is asked as a fluid",
+      "key": "qualia/gas",
+      "row": "gas",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/rule/QualeQuantity.java",
+      "from": "core.read(stack.get(), kind, q.get())",
+      "to": "core.read(stack.get(), q.get())"
+    },
+    {
       "name": "a changed quale moves no attribute",
       "key": "qualia/effect-follows",
       "row": "effect-follows",

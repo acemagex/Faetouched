@@ -1,0 +1,1 @@
+{ "format": 1, "items": "haftandhelm:test_blade", "parts": { "edge": "haftandhelm_test:edge", "haft": "haftandhelm_test:haft" }, "abilities": ["sword_dig", "sword_sweep"] }
