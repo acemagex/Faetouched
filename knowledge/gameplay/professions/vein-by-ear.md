@@ -4,7 +4,7 @@ summary: Design for tin veins worked by ear: tapping rock to find its flaws, the
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - suite/stint/docs/veins.md
 relates_to:
@@ -23,9 +23,9 @@ Two acts replace the memory flashes in a vein ([issue 51](https://github.com/ace
 | Step | The player does | Built? |
 |---|---|---|
 | Mark | Right-clicks the vein | yes |
-| **Sound and set** | Left-clicks rock with the pick to hear it; right-clicks to set a spike where it sounds hollow | new |
+| **Sound and set** | Left-clicks rock to hear it; right-clicks to set a spike where it sounds hollow | test only |
 | Chisel | Clicks along the web | yes |
-| **Plug and feather** | Strikes whichever wedge rings slackest until all are home | new |
+| **Plug and feather** | Strikes whichever wedge rings slackest until all are home | test only |
 | Finish | The light runs, the blocks pop | yes |
 
 ## Sounding
@@ -70,22 +70,13 @@ A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find i
 
 ## What It Uses and What Is Missing
 
-**Uses:** Stint's `set_props` (sphere layout, accuracy score), `chisel`, `hammer` and `finish`; Heddle's picks, props and drawings; Qualia's `faetouched:cut`.
+**Uses:** Stint's `set_props` with `sounding`, `chisel`, `hammer` with `wedge`, and `finish` ([settings](../../../suite/stint/docs/data-formats-veins-ear.md)); Heddle's picks, props and drawings; Qualia's `faetouched:cut`.
 
-**Missing, all in Stint:**
-
-1. A `sounding` setting on `stint:set_props`, not a step before it, so taps and spikes mix freely. Left-click is unused in that step today.
-2. **Hidden places.** `set_props` sends its ideal places to every client as markers. With sounding on, it must send none, and a tap's reply must hold only its band.
-3. A random turn for the sphere layout, stored in the record and never sent.
-4. A `wedge` setting on `stint:hammer` (grip, home, even, pitches), and a tap that does not drive.
-5. A small `stint:sound` step for the stone vein, sharing the same rule.
-6. Separate sound events for ring, dull, hollow and strain, so each has its own subtitle.
-
-Heddle and Qualia need nothing new. Station items and multiple inputs are not used.
+**Missing:** a small `stint:sound` step for the stone vein, sharing the same rule.
 
 ## Smallest Version First
 
-Sounding and wedges on the deep vein, in a **new test sequence** started by an operator. The live veins keep their memory step until the author has played this one. The stone vein follows.
+Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`. The live veins keep their memory step until the author has played this one. The stone vein follows.
 
 ## Tests Without the Author
 
