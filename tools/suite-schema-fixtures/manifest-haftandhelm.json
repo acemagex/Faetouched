@@ -1,0 +1,15 @@
+{
+  "fixtures": [
+    {"file":"haft_part/bad-no-states.json","kind":"haft_part","path":"$.states","keyword":"minItems","expect":"a part with no states"},
+    {"file":"haft_part/bad-state-id.json","kind":"haft_part","path":"$.states[1].id","keyword":"pattern","expect":"a state ID with a capital letter"},
+    {"file":"haft_part/bad-most-nothing.json","kind":"haft_part","path":"$.most","keyword":"exclusiveMinimum","expect":"a part that never wears"},
+    {"file":"haft_part/bad-unknown-key.json","kind":"haft_part","path":"$.durability","keyword":"additionalProperties","expect":"a key no part file has"},
+    {"file":"haft_tool/bad-no-items.json","kind":"haft_tool","path":"$.items","keyword":"anyOf","expect":"a tool file about no item"},
+    {"file":"haft_tool/bad-no-parts.json","kind":"haft_tool","path":"$.parts","keyword":"minProperties","expect":"a tool with no parts"},
+    {"file":"haft_tool/bad-part-no-namespace.json","kind":"haft_tool","path":"$.parts.edge","keyword":"pattern","expect":"a part file named without its namespace"},
+    {"file":"haft_cause/bad-event.json","kind":"haft_cause","path":"$.on","keyword":"enum","expect":"an event there is not"},
+    {"file":"haft_cause/bad-wears-nothing.json","kind":"haft_cause","path":"$.wear","keyword":"minProperties","expect":"a cause that wears nothing"},
+    {"file":"haft_cause/bad-part-state-half.json","kind":"haft_cause","path":"$.when","keyword":"required","expect":"a part_state that names no state"},
+    {"file":"haft_cause/bad-no-format.json","kind":"haft_cause","path":"$","keyword":"required","expect":"a file that does not say its format"}
+  ]
+}

@@ -17,7 +17,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Effluvia](effluvia/README.md) | `effluvia` | `0.0.1` | Heddle | [effluvia/docs/](effluvia/docs/index.md) | Being built: cloud blocks, saving and an engine core that nothing runs yet. A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files. |
 | [Instinct](instinct/README.md) | `instinct` | `0.2.0` | Heddle | [instinct/docs/](instinct/docs/index.md) | Minds for creatures: one checked file of states says what a creature senses, decides and does, with a reason in words for every change. The mind also runs without a game (`tools/instinct.js`) |
 | [Hand and Hearth](handandhearth/README.md) | `handandhearth` | `0.0.1` | Heddle | [handandhearth/docs/](handandhearth/docs/index.md) | Empty shell. Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. |
-| [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.0.1` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Empty shell. Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. |
+| [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.1.0` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Tools made of parts: an item class nothing uses up, whose parts wear through named states from data. Symptoms, mending and armour are not built. |
 | [Helve](helve/README.md) | `helve` | `0.1.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built: the server half only, nothing drawn yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 | [Anneal](anneal/README.md) | `anneal` | `0.0.1` | Heddle | [anneal/docs/](anneal/docs/index.md) | Empty shell. Smithing by colour: a heated piece worked by hand at the forge and the anvil. |
 | [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
@@ -34,6 +34,7 @@ Run from the repository root (JDK 21 + Node.js 24+):
 ./suite/gradlew -p suite build        # Compile every mod + run all JUnit tests (clean clone / CI)
 node tools/suite.js build             # Same via tools/suite.js, finding JDK 21 and stamping Suite-Source-Tree
 node tools/suite.js check             # Build + enforce all 8 bytecode/architecture/schema rules below
+node tools/suite.js check --no-build  # The same rules on the jars already built; refuses missing or stale ones (GitHub runs this)
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
