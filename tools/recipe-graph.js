@@ -213,6 +213,8 @@ async function loadPack(opts = {}) {
   const sources = sourceRecipes(exportDir, tags, items, blocks, seeds, warn)
 
   const machines = opts.machines === false ? {} : { ...MACHINES }
+  const missing = missingMachines(recipes, machines, items)
+  for (const m of missing) warn(`${m.machine} is not registered in this export, so nothing runs ${m.type} (${m.recipes} recipes)`)
   const extra = []
   if (opts.uncrafting) {
     machines[UNCRAFT_TYPE] = { machine: 'twilightforest:uncrafting_table' }
@@ -248,7 +250,7 @@ async function loadPack(opts = {}) {
     }
   }
   const meta = fs.existsSync(path.join(exportDir, 'meta.json')) ? readJson(path.join(exportDir, 'meta.json')) : {}
-  return { graph, base, core, tags, items, blocks, fluids, machines, recipes, presumed, sources, warnings, data, exportedAt: meta.exported_at, opts, exported: all, dropped }
+  return { graph, base, core, tags, items, blocks, fluids, machines, recipes, presumed, sources, warnings, missingMachines: missing, data, exportedAt: meta.exported_at, opts, exported: all, dropped }
 }
 
 /** Recipe types that only tell a recipe viewer something (breeding pairs, taming food): nothing is crafted. */
@@ -306,12 +308,23 @@ function prepare(recipes, tags, items, fluids) {
 }
 
 /**
+ * Drops added by loot modifiers (`data/<mod>/loot_modifiers/` in the jar; the export has none), for
+ * blocks with an item form. Farmer's Delight 1.21.1: `straw_from_grass`, `straw_from_tall_grass`,
+ * `straw_from_sandy_shrub`. Its ripe wheat and rice give straw too; one route is enough here.
+ */
+const HARVESTS = [
+  { tool: 'farmersdelight:straw_harvesters', blocks: ['minecraft:short_grass', 'minecraft:tall_grass', 'farmersdelight:sandy_shrub'], gives: 'farmersdelight:straw' },
+]
+
+/**
  * Things the world does that no recipe or loot table records, by naming
  * convention, each checked against the registries:
  *   world:bucket      a bucket and a fluid make that fluid's bucket, and back
  *   world:weathering  a copper block left in the air becomes its next stage
  *   world:concrete    concrete powder touching water hardens
  *   world:stripping   an axe used on a log, stem or bamboo block strips it
+ * And, from Farmer's Delight's loot modifiers, which the export leaves out:
+ *   world:harvest     a tool of a tag used on a block adds an item to its drops (HARVESTS)
  */
 function worldRules(items, fluids) {
   const out = []
@@ -340,6 +353,33 @@ function worldRules(items, fluids) {
       const from = i.replace(stage, before)
       if (from !== i && items.has(from)) out.push(synthetic(`world:weathering:${i}`, 'world:weathering', [from], [[i, 1]], { derived: true }))
     }
+  }
+  for (const h of HARVESTS) {
+    if (!items.has(h.gives)) continue
+    for (const b of h.blocks) {
+      if (!items.has(b)) continue
+      const r = synthetic(`world:harvest:${b}`, 'world:harvest', [b], [[h.gives, 1]], { derived: true })
+      r.inputs.push({ alts: [{ kind: 'tag', id: h.tool }] })
+      out.push(r)
+    }
+  }
+  return out
+}
+
+/**
+ * Recipe types of the export that no registered machine can run, by the machine table. The game can
+ * lose an item at launch and go on (create:mechanical_mixer, 2026-12-22): its recipe is then missing
+ * too, and what it makes can pass for a raw source.
+ */
+function missingMachines(recipes, machines, items) {
+  const count = new Map()
+  for (const r of recipes) count.set(r.type, (count.get(r.type) ?? 0) + 1)
+  const out = []
+  for (const [type, n] of [...count].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const m = machines[type]
+    if (!m) continue
+    const machine = [m.machine, ...(m.also ?? [])].some((i) => items.has(i)) ? (m.with ?? []).find((i) => !items.has(i)) : m.machine
+    if (machine) out.push({ type, machine, recipes: n })
   }
   return out
 }
@@ -813,6 +853,6 @@ async function main() {
   }
 }
 
-module.exports = { prepare, worldRules, loadPack, analyse, analyseUncrafting, lockReport, checkPairs, renderReport, renderPairs, renderItem, sourceRecipes, lootItems, uncraftable, uncraftReverse, UNCRAFT_TYPE, synthetic }
+module.exports = { prepare, worldRules, missingMachines, loadPack, analyse, analyseUncrafting, lockReport, checkPairs, renderReport, renderPairs, renderItem, sourceRecipes, lootItems, uncraftable, uncraftReverse, UNCRAFT_TYPE, synthetic }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1) })

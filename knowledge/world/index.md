@@ -3,7 +3,7 @@ title: World Domain
 summary: Everything about the physical realm of Faerie — terrain, biomes, dimensions, structures, creatures, boss guardians, and folklore.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 relates_to:
   - knowledge/vision/pack-vision.md
   - suite/tendon/docs/index.md
@@ -11,7 +11,7 @@ relates_to:
 
 # World Domain
 
-Faetouched is set entirely inside Faerie: the Overworld is the realm itself, the Nether frames the hostile Unseelie lands, the End frames the Veil's edge, and the Twilight Forest dimension is to be closed (decided, not yet switched off; 12 of its biomes rebuilt in the Overworld and select mobs repurposed).
+Faetouched is set entirely inside Faerie: the Overworld is the realm itself, the Nether frames the hostile Unseelie lands, the End frames the Veil's edge, and the Twilight Forest dimension is closed (12 of its biomes rebuilt in the Overworld and select mobs repurposed).
 
 ## Domain Invariants
 

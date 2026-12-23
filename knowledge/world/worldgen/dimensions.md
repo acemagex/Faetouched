@@ -3,7 +3,7 @@ title: Dimensions
 summary: Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - minecraft/config/betterend/**
   - minecraft/config/betternether/**
@@ -22,8 +22,8 @@ relates_to:
 ## Invariants
 
 - **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp).
-- **Twilight Forest dimension = to be closed (decided, not done):** portals can still be made today (`disablePortalCreation = false`). The plan is to disable portal creation (`disablePortalCreation = true` + never-granted `portalUnlockedByAdvancement`); bosses unused; Uncrafting Table is disabled (`disableUncraftingTable = true`, 2026-11-17).
-- **BetterNether & BetterEnd crafting stations = disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge are disabled and hidden (author call, 2026-11-18).
+- **Twilight Forest dimension = closed (author, 2026-12-23):** no new portal can be made (`disablePortalCreation = true`; portals made before still work), bosses are unused, items with no source left that no design names are hidden in EMI, and the Uncrafting Table is disabled. How it is done: [The Twilight Forest](../../technical/mods/mobs-and-combat/twilightforest.md).
+- **BetterNether & BetterEnd crafting stations = to be disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge (author call, 2026-11-18). Not applied yet: no pack script or config does it (pending cuts below).
 - **BetterNether & BetterEnd items/materials remain open for pack chains (author call, 2026-12-19):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
 - **Twilight Drying Rack = early hand route only:** Optional Stage 1 standalone route, never a mandatory step in processing chains (2026-11-18).
 - **No End strongholds or vanilla End portals:** Strongholds are disabled ([ADR 0016](../../decisions/0016-structure-keep-list.md)); End access will be player-earned.
@@ -36,7 +36,7 @@ relates_to:
 | **Overworld** | Main realm of Faerie | Terralith + BOP + BWG + RU + 12 Twilight biomes (Lithostitched) | Active; 165 biomes disabled |
 | **Nether** | Hostile Unseelie lands *(open framing)* | BetterNether + WorldWeaver (`wover:betterx`) + Amplified Nether | Worldgen active; biome/mob/cut cleanup pending |
 | **End** | Veil's edge — quiet and uncanny *(open framing)* | BetterEnd + WorldWeaver (`wover:betterx`) | Worldgen active; biome/mob/cut cleanup pending |
-| **Twilight Forest** | Closed — biomes & select mobs moved out | Twilight Forest 4.8.3345 | Uncrafting off; 12 biomes in Overworld; portal close pending (B-022) |
+| **Twilight Forest** | Closed — biomes & select mobs moved out | Twilight Forest 4.8.3345 | Portal creation and uncrafting off; 12 biomes in Overworld |
 
 ## Open Material, Crop & Economy Hooks (Unfinalized)
 
@@ -44,7 +44,7 @@ Candidate inputs from BetterNether, BetterEnd, and Twilight Forest kept open for
 
 - **Metals & gems:** `betternether:nether_ruby` (clockwork bearings), `betternether:cincinnasite_ingot` (orichalcum), `betterend:amber_gem` / `aurora_crystal` / `crystal_shards` (lenses/jewellery), `betterend:crystalline_sulphur` (chemistry/powder), `betterend:thallasium`/`terminite`/`aeternium` (late Veil metals), `twilightforest:ironwood_ingot` (candidate realm-tolerated iron alongside bog iron).
 - **Organics & medicine:** `betterend:silk_fiber`, `betternether:agave_leaf`, `twilightforest:raven_feather`, `twilightforest:tannin` / `tanned_leather`, `betternether:agave_medicine` / `herbal_medicine` / `black_apple`, `betterend:gelatine`, Twilight stacking-effect berries, and BetterEnd jellies (`sweet_berry`, `blossom_berry`, `shadow_berry`).
-- **Noble-exclusive payments (stranded by closed Twilight dimension):** `steeleaf_ingot`, `knightmetal_ingot`, `fiery_ingot`, `carminite`, `naga_scale`, `arctic_fur`, `sorting_sapling`, `eternal_crystal`.
+- **Noble-exclusive payments (stranded by closed Twilight dimension):** `steeleaf_ingot`, `knightmetal_ingot`, `fiery_ingot`, `carminite`, `naga_scale`, `arctic_fur`, `eternal_crystal`. The Twilight ones need a new source; EMI still lists them.
 - **Create & utility hooks:** `create:haunting` (Unseelie corruption) / `splashing` (cleansing), `create:crushing` (cincinnasite/BetterEnd ores), `create:milling` (dye plants), `twilightforest:fiery_block` passive boiler heater, Create Ore Excavation dimensional veins, and `twilightforest:transformation_powder` as a Merchant gift (trimmed entity data map).
 
 ## Confirmed Technical Hooks (Read in Jars, Untested in Game)
@@ -55,11 +55,10 @@ Candidate inputs from BetterNether, BetterEnd, and Twilight Forest kept open for
 
 ## Pending Economy-Leak Cuts (B-013 / B-022)
 
-- **Applied:** `twilightforest` Uncrafting Table disabled (`disableUncraftingTable = true`); structure keep-list applied ([ADR 0016](../../decisions/0016-structure-keep-list.md)).
+- **Applied:** `twilightforest` Uncrafting Table disabled (`disableUncraftingTable = true`); structure keep-list applied ([ADR 0016](../../decisions/0016-structure-keep-list.md)); Twilight portal creation off, stranded Twilight items hidden, magic trees removed.
 - **Pending cuts (needs final item-curation sign-off):**
-  - Close Twilight portal (`disablePortalCreation = true`) and hide stranded Twilight-only items via KubeJS `RecipeViewerEvents`.
   - Disable/hide BetterEnd & BetterNether stations (End Stone Smelter + 4 `additional_*` ingot recipes, Infusion Pedestal, BCLib anvils, Cincinnasite Forge) and 36 BetterEnd gear-to-nugget recycling loops.
-  - Remove 6 Twilight oreberry smelting/blasting recipes; set `timeCoreRange = 0` and `miningCoreRange = 0`; hide `ore_magnet` and `essence_berry` (or keep rare).
+  - Remove 6 Twilight oreberry smelting/blasting recipes; hide `essence_berry` (or keep it rare).
   - Replace or remove `wither_skeleton_skull` drops on `betternether:naga` and `betternether:skull`.
 
 ## Open Questions
