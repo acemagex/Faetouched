@@ -53,6 +53,6 @@
     {"name":"shown nothing by its file","key":"cantrip_resistance_display.show","row":"resistance-shown","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/World.java","from":"rules.outcome(d.display().show(), rules.of(c));","to":""},
     {"name":"shown the first staff alone","key":"cantrip/another-staff-is-shown","row":"resistance-shown-staff","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/World.java","from":"if (was == null || was != version) show(p, false);","to":"if (was == null) show(p, false);"},
     {"name":"shown nothing new after a reload","key":"cantrip/a-reload-shows-again","row":"resistance-shown-again","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/World.java","from":"        reread = true;","to":""},
-    {"name":"shown a creature without its meter","key":"cantrip/what-is-seen-of-a-creature","row":"creature-view","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/CreatureView.java","from":"c.nature().kind(), resists, m.fill(), m.broken()","to":"c.nature().kind(), resists, 0, m.broken()"}
+    {"name":"shown a creature without its meter","key":"cantrip/what-is-seen-of-a-creature","row":"creature-view","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/CreatureView.java","from":"resists, m.fill(), m.broken()","to":"resists, 0, m.broken()"}
   ]
 }
