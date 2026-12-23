@@ -154,9 +154,9 @@ function gradle(jdk, args) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   // A .bat needs cmd.exe; every part is quoted so paths with spaces survive (/s strips only the outer pair).
   // one of the machine's build slots (tools/headless-slots.js), waited for
-  const r = withBuildSlot(`gradle in ${FIXES}`, () => process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: FIXES, stdio: 'inherit', env, windowsVerbatimArguments: true })
-    : spawnSync(wrapper, all, { cwd: FIXES, stdio: 'inherit', env }));
+  const r = withBuildSlot(`gradle in ${FIXES}`, (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: FIXES, stdio: 'inherit', env, windowsVerbatimArguments: true })
+    : spawnSync(wrapper, [...mark, ...all], { cwd: FIXES, stdio: 'inherit', env }));
   if (r.status !== 0) throw Object.assign(new Error(`gradle ${args.join(' ')} failed (exit ${r.status})`), { exit: 1 });
 }
 

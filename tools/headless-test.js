@@ -1981,6 +1981,19 @@ async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb) {
   }
 }
 
+// takeSlot for a run: a game opened while it queued is waited for too (with --wait), then the run queues again.
+async function takeSlotNoClient(opts, kind) {
+  const until = Date.now() + (opts.wait || 0) * 60000;
+  for (;;) {
+    try {
+      return await takeSlot(opts, kind, 'run', () => checkNoClient(opts));
+    } catch (e) {
+      if (!e.clientOpen || Date.now() >= until) throw e;
+      await waitForNoClient(opts);
+    }
+  }
+}
+
 async function runCommand(opts) {
   checkScratch(opts);
   const versions = packVersions(opts.pack);
@@ -2002,7 +2015,7 @@ async function runCommand(opts) {
     const total = commands.reduce((n, c) => n + c.timeoutMin, 0);
     if (total > opts.timeout) console.log(`note: the commands' timeouts add up to ${total} min, more than --timeout ${opts.timeout}: the run limit may end them first`);
   }
-  const handle = await takeSlot(opts, 'pack', 'run', () => checkNoClient(opts));
+  const handle = await takeSlotNoClient(opts, 'pack');
   try {
     return await runInSlot(opts, versions, java, selection, commands);
   } finally {
@@ -2066,7 +2079,7 @@ async function runBare(opts) {
   // Read before a slot is taken, so a bad file stops the run at once (B-169).
   const commands = opts.commands ? parseCommands(fs.readFileSync(opts.commands, 'utf8')) : null;
   const then = opts.then ? parseCommands(fs.readFileSync(opts.then, 'utf8')) : null;
-  const handle = await takeSlot(opts, 'bare', 'run', () => checkNoClient(opts));
+  const handle = await takeSlotNoClient(opts, 'bare');
   try {
     return await bareInSlot(opts, versions, java, metas, commands, then);
   } finally {
@@ -2778,4 +2791,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { waitForNoClient, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
+module.exports = { FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };

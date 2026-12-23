@@ -587,9 +587,9 @@ function cantripTests(jdk, dir, jars) {
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, '-PsourceTree=unstamped', '-PcantripQuick', ...jars, ':cantrip:test'];
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const opts = { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 28 };
-  const r = withBuildSlot('cantrip mutants', () => process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...all].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
-    : spawnSync(path.join(dir, 'gradlew'), all, opts));
+  const r = withBuildSlot('cantrip mutants', (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts));
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 

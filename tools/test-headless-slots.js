@@ -255,15 +255,43 @@ function writeLock(scratch, slot, lock) {
     b.release();
   });
 
+  await test('a build whose tool was killed keeps its slot while its Gradle runs', () => {
+    const scratch = tmp();
+    const h = s.acquireSlotSync({ scratch, noWait: true }, build, Object.assign({ processes: () => [builder], log: quiet }, roomy));
+    backdate(h.lockFile);
+    const gradle = (slot) => ({ pid: 77, ppid: 76, name: 'java.exe', cmd: `java -jar gradle-wrapper.jar -Dfaetouched.build=${slot} build`, memGb: 1 });
+    assert.strictEqual(s.liveLocks(scratch, [gradle('build-1')], quiet).length, 1);
+    assert.strictEqual(s.liveLocks(scratch, [gradle('build-12')], quiet).length, 0);
+  });
+
+  await test('a build gives way to a server run waiting for memory that builds hold, and to no other', () => {
+    const at = (age, ticket, freeGb, setUp = () => {}) => {
+      const scratch = tmp();
+      const q = path.join(scratch, 'slots', 'queue');
+      fs.mkdirSync(q, { recursive: true });
+      const gradle = { pid: 77, ppid: 4343, name: 'java.exe', cmd: 'java -Dfaetouched.build=build-1', memGb: 2.5 };
+      fs.writeFileSync(s.lockFile(scratch, 'build-1'), JSON.stringify({ slot: 'build-1', build: true, tool: 'suite.js', toolPid: 4343, reserveGb: 2.5 }));
+      fs.writeFileSync(path.join(q, `pack-${String(Date.now() - age).padStart(15, '0')}-4242-aaaaaa.json`), JSON.stringify({ toolPid: 4242, ...ticket }));
+      setUp(scratch);
+      return () => s.acquireSlotSync({ scratch, noWait: true }, build, Object.assign({}, roomy, { processes: () => [builder, gradle, { ...me, pid: 4242 }], log: quiet, freemem: () => freeGb })).release();
+    };
+    // It needs 11.5 GB and has 10; the running build holds 2.5.
+    assert.throws(at(60000, { needGb: 11.5 }, 10), /a server run waits for memory that builds hold \(pid 4242/);
+    assert.throws(at(60000, {}, 10), /a server run waits/, 'a ticket from an older copy');
+    at(-60000, { needGb: 11.5 }, 10)(); // it came later
+    at(60000, { needGb: 11.5 }, 8)(); // it would not fit without the build either
+    at(60000, { needGb: 11.5 }, 20, (scratch) => ['pack-1', 'pack-2', 'pack-3'].forEach((n) => writeLock(scratch, n, { toolPid: 4242, reserveGb: 0 })))(); // it waits for a slot
+  });
+
   await test('a build\'s memory is that of every Java under its tool, through cmd.exe', () => {
     const procs = [{ pid: 1, ppid: 0, name: 'node.exe', memGb: 0.1 }, { pid: 4, ppid: 3, name: 'java.exe', memGb: 1 }, { pid: 3, ppid: 2, name: 'java.exe', memGb: 0.2 },
       { pid: 2, ppid: 1, name: 'cmd.exe', memGb: 0.01 }, { pid: 9, ppid: 8, name: 'java.exe', memGb: 7 }];
-    assert.strictEqual(s.treeGb(procs, 1), 1.2);
+    assert.strictEqual(s.treeGb(procs, [1]), 1.2);
   });
 
   await test('withBuildSlot: waits for memory, frees the slot after a failure, takes none inside another or without a test folder', () => {
     const scratch = tmp();
-    const locks = () => (fs.existsSync(path.join(scratch, 'slots')) ? fs.readdirSync(path.join(scratch, 'slots')).filter((f) => f.endsWith('.lock.json')) : []);
+    const locks = () => (fs.existsSync(path.join(scratch, 'slots')) ? fs.readdirSync(path.join(scratch, 'slots')).filter((f) => f.endsWith('.build.json')) : []);
     const env = {};
     let free = 1;
     let slept = 0;
@@ -274,8 +302,9 @@ function writeLock(scratch, slot, lock) {
     assert.deepStrictEqual(fs.readdirSync(scratch), []);
     fs.writeFileSync(path.join(scratch, '.faetouched-headless'), '');
     const inside = s.withBuildSlot('x', () => [locks(), env.FAETOUCHED_BUILD_SLOT, s.withBuildSlot('y', () => locks(), deps)], deps);
-    assert.deepStrictEqual(inside, [['build-1.lock.json'], 'build-1', ['build-1.lock.json']]);
+    assert.deepStrictEqual(inside, [['build-1.build.json'], 'build-1', ['build-1.build.json']]);
     assert.strictEqual(slept, 1);
+    assert.deepStrictEqual(s.withBuildSlot('x', (mark) => mark, deps), ['-Dfaetouched.build=build-1']);
     assert.throws(() => s.withBuildSlot('x', () => { throw new Error('gradle broke'); }, deps), /gradle broke/);
     assert.deepStrictEqual([locks(), env], [[], {}]);
   });

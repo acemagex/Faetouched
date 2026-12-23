@@ -464,9 +464,9 @@ function stintTests(jdk, dir, jars, mods = ['stint']) {
   const home = jdk.home.split(path.sep).join('/');
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, '-PsourceTree=unstamped', ...jars, ...mods.map((m) => `:${m}:test`)];
   const env = { ...process.env, JAVA_HOME: jdk.home };
-  const r = withBuildSlot('stint mutants', () => process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), all, { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
+  const r = withBuildSlot('stint mutants', (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 

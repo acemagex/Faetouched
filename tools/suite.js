@@ -847,9 +847,9 @@ function gradle(jdk, dir, args) {
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, ...args];
   const env = { ...process.env, JAVA_HOME: jdk.home };
   // A .bat needs cmd.exe; every part is quoted so paths with spaces survive (/s strips only the outer pair).
-  const r = withBuildSlot(`gradle ${args.filter((a) => !a.startsWith('-')).join(' ')} in ${dir}`, () => process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: dir, stdio: 'inherit', env, windowsVerbatimArguments: true })
-    : spawnSync(wrapper, all, { cwd: dir, stdio: 'inherit', env }));
+  const r = withBuildSlot(`gradle ${args.filter((a) => !a.startsWith('-')).join(' ')} in ${dir}`, (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: dir, stdio: 'inherit', env, windowsVerbatimArguments: true })
+    : spawnSync(wrapper, [...mark, ...all], { cwd: dir, stdio: 'inherit', env }));
   if (r.status !== 0) throw Object.assign(new Error(`gradle ${args.join(' ')} failed (exit ${r.status})`), { exit: 1 });
 }
 

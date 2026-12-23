@@ -8,8 +8,10 @@
 //   slots/<slot>/server/       a slot's own server folder: pack-1, pack-2, pack-3 (runs and hold), bare and bare-2 (--bare runs).
 //                              Its libraries/ are hard links to server/libraries (copies where links fail).
 //   slots/<slot>.lock.json     who holds the slot: made with an exclusive create, removed when the run ends.
-//   slots/build-<n>.lock.json  a Gradle build (INF-4): withBuildSlot takes it round each Gradle call of suite.js, fixes.js
-//                              and the mutant tools, so a long mutant run gives way between its builds. No folder.
+//   slots/build-<n>.build.json a Gradle build (INF-4): withBuildSlot takes it round each Gradle call of suite.js, fixes.js
+//                              and the mutant tools, so a long mutant run gives way between its builds: to other builds,
+//                              and to a server run that waits for memory the builds hold. No folder. The ending is its
+//                              own because copies of this tool from before INF-4 remove a .lock.json they don't know.
 //   slots/queue/<kind>-*.json  runs waiting for a slot of that kind, served oldest first.
 //   slots/.mutex               held for a few milliseconds while a run looks at the slots and takes one.
 //   settings.json              {"packSlots": N}: the author's cap on pack slots, 1 to 3 (default 3);
@@ -49,7 +51,8 @@ const BARE_SLOTS = ['bare', 'bare-2'];
 const BUILD_SLOTS = ['build-1', 'build-2', 'build-3'];
 const BUILD_RESERVE_GB = 2.5;
 const BUILD_KEEP_FREE_GB = 2;
-const BUILD_ENV = 'FAETOUCHED_BUILD_SLOT'; // set while this process holds a build slot, so a tool it starts takes no second one
+const BUILD_ENV = 'FAETOUCHED_BUILD_SLOT'; // set while this process holds a build slot, so a call inside takes no second one
+const BUILD_MARKER = 'faetouched.build'; // -Dfaetouched.build=<slot> on every Gradle a build slot starts
 const SCRATCH_MARKER = '.faetouched-headless'; // headless-test.js's: only a folder it made holds slots
 const MUTEX_STALE_MS = 60000;
 const BROKEN_MS = 10000; // a lock or ticket unreadable for this long was left by a process killed while writing it
@@ -59,10 +62,11 @@ const SETTINGS = 'settings.json';
 const SLOT_PORTS = { 'pack-1': 25571, 'pack-2': 25572, 'pack-3': 25573, bare: 25574, 'bare-2': 25576 }; // not 25575, the game's own rcon port
 const SLOT_MARKER = 'faetouched.slot'; // -Dfaetouched.slot=<slot> on every server this tool starts
 const SERVER_ARGS = /libraries[\\/]net[\\/]neoforged[\\/]neoforge[\\/][^\\/\s]+[\\/](win|unix)_args\.txt/i;
+const LOCK_FILE = /\.(lock|build)\.json$/;
 const TOOL_LINE = /headless-test\.js/;
 
 const slotsDir = (scratch) => path.join(scratch, 'slots');
-const lockFile = (scratch, slot) => path.join(slotsDir(scratch), `${slot}.lock.json`);
+const lockFile = (scratch, slot) => path.join(slotsDir(scratch), `${slot}${/^build-/.test(slot) ? '.build.json' : '.lock.json'}`);
 const slotServer = (scratch, slot) => path.join(slotsDir(scratch), slot, 'server');
 const queueDir = (scratch) => path.join(slotsDir(scratch), 'queue');
 const gb = (n) => `${Number(n).toFixed(1)} GB`;
@@ -119,12 +123,12 @@ function listProcesses() {
 }
 
 // Locks with heldGb, the memory each one's server holds now.
-const withHeld = (locks, processes) => locks.map((l) => Object.assign({}, l, { heldGb: l.build ? treeGb(processes, l.toolPid) : heldGb(processes, l.serverPid) }));
+const withHeld = (locks, processes) => locks.map((l) => Object.assign({}, l, { heldGb: l.build ? treeGb(processes, [l.toolPid, ...wrappers(l, processes).map((p) => p.pid)]) : heldGb(processes, l.serverPid) }));
 
-// The memory the Java processes under a build's tool hold now.
-function treeGb(processes, root) {
-  const seen = new Set([root]);
-  let sum = 0;
+// The memory the Java processes among and under these pids hold now.
+function treeGb(processes, roots) {
+  const seen = new Set(roots);
+  let sum = processes.filter((p) => seen.has(p.pid) && /java/i.test(p.name || '')).reduce((n, p) => n + (p.memGb || 0), 0);
   for (let grew = true; grew;) {
     grew = false;
     for (const p of processes) {
@@ -155,8 +159,11 @@ function runsAs(processes, pid, test) {
 // Whether a command line is the tool that wrote a lock or ticket: the script it names (builds), else headless-test.js.
 const isTool = (l) => (c) => (l.tool ? c.includes(l.tool) : TOOL_LINE.test(c));
 
+// The Gradle wrappers started under this build lock's slot (they last as long as their build, even if the tool is killed).
+const wrappers = (lock, processes) => (lock.build ? processes.filter((p) => /java/i.test(p.name || '') && new RegExp(`-D${BUILD_MARKER}=${lock.slot}(?![\\w-])`).test(String(p.cmd || ''))) : []);
+
 function lockAlive(lock, processes) {
-  return runsAs(processes, lock.toolPid, isTool(lock)) || runsAs(processes, lock.serverPid, (c) => SERVER_ARGS.test(c));
+  return wrappers(lock, processes).length > 0 || runsAs(processes, lock.toolPid, isTool(lock)) || runsAs(processes, lock.serverPid, (c) => SERVER_ARGS.test(c));
 }
 
 // The heap a Java command line asks for, in GB (-Xmx6G, -Xmx6144M, -Xmx6g), or null.
@@ -219,11 +226,11 @@ function liveLocks(scratch, processes, log, listedAt) {
   const dir = slotsDir(scratch);
   if (!fs.existsSync(dir)) return [];
   const out = [];
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.lock.json'))) {
+  for (const f of fs.readdirSync(dir).filter((x) => LOCK_FILE.test(x))) {
     const file = path.join(dir, f);
     const lock = readTwice(file);
     if (!lock) continue;
-    const slot = f.replace(/\.lock\.json$/, '');
+    const slot = f.replace(LOCK_FILE, '');
     if (lock.unreadable) {
       const age = ageOf(file);
       if (age === null) continue;
@@ -384,6 +391,24 @@ function queueEntries(scratch, kind, processes, listedAt) {
   return out.sort((a, b) => a.file.localeCompare(b.file));
 }
 
+// When a ticket was written (its file name's own figure, whatever its kind).
+const ticketTime = (file) => Number((/-(\d{15})-/.exec(file) || [])[1] || 0);
+
+// The server run a build gives way to: one that has waited longer, has a slot free, and would fit once the running
+// builds have ended. One that lacks memory for another reason holds no build back.
+function serverAhead({ scratch, settings, locks, procs, listedAt, since, freeGb }) {
+  const servers = [...locks.filter((l) => !l.build), ...unmanagedServers(procs, locks)];
+  const growing = servers.reduce((n, l) => n + Math.max(0, (l.reserveGb || 0) - (l.heldGb || 0)), 0);
+  const without = freeGb - growing + locks.filter((l) => l.build).reduce((n, l) => n + (l.heldGb || 0), 0);
+  for (const kind of ['pack', 'bare']) {
+    if (slotNames(kind, settings).every((n) => locks.some((l) => l.slot === n))) continue;
+    const next = queueEntries(scratch, kind, procs, listedAt)[0];
+    // a ticket from before INF-4 names no need: a usual run's
+    if (next && ticketTime(next.file) < since && without >= (next.needGb || (kind === 'pack' ? 6 : 2) + NONHEAP_GB + KEEP_FREE_GB)) return next;
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------- memory
 
 // Whether a new server of this reserve may start now, given the live locks and unmanaged servers (each with its
@@ -449,7 +474,7 @@ function* slotSteps(opts, want, deps) {
   const ticketFile = path.join(queueDir(scratch), ticket);
   // One exclusive create with its content: an empty ticket is left only by a run killed inside this call, and the
   // queue drops it after BROKEN_MS.
-  fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, what: want.what, since: new Date(now()).toISOString() })}\n`, { flag: 'wx' });
+  fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, since: new Date(now()).toISOString() })}\n`, { flag: 'wx' });
   const started = now();
   let lastWhy = '';
   let lastSaid = 0;
@@ -465,6 +490,8 @@ function* slotSteps(opts, want, deps) {
         const free = names.filter((n) => !locks.some((l) => l.slot === n));
         if (!free.length) return { why: `every ${want.kind} slot is taken (${held.map(describeLock).join('; ')})${ahead.length ? `; ${ahead.length} run(s) ahead in the queue` : ''}` };
         if (ahead.length) return { why: `${ahead.length} run(s) ahead in the queue for a ${want.kind} slot (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})` };
+        const first = want.kind === 'build' && serverAhead({ scratch, settings, locks: withHeld(locks, procs), procs, listedAt, since: ticketTime(ticket), freeGb: freemem() });
+        if (first) return { why: `a server run waits for memory that builds hold (pid ${first.toolPid}${first.what ? `, ${first.what}` : ''})` };
         const mem = memoryVerdict({ reserveGb, locks: withHeld(locks, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), keepFreeGb: want.keepFreeGb, what: want.kind === 'build' ? 'build' : 'server' });
         if (!mem.ok) return { why: `memory: ${mem.why}${held.length ? `; held: ${held.map(describeLock).join('; ')}` : ''}` };
         if (deps.gapMs) spinWait(deps.gapMs); // tests: widen the window between looking and taking
@@ -515,17 +542,18 @@ function* slotSteps(opts, want, deps) {
 
 // ---------------------------------------------------------------- builds
 
-// Runs fn (one Gradle call) while holding a build slot, waiting up to an hour for one. Nothing is taken where no test
+// Runs fn (one Gradle call) while holding a build slot, waiting up to an hour for one. fn gets the arguments to add to
+// Gradle's, which mark it as this slot's. Nothing is taken where no test
 // server was ever set up (CI, a contributor's clone), or inside a tool that holds a build slot already.
 function withBuildSlot(what, fn, deps = {}) {
   const env = deps.env || process.env;
   const scratch = deps.scratch || path.join(os.homedir(), 'faetouched-headless');
-  if (env[BUILD_ENV] || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn();
+  if (env[BUILD_ENV] || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn([]);
   const tool = path.basename(process.argv[1] || 'node');
   const slot = acquireSlotSync({ scratch, wait: deps.wait }, { kind: 'build', command: 'build', reserveGb: BUILD_RESERVE_GB, keepFreeGb: BUILD_KEEP_FREE_GB, tool, what }, deps);
   env[BUILD_ENV] = slot.slot;
   try {
-    return fn();
+    return fn([`-D${BUILD_MARKER}=${slot.slot}`]);
   } finally {
     delete env[BUILD_ENV];
     slot.release();

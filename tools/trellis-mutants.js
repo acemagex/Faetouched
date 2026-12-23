@@ -148,9 +148,9 @@ function trellisTests(jdk, dir, jars) {
   const home = jdk.home.split(path.sep).join('/');
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, '-PsourceTree=unstamped', '-PtrellisQuick', ...jars, ':trellis:test'];
   const env = { ...process.env, JAVA_HOME: jdk.home };
-  const r = withBuildSlot('trellis mutants', () => process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), all, { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
+  const r = withBuildSlot('trellis mutants', (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
