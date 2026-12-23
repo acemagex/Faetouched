@@ -48,6 +48,7 @@ public final class HalfWorked {
     private static final String CELLS = "cells";
     private static final String PATTERN = "pattern";
     private static final String WORK = "work";
+    private static final int REST = 10;
 
     private static DeferredHolder<Item, Item> item;
     private static DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> piece;
@@ -106,8 +107,13 @@ public final class HalfWorked {
     }
 
     /** Whether a player's next right-click is one that lifts: sneaking, with an empty main hand; the off hand does not matter. */
-    static boolean lifting(final Player player) {
-        return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() && !player.isSpectator();
+    public static boolean lifting(final Player player) {
+        return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator();
+    }
+
+    /** A piece just lifted is not put down for {@link #REST} ticks: the game repeats a held click every 4, which would set it straight back. */
+    static void rest(final Player player, final ItemStack lifted) {
+        if (is(lifted)) player.getCooldowns().addCooldown(lifted.getItem(), REST);
     }
 
     /**
@@ -147,7 +153,10 @@ public final class HalfWorked {
             if (!(use.getPlayer() instanceof ServerPlayer p)) return InteractionResult.FAIL;
             final BlockPos at = new BlockPlaceContext(use).getClickedPos();
             final WorkpieceResult r = WorkpiecesImpl.INSTANCE.placeFrom(p, at, use.getClickedFace(), use.getItemInHand(), false, Optional.empty());
-            if (r != WorkpieceResult.DONE) return InteractionResult.FAIL;
+            if (r != WorkpieceResult.DONE) {
+                p.displayClientMessage(Component.translatable(r == WorkpieceResult.NO_ITEM ? "stint.piece.unreadable" : "stint.piece.no_place"), true);
+                return InteractionResult.FAIL;
+            }
             use.getLevel().playSound(null, at, SoundType.WOOD.getPlaceSound(), SoundSource.BLOCKS, 1F, 0.8F);
             return InteractionResult.CONSUME;
         }

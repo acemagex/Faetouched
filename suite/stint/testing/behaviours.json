@@ -281,6 +281,26 @@
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {
+      "name": "workpiece-gone-unasked",
+      "says": "a workpiece in work broken by what asks no guard drops once with what its stint drew, and the next piece there has no stint",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-spared",
+      "says": "a player's explosion, a dead player's click and a cancelled break leave a workpiece in work",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "workpiece-file-gone",
+      "says": "a half-worked piece whose target file is gone gives back what its stint drew and can begin anew",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-work-moves",
+      "says": "a half-worked piece goes on under the file it began under with its line where it stands now, and stays while a step cannot go along",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
       "name": "workpiece-reset-open",
       "says": "a workpiece in work withstands an explosion, and one whose stint was reset does not",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"

@@ -356,7 +356,7 @@ public final class Workpiece {
         ItemStack returns(final ServerLevel level) {
             if (!liftable()) return ItemStack.EMPTY;
             final Engine engine = Stint.engine();
-            final Optional<CompoundTag> under = engine == null ? Optional.empty() : engine.carry(level, worldPosition);
+            final Optional<CompoundTag> under = engine == null ? Optional.empty() : engine.carry(level, this);
             final Optional<CompoundTag> with = under.isPresent() ? under : work();
             if (with.isEmpty() && grid.solidCount() == grid.size()) return from.copy();
             return HalfWorked.of(new HalfWorked.Kept(from, grid, pattern, with), level.registryAccess());

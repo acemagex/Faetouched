@@ -2,6 +2,7 @@
   "block.stint.pattern_editor": "Pattern Editor",
   "block.stint.workpiece": "Workpiece",
   "item.stint.half_worked": "Half-Worked %s",
+  "stint.piece.no_place": "This piece cannot be put down here.",
   "stint.piece.not_now": "This piece cannot be lifted off now.",
   "stint.piece.unreadable": "The work on this piece cannot be read.",
   "item.stint.test_remains": "Test remains (Stint)",

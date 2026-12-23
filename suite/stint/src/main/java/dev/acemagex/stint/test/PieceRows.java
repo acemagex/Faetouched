@@ -39,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
@@ -61,9 +62,10 @@ final class PieceRows {
     private static final Logger LOG = LogUtils.getLogger();
     private static final WorkpiecesImpl PIECES = WorkpiecesImpl.INSTANCE;
     private static final Component NAME = Component.literal("the piece's own log");
-    private static final List<String> ROWS = List.of("piece-place", "piece-take", "piece-break", "piece-explode", "piece-used", "piece-lift");
-    /** The place of {@code piece-lift}: 33 to 43 are the crafts' and the ear's. */
+    private static final List<String> ROWS = List.of("piece-place", "piece-take", "piece-break", "piece-explode", "piece-used", "piece-lift", "piece-gone", "piece-moved");
+    /** The place of {@code piece-lift}, the two after it beside it: 33 to 43 are the crafts' and the ear's. */
     private static final int LIFT_SLOT = 44;
+    private static boolean cancelBreaking;
     private static boolean cancelPlacing;
     private static boolean listening;
 
@@ -73,7 +75,7 @@ final class PieceRows {
     static boolean run(final ServerLevel level, final String row) {
         final int at = ROWS.indexOf(row);
         if (at < 0) return false;
-        final BlockPos pos = CarveRows.place(level, at < 5 ? 28 + at : LIFT_SLOT);
+        final BlockPos pos = CarveRows.place(level, at < 5 ? 28 + at : LIFT_SLOT + at - 5);
         // the rows count dropped items, which are found only once the place's chunk keeps its entities
         CarveRows.once(row, () -> level.isPositionEntityTicking(pos), () -> check(level, row, pos));
         return true;
@@ -88,11 +90,16 @@ final class PieceRows {
                 case "piece-break" -> broken(level, pos);
                 case "piece-explode" -> exploded(level, pos);
                 case "piece-lift" -> lifted(level, pos);
+                case "piece-gone" -> gone(level, pos);
+                case "piece-moved" -> moved(level, pos);
                 default -> used(level, pos);
             };
         } catch (final RuntimeException ex) {
             LOG.error("Stint: row {} threw", row, ex);
             return "threw " + ex;
+        } finally {
+            cancelBreaking = false;
+            TestOpen.stays = false;
         }
     }
 
@@ -153,6 +160,17 @@ final class PieceRows {
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
     }
 
+    private static void listen() {
+        if (listening) return;
+        listening = true;
+        NeoForge.EVENT_BUS.addListener(BlockEvent.EntityPlaceEvent.class, e -> {
+            if (cancelPlacing) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener(BlockEvent.BreakEvent.class, e -> {
+            if (cancelBreaking) e.setCanceled(true);
+        });
+    }
+
     // ---- the rows --------------------------------------------------------------------------------------------------
 
     /** Placed, one item is spent and kept in the piece; refused, neither the place nor the stack changes. */
@@ -175,12 +193,7 @@ final class PieceRows {
         r = put(p, pos, from, true);
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         if (r != WorkpieceResult.REFUSED || !clear(level, pos)) return "a player who may not build placed one: " + r;
-        if (!listening) {
-            listening = true;
-            NeoForge.EVENT_BUS.addListener(BlockEvent.EntityPlaceEvent.class, e -> {
-                if (cancelPlacing) e.setCanceled(true);
-            });
-        }
+        listen();
         // tall grass gives way as two blocks that fall when parted; noting: as inside an item's own use, where the game notes blocks
         for (final boolean noting : new boolean[] {false, true}) {
             for (final boolean tall : new boolean[] {false, true}) {
@@ -396,6 +409,9 @@ final class PieceRows {
 
         final BlockPos to = pos.offset(2, 0, 0);
         click(p, to.below(), false);
+        if (!level.getBlockState(to).isAir()) return "a click held on set the lifted piece straight down again";
+        rested(p);
+        click(p, to.below(), false);
         final Workpiece.Entity e = Workpiece.at(level, to).orElse(null);
         if (e == null || !p.getMainHandItem().isEmpty()) return "it was not put down again: " + level.getBlockState(to) + ", in hand " + p.getMainHandItem();
         if (!e.grid().mask().equals(cells)) return "it was put down with other cells";
@@ -419,6 +435,152 @@ final class PieceRows {
             return halves == 1 && flints == 0 ? null : "broken, it dropped " + halves + " half-worked piece(s) and " + flints + " flint(s) besides";
         });
         return CarveRows.GOING_ON;
+    }
+
+    /** As if the ticks a lifted piece rests in the hand had passed: a stand-in has none. */
+    private static void rested(final FakePlayer p) {
+        p.getCooldowns().removeCooldown(p.getMainHandItem().getItem());
+    }
+
+    /** A piece in work by a player, its stint with a flint drawn; throws when none begins. */
+    private static Rec worked(final ServerLevel level, final FakePlayer p, final BlockPos pos) {
+        piece(p, pos, false);
+        final Engine en = Stint.engine();
+        final Rec r = CarveRows.mark(en, p, pos, Direction.SOUTH).flatMap(v -> en.recordByKey(v.identity().asKey()))
+                .orElseThrow(() -> new IllegalStateException("no stint began: " + CarveRows.lastStart));
+        r.inputs.add(new Rec.Input(new ItemStack(Items.FLINT), r.steps.get(0).id, InputReturn.ON_COMPLETE));
+        return r;
+    }
+
+    private static int flints(final ServerLevel level, final BlockPos pos) {
+        return lying(level, pos, s -> s.is(Items.FLINT));
+    }
+
+    /**
+     * A piece in work that goes in every other way. Broken by what asks no guard (a machine, a command), it drops once with what
+     * its stint drew, and the next piece there has no stint, also one set in the same tick. Another player's explosion, a dead
+     * player and a cancelled break leave it. Asked what it would give and then reset, or put down with its target file gone, it
+     * gives what its stint drew back.
+     */
+    private static String gone(final ServerLevel level, final BlockPos pos) {
+        final Engine en = Stint.engine();
+        final FakePlayer p = player(level, pos);
+        final FakePlayer q = other(level, pos);
+        listen();
+        final Rec r = worked(level, p, pos);
+        p.setHealth(0);
+        click(p, pos, true);
+        final WorkpieceResult dead = PIECES.take(p, pos);
+        p.setHealth(p.getMaxHealth());
+        if (dead != WorkpieceResult.REFUSED || level.getBlockState(pos).isAir()) return "a dead player lifted it: " + dead;
+        cancelBreaking = true;
+        click(p, pos, true);
+        cancelBreaking = false;
+        if (level.getBlockState(pos).isAir() || !p.getMainHandItem().isEmpty() || en.at(level.dimension(), pos).isEmpty()) return "a lifting that another mod cancelled went through";
+        leave(en, p, pos);
+        level.explode(q, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() - 1.0, 3F, Level.ExplosionInteraction.TNT);
+        if (level.getBlockState(pos).isAir()) return "a player's explosion broke a piece in work";
+        Block.getDrops(level.getBlockState(pos), level, pos, level.getBlockEntity(pos));
+        en.end(r, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+        int n = flints(level, pos);
+        if (n != 1) return "asked what it gives and then reset, it gave back " + n + " flint(s)";
+        // the explosion took some of the floor
+        CarveRows.lay(level, pos);
+
+        final BlockPos third = pos.offset(-2, 0, 0);
+        worked(level, p, third);
+        click(p, third, true);
+        rested(p);
+        click(p, third.below(), false);
+        final CompoundTag saved = Workpiece.at(level, third).orElseThrow().saveWithFullMetadata(level.registryAccess());
+        saved.getCompound("work").putString("file", "stint:test/nothing");
+        level.setBlockEntity(BlockEntity.loadStatic(third, level.getBlockState(third), saved, level.registryAccess()));
+        final Optional<RecordView> fresh = CarveRows.mark(en, p, third, Direction.SOUTH);
+        n = flints(level, third);
+        if (fresh.isEmpty() || n != 1 || Workpiece.at(level, third).orElseThrow().work().isPresent()) {
+            return "with its target file gone: " + CarveRows.lastStart + ", " + n + " flint(s) back, the old stint " + Workpiece.at(level, third).orElseThrow().work().isPresent();
+        }
+        en.end(en.recordByKey(fresh.get().identity().asKey()).orElseThrow(), StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+        level.removeBlock(third, false);
+
+        final BlockPos to = pos.offset(2, 0, 0);
+        worked(level, p, to);
+        level.destroyBlock(to, true);
+        piece(p, to, false);
+        if (en.at(level.dimension(), to).isPresent()) return "a piece set in the same tick has the broken one's stint";
+        String why = onceGone(level, to);
+        if (why != null) return "broken and set again in one tick, " + why;
+        level.removeBlock(to, false);
+        worked(level, p, to);
+        level.destroyBlock(to, true);
+        CarveRows.later("piece-gone", 3, () -> {
+            if (en.at(level.dimension(), to).isPresent()) return "broken by what asks no guard, its stint stayed behind";
+            final String then = onceGone(level, to);
+            return then == null ? null : "broken by what asks no guard, " + then;
+        });
+        return CarveRows.GOING_ON;
+    }
+
+    /** Null when one half-worked piece lies there and no flint, all taken away as they are counted. */
+    private static String onceGone(final ServerLevel level, final BlockPos pos) {
+        int flints = 0;
+        int halves = 0;
+        for (final ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5))) {
+            if (e.getItem().is(Items.FLINT)) flints += e.getItem().getCount();
+            if (half(level, e.getItem())) halves++;
+            e.discard();
+        }
+        return halves == 1 && flints == 0 ? null : "it dropped " + halves + " half-worked piece(s) and " + flints + " flint(s) besides";
+    }
+
+    /**
+     * Lifted with a tracing begun, the line to trace stands on the piece where it is put down, under the target file it began
+     * under though others come first. A step whose state cannot go along keeps the piece, until it can.
+     */
+    private static String moved(final ServerLevel level, final BlockPos pos) {
+        final Engine en = Stint.engine();
+        final FakePlayer p = player(level, pos);
+        final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("stint", "test/traced");
+        piece(p, pos, false);
+        en.begin(p, file, new Touched.Block(pos, Direction.SOUTH, Vec3.atCenterOf(pos)));
+        final List<Double> was = traced(en, level, pos);
+        if (was.isEmpty()) return "no tracing began, so this shows nothing";
+        click(p, pos, true);
+        if (!level.getBlockState(pos).isAir()) return "a piece with a tracing begun was not lifted";
+        rested(p);
+        final BlockPos to = pos.offset(2, 0, 0);
+        click(p, to.below(), false);
+        final Optional<RecordView> on = CarveRows.mark(en, p, to, Direction.SOUTH);
+        if (on.isEmpty()) return "put down, its stint did not go on: " + CarveRows.lastStart;
+        final ResourceLocation now = en.recordByKey(on.get().identity().asKey()).orElseThrow().file;
+        if (!file.equals(now)) return "put down, it went on under " + now;
+        final List<Double> is = traced(en, level, to);
+        boolean same = is.size() == was.size();
+        for (int i = 0; same && i < is.size(); i++) same = Math.abs(is.get(i) - was.get(i) - (i % 3 == 0 ? 2 : 0)) < 1e-6;
+        if (!same) return "the line to trace is at " + is + ", was at " + was + " two blocks away";
+
+        final BlockPos third = pos.offset(-2, 0, 0);
+        piece(p, third, true);
+        p.getInventory().setItem(p.getInventory().selected == 5 ? 6 : 5, new ItemStack(Items.STICK));
+        en.begin(p, ResourceLocation.fromNamespaceAndPath("stint", "test/tall_piece"), new Touched.Block(third, Direction.SOUTH, Vec3.atCenterOf(third)));
+        if (en.at(level.dimension(), third).isEmpty()) return "no stint began on the tall piece, so this shows nothing";
+        TestOpen.stays = true;
+        click(p, third, true);
+        TestOpen.stays = false;
+        if (level.getBlockState(third).isAir() || !p.getMainHandItem().isEmpty()) return "a piece was lifted from a step that cannot go along";
+        click(p, third.above(), true);
+        if (!clear(level, third) || !half(level, p.getMainHandItem())) return "a tall piece with a stint was not lifted by its upper block";
+        final int sticks = lying(level, third, s -> s.is(Items.STICK));
+        return sticks == 0 ? null : "a tall piece lifted dropped the stick its stint drew";
+    }
+
+    /** The points of the tracing begun on a piece, as saved; empty for none. */
+    private static List<Double> traced(final Engine en, final ServerLevel level, final BlockPos pos) {
+        final Rec r = en.at(level.dimension(), pos).flatMap(v -> en.recordByKey(v.identity().asKey())).orElse(null);
+        if (r == null || r.steps.size() < 2 || r.steps.get(1).data == null) return List.of();
+        final List<Double> out = new java.util.ArrayList<>();
+        for (final net.minecraft.nbt.Tag t : r.steps.get(1).data.getCompound("value").getList("points", net.minecraft.nbt.Tag.TAG_DOUBLE)) out.add(((net.minecraft.nbt.DoubleTag) t).getAsDouble());
+        return out;
     }
 
     /** A stint completed on it, its harvest included, or failed on it: the log is spent. */

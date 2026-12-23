@@ -8,6 +8,7 @@ import dev.acemagex.heddle.api.ActivityRules;
 import dev.acemagex.heddle.api.BeginRequest;
 import dev.acemagex.heddle.api.Begun;
 import dev.acemagex.heddle.api.Claims;
+import dev.acemagex.heddle.api.GameCauses;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Keep;
 import dev.acemagex.heddle.api.TargetId;
@@ -261,7 +262,7 @@ public final class Sessions {
                 return Verdict.yes();
             }
             // ... and one in work gives itself back as it stands, so a player may break it once nobody is at it, or lift it
-            if (player.isPresent() && engine.mayBreakPiece(r.get(), q.level(), q.pos())) {
+            if (player.isPresent() && q.asker().equals(GameCauses.BREAK) && engine.mayBreakPiece(r.get(), q.level(), q.pos())) {
                 engine.recheckAt(q.level(), q.pos());
                 return Verdict.yes();
             }

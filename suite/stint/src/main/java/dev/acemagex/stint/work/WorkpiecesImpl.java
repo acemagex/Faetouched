@@ -94,6 +94,8 @@ public final class WorkpiecesImpl implements Workpieces {
             if (!level.getBlockState(p).canBeReplaced()) return WorkpieceResult.NO_ROOM;
             if (!level.isUnobstructed(whole, p, CollisionContext.of(player))) return WorkpieceResult.IN_THE_WAY;
         }
+        final Engine engine = Stint.engine();
+        if (engine != null) places.forEach(p -> engine.settleAt(level, p));
         final Optional<Workpiece.Entity> placed = set(level, player, face, places, tall);
         if (placed.isEmpty()) return WorkpieceResult.REFUSED;
         final Workpiece.Entity e = placed.get();
@@ -165,6 +167,8 @@ public final class WorkpiecesImpl implements Workpieces {
         final Workpiece.Entity e = of.get();
         if (e.from().isEmpty()) return WorkpieceResult.NO_ITEM;
         if (e.used()) return WorkpieceResult.USED;
+        // what a dead player holds has been dropped already: a piece handed to them would be gone
+        if (!player.isAlive()) return WorkpieceResult.REFUSED;
         // Stint's own guard keeps a piece in work from being broken; a lifting is let through, once it is asked for here
         final Engine engine = Stint.engine();
         if (engine != null && !engine.mayLift(level, pos, player)) return WorkpieceResult.REFUSED;
@@ -180,10 +184,15 @@ public final class WorkpiecesImpl implements Workpieces {
             e.unuse();
             return WorkpieceResult.REFUSED;
         }
-        if (engine != null) engine.lifted(level, pos, player);
-        // into the hand that lifted it: that hand is a slot of its own, so a full inventory does not matter
-        if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, back);
-        else Engine.giveTo(player, back);
+        try {
+            if (engine != null) engine.lifted(level, pos, player);
+        } finally {
+            // the piece is gone, so the player gets it whatever a listener of the ended stint throws. Into the hand that lifted it:
+            // that hand is a slot of its own, so a full inventory does not matter
+            HalfWorked.rest(player, back);
+            if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, back);
+            else Engine.giveTo(player, back);
+        }
         return WorkpieceResult.DONE;
     }
 

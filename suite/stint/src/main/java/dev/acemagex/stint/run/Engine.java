@@ -425,7 +425,9 @@ public final class Engine implements Stints, StintRecords {
         if (existing.isPresent()) return takeUp(player, existing.get());
         // a file that cannot take the target does not speak for the next: two may share a block and differ in size (B-216)
         StintStart refused = null;
-        for (final TargetFile tf : data().targets().values()) {
+        // 0.14.0: a piece put down half worked goes on under the file it began under, whichever others could take it
+        final Optional<TargetFile> own = touched instanceof Touched.Block b ? workFile(player.serverLevel(), b.pos()) : Optional.empty();
+        for (final TargetFile tf : own.isPresent() ? List.of(own.get()) : data().targets().values()) {
             final TargetFound found;
             try {
                 found = tf.spec().find(new FindContext(player.serverLevel(), Optional.of(player), touched));
@@ -1378,10 +1380,48 @@ public final class Engine implements Stints, StintRecords {
 
     /**
      * Whether a stint can go with its piece: only what is in its steps and inputs does. Props, a live mechanic, a
-     * choreography, a watch and a harvest under way belong to the place.
+     * choreography, a watch and a harvest under way belong to the place, and so does a begun step whose type cannot move its
+     * state ({@link StepType#moved}).
      */
-    private static boolean carries(final Rec r) {
-        return r.props.isEmpty() && r.live == null && r.playing == null && r.expected == null && r.finish == null && !r.paying;
+    private boolean carries(final Rec r) {
+        if (!r.props.isEmpty() || r.live != null || r.playing != null || r.expected != null || r.finish != null || r.paying) return false;
+        final SequenceFile seq = sequenceOf(r);
+        // its file gone or changed: no step of it plays until it is reset, here or elsewhere
+        if (seq == null) return true;
+        for (int i = 0; i < r.steps.size(); i++) {
+            final Rec.Step s = r.steps.get(i);
+            if (s.state == StepState.PENDING && begun(s) && moved(r, i, seq.steps().get(i), net.minecraft.core.Vec3i.ZERO).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Optional<Object> moved(final Rec r, final int i, final StepDef d, final net.minecraft.core.Vec3i by) {
+        try {
+            return ((StepType) d.type()).moved(d.settings(), state(r, i, d), by);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: moving the state of step {} of {} threw: {}", d.id(), r.identity().asKey(), ex.toString());
+            return Optional.empty();
+        }
+    }
+
+    /** The target file a half-worked piece's stint began under, while nobody has taken it up again; empty for any other, or when that file is gone. */
+    private Optional<TargetFile> workFile(final ServerLevel level, final BlockPos pos) {
+        return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(dev.acemagex.stint.work.Workpiece.Entity::work)
+                .map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
+    }
+
+    /** Whether a record went with its piece: given back with it, and that piece stands there no more. */
+    private boolean wentAlong(final Rec r) {
+        if (r.carried == null) return false;
+        final Optional<ServerLevel> level = level(r);
+        final BlockPos at = r.carried.getBlockPos();
+        return level.isPresent() && level.get().isLoaded(at) && dev.acemagex.stint.work.Workpiece.at(level.get(), at).orElse(null) != r.carried;
+    }
+
+    /** Before a piece is set where none stands: a record left there this tick, its target gone, ends now and not on the new piece. */
+    public void settleAt(final ServerLevel level, final BlockPos pos) {
+        file().at(level.dimension(), pos).ifPresent(this::checkThere);
     }
 
     /** Whether somebody else is working on what stands there. */
@@ -1401,10 +1441,14 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /** The stint under way on a piece that is going, as the item carries it; empty when there is none, or it cannot go along. */
-    public Optional<CompoundTag> carry(final ServerLevel level, final BlockPos pos) {
-        final Optional<Rec> r = inPlay(level, pos).filter(Engine::carries);
-        r.ifPresent(x -> x.carried = now());
-        return r.map(x -> x.save(ops()));
+    public Optional<CompoundTag> carry(final ServerLevel level, final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        final Rec r = inPlay(level, piece.getBlockPos()).filter(this::carries).orElse(null);
+        if (r == null) return Optional.empty();
+        final CompoundTag t = r.save(ops());
+        // marked only once it is saved; and whatever breaks the piece may ask no guard, so the check is asked for here
+        r.carried = piece;
+        recheck.put(r.identity().asKey(), r.identity());
+        return Optional.of(t);
     }
 
     /** A piece was lifted off: its record ends in the same tick. */
@@ -1414,8 +1458,8 @@ public final class Engine implements Stints, StintRecords {
 
     /**
      * A touch on a piece that was put down with its stint: the record again, on the new place, and taken up as any other.
-     * Empty when the piece has none (or its target file is gone, so nothing could go on). Another target file than the one
-     * it began under does not get it.
+     * Empty when the piece has none, or its target file is gone: nothing could go on, so what it had drawn is dropped and a
+     * new stint may begin. Another target file than the one it began under does not get it.
      */
     private Optional<StintStart> goOn(final ServerPlayer player, final TargetFile tf, final Target target) {
         if (!(target.identity().id() instanceof TargetId.AtBlock)) return Optional.empty();
@@ -1423,14 +1467,30 @@ public final class Engine implements Stints, StintRecords {
         final CompoundTag t = e == null ? null : e.work().orElse(null);
         if (t == null) return Optional.empty();
         final ResourceLocation file = ResourceLocation.tryParse(t.getString("file"));
-        if (!tf.id().equals(file)) return file == null || data().target(file).isEmpty() ? Optional.empty() : Optional.of(new StintStart.NotThis());
+        final boolean gone = file == null || data().target(file).isEmpty();
+        if (!gone && !tf.id().equals(file)) return Optional.of(new StintStart.NotThis());
         final Rec r;
+        final net.minecraft.core.Vec3i by;
         try {
+            final Target was = Target.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, t.get("target")).getOrThrow();
+            by = ((TargetId.AtBlock) target.identity().id()).pos().subtract(((TargetId.AtBlock) was.identity().id()).pos());
             t.put("target", Target.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, target).getOrThrow());
             r = Rec.load(t, ops());
         } catch (final RuntimeException ex) {
             LOG.error("Stint: the stint on a half-worked piece at {} did not read: {}", target.identity().asKey(), ex.toString());
             return Optional.of(new StintStart.Refused(Component.translatable("stint.piece.unreadable")));
+        }
+        if (gone) {
+            LOG.warn("Stint: the stint on a half-worked piece at {} began under {}, which is gone: it is dropped", target.identity().asKey(), file);
+            dropInputs(r);
+            e.takenUp();
+            return Optional.empty();
+        }
+        final SequenceFile seq = sequenceOf(r);
+        for (int i = 0; seq != null && i < r.steps.size(); i++) {
+            if (r.steps.get(i).data == null) continue;
+            final int at = i;
+            moved(r, i, seq.steps().get(i), by).ifPresent(v -> setState(r, at, seq.steps().get(at), v));
         }
         file().put(r);
         places.sync(r);
@@ -1475,6 +1535,12 @@ public final class Engine implements Stints, StintRecords {
 
     private void checkThere(final Rec r) {
         if (!finishes.settle(r)) return;
+        if (wentAlong(r)) {
+            end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.empty());
+            return;
+        }
+        // asked for, but it stands
+        r.carried = null;
         final boolean zoneInPlay = !r.released && r.identity().id() instanceof TargetId.Zone;
         if (!zoneInPlay && stillThere(r) == StillThere.GONE) {
             end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.empty());
@@ -1725,7 +1791,7 @@ public final class Engine implements Stints, StintRecords {
         deadlines.removeIf(d -> d.key().equals(key));
         waiting.removeIf(d -> d.key().equals(key));
         ending.keySet().removeIf(k -> k.startsWith(key + " "));
-        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty() && now() - r.carried > 1) dropInputs(r);
+        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty() && !wentAlong(r)) dropInputs(r);
         // the record changes first, then the event (sketch 4.10: after the record changes, before the change is sent)
         // 0.11.0: one reset halfway through its finish is no longer the target it was: what stands gets a record of its own
         final List<BlockPos> standing = reason == StintEndReason.RESET_BY_COMMAND && r.finish != null ? r.liveMembers() : List.of();
