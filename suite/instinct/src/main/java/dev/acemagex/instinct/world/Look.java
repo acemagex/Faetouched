@@ -26,7 +26,7 @@ public final class Look {
     public final float wide;
     public final float high;
     /** The height last laid on this side; 0 before the first. */
-    private float laid;
+    float laid;
 
     Look(final String clip, final long began, final int number, final float wide, final float high) {
         this.clip = clip;
@@ -87,13 +87,25 @@ public final class Look {
         if (!(e instanceof Mob) || !e.hasData(type)) return;
         final Look l = e.getData(type);
         final float full = e.getBbHeight();
-        if (l.high <= 0 && (l.laid == 0 || l.laid == full)) return;
-        final float was = l.laid == 0 ? full : l.laid;
+        if (l.high <= 0 && (l.laid == 0 || l.laid == full)) {
+            l.laid = 0; // no box is laid now, and what fits when one is again is not known
+            return;
+        }
         final float wide = l.high > 0 ? l.wide : e.getBbWidth();
         float want = l.high > 0 ? l.high : full;
-        if (want > was && !e.level().noCollision(e, box(e, wide, want).deflate(0.01))) want = was;
+        if (want > l.laid && !free(e, wide, want)) want = l.laid > 0 ? l.laid : fits(e, wide, want);
         l.laid = want;
         e.setBoundingBox(box(e, wide, want));
+    }
+
+    private static boolean free(final Entity e, final float wide, final float high) {
+        return e.level().noCollision(e, box(e, wide, high).deflate(0.01));
+    }
+
+    /** How high a box fits here, for one just loaded or just landed; the one asked for where none does. */
+    private static float fits(final Entity e, final float wide, final float high) {
+        for (float h = high - 0.1f; h >= high / 4; h -= 0.1f) if (free(e, wide, h)) return h;
+        return high;
     }
 
     private static AABB box(final Entity e, final float wide, final float high) {

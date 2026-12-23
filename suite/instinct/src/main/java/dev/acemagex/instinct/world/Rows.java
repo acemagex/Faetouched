@@ -811,6 +811,9 @@ final class Rows {
         }).when("it to be calm", 20, () -> state(golem[0]).equals("calm"), () -> { }).after(30, () -> {
             check(golem[0].getBoundingBox().getYsize() < 1.3, () -> "it stood up into the roof: " + golem[0].getBoundingBox().getYsize());
             check(golem[0].getHealth() == golem[0].getMaxHealth(), () -> "it suffocates under a roof that its box fits");
+            golem[0].getData(minds.looks).laid = 0; // as after a reload: how high it was laid is not saved
+        }).after(5, () -> {
+            check(plot.level.noCollision(golem[0], golem[0].getBoundingBox().deflate(0.02)), () -> "loaded under a roof it stands in it: " + golem[0].getBoundingBox().getYsize());
             plot.fill(6, 12, 3, 3, Blocks.AIR);
         }).after(5, () -> check(Math.abs(golem[0].getBoundingBox().getYsize() - 2.7) < 0.01, () -> "it stands up again only " + golem[0].getBoundingBox().getYsize() + " high"));
     }
