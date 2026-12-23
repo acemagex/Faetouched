@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "cloud": "effluvia:test_rising",
+  "fluid": "minecraft:flowing_water",
+  "density": 400,
+  "interval": 4
+}

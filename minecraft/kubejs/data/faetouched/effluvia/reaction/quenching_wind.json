@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "order": 260,
+  "gas": "faetouched:zephyr",
+  "with": [
+    {
+      "fluid": "#minecraft:lava"
+    }
+  ],
+  "consume": "all",
+  "result": {
+    "gas": "faetouched:steam",
+    "layers": "same"
+  }
+}

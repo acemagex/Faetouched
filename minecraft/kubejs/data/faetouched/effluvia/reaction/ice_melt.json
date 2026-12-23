@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "order": 370,
+  "gas": "faetouched:scalding_steam",
+  "with": [
+    {
+      "block": "minecraft:ice"
+    }
+  ],
+  "consume": 1,
+  "result": {
+    "fluid": "minecraft:water",
+    "at": "partner"
+  }
+}

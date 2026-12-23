@@ -1268,7 +1268,7 @@ const FIXTURE_MOD = {
 
 // What the mods' build files read outside suite/, from the repository's root: a copy of suite/ gets it beside it, in the
 // same place. test-suite.js holds this list against the build files.
-const BESIDE_SUITE = ['prototypes/gases/traces/data'];
+const BESIDE_SUITE = ['prototypes/gases/traces/data', 'minecraft/kubejs/data'];
 
 // Copies suite/ into dir without suite/spike/ and build output (the mutants' copy, and each world fault's, B-169), and
 // BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails and says so.
