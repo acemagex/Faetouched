@@ -24,7 +24,7 @@ relates_to:
 
 # The Leshy: Design, Locomotion & Fight
 
-`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is put down by command only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `auto`, `gore`, `grab`, `miss`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
+`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is put down by command only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `course`, `auto`, `gore`, `grab`, `miss`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
 
 ## Invariants
 

@@ -229,6 +229,7 @@ Scripts of the pack itself (KubeJS).
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
 | `/leshy jump` | The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not. | op 2 |
 | `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
+| `/leshy course [off]` | Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away. | op 2 |
 | `/leshy auto` | It does as it likes again: hunts, comes to whom it was called by, or strolls. | op 2 |
 | `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
 | `/leshy remove` | Removes every Leshy within 64 blocks. | op 2 |
