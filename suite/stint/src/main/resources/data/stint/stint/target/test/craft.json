@@ -1,1 +1,1 @@
-{ "format": 1, "kind": "heddle:block", "blocks": "minecraft:lodestone", "floor": "none", "sequence": "stint:test/craft", "session": { "idle_ticks": 2400, "max_distance": 12 } }
+{ "format": 1, "kind": "heddle:block", "blocks": "minecraft:lodestone", "floor": "none", "sequence": "stint:test/craft", "session": { "idle_ticks": 40, "max_distance": 12 } }

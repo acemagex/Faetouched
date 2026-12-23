@@ -91,7 +91,7 @@ class CraftReadTest {
     @Test
     void resultsAndAFinishAreRefused() {
         final String steps = "{ \"id\": \"mark\", \"type\": \"stint:mark\" }, { \"id\": \"p\", \"type\": \"stint:set_props\", \"settings\": { \"prop\": { \"model\": \"mypack:heddle_prop/spike\" }, \"count\": 2 } },"
-                + " { \"id\": \"t\", \"type\": \"stint:trace\", \"settings\": { \"path\": { \"source\": \"stint:web\", \"along\": \"p\" } } }";
+                + " { \"id\": \"t\", \"type\": \"stint:trace\", \"settings\": { \"path\": { \"type\": \"stint:web\", \"along\": \"p\" } } }";
         good(sequence(steps, ", \"finish\": { \"along\": \"t\" }"));
         bad(sequence(steps, ", \"finish\": { \"along\": \"t\" }, \"results\": [ { \"id\": \"minecraft:bow\" } ]"), "do not go together");
     }

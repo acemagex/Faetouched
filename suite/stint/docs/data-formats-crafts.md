@@ -33,7 +33,7 @@ A craft is a stint that takes things from the player and gives something new (0.
 A step's `input` is one input or a list of 1 to 8. All of a list is drawn at once as the step begins, or none of it: a player who lacks one is told which, and the step waits for the next touch.
 
 - **One item never counts twice.** Inputs that name an item choose before those that name a tag; otherwise the first in the file does. Two overlapping tags can therefore fall short where the other order would do, so put the narrower one first.
-- **`name`** (1 to 64 lower-case letters, digits and underscores) lets every later rule of the stint read what was drawn: a rule with `"subject": "metal"` is asked about that stack. It works in `needs`, `length`, counts, `yield` and `remains.run`. Where an input came from several stacks, the name means the first.
+- **`name`** (1 to 64 lower-case letters, digits and underscores) lets every later rule of the stint read what was drawn: a rule with `"subject": "metal"` is asked about that stack. It works in `yield` and `remains.run`, and in the `needs`, `length` and counts of **later** steps. A step's own are worked out before it draws, when its names mean nothing yet and a number read by one is 0. Where an input came from several stacks, the name means the first.
 - **A `stint:set_props` step takes one input**, since its count is the number of props. So does any step type that draws for itself.
 
 What was drawn stays in the target's record. It waits there when the player leaves, logs out or the server stops, and whoever goes on with the stint uses it. A reset or a target that is gone drops it at the target; a failed stint loses it.
@@ -44,10 +44,10 @@ What was drawn stays in the target's record. It waits there when the player leav
 
 1. The target is harvested, unless `harvest` is false (a station that stays).
 2. The `yield` outcomes run. One with a result's name as its `subject` changes that stack alone. Results with no name are handled together with the harvest's drops, by outcomes with no `subject`.
-3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack drawn. It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
+3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack used up. (An input that comes back is not on that list; a rule reads it by its name.) It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
 4. Everything goes to the player. What does not fit lies at their feet.
 
-**A result is given once.** It is given with the end of the stint, in one tick, to a survival player who is there; with none, the finished stint waits for the next touch. When the harvest cannot take the whole target (a protected block, say), what stands could be worked again, so no result is given and all the inputs go back.
+**A result is given once.** It is given with the end of the stint, in one tick, to a survival player who is there; with none, the finished stint waits for the next touch. When part of the target still stands after the harvest (a protected block, say), it could be worked again, so no result is given, no `yield` runs, and all the inputs go back. The same holds when the stint is reset from inside its own harvest.
 
 `results` and [`finish`](data-formats-veins-order.md) are refused together: a finish takes and pays its target block by block.
 

@@ -4,12 +4,15 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
 import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StintEndReason;
+import dev.acemagex.stint.api.WorkpieceResult;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.run.Engine;
 import dev.acemagex.stint.run.Sessions;
+import dev.acemagex.stint.work.WorkpiecesImpl;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +36,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
 /**
@@ -43,11 +47,13 @@ import org.slf4j.Logger;
 final class CraftRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side");
+    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
     private static final UUID SECOND = UUID.fromString("5717a7e5-0000-4000-8000-00000000c4e8");
     private static boolean listening;
     private static boolean cancelBreaking;
+    /** Run once inside the next break. */
+    private static Runnable onBreak;
     /** Run once inside the next made notice. */
     private static Runnable inside;
     private static int made;
@@ -77,13 +83,17 @@ final class CraftRows {
                 case "craft-lacking" -> lacking(level, pos);
                 case "craft-kept" -> kept(level, pos);
                 case "craft-refused" -> refused(level, pos);
-                default -> side(level, pos);
+                case "craft-side" -> side(level, pos);
+                case "craft-tall" -> tall(level, pos);
+                case "craft-reset" -> reset(level, pos);
+                default -> session(level, pos);
             };
         } catch (final RuntimeException ex) {
             LOG.error("Stint: row {} threw", row, ex);
             return "threw " + ex;
         } finally {
             inside = null;
+            onBreak = null;
             cancelBreaking = false;
         }
     }
@@ -101,6 +111,9 @@ final class CraftRows {
         });
         NeoForge.EVENT_BUS.addListener(BlockEvent.BreakEvent.class, e -> {
             if (cancelBreaking) e.setCanceled(true);
+            final Runnable now = onBreak;
+            onBreak = null;
+            if (now != null) now.run();
         });
     }
 
@@ -287,6 +300,81 @@ final class CraftRows {
         act(b, two, "work");
         wrong = inHand(b);
         return wrong == null ? null : "the second: " + wrong;
+    }
+
+    /** A tall piece, whose upper half goes with its lower: taken whole, so it gives its result. */
+    private static String tall(final ServerLevel level, final BlockPos pos) {
+        final FakePlayer p = player(level, pos);
+        final WorkpieceResult put = WorkpiecesImpl.INSTANCE.placeFrom(p, pos, Direction.UP, new ItemStack(Items.OAK_LOG), true, Optional.empty());
+        if (put != WorkpieceResult.DONE) return "the tall piece did not place: " + put;
+        p.getInventory().setItem(0, new ItemStack(Items.STICK));
+        Stint.engine().begin(p, ResourceLocation.fromNamespaceAndPath("stint", "test/tall_piece"), new Touched.Block(pos, Direction.SOUTH, Vec3.atCenterOf(pos)));
+        final Optional<Rec> r = rec(level, pos);
+        if (r.isEmpty() || r.get().target.members().size() != 2 || drawn(r.get()) != 1) return "no stint began on both its blocks";
+        act(p, r.get(), "work");
+        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) return "the piece still stands, so this shows nothing";
+        return held(p, Items.BOWL) == 1 && held(p, Items.STICK) == 0 ? null : "a tall piece taken gave " + held(p, Items.BOWL) + " bowl(s) of 1, and " + held(p, Items.STICK) + " stick(s) came back";
+    }
+
+    /** Reset from inside the break, a stint makes nothing; begun again from inside the made notice, the new one keeps what it drew. */
+    private static String reset(final ServerLevel level, final BlockPos pos) {
+        final Engine e = Stint.engine();
+        level.setBlock(pos, Blocks.TARGET.defaultBlockState(), 3);
+        final FakePlayer p = player(level, pos);
+        p.getInventory().setItem(0, new ItemStack(Items.STICK));
+        final Rec r = begin(level, p, pos);
+        onBreak = () -> e.end(r, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+        act(p, r, "work");
+        if (onBreak != null) return "nothing broke, so this shows nothing";
+        final int sticks = held(p, Items.STICK) + lying(level, pos, Items.STICK);
+        if (held(p, Items.BOWL) != 0 || sticks != 1) return "reset inside the break it gave " + held(p, Items.BOWL) + " bowl(s) of 0, with " + sticks + " of 1 stick back";
+        final BlockPos other = pos.east(2);
+        level.setBlock(other, Blocks.LODESTONE.defaultBlockState(), 3);
+        p.getInventory().clearContent();
+        supply(p);
+        final Rec first = begin(level, p, other);
+        act(p, first, "lay");
+        inside = () -> {
+            e.end(first, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+            supply(p);
+            CarveRows.mark(e, p, other, Direction.SOUTH);
+        };
+        act(p, first, "work");
+        if (inside != null) return "nothing was made, so this shows nothing";
+        final Optional<Rec> again = rec(level, other);
+        if (again.isEmpty() || again.get().released || drawn(again.get()) != 4) return "a stint begun inside the made notice lost what it drew: " + again.map(CraftRows::drawn);
+        return inHand(p);
+    }
+
+    /** A target's own limits hold: two seconds with no act end its session and not another's, and ten blocks off end another's and not its. */
+    private static String session(final ServerLevel level, final BlockPos pos) {
+        final BlockPos plain = pos.east(2);
+        level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
+        level.setBlock(plain, Blocks.TARGET.defaultBlockState(), 3);
+        final Engine e = Stint.engine();
+        for (final boolean own : new boolean[] {true, false}) {
+            final BlockPos at = own ? pos : plain;
+            final String which = own ? "the target with its own limits" : "the target with none";
+            final FakePlayer p = player(level, at);
+            final Rec r = begin(level, p, at);
+            p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 10.5, 180F, 0F);
+            ticks(p, 20);
+            if (e.sessions().holds(p, r) != own) return which + (own ? " lost" : " kept") + " its player ten blocks away";
+            p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.6, 180F, 0F);
+            CarveRows.mark(e, p, at, Direction.SOUTH);
+            if (!e.sessions().holds(p, r)) return which + " did not take its player back: " + CarveRows.lastStart;
+            ticks(p, 60);
+            if (e.sessions().holds(p, r) == own) return which + (own ? " kept" : " lost") + " a player who did nothing for three seconds";
+        }
+        return null;
+    }
+
+    /** The stand-in's own ticks, which the server gives it none of. */
+    private static void ticks(final FakePlayer p, final int n) {
+        for (int i = 0; i < n; i++) {
+            p.tickCount++;
+            NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(p));
+        }
     }
 
     private static FakePlayer second(final ServerLevel level, final BlockPos pos) {

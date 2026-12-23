@@ -88,10 +88,13 @@
   { "id": "piece-break", "watches": ["stint/workpiece-pays-once"], "cmd": "stint test row piece-break", "waitFor": "\\[stint-test\\] piece-break ok", "failOn": "\\[stint-test\\] piece-break FAIL", "timeoutMin": 2 },
   { "id": "piece-explode", "watches": ["stint/workpiece-used"], "cmd": "stint test row piece-explode", "waitFor": "\\[stint-test\\] piece-explode ok", "failOn": "\\[stint-test\\] piece-explode FAIL", "timeoutMin": 2 },
   { "id": "piece-used", "watches": ["stint/workpiece-used"], "cmd": "stint test row piece-used", "waitFor": "\\[stint-test\\] piece-used ok", "failOn": "\\[stint-test\\] piece-used FAIL", "timeoutMin": 2 },
-  { "id": "craft-make", "watches": ["stint/inputs-drawn-together", "stint/inputs-named", "stint/results"], "cmd": "stint test row craft-make", "waitFor": "\\[stint-test\\] craft-make ok", "failOn": "\\[stint-test\\] craft-make FAIL", "timeoutMin": 2 },
-  { "id": "craft-full", "watches": ["stint/results"], "cmd": "stint test row craft-full", "waitFor": "\\[stint-test\\] craft-full ok", "failOn": "\\[stint-test\\] craft-full FAIL", "timeoutMin": 2 },
+  { "id": "craft-make", "watches": ["stint/inputs-drawn-together", "stint/inputs-named", "stint_sequence.results"], "cmd": "stint test row craft-make", "waitFor": "\\[stint-test\\] craft-make ok", "failOn": "\\[stint-test\\] craft-make FAIL", "timeoutMin": 2 },
+  { "id": "craft-full", "watches": ["stint_sequence.results"], "cmd": "stint test row craft-full", "waitFor": "\\[stint-test\\] craft-full ok", "failOn": "\\[stint-test\\] craft-full FAIL", "timeoutMin": 2 },
   { "id": "craft-lacking", "watches": ["stint/inputs-drawn-together"], "cmd": "stint test row craft-lacking", "waitFor": "\\[stint-test\\] craft-lacking ok", "failOn": "\\[stint-test\\] craft-lacking FAIL", "timeoutMin": 2 },
   { "id": "craft-kept", "watches": ["stint/inputs-named"], "cmd": "stint test row craft-kept", "waitFor": "\\[stint-test\\] craft-kept ok", "failOn": "\\[stint-test\\] craft-kept FAIL", "timeoutMin": 2 },
   { "id": "craft-refused", "watches": ["stint/results-only-whole"], "cmd": "stint test row craft-refused", "waitFor": "\\[stint-test\\] craft-refused ok", "failOn": "\\[stint-test\\] craft-refused FAIL", "timeoutMin": 2 },
-  { "id": "craft-side", "cmd": "stint test row craft-side", "waitFor": "\\[stint-test\\] craft-side ok", "failOn": "\\[stint-test\\] craft-side FAIL", "timeoutMin": 2 }
+  { "id": "craft-side", "cmd": "stint test row craft-side", "waitFor": "\\[stint-test\\] craft-side ok", "failOn": "\\[stint-test\\] craft-side FAIL", "timeoutMin": 2 },
+  { "id": "craft-tall", "watches": ["stint/results-only-whole"], "cmd": "stint test row craft-tall", "waitFor": "\\[stint-test\\] craft-tall ok", "failOn": "\\[stint-test\\] craft-tall FAIL", "timeoutMin": 2 },
+  { "id": "craft-reset", "watches": ["stint/results-only-whole", "stint/paying-ends-its-own"], "cmd": "stint test row craft-reset", "waitFor": "\\[stint-test\\] craft-reset ok", "failOn": "\\[stint-test\\] craft-reset FAIL", "timeoutMin": 2 },
+  { "id": "craft-session", "watches": ["stint_target.session.idle_ticks", "stint_target.session.max_distance"], "cmd": "stint test row craft-session", "waitFor": "\\[stint-test\\] craft-session ok", "failOn": "\\[stint-test\\] craft-session FAIL", "timeoutMin": 2 }
 ]

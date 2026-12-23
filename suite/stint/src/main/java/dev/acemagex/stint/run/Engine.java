@@ -641,6 +641,7 @@ public final class Engine implements Stints, StintRecords {
         final Rec r = released != null ? released : new Rec(target, tf.id(), now());
         if (released == null) draw(r, tf, player);
         r.released = false;
+        r.plays++;
         r.begun = now();
         r.file = tf.id();
         r.sequence = seq.id();
@@ -1451,7 +1452,8 @@ public final class Engine implements Stints, StintRecords {
         }
         final ServerPlayer p = player.get();
         Harvest h = Harvest.NOTHING;
-        boolean harvested = !seq.harvest();
+        final int play = r.plays;
+        boolean whole = !seq.harvest();
         if (seq.harvest()) {
             final Optional<TargetSpec> spec = spec(r);
             if (spec.isPresent()) {
@@ -1459,7 +1461,7 @@ public final class Engine implements Stints, StintRecords {
                     final Target ht = harvestTarget(r);
                     if (ht != null) {
                         h = spec.get().harvest(new HarvestContext(p, ht, HARVEST));
-                        harvested = h.refused() == 0;
+                        whole = h.refused() == 0;
                     }
                 } catch (final RuntimeException ex) {
                     LOG.error("Stint: the harvest of {} threw: {}", r.identity().asKey(), ex.toString());
@@ -1468,7 +1470,11 @@ public final class Engine implements Stints, StintRecords {
         }
         // 0.14.0: the results are made only of a target taken whole (what stands could be worked again), and of a stint that
         // nothing ended inside the harvest
-        final boolean made = harvested && alive(r);
+        final List<BlockPos> remaining = r.identity().id() instanceof TargetId.AtBlock ? standing(r, level.get()) : List.of();
+        // a member can go with its neighbour, as a tall workpiece's upper block does (B-197): refused, and yet nothing stands
+        if (r.identity().id() instanceof TargetId.AtBlock && remaining.isEmpty()) whole = true;
+        final boolean made = whole && alive(r) && !r.released && r.plays == play;
+        final boolean allBack = !made && !seq.results().isEmpty();
         final RuleContext ctx = context(r, level.get(), player).build();
         // off the record before anything of another mod's runs: a reset from inside it finds none to drop
         final List<Rec.Input> used = List.copyOf(r.inputs);
@@ -1481,7 +1487,8 @@ public final class Engine implements Stints, StintRecords {
             else ob.item(st);
         }
         final Outputs outputs = ob.build();
-        for (final YieldDef y : seq.yields()) {
+        // a craft that made nothing runs none: its inputs go back, so an outcome that acts on the world could be had for free
+        for (final YieldDef y : allBack ? List.<YieldDef>of() : seq.yields()) {
             final RuleContext.Builder b = ctx.toBuilder();
             final double s = weighted(r, seq, y.score());
             if (!Double.isNaN(s)) b.score(s);
@@ -1503,10 +1510,9 @@ public final class Engine implements Stints, StintRecords {
         if (made) {
             for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
             for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
-        } else if (!seq.results().isEmpty()) {
-            LOG.warn("Stint: {} was not taken whole, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
+        } else if (allBack) {
+            LOG.warn("Stint: {} was not taken whole, or was ended meanwhile, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
         }
-        final boolean allBack = !made && !seq.results().isEmpty();
         for (final Rec.Input in : used) if (allBack || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
         for (final ItemStack st : give) giveTo(p, st);
         if (h.experience() > 0) ExperienceOrb.award(p.serverLevel(), p.position(), h.experience());
@@ -1514,16 +1520,11 @@ public final class Engine implements Stints, StintRecords {
         else if (!h.handedOff().isEmpty()) LOG.warn("Stint: the harvest of {} handed off {} target(s), and its sequence names no hand_off: not recorded", r.identity().asKey(), h.handedOff().size());
         // the harvest was given the live members only (harvestTarget), so every refusal is a real one
         final boolean partly = h.refused() > 0;
+        // reset and begun again from inside a listener: the new stint is not this one's to end
+        if (r.plays != play) return;
         end(r, StintEndReason.COMPLETED, Optional.empty(), player);
         if (partly) {
             // members the harvest could not take keep a released record with the same numbers: never a new fill or draw
-            final List<BlockPos> remaining = new ArrayList<>();
-            for (final BlockPos m : r.liveMembers()) {
-                if (!level.get().isLoaded(m)) continue;
-                final net.minecraft.world.level.block.state.BlockState st = level.get().getBlockState(m);
-                // air, or only the fluid a harvested waterlogged member leaves, is not a member left
-                if (!st.isAir() && !(st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) remaining.add(m);
-            }
             if (!(r.identity().id() instanceof TargetId.AtBlock)) {
                 LOG.warn("Stint: the harvest of {} refused {} member(s); only a blob's members keep a record", r.identity().asKey(), h.refused());
             } else if (remaining.isEmpty()) {
@@ -1533,6 +1534,17 @@ public final class Engine implements Stints, StintRecords {
                 keepReleased(r, level.get(), remaining, true);
             }
         }
+    }
+
+    /** The members a harvest left: air, or only the fluid a harvested waterlogged member leaves, is not a member left. */
+    private static List<BlockPos> standing(final Rec r, final ServerLevel level) {
+        final List<BlockPos> out = new ArrayList<>();
+        for (final BlockPos m : r.liveMembers()) {
+            if (!level.isLoaded(m)) continue;
+            final net.minecraft.world.level.block.state.BlockState st = level.getBlockState(m);
+            if (!st.isAir() && !(st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) out.add(m);
+        }
+        return out;
     }
 
     /** The inputs to be returned at completion, given; the rest are spent. */

@@ -274,6 +274,11 @@
       "name": "results-only-whole",
       "says": "a target the harvest could not take gives no result, and its inputs go back",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "paying-ends-its-own",
+      "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     }
   ]
 }

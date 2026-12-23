@@ -126,6 +126,9 @@ public final class Rec {
     /** 0.14.0: being paid out this moment, so a touch from inside that does not pay it again. Never saved. */
     public boolean paying;
 
+    /** 0.14.0: how often a stint began on this record since it was read, so a paying sees one begun meanwhile. Never saved. */
+    public int plays;
+
     /** A choreography not yet over. */
     public record Playing(ResourceLocation id, long start, int ticks, CompoundTag params) { }
 
