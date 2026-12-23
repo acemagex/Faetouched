@@ -277,7 +277,7 @@
     },
     {
       "name": "a-told-word-is-taken-back",
-      "says": "a word told is taken back when its time is up, and as the creature returns where it was away then",
+      "says": "a word told is taken back when its time is up, or later where the creature or its mind was away then",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
     },
     {

@@ -119,11 +119,13 @@ final class Behaves {
         return true;
     }
 
-    /** Takes back every word whose time is up; whether that was the last. */
+    /** Takes back every word whose time is up; whether that was the last. One that nothing drives just now keeps them: a tree that
+     *  a reload took away knows them still when it is back, and nothing it is told meanwhile reaches it. */
     private boolean takenBack(final LivingEntity e) {
         final Map<String, Long> words = e.getData(CantripEntities.TOLD.get());
         final List<String> over = Told.over(words, world.level.getGameTime());
         if (over.isEmpty()) return words.isEmpty();
+        if (!driver().drives(e)) return false;
         over.forEach(w -> driver().tell(e, w, false));
         final Map<String, Long> left = Told.without(words, over);
         if (left.isEmpty()) e.removeData(CantripEntities.TOLD.get());

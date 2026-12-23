@@ -21,6 +21,7 @@ public interface Driver {
 
     boolean drives(Entity creature);
 
-    /** Tells it a word, or takes it back. A word told is told until then, and is saved with the creature. */
+    /** Tells it a word, or takes it back; does nothing for one it does not drive now. A word told is told until then, and is
+     *  saved with the creature. */
     void tell(Entity creature, String word, boolean on);
 }
