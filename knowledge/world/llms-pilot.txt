@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 326 canonical v2 docs (2042.8 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 326 canonical v2 docs (2048.2 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -101,6 +101,6 @@
 ## World: worldgen
 - `knowledge/world/worldgen/index.md` (router, 2.2 KB): Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.
 - `knowledge/world/worldgen/biomes-and-injectors.md` (spec, 6.5 KB): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts. [covers: minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**, minecraft/config/biomesoplenty/biome_toggles.json, ...] [used_by: 1]
-- `knowledge/world/worldgen/dimensions.md` (spec, 6.7 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
+- `knowledge/world/worldgen/dimensions.md` (spec, 6.8 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
 - `knowledge/world/worldgen/fae-glades.md` (proposal, 6.2 KB): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 - `knowledge/world/worldgen/tuning-ladder.md` (reference, 6.4 KB): 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise. [covers: minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**, minecraft/kubejs/data/faetouched/worldgen/**]
