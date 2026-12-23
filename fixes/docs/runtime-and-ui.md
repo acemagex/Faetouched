@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Runtime, Startup & UI Patches"
 summary: "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
@@ -34,7 +34,20 @@ All 8 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 - **Problem:** Azimuth's `RegistrateOTERFix` flushes Registrate's queued mod listeners per registrate using an unlocked `HashSet` without emptying the queue, occasionally re-adding the same listener objects and crashing launch with duplicate `create:cardboard_helmet` client extensions.
 - **Fix:** Cancelling head inject on `OneTimeEventReceiver.addListener(IEventBus, EventPriority, Class, Consumer)` tracks `(bus, eventClass, priority, listener)` by identity, drops repeats, and logs `registrate_listener_dedupe: dropped a Registrate listener added twice for <event>`.
 - **Remove when:** Azimuth fixes its flush (draft upstream patch lives in `prototypes/azimuth-oter-fix/`).
-- **Note:** A separate one-time Java 25 launch crash (`Create.onRegister` unbound `create:belt_connector` in `AllAdvancements.<clinit>`) occurred with this fix armed and 0 drops logged; root cause remains open.
+- **Not covered:** the unbound-item launch crash below, which happened twice with this fix armed and no listener dropped.
+
+## Open: Create's unbound-item launch crash
+
+- **Seen:** twice, both on Java 25: `create:belt_connector` (2026-12-17) and `create:chocolate_bucket` (2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and `DeferredHolder.value` finds no such item in the registry ("Trying to access unbound value"). The crash report names Photon instead; the first `ExceptionInInitializerError` in `latest.log` is the real one.
+- **Known from the 2026-12-22 log:** Registrate's register listener was on Create's bus, ahead of `Create.onRegister`. Dozens of Create items checked before the bucket were bound. No registration error was logged before the crash, and only one mod-loading thread logged anything while mods were constructed.
+- **Not known:** whether one item was missing or every item after some point. The code stops at the first, and both items fit either case.
+- **Ruled out as the cause of the 2026-12-22 crash:** a missing Registrate listener. ModernFix's changed event loop keeps the phase and mod order, so it is unlikely.
+- **Suspect, unproven:** `-XX:+UseCompactObjectHeaders`, which the 2026-12-22 launch used. `MappedRegistry` finds items by the identity hash of their `ResourceKey`, so one wrong hash would hide one item. A 40-second stress of key interning and identity maps on the same Java (25.0.5) lost none of about 45 million keys with the flag, and none without it. Whether the first crash ran with the flag is not recorded.
+- **To record at the next crash:** just before `AllAdvancements` is built, compare Registrate's list of Create items with the item registry. For each missing one, log its place in the list, whether its name is in `byLocation`, whether the registered key is the same object, and both identity hashes.
+  - Name present, same key object: the identity lookup failed, which points at the JVM.
+  - Name present, another key object: key interning made two keys.
+  - Name absent for one item: its registration was skipped or removed.
+  - Names absent from one place to the end: Registrate's loop stopped early.
 
 ## `emi_search_order` (client)
 

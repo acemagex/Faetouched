@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 311,
-  "total_kb": 1891.3,
+  "total_kb": 1893.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -86,9 +86,9 @@
       "summary": "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8603,
-      "kb": 8.4,
+      "updated": "2026-12-22",
+      "bytes": 10589,
+      "kb": 10.3,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
