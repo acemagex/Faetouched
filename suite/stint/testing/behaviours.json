@@ -336,6 +336,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
     },
     {
+      "name": "stroke-lifting-begins-none",
+      "says": "the click that lifts a piece, sneaking with an empty main hand, begins no stroke",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TracePicks.java"
+    },
+    {
       "name": "stroke-ends-at-release",
       "says": "letting go ends the one stroke, once, and no second is taken",
       "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"

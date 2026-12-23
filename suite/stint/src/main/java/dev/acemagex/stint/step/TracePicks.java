@@ -15,6 +15,7 @@ import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StrokeEnd;
+import dev.acemagex.stint.work.HalfWorked;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * centre of the hit cell's face, placed by Heddle's {@link CellWorld} at the workpiece (exact to a cell: Heddle's sample
  * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1).
  *
- * <p>0.16.0: a trace of one stroke also hears the press, a sample that misses and the end; any other is sent samples alone.
+ * <p>0.16.0: a trace of one stroke also hears the press, a sample that misses and the end; any other is sent samples alone. The
+ * click that lifts a piece ({@link HalfWorked#lifting}) begins no stroke: it would be the only one.
  */
 public final class TracePicks implements PickHandler {
 
@@ -55,7 +57,7 @@ public final class TracePicks implements PickHandler {
             if (one) act(player, rec.get(), step.get(), new TraceStep.Over(r.stroke(), how(player, rec.get(), r.phase())));
             return;
         }
-        if (one && r.phase() == PickPhase.PRESS && !act(player, rec.get(), step.get(), new TraceStep.Pressed(r.stroke()))) return;
+        if (one && r.phase() == PickPhase.PRESS && (HalfWorked.lifting(player) || !act(player, rec.get(), step.get(), new TraceStep.Pressed(r.stroke())))) return;
         int seen = r.samples().size() - 1;
         while (seen >= 0 && !r.samples().get(seen).on()) seen--;
         for (int i = 0; i < r.samples().size(); i++) {

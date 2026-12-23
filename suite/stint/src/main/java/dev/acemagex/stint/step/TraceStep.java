@@ -367,7 +367,8 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
 
     /**
      * What clients draw: the paths quantised (each a byte array of big-endian shorts, x, y, z, in 1/512 of a block from
-     * the record's origin), their faces, the covered stations, the tolerance, the counts and the looks.
+     * the record's origin), their faces, the covered stations, the tolerance, the counts,
+     * the looks and whether it is one stroke.
      */
     @Override
     public Optional<CompoundTag> shown(final StepContext<Settings, State> ctx) {
@@ -378,6 +379,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         t.putDouble("complete", ctx.settings().complete());
         t.putInt("samples", st.samples());
         t.putInt("on", st.on());
+        if (ctx.settings().within().isPresent()) t.putBoolean("one", true);
         if (o != null && !st.counts().isEmpty()) {
             Line.show(t, o, st.paths(), st.faces());
             t.put("covered", new LongArrayTag(st.covered()));
