@@ -250,6 +250,8 @@ try {
     assert.strictEqual(ask(105, sid, ' --verbose'), '', 'the first process loaded');
     fs.writeFileSync(path.join(sessionsDir, '119.json'), JSON.stringify({ pid: 119, sessionId: sid, startedAt: Date.now() + 5000, procStart: 'p119' }));
     assert.strictEqual(JSON.parse(ask(119, sid, ' --verbose --await-claim')).decision, 'block');
+    session(106, sid); // the file started last names a process this hook does not run in
+    assert.strictEqual(ask(106, sid, ' --verbose'), '', 'CLAUDE_PID picks its own file');
     fs.unlinkSync(path.join(sessionsDir, '119.json'));
   });
   test('hook: a claude.exe outside the desktop app is a plain process', () => {
