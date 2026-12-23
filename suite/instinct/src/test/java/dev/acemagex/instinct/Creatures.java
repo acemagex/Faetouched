@@ -89,6 +89,15 @@ public final class Creatures {
         return out;
     }
 
+    /** The creatures' own files copied to an empty folder, and the place in it for a story of a test's own: runs side by side share {@link #dir()}. */
+    public static Path ownStory(final Path tmp, final String text) throws IOException {
+        try (DirectoryStream<Path> d = Files.newDirectoryStream(dir(), "*.json")) {
+            for (final Path p : d) Files.copy(p, tmp.resolve(p.getFileName().toString()));
+        }
+        final Path story = Files.createDirectory(tmp.resolve("stories")).resolve("own.json");
+        return Files.writeString(story, text);
+    }
+
     public static List<String> stories() {
         final List<String> out = new ArrayList<>();
         try (DirectoryStream<Path> d = Files.newDirectoryStream(dir().resolve("stories"), "*.json")) {

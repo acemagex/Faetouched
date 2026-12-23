@@ -15,6 +15,7 @@ import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import org.jetbrains.annotations.Nullable;
@@ -45,6 +46,10 @@ public final class Kept {
             return kept.write();
         }
     };
+
+    public static AttachmentType<Kept> type() {
+        return AttachmentType.builder(() -> new Kept()).serialize(SERIALIZER).build();
+    }
 
     CompoundTag write() {
         final CompoundTag out = new CompoundTag();

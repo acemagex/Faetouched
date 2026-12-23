@@ -1,0 +1,24 @@
+{
+  "commands": "rows.json",
+  "jvmProps": ["instinct.test=true"],
+  "faults": [
+    {"name":"a pace taken as the speed attribute itself","key":"instinct/pace","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"final double want = Math.sqrt(blocks * 0.454 / 0.98);","to":"final double want = blocks;"},
+    {"name":"a way never looked at again","key":"instinct/go-to","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"looked = life.age;\n","to":"looked = life.age + 100000;\n"},
+    {"name":"turning the head and not the body","key":"instinct/face","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"            mob.setYRot(turned);\n","to":""},
+    {"name":"behind it as before it","key":"instinct/crouching","row":"mind-sense","file":"instinct/src/main/java/dev/acemagex/instinct/world/Senses.java","from":"off(l.mob, p.position()) > 90 ? behind : crouches","to":"crouches"},
+    {"name":"players in creative hunted","key":"instinct/creative","row":"mind-sense","file":"instinct/src/main/java/dev/acemagex/instinct/world/Senses.java","from":"return p.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && !p.isInvulnerable();","to":"return p.isAlive();"},
+    {"name":"the mind after the goals that are there","key":"instinct/goals-still","row":"mind-own-goals","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"        goals.getAvailableGoals().clear();\n        goals.addGoal(Integer.MIN_VALUE, goal);\n        goals.getAvailableGoals().addAll(others);\n","to":"        goals.addGoal(100, goal);\n"},
+    {"name":"a Brain not looked for","key":"instinct/brains-left","row":"mind-own-goals","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"return !mob.getBrain().getMemories().isEmpty();","to":"return false;"},
+    {"name":"words that are not kept","key":"instinct/told","row":"mind-told","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"if (k != null && on) k.told.add(word);","to":"if (k != null && on) k.told.size();"},
+    {"name":"untouchable for show","key":"instinct/untouchable","row":"mind-told","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"life != null && life.holds(\"untouchable\")","to":"life == null"},
+    {"name":"no healing","key":"instinct/heals","row":"mind-told","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"mob.heal((float) (life.number(value, 0) * life.mob.getMaxHealth()));","to":"mob.heal(0);"},
+    {"name":"rests not written down","key":"instinct/saved","row":"mind-unload","file":"instinct/src/main/java/dev/acemagex/instinct/world/Kept.java","from":"        if (!m.rests().isEmpty()) out.put(\"rests\", ticks(m.rests()));\n","to":""},
+    {"name":"a goal taken out while it runs","key":"instinct/files-again","row":"mind-files","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"if (g.getGoal() instanceof Hush) goals.removeGoal(g.getGoal());","to":"if (g.getGoal() instanceof Hush) goals.getAvailableGoals().remove(g);"},
+    {"name":"a refused file forgotten","key":"instinct/refused-keeps","row":"mind-files","file":"instinct/src/main/java/dev/acemagex/instinct/world/Trees.java","from":"if (before != null && !creatures.containsKey(before.creature())) g = before;","to":"if (before == null) g = before;"},
+    {"name":"it begins again for ever","key":"instinct/stands-still","row":"mind-fault","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"        if (faults.size() < FAULTS) {","to":"        if (true) {"},
+    {"name":"boats boarded","key":"instinct/rides-nothing","row":"mind-ride","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"        if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);\n","to":""},
+    {"name":"the ticks left out forgotten","key":"instinct/seldom-far","row":"mind-far","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"mind.tick(ticks, Map.of(), tells);","to":"mind.tick(1, Map.of(), tells);"},
+    {"name":"a log without its facts","key":"instinct/log-replays","row":"mind-log","file":"instinct/src/main/java/dev/acemagex/instinct/world/GameLog.java","from":"record.tick(mind.t(), mind.read(), told);","to":"record.tick(mind.t(), Map.of(), told);"},
+    {"name":"the dead go on","key":"instinct/ends-at-death","row":"mind-death","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            if (life != null) life.end(\"it died\");\n","to":""}
+  ]
+}

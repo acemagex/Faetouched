@@ -30,7 +30,7 @@ const MUTANTS = [
   { name: 'what lies around a move is not paused', file: MIND,
     from: 'final boolean p = !free.contains(k.state);', to: 'final boolean p = false;', expect: 'MindTest' },
   { name: 'a failed task leads nowhere', file: MIND,
-    from: 'if (type != null) return new Took(tree.states.get(n).otherwiseAt,', to: 'if (type != null && false) return new Took(tree.states.get(n).otherwiseAt,', expect: 'AgreementTest' },
+    from: 'if (type == null) continue;', to: 'if (true) continue;', expect: 'AgreementTest' },
   { name: 'two changes in a tick', file: MIND,
     from: '            if (d != null) change(d);\n', to: '            if (d != null) {\n                change(d);\n                final Took again = door();\n                if (again != null) change(again);\n            }\n', expect: 'MindTest' },
   { name: 'facts are not rounded', file: MIND,
@@ -42,7 +42,7 @@ const MUTANTS = [
   { name: 'ticks since a state are not 0 within it', file: MIND,
     from: '            if (line().contains(s)) return 0.0;\n', to: '', expect: 'MindTest' },
   { name: 'one that comes back fresh keeps its memory', file: MIND,
-    from: '        if (tree.fresh) return new Saved(null, Map.of(), Map.of(), Map.of(), seed, draws);\n', to: '', expect: 'MindTest' },
+    from: '        if (tree.fresh) return new Saved(null, Map.of(), Map.of(), Map.of(), seed, draws);\n', to: '', expect: 'TroubleTest' },
   { name: 'a reload forgets the rests', file: MIND,
     from: '        rests.keySet().retainAll(next.states.keySet());\n', to: '        rests.clear();\n', expect: 'MindTest' },
   { name: 'a reload before the first tick keeps a state that is gone', file: MIND,
@@ -52,12 +52,52 @@ const MUTANTS = [
   { name: 'a memory of another kind is taken up', file: MIND,
     from: 'if (fits) memory.put(name, value);', to: 'memory.put(name, value);', expect: 'MindTest' },
   { name: 'a fact whose meaning changed keeps its value over a reload', file: MIND,
-    from: 'if (facts.containsKey(k) && before.facts.get(k).equals(next.facts.get(k))) facts.put(k, v);', to: 'if (facts.containsKey(k)) facts.put(k, v);', expect: 'MindTest' },
+    from: 'if (facts.containsKey(k) && next.facts.get(k).equals(before.facts.get(k)) && sameKind(before, next, k)) facts.put(k, v);', to: 'if (facts.containsKey(k)) facts.put(k, v);', expect: 'MindTest' },
   { name: 'saved again before its first tick it forgets its state', file: MIND,
     from: 'ended ? null : at != null ? at : wanted;', to: 'at;', expect: 'MindTest' },
   { name: 'one that ended begins again', file: MIND,
     from: '        if (ended) return null;\n', to: '', expect: 'MindTest' },
+  // ---- a host that throws or calls in, and files that change ----
+  { name: 'what cannot fail and fails leaves it nowhere', file: MIND,
+    from: 'tree.states.get(n).otherwiseAt == null ? anew(said) : ', to: '', expect: 'TroubleTest' },
+  { name: 'an end from inside a change does not wait', file: MIND,
+    from: '        if (busy) {\n            ending = true;\n            later.addFirst(() -> over(why));\n        } else whole(() -> over(why));\n', to: '        over(why);\n', expect: 'TroubleTest' },
+  { name: 'tasks begin after the end', file: MIND,
+    from: 'if (ending) break;', to: 'if (false) break;', expect: 'TroubleTest' },
+  { name: 'a reload from inside a change does not wait', file: MIND,
+    from: '        if (busy) later.add(() -> renew(next, why));\n        else whole(() -> renew(next, why));\n', to: '        renew(next, why);\n', expect: 'TroubleTest' },
+  { name: 'what a host throws breaks the change off', file: MIND,
+    from: '            if (thrown == null) thrown = ex;\n', to: '            if (true) throw ex;\n            if (thrown == null) thrown = ex;\n', expect: 'TroubleTest' },
+  { name: 'what a host throws is swallowed', file: MIND,
+    from: '            if (was != null) throw (RuntimeException) was;\n', to: '', expect: 'TroubleTest' },
+  { name: 'a mind may be ticked from inside', file: MIND,
+    from: 'if (busy) throw new IllegalStateException(', to: 'if (false) throw new IllegalStateException(', expect: 'TroubleTest' },
+  { name: 'where it was loaded is remembered for ever', file: MIND,
+    from: '            wanted = null;\n            change(first);\n', to: '            change(first);\n', expect: 'TroubleTest' },
+  { name: 'a memory of another kind of thing is taken up', file: MIND,
+    from: 'if (sameKind(before, next, k)) recall(k, v);', to: 'recall(k, v);', expect: 'TroubleTest' },
+  { name: 'a fact declared anew keeps its value', file: MIND,
+    from: '&& next.facts.get(k).equals(before.facts.get(k)) && sameKind(before, next, k))', to: '&& next.facts.get(k).equals(before.facts.get(k)))', expect: 'TroubleTest' },
+  { name: 'one that comes back fresh is loaded as it was', file: MIND,
+    from: '        if (tree.fresh) return e;\n', to: '', expect: 'TroubleTest' },
+  { name: 'the clock is set twice over', file: MIND,
+    from: '        final int by = tick - t;\n', to: '        final int by = tick;\n', expect: 'TroubleTest' },
+  { name: 'states lie ten deep at most', file: MIND,
+    from: 'i < tree.states.size(); i++', to: 'i < 9; i++', expect: 'TroubleTest' },
+  // ---- facts read as they are asked for ----
+  { name: 'a fact is read again for every door', file: MIND,
+    from: 'readNow.add(name)) facts.put(', to: '(readNow.add(name) || true)) facts.put(', expect: 'SourceTest' },
+  { name: 'a fact read is not rounded', file: MIND,
+    from: 'facts.put(name, round(source.read(name)));', to: 'facts.put(name, source.read(name));', expect: 'SourceTest' },
+  { name: 'a fact is read once in a life', file: MIND,
+    from: '        t += ticks;\n        readNow.clear();\n', to: '        t += ticks;\n', expect: 'SourceTest' },
+  { name: 'ticks left out do not count', file: MIND,
+    from: '        t += ticks;\n', to: '        t++;\n', expect: 'SourceTest' },
+  { name: 'a log begun mid-life plays as a new life', file: T + 'Stories.java',
+    from: 'rows.size() > 1 && rows.get(1).startsWith(FROM) ?', to: 'rows.isEmpty() ?', expect: 'SourceTest' },
   // ---- the checker ----
+  { name: 'a memory may begin as another kind', file: CHECK,
+    from: 'if (kinds.contains(is) && !fits)', to: 'if (false)', expect: 'TroubleTest' },
   { name: 'no answer to no_way is asked for', file: CHECK,
     from: 'a.contains("\'no_way\'"))) {', to: 'a.contains("\'no_way\'")) && false) {', expect: 'CheckerTest' },
   { name: 'no answer to a leap is asked for', file: CHECK,
@@ -192,9 +232,11 @@ async function main() {
     if (opts.clean) return;
     const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
     if (!chosen.length) throw new Error(`instinct-mutants: no mutant's name starts with "${opts.only}"`);
+    const textOf = (m) => fs.readFileSync(path.join(src, m.file), 'utf8').replace(/\r\n/g, '\n');
+    const lost = chosen.filter((m) => textOf(m).split(m.from).length !== 2);
+    if (lost.length) throw new Error(lost.map((m) => `instinct-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`).join('\n'));
     await pool(chosen, opts.jobs, async (m, i) => {
-      const text = fs.readFileSync(path.join(src, m.file), 'utf8').replace(/\r\n/g, '\n');
-      if (text.split(m.from).length !== 2) throw new Error(`instinct-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
+      const text = textOf(m);
       const dir = path.join(base, `m${i}`);
       fs.cpSync(main, dir, { recursive: true });
       const file = path.join(base, `src${i}`, path.basename(m.file));

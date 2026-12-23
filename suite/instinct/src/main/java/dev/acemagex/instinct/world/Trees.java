@@ -1,7 +1,9 @@
 package dev.acemagex.instinct.world;
 
+import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.RuleTypes;
 import dev.acemagex.instinct.core.Checker;
 import dev.acemagex.instinct.core.Tree;
@@ -17,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -52,6 +55,10 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     private Map<ResourceLocation, Grown> byFile = Map.of();
     private volatile Map<ResourceLocation, Grown> byCreature = Map.of();
     private final Runnable after;
+    /** The registries of the data being loaded, for the rules a tree writes; set before each load. */
+    HolderLookup.Provider registries;
+    /** Every file of the last load, as read. */
+    Map<ResourceLocation, String> files = Map.of();
 
     /** @param after run once a load has put its trees in place */
     public Trees(final Runnable after) {
@@ -83,6 +90,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
 
     @Override
     protected void apply(final Map<ResourceLocation, String> files, final ResourceManager resources, final ProfilerFiller profiler) {
+        this.files = files;
         take(files);
     }
 
@@ -127,7 +135,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         return out;
     }
 
-    private static Grown read(final ResourceLocation file, final String text, final Map<ResourceLocation, String> files, final Set<String> rules, final List<String> faults) {
+    private Grown read(final ResourceLocation file, final String text, final Map<ResourceLocation, String> files, final Set<String> rules, final List<String> faults) {
         final String path = file.getPath();
         final String folder = path.substring(0, path.lastIndexOf('/') + 1);
         final Map<String, String> beside = new TreeMap<>();
@@ -157,6 +165,14 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         final ResourceLocation creature = ResourceLocation.tryParse(String.valueOf(r.tree().creature));
         if (creature == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(creature)) faults.add("creature: there is no creature " + r.tree().creature + " in this game");
         faults.addAll(cannot(r.tree()));
+        for (final Map.Entry<String, Json.Obj> f : r.tree().facts.entrySet()) {
+            for (final String kind : List.of("condition", "quantity")) {
+                if (f.getValue().get(kind) == null) continue;
+                final var json = JsonParser.parseString(Json.write(f.getValue().get(kind)));
+                final RuleReader rules0 = HeddleApi.rules(registries);
+                (kind.equals("condition") ? rules0.condition(json).error() : rules0.quantity(json).error()).ifPresent(e -> faults.add("facts." + f.getKey() + "." + kind + ": " + e.message()));
+            }
+        }
         return faults.isEmpty() ? new Grown(file, creature, r.tree(), text, beside) : null;
     }
 

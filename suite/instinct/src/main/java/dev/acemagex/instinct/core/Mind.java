@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -32,6 +33,8 @@ import java.util.regex.Pattern;
 public final class Mind {
     private static final Pattern DIGITS = Pattern.compile("[0-9.]+");
     private static final int RECENT = 20;
+    /** More changes than this asked for from inside one another would never end. */
+    private static final int LATER = 8;
 
     private Tree tree;
     private final Host host;
@@ -55,11 +58,21 @@ public final class Mind {
     private Source source;
     /** The facts read of the source this tick: each is read once a tick, however many doors name it. */
     private final Set<String> readNow = new HashSet<>();
+    /** In the middle of a change: what the host asks for from inside it waits in {@code later}. */
+    private boolean busy;
+    private boolean ending;
+    private final Deque<Runnable> later = new ArrayDeque<>();
+    /** What the host threw first in this change, thrown on once the change is whole. */
+    private Throwable thrown;
     /** Where it was before a reload, for the change line: the old tree's states are gone by then. */
     private String cameFrom;
     private final Deque<String> recent = new ArrayDeque<>();
 
-    /** What the host does with tasks. A story, the random run and the game each have their own. */
+    /**
+     * What the host does with tasks. A story, the random run and the game each have their own. A call may throw, and may
+     * itself end, settle or reload the mind: the change under way is made whole first, then what was asked is done, and
+     * what was thrown comes out of the mind's own call last.
+     */
     public interface Host {
         default void start(final Task task) {
         }
@@ -271,7 +284,7 @@ public final class Mind {
                 if (e.getValue() instanceof Json.Obj v && v.containsKey("is")) {
                     final Tree.TaskSpec play = s.tasks.stream().filter(k -> k.clip != null).findFirst().orElse(null);
                     final Map<String, Integer> marks = play == null ? Map.of() : tree.body.clips.get(play.clip).marks();
-                    final int when = t - entered.get(n) + (play != null && play.from != null ? marks.get(play.from) : 0);
+                    final int when = t - entered.get(n) + (play != null && play.from != null ? marks.getOrDefault(play.from, 0) : 0);
                     if ((v.get("from") != null && when < marks.get(String.valueOf(v.get("from")))) || (v.get("until") != null && when >= marks.get(String.valueOf(v.get("until"))))) continue;
                     out.put(e.getKey(), v.get("is"));
                 } else out.put(e.getKey(), e.getValue());
@@ -394,7 +407,10 @@ public final class Mind {
                     break;
                 }
             }
-            if (type != null) return new Took(tree.states.get(n).otherwiseAt, type + " failed" + (why != null && !why.isEmpty() ? ": " + why : ""), n + ".otherwise", n);
+            if (type == null) continue;
+            final String said = type + " failed" + (why != null && !why.isEmpty() ? ": " + why : "");
+            // the checker asks for an "otherwise" only of what can fail: anything else that fails is trouble, and ends as trouble does
+            return tree.states.get(n).otherwiseAt == null ? anew(said) : new Took(tree.states.get(n).otherwiseAt, said, n + ".otherwise", n);
         }
         for (final String n : asked) {
             final List<Task> can = mine(n).stream().filter(k -> k.spec.ends).toList();
@@ -431,15 +447,23 @@ public final class Mind {
     /** The same, so many ticks after the last: a creature far from everybody thinks more seldom, and its times still hold. */
     public String tick(final int ticks, final Map<String, ?> given, final Tells tells) {
         if (ended) return null;
-        final Tells told = tells == null ? Tells.NONE : tells;
-        t += Math.max(1, ticks);
+        if (busy) throw new IllegalStateException("a task may not tick the mind that runs it");
+        whole(() -> think(Math.max(1, ticks), given, tells == null ? Tells.NONE : tells));
+        return at;
+    }
+
+    private void think(final int ticks, final Map<String, ?> given, final Tells told) {
+        t += ticks;
         readNow.clear();
         no = new ArrayList<>();
         lost.clear();
         roll = told.roll();
         for (final Map.Entry<String, ?> e : given.entrySet()) facts.put(e.getKey(), round(e.getValue()));
-        if (at == null) change(new Took(wanted != null ? wanted : tree.start, wanted != null ? "it was loaded" : "it begins", null, null));
-        else {
+        if (at == null) {
+            final Took first = new Took(wanted != null ? wanted : tree.start, wanted != null ? "it was loaded" : "it begins", null, null);
+            wanted = null;
+            change(first);
+        } else {
             for (final Task k : tasks) {
                 if (k.ended != null || k.paused) continue;
                 if (told.fail() != null && told.fail().containsKey(k.type())) {
@@ -468,7 +492,36 @@ public final class Mind {
             if (!said.isEmpty() && !which.equals(refused)) write("t=" + t + " " + at + " refused " + said);
             refused = which;
         }
-        return at;
+    }
+
+    /** Does something whole, then what the host asked for from inside it, then throws on what the host threw. */
+    private void whole(final Runnable what) {
+        busy = true;
+        try {
+            what.run();
+            for (int i = 0; !later.isEmpty(); i++) {
+                if (i == LATER) throw new IllegalStateException("the host asks for another change from inside each change");
+                later.poll().run();
+            }
+        } finally {
+            busy = false;
+            ending = false;
+            later.clear();
+            final Throwable was = thrown;
+            thrown = null;
+            if (was instanceof Error e) throw e;
+            if (was != null) throw (RuntimeException) was;
+        }
+    }
+
+    /** A call to the host. What it throws waits, so that a task that will not stop keeps no other from stopping. */
+    private void call(final Runnable host) {
+        try {
+            host.run();
+        } catch (final RuntimeException | LinkageError ex) {
+            if (thrown == null) thrown = ex;
+            else if (thrown != ex) thrown.addSuppressed(ex);
+        }
     }
 
     private void write(final String line) {
@@ -489,19 +542,14 @@ public final class Mind {
         for (final String n : old) if (around.contains(n) && !(d.ended() != null && Tree.line(n).contains(d.ended()))) stay.add(n);
         for (final String n : old) {
             if (stay.contains(n)) continue;
-            final List<Task> theirs = new ArrayList<>(mine(n));
-            Collections.reverse(theirs);
-            for (final Task k : theirs) host.stop(k);
-            tasks.removeIf(k -> k.state.equals(n));
-            left.put(n, t);
-            if (tree.states.get(n).rest != 0) rests.put(n, t + tree.states.get(n).rest);
+            leave(n);
         }
         at = stay.isEmpty() ? null : stay.get(0);
         final List<String> come = new ArrayList<>();
         for (final String n : Tree.line(d.to())) if (!stay.contains(n)) come.add(n);
         Collections.reverse(come);
         for (final String n : come) begin(n);
-        for (int i = 0; tree.states.get(at).start != null && i < 9; i++) {
+        for (int i = 0; tree.states.get(at).start != null && i < tree.states.size(); i++) {
             final Took s = first(tree.states.get(at).start, at, "its start", List.of(), true);
             if (s == null) break;
             begin(s.to());
@@ -513,7 +561,7 @@ public final class Mind {
                 k.paused = p;
                 if (p) k.pausedFor = t - k.since;
                 else k.since = t - k.pausedFor;
-                host.pause(k);
+                call(() -> host.pause(k));
             }
         }
         final String text = "t=" + t + " " + (was != null ? was : "-") + " -> " + at + " because " + d.why() + (d.at() != null ? " [" + d.at() + "]" : "");
@@ -528,10 +576,23 @@ public final class Mind {
         final Tree.State s = tree.states.get(n);
         for (final Map.Entry<String, Expr.Node> e : s.set.entrySet()) memory.put(e.getKey(), e.getValue() == null ? null : round(value(e.getValue(), null)));
         for (final Tree.TaskSpec spec : s.tasks) {
+            if (ending) break; // the task before this one was the end of it
             final Task k = new Task(spec, n, t);
             tasks.add(k);
-            host.start(k);
+            call(() -> host.start(k));
         }
+    }
+
+    /** A state ends: its tasks, last begun first, each off the list before the host hears of it. */
+    private void leave(final String n) {
+        final List<Task> theirs = new ArrayList<>(mine(n));
+        Collections.reverse(theirs);
+        for (final Task k : theirs) {
+            tasks.remove(k);
+            call(() -> host.stop(k));
+        }
+        left.put(n, t);
+        if (tree.states.get(n).rest != 0) rests.put(n, t + tree.states.get(n).rest);
     }
 
     /**
@@ -539,8 +600,17 @@ public final class Mind {
      * move it begins again where the tree starts. No move is ever taken up in the middle.
      */
     public void settle(final String why) {
+        if (busy) later.add(() -> settled(why));
+        else whole(() -> settled(why));
+    }
+
+    private void settled(final String why) {
         if (at == null) return;
         no = new ArrayList<>();
+        change(anew(why));
+    }
+
+    private Took anew(final String why) {
         final String to = tree.states.get(at).stays ? at : tree.start;
         String ended = null;
         final List<String> way = line();
@@ -548,7 +618,7 @@ public final class Mind {
             ended = n;
             break;
         }
-        change(new Took(to, why, null, ended));
+        return new Took(to, why, null, ended);
     }
 
     /**
@@ -558,6 +628,11 @@ public final class Mind {
      * had its first tick yet takes the new tree the same way, and begins at that tick.
      */
     public void reload(final Tree next, final String why) {
+        if (busy) later.add(() -> renew(next, why));
+        else whole(() -> renew(next, why));
+    }
+
+    private void renew(final Tree next, final String why) {
         final boolean running = at != null;
         final String was = running ? at : wanted;
         final String to = was != null && tree.states.get(was).stays && stays(next, was) ? was : next.start;
@@ -568,13 +643,15 @@ public final class Mind {
         tree = next;
         memory.clear();
         memory.putAll(next.memoryStart);
-        kept.forEach(this::recall);
+        kept.forEach((k, v) -> {
+            if (sameKind(before, next, k)) recall(k, v);
+        });
         rests.keySet().retainAll(next.states.keySet());
         left.keySet().retainAll(next.states.keySet());
         facts.clear();
         facts.putAll(nothing(next));
         known.forEach((k, v) -> {
-            if (facts.containsKey(k) && before.facts.get(k).equals(next.facts.get(k))) facts.put(k, v);
+            if (facts.containsKey(k) && next.facts.get(k).equals(before.facts.get(k)) && sameKind(before, next, k)) facts.put(k, v);
         });
         if (!running) {
             if (wanted != null) wanted = to;
@@ -586,11 +663,18 @@ public final class Mind {
         change(new Took(to, why, null, null));
     }
 
+    /** Whether a name is of one kind in both: the declarations may have changed with the tree's own text as it was. */
+    private static boolean sameKind(final Tree before, final Tree next, final String name) {
+        final Expr.Kind a = before.names.get(name);
+        final Expr.Kind b = next.names.get(name);
+        return a != null && b != null && a.is().equals(b.is()) && Objects.equals(a.values(), b.values());
+    }
+
     private static boolean stays(final Tree tree, final String state) {
         return tree.states.containsKey(state) && tree.states.get(state).stays;
     }
 
-    /** A memory taken up again, where the tree still has one of that name and kind; else it stays as the tree begins it. */
+    /** A memory taken up again, where the tree has one of that name that can hold it; else it stays as the tree begins it. */
     private void recall(final String name, final Object value) {
         if (!memory.containsKey(name)) return;
         final boolean fits = switch (tree.names.get(name).is()) {
@@ -603,6 +687,13 @@ public final class Mind {
 
     /** It died or was taken away: every task ends, nothing holds, it is in no state, and it never begins again. */
     public void end(final String why) {
+        if (busy) {
+            ending = true;
+            later.addFirst(() -> over(why));
+        } else whole(() -> over(why));
+    }
+
+    private void over(final String why) {
         ended = true;
         if (at == null) return;
         final String was = at;
@@ -615,15 +706,7 @@ public final class Mind {
     }
 
     private void stopAll() {
-        final List<String> way = line();
-        for (final String n : way) {
-            final List<Task> theirs = new ArrayList<>(mine(n));
-            Collections.reverse(theirs);
-            for (final Task k : theirs) host.stop(k);
-            tasks.removeIf(k -> k.state.equals(n));
-            left.put(n, t);
-            if (tree.states.get(n).rest != 0) rests.put(n, t + tree.states.get(n).rest);
-        }
+        for (final String n : line()) leave(n);
     }
 
     /** One that comes back fresh keeps nothing but its dice: where it stands is for whoever puts it back. */
@@ -644,6 +727,8 @@ public final class Mind {
     public static Mind load(final Tree tree, final Saved saved, final Host host, final Log log) {
         final Mind e = new Mind(tree, saved.seed(), host, log);
         e.draws = saved.draws();
+        e.wanted = tree.start;
+        if (tree.fresh) return e;
         saved.rests().forEach((k, v) -> {
             if (tree.states.containsKey(k)) e.rests.put(k, v);
         });
@@ -651,15 +736,18 @@ public final class Mind {
             if (tree.states.containsKey(k)) e.left.put(k, v);
         });
         saved.memory().forEach(e::recall);
-        e.wanted = saved.at() != null && stays(tree, saved.at()) ? saved.at() : tree.start;
+        if (saved.at() != null && stays(tree, saved.at())) e.wanted = saved.at();
         return e;
     }
 
-    /** After a load, the clock set to the tick before the next: rests and times left move with it (as a story's load). */
+    /** The clock set to the tick before the next, as after a load: every time the mind keeps moves with it. */
     public void resumeAt(final int tick) {
+        final int by = tick - t;
         t = tick;
-        rests.replaceAll((k, v) -> v + tick);
-        left.replaceAll((k, v) -> v + tick);
+        rests.replaceAll((k, v) -> v + by);
+        left.replaceAll((k, v) -> v + by);
+        entered.replaceAll((k, v) -> v + by);
+        for (final Task k : tasks) k.since += by;
     }
 
     /**

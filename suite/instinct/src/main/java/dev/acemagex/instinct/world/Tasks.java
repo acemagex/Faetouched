@@ -5,6 +5,7 @@ import dev.acemagex.instinct.core.json.Json;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
@@ -66,6 +67,17 @@ final class Tasks {
 
     static boolean known(final String type) {
         return KNOWN.containsKey(type);
+    }
+
+    /** A task of the test creatures' own, which only does this each tick. */
+    static void forTests(final String type, final Consumer<Life> what) {
+        KNOWN.put(type, (l, s) -> new Running(l, s) {
+            @Override
+            Ended tick() {
+                what.accept(life);
+                return null;
+            }
+        });
     }
 
     static Running begin(final Life life, final Tree.TaskSpec spec) {

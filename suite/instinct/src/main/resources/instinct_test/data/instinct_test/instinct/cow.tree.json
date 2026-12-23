@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "creature": "minecraft:cow",
+  "says": "The test creature that does as it is told.",
+  "body": "plain.body.json",
+  "start": "calm",
+  "facts": {
+    "stand": {
+      "type": "told",
+      "word": "stand"
+    },
+    "guard": {
+      "type": "told",
+      "word": "guard"
+    },
+    "bad": {
+      "type": "told",
+      "word": "break"
+    },
+    "health": {
+      "type": "rule",
+      "quantity": {
+        "type": "health"
+      },
+      "range": [
+        0,
+        10
+      ]
+    }
+  },
+  "memory": {
+    "stood": {
+      "is": "number",
+      "says": "how often it was told to stand"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Walks about.",
+      "while": {
+        "pace": "walk"
+      },
+      "do": [
+        {
+          "type": "wander",
+          "within": 3
+        }
+      ],
+      "stays": true,
+      "go": [
+        {
+          "to": "broken",
+          "when": "bad"
+        },
+        {
+          "to": "stood",
+          "when": "stand"
+        },
+        {
+          "to": "guarded",
+          "when": "guard and health > 0"
+        }
+      ]
+    },
+    "stood": {
+      "says": "Stands.",
+      "set": {
+        "stood": "stood + 1"
+      },
+      "while": {
+        "pace": "still"
+      },
+      "rest": 4000,
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "not stand"
+        }
+      ]
+    },
+    "guarded": {
+      "says": "Heals, and nothing hurts it.",
+      "while": {
+        "pace": "still",
+        "untouchable": true,
+        "heals": 0.01
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "not guard"
+        }
+      ]
+    },
+    "broken": {
+      "says": "Its task throws.",
+      "do": [
+        {
+          "type": "break_down"
+        }
+      ],
+      "most": 20,
+      "otherwise": "calm"
+    }
+  }
+}

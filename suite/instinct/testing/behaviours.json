@@ -1,0 +1,94 @@
+{
+  "behaviours": [
+    {
+      "name": "pace",
+      "says": "a creature goes over plain ground at the blocks a tick its body gives the pace",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "go-to",
+      "says": "a creature follows a goal that moves, and says it has arrived within the distance asked",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "face",
+      "says": "a creature turns to whom it faces",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "crouching",
+      "says": "a player who crouches is sensed from less far, and behind it from nearer still",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "creative",
+      "says": "a player who cannot be hurt is not hunted",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "goals-still",
+      "says": "none of a creature's own goals runs beside its mind",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "brains-left",
+      "says": "a creature that thinks with the game's Brain is left alone, and it is said once",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "told",
+      "says": "what a command tells a creature reaches its mind",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "untouchable",
+      "says": "nothing hurts a creature while its state says so, and everything does again after",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "heals",
+      "says": "a creature heals by the share its state says",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "saved",
+      "says": "a creature's state, memory, rests, words and home come through its land unloading",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Kept.java"
+    },
+    {
+      "name": "files-again",
+      "says": "files loaded again are taken up by the creatures that live, and gone ones give them back to the game",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "refused-keeps",
+      "says": "a file with a fault is refused, and what it said before goes on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Trees.java"
+    },
+    {
+      "name": "stands-still",
+      "says": "a creature whose task throws begins again, stands still at the third time within a minute, and wakes with new files",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "rides-nothing",
+      "says": "no mob rides a creature with a mind and it boards no boat, where the game would stop its goal",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "seldom-far",
+      "says": "with no player within 64 blocks a creature thinks every tenth tick, and its times still hold",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "log-replays",
+      "says": "the log of a creature plays again without the game to the same changes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/GameLog.java"
+    },
+    {
+      "name": "ends-at-death",
+      "says": "a creature that died does nothing more",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    }
+  ]
+}

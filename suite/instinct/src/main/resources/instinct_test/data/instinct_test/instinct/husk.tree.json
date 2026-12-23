@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "creature": "minecraft:husk",
+  "says": "The test hunter: senses a player, runs to them, and stands before them.",
+  "body": "plain.body.json",
+  "start": "rest",
+  "numbers": {
+    "sees": {
+      "value": 20,
+      "says": "blocks at which it senses one who stands"
+    }
+  },
+  "facts": {
+    "prey": {
+      "type": "player_near",
+      "stands": "sees",
+      "crouches": 8,
+      "behind": 3,
+      "keeps_within": 24
+    },
+    "gap": {
+      "type": "distance",
+      "to": "prey"
+    },
+    "going": {
+      "type": "going"
+    }
+  },
+  "memory": {
+    "reached": {
+      "is": "number",
+      "says": "how often it reached one"
+    },
+    "last": {
+      "is": "creature",
+      "says": "whom it hunted last"
+    }
+  },
+  "states": {
+    "rest": {
+      "says": "Walks about near by.",
+      "while": {
+        "pace": "walk"
+      },
+      "do": [
+        {
+          "type": "wander",
+          "within": 2
+        }
+      ],
+      "stays": true,
+      "go": [
+        {
+          "to": "hunt",
+          "when": "has(prey)"
+        }
+      ]
+    },
+    "hunt": {
+      "says": "It is after someone.",
+      "set": {
+        "last": "prey"
+      },
+      "start": "hunt.chase",
+      "go": [
+        {
+          "to": "rest",
+          "when": "not has(prey)"
+        }
+      ]
+    },
+    "hunt.chase": {
+      "says": "Runs to them.",
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey",
+          "within": 2
+        }
+      ],
+      "stays": true,
+      "go": [
+        {
+          "to": "hunt.reach",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "hunt.stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    },
+    "hunt.reach": {
+      "says": "Stands before them.",
+      "set": {
+        "reached": "reached + 1"
+      },
+      "while": {
+        "pace": "still"
+      },
+      "do": [
+        {
+          "type": "face",
+          "to": "prey"
+        }
+      ],
+      "stays": true,
+      "go": [
+        {
+          "to": "hunt.chase",
+          "when": "gap > 4 and time_here >= 10"
+        }
+      ]
+    },
+    "hunt.stuck": {
+      "says": "Finds no way, and stares.",
+      "while": {
+        "pace": "still"
+      },
+      "do": [
+        {
+          "type": "face",
+          "to": "prey"
+        }
+      ],
+      "most": 40,
+      "otherwise": "hunt.chase"
+    }
+  }
+}

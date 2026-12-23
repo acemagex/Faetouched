@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
  */
 public final class Stories {
     private static final Pattern HEAD = Pattern.compile("^tree (\\S+) seed (-?\\d+)");
+    /** The second line of a log that began in the middle of a creature's life: what was kept of it. */
+    private static final String FROM = "from ";
     private static final Pattern ROW = Pattern.compile("^t=(\\d+) (.*)$");
     private static final Pattern NUMBER = Pattern.compile("^-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?$");
 
@@ -35,7 +37,7 @@ public final class Stories {
     // ---- the log ----
 
     /**
-     * A fact's value as the log writes it. Read back by the fact's kind (D11), only a creature or a place named "none" (or
+     * A fact's value as the log writes it. Read back by the fact's kind, only a creature or a place named "none" (or
      * one whose name begins with a quote) would come back as something else, so only such a name is written in single
      * quotes: a player named "none" stays a name. Every other value is written as the trial wrote it.
      */
@@ -46,7 +48,7 @@ public final class Stories {
         return Expr.say(v);
     }
 
-    /** A fact's value as the log is read back, by the fact's kind (D11): a player named "none" or "12345" stays a name. */
+    /** A fact's value as the log is read back, by the fact's kind: a player named "none" or "12345" stays a name. */
     static Object unsay(final Tree tree, final String name, final String s) {
         if (s.length() >= 2 && s.startsWith("'") && s.endsWith("'")) return s.substring(1, s.length() - 1);
         final Expr.Kind k = tree.names.get(name);
@@ -77,6 +79,24 @@ public final class Stories {
         public Recorder(final Tree tree, final String treePath, final long seed) {
             this.tree = tree;
             lines.add("tree " + treePath + " seed " + seed);
+        }
+
+        /** Of a creature that lives already: its log begins as a load of what is kept of it does. */
+        public Recorder(final Tree tree, final String treePath, final Mind.Saved from) {
+            this(tree, treePath, from.seed());
+            final Json.Obj o = new Json.Obj();
+            o.put("at", from.at());
+            o.put("memory", new LinkedHashMap<>(from.memory()));
+            o.put("rests", numbers(from.rests()));
+            o.put("left", numbers(from.left()));
+            o.put("draws", (double) from.draws());
+            lines.add(FROM + Json.write(o));
+        }
+
+        private static Map<String, Object> numbers(final Map<String, Integer> of) {
+            final Map<String, Object> out = new LinkedHashMap<>();
+            of.forEach((k, v) -> out.put(k, (double) v));
+            return out;
         }
 
         public void tick(final int t, final Map<String, Object> facts, final Map<String, Object> tells) {
@@ -230,13 +250,25 @@ public final class Stories {
             } else told.add(r);
         }
         final List<String> got = new ArrayList<>();
-        final Mind e = new Mind(tree, Long.parseLong(head.group(2)), null, got::add);
+        final long seed = Long.parseLong(head.group(2));
+        final Mind e = rows.size() > 1 && rows.get(1).startsWith(FROM) ? Mind.load(tree, saved(rows.get(1).substring(FROM.length()), seed), null, got::add) : new Mind(tree, seed, null, got::add);
         for (int t = 1; t <= Math.min(last, upto); t++) {
             final Row row = at.getOrDefault(t, new Row(Map.of(), Map.of()));
             if (row.tells().get("settle") instanceof String why) e.settle(why);
             e.tick(row.facts(), tells(row.tells()));
         }
         return new Again(e, told, got, tree);
+    }
+
+    private static Mind.Saved saved(final String text, final long seed) {
+        final Json.Obj o = (Json.Obj) Json.parse(text);
+        return new Mind.Saved((String) o.get("at"), (Json.Obj) o.get("memory"), ticks(o.get("rests")), ticks(o.get("left")), seed, (int) Expr.num(o.get("draws")));
+    }
+
+    private static Map<String, Integer> ticks(final Object of) {
+        final Map<String, Integer> out = new LinkedHashMap<>();
+        ((Json.Obj) of).forEach((k, v) -> out.put(k, (int) Expr.num(v)));
+        return out;
     }
 
     /** Every fact as it stood at a tick, from a log's fact lines. */

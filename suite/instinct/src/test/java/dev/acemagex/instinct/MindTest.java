@@ -9,10 +9,12 @@ import dev.acemagex.instinct.core.Checker;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.tool.Stories;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** The mind's own rules (the trial's test.js, "the engine's own rules"), and its seams to a host. */
 class MindTest {
@@ -411,14 +413,9 @@ class MindTest {
     }
 
     @Test
-    void aStoryMayLoadAtItsFirstTick() throws Exception {
-        final java.nio.file.Path f = Creatures.dir().resolve("stories").resolve("loads-at-once.tmp.json");
-        try {
-            java.nio.file.Files.writeString(f, "{\"tree\": \"../wisp.tree.json\", \"steps\": [{\"at\": 1, \"save_and_load\": true, \"expect\": \"asleep\"}]}");
-            assertEquals(List.of(), Stories.play(f, null, List.of()).wrong());
-        } finally {
-            java.nio.file.Files.deleteIfExists(f);
-        }
+    void aStoryMayLoadAtItsFirstTick(@TempDir final Path tmp) throws Exception {
+        final Path f = Creatures.ownStory(tmp, "{\"tree\": \"../wisp.tree.json\", \"steps\": [{\"at\": 1, \"save_and_load\": true, \"expect\": \"asleep\"}]}");
+        assertEquals(List.of(), Stories.play(f, null, List.of()).wrong());
     }
 
     @Test

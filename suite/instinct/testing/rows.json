@@ -1,0 +1,14 @@
+[
+  {"id":"mind-hunt","watches":["instinct/pace","instinct/go-to","instinct/face"],"cmd":"instinct test hunt","waitFor":"\\[instinct-test\\] hunt ok","failOn":"\\[instinct-test\\] hunt FAIL","timeoutMin":2},
+  {"id":"mind-sense","watches":["instinct/crouching","instinct/creative"],"cmd":"instinct test sense","waitFor":"\\[instinct-test\\] sense ok","failOn":"\\[instinct-test\\] sense FAIL","timeoutMin":2},
+  {"id":"mind-own-goals","watches":["instinct/goals-still","instinct/brains-left"],"cmd":"instinct test own-goals","waitFor":"\\[instinct-test\\] own-goals ok","failOn":"\\[instinct-test\\] own-goals FAIL","timeoutMin":2},
+  {"id":"mind-told","watches":["instinct/told","instinct/untouchable","instinct/heals"],"cmd":"instinct test told","waitFor":"\\[instinct-test\\] told ok","failOn":"\\[instinct-test\\] told FAIL","timeoutMin":2},
+  {"id":"mind-unload","watches":["instinct/saved"],"cmd":"instinct test unload","waitFor":"\\[instinct-test\\] unload ok","failOn":"\\[instinct-test\\] unload FAIL","timeoutMin":5},
+  {"id":"mind-files","watches":["instinct/files-again","instinct/refused-keeps"],"cmd":"instinct test files","waitFor":"\\[instinct-test\\] files ok","failOn":"\\[instinct-test\\] files FAIL","timeoutMin":2},
+  {"id":"mind-fault","watches":["instinct/stands-still"],"cmd":"instinct test fault","waitFor":"\\[instinct-test\\] fault ok","failOn":"\\[instinct-test\\] fault FAIL","timeoutMin":2},
+  {"id":"mind-ride","watches":["instinct/rides-nothing"],"cmd":"instinct test ride","waitFor":"\\[instinct-test\\] ride ok","failOn":"\\[instinct-test\\] ride FAIL","timeoutMin":2},
+  {"id":"mind-far","watches":["instinct/seldom-far"],"cmd":"instinct test far","waitFor":"\\[instinct-test\\] far ok","failOn":"\\[instinct-test\\] far FAIL","timeoutMin":2},
+  {"id":"mind-log","watches":["instinct/log-replays"],"cmd":"instinct test log","waitFor":"\\[instinct-test\\] log ok","failOn":"\\[instinct-test\\] log FAIL","timeoutMin":2},
+  {"id":"mind-death","watches":["instinct/ends-at-death"],"cmd":"instinct test death","waitFor":"\\[instinct-test\\] death ok","failOn":"\\[instinct-test\\] death FAIL","timeoutMin":2},
+  {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
+]

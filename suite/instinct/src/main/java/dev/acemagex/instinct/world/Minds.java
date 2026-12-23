@@ -121,10 +121,18 @@ public final class Minds {
             if (told.add(mob.getType())) LOG.warn("Instinct: {} thinks with the game's Brain, which no tree can hold still: {} does not drive it", mob.getType(), grown.file());
             return;
         }
+        release(mob); // one that left a level and joined again still has the goals of its last life
         final Kept k = mob.getData(kept.get());
         k.life = new Life(mob, k, grown);
         first(mob.goalSelector, new MindGoal(k.life));
         first(mob.targetSelector, new Hush());
+    }
+
+    /** Takes the mind's goals out, each stopped first: the game's removeAllGoals leaves their flags locked by a goal that is gone. */
+    private static void release(final Mob mob) {
+        for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
+            for (final WrappedGoal g : List.copyOf(goals.getAvailableGoals())) if (g.getGoal() instanceof Hush) goals.removeGoal(g.getGoal());
+        }
     }
 
     private void leave(final Mob mob) {
@@ -172,10 +180,8 @@ public final class Minds {
         if (life == null) {
             if (next != null) begin(mob, next);
         } else if (next == null) {
-            life.end("its files are gone");
-            mob.getData(kept.get()).life = null;
-            mob.goalSelector.removeAllGoals(g -> g instanceof MindGoal);
-            mob.targetSelector.removeAllGoals(g -> g instanceof Hush);
+            life.leave(); // what lasts is kept: the files may come back
+            release(mob);
         } else if (!next.same(life.grown)) life.reload(next);
     }
 

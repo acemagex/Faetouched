@@ -40,6 +40,8 @@ public final class Life {
     private Map<String, Object> held = Map.of();
 
     int age;
+    /** How often it has thought, for a test to count. */
+    int thoughts;
     private int thought;
     private int looked = -SELDOM;
     private boolean far;
@@ -72,7 +74,7 @@ public final class Life {
     private void begin(final Mind.Saved from) {
         mind = Mind.load(grown.tree(), from, new Hands(), said::add);
         mind.readFrom(senses);
-        thought = age - 1;
+        thought = age;
     }
 
     /** What the mind starts and stops. */
@@ -147,6 +149,7 @@ public final class Life {
         mind.tick(ticks, Map.of(), tells);
         write(tells);
         hold();
+        thoughts++;
         Cost.thought();
     }
 
@@ -364,6 +367,10 @@ public final class Life {
 
     public Mind mind() {
         return mind;
+    }
+
+    int faults() {
+        return faults.size();
     }
 
     public boolean stands() {

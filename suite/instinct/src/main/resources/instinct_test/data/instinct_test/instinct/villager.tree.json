@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "creature": "minecraft:villager",
+  "says": "One that thinks with the game's Brain, which no tree may drive.",
+  "body": "plain.body.json",
+  "start": "idle",
+  "facts": {
+    "off": {
+      "type": "told",
+      "word": "off"
+    }
+  },
+  "states": {
+    "idle": {
+      "says": "Stands.",
+      "stays": true,
+      "go": [
+        {
+          "to": "away",
+          "when": "off"
+        }
+      ]
+    },
+    "away": {
+      "says": "Stands elsewhere.",
+      "stays": true,
+      "go": [
+        {
+          "to": "idle",
+          "when": "not off"
+        }
+      ]
+    }
+  }
+}
