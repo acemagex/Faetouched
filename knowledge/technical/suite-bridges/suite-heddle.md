@@ -1,6 +1,6 @@
 ---
 title: "Heddle (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Heddle (0.22.0), linking its canonical standalone docs under suite/heddle/docs/."
+summary: "Faetouched pack integration notes for Heddle (0.23.0), linking its canonical standalone docs under suite/heddle/docs/."
 kind: reference
 status: active
 updated: 2026-12-22
@@ -13,7 +13,7 @@ depends_on:
 
 # Heddle (Pack Integration)
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.22.0`, network version `"9"`) is the shared foundation library for the systems suite.
+Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.23.0`, network version `"9"`) is the shared foundation library for the systems suite.
 
 > **Canonical standalone technical docs:** [suite/heddle/docs/index.md](../../../suite/heddle/docs/index.md) ([README](../../../suite/heddle/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-heddle-legacy.md](../../archive/apis/suite-heddle-legacy.md) and [archive/suite-v1-mods/heddle.md](../../archive/suite-v1-mods/heddle.md).
@@ -24,7 +24,7 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.22.0`, network versi
 |---|---|
 | Architecture & hooks | [architecture.md](../../../suite/heddle/docs/architecture.md), [merging.md](../../../suite/heddle/docs/merging.md), [made-notice.md](../../../suite/heddle/docs/made-notice.md), [describers.md](../../../suite/heddle/docs/describers.md), [medium.md](../../../suite/heddle/docs/medium.md), [sync.md](../../../suite/heddle/docs/sync.md), [data-formats.md](../../../suite/heddle/docs/data-formats.md) |
 | Rules & vanilla bridge | [rules-context.md](../../../suite/heddle/docs/rules-context.md), [rules-vanilla-bridge.md](../../../suite/heddle/docs/rules-vanilla-bridge.md), [rules-writing.md](../../../suite/heddle/docs/rules-writing.md), [rules-custom-types.md](../../../suite/heddle/docs/rules-custom-types.md) |
-| World services & input | [actions-and-guards.md](../../../suite/heddle/docs/actions-and-guards.md), [zone-watches-and-input.md](../../../suite/heddle/docs/zone-watches-and-input.md), [chunk-holds.md](../../../suite/heddle/docs/chunk-holds.md), [activities.md](../../../suite/heddle/docs/activities.md), [claims.md](../../../suite/heddle/docs/claims.md), [player-data.md](../../../suite/heddle/docs/player-data.md), [targets.md](../../../suite/heddle/docs/targets.md), [timed-input.md](../../../suite/heddle/docs/timed-input.md), [timing-readout.md](../../../suite/heddle/docs/timing-readout.md) |
+| World services & input | [actions-and-guards.md](../../../suite/heddle/docs/actions-and-guards.md), [zone-watches-and-input.md](../../../suite/heddle/docs/zone-watches-and-input.md), [chunk-holds.md](../../../suite/heddle/docs/chunk-holds.md), [clocks-and-curves.md](../../../suite/heddle/docs/clocks-and-curves.md), [activities.md](../../../suite/heddle/docs/activities.md), [claims.md](../../../suite/heddle/docs/claims.md), [player-data.md](../../../suite/heddle/docs/player-data.md), [targets.md](../../../suite/heddle/docs/targets.md), [timed-input.md](../../../suite/heddle/docs/timed-input.md), [timing-readout.md](../../../suite/heddle/docs/timing-readout.md) |
 | Scenes, carving & client | [scenes-props-and-drawings.md](../../../suite/heddle/docs/scenes-props-and-drawings.md), [scenes-picking-and-effects.md](../../../suite/heddle/docs/scenes-picking-and-effects.md), [client-cues-and-hud.md](../../../suite/heddle/docs/client-cues-and-hud.md), [client-outlines.md](../../../suite/heddle/docs/client-outlines.md) |
 | Scripts, schemas & tests | [scripts-rules.md](../../../suite/heddle/docs/scripts-rules.md), [scripts-services.md](../../../suite/heddle/docs/scripts-services.md), [commands.md](../../../suite/heddle/docs/commands.md), [schemas.md](../../../suite/heddle/docs/schemas.md), [typings.md](../../../suite/heddle/docs/typings.md), [testing.md](../../../suite/heddle/docs/testing.md) |
 
