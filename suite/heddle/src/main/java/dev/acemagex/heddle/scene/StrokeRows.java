@@ -10,6 +10,7 @@ import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.PickReport;
 import dev.acemagex.heddle.api.PickSample;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,12 +18,18 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
@@ -109,6 +116,7 @@ public final class StrokeRows implements PickHandler {
         for (final ServerLevel l : server.getAllLevels()) if (there == null && l != here) there = l;
         // a new one each time: the game's own store of stand-ins keeps one per level, and this one changes its level
         final FakePlayer p = new FakePlayer(here, new GameProfile(new UUID(0x4845444C45L, 0x5354524F4BL), "heddle_stroke"));
+        new Silent(server, p);
         p.moveTo(0.5, 100, 0.5, 0, 0);
         open(p);
         if (there == null) return finish("this server has one dimension");
@@ -144,5 +152,28 @@ public final class StrokeRows implements PickHandler {
         if (p != null) picks.endStroke(p, p instanceof FakePlayer);
         LOG.info("[heddle-test] {} {}", ROW, why == null ? "ok" : "FAIL " + why);
         return why == null;
+    }
+
+    /**
+     * The stand-in's connection: open, with nobody at the other end. A crossing asks the connection what its client
+     * understands, and a FakePlayer's own has no channel to ask. The constructor gives it to the player.
+     */
+    private static final class Silent extends ServerGamePacketListenerImpl {
+
+        Silent(final MinecraftServer server, final ServerPlayer p) {
+            super(server, open(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false));
+        }
+
+        private static Connection open() {
+            final Connection c = new Connection(PacketFlow.SERVERBOUND);
+            new EmbeddedChannel(c);
+            return c;
+        }
+
+        @Override
+        public void send(final Packet<?> packet) { }
+
+        @Override
+        public void send(final Packet<?> packet, final PacketSendListener listener) { }
     }
 }
