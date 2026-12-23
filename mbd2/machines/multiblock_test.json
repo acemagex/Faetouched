@@ -1,0 +1,56 @@
+{
+  "kind": "multiblock",
+  "name": "multiblock_test",
+  "comment": "FAC-1: a throwaway multiblock that proves tools/mbd2-gen.js writes .mb files, predicate files and a GeckoLib renderer that Multiblocked2 loads. It is lopsided on purpose (the barrel at the back, the planks at the south-west top corner) so a wrong cell order can't form. Its third layer repeats 1 to 3 times. Off in normal play: the gate file minecraft/local/multiblock-test.json opens it only inside a headless run's --overlay, and its files are git-ignored. Remove with its line in reference/dumps/extra-ids.txt once a real multiblock exists. Models: vanilla's blast furnace, and Multiblocked2's own fire pedestal once formed; no art.",
+  "gate": "local/multiblock-test.json",
+  "definition": {
+    "id": "faetouched:multiblock_test",
+    "blockProperties": { "rotationState": "NON_Y_AXIS" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/blast_furnace" } } },
+        "children": [
+          {
+            "name": "formed",
+            "children": [],
+            "renderer": {
+              "_enable": true,
+              "value": {
+                "type": "geckolib_model",
+                "data": {
+                  "modelPath": "mbd2:geo/fire_pedestal.geo.json",
+                  "texturePath": "mbd2:textures/block/fire_pedestal.png",
+                  "animationPath": "mbd2:animations/fire_pedestal.animation.json",
+                  "scheduleStateAnimation": true,
+                  "_additional": [
+                    { "name": "formed", "stages": [{ "animationName": "idle", "loopType": "LOOP" }] }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "machineSettings": { "hasUI": false, "dropMachineItem": true, "traitDefinitions": [] },
+    "recipeLogicSettings": { "_enable": false },
+    "partSettings": { "_enable": false }
+  },
+  "predicates": {
+    "casing": { "type": "blocks", "blocks": ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks"] },
+    "hatch": { "type": "blocks", "blocks": ["minecraft:dropper"], "minCount": 1, "maxCount": 1 },
+    "back": { "type": "partial_state", "block": "minecraft:barrel", "requirements": [{ "property": "facing", "value": "up" }] },
+    "corner": { "type": "tags", "tags": ["minecraft:planks"] }
+  },
+  "pattern": {
+    "layers": [
+      ["CCC", "CCC", "CBC"],
+      ["C@C", "C.C", "CCC"],
+      ["CCC", "C.C", "CCC"],
+      ["RRR", "RRR", "PRR"]
+    ],
+    "repeats": [[1, 1], [1, 1], [1, 3], [1, 1]],
+    "key": { "C": ["casing", "hatch"], "R": "casing", "B": "back", "P": "corner" }
+  }
+}

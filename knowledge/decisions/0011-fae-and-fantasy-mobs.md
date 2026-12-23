@@ -32,7 +32,8 @@ Curate fae-fitting and mechanically engaging creatures from existing NeoForge 1.
 
 ## Consequences
 
-- Deferred B-022 work: author InControl/biome spawn rules for kept Twilight mobs, close the Twilight portal, replace Twilight-specific drops, and hide ~290 stranded Twilight items from EMI.
+- The Twilight dimension is closed and its stranded items are hidden from EMI ([The Twilight Forest](../technical/mods/mobs-and-combat/twilightforest.md)).
+- Deferred B-022 work: author InControl/biome spawn rules for kept Twilight mobs and replace Twilight-specific drops.
 - Live roster details and spawn counts live in [Mob Roster & Spawns](../world/creatures/roster-and-spawns.md).
 
 ## Revisit If

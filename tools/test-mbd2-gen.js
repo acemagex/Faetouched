@@ -43,8 +43,15 @@ function write(file, content) {
 write(path.join(ASSETS, 'create', 'models', 'block', 'shaft.json'), JSON.stringify({ elements: [] }));
 write(path.join(ASSETS, 'faetouched', 'models', 'block', 'textured.json'), JSON.stringify({ textures: { all: 'faetouched:block/nope' } }));
 
+write(path.join(ASSETS, 'faetouched', 'geo', 'test.geo.json'), JSON.stringify({ 'minecraft:geometry': [] }));
+write(path.join(ASSETS, 'faetouched', 'textures', 'block', 'test.png'), 'not a real image: only its presence is checked');
+write(path.join(ASSETS, 'faetouched', 'animations', 'test.animation.json'), JSON.stringify({ animations: { idle: {}, work: {} } }));
+
 const BASE_CTX = {
-  ids: ['faetouched:test_machine', 'faetouched:test_single', 'minecraft:redstone_blocks', 'create:test_machine'],
+  ids: ['faetouched:test_machine', 'faetouched:test_single', 'faetouched:test_multi', 'minecraft:redstone_blocks', 'create:test_machine', 'minecraft:stick'],
+  blocks: ['minecraft:stone', 'minecraft:barrel', 'minecraft:glass'],
+  blockTags: ['minecraft:planks'],
+  fluids: ['minecraft:water'],
   tags: ['faetouched:gases'],
   namespaces: ['faetouched', 'create', 'mbd2'],
   packNamespaces: ['faetouched', 'kubejs'],
@@ -91,6 +98,40 @@ function minimalSm() {
       machineSettings: { hasUI: false, traitDefinitions: [] },
       recipeLogicSettings: { _enable: false },
       partSettings: { _enable: false },
+    },
+  };
+}
+
+const gecko = () => ({
+  type: 'geckolib_model',
+  data: {
+    modelPath: 'faetouched:geo/test.geo.json', texturePath: 'faetouched:textures/block/test.png',
+    animationPath: 'faetouched:animations/test.animation.json', scaleWidth: { f: 1.5 }, scheduleStateAnimation: true,
+    _additional: [{ name: 'formed', stages: [{ isWait: true, additionalTicks: 5 }, { animationName: 'idle', loopType: 'LOOP' }] }],
+  },
+});
+
+// A structure 3 wide (x), 2 high (y) and 2 deep (z), no two sides alike, whose upper layer repeats.
+function minimalMb() {
+  return {
+    kind: 'multiblock',
+    name: 'test_multi',
+    definition: {
+      id: 'faetouched:test_multi',
+      stateMachine: { root: { name: 'base', children: [{ name: 'formed', children: [], renderer: { _enable: true, value: gecko() } }],
+        renderer: { _enable: true, value: { type: 'json_model', data: { modelLocation: 'create:block/shaft' } } } } },
+      machineSettings: { hasUI: false, traitDefinitions: [] },
+      recipeLogicSettings: { _enable: false },
+      partSettings: { _enable: false },
+    },
+    predicates: {
+      casing: { type: 'blocks', blocks: ['minecraft:stone'] },
+      port: { type: 'partial_state', block: 'minecraft:barrel', requirements: [{ property: 'facing', value: 'up' }], minCount: 1, maxCount: 2 },
+    },
+    pattern: {
+      layers: [['S@.', 'SSP'], ['S S', 'P.S']],
+      repeats: [[1, 1], [1, 4]],
+      key: { S: ['casing', 'port'], P: 'port' },
     },
   };
 }
@@ -271,11 +312,13 @@ test('minimal .sm: written to machine/ with the single machine envelope', () => 
 
 const cm = mutate => { const s = minimalCm(); mutate(s.definition, s); return s; };
 const sm = mutate => { const s = minimalSm(); mutate(s.definition, s); return s; };
+const mb = mutate => { const s = minimalMb(); mutate(s, s.definition); return { 'test_multi.json': s }; };
+const geo = mutate => mb((s, d) => { mutate(d.stateMachine.root.children[0].renderer.value.data); });
 const fluid = d => d.machineSettings.traitDefinitions[1];
 const CASES = [
   ['SPEC_JSON', { 'test_machine.json': '{ "kind": "create_machine", ' }],
   ['SPEC_SHAPE', { 'test_machine.json': cm((d, s) => { s.notes = 'x'; }) }],
-  ['SPEC_KIND', { 'test_machine.json': cm((d, s) => { s.kind = 'multiblock'; }) }],
+  ['SPEC_KIND', { 'test_machine.json': cm((d, s) => { s.kind = 'recipe_type'; }) }],
   ['SPEC_NAME', { 'test_machine.json': cm((d, s) => { s.name = 'other'; }) }],
   ['TYPE_NUMBER', { 'test_machine.json': cm(d => { d.itemProperties.customValue = 0.5; }) }],
   ['TYPE_NULL', { 'test_machine.json': cm(d => { d.itemProperties.customValue = null; }) }],
@@ -313,8 +356,69 @@ const CASES = [
   ['ROTATION_INCONSISTENT', { 'test_machine.json': cm(d => { d.blockProperties.rotationState = 'ALL'; d.kineticMachineSettings.frontRotation = 'UP'; }) }],
   ['KIND_MISMATCH', { 'test_machine.json': cm((d, s) => { s.kind = 'machine'; }) }],
 ];
+CASES.push(
+  ['STATE_FORMED_MISSING', mb((s, d) => { d.stateMachine.root.children = []; })],
+  ['PATTERN_SHAPE', mb(s => { s.pattern.layers[1][0] = 'S S '; })],
+  ['PATTERN_CONTROLLER', mb(s => { s.pattern.layers[0][0] = 'SS.'; })],
+  ['PATTERN_SYMBOL', mb(s => { s.pattern.layers[1][0] = 'S?S'; })],
+  ['PATTERN_REPEAT', mb(s => { s.pattern.repeats = [[1, 1]]; })],
+  ['PREDICATE_NAME', mb(s => { s.predicates['Big Port'] = s.predicates.port; delete s.predicates.port; s.pattern.key = { S: ['casing', 'Big Port'], P: 'Big Port' }; })],
+  ['PREDICATE_TYPE', mb(s => { s.predicates.casing.type = 'block'; })],
+  ['PREDICATE_KEY', mb(s => { s.predicates.casing.min = 3; })],
+  ['PREDICATE_COUNT', mb(s => { s.predicates.port.minCount = 3; })],
+  ['BLOCK_UNCONFIRMED', mb(s => { s.predicates.casing.blocks = ['minecraft:stick']; })],
+  ['GECKO_KEY', geo(d => { d.animations = []; })],
+  ['GECKO_PATH', geo(d => { d.modelPath = 'faetouched:test'; })],
+  ['GECKO_NOT_FOUND', geo(d => { d.texturePath = 'faetouched:textures/block/none.png'; })],
+  ['GECKO_FILE', geo(d => { d.modelPath = 'faetouched:geo/not_a_model.json'; })],
+  ['GECKO_ANIMATION', geo(d => { d._additional[0].stages[1].animationName = 'idel'; })],
+);
+write(path.join(ASSETS, 'faetouched', 'geo', 'not_a_model.json'), '{}');
 // Extra variants of rules that guard more than one place.
 const VARIANTS = [
+  ['PATTERN_SHAPE', 'no pattern at all', mb(s => { delete s.pattern; })],
+  ['PATTERN_SHAPE', 'layers of different depth', mb(s => { s.pattern.layers[1].push('S S'); })],
+  ['PATTERN_CONTROLLER', 'two controllers', mb(s => { s.pattern.layers[1][0] = 'S@S'; })],
+  ['PATTERN_SYMBOL', 'a key entry no layer uses', mb(s => { s.pattern.key.X = 'casing'; })],
+  ['PATTERN_SYMBOL', 'a key entry naming no predicate that exists', mb(s => { s.pattern.key.S = ['casing', 'port', 'prot']; })],
+  ['PATTERN_SYMBOL', 'a predicate no symbol uses', mb(s => { s.predicates.spare = { type: 'blocks', blocks: ['minecraft:glass'] }; })],
+  ['PATTERN_SYMBOL', 'a reserved symbol redefined', mb(s => { s.pattern.key['.'] = 'casing'; })],
+  ['PATTERN_REPEAT', 'the controller\'s own layer repeats', mb(s => { s.pattern.repeats[0] = [1, 2]; })],
+  ['PATTERN_REPEAT', 'max below min', mb(s => { s.pattern.repeats[1] = [3, 2]; })],
+  ['PATTERN_REPEAT', 'counted along the layer axis', mb(s => { s.pattern.layerAxis = 'X'; })],
+  ['ENUM_VALUE', 'a lowercase layer axis', mb(s => { s.pattern.layerAxis = 'y'; })],
+  ['ENUM_VALUE', 'a predicate\'s io', mb(s => { s.predicates.port.io = 'input'; })],
+  ['ENUM_VALUE', 'an animation stage\'s loop type', geo(d => { d._additional[0].stages[1].loopType = 'loop'; })],
+  ['KEY_TYPE', 'a renderer scale written as an integer', geo(d => { d.scaleHeight = 2; })],
+  ['PREDICATE_COUNT', 'more must-be cells than maxCount', mb(s => { s.predicates.port.maxCount = 1; })],
+  ['PREDICATE_COUNT', 'minCount above maxCount', mb(s => { s.predicates.casing.minCount = 3; s.predicates.casing.maxCount = 2; })],
+  ['PREDICATE_COUNT', 'a layer count alone, which MBD2 never reads', mb(s => { s.predicates.casing.maxLayerCount = 2; })],
+  ['PREDICATE_KEY', 'an empty block list', mb(s => { s.predicates.casing.blocks = []; })],
+  ['PREDICATE_KEY', 'a property value that is no string', mb(s => { s.predicates.port.requirements[0].value = true; })],
+  ['BLOCK_UNCONFIRMED', 'a block state', mb(s => { s.predicates.casing = { type: 'blockstates', states: [{ Name: 'minecraft:stnoe' }] }; })],
+  ['BLOCK_UNCONFIRMED', 'a fluid', mb(s => { s.predicates.casing = { type: 'fluids', fluids: ['minecraft:stone'] }; })],
+  ['TAG_UNCONFIRMED', 'a block\'s id as a predicate\'s tag', mb(s => { s.predicates.casing = { type: 'tags', tags: ['minecraft:stone'] }; })],
+  ['TAG_UNCONFIRMED', 'a tag that holds no blocks', mb(s => { s.predicates.casing = { type: 'tags', tags: ['faetouched:gases'] }; })],
+  ['TAG_UNCONFIRMED', 'a predicate\'s tag', mb(s => { s.predicates.casing = { type: 'tags', tags: ['minecraft:no_tag'] }; })],
+  ['TAG_FORMAT', 'a predicate\'s tag with #', mb(s => { s.predicates.casing = { type: 'tags', tags: ['#faetouched:gases'] }; })],
+  ['GECKO_ANIMATION', 'state animations with no animation named like a state', geo(d => { d._additional[0].name = 'frmed'; })],
+  ['GECKO_ANIMATION', 'a stage key that is not read', geo(d => { d._additional[0].stages[0] = { isWait: true, ticks: 5 }; })],
+  ['GECKO_ANIMATION', 'a state animation named after a state another renderer draws', geo(d => { d._additional[0].name = 'base'; })],
+  ['RENDERER_UNSUPPORTED', 'a GeckoLib rotationRenderer, which would be drawn a quarter turn off', { 'test_machine.json': cm(d => { d.stateMachine.root.rotationRenderer.value = gecko(); delete d.stateMachine.root.rotationRenderer.value.data.scheduleStateAnimation; }) }],
+  ['ROTATION_INCONSISTENT', 'a multiblock whose controller could face up', mb((s, d) => { d.blockProperties = { rotationState: 'ALL' }; })],
+  ['TOGGLE_NO_ENABLE', 'catalyst candidates', mb((s, d) => { d.multiblockSettings = { catalyst: { _enable: true, candidates: { value: ['minecraft:stone'] } } }; })],
+  ['BLOCK_UNCONFIRMED', 'a catalyst candidate', mb((s, d) => { d.multiblockSettings = { catalyst: { _enable: true, candidates: { _enable: true, value: ['minecraft:stick'] } } }; })],
+  ['PREDICATE_TYPE', 'a name every JavaScript object has', mb(s => { s.predicates.casing.type = 'constructor'; })],
+  ['PREDICATE_KEY', 'lowercase properties in a block state', mb(s => { s.predicates.casing = { type: 'blockstates', states: [{ Name: 'minecraft:barrel', properties: { open: 'true' } }] }; })],
+  ['PREDICATE_COUNT', 'more in a layer than it has room for', mb(s => { s.predicates.port.minLayerCount = 9; s.pattern.key.S = 'casing'; s.pattern.layers[1][1] = '..S'; })],
+  ['PREDICATE_COUNT', 'minLayerCount above maxLayerCount', mb(s => { Object.assign(s.predicates.casing, { maxCount: 90, minLayerCount: 2, maxLayerCount: 1 }); })],
+  ['PREDICATE_COUNT', 'fewer in a layer than only it can fill', mb(s => { s.pattern.key.S = 'casing'; Object.assign(s.predicates.casing, { maxCount: 90, maxLayerCount: 1 }); s.pattern.layers = [['S@.', '. P'], ['S S', 'P..']]; })],
+  ['PATTERN_GREEDY', 'a hollow drawn with spaces under a roof of the same casing', mb(s => { s.predicates.port.maxCount = 9; s.pattern.layers = [['S@S', 'SSP'], ['S S', 'SPS'], ['SSS', 'SPS']]; s.pattern.repeats = [[1, 1], [1, 4], [1, 1]]; })],
+  ['PATTERN_GREEDY', 'two layers whose casings share one block', mb(s => { s.predicates.port.maxCount = 9; s.predicates.roof = { type: 'blocks', blocks: ['minecraft:glass', 'minecraft:stone'] }; s.pattern.key.R = 'roof'; s.pattern.layers = [['S@S', 'SSP'], ['SSS', 'SPS'], ['RRR', 'RPR']]; s.pattern.repeats = [[1, 1], [1, 4], [1, 1]]; })],
+  ['GECKO_ANIMATION', 'an animation without stages', geo(d => { d._additional.push({ name: 'x', stages: [] }); })],
+  ['SPEC_SHAPE', 'a pattern on a single machine', { 'test_single.json': sm((d, s) => { s.pattern = {}; }) }],
+  ['KIND_MISMATCH', 'multiblockSettings on a single machine', { 'test_single.json': sm(d => { d.multiblockSettings = { showUIOnlyFormed: true }; }) }],
+  ['TYPE_WRAPPER', 'an int_array holding a fraction', { 'test_single.json': sm(d => { d.itemProperties = { x: { int_array: [1, 1.5] } }; }) }],
   ['ENUM_VALUE', 'an IO name in capabilityIO', { 'test_machine.json': cm(d => { fluid(d).capabilityIO.topIO = 'import'; }) }],
   ['ENUM_VALUE', 'an IO name in autoIO', { 'test_machine.json': cm(d => { fluid(d).autoIO = { _enable: true, frontIO: 'OUTPUT' }; }) }],
   ['ENUM_VALUE', 'rarity', { 'test_machine.json': cm(d => { d.itemProperties.rarity = 'RARE'; }) }],
@@ -324,8 +428,8 @@ const VARIANTS = [
   ['FORBIDDEN_KEY', 'proxyControllerCapabilities', { 'test_machine.json': cm(d => { d.proxyControllerCapabilities = []; }) }],
 ];
 
-test('the minimal .cm and .sm pass validation with no errors', () => {
-  const root = caseRoot('valid', { 'test_machine.json': minimalCm(), 'test_single.json': minimalSm() });
+test('the minimal .cm, .sm and .mb pass validation with no errors', () => {
+  const root = caseRoot('valid', { 'test_machine.json': minimalCm(), 'test_single.json': minimalSm(), 'test_multi.json': minimalMb() });
   assert.deepStrictEqual(codesFor(root), []);
 });
 
@@ -430,6 +534,93 @@ test('rule SPEC_GATE: a gate outside minecraft/ or not a path is refused', () =>
     const root = caseRoot('SPEC_GATE', { 'test_single.json': Object.assign(minimalSm(), { gate }) });
     assert.deepStrictEqual(codesFor(root), ['SPEC_GATE'], `gate ${JSON.stringify(gate)}`);
   }
+});
+
+// ---------------------------------------------------------------- multiblocks
+
+// Reads a written .mb as Multiblocked2's own loader does (MultiblockMachineProject.deserializeBlockPlaceholders, 21.1.3):
+// cell i is [i / (y * z)][(i / z) % y][i % z], and each holder's predicate paths are followed to their files.
+function loadMb(root, rel) {
+  const mc = path.join(root, 'minecraft');
+  const data = g.child(g.decode(fs.readFileSync(path.join(mc, ...rel.split('/')))).node, 'data');
+  const ph = g.child(data, 'placeholders');
+  assert.strictEqual(g.child(ph, 'pattern').type, TAG.INT_ARRAY, 'getIntArray reads nothing from a list');
+  assert.strictEqual(g.child(data, 'aisle_repetitions').type, TAG.INT_ARRAY);
+  const p = g.toPlain(ph);
+  const cells = {};
+  p.pattern.int_array.forEach((h, i) => {
+    const holder = p.holders[h];
+    assert.strictEqual(holder.facing, 'north');
+    const tests = holder.predicates.map(s => {
+      const m = /^([a-zA-Z0-9-_]+)\((.+)\)$/.exec(s); // LDLib2's IResourcePath.PATH_WITH_TYPE_PATTERN
+      assert.ok(m, s);
+      if (m[1] === 'built-in') return m[2];
+      assert.ok(m[1] === 'file' && m[2].startsWith('./') && m[2].endsWith('.predicate.nbt'), s);
+      const file = g.toPlain(g.decode(fs.readFileSync(path.join(mc, ...m[2].slice(2).split('/')))).node);
+      assert.strictEqual(file.type, 'predicate');
+      return file.data;
+    });
+    cells[[Math.floor(i / (p.y * p.z)), Math.floor(i / p.z) % p.y, i % p.z]] = holder.isController.b ? '@' : tests;
+  });
+  return { size: [p.x, p.y, p.z], cells, axis: g.toPlain(g.child(data, 'layer_axis')), repeats: g.toPlain(g.child(data, 'aisle_repetitions')).int_array, meta: g.toPlain(g.child(g.decode(fs.readFileSync(path.join(mc, ...rel.split('/')))).node, 'meta')) };
+}
+
+test('minimal .mb: read back the way MBD2 reads it, every cell holds what the drawing shows', () => {
+  const spec = minimalMb();
+  const root = caseRoot('minimal-mb', { 'test_multi.json': spec });
+  const r = run(root, []);
+  assert.strictEqual(r.code, 0, r.out.join('\n'));
+  const m = loadMb(root, 'ldlib2/assets/mbd2/multiblock/test_multi.mb');
+  assert.deepStrictEqual(m.meta, { suffix: '.mb', version: '1.0', name: 'multiblock_machine_project' });
+  assert.deepStrictEqual(m.size, [3, 2, 2]);
+  assert.strictEqual(m.axis, 'Y');
+  assert.deepStrictEqual(m.repeats, [1, 1, 1, 4]);
+  const { casing, port } = spec.predicates;
+  const S = [casing, port], P = [port], A = ['built-in:air'], O = ['built-in:any'];
+  // [x (west to east), y (up), z (north to south)], read off the drawing by hand.
+  assert.deepStrictEqual(m.cells, {
+    '0,0,0': S, '1,0,0': '@', '2,0,0': A, '0,0,1': S, '1,0,1': S, '2,0,1': P,
+    '0,1,0': S, '1,1,0': O, '2,1,0': S, '0,1,1': P, '1,1,1': A, '2,1,1': S,
+  });
+  assert.strictEqual(run(root, ['--check']).code, 0);
+});
+
+test('multiblock: a hollow drawn with air makes the same roof legal, and a counted block in both slices is warned about', () => {
+  const spec = minimalMb();
+  spec.pattern.layers = [['S@S', 'SSP'], ['S.S', 'SPS'], ['SSS', 'SPS']];
+  spec.pattern.repeats = [[1, 1], [1, 4], [1, 1]];
+  spec.predicates.port.maxCount = 9;
+  const check = s => g.validateAll(g.makeContext(Object.assign({}, BASE_CTX, { root: caseRoot('greedy-ok', { 'test_multi.json': s }) })));
+  let r = check(spec);
+  assert.deepStrictEqual(r.errors.map(e => e.code), []);
+  assert.ok(r.warnings.some(w => w.includes('port is counted')), r.warnings.join('\n'));
+  spec.pattern.repeats[1] = [2, 2];
+  r = check(spec);
+  assert.ok(!r.warnings.some(w => w.includes('is counted')), 'a fixed height tries no extra repeat');
+});
+
+test('multiblock: --check reports a changed predicate file, which would change the structure unseen', () => {
+  const root = caseRoot('check-mb', { 'test_multi.json': minimalMb() });
+  assert.strictEqual(run(root, []).code, 0);
+  const file = path.join(root, 'minecraft', 'ldlib2', 'assets', 'mbd2', 'predicate', 'test_multi', 'casing.predicate.nbt');
+  fs.writeFileSync(file, g.encode(g.toNode({ data: { type: 'blocks', blocks: ['minecraft:glass'] }, type: 'predicate' }), ''));
+  const r = run(root, ['--check']);
+  assert.strictEqual(r.code, 1);
+  assert.ok(r.out.some(l => l.startsWith('DIFFERS') && l.includes('casing.predicate.nbt')), r.out.join('\n'));
+  assert.strictEqual(run(root, []).code, 0, 'a rerun restores it');
+});
+
+test('geckolib_model: the data is written flat under data with the types LDLib2 reads', () => {
+  const root = caseRoot('minimal-mb', { 'test_multi.json': minimalMb() });
+  assert.strictEqual(run(root, []).code, 0);
+  let n = g.decode(fs.readFileSync(path.join(root, 'minecraft', 'ldlib2', 'assets', 'mbd2', 'multiblock', 'test_multi.mb'))).node;
+  for (const k of ['data', 'definition', 'stateMachine', 'root', 'children']) n = g.child(n, k);
+  const v = g.child(g.child(n.value[0], 'renderer'), 'value');
+  const data = g.child(v, 'data');
+  assert.strictEqual(g.child(v, 'type').value, 'geckolib_model');
+  assert.strictEqual(g.child(data, 'scaleWidth').type, TAG.FLOAT);
+  assert.strictEqual(g.child(data, 'scheduleStateAnimation').type, TAG.BYTE);
+  assert.strictEqual(g.child(data, '_additional').elemType, TAG.COMPOUND);
 });
 
 // ---------------------------------------------------------------- the editor's file and the real jars
