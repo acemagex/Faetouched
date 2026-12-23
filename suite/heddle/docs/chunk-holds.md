@@ -31,7 +31,7 @@ void start(ServerLevel s) {
 
 @Override public void onLoad() {
     super.onLoad();
-    if (running && level instanceof ServerLevel s) workOut(s);       // after a restart too: this confirms the saved hold
+    if (level instanceof ServerLevel s) look(s);     // after a restart too: this confirms the saved hold
 }
 
 // from the block's tick(), and whenever somebody looks at it or touches it
@@ -64,7 +64,7 @@ void lookLater(ServerLevel s) {
 }
 ```
 
-- **A held place must look at itself now and then,** as the scheduled tick above does. It never unloads, so `onLoad` does not come again, and nobody is near: without it a finished place is held for good, and takes the room of one that still runs.
+- **A held place must look at itself now and then,** as the scheduled tick above does. It never unloads, so `onLoad` does not come again, and nobody is near: without it a finished place is held for good, and takes the room of one that still runs. `onLoad` asks for that tick again, since a block that was moved or placed with its data comes without one; where there is one already, the second is ignored.
 - **One hold per service and block.** `request` answers at once: `HELD`, or `FROZEN` with `hold.why()`, a line for the player. Heddle tells players nothing itself; the mod that owns the place does. The chunks are kept from the end of that tick on.
 - **Asking again** is always allowed. It keeps the place in line and its clock, and changes only the margin and the player.
 - **The player** is whoever built or started it, and the hold counts under their cap. Leave it empty when nobody is known: then only the server's cap applies.

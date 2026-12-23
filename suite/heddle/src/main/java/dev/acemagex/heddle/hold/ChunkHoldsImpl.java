@@ -128,8 +128,12 @@ public final class ChunkHoldsImpl implements ChunkHolds {
         final HoldFile f = file(server);
         final HoldBook.Key key = key(r.service(), r.level(), r.at());
         final long now = time(server);
-        final HoldBook.Hold h = f.book.request(key, Math.min(r.margin(), MOST_MARGIN), r.player(), caps, now);
-        touched(f);
+        final int margin = Math.min(r.margin(), MOST_MARGIN);
+        final HoldBook.Hold was = f.book.get(key);
+        // a place asks again and again while it runs: that alone gives nobody more or less room
+        final boolean same = was != null && was.margin == margin && was.player.equals(r.player());
+        final HoldBook.Hold h = f.book.request(key, margin, r.player(), caps, now);
+        if (!same) touched(f);
         return h.view(caps, now);
     }
 
@@ -244,9 +248,9 @@ public final class ChunkHoldsImpl implements ChunkHolds {
         return level != null && level.getChunkSource().getChunkNow(c.x, c.z) != null;
     }
 
-    /** Whether the game ticks this chunk as it does with somebody near: loaded is not enough, at the edge of what is or in a level at rest. */
+    /** Whether the game ticks this chunk's blocks: loaded is not enough, at the edge of what is or in a level at rest. */
     private static boolean ticked(@Nullable final ServerLevel level, final ChunkPos c) {
-        return loaded(level, c) && level.shouldTickBlocksAt(c.toLong()) && awake(level);
+        return level != null && level.getChunkSource().isPositionTicking(c.toLong()) && awake(level);
     }
 
     /** Whether the level's block entities tick for certain: with nobody in it and nothing forced they stop after a while, and none can ask then. */
