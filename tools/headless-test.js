@@ -1054,7 +1054,7 @@ function findClientProcesses(processes, instancePaths) {
 // Java processes with their command lines. On Windows through PowerShell's Get-CimInstance (tasklist can't show them).
 function listJavaProcesses() {
   if (process.platform === 'win32') {
-    const script = "Get-CimInstance Win32_Process -Filter \"Name='java.exe' OR Name='javaw.exe'\" | Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress";
+    const script = slots.PS_UTF8 + "Get-CimInstance Win32_Process -Filter \"Name='java.exe' OR Name='javaw.exe'\" | Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress";
     const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`Get-CimInstance failed (exit ${r.status}): ${(r.stderr || '').trim().slice(0, 200)}`);
     const text = (r.stdout || '').trim();

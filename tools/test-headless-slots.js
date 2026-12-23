@@ -6,7 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const s = require('./headless-slots.js');
 
 let passed = 0;
@@ -689,6 +689,54 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
     s.writeSettings(d, 1);
     return d;
   };
+
+  await test('a waiter survives process lists that cannot be read, and gives up at the fifth in a row', async () => {
+    const bad = (m, times) => {
+      const good = m.deps.processes;
+      let n = 0;
+      m.deps.processes = () => { if (times(++n)) throw new Error('Bad control character in string literal in JSON'); return good(); };
+      return () => n;
+    };
+    // Four bad lists, a good one (the slot is held), then at the slot's end four bad ones again.
+    for (const take of [bareRun, wholeRun]) {
+      const m = machine([other(4242)]);
+      s.BARE_SLOTS.forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 0 }));
+      const count = bad(m, (n) => n <= 4 || (n > 5 && n <= 9));
+      m.steps[8] = (x) => { s.BARE_SLOTS.forEach((n) => fs.rmSync(s.lockFile(x.scratch, n), { force: true })); };
+      if (take === bareRun) {
+        (await take(m)).release();
+        assert.deepStrictEqual([m.clock.sleeps, count()], [12, 10]);
+      } else {
+        (await take(m)).release();
+        assert.ok(count() >= 10);
+      }
+    }
+    const five = machine();
+    bad(five, () => true);
+    await assert.rejects(bareRun(five), /Bad control character/);
+    assert.strictEqual(five.clock.sleeps, s.LIST_TRIES - 1);
+    assert.deepStrictEqual(fs.readdirSync(path.join(five.scratch, 'slots', 'queue')), [], 'its ticket is gone');
+    const once = machine();
+    bad(once, () => true);
+    await assert.rejects(s.acquireSlot({ scratch: once.scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 1 }, once.deps), /Bad control character/);
+    assert.strictEqual(once.clock.sleeps, 0);
+  });
+
+  // The text is made inside PowerShell from its numbers. A real process with such a command line would end the wait of
+  // every older copy of the tool on this machine (it did, 2026-12-23: about 20 runs).
+  if (process.platform === 'win32') {
+    await test('PowerShell hands over arrows, bullets, section signs, curly quotes and accents unbroken', async () => {
+      const codes = [0x2192, 0x2022, 0xa7, 0x201c, 0x201d, 0x2019, 0xe9];
+      // The old encoding first: a console keeps the UTF-8 an earlier call set, which would hide a missing one.
+      const script = `[Console]::OutputEncoding = [Text.Encoding]::GetEncoding(437); ${s.PS_UTF8}[pscustomobject]@{ CommandLine = -join [char[]](${codes.join(',')}) } | ConvertTo-Json -Compress`;
+      const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8' });
+      assert.deepStrictEqual([...JSON.parse(r.stdout).CommandLine].map((c) => c.codePointAt(0)), codes);
+      for (const file of ['headless-slots.js', 'headless-test.js', 'mods-restart.js']) {
+        const lines = fs.readFileSync(path.join(__dirname, file), 'utf8').split('\n').filter((l) => /Get-CimInstance Win32_Process.*ConvertTo-Json/.test(l));
+        assert.ok(lines.length === 1 && /PS_UTF8|UTF8Encoding/.test(lines[0]), `${file} lists the processes without UTF-8`);
+      }
+    });
+  }
 
   await test('the race for the two bare slots: never two processes in one (three rounds)', async () => {
     for (let round = 0; round < 3; round++) {

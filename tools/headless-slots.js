@@ -115,9 +115,12 @@ function slotNames(kind, settings) {
 
 // Every process with its parent, command line and the memory it holds ({ pid, ppid, name, cmd, memGb }, memGb from the
 // working set): all of them, since a chain of parents may pass through any shell. Throws if they can't be listed.
+// UTF-8, since PowerShell's own encoding turns an arrow or a curly quote in anyone's command line into a control
+// character or a bare quote, and the JSON can't be read (2026-12-23: it ended waits of hours).
+const PS_UTF8 = '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; ';
 function listProcesses() {
   if (process.platform === 'win32') {
-    const script = "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
+    const script = PS_UTF8 + "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
     const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`Get-CimInstance failed (exit ${r.status}): ${(r.stderr || '').trim().slice(0, 200)}`);
     const text = (r.stdout || '').trim();
@@ -525,6 +528,26 @@ function olderTicket(scratch, kind, ticket, alive, skip = () => false) {
   });
 }
 
+// The process list for a waiter: null when it can't be had just now, so that one bad list doesn't end a wait of hours.
+// The fifth in a row does, and so does the only one of a call that won't wait.
+const LIST_TRIES = 5;
+function steadyList(processes, log, waits) {
+  let bad = 0;
+  return () => {
+    try {
+      const list = processes();
+      bad = 0;
+      return list;
+    } catch (e) {
+      bad++;
+      if (!waits || bad >= LIST_TRIES) throw e;
+      log(`note: the list of processes could not be read (${e.message}); next try at the next look (${bad} of ${LIST_TRIES})`);
+      return null;
+    }
+  };
+}
+const NO_LIST = { why: 'the list of processes could not be read' };
+
 // A file that can't be read just now means a full look, not an error.
 function orLook(plain) {
   try {
@@ -576,13 +599,14 @@ function* slotSteps(opts, want, deps) {
   const alive = deps.alive || pidAlive;
   const least = want.place ? 0 : reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb); // a place has more to look at than memory
   let full = null; // the last look with a process list: { at, why, behindWhole }
+  const listed = steadyList(processes, log, waitMs > 0);
   try {
     for (;;) {
       const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && !deps.noQueue
         && (!want.place || fs.existsSync(ticketFile)) // one that stood aside looks each time, to be back in the queue at once
         && (freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole })));
       const listedAt = Date.now(); // files written after this may belong to processes the list misses
-      const procs = still ? null : processes();
+      const procs = still ? null : listed();
       const attempt = () => {
         const locks = liveLocks(scratch, procs, log, listedAt);
         if (want.place) {
@@ -615,12 +639,12 @@ function* slotSteps(opts, want, deps) {
       };
       let got;
       try {
-        got = still ? full : deps.noMutex ? attempt() : withMutex(scratch, attempt, { now });
+        got = still ? full : !procs ? NO_LIST : deps.noMutex ? attempt() : withMutex(scratch, attempt, { now });
       } catch (e) {
         if (e.code !== 'EEXIST') throw e;
         got = { why: 'another run took the slot at the same moment' };
       }
-      if (!still) full = { at: now(), why: got.why, behindWhole: got.behindWhole };
+      if (procs) full = { at: now(), why: got.why, behindWhole: got.behindWhole };
       if (got.slot) {
         const server = slotServer(scratch, got.slot);
         const file = lockFile(scratch, got.slot);
@@ -843,12 +867,13 @@ async function acquireAll(opts, want, deps = {}) {
     const plainly = () => (olderTicket(scratch, 'whole', ticket, alive) || turnStanding(scratch, alive, { but: id }))
       && !names.some((n) => (readLock(lockFile(scratch, n)) || {}).whole === id);
     let full = null;
+    const listed = steadyList(processes, log, waitMs > 0);
     for (;;) {
       const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && orLook(plainly);
       const listedAt = Date.now();
-      const procs = still ? null : processes();
-      const got = still ? full : withMutex(scratch, () => attempt(procs, listedAt), { now });
-      if (!still) full = { at: now(), why: got.why };
+      const procs = still ? null : listed();
+      const got = still ? full : !procs ? NO_LIST : withMutex(scratch, () => attempt(procs, listedAt), { now });
+      if (procs) full = { at: now(), why: got.why };
       if (got.since) {
         held = true;
         fs.rmSync(ticketFile, { force: true });
@@ -889,11 +914,12 @@ function* borrowSteps(opts, want, deps, id) {
     return turn.length > 0 && ((deps.freemem || (() => os.freemem() / 2 ** 30))() < least - 1e-9 || turn.every((l) => alive(l.borrower) || alive(l.serverPid)));
   };
   let full = null;
+  const listed = steadyList(deps.processes || listProcesses, log, waitMs > 0);
   for (;;) {
     const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && orLook(plainly);
     const listedAt = Date.now();
-    const procs = still ? null : (deps.processes || listProcesses)();
-    const got = still ? full : withMutex(scratch, () => {
+    const procs = still ? null : listed();
+    const got = still ? full : !procs ? NO_LIST : withMutex(scratch, () => {
       const locks = liveLocks(scratch, procs, log, listedAt);
       const turn = names.map((n) => locks.find((l) => l.slot === n)).filter((l) => l && l.whole === id);
       if (!turn.length) return { over: true };
@@ -912,7 +938,7 @@ function* borrowSteps(opts, want, deps, id) {
       fs.writeFileSync(lockFile(scratch, lock.slot), `${JSON.stringify(taken, null, 2)}\n`);
       return { lock: taken, mem };
     }, { now });
-    if (!still) full = { at: now(), why: got.why };
+    if (procs) full = { at: now(), why: got.why };
     if (got.over) return null;
     if (got.lock) {
       const file = lockFile(scratch, got.lock.slot);
@@ -1040,6 +1066,6 @@ function status(scratch, deps = {}) {
 
 module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
-  readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks,
+  readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8,
   describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };
