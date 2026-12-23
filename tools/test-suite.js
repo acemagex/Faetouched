@@ -1522,6 +1522,27 @@ test('sourceTree: suite/ without suite/spike/ and build output, equal once commi
   }
 });
 
+test('check --no-build takes the jars as built, and refuses missing, stale and unstamped ones', () => {
+  assert.strictEqual(s.parseArgs(['check', '--no-build']).noBuild, true);
+  assert.strictEqual(s.parseArgs(['check']).noBuild, undefined);
+  assert.throws(() => s.parseArgs(['build', '--no-build']), /unknown option --no-build/);
+  assert.throws(() => s.parseArgs(['check', '--no-build', '--java', 'x']), /--java/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-built-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'heddle', 'build', 'libs'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'heddle', 'gradle.properties'), 'mod_version=0.1.0\n');
+    const file = path.join(dir, 'heddle', 'build', 'libs', 'heddle-0.1.0.jar');
+    assert.throws(() => s.asBuilt(dir, 'abc', [HEDDLE]), /heddle-0\.1\.0\.jar is not built/);
+    fs.writeFileSync(file, modJar(HEDDLE, { stamp: 'old' }));
+    assert.throws(() => s.asBuilt(dir, 'abc', [HEDDLE]), /heddle-0\.1\.0\.jar was built from suite\/ tree old, and it is abc now/);
+    assert.throws(() => s.asBuilt(dir, null, [HEDDLE]), /no source stamp/);
+    fs.writeFileSync(file, modJar(HEDDLE, { stamp: 'abc' }));
+    assert.deepStrictEqual(s.asBuilt(dir, 'abc', [HEDDLE]).jars.map((j) => [j.mod.id, j.file, j.props.mod_version]), [['heddle', file, '0.1.0']]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('testpack suiteJarEntry refuses a missing jar, a ref without suite/ and a stale stamp', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-pack-'));
   try {
