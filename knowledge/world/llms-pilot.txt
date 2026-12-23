@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 311 canonical v2 docs (1882.3 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 311 canonical v2 docs (1883.3 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -78,7 +78,7 @@
 - `knowledge/world/creatures/candidates.md` (proposal, 5.9 KB): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
 - `knowledge/world/creatures/custom-mob-engineering.md` (reference, 7 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js] [used_by: 1]
 - `knowledge/world/creatures/guardians.md` (spec, 2.9 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules. [used_by: 1]
-- `knowledge/world/creatures/leshy-design.md` (spec, 6.4 KB): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
+- `knowledge/world/creatures/leshy-design.md` (spec, 7.4 KB): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
 - `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 5.4 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...] [used_by: 1]
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 4.9 KB): Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 
