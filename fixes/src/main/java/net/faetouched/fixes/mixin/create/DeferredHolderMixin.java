@@ -32,7 +32,8 @@ public abstract class DeferredHolderMixin<R, T extends R> {
     @Inject(method = "value()Ljava/lang/Object;", at = @At(value = "NEW", target = "java/lang/NullPointerException"),
             cancellable = true)
     private void faetouched_fixes$askOnceMore(CallbackInfoReturnable<Object> cir) {
-        Holder<R> found = HolderRescue.retry(this.key, this.getRegistry(), this.holder);
+        Holder<R> heldNow = this.holder;
+        Holder<R> found = HolderRescue.retry(this.key, this.getRegistry(), heldNow);
         if (found != null) {
             this.holder = found;
             cir.setReturnValue(found.value());

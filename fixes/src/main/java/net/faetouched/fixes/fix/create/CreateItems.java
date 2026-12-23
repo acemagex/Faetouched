@@ -34,6 +34,7 @@ public final class CreateItems {
     private static final String TAG = "create_item_rescue: ";
 
     private static volatile String lastCheck = "not run";
+    private static volatile List<ItemAudit.Listed> lastListed = List.of();
 
     private CreateItems() {
     }
@@ -41,6 +42,11 @@ public final class CreateItems {
     /** What the check found, for a record made after it. */
     static String lastCheck() {
         return lastCheck;
+    }
+
+    /** Whether the check looked this key up. */
+    static boolean wasListed(Object key) {
+        return lastListed.stream().anyMatch(item -> item.key() == key);
     }
 
     /** A repair that began and failed. The start must stop: a world opened without some items would lose them. */
@@ -57,6 +63,7 @@ public final class CreateItems {
             List<ItemAudit.Listed> listed = listed(registrate, Registries.ITEM);
             MappedRegistry<Item> registry = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
             List<ItemAudit.Missing> missing = missing(listed, registry);
+            lastListed = listed;
             lastCheck = missing.size() + " of " + listed.size() + " items missing";
             if (!missing.isEmpty()) {
                 record(missing, listed.size(), registry);
@@ -79,9 +86,9 @@ public final class CreateItems {
         for (String line : ItemAudit.report(missing, listed)) {
             FixesMixinPlugin.LOG.error(TAG + "{}", line);
         }
-        FixesMixinPlugin.LOG.error(TAG + "{} items in the registry, thread {}, Java {}, compact object headers {}",
+        FixesMixinPlugin.LOG.error(TAG + "{} items in the registry, thread {}, Java {}; Java options {}",
                 registry.size(), Thread.currentThread().getName(), Runtime.version(),
-                compactHeaders());
+                compilerOptions());
     }
 
     private static void rescue(List<ItemAudit.Missing> missing, List<ItemAudit.Listed> listed,
@@ -179,21 +186,14 @@ public final class CreateItems {
         return listed;
     }
 
-    static String compactHeaders() {
-        return compactHeaders(ManagementFactory.getRuntimeMXBean().getInputArguments());
+    /** The launch's -XX options, which hold every switch for the compiler and the object layout. */
+    static List<String> compilerOptions() {
+        return compilerOptions(ManagementFactory.getRuntimeMXBean().getInputArguments());
     }
 
-    /** "on" or "off" as the launch arguments say, else "not set". */
-    static String compactHeaders(List<String> jvmArguments) {
-        String state = "not set";
-        for (String argument : jvmArguments) {
-            if (argument.equals("-XX:+UseCompactObjectHeaders")) {
-                state = "on";
-            } else if (argument.equals("-XX:-UseCompactObjectHeaders")) {
-                state = "off";
-            }
-        }
-        return state;
+    static List<String> compilerOptions(List<String> jvmArguments) {
+        return jvmArguments.stream().filter(argument -> argument.startsWith("-XX:") && !argument.contains("Path="))
+                .toList();
     }
 
     @SuppressWarnings("unchecked")

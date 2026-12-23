@@ -52,6 +52,9 @@ public final class Faults {
     /** The same for the registry's second map by key, which is an IdentityHashMap: one array of keys and values. */
     private static <T> void misfile(Map<ResourceKey<T>, Object> infos, ResourceKey<T> key)
             throws ReflectiveOperationException {
+        if (infos.getClass() != IdentityHashMap.class) {
+            throw new IllegalStateException("not for the full pack: another mod replaced this map with " + infos.getClass());
+        }
         Unsafe unsafe = unsafe();
         long offset = unsafe.objectFieldOffset(IdentityHashMap.class.getDeclaredField("table"));
         Object info = infos.remove(key);

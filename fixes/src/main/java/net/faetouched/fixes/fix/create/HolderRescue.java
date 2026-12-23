@@ -31,13 +31,15 @@ public final class HolderRescue {
         if (found == null || !found.isBound()) {
             return null;
         }
+        // Before the first log line: another thread at work here may be gone after it.
+        Map<Thread, StackTraceElement[]> stacks = Thread.getAllStackTraces();
         FixesMixinPlugin.LOG.error(TAG + "{} was unbound to its own holder, but the registry has it. The holder's field "
-                + "reads {} now; key hash {}, the registry's key is {}, {} entries, thread {}, Java {}, compact object "
-                + "headers {}; the check before this: {}", key.location(), heldNow == null ? "empty" : "filled",
+                + "reads {} now; key hash {}, the registry's key is {}, {} entries, thread {}, Java {}; the check before "
+                + "this: {}, this entry {} its list; Java options {}", key.location(), heldNow == null ? "empty" : "filled",
                 Integer.toHexString(System.identityHashCode(key)), found.key() == key ? "the same" : "another",
-                registry.size(), Thread.currentThread().getName(), Runtime.version(), CreateItems.compactHeaders(),
-                CreateItems.lastCheck());
-        List<String> others = others(Thread.getAllStackTraces(), Thread.currentThread());
+                registry.size(), Thread.currentThread().getName(), Runtime.version(), CreateItems.lastCheck(),
+                CreateItems.wasListed(key) ? "on" : "not on", CreateItems.compilerOptions());
+        List<String> others = others(stacks, Thread.currentThread());
         if (others.isEmpty()) {
             FixesMixinPlugin.LOG.error(TAG + "no other thread is in registry or Create code at this moment");
         }

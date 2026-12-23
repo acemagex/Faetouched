@@ -52,10 +52,9 @@ class CreateItemsTest {
     }
 
     @Test
-    void compactHeadersAreReadFromTheLaunchArguments() {
-        assertEquals("not set", CreateItems.compactHeaders(List.of("-Xmx8G")));
-        assertEquals("on", CreateItems.compactHeaders(List.of("-Xmx8G", "-XX:+UseCompactObjectHeaders")));
-        assertEquals("off", CreateItems.compactHeaders(
-                List.of("-XX:+UseCompactObjectHeaders", "-XX:-UseCompactObjectHeaders")));
+    void onlyJavasOwnSwitchesAreRecorded() {
+        assertEquals(List.of("-XX:+UseCompactObjectHeaders", "-XX:-ReduceAllocationMerges"), CreateItems.compilerOptions(
+                List.of("-Xmx8G", "-XX:+UseCompactObjectHeaders", "-Dname=value", "-XX:HeapDumpPath=somewhere",
+                        "-XX:-ReduceAllocationMerges")));
     }
 }
