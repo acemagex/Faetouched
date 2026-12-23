@@ -1462,3 +1462,7 @@ faetouched:leshy_pace
 # B-220: the pack's own curio slot faetouched/curios/slots/feet.json (Curios 9.6.1 defines none for feet; Artifacts, now off, did). Both from curios-neoforge-9.6.1+1.21.1.jar: the icon is its texture assets/curios/textures/slot/empty_curio_slot.png, named as its own slot files name theirs (data/curios/curios/slots/belt.json: "curios:slot/empty_belt_slot"), and curios:tag is the validator that same file uses.
 curios:slot/empty_curio_slot
 curios:tag
+# FAC-1: the throwaway Multiblocked2 multiblock (mbd2/machines/multiblock_test.json) that proves tools/mbd2-gen.js's
+# .mb files load and form. It is registered only while the gate file minecraft/local/multiblock-test.json is open, inside
+# a headless run's --overlay. Remove with its spec once a real multiblock exists.
+faetouched:multiblock_test
