@@ -1,6 +1,7 @@
 package dev.acemagex.helve;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.surface.SurfaceMessages;
 import dev.acemagex.helve.surface.SurfaceService;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,7 @@ public final class Helve {
     private static final Logger LOG = LogUtils.getLogger();
 
     public Helve(final IEventBus modBus, final ModContainer container) {
+        HelveApi.install(SurfaceService.INSTANCE);
         modBus.addListener(RegisterPayloadHandlersEvent.class, SurfaceMessages::register);
         SurfaceService.INSTANCE.listen(NeoForge.EVENT_BUS);
         LOG.info("Helve {} loaded", container.getModInfo().getVersion());
