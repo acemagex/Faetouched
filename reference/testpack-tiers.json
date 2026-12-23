@@ -4,8 +4,8 @@
   "updated": "2026-12-23",
   "counts": {
     "light": 35,
-    "test": 126,
-    "full": 120
+    "test": 127,
+    "full": 119
   },
   "mods": {
     "addonslib": {
@@ -771,14 +771,6 @@
       ],
       "reason": "`test`: adds Dynamic Trees content."
     },
-    "dynamic_fps": {
-      "title": "Dynamic FPS",
-      "tier": "full",
-      "integrates": [
-        "cloth_config"
-      ],
-      "reason": "`full`: client only, with no blocks, items, fluids, entities or worldgen."
-    },
     "dynamictrees": {
       "title": "Dynamic Trees",
       "tier": "test",
@@ -1226,6 +1218,15 @@
         "kubejs"
       ],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, mobs, utility)."
+    },
+    "instinct": {
+      "title": "Instinct",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: runs the behaviour of the pack's own creatures (the Leshy) from data files and scripts."
     },
     "inventoryessentials": {
       "title": "Inventory Essentials",
