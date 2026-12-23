@@ -78,7 +78,10 @@ public final class PartRows {
         final ItemStack string = parts.find(outer, "slot_1/slot_0").orElse(ItemStack.EMPTY);
         if (!string.is(Items.STRING)) return "by its path there is " + string;
         string.setCount(64);
-        if (parts.find(outer, "slot_1/slot_0").orElse(ItemStack.EMPTY).getCount() != 2) return "what was given out could be changed";
+        if (!named(parts.all(outer)).equals(all)) return "what was found by its path could be changed";
+        for (final StackPart p : parts.all(outer)) p.stack().setCount(64);
+        for (final StackPart p : parts.of(outer)) p.stack().setCount(64);
+        if (!named(parts.all(outer)).equals(all)) return "what a list gave out could be changed";
         final List<String> self = named(parts.all(new ItemStack(Items.BARRIER)));
         if (!self.equals(List.of("stick=1 minecraft:stick"))) return "a stack in itself reads " + self;
         if (!parts.has(Items.BUNDLE) || parts.has(Items.STICK) || !parts.all(new ItemStack(Items.STICK)).isEmpty()) return "a stick has parts, or a bundle none";

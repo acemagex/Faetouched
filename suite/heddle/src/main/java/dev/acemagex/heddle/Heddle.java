@@ -266,7 +266,7 @@ public final class Heddle {
             NeoForge.EVENT_BUS.addListener(PlayerEvent.StartTracking.class, e -> {
                 if (e.getEntity() instanceof ServerPlayer p) carve.onStartTracking(p, e.getTarget());
             });
-            LOG.warn("Heddle: the test switch is on ({}): {}the test kinds heddle:test_low, heddle:test_high, heddle:test_timed, heddle:test_session, the timed input heddle:test_beat, the describer for minecraft:max_damage, the carving test, the block heddle:test_workpiece, the faces pick handler heddle:test_faces and the chunk hold service heddle:test_hold are registered (a test run only)",
+            LOG.warn("Heddle: the test switch is on ({}): {}the test kinds heddle:test_low, heddle:test_high, heddle:test_timed, heddle:test_session, the timed input heddle:test_beat, the describer for minecraft:max_damage, the carving test, the block heddle:test_workpiece, the faces pick handler heddle:test_faces, the chunk hold service heddle:test_hold and the part sources of minecraft:bundle and minecraft:barrier are registered (a test run only)",
                     dev.acemagex.heddle.api.TestSwitch.byProperty() ? "-D" + ServerConfig.TEST_PROPERTY + "=true" : dev.acemagex.heddle.api.TestSwitch.FILE + ", /heddle test",
                     dev.acemagex.heddle.api.TestSwitch.byProperty() ? "fake players may begin activities, and " : "");
         }

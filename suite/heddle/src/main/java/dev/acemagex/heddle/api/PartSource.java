@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * What is in the stacks of one item. Implemented by the mod whose item it is, registered with
  * {@link RegisterHeddleEvent#parts}. Asked whenever somebody wants to know, on both sides: read the stack's own components
- * and nothing else, and change nothing.
+ * and nothing else, and change nothing. A source that asks Heddle for parts while it answers is told there are none.
  *
  * <p>Since 0.24.0. Documentation: suite/heddle/docs/stack-parts.md.
  */

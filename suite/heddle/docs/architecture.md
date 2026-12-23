@@ -73,7 +73,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 | Status | Services |
 |---|---|
 | **Built (`0.2.0`–`0.24.0`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `TimeClock` + `TimeCurve`, `StackParts`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
-| **Planned (deferred to first caller)** | Rule-watch server-to-client service; station hold & station stint contract (Phase 4); assembled-tool sub-stack inspection (Phase 5); rooms & fields (when first profession needs them) |
+| **Planned (deferred to first caller)** | Rule-watch server-to-client service; station hold & station stint contract (Phase 4); rooms & fields (when first profession needs them) |
 
 ## Open Items
 

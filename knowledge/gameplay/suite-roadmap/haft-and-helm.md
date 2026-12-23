@@ -41,7 +41,7 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 Composite item rendering is the highest-cost piece (4–6 weeks, mostly rendering/art) and must **not** gate gameplay validation:
 
 1. **Wear slice (before Phase 4/5 drawing):** Implement physical wear states, symptoms, and the mending bench on **2–3 fixed existing tools** first. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
-2. **Phase 5 full assembly & composite drawing:** Roll out Heddle nested stacks, the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
+2. **Phase 5 full assembly & composite drawing:** Roll out the parts' storage in its own components (read through Heddle's stack parts), the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
 3. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
 
 ## Pending Spikes & Open Questions
