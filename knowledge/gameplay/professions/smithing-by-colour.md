@@ -4,7 +4,7 @@ summary: Design for smithing read by the metal's glow, in four hands-on steps at
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - suite/stint/docs/architecture.md
   - suite/anneal/docs/architecture.md
@@ -13,11 +13,12 @@ relates_to:
   - knowledge/gameplay/professions/vein-by-ear.md
   - knowledge/gameplay/suite-roadmap/haft-and-helm.md
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
+  - knowledge/gameplay/suite-roadmap/station-contract.md
 ---
 
 # Smithing by Colour
 
-A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
+A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
 
 **Every figure and sound here is a placeholder.** The forge hearth and the smith's anvil are built, with one test blade; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md). The bloomery, the quench and tempering are not built.
 
@@ -71,6 +72,10 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and tempers), **smith's anvil**, **quench trough**. Each holds its piece itself. The game's own anvil opens a menu on right-click, so it cannot be used.
 
+**Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack ([Station Contract](../suite-roadmap/station-contract.md)). At the hearth and the anvil a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
+
+**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The hearth of the first build is always lit and takes no fuel yet.
+
 Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
 
 ## What It Uses and What Is Missing
@@ -109,6 +114,5 @@ Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, a
 
 ## Questions for the Author
 
-1. **Does bog iron from the bloomery harden and temper, or only steel?** Default: iron goes through all four acts; steel later reaches a higher best.
-2. **What is the first real thing forged?** Default: a plain knife blade, for testing only.
-3. **Does a second player strike?** Default: not together, but anyone may take over a piece.
+1. **What is the first real thing forged?** Default: a plain knife blade, for testing only.
+2. **Does a second player strike?** Default: not together, but anyone may take over a piece.
