@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 323,
-  "total_kb": 2016.4,
+  "doc_count": 324,
+  "total_kb": 2020,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -984,8 +984,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 8537,
-      "kb": 8.3,
+      "bytes": 8560,
+      "kb": 8.4,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1546,8 +1546,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7018,
-      "kb": 6.9,
+      "bytes": 6967,
+      "kb": 6.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1603,8 +1603,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 5500,
-      "kb": 5.4,
+      "bytes": 5611,
+      "kb": 5.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4390,12 +4390,12 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.23.1), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.24.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4709,
-      "kb": 4.6,
+      "bytes": 4770,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -5517,12 +5517,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.23.1.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.24.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 11934,
-      "kb": 11.7,
+      "bytes": 12127,
+      "kb": 11.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5546,6 +5546,7 @@
         "suite/heddle/docs/rules-context.md",
         "suite/heddle/docs/scenes-props-and-drawings.md",
         "suite/heddle/docs/schemas.md",
+        "suite/heddle/docs/stack-parts.md",
         "suite/heddle/docs/sync.md",
         "suite/heddle/docs/targets.md",
         "suite/heddle/docs/testing.md",
@@ -5723,12 +5724,12 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.23.1), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.24.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4701,
-      "kb": 4.6,
+      "bytes": 4819,
+      "kb": 4.7,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -6017,6 +6018,26 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/heddle/docs/stack-parts.md": {
+      "id": "suite/heddle/docs/stack-parts.md",
+      "title": "Heddle Stack Parts",
+      "summary": "Reading what a stack is put together from: named stacks in a stack, answered by the item's own mod, read only.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 3233,
+      "kb": 3.2,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/parts/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/heddle/docs/sync.md": {
       "id": "suite/heddle/docs/sync.md",
       "title": "Heddle Sync Channels",
@@ -6066,8 +6087,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5043,
-      "kb": 4.9,
+      "bytes": 5072,
+      "kb": 5,
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
