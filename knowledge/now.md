@@ -27,4 +27,4 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 
 ## Open Maintenance Follow-Ups
 
-- Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR), `#45` (`task/B-228` Instinct 0.1.0 WIP paused mid-Step-1 with open NPE), and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).
+- Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR), and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).

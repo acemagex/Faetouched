@@ -44,7 +44,7 @@ Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, a
 
 ## 3. Parked & On-Hold Independent Proposals
 
-- **Instinct (Parked WIP — `#45` / `task/B-228` in `acemagex/Faetouched-archive`):** Hierarchical State Tree mob AI + terrain way-finding (slopes, 2–3 block ledges, leaps, boss area guardians, grab/gore moves) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). Full design archived in [archive/proposals/state-tree.md](../../archive/proposals/state-tree.md) (paused mid-Step-1 with an open NPE; port as a fresh PR when ready).
+- **Instinct (In progress — `#45`):** State-tree mob behaviour and terrain way-finding (slopes, 2–3 block ledges, leaps, boss areas, gore and grab) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). `suite/instinct` holds the mind without a game ([its docs](../../../suite/instinct/docs/index.md)); the rest follows the build order in [the design](../../archive/proposals/state-tree.md).
 - **Diegetic UI Library (On Hold — `knowledge/ideas.md`):** World-space crosshair panels, dials, and slots over Heddle `Scenes`/picking as a standalone library mod; initial survey and proposal scheduled post-reset.
 
 ## 4. Explicitly Retired / Shelved Concepts (Not Planned)

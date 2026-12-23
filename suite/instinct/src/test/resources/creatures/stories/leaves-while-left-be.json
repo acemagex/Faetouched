@@ -1,0 +1,10 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Left be, the player walks away for good: it is calm again.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 12, "off": 2, "rise": 5, "ahead": "open", "clear_ahead": 32, "going": "no_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 332, "expect": "leave_be" },
+  { "at": 400, "facts": { "prey": null, "gap": 999 }, "expect": "calm.stand" }
+ ],
+ "end": 405
+}

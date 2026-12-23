@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+// Instinct's mutants (#45; suite/instinct/README.md, "Tests"): proves that the plain tests catch each rule of the mind,
+// the checker and the log that could break silently. One replacement each, which must occur exactly once, and the test
+// class the mutant names must then fail. The clean code runs first and must pass.
+//
+//   node tools/instinct-mutants.js [--only <name prefix>] [--java <JDK folder>] [--jobs <n>]
+//   node tools/instinct-mutants.js --clean     the clean run alone: the mind's plain tests in seconds, without Gradle
+//
+// The mind and its tests name no game class (ArchitectureTest), so nothing here needs Gradle or Minecraft: javac and
+// JUnit's launcher from Gradle's own cache do it, a few mutants at a time in small Java processes. That takes a minute
+// where a Gradle run for each took a quarter of an hour. Tests of the world layer (`world`, `wiring`) are Gradle's alone.
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+const { findJdk } = require('./fixes.js');
+
+const ROOT = path.resolve(__dirname, '..');
+
+const C = 'dev/acemagex/instinct/core/';
+const T = 'dev/acemagex/instinct/tool/';
+const MIND = C + 'Mind.java';
+const CHECK = C + 'Checker.java';
+
+const MUTANTS = [
+  // ---- the mind ----
+  { name: 'a door is asked beyond a state that commits', file: MIND,
+    from: 'if (tree.states.get(w.get(i)).commits) return w.subList(0, i + 1);', to: 'if (false) return w.subList(0, i + 1);', expect: 'MindTest' },
+  { name: 'what lies around a move is not paused', file: MIND,
+    from: 'final boolean p = !free.contains(k.state);', to: 'final boolean p = false;', expect: 'MindTest' },
+  { name: 'a failed task leads nowhere', file: MIND,
+    from: 'if (type != null) return new Took(tree.states.get(n).otherwiseAt,', to: 'if (type != null && false) return new Took(tree.states.get(n).otherwiseAt,', expect: 'AgreementTest' },
+  { name: 'two changes in a tick', file: MIND,
+    from: '            if (d != null) change(d);\n', to: '            if (d != null) {\n                change(d);\n                final Took again = door();\n                if (again != null) change(again);\n            }\n', expect: 'MindTest' },
+  { name: 'facts are not rounded', file: MIND,
+    from: 'if (v instanceof Number n) return Math.round(n.doubleValue() * 100) / 100.0;', to: 'if (v instanceof Number n) return n.doubleValue();', expect: 'MindTest' },
+  { name: 'a refusal is logged every tick', file: MIND,
+    from: 'if (!said.isEmpty() && !which.equals(refused))', to: 'if (!said.isEmpty())', expect: 'MindTest' },
+  { name: 'the dice are not mulberry32', file: MIND,
+    from: 'a = (a ^ (a >>> 15)) * (a | 1);', to: 'a = (a ^ (a >>> 16)) * (a | 1);', expect: 'MindTest' },
+  { name: 'ticks since a state are not 0 within it', file: MIND,
+    from: '            if (line().contains(s)) return 0.0;\n', to: '', expect: 'MindTest' },
+  { name: 'one that comes back fresh keeps its memory', file: MIND,
+    from: '        if (tree.fresh) return new Saved(null, Map.of(), Map.of(), Map.of(), seed, draws);\n', to: '', expect: 'MindTest' },
+  { name: 'a reload forgets the rests', file: MIND,
+    from: '        rests.keySet().retainAll(next.states.keySet());\n', to: '        rests.clear();\n', expect: 'MindTest' },
+  { name: 'a reload before the first tick keeps a state that is gone', file: MIND,
+    from: '            if (wanted != null) wanted = to;\n', to: '', expect: 'MindTest' },
+  { name: 'a reload before the first tick changes the tree alone', file: MIND,
+    from: '        final boolean running = at != null;\n', to: '        if (at == null) {\n            tree = next;\n            return;\n        }\n        final boolean running = at != null;\n', expect: 'MindTest' },
+  { name: 'a memory of another kind is taken up', file: MIND,
+    from: 'if (fits) memory.put(name, value);', to: 'memory.put(name, value);', expect: 'MindTest' },
+  { name: 'a fact whose meaning changed keeps its value over a reload', file: MIND,
+    from: 'if (facts.containsKey(k) && before.facts.get(k).equals(next.facts.get(k))) facts.put(k, v);', to: 'if (facts.containsKey(k)) facts.put(k, v);', expect: 'MindTest' },
+  { name: 'saved again before its first tick it forgets its state', file: MIND,
+    from: 'ended ? null : at != null ? at : wanted;', to: 'at;', expect: 'MindTest' },
+  { name: 'one that ended begins again', file: MIND,
+    from: '        if (ended) return null;\n', to: '', expect: 'MindTest' },
+  // ---- the checker ----
+  { name: 'no answer to no_way is asked for', file: CHECK,
+    from: 'a.contains("\'no_way\'"))) {', to: 'a.contains("\'no_way\'")) && false) {', expect: 'CheckerTest' },
+  { name: 'no answer to a leap is asked for', file: CHECK,
+    from: 'if (asked.stream().noneMatch(a -> a.contains(crossing + " == \'" + w + "\'")))', to: 'if (false)', expect: 'CheckerTest' },
+  { name: 'a door never taken is let pass', file: CHECK,
+    from: 'if (beaten) err(d.at,', to: 'if (false) err(d.at,', expect: 'CheckerTest' },
+  { name: 'a state that could last for ever is let pass', file: CHECK,
+    from: 'if (leaf && !c.stays && !ends && most == null) err(n,', to: 'if (false) err(n,', expect: 'CheckerTest' },
+  { name: 'a state never left is let pass', file: CHECK,
+    from: '&& !anytimeTakes(n)) {', to: '&& false) {', expect: 'CheckerTest' },
+  { name: 'a clip with no length is let pass', file: CHECK,
+    from: 'if (!whole) err(b0,', to: 'if (false) err(b0,', expect: 'CheckerTest' },
+  { name: 'units are not compared', file: C + 'Expr.java',
+    from: 'if (a.unit() != null && b.unit() != null && !a.unit().equals(b.unit())) {', to: 'if (false) {', expect: 'ExprTest' },
+  { name: 'a key written twice is let pass', file: C + 'json/Json.java',
+    from: 'if (o.containsKey(k)) twice.add(', to: 'if (false) twice.add(', expect: 'CheckerTest' },
+  // ---- the log, the random run, the rule of the packages ----
+  { name: 'a player named none is read back as nobody', file: T + 'Stories.java',
+    from: '        if (s.length() >= 2 && s.startsWith("\'") && s.endsWith("\'")) return s.substring(1, s.length() - 1);\n', to: '', expect: 'StoriesTest' },
+  { name: 'the random run bends no facts toward a door', file: T + 'Wild.java',
+    from: 'if (e.at() != null && dice.draw() < 0.02) {', to: 'if (e.at() != null && dice.draw() < 0.0) {', expect: 'AgreementTest' },
+  { name: 'the mind names a game class', file: MIND,
+    from: 'public final class Mind {\n', to: 'public final class Mind {\n    static final String GAME = "net.minecraft.world.entity.Mob";\n', expect: 'ArchitectureTest' },
+];
+
+// Runs the named test classes (all of them for none) and prints "<Class> > <test> FAILED" for each failure.
+const RUNNER = `
+import java.util.*;
+import org.junit.platform.engine.TestExecutionResult;
+import org.junit.platform.engine.discovery.DiscoverySelectors;
+import org.junit.platform.launcher.*;
+import org.junit.platform.launcher.core.*;
+public class PlainRun {
+    public static void main(String[] args) {
+        int[] ran = {0, 0};
+        LauncherDiscoveryRequest q = LauncherDiscoveryRequestBuilder.request().selectors(Arrays.stream(args).map(DiscoverySelectors::selectClass).toList()).build();
+        LauncherFactory.create().execute(q, new TestExecutionListener() {
+            @Override public void executionFinished(TestIdentifier id, TestExecutionResult r) {
+                if (id.isTest()) ran[0]++;
+                if (r.getStatus() == TestExecutionResult.Status.SUCCESSFUL) return;
+                ran[1]++;
+                String u = id.getUniqueId();
+                String c = u.replaceAll(".*\\\\[class:([^\\\\]]+)\\\\].*", "$1");
+                System.out.println(c.substring(c.lastIndexOf('.') + 1) + " > " + id.getDisplayName() + " FAILED");
+                r.getThrowable().ifPresent(t -> { System.out.println("    " + t); for (StackTraceElement e : t.getStackTrace()) if (e.getClassName().startsWith("dev.acemagex")) { System.out.println("      at " + e); } });
+            }
+        });
+        System.out.println("ran " + ran[0] + " tests, " + ran[1] + " failed");
+        System.exit(ran[1] > 0 || ran[0] == 0 ? 1 : 0);
+    }
+}
+`;
+
+function args() {
+  const a = process.argv.slice(2);
+  const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
+  return { only: opt('--only'), java: opt('--java'), jobs: Math.max(1, Number(opt('--jobs')) || 3), clean: a.includes('--clean') };
+}
+
+function javaFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? javaFiles(path.join(dir, e.name)) : e.name.endsWith('.java') ? [path.join(dir, e.name)] : []));
+}
+
+// JUnit's jars at the versions suite/instinct/build.gradle asks for, from Gradle's cache.
+function junitJars() {
+  const cache = path.join(process.env.GRADLE_USER_HOME || path.join(os.homedir(), '.gradle'), 'caches', 'modules-2', 'files-2.1');
+  const want = [['org.junit.jupiter', 'junit-jupiter-api', '5.11.3'], ['org.junit.jupiter', 'junit-jupiter-engine', '5.11.3'], ['org.junit.jupiter', 'junit-jupiter-params', '5.11.3'],
+    ['org.junit.platform', 'junit-platform-commons', '1.11.3'], ['org.junit.platform', 'junit-platform-engine', '1.11.3'], ['org.junit.platform', 'junit-platform-launcher', '1.11.3'],
+    ['org.opentest4j', 'opentest4j', '1.3.0'], ['org.apiguardian', 'apiguardian-api', '1.1.2']];
+  return want.map(([g, n, v]) => {
+    const dir = path.join(cache, g, n, v);
+    const jar = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).map((h) => path.join(dir, h, `${n}-${v}.jar`)).find((p) => fs.existsSync(p));
+    if (!jar) throw new Error(`instinct-mutants: ${n} ${v} is not in Gradle's cache: run node tools/suite.js build once`);
+    return jar;
+  });
+}
+
+function run(exe, argv, minutes = 4) {
+  return new Promise((done) => {
+    const p = spawn(exe, argv, { windowsHide: true });
+    let out = '';
+    p.stdout.on('data', (d) => { out += d; });
+    p.stderr.on('data', (d) => { out += d; });
+    const timer = setTimeout(() => { out += '\ntook too long: stopped'; p.kill(); }, minutes * 60000);
+    p.on('error', (e) => { clearTimeout(timer); done({ status: 2, out: String(e) }); });
+    p.on('close', (status) => { clearTimeout(timer); done({ status: status === null ? 1 : status, out }); });
+  });
+}
+
+async function main() {
+  const opts = args();
+  const home = findJdk(opts.java).home;
+  const exe = (n) => path.join(home, 'bin', process.platform === 'win32' ? `${n}.exe` : n);
+  const suite = path.join(ROOT, 'suite');
+  const src = path.join(suite, 'instinct', 'src', 'main', 'java');
+  const tests = path.join(suite, 'instinct', 'src', 'test');
+  const plain = (f) => /[\\/]instinct[\\/](core|tool)[\\/]/.test(f);
+  const cp = (...p) => p.join(path.delimiter);
+  const jars = junitJars();
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'instinct-mutants-'));
+  const argFile = (name, list) => {
+    const f = path.join(base, name);
+    fs.writeFileSync(f, list.map((x) => `"${x.split(path.sep).join('/')}"`).join('\n'));
+    return '@' + f;
+  };
+  const failed = [];
+  try {
+    // Heddle's rule schema, where Heddle's jar has it, for the names of its rules.
+    const heddle = path.join(base, 'heddle', 'META-INF', 'heddle', 'schemas');
+    fs.mkdirSync(heddle, { recursive: true });
+    fs.copyFileSync(path.join(suite, 'heddle', 'schemas', 'rule.schema.json'), path.join(heddle, 'rule.schema.json'));
+    const main = path.join(base, 'main');
+    const test = path.join(base, 'test');
+    fs.writeFileSync(path.join(base, 'PlainRun.java'), RUNNER);
+    const mainFiles = javaFiles(src).filter(plain);
+    // A plain test is one in the mod's root test package: the world layer's own tests sit in packages below it.
+    const testDir = path.join(tests, 'java', 'dev', 'acemagex', 'instinct');
+    const testFiles = fs.readdirSync(testDir).filter((f) => f.endsWith('.java')).map((f) => path.join(testDir, f));
+    const javac = (out, list, classpath, name) => run(exe('javac'), ['-nowarn', '-proc:none', '-encoding', 'UTF-8', '-d', out, '-cp', classpath, argFile(name, list)]);
+    let r = await javac(main, mainFiles, cp(base), 'main.txt');
+    if (r.status === 0) r = await javac(test, [...testFiles, path.join(base, 'PlainRun.java')], cp(main, ...jars), 'test.txt');
+    if (r.status !== 0) throw new Error(`instinct-mutants: the code does not compile\n${r.out}`);
+    fs.cpSync(path.join(src, '..', 'resources'), main, { recursive: true });
+    fs.cpSync(path.join(tests, 'resources'), test, { recursive: true });
+    const classes = testFiles.map((f) => path.basename(f, '.java')).filter((n) => n.endsWith('Test'));
+    const props = ['-Xmx512m', '-XX:+UseSerialGC', '-Dstdout.encoding=UTF-8', `-Dinstinct.docs=${path.join(suite, 'instinct', 'docs')}`, `-Dinstinct.schemas=${path.join(suite, 'instinct', 'schemas')}`, '-Dinstinct.quick=true'];
+    const go = (dir, names) => run(exe('java'), [...props, '-cp', cp(dir, test, path.join(base, 'heddle'), ...jars), 'PlainRun', ...names.map((n) => `dev.acemagex.instinct.${n}`)]);
+    // The clean run, in parts that do not depend on each other.
+    const clean = await pool(classes, opts.jobs, (n) => go(main, [n]).then((x) => ({ n, ...x })));
+    for (const c of clean) console.log(`${c.status === 0 ? 'passes' : 'FAILS '} ${c.n}: ${c.out.trim().split(/\r?\n/).slice(c.status === 0 ? -1 : 0).join('\n')}`);
+    if (clean.some((c) => c.status !== 0)) throw Object.assign(new Error("instinct-mutants: the clean code's tests fail; fix them first"), { exit: 1 });
+    if (opts.clean) return;
+    const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+    if (!chosen.length) throw new Error(`instinct-mutants: no mutant's name starts with "${opts.only}"`);
+    await pool(chosen, opts.jobs, async (m, i) => {
+      const text = fs.readFileSync(path.join(src, m.file), 'utf8').replace(/\r\n/g, '\n');
+      if (text.split(m.from).length !== 2) throw new Error(`instinct-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
+      const dir = path.join(base, `m${i}`);
+      fs.cpSync(main, dir, { recursive: true });
+      const file = path.join(base, `src${i}`, path.basename(m.file));
+      fs.mkdirSync(path.dirname(file));
+      fs.writeFileSync(file, text.split(m.from).join(m.to));
+      const built = await javac(dir, [file], cp(main), `m${i}.txt`);
+      const ran = built.status === 0 ? await go(dir, [m.expect]) : built;
+      const caught = built.status === 0 && ran.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(ran.out);
+      if (!caught) failed.push(m.name);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${built.status !== 0 ? '; it does not compile' : ran.status === 0 ? '; every test passed' : ''})`);
+      if (!caught && ran.status !== 0) console.log(ran.out.split(/\r?\n/).slice(0, 8).join('\n'));
+    });
+    if (failed.length) throw Object.assign(new Error(`instinct-mutants: ${failed.length} of ${chosen.length} mutant(s) not caught`), { exit: 1 });
+    console.log(`instinct-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+}
+
+async function pool(list, n, job) {
+  const out = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => {
+    while (next < list.length) {
+      const i = next++;
+      out[i] = await job(list[i], i);
+    }
+  }));
+  return out;
+}
+
+main().catch((e) => {
+  console.error(e.message);
+  process.exitCode = e.exit || 2;
+});
