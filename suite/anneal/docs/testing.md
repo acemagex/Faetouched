@@ -29,6 +29,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
 | `PureTest` | No game class is named in `rules` |
+| `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |
 
 `node tools/anneal-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs some of them. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
 
@@ -51,7 +52,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
-| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full |
+| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |

@@ -67,8 +67,9 @@ public abstract class StationBlock extends BaseEntityBlock {
             final InteractionHand hand, final BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof StationEntity station)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
         if (level.isClientSide() || !(player instanceof ServerPlayer server)) {
-            // the client knows this press again too, or the key held on would go over to the off hand
-            if (lifting(player) && !station.held().isEmpty()) station.pressed(player);
+            // the client knows a press that lifts or lays for as long as the server does, or the key held on would go over to a block in either hand
+            final boolean moves = station.held().isEmpty() ? Hands.carrying(AnnealData.client(), player).isPresent() : lifting(player);
+            if (!station.stillHeld(player) && moves) station.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (lifting(server) && !station.held().isEmpty()) {

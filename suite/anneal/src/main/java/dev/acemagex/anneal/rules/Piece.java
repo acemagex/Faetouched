@@ -12,7 +12,7 @@ package dev.acemagex.anneal.rules;
  * @param blows   the good blows it has taken
  * @param cracks  the blows it took too cold
  * @param told    when, in the burning it is in now, its smith was first told that it burns away; {@link #UNTOLD} before that, and
- *                again as soon as it burns no more, unless it is burnt to its limit: then the word is for good
+ *                again as soon as it burns no more, unless it was read at its limit before: then the word is for good
  */
 public record Piece(double degrees, long at, int burnt, int heats, boolean fresh, int blows, int cracks, long told) {
 
@@ -43,15 +43,17 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     public Piece settled(final Course course, final Metal metal, final Shaping shaping, final long now) {
         final double is = degrees(course, now);
         final int all = burnt(course, metal, shaping, now);
-        return new Piece(is, now, all, heats, fresh, blows, cracks, told <= now ? kept(is, all, metal, shaping) : UNTOLD);
+        return new Piece(is, now, all, heats, fresh, blows, cracks, told <= now ? kept(is, burnt, metal, shaping) : UNTOLD);
     }
 
     /**
-     * The word it keeps so hot and so far burnt. Burning at both ends of a gap it burnt all through it, since a fire only sinks
-     * between two pulls. At its limit it keeps the word cold too: a moment under white must not buy a burning more.
+     * The word it keeps, so hot now and so far burnt when it was last read. Burning at both ends of a gap it burnt all
+     * through it, since a fire only sinks between two pulls. At its limit it keeps the word cold too: a moment under white
+     * must not buy a burning more. One that came to its limit since, and burns no more, has a word to come: nobody was told
+     * yet that its next burning is its last.
      */
-    private long kept(final double is, final int all, final Metal metal, final Shaping shaping) {
-        return metal.band(is).burns() || all >= shaping.burn().most() ? told : UNTOLD;
+    private long kept(final double is, final int seen, final Metal metal, final Shaping shaping) {
+        return metal.band(is).burns() || seen >= shaping.burn().most() ? told : UNTOLD;
     }
 
     /** Burnt as far as it can be: its next burning is its last, once its smith has been told ({@link #taken}). */

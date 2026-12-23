@@ -74,9 +74,13 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return Optional.empty();
     }
 
-    /** The danger of burning, where saying it counts as telling the smith ({@link Piece#warned}); for a line that is about something else. */
+    /** The danger of burning in a few words, where saying it counts as telling the smith ({@link Piece#warned}); it goes after a line about something else. */
     public Optional<Component> burnWord() {
-        return burningAway() && (band().burns() || now.spent(work.shaping())) ? danger() : Optional.empty();
+        final boolean burns = band().burns();
+        final boolean spent = now.spent(work.shaping());
+        if (!burningAway() || !burns && !spent) return Optional.empty();
+        final String key = !spent ? "anneal.danger.burning.short" : burns ? "anneal.danger.doomed.short" : "anneal.danger.spent.short";
+        return Optional.of(Component.translatable(key).withStyle(ChatFormatting.RED));
     }
 
     /** How much of what it can burn is burnt, in percent. */

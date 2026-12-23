@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 class LangTest {
 
     private static final Path DATA = Path.of(System.getProperty("anneal.data"), "anneal");
+    private static final Path ASSETS = DATA.resolve("../../assets/anneal");
     private static final Pattern KEY = Pattern.compile("\"((?:[a-z]+[.])?anneal[.][a-z_.]+)\"");
 
     @Test
@@ -31,14 +33,24 @@ class LangTest {
             }
         }
         assertFalse(asked.isEmpty());
-        // Qualia names a quale by its ID
-        try (Stream<Path> qualia = Files.list(DATA.resolve("qualia/quale"))) {
-            qualia.map(f -> f.getFileName().toString().replace(".json", "")).forEach(id -> asked.add("quale.anneal." + id));
-        }
+        final Matcher subtitles = KEY.matcher(Files.readString(ASSETS.resolve("sounds.json")));
+        while (subtitles.find()) asked.add(subtitles.group(1));
+        // the game names a block, an item and a tag by its ID, and Qualia a quale; a block's item goes by the block's name
+        final List<String> blocks = ids(ASSETS.resolve("blockstates"));
+        blocks.forEach(id -> asked.add("block.anneal." + id));
+        ids(ASSETS.resolve("models/item")).stream().filter(id -> !blocks.contains(id)).forEach(id -> asked.add("item.anneal." + id));
+        ids(DATA.resolve("tags/item")).forEach(id -> asked.add("tag.item.anneal." + id));
+        ids(DATA.resolve("qualia/quale")).forEach(id -> asked.add("quale.anneal." + id));
         Shipped.definitions().metals().values().forEach(metal -> metal.bands().forEach(band -> asked.add("anneal.band." + band.name())));
 
-        final JsonObject words = JsonParser.parseString(Files.readString(DATA.resolve("../../assets/anneal/lang/en_us.json"))).getAsJsonObject();
+        final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         asked.removeIf(key -> words.has(key) || key.endsWith(".") && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
         assertEquals(Set.of(), asked);
+    }
+
+    private static List<String> ids(final Path folder) throws IOException {
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.map(f -> f.getFileName().toString().replace(".json", "")).toList();
+        }
     }
 }

@@ -88,6 +88,15 @@ class PieceTest {
     }
 
     @Test
+    void aLimitPassedUnseenBeginsAWordOfItsOwn() {
+        final double hot = IRON.burnsFrom() + 200;
+        final Piece away = told(hot, BURN - 1, 10).settled(IRON.cooling(hot), IRON, SHAPING, 6000);
+        assertEquals(BURN, away.burnt(), "it came to its limit while nobody looked");
+        assertEquals(Piece.UNTOLD, away.told(), "all its smith was told is that it burns");
+        assertEquals(6000, away.warned(IRON, SHAPING).told(), "now they are told that its next burning is its last");
+    }
+
+    @Test
     void atTheLimitTheWordIsForGood() {
         final double hot = IRON.burnsFrom() + 1;
         final Piece spent = told(hot, BURN, 10);

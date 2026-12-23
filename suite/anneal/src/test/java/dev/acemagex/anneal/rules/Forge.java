@@ -20,6 +20,8 @@ final class Forge {
     Blaze blaze = Blaze.NONE;
     /** When the smith was first told of the burning it is in, kept here apart from the piece's own word; -1 while nothing was said. */
     long told = -1;
+    /** The smith has read that it is burnt to its limit. */
+    private boolean saidSpent;
     Piece piece = Piece.blank(IRON.air(), now);
     boolean inFire;
     boolean lost;
@@ -50,9 +52,12 @@ final class Forge {
 
     /** What a station says of the piece as a pull, a blow or lifting it off leaves it. */
     private Piece word(final Piece is) {
+        final boolean burns = IRON.band(is.degrees()).burns();
         final boolean spent = is.burnt() >= SHAPING.burn().most();
-        if (!IRON.band(is.degrees()).burns() && !spent) told = -1;
-        else if (told < 0 && is.burnt() >= SHAPING.burn().warn()) told = now;
+        // a word counts for the burning it was said in; what says that the next burning is the last counts for good
+        if (!burns && !saidSpent) told = -1;
+        if (told < 0 && is.burnt() >= SHAPING.burn().warn() && (burns || spent)) told = now;
+        saidSpent |= spent;
         return is.warned(IRON, SHAPING);
     }
 
