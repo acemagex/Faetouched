@@ -19,7 +19,7 @@ depends_on:
 
 # Runtime, Startup & UI Fixes
 
-All 8 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix ID (`<id>=false` in `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`).
+All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix ID (`<id>=false` in `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`).
 
 ## `caelus_flight_gate` (client)
 
@@ -36,18 +36,23 @@ All 8 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 - **Remove when:** Azimuth fixes its flush (draft upstream patch lives in `prototypes/azimuth-oter-fix/`).
 - **Not covered:** the unbound-item launch crash below, which happened twice with this fix armed and no listener dropped.
 
-## Open: Create's unbound-item launch crash
+## `create_item_audit` (both sides, logs only): Create's unbound-item launch crash
+
+- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`), read by reflection. The crash's cause is open; this gathers the evidence and repairs nothing.
 
 - **Seen:** twice, both on Java 25: `create:belt_connector` (2026-12-17) and `create:chocolate_bucket` (2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and `DeferredHolder.value` finds no such item in the registry ("Trying to access unbound value"). The crash report names Photon instead; the first `ExceptionInInitializerError` in `latest.log` is the real one.
 - **Known from the 2026-12-22 log:** Registrate's register listener was on Create's bus, ahead of `Create.onRegister`. Dozens of Create items checked before the bucket were bound. No registration error was logged before the crash, and only one mod-loading thread logged anything while mods were constructed.
 - **Not known:** whether one item was missing or every item after some point. The code stops at the first, and both items fit either case.
 - **Ruled out as the cause of the 2026-12-22 crash:** a missing Registrate listener. ModernFix's changed event loop keeps the phase and mod order, so it is unlikely.
 - **Suspect, unproven:** `-XX:+UseCompactObjectHeaders`, which the 2026-12-22 launch used. `MappedRegistry` finds items by the identity hash of their `ResourceKey`, so one wrong hash would hide one item. A 40-second stress of key interning and identity maps on the same Java (25.0.5) lost none of about 45 million keys with the flag, and none without it. Whether the first crash ran with the flag is not recorded.
-- **To record at the next crash:** just before `AllAdvancements` is built, compare Registrate's list of Create items with the item registry. For each missing one, log its place in the list, whether its name is in `byLocation`, whether the registered key is the same object, and both identity hashes.
+- **What it does:** just before `AllAdvancements` is built, it looks up every item on Registrate's Create list in the item registry. A good launch logs nothing. Otherwise `create_item_audit:` error lines name each missing item (the first 40) with its place in the list, both key hashes, and whether a second lookup finds it; the last line gives the thread, the Java version and the compact-headers flag.
+- **Reading it:**
   - Name present, same key object: the identity lookup failed, which points at the JVM.
   - Name present, another key object: key interning made two keys.
   - Name absent for one item: its registration was skipped or removed.
   - Names absent from one place to the end: Registrate's loop stopped early.
+- **Status:** unit-tested only; not yet run in a game or on a server. Look for `Fix create_item_audit armed`.
+- **Remove when:** the cause is known.
 
 ## `emi_search_order` (client)
 
