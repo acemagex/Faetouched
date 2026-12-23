@@ -13,6 +13,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
+| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
@@ -54,6 +55,7 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle merge <item a> <item b>` | Joins two stacks' components through Heddle's mergers: joined or refused. | op 2 |
 | `/heddle made <process> with <item>` | Posts a made notice with the item as its one output, and shows the outputs after the listeners. | op 2 |
 | `/heddle sync` | The sync channels and the last round sent. | op 2 |
+| `/heddle holds` | The places kept loaded with nobody near, the first 40 in line order: held or frozen, by which cap, and how many chunks tick for all of them. | op 2 |
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
@@ -202,6 +204,15 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/lode here` | The veins in the chunk you stand in. | op 2 |
 | `/lode test run\|check <key>\|rod <key>` | Runs Lode's server test rows on its test ores. | test switch: lode, op 2 |
 
+## Check Effluvia
+
+The Java gas engine being built beside the live one. Its commands need its test switch.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
+
 ## Check how creatures stand
 
 Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).
@@ -262,12 +273,23 @@ The author never types these; the test scripts do.
 | Command | What it does | Needs |
 |---|---|---|
 | `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
+| `/heddle test row hold-ticks\|hold-cap\|hold-new-land` | Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin. | test switch: heddle, op 2 |
+| `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
+
+## In a terminal: sharing the computer
+
+Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).
+
+| Command | What it does |
+|---|---|
+| `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
+| `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
 
 ## Old names
 

@@ -30,7 +30,7 @@
           "type": "number"
         },
         {
-          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity"
+          "$ref": "rules.schema.json#/$defs/quantity"
         }
       ]
     },
@@ -346,7 +346,7 @@
           "$ref": "#/$defs/match"
         },
         "when": {
-          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition",
+          "$ref": "rules.schema.json#/$defs/condition",
           "description": "A Heddle condition read after match."
         },
         "include_free": {

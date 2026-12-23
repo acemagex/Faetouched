@@ -41,21 +41,26 @@ class CreateItemsTest {
 
     @Test
     void theListIsReadInOrderWithTheHoldersOwnKeys() throws ReflectiveOperationException {
-        List<ItemAudit.Listed> listed = CreateItems.listed(CreateShape.class, KIND);
+        List<ItemAudit.Listed> listed = CreateItems.listed(CreateItems.registrate(CreateShape.class), KIND);
         assertEquals(List.of("create:first", "create:second"), listed.stream().map(ItemAudit.Listed::name).toList());
         assertSame(holder("first").unwrapKey().orElseThrow(), listed.get(0).key());
     }
 
     @Test
-    void aCreateWithoutTheFieldIsAnErrorTheAuditCatches() {
-        assertThrows(ReflectiveOperationException.class, () -> CreateItems.listed(String.class, KIND));
+    void aCreateWithoutTheFieldIsAnErrorTheCheckCatches() {
+        assertThrows(ReflectiveOperationException.class, () -> CreateItems.registrate(String.class));
     }
 
     @Test
-    void compactHeadersAreReadFromTheLaunchArguments() {
-        assertEquals("not set", CreateItems.compactHeaders(List.of("-Xmx8G")));
-        assertEquals("on", CreateItems.compactHeaders(List.of("-Xmx8G", "-XX:+UseCompactObjectHeaders")));
-        assertEquals("off", CreateItems.compactHeaders(
-                List.of("-XX:+UseCompactObjectHeaders", "-XX:-UseCompactObjectHeaders")));
+    void anOptionIsReadAsItIsSet() {
+        assertEquals("MaxHeapFreeRatio=70", CreateItems.option("MaxHeapFreeRatio"));
+        assertEquals("NoSuchOption hidden (at its default) or not in this Java", CreateItems.option("NoSuchOption"));
+    }
+
+    @Test
+    void onlyJavasOwnSwitchesAreRecorded() {
+        assertEquals(List.of("-XX:+UseCompactObjectHeaders", "-XX:-ReduceAllocationMerges"), CreateItems.compilerOptions(
+                List.of("-Xmx8G", "-XX:+UseCompactObjectHeaders", "-Dname=value", "-XX:HeapDumpPath=somewhere",
+                        "-XX:-ReduceAllocationMerges")));
     }
 }

@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes: Runtime, Startup & UI Patches"
-summary: "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
+summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
 kind: reference
 status: active
 updated: 2026-12-22
@@ -9,6 +9,7 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
   - fixes/src/main/java/net/faetouched/fixes/fix/citadel/**
   - fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/create/**
   - fixes/src/main/java/net/faetouched/fixes/fix/emi/**
   - fixes/src/main/java/net/faetouched/fixes/fix/registrate/**
   - fixes/src/main/java/net/faetouched/fixes/fix/signature/**
@@ -36,23 +37,28 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 - **Remove when:** Azimuth fixes its flush (draft upstream patch lives in `prototypes/azimuth-oter-fix/`).
 - **Not covered:** the unbound-item launch crash below, which happened twice with this fix armed and no listener dropped.
 
-## `create_item_audit` (both sides, logs only): Create's unbound-item launch crash
+## `create_item_rescue` (both sides)
 
-- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`), read by reflection. The crash's cause is open; this gathers the evidence and repairs nothing.
+- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`, read by reflection), `neoforge 21.1.265`.
+- **Problem:** a rare launch crash, "Trying to access unbound value", seen three times on Java 25: `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (both 2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and one icon's `DeferredHolder` has no item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is not proven; a Java 25 compiler bug is likely (below).**
+- **Evidence:** at the third crash a check like the one below had just run and logged no missing item (nor its list's length). So the registry was very likely whole, and the item's own `DeferredHolder` came up empty.
+- **Fix, at the crash itself (`HOLDER`):** where a Create holder is about to throw, the registry is asked once more. If it has the entry with a value, the holder gets it, and the log gets a full record (with any other thread in registry or Create code) and one `REPAIRED` warning. If not, it throws as before.
+- **Fix, before it:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. A healthy start logs and changes nothing. Otherwise the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
 
-- **Seen:** twice, both on Java 25: `create:belt_connector` (2026-12-17) and `create:chocolate_bucket` (2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and `DeferredHolder.value` finds no such item in the registry ("Trying to access unbound value"). The crash report names Photon instead; the first `ExceptionInInitializerError` in `latest.log` is the real one.
-- **Known from the 2026-12-22 log:** Registrate's register listener was on Create's bus, ahead of `Create.onRegister`. Dozens of Create items checked before the bucket were bound. No registration error was logged before the crash, and only one mod-loading thread logged anything while mods were constructed.
-- **Not known:** whether one item was missing or every item after some point. The code stops at the first, and both items fit either case.
-- **Ruled out as the cause of the 2026-12-22 crash:** a missing Registrate listener. ModernFix's changed event loop keeps the phase and mod order, so it is unlikely.
-- **Suspect, unproven:** `-XX:+UseCompactObjectHeaders`, which the 2026-12-22 launch used. `MappedRegistry` finds items by the identity hash of their `ResourceKey`, so one wrong hash would hide one item. A 40-second stress of key interning and identity maps on the same Java (25.0.5) lost none of about 45 million keys with the flag, and none without it. Whether the first crash ran with the flag is not recorded.
-- **What it does:** just before `AllAdvancements` is built, it looks up every item on Registrate's Create list in the item registry. A good launch logs nothing. Otherwise `create_item_audit:` error lines name each missing item (the first 40) with its place in the list, both key hashes, and whether a second lookup finds it; the last line gives the thread, the Java version and the compact-headers flag.
-- **Reading it:**
-  - Name present, same key object: the identity lookup failed, which points at the JVM.
-  - Name present, another key object: key interning made two keys.
-  - Name absent for one item: its registration was skipped or removed.
-  - Names absent from one place to the end: Registrate's loop stopped early.
-- **Status:** unit-tested only; not yet run in a game or on a server. Look for `Fix create_item_audit armed`.
-- **Remove when:** the cause is known.
+| State | Repair | Why it is safe |
+|---|---|---|
+| `HASH`: name there, same key object, lookup by its hash fails | The registry's two maps by key are emptied and filled again | Same items, keys and ids; only their places in the maps change |
+| `SECOND_KEY`: name there under another key object | The held key is added beside it, for the same item | Same item and id. The two keys stay unequal: code that walks the registry's keys meets the item twice, `is(key)` on the registry's own holder knows only its own key, and data stored by the other key can be missed |
+| `ABSENT`: one item, or all from one place to the end | Registrate's own registration of them runs now, callbacks included. Blocks that already remember air as their item (`Block.asItem` caches its first answer, and Create asks some early) look it up again | Registries stay open until all register events are over. Worlds store item names; ids move to the end, and a server sends its item ids to each client that joins. The late items can lack their Create tooltip |
+| Anything else, or a mix | None: the start goes on as without the fix | Unknown state |
+
+- **A repair that fails** once it has begun stops the start, since a world opened without some items would lose them.
+- **Likely cause: [JDK-8385993](https://bugs.openjdk.org/browse/JDK-8385993).** Java's C2 compiler, from JDK 23 on, can read null or 0 from an object it wrongly optimised away (`ReduceAllocationMerges`). `DeferredHolder.bind` has that shape: `Optional.ofNullable(...).orElse(null)`. The report's test program gives wrong values on Temurin 25.0.5.1 every time, and right ones on Java 21 or with `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges`. The fix is in JDK 28; the backport to 25 is open (2026-12-22). Create's crash has not been reproduced with it: stress tests of the holder code found no miss. The author's instance has both arguments since 2026-12-23, beside compact object headers. The record prints what `ReduceAllocationMerges` is set to: a crash with it `false` would show this theory wrong.
+- **Less likely:** another thread that looked the item up before it was registered and wrote its empty answer late. No installed mod was found that touches this code, and only one thread logged at the time.
+- **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
+- **Not needed for the crash: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the other two had it on. A stress of over 100 million registry-style keys lost none, with or without it.
+- **Proved by:** fault injection on a server with only Create and this mod, on Java 21 and 25 ([development.md](development.md), "Fault injection"). In the full pack on Java 25 with compact object headers, a healthy start logs nothing and a start with an emptied holder is repaired. Untested: a repaired client start, and a client joining a repaired server.
+- **Remove when:** the pack runs on a Java with the fix and the crash stays away.
 
 ## `emi_search_order` (client)
 

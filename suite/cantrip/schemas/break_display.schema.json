@@ -19,15 +19,15 @@
       "description": "How many equal steps the meter shows in (default 4)."
     },
     "on_fill": {
-      "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome",
+      "$ref": "rules.schema.json#/$defs/outcome",
       "description": "Run on the creature when its fill crosses a step, with the number cantrip:break_step (0 to steps)."
     },
     "on_break": {
-      "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome",
+      "$ref": "rules.schema.json#/$defs/outcome",
       "description": "Run when it is broken."
     },
     "on_end": {
-      "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome",
+      "$ref": "rules.schema.json#/$defs/outcome",
       "description": "Run when the break ends."
     }
   }

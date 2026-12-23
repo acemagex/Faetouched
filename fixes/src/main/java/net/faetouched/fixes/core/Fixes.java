@@ -27,14 +27,15 @@ public final class Fixes {
             "Registrate (in Create) drops a mod listener it is asked to add twice, as Azimuth's per-registrate flush "
                     + "can do (the intermittent duplicate client extensions launch crash on create:cardboard_helmet)");
 
-    /** Logs only: evidence for the open unbound-item launch crash. Retire it once the cause is known. */
-    public static final Fix CREATE_ITEM_AUDIT = new Fix(
-            "create_item_audit",
+    /** The cause of the crash is still open, so every rescue leaves a full record. Retire it once the cause is fixed. */
+    public static final Fix CREATE_ITEM_RESCUE = new Fix(
+            "create_item_rescue",
             Fix.Side.BOTH,
-            Map.of("create", List.of("6.0.10")),
-            List.of("create.CreateItemAuditMixin"),
-            "Just before Create builds its advancements, any Create item the item registry cannot find is logged with "
-                    + "what the registry holds instead (the rare unbound-item launch crash); it changes nothing");
+            Map.of("create", List.of("6.0.10"), "neoforge", List.of("21.1.265")),
+            List.of("create.CreateItemsMixin", "create.DeferredHolderMixin"),
+            "Just before Create builds its advancements, any Create item the item registry cannot find is logged and, in "
+                    + "the states this knows, repaired; so is a Create entry whose own holder misses what the registry "
+                    + "has (the rare unbound-item launch crash). A healthy start is untouched");
 
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
@@ -236,7 +237,7 @@ public final class Fixes {
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
-            CREATE_ITEM_AUDIT, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,

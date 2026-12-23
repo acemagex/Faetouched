@@ -86,19 +86,19 @@ Mean frame time of 600 frames in a flat world, 1280×720 on an RTX 3060, in two 
 
 A portal seen through a portal with Complementary takes about 25 ms (one run).
 
-Far land costs frame time while land is still generating, because more land is drawn. Mean of 600 frames in three parts of one flight, view distance 16. One run each, two for the shader row with far land:
+Far land costs frame time while land is still generating, because more land is drawn. Mean of 600 frames in three parts of one flight, view distance 16. One run each, two for the rows with far land beside Immersive Portals:
 
 | Game | Part 1 | Part 2 | Part 3 |
 |---|---|---|---|
-| Immersive Portals, far land on | 5.1 ms | 3.2 ms | 4.5 ms |
+| Immersive Portals, far land on | 5.1 and 8.2 ms | 3.2 and 7.5 ms | 4.5 and 7.7 ms |
 | Immersive Portals, far land off | 3.0 ms | 1.8 ms | 1.7 ms |
 | No Immersive Portals, far land on | 3.6 ms | 3.3 ms | 2.4 ms |
 | Complementary, far land on | 9.2 and 10.7 ms | 8.2 and 20.4 ms | 19.5 and 8.1 ms |
 | Complementary, far land off | 6.9 ms | 6.4 ms | 5.8 ms |
 
-Four earlier runs are left out because their flight differed (the player fell to the ground, or the server used a shorter view distance). They were slower and spread wider than the differences above: 7.7 to 155 ms with far land, 7.2 to 24 ms without it, 4.3 to 27 ms without Immersive Portals. Memory was not measured.
+Four earlier runs are left out because their flight differed (the player fell to the ground, or the server used a shorter view distance). They were slower and spread wider than the differences above: 7.7 to 155 ms with far land, 7.2 to 24 ms without it, 4.3 to 27 ms without Immersive Portals. Memory was not compared: with far land on, the game held 2.8 GB after a garbage collection with 690 previews loaded and 3.0 GB later with none, but no run with it off was measured.
 
-**Server stalls:** while much new land generates, the single-player server can stop for a long time. Longest stall per run: 4 to 120 s with this fix (five runs, the first included), 4 to 34 s with it off (three), 5 and 23 s without Immersive Portals (two). Stack samples of one 50 s stall show the server thread ready to run but given almost no processor time, and never inside this fix. Far land adds generation work, so it may lengthen a stall; the number of previews is about the same as with Unium alone. During a stall far land left behind stays, and a portal does not let the player through.
+**Server stalls:** while much new land generates, the single-player server can stop for a long time. Longest stall per run: 4 to 120 s with this fix (six runs, the first included), 4 to 34 s with it off (three), 5 and 23 s without Immersive Portals (two). Stack samples of one 50 s stall show the server thread ready to run but given almost no processor time, and never inside this fix. Far land adds generation work, so it may lengthen a stall; the number of previews is about the same as with Unium alone. During a stall far land left behind stays, and a portal does not let the player through.
 
 ## Remove When
 

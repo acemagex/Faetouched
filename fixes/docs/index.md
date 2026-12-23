@@ -20,7 +20,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | reference | 9 active runtime/UI/startup patches (Caelus, Registrate, the Create item audit, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
+| [runtime-and-ui.md](runtime-and-ui.md) | reference | 9 active runtime/UI/startup patches (Caelus, Registrate, the Create item rescue, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
 | [immersive-portals.md](immersive-portals.md) | reference | 6 fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium; what stays broken |
 | [development.md](development.md) | guide | Adding fixes, Gradle build & shell jars, `tools/fixes.js`, headless/Java 25 testing, target updates, packwiz stamping |
@@ -31,7 +31,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 |---|---|---|---|---|
 | `caelus_flight_gate` | client | **Active** | `caelus 7.0.1+1.21.1` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `registrate_listener_dedupe` | both | **Active** | `create 6.0.10`, `azimuth 1.4.10` | [runtime-and-ui.md](runtime-and-ui.md) |
-| `create_item_audit` | both | **Active**, logs only | `create 6.0.10` | [runtime-and-ui.md](runtime-and-ui.md) |
+| `create_item_rescue` | both | **Active** | `create 6.0.10`, `neoforge 21.1.265` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `emi_search_order` | client | **Active** | `emi 1.1.24+1.21.1+neoforge`, `emixx 2.1.0` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `attributesetter_apothic_id` | both | **Active** | `attributesetter 2.3-neoforge` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `citadel_tick_rate` | both | **Active** | `citadel 2.7.1` | [runtime-and-ui.md](runtime-and-ui.md) |
