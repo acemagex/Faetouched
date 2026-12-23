@@ -5,6 +5,9 @@
 //
 //   node tools/suite.js build [--java <path>]    build suite/<mod>/build/libs/<mod>-<version>.jar for every mod
 //   node tools/suite.js check [--java <path>]    build, then enforce the build's rules on the jars (below)
+//   node tools/suite.js check --no-build         the rules on the jars already built (GitHub's build job, after
+//                                                gradlew build -PsourceTree=<suite.js stamp>). Refuses if a jar is
+//                                                missing or its stamp is not suite/'s current one. Needs no JDK
 //   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
 //                                                Every Gradle run of this tool takes one of the machine's build slots
 //                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not
@@ -43,11 +46,12 @@
 //      (dev/acemagex/<mod>/api/package-info.class) exists, and its api names none of its own internal classes.
 //   2. No suite mod names another, except through the api package of a suite library it requires (SUITE_LIBRARIES:
 //      Heddle, which every mod requires but one marked standalone (B-214); Stint, which a system mod may require where its SUITE_MODS entry says so,
-//      B-144, and Heddle, Qualia and Knack never): any dev/acemagex/<other>/ (slashes or dots) outside those api
-//      packages fails. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry requires (as
-//      required), its listed optional mods, and an outside mod its entry allows by the author's name (requiresOutside,
-//      B-144). Its versionRange on each library it requires is one this tool reads, with a lower bound, that the
-//      workspace's version of the library satisfies (B-144). The table itself is checked (tableProblems), and the
+//      B-144, and Heddle, Qualia and Knack never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
+//      Qualia), and that one only from classes under dev/acemagex/<mod>/compat/<that mod>/: any dev/acemagex/<other>/
+//      (slashes or dots) elsewhere fails, and so does naming one that mods.toml does not declare. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry
+//      requires (as required), its listed optional mods, and an outside mod its entry allows by the author's name
+//      (requiresOutside, B-144). Its versionRange on each suite mod it declares is one this tool reads, with a lower
+//      bound, that the workspace's version of that mod satisfies (B-144). The table itself is checked (tableProblems), and the
 //      three places a mod is written agree (layoutProblems: its folder, settings.gradle's include, SUITE_MODS).
 //   3. The pack's namespace stays out: no entry name with a "faetouched" path segment, no "faetouched:" and no
 //      "faetouched_fixes" in any class or resource.
@@ -114,8 +118,9 @@ const LIBRARY = 'heddle';
 // (Cantrip's LDLib2), never a general loosening: `{ <mod id>: { prefixes: [...], clientPrefixes: [...] } }`, the class
 // prefixes it brings (each a package path of three segments or more, ending in "/") and those of them that are
 // client-only, which rule 4 then holds to client code; its jar, found in the main folder's reference/modlist.csv as
-// compileAgainst's are, joins every bare server round of the mod; `optional` the non-suite mods it may
-// declare as optional dependencies, with the class prefixes each brings. Heddle's KubeJS plugin (B-096) names
+// compileAgainst's are, joins every bare server round of the mod; `optional` the mods it may declare as optional
+// dependencies, with the class prefixes each brings: mods from outside, and a suite mod of SUITE_OPTIONAL below, which
+// brings its api package alone and which its build names with `compileOnly project(':<mod>')`, not in compileAgainst. Heddle's KubeJS plugin (B-096) names
 // KubeJS and Rhino; Rhino comes with KubeJS, which requires it, so its classes are listed under KubeJS rather than
 // declared as a second optional mod. Qualia names EMI (0.8.0) and no other recipe viewer. A mod's classes that name an optional
 // mod's classes must sit under dev/acemagex/<mod>/compat/<optional mod>/, which nothing else names (rule 4).
@@ -154,16 +159,17 @@ const SUITE_MODS = [
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
-  // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Instinct: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content. Qualia, for the qualities
+  // of its gases, is optional: it runs without it (2026-12-23).
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
+  { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Helve: being built, held out of the game until a player can use it.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: nothing is drawn yet' },
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
   // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'anneal', name: 'Anneal', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -178,6 +184,9 @@ const SUITE_MODS = [
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
 const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
+// The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
+// other's compat/<mod>/ may name. A mod that lists one runs without it. First used by Effluvia (2026-12-23).
+const SUITE_OPTIONAL = { qualia: `${ROOT_PACKAGE}/qualia/api/` };
 // Suite mod IDs that are planned but have no entry yet: none may appear among another's dependencies before it exists.
 // The built mods' own IDs join from SUITE_MODS, so a new mod's line is the only place its ID is written.
 const PLANNED_IDS = [];
@@ -512,7 +521,7 @@ function inRange(range, version) {
   return true;
 }
 
-// The version-range rule (B-144): a mod's range on each suite mod it requires is a range this tool reads, with a lower
+// The version-range rule (B-144): a mod's range on each suite mod it declares is a range this tool reads, with a lower
 // bound, and the workspace's own version of that mod lies within it, so the jars built together load together. No
 // policy beyond that while the suite is 0.x (bounded ranges are the author's choice, not made).
 function rangeProblems(depId, rangeText, workspaceVersion) {
@@ -580,7 +589,8 @@ const NEVER_REQUIRE = { stint: ['heddle', 'qualia', 'knack'] };
 const OUTSIDE_PREFIX = /^[a-z][a-z0-9_]*(\/[A-Za-z0-9_$]+){2,}\/$/;
 
 // Rule 2 on the table itself: each mod requires Heddle (Heddle none, and a mod marked standalone none), and only suite libraries, never itself, nor one
-// NEVER_REQUIRE forbids it; a library requires only libraries; an outside allowance names no suite mod and gives
+// NEVER_REQUIRE forbids it; a library requires only libraries; a suite mod listed as optional is one of SUITE_OPTIONAL,
+// brings its api package alone, and is listed by no library or standalone mod; an outside allowance names no suite mod and gives
 // package prefixes (its client ones among them), none the suite's own or an always-allowed library's.
 function tableProblems(mods) {
   const out = [];
@@ -600,6 +610,14 @@ function tableProblems(mods) {
       else if (!mods.some((x) => x.id === r)) say(`requires ${r}, which has no entry`);
     }
     if (SUITE_LIBRARIES[m.id]) for (const r of m.requires) if (!SUITE_LIBRARIES[r]) say(`is a library and requires ${r}, which is not one`);
+    for (const [id, prefixes] of Object.entries(m.optional || {})) {
+      if (!SUITE_IDS.includes(id)) continue;
+      if (id === m.id) say('lists itself as optional');
+      else if (!SUITE_OPTIONAL[id]) say(`lists the suite mod ${id} as optional, which is not one another may (${Object.keys(SUITE_OPTIONAL).join(', ')})`);
+      else if (SUITE_LIBRARIES[m.id] || m.standalone) say(`lists the suite mod ${id} as optional: a library or a standalone mod names no such mod`);
+      else if (!mods.some((x) => x.id === id)) say(`lists ${id} as optional, which has no entry`);
+      else if (!Array.isArray(prefixes) || prefixes.length !== 1 || prefixes[0] !== SUITE_OPTIONAL[id]) say(`gives the optional suite mod ${id} other class prefixes than ${SUITE_OPTIONAL[id]}`);
+    }
     // notInstalled (B-169, the plan session's call after Cantrip reached the author's game unrun): install leaves the
     // mod out until it is cleared; the value says why, so a bare "true" or an empty reason is refused.
     if (m.notInstalled !== undefined) {
@@ -734,7 +752,10 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   // An outside mod's client-only packages (B-144): client code too, held to client packages as Minecraft's are.
   const outsideClient = Object.values(outside).flatMap((a) => (a && a.clientPrefixes) || []);
   const allowed = [...ALLOWED_PREFIXES, own, ...Object.values(mod.optional).flat(), ...outsidePrefixes, ...requiredApis];
-  const apisText = mod.requires.length ? mod.requires.map((r) => `${r}'s api package`).join(' and ') : null;
+  // The suite mods it may name from its own compat/<mod>/ alone (SUITE_OPTIONAL).
+  const optionalSuite = Object.keys(mod.optional).filter((id) => SUITE_OPTIONAL[id]);
+  const compatOf = (name) => (name.startsWith(`${own}compat/`) ? name.slice(`${own}compat/`.length).split('/')[0] : null);
+  const apisText = mod.requires.length ? [...mod.requires.map((r) => `${r}'s api package`), ...optionalSuite.map((id) => `${id}'s from compat/${id}/`)].join(' and ') : null;
   const entries = jarEntries(buf);
   const names = new Set(entries.map((e) => e.name));
 
@@ -743,6 +764,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   const manifestEntry = entries.find((e) => e.name === 'META-INF/MANIFEST.MF');
   const mixinConfigs = namedMixinConfigs(tomlEntry ? tomlEntry.read().toString('utf8') : '', manifestEntry ? manifestEntry.read().toString('utf8') : '');
   for (const c of mixinConfigs) if (!names.has(c)) say(`${c}: a mixin config the jar names (mods.toml [[mixins]] or MixinConfigs) is not in the jar`);
+  let deps = [];
   if (!tomlEntry) say('no META-INF/neoforge.mods.toml');
   else {
     const t = tomlEntry.read().toString('utf8');
@@ -751,16 +773,18 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     if (!t.includes(`displayName="${mod.name}"`)) say(`mods.toml does not carry displayName "${mod.name}"`);
     if (!/^license\s*=\s*"[^"]+"/m.test(t)) say('mods.toml has no licence');
     if (t.includes('${')) say('mods.toml still holds an unexpanded ${...} placeholder');
-    const deps = tomlDependencies(t);
+    deps = tomlDependencies(t);
     const mayRequire = ['neoforge', 'minecraft', ...mod.requires, ...Object.keys(outside)];
     for (const d of deps) {
       if (d.modId === mod.id) continue;
-      // A suite mod in mods.toml: only one it requires in tools/suite.js, and only as required (B-144: Stint too).
-      if (SUITE_IDS.includes(d.modId) && !(mod.requires.includes(d.modId) && d.type === 'required')) say(`mods.toml declares a dependency on the suite mod ${d.modId}: ${mod.id === LIBRARY ? 'the library depends on none' : mod.standalone ? 'a standalone mod depends on none' : `${mod.id} may depend only on ${mod.requires.join(' and ')}, as required`}`);
+      // A suite mod in mods.toml: only one it requires in tools/suite.js, and only as required (B-144: Stint too), or
+      // one its entry lists as optional, and only as optional.
+      const suiteDep = (mod.requires.includes(d.modId) && d.type === 'required') || (optionalSuite.includes(d.modId) && d.type === 'optional');
+      if (SUITE_IDS.includes(d.modId) && !suiteDep) say(`mods.toml declares a dependency on the suite mod ${d.modId}: ${mod.id === LIBRARY ? 'the library depends on none' : mod.standalone ? 'a standalone mod depends on none' : `${mod.id} may depend only on ${mod.requires.join(' and ')}, as required${optionalSuite.length ? `, and on ${optionalSuite.join(' and ')}, as optional` : ''}`}`);
       else if (d.type === 'required' && !mayRequire.includes(d.modId)) say(`mods.toml requires ${d.modId}, which is not one of its declared dependencies (${mayRequire.join(', ')}; an outside mod needs the author's allowance in its requiresOutside)`);
       else if (d.type !== 'required' && !SUITE_IDS.includes(d.modId) && !Object.keys(mod.optional).includes(d.modId)) say(`mods.toml names ${d.modId} (${d.type || 'no type'}), which is not in its optional list in tools/suite.js`);
-      // The version-range rule (B-144): the workspace's version of each suite mod it requires satisfies its range.
-      if (mod.requires.includes(d.modId) && d.type === 'required') for (const p of rangeProblems(d.modId, d.versionRange, versions[d.modId])) say(p);
+      // The version-range rule (B-144): the workspace's version of each suite mod it declares satisfies its range.
+      if (suiteDep) for (const p of rangeProblems(d.modId, d.versionRange, versions[d.modId])) say(p);
     }
     for (const r of mayRequire) {
       if (!deps.some((d) => d.modId === r && d.type === 'required')) say(`mods.toml does not require ${r}`);
@@ -772,6 +796,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   // The schemas and typings the jar carries (B-161).
   if (shipped) for (const p of shippedProblems(entries, mod, shipped)) say(p);
 
+  const undeclared = new Set();
   for (const e of entries) {
     if (e.name.endsWith('/')) continue;
     // Rule 3, entry names.
@@ -808,6 +833,11 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       for (const m of suiteMentions(t)) {
         if (m.mod === mod.id) continue;
         if (mod.requires.includes(m.mod) && m.next === 'api') continue;
+        if (isClass && optionalSuite.includes(m.mod) && m.next === 'api' && compatOf(e.name) === m.mod) {
+          // Undeclared, its version range would be checked by nobody, and an older one would fail only in the game.
+          if (!deps.some((d) => d.modId === m.mod && d.type === 'optional')) undeclared.add(m.mod);
+          continue;
+        }
         if (seen.has(m.text)) continue;
         seen.add(m.text);
         say(`${e.name}: names ${m.text}, ${apisText ? `another suite mod outside ${apisText}` : `another suite mod: ${mod.standalone ? 'a standalone mod' : 'the library'} names none`}`);
@@ -825,11 +855,11 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     const entryClass = common && annotations.includes(MOD_ANNOTATION);
     // A package of the mod's own with a "client" segment (dev/acemagex/<mod>/client/, .../api/client/, .../hud/client/).
     const ownClient = (c) => c.startsWith(own) && c.slice(own.length).split('/').slice(0, -1).includes('client');
-    const compatOf = (name) => (name.startsWith(`${own}compat/`) ? name.slice(`${own}compat/`.length).split('/')[0] : null);
     const inCompat = compatOf(e.name);
     for (const c of refs) {
       // Rule 4, optional mods: named only from their own compat package, which only its own package names.
       for (const [opt, prefixes] of Object.entries(mod.optional)) {
+        if (optionalSuite.includes(opt)) continue; // rule 2 above holds it to the same folder
         if (prefixes.some((p) => c.startsWith(p)) && inCompat !== opt) say(`${e.name}: names ${c} from ${opt}, an optional mod, outside ${own}compat/${opt}/ (a class naming it would load without it)`);
       }
       if (compatOf(c) !== null && compatOf(c) !== inCompat) say(`${e.name}: names ${c}, inside a compat package, from outside it (only the optional mod itself reaches a compat package)`);
@@ -848,6 +878,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
     }
   }
+  for (const id of undeclared) say(`compat/${id}/ names ${id}'s api, and mods.toml does not declare ${id} as optional`);
   return problems;
 }
 
@@ -922,6 +953,22 @@ function build(opts, suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), 
   return { jars, stamp };
 }
 
+// The jars already built, for check --no-build: every one there and built from suite/ as it is now, or none are read.
+function asBuilt(suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), mods = SUITE_MODS) {
+  const refuse = (why) => { throw Object.assign(new Error(`${why}: build with node tools/suite.js build, or gradlew build -PsourceTree=<node tools/suite.js stamp>`), { exit: 2 }); };
+  if (!stamp) refuse('suite/ has no source stamp to compare the jars with');
+  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) }));
+  const bad = [];
+  for (const j of jars) {
+    const name = path.basename(j.file);
+    if (!fs.existsSync(j.file)) { bad.push(`${name} is not built`); continue; }
+    const has = jarStamp(fs.readFileSync(j.file));
+    if (has !== stamp) bad.push(`${name} was built from suite/ tree ${has}, and it is ${stamp} now`);
+  }
+  if (bad.length) refuse(bad.join('; '));
+  return { jars, stamp };
+}
+
 const TEST_WORLD_TESTS = path.join(ROOT, 'minecraft', 'kubejs', 'server_scripts', 'test_world', 'tests');
 // testsDir: the test-world tests rule 8 reads (the mutants pass a copy holding the stand-in's test too, B-179).
 function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUITE_MODS, testsDir = TEST_WORLD_TESTS) {
@@ -986,13 +1033,13 @@ function langProblems(buf, mod) {
 }
 
 function check(opts) {
-  const { jars, stamp } = build(opts);
+  const { jars, stamp } = opts.noBuild ? asBuilt() : build(opts);
   const problems = checkJars(jars, stamp);
   if (problems.length) {
     for (const p of problems) console.error(`suite check: ${p}`);
     throw Object.assign(new Error(`${problems.length} problem(s)`), { exit: 1 });
   }
-  console.log(`suite check: OK (${jars.length} jars: the table and the layout agree, metadata, api package, no suite mod named outside the api of what it requires, no pack namespace, no client class in common code (another mod's api.client included), only declared dependencies, version ranges the workspace satisfies, mixin targets exist, every translation key in the language file, the schemas and typings in the jar as in suite/, every key and behaviour the world acts on watched and broken, source stamp)`);
+  console.log(`suite check: OK (${jars.length} jars: the table and the layout agree, metadata, api package, no suite mod named outside the api of what it requires or, from its compat package, lists as optional, no pack namespace, no client class in common code (another mod's api.client included), only declared dependencies, version ranges the workspace satisfies, mixin targets exist, every translation key in the language file, the schemas and typings in the jar as in suite/, every key and behaviour the world acts on watched and broken, source stamp)`);
   if (/All Rights Reserved/.test(readProps(path.join(ROOT, 'suite', 'gradle.properties')).mod_license || '')) console.log('suite check: note: the licence is still the placeholder "All Rights Reserved" (the author has not chosen one)');
 }
 
@@ -1113,6 +1160,8 @@ const MUTANTS = [
   { rule: '2 a Stint dependent names another system mod', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Cross', 'final class Cross {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.knack.api.KnackApi"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Cross\.class: names dev\.acemagex\.knack\.api, another suite mod outside heddle's api package and stint's api package/m },
   { rule: '2 Qualia requires Stint (not allowed for it)', mod: 'qualia', toml: '\n[[dependencies.${mod_id}]]\nmodId="stint"\ntype="required"\nversionRange="[0.1,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^qualia: mods\.toml declares a dependency on the suite mod stint: qualia may depend only on heddle, as required/m },
   { rule: '2 an outside mod required without an allowance', mod: 'knack', toml: '\n[[dependencies.${mod_id}]]\nmodId="ldlib2"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^knack: mods\.toml requires ldlib2, which is not one of its declared dependencies/m },
+  { rule: '2 an optional suite mod named outside its compat package', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Loose', 'final class Loose {\n    static Class<?> uses() { return dev.acemagex.qualia.api.QualiaApi.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Loose\.class: names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package and stint's api package and qualia's from compat\/qualia\/$/m },
+  { rule: '2 an optional suite mod named outside its api', mod: 'stintuser', add: [J('dev.acemagex.stintuser.compat.qualia', 'Core', 'final class Core {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.qualia.QualiaCore"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/compat\/qualia\/Core\.class: names dev\.acemagex\.qualia\.QualiaCore, another suite mod outside/m },
   // B-155: the range is worked out from the workspace's own Stint (the next minor above it), never written as a
   // number: a fixed [0.2,) stopped biting once Stint reached 0.2.0 (B-149). staleRangeMutants checks it before a build.
   { rule: '2 a version range the workspace does not satisfy', mod: 'stintuser', replace: ['templates/META-INF/neoforge.mods.toml', 'modId="stint"\ntype="required"\nversionRange="[0.1,)"', (v) => `modId="stint"\ntype="required"\nversionRange="${rangeAbove(v.stint)}"`], expect: /^stintuser: mods\.toml requires stint \[\d+\.\d+,\), which the workspace's stint \d+\.\d+\.\d+(-\S+)? does not satisfy/m },
@@ -1187,12 +1236,19 @@ type="required"
 versionRange="[0.1,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.\${mod_id}]]
+modId="qualia"
+type="optional"
+versionRange="[0.1,)"
+ordering="AFTER"
+side="BOTH"
 `;
 const FIXTURE_MOD = {
-  mod: { id: 'stintuser', name: 'Stint User', requires: ['heddle', 'stint'], optional: {} },
+  mod: { id: 'stintuser', name: 'Stint User', requires: ['heddle', 'stint'], optional: { qualia: ['dev/acemagex/qualia/api/'] } },
   files: [
     ['stintuser/gradle.properties', 'mod_id=stintuser\nmod_name=Stint User\nmod_version=0.1.0\nmod_description=A stand-in for a mod that requires Stint, made by tools/suite.js mutants only.\n'],
-    ['stintuser/build.gradle', 'dependencies {\n    implementation project(\':heddle\')\n    implementation project(\':stint\')\n}\n'],
+    ['stintuser/build.gradle', 'dependencies {\n    implementation project(\':heddle\')\n    implementation project(\':stint\')\n    compileOnly project(\':qualia\')\n}\n'],
     ['stintuser/src/main/templates/META-INF/neoforge.mods.toml', FIXTURE_TOML],
     ['stintuser/src/main/java/dev/acemagex/stintuser/api/package-info.java', 'package dev.acemagex.stintuser.api;\n'],
     ['stintuser/src/main/java/dev/acemagex/stintuser/StintUser.java', 'package dev.acemagex.stintuser;\n\n@net.neoforged.fml.common.Mod("stintuser")\npublic final class StintUser {\n    public StintUser() {}\n\n    static Class<?> uses() { return dev.acemagex.stint.api.StintApi.class; }\n\n    static Class<?> alsoUses() { return dev.acemagex.heddle.api.HeddleApi.class; }\n\n    static int height() { return 2; }\n\n    static boolean glows() { return true; }\n}\n'],
@@ -1204,6 +1260,8 @@ const FIXTURE_MOD = {
     ['stintuser/testing/behaviours.json', STINTUSER_BEHAVIOURS([STINTUSER_GLOWS])],
     ['stintuser/testing/rows.json', `${JSON.stringify([{ id: 'thing-hops', watches: ['stintuser_thing.mode=hop'], cmd: 'say hop', waitFor: 'hop' }, { id: 'thing-height', watches: ['stintuser_thing.steps.settings.height'], cmd: 'say height', waitFor: 'height' }], null, 2)}\n`],
     ['stintuser/testing/world-faults.json', `${JSON.stringify(STINTUSER_FAULTS('public StintUser() {}'), null, 2)}\n`],
+    // An optional suite mod, named from its own compat folder: allowed (rule 2).
+    ['stintuser/src/main/java/dev/acemagex/stintuser/compat/qualia/Values.java', 'package dev.acemagex.stintuser.compat.qualia;\n\nfinal class Values {\n    static Class<?> uses() { return dev.acemagex.qualia.api.QualiaApi.class; }\n}\n'],
     ['stintuser/src/main/java/dev/acemagex/stintuser/client/Draws.java', 'package dev.acemagex.stintuser.client;\n\npublic final class Draws {\n    static Class<?> records() { return dev.acemagex.stint.api.client.ClientRecords.class; }\n}\n'],
   ],
 };
@@ -1541,6 +1599,7 @@ function parseArgs(argv) {
   };
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
+    else if (argv[i] === '--no-build' && opts.command === 'check') opts.noBuild = true;
     else if (argv[i] === '--bare' && opts.command === 'server') opts.bare = true;
     else if (argv[i] === '--wait' && opts.command === 'server' && i + 1 < argv.length) opts.wait = number(argv[++i], 'wait');
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
@@ -1552,8 +1611,9 @@ function parseArgs(argv) {
       opts[name] = number(argv[++i], name);
     } else throw new Error(`unknown option ${argv[i]}`);
   }
+  if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1577,4 +1637,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
+module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, SUITE_OPTIONAL, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };

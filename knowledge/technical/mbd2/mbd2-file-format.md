@@ -1,6 +1,6 @@
 ---
 title: MBD2 File Format & Generator
-summary: Plain-NBT container rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 persistence traps, tools/mbd2-gen.js checks, minimal .cm template.
+summary: Plain-NBT rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 traps and generator checks. To write a machine spec, start at mbd2/README.md.
 kind: reference
 status: active
 updated: 2026-12-23

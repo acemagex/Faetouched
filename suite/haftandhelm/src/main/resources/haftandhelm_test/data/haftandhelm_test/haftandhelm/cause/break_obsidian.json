@@ -1,0 +1,1 @@
+{ "format": 1, "on": "break_block", "when": { "type": "haftandhelm:block_is", "block": "minecraft:obsidian" }, "wear": { "edge": 4 } }

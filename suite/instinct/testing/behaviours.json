@@ -134,6 +134,61 @@
       "name": "called",
       "says": "a creature knows who calls it, until it is called off",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "straight",
+      "says": "over open ground a creature goes in one straight line, at its pace in every tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "round-danger",
+      "says": "a straight way does not lead through fire and its like",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Ground.java"
+    },
+    {
+      "name": "ahead",
+      "says": "a creature knows of stairs before it is on them, and of what it goes round",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "clear-ahead",
+      "says": "a creature knows how far it could run straight on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "box",
+      "says": "a creature's box is the one its state says, and is never grown into a block",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Look.java"
+    },
+    {
+      "name": "box-loaded",
+      "says": "a creature loaded under a roof takes the highest box that fits there",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Look.java"
+    },
+    {
+      "name": "low-is-no-wall",
+      "says": "under a roof that its low box fits a creature is not walled in",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "clip",
+      "says": "a clip is told once each time it is played, with when it began, and is over when its ticks are",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "own-goals-run",
+      "says": "while its state says so a creature's own goals run, and no longer",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "area",
+      "says": "whoever is outside its area is nobody to a creature that has one: beyond its edge, or further below the surface than it goes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "area-empty",
+      "says": "a creature knows for how long no player has been in its area",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     }
   ]
 }
