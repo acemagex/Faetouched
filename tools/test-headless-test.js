@@ -1051,6 +1051,25 @@ const runAsync = (async () => {
     assert.strictEqual(broken.t, 0);
   });
 
+  await testAsync('takeSlotNoClient: a game opened while the run queued is waited for with --wait, then it queues again (INF-4)', async () => {
+    const queue = (opens) => {
+      const c = { t: 0, taken: 0, shut: true, now: () => c.t, log: () => {}, sleep: async (ms) => { c.t += ms; c.shut = true; } };
+      const refuse = () => { throw Object.assign(new Error('a Minecraft client seems to be running'), { clientOpen: true }); };
+      c.check = () => { if (!c.shut) refuse(); };
+      c.take = async () => { if (++c.taken <= opens) { c.shut = false; refuse(); } return 'slot'; };
+      return c;
+    };
+    const once = queue(1);
+    assert.strictEqual(await h.takeSlotNoClient({ wait: 5 }, 'bare', once), 'slot');
+    assert.deepStrictEqual([once.taken, once.t], [2, 30000]);
+    const again = queue(99);
+    await assert.rejects(h.takeSlotNoClient({ wait: 1 }, 'bare', again), /seems to be running/);
+    assert.strictEqual(again.t, 60000, 'one limit for all of its waits');
+    const none = queue(1);
+    await assert.rejects(h.takeSlotNoClient({}, 'bare', none), /seems to be running/);
+    assert.strictEqual(none.taken, 1);
+  });
+
   await testAsync('prepare: a plain run gets the committed machine files and none of the leftovers (with a control)', async () => {
     const s = staleScratch();
     try {

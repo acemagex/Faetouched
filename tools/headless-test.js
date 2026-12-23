@@ -2003,14 +2003,16 @@ async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb) {
 }
 
 // takeSlot for a run: a game opened while it queued is waited for too (with --wait), then the run queues again.
-async function takeSlotNoClient(opts, kind) {
-  const until = Date.now() + (opts.wait || 0) * 60000;
+// deps (tests): take, and waitForNoClient's own.
+async function takeSlotNoClient(opts, kind, deps = {}) {
+  const now = deps.now || Date.now;
+  const until = now() + (opts.wait || 0) * 60000;
   for (;;) {
     try {
-      return await takeSlot(opts, kind, 'run', () => checkNoClient(opts));
+      return await (deps.take || takeSlot)(opts, kind, 'run', () => checkNoClient(opts));
     } catch (e) {
-      if (!e.clientOpen || Date.now() >= until) throw e;
-      await waitForNoClient(opts);
+      if (!e.clientOpen || now() >= until) throw e;
+      await waitForNoClient(opts, deps);
     }
   }
 }
@@ -2813,3 +2815,5 @@ if (require.main === module) {
 }
 
 module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
+// Apart from the list above: that is one long line, and two branches adding to it always conflict.
+Object.assign(module.exports, { waitForNoClient, takeSlotNoClient });

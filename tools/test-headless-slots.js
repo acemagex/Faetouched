@@ -255,6 +255,21 @@ function writeLock(scratch, slot, lock) {
     b.release();
   });
 
+  await test('a queued run from an older copy, which knows only the first bare slot, holds nobody back while that is taken', () => {
+    const scratch = tmp();
+    const q = path.join(scratch, 'slots', 'queue');
+    fs.mkdirSync(q, { recursive: true });
+    fs.writeFileSync(path.join(q, `bare-${String(Date.now() - 60000).padStart(15, '0')}-4242-aaaaaa.json`), JSON.stringify({ toolPid: 4242 }));
+    const deps = Object.assign({}, roomy, { processes: () => [builder, me, { ...me, pid: 4242 }], log: quiet });
+    const bare = { kind: 'bare', reserveGb: 3.5, command: 'run', what: 'x' };
+    assert.throws(() => s.acquireSlotSync({ scratch, noWait: true }, bare, deps), /1 run\(s\) ahead/, 'it can take the free first slot');
+    writeLock(scratch, 'bare', { toolPid: 4242, reserveGb: 0 });
+    s.acquireSlotSync({ scratch, noWait: true }, build, deps).release();
+    const h = s.acquireSlotSync({ scratch, noWait: true }, bare, deps);
+    assert.strictEqual(h.slot, 'bare-2');
+    h.release();
+  });
+
   await test('a build whose tool was killed keeps its slot while its Gradle runs', () => {
     const scratch = tmp();
     const h = s.acquireSlotSync({ scratch, noWait: true }, build, Object.assign({ processes: () => [builder], log: quiet }, roomy));
@@ -276,8 +291,8 @@ function writeLock(scratch, slot, lock) {
       return () => s.acquireSlotSync({ scratch, noWait: true }, build, Object.assign({}, roomy, { processes: () => [builder, gradle, { ...me, pid: 4242 }], log: quiet, freemem: () => freeGb })).release();
     };
     // It needs 11.5 GB and has 10; the running build holds 2.5.
-    assert.throws(at(60000, { needGb: 11.5 }, 10), /a server run waits for memory that builds hold \(pid 4242/);
-    assert.throws(at(60000, {}, 10), /a server run waits/, 'a ticket from an older copy');
+    assert.throws(at(60000, { needGb: 11.5 }, 10), /an older server run goes first \(pid 4242/);
+    assert.throws(at(60000, {}, 10), /an older server run/, 'a ticket from an older copy');
     at(-60000, { needGb: 11.5 }, 10)(); // it came later
     at(60000, { needGb: 11.5 }, 8)(); // it would not fit without the build either
     at(60000, { needGb: 11.5 }, 20, (scratch) => ['pack-1', 'pack-2', 'pack-3'].forEach((n) => writeLock(scratch, n, { toolPid: 4242, reserveGb: 0 })))(); // it waits for a slot

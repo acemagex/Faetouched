@@ -394,6 +394,10 @@ function queueEntries(scratch, kind, processes, listedAt) {
 // When a ticket was written (its file name's own figure, whatever its kind).
 const ticketTime = (file) => Number((/-(\d{15})-/.exec(file) || [])[1] || 0);
 
+// A ticket from before INF-4 (it names no need) knows only the first bare slot: while that is taken, the free one
+// beside it is no use to it, so nobody waits behind it.
+const cannotUse = (ticket, kind, locks) => kind === 'bare' && !ticket.needGb && locks.some((l) => l.slot === BARE_SLOTS[0]);
+
 // The server run a build gives way to: one that has waited longer, has a slot free, and would fit once the running
 // builds have ended. One that lacks memory for another reason holds no build back.
 function serverAhead({ scratch, settings, locks, procs, listedAt, since, freeGb }) {
@@ -402,7 +406,7 @@ function serverAhead({ scratch, settings, locks, procs, listedAt, since, freeGb 
   const without = freeGb - growing + locks.filter((l) => l.build).reduce((n, l) => n + (l.heldGb || 0), 0);
   for (const kind of ['pack', 'bare']) {
     if (slotNames(kind, settings).every((n) => locks.some((l) => l.slot === n))) continue;
-    const next = queueEntries(scratch, kind, procs, listedAt)[0];
+    const next = queueEntries(scratch, kind, procs, listedAt).filter((e) => !cannotUse(e, kind, locks))[0];
     // a ticket from before INF-4 names no need: a usual run's
     if (next && ticketTime(next.file) < since && without >= (next.needGb || (kind === 'pack' ? 6 : 2) + NONHEAP_GB + KEEP_FREE_GB)) return next;
   }
@@ -485,13 +489,13 @@ function* slotSteps(opts, want, deps) {
       const attempt = () => {
         const locks = liveLocks(scratch, procs, log, listedAt);
         const queue = queueEntries(scratch, want.kind, procs, listedAt);
-        const ahead = deps.noQueue ? [] : queue.filter((e) => e.file < ticket); // noQueue: the tests' control only
+        const ahead = deps.noQueue ? [] : queue.filter((e) => e.file < ticket && !cannotUse(e, want.kind, locks)); // noQueue: the tests' control only
         const held = locks.filter((l) => names.includes(l.slot));
         const free = names.filter((n) => !locks.some((l) => l.slot === n));
         if (!free.length) return { why: `every ${want.kind} slot is taken (${held.map(describeLock).join('; ')})${ahead.length ? `; ${ahead.length} run(s) ahead in the queue` : ''}` };
         if (ahead.length) return { why: `${ahead.length} run(s) ahead in the queue for a ${want.kind} slot (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})` };
         const first = want.kind === 'build' && serverAhead({ scratch, settings, locks: withHeld(locks, procs), procs, listedAt, since: ticketTime(ticket), freeGb: freemem() });
-        if (first) return { why: `a server run waits for memory that builds hold (pid ${first.toolPid}${first.what ? `, ${first.what}` : ''})` };
+        if (first) return { why: `an older server run goes first (pid ${first.toolPid}${first.what ? `, ${first.what}` : ''})` };
         const mem = memoryVerdict({ reserveGb, locks: withHeld(locks, procs), unmanaged: unmanagedServers(procs, locks), freeGb: freemem(), totalGb: totalmem(), keepFreeGb: want.keepFreeGb, what: want.kind === 'build' ? 'build' : 'server' });
         if (!mem.ok) return { why: `memory: ${mem.why}${held.length ? `; held: ${held.map(describeLock).join('; ')}` : ''}` };
         if (deps.gapMs) spinWait(deps.gapMs); // tests: widen the window between looking and taking
