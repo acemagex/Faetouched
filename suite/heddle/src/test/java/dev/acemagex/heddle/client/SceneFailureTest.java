@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.GeoRef;
 import dev.acemagex.heddle.api.PickButton;
@@ -115,6 +116,12 @@ class SceneFailureTest {
         assertEquals(List.of("tray=oak"), tried, "each prop once");
         frame();
         assertEquals(List.of(), tried);
+    }
+
+    @Test
+    void anEnchantedItemCanBeTried() {
+        VertexMultiConsumer.create(AlphaBuffers.NOWHERE.getBuffer(null), AlphaBuffers.NOWHERE.getBuffer(null))
+                .addVertex(0, 0, 0).setColor(255, 255, 255, 255).setUv(0, 0).setUv1(0, 0).setUv2(0, 0).setNormal(0, 1, 0);
     }
 
     @Test
