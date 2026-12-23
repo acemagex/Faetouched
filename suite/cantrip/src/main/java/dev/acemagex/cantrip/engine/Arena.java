@@ -57,5 +57,10 @@ public interface Arena {
     /** One landing: the instance (a bolt's index), what it hit in order, and where. */
     record Landing(int instance, List<UUID> targets, Vec3 point) { }
 
+    /** What a landing of a bolt or a line came to, before it does it: whom it acts on, none of those merely in its way. Also a
+     *  chain's each further creature, and a blink's caster where they have come to. For looks alone; a burst shows itself. */
+    default void landed(final Delivery.Kind kind, final CastRecord record, final List<UUID> on, final Vec3 at) {
+    }
+
     record SummonRequest(UUID owner, ResourceLocation entity, int health, Optional<Vec3> at, CastRecord record) { }
 }

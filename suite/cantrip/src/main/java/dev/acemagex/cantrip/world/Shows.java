@@ -1,59 +1,155 @@
 package dev.acemagex.cantrip.world;
 
 import dev.acemagex.cantrip.Cantrip;
+import dev.acemagex.cantrip.cast.CastSounds;
+import dev.acemagex.cantrip.cast.SpellShape;
+import dev.acemagex.cantrip.data.Look;
+import dev.acemagex.cantrip.data.Look.Moment;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.EffectCall;
 import dev.acemagex.heddle.api.EffectRun;
 import dev.acemagex.heddle.api.HeddleApi;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-/** What a line and a burst look like, on either side: the caster's client plays its own at the press, and the server plays
- *  each for everyone else, and for the caster too where no press of theirs showed it: a trigger's cast, a pulse after the first. */
+/** What a spell shows, on either side: the caster's client plays its own at the press, and the server plays each for
+ *  everyone else, and for the caster too where no press of theirs showed it: a trigger's cast, a pulse after the first, and
+ *  whatever only the server can know, which is what was hit. A bolt and a zone are shown by each client from the entity. */
 public final class Shows {
 
+    /** A client's: shows a cue for as long as an entity is there. */
+    @FunctionalInterface
+    public interface Follower {
+        void follow(Entity of, Look.Cue cue, int colour, double scale);
+    }
+
+    private static Follower follower = (of, cue, colour, scale) -> { };
+
     private Shows() {
+    }
+
+    public static void client(final Follower f) {
+        follower = f;
+    }
+
+    static void follow(final Entity of, final Look.Cue cue, final int colour, final double scale) {
+        follower.follow(of, cue, colour, scale);
     }
 
     private static final ResourceLocation LINE = Cantrip.id("line");
     private static final ResourceLocation BURST = Cantrip.id("burst");
     private static final int OPAQUE = 0xFF000000;
 
+    // ---- each look, for either side ------------------------------------------------------------------------------------------
+
     /** From a little below and beside the eye, so that the caster sees a line and not a dot. */
-    public static EffectRun line(final ResourceKey<Level> in, final Vec3 from, final Vec3 to, final int colour) {
-        final Vec3 way = to.subtract(from);
+    public static Vec3 hand(final Vec3 eye, final Vec3 way) {
         final Vec3 flat = way.cross(new Vec3(0, 1, 0));
-        final Vec3 hand = from.add(0, -0.25, 0).add(flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(0.3)).add(way.lengthSqr() < 1 ? Vec3.ZERO : way.normalize().scale(0.6));
-        return EffectRun.between(EffectCall.at(LINE, new Anchor.Point(in, hand)).withColour(OPAQUE | colour), new Anchor.Point(in, to));
+        return eye.add(0, -0.25, 0).add(flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(0.3)).add(way.lengthSqr() < 1.0E-6 ? Vec3.ZERO : way.normalize().scale(0.6));
     }
 
-    public static EffectRun burst(final ResourceKey<Level> in, final Vec3 at, final double radius, final int colour) {
-        return EffectRun.once(EffectCall.at(BURST, new Anchor.Point(in, at)).withColour(OPAQUE | colour)
-                .withScale((float) Math.max(EffectCall.MIN_SCALE, Math.min(EffectCall.MAX_SCALE, radius))));
+    /** An effect at a place, in the spell's colour. */
+    public static EffectRun at(final ResourceKey<Level> in, final ResourceLocation effect, final Vec3 at, final double scale, final int colour) {
+        return EffectRun.once(call(effect, new Anchor.Point(in, at), scale, colour));
+    }
+
+    /** An effect that stays with an entity until it is gone. */
+    public static EffectRun on(final Entity of, final ResourceLocation effect, final double scale, final int colour) {
+        return EffectRun.timed(EffectCall.at(effect, new Anchor.EntityPoint(of.getUUID(), -1, Vec3.ZERO, new Vec3(0, 1, 0))).withColour(OPAQUE | colour).withScale(held(scale)), EffectRun.MAX_TICKS);
+    }
+
+    public static Optional<EffectRun> line(final ResourceKey<Level> in, final Vec3 from, final Vec3 to, final Look look, final int colour) {
+        // None beside it for a line that ends at the hand: there is no room for one.
+        final Vec3 start = to.subtract(from).lengthSqr() < 1 ? from.add(0, -0.25, 0) : hand(from, to.subtract(from));
+        return effect(look.cue(Moment.TRAVEL), LINE).map(e -> EffectRun.between(call(e, new Anchor.Point(in, start), 1, colour), new Anchor.Point(in, to)));
+    }
+
+    public static Optional<EffectRun> burst(final ResourceKey<Level> in, final Vec3 at, final double radius, final Look look, final int colour) {
+        return effect(look.cue(Moment.HIT), BURST).map(e -> at(in, e, at, radius, colour));
+    }
+
+    /** A cue's effect; the usual one where it names none; none where it says so. */
+    private static Optional<ResourceLocation> effect(final Look.Cue cue, final ResourceLocation usual) {
+        return cue.effect().isPresent() ? cue.seen() : Optional.of(usual);
+    }
+
+    private static EffectCall call(final ResourceLocation effect, final Anchor.Point at, final double scale, final int colour) {
+        return EffectCall.at(effect, at).withColour(OPAQUE | colour).withScale(held(scale));
+    }
+
+    private static float held(final double scale) {
+        return (float) Math.max(EffectCall.MIN_SCALE, Math.min(EffectCall.MAX_SCALE, scale));
+    }
+
+    // ---- the server's --------------------------------------------------------------------------------------------------------
+
+    /** A player's cast as it leaves the hand.
+     *  @param shown whose client has shown it already, or null */
+    public static void cast(final ServerLevel level, final Vec3 eye, final Vec3 way, final ResourceLocation spell, final SpellShape.Kind kind,
+            final @Nullable ServerPlayer shown) {
+        final Look look = Look.of(Cantrip.definitions(), Optional.of(spell));
+        CastSounds.of(look, kind).ifPresent(s -> sound(level, s, eye, shown));
+        look.cue(Moment.CAST).seen().ifPresent(e -> play(level, at(level.dimension(), e, hand(eye, way), 1, colour(Optional.of(spell))), Optional.ofNullable(shown)));
     }
 
     static void line(final ServerLevel level, final Vec3 from, final Vec3 to, final CastRecord by) {
-        play(level, line(level.dimension(), from, to, colour(by)), by);
+        line(level.dimension(), from, to, look(by), colour(by.spell())).ifPresent(run -> play(level, run, shown(level, by)));
     }
 
     static void burst(final ServerLevel level, final Vec3 at, final double radius, final CastRecord by) {
-        play(level, burst(level.dimension(), at, radius, colour(by)), by);
+        final Look look = look(by);
+        final Optional<ServerPlayer> shown = shown(level, by);
+        burst(level.dimension(), at, radius, look, colour(by.spell())).ifPresent(run -> play(level, run, shown));
+        look.cue(Moment.HIT).heard().ifPresent(s -> sound(level, CastSounds.of(s), at, shown.orElse(null)));
     }
 
-    private static int colour(final CastRecord by) {
-        return by.spell().map(Cantrip.definitions().spells()::get).map(s -> PartsValue.colour(Cantrip.definitions(), s)).orElse(0xFFFFFF);
+    /** What a spell came to, at each of these places; heard once, at the first. For everyone: no client could know it. */
+    static void hit(final ServerLevel level, final List<Vec3> at, final CastRecord by) {
+        show(level, at, look(by).cue(Moment.HIT), colour(by.spell()));
     }
 
-    private static void play(final ServerLevel level, final EffectRun run, final CastRecord by) {
-        final Optional<ServerPlayer> shown = by.depth() == 0 && by.paid() && !by.periodic() && level.getPlayerByUUID(by.caster()) instanceof ServerPlayer p ? Optional.of(p) : Optional.empty();
+    /** A creature a hit of this element has just broken; no spell for a weapon's. */
+    static void broken(final ServerLevel level, final Vec3 at, final CastRecord by, final ResourceLocation element) {
+        final int colour = by.spell().isPresent() ? colour(by.spell()) : Optional.ofNullable(Cantrip.definitions().elements().get(element)).map(e -> e.colour() & 0xFFFFFF).orElse(0xFFFFFF);
+        show(level, List.of(at), Look.ofBreak(Cantrip.definitions(), by.spell(), element), colour);
+    }
+
+    private static void show(final ServerLevel level, final List<Vec3> at, final Look.Cue cue, final int colour) {
+        if (at.isEmpty()) return;
+        cue.seen().ifPresent(e -> at.forEach(p -> play(level, at(level.dimension(), e, p, 1, colour), Optional.empty())));
+        cue.heard().ifPresent(s -> sound(level, CastSounds.of(s), at.get(0), null));
+    }
+
+    static Look look(final CastRecord by) {
+        return Look.of(Cantrip.definitions(), by.spell());
+    }
+
+    static int colour(final Optional<ResourceLocation> spell) {
+        return spell.map(Cantrip.definitions().spells()::get).map(s -> PartsValue.colour(Cantrip.definitions(), s)).orElse(0xFFFFFF);
+    }
+
+    /** The player whose own client showed this at the press, if one did. */
+    private static Optional<ServerPlayer> shown(final ServerLevel level, final CastRecord by) {
+        return by.depth() == 0 && by.paid() && !by.periodic() && level.getPlayerByUUID(by.caster()) instanceof ServerPlayer p ? Optional.of(p) : Optional.empty();
+    }
+
+    private static void play(final ServerLevel level, final EffectRun run, final Optional<ServerPlayer> shown) {
         if (shown.isPresent()) HeddleApi.effects().play(level, run, shown.get());
         else HeddleApi.effects().play(level, run);
+    }
+
+    private static void sound(final ServerLevel level, final CastSounds s, final Vec3 at, final @Nullable ServerPlayer shown) {
+        level.playSound(shown, at.x, at.y, at.z, s.sound(), SoundSource.PLAYERS, s.volume(), s.pitch());
     }
 }

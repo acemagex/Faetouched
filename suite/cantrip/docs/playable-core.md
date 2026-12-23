@@ -31,7 +31,7 @@ Packs register their own item IDs using Cantrip's public item classes (`api.item
   - A cast hitting **recovery** holds the click instead of passing so continuous casting does not flash an off-hand shield.
 - **Keys & scrolling:** Four optional direct cast keys (cast faces 1–4 regardless of selection, ignoring blocks/off-hand; works with staff in either hand), a cycle key, and **sneak + scroll** while holding the attuned staff.
 - **Input buffering (`cast_buffer`, default `10` ticks):** Presses arriving during recovery or the final ticks of a cooldown queue cleanly (one per face in press order) and re-validate when their turn arrives; putting the staff away clears buffered presses.
-- **Client prediction:** On press, the client immediately plays cast sound, hand swing, local line/burst visuals, and tentative charge deduction, reconciling against the server's `cantrip:cast_answer`. Hits are **never** decided on clients.
+- **Client prediction:** On press, the client immediately plays the cast's sound and effect, hand swing, local line/burst visuals ([by the spell's look](looks-and-sounds.md)), and tentative charge deduction, reconciling against the server's `cantrip:cast_answer`. Hits are **never** decided on clients.
 - **Zero charges:** Hard refusal—no fallback attack, no cooldown touched, quiet refusal sound, and one action-bar notice per press.
 - **Creative mode:** Casts without spending charges when enabled in `cantrip-server.toml`. Fake players never cast.
 

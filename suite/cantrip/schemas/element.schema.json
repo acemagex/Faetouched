@@ -11,7 +11,8 @@
     "damage_type": { "$ref": "#/$defs/id", "description": "The game damage type a hit of this element is dealt as (a datapack damage type: data/<namespace>/damage_type/<path>.json)." },
     "colour": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "The element's colour, #RRGGBB, for tints and the HUD." },
     "color": { "$ref": "#/properties/colour", "description": "The American spelling." },
-    "default_resistance": { "type": "integer", "minimum": -100, "maximum": 100, "description": "A whole percentage every creature's resistance starts from, before its Types, its Species and its statuses add to it. 100 is immunity; a negative number a weakness." }
+    "default_resistance": { "type": "integer", "minimum": -100, "maximum": 100, "description": "A whole percentage every creature's resistance starts from, before its Types, its Species and its statuses add to it. 100 is immunity; a negative number a weakness." },
+    "look": { "$ref": "common.schema.json#/$defs/look", "description": "How this element's spells look and sound wherever a spell's own look says nothing (since 0.9.0; suite/cantrip/docs/looks-and-sounds.md)." }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$" }

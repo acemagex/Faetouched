@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Architecture & Invariants"
-summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API."
+summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v3 payloads, configs, and public API."
 kind: spec
 status: active
 updated: 2026-12-23
@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.8.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.9.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 

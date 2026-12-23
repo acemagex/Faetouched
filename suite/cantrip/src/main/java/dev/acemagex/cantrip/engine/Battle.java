@@ -1909,8 +1909,9 @@ public final class Battle {
 
         /** One landing: what the delivery's {@code who} lets it act on, at most {@code max} of them, in order. A landing in
          *  which {@code who} leaves nobody runs nothing. */
-        private void land(final Arena.Landing l, final String child, final Who who, final int max) {
+        private void land(final Arena.Delivery.Kind kind, final Arena.Landing l, final String child, final Who who, final int max) {
             final List<UUID> reached = reachedBy(record.caster(), who, l.targets()).stream().limit(max).toList();
+            if (kind != Arena.Delivery.Kind.BURST) arena.landed(kind, record, reached, l.point());
             if (reached.isEmpty() && !who.all()) return;
             asDelivery(l.instance(), who, () -> children(child, reached, Optional.of(l.point())));
         }
@@ -1933,19 +1934,19 @@ public final class Battle {
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
             arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record),
-                    l -> land(l, child, Who.ALL, Integer.MAX_VALUE));
+                    l -> land(Arena.Delivery.Kind.BOLT, l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
         @Override
         public void line(final double range, final double width, final int maxTargets, final Who who, final String child) {
             arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record),
-                    l -> land(l, child, who, maxTargets));
+                    l -> land(Arena.Delivery.Kind.LINE, l, child, who, maxTargets));
         }
 
         @Override
         public void burst(final double range, final double radius, final boolean needsSurface, final Who who, final String child) {
             arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record),
-                    l -> land(l, child, who, Integer.MAX_VALUE));
+                    l -> land(Arena.Delivery.Kind.BURST, l, child, who, Integer.MAX_VALUE));
         }
 
         @Override
@@ -1960,6 +1961,7 @@ public final class Battle {
                 if (next.isEmpty()) break;
                 reached.add(next.get().id());
                 at = Optional.of(next.get().position());
+                arena.landed(Arena.Delivery.Kind.LINE, record, List.of(next.get().id()), at.get());
             }
             asDelivery(0, Who.ALL, () -> {
                 for (final UUID t : reached) children(child, List.of(t), arena.get(t).map(Combatant::position));
@@ -2008,6 +2010,7 @@ public final class Battle {
         public void blink(final double range) {
             final Optional<Vec3> left = arena.move(record.caster(), range);
             if (left.isEmpty()) return;
+            arena.landed(Arena.Delivery.Kind.LINE, record, List.of(record.caster()), left.get());
             // The event's place is where the caster left from (sketch 6.5, E21): near bearers and an action's point are measured there.
             fire(new Event(Model.EventKind.MOVED, record, Optional.of(record.caster()), Optional.empty(), Optional.of(left.get()), Optional.empty(),
                     new Event.Fields(Optional.empty(), Optional.empty(), Optional.empty(), false, Optional.empty(), 0, 0, 0, 0, Optional.empty(),

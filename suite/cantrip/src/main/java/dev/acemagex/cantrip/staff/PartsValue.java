@@ -2,6 +2,7 @@ package dev.acemagex.cantrip.staff;
 
 import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Definitions;
+import dev.acemagex.cantrip.data.Look;
 import io.netty.buffer.ByteBuf;
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * What a client knows of the pack's parts ({@code cantrip:parts}, sent on joining and after a reload): enough to write a
- * staff's tooltip, to colour its HUD, and to say which cuts and glyphs there are. What a pair does comes in {@link PairWords}.
+ * staff's tooltip, to colour its HUD, to show a spell as it should look, and to say which cuts and glyphs there are. What a pair does comes in {@link PairWords}.
  *
  * @param spells each spell
  * @param gems   each gem type
@@ -30,10 +31,11 @@ import net.minecraft.resources.ResourceLocation;
 public record PartsValue(SortedMap<ResourceLocation, Spell> spells, SortedMap<ResourceLocation, Gem> gems, SortedSet<ResourceLocation> glyphs, Set<String> pairs) {
 
     /** @param colour its gem type's, else its first element's
-     *  @param gem    the gem type it is a cut of; none for a spell only a trigger casts */
-    public record Spell(int colour, Optional<ResourceLocation> gem, int level) {
+     *  @param gem    the gem type it is a cut of; none for a spell only a trigger casts
+     *  @param look   its own and its element's, settled */
+    public record Spell(int colour, Optional<ResourceLocation> gem, int level, Look look) {
         static final StreamCodec<ByteBuf, Spell> CODEC = StreamCodec.composite(ByteBufCodecs.INT, Spell::colour,
-                ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Spell::gem, ByteBufCodecs.VAR_INT, Spell::level, Spell::new);
+                ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Spell::gem, ByteBufCodecs.VAR_INT, Spell::level, Look.CODEC, Spell::look, Spell::new);
     }
 
     /** @param raw the items that are it uncut, or one tag of the game's
@@ -54,7 +56,7 @@ public record PartsValue(SortedMap<ResourceLocation, Spell> spells, SortedMap<Re
 
     public static PartsValue of(final Definitions d) {
         final SortedMap<ResourceLocation, Spell> spells = new TreeMap<>();
-        d.spells().values().forEach(s -> spells.put(s.id(), new Spell(colour(d, s), s.gem(), s.level())));
+        d.spells().values().forEach(s -> spells.put(s.id(), new Spell(colour(d, s), s.gem(), s.level(), Look.of(d, s))));
         final SortedMap<ResourceLocation, Gem> gems = new TreeMap<>();
         d.gems().values().forEach(g -> gems.put(g.id(), new Gem(g.raw(), g.cut(), g.colour() & 0xFFFFFF)));
         final Set<String> pairs = new HashSet<>();
@@ -78,6 +80,11 @@ public record PartsValue(SortedMap<ResourceLocation, Spell> spells, SortedMap<Re
 
     public int colour(final ResourceLocation spell) {
         return spells.containsKey(spell) ? spells.get(spell).colour() : PLAIN;
+    }
+
+    /** How a spell looks and sounds; as any other of its delivery for one that is not known. */
+    public Look look(final ResourceLocation spell) {
+        return spells.containsKey(spell) ? spells.get(spell).look() : Look.NONE;
     }
 
     /** A gem type's cuts, the lightest first. */
