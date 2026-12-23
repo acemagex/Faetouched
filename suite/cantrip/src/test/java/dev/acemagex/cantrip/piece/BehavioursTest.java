@@ -6,12 +6,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.cantrip.TestEnv;
+import dev.acemagex.cantrip.api.Answering;
 import dev.acemagex.cantrip.api.RegisterCantripEvent;
 import dev.acemagex.cantrip.api.SpeciesBehaviour;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +57,7 @@ class BehavioursTest {
     @Test
     void aBlinkGoesToTheFarSideOfWhoeverStruck() {
         final RandomSource random = RandomSource.create(5);
-        final Behaviours.Blinking s = new Behaviours.Blinking(8, 3);
+        final Behaviours.Blinking s = new Behaviours.Blinking(8, 3, Optional.empty(), 40);
         double nearest = 99;
         double furthest = 0;
         boolean anySide = false;
@@ -64,6 +71,72 @@ class BehavioursTest {
         }
         assertTrue(nearest >= 3 - 1.0E-6 && nearest < 3.2 && furthest <= 8 + 1.0E-6 && furthest > 7.8, nearest + " to " + furthest);
         assertTrue(anySide, "to any side where nobody can say whence it came");
+    }
+
+    /** A creature that a mind drives: it writes down what it is told, and has no body to put anywhere. */
+    private static final class Driven implements Answering {
+        final List<String> told = new ArrayList<>();
+
+        @Override
+        public LivingEntity creature() {
+            throw new AssertionError("it was to be moved");
+        }
+
+        @Override
+        public ServerLevel level() {
+            throw new AssertionError("no level");
+        }
+
+        @Override
+        public RandomSource random() {
+            return RandomSource.create(1);
+        }
+
+        @Override
+        public Optional<LivingEntity> by() {
+            return Optional.empty();
+        }
+
+        @Override
+        public Vec3 way() {
+            return SOUTH;
+        }
+
+        @Override
+        public double dealt() {
+            return 1;
+        }
+
+        @Override
+        public Optional<Vec3> room(final Vec3 at) {
+            return Optional.of(at);
+        }
+
+        @Override
+        public boolean put(final Vec3 at) {
+            throw new AssertionError("it was moved");
+        }
+
+        @Override
+        public boolean driven() {
+            return true;
+        }
+
+        @Override
+        public boolean tell(final String word, final int ticks) {
+            return told.add(word + " for " + ticks);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void whoIsDrivenIsToldAWordAndNotMoved() {
+        final Map<ResourceLocation, SpeciesBehaviour<?>> all = new HashMap<>();
+        Behaviours.register(all::put);
+        final var blink = (SpeciesBehaviour<Behaviours.Blinking>) all.get(ResourceLocation.parse("cantrip:blink_away"));
+        final Driven d = new Driven();
+        assertTrue(blink.struck(new Behaviours.Blinking(8, 4, Optional.of("dodge"), 30), d), "it has answered, so it rests");
+        assertEquals(List.of("dodge for 30"), d.told);
     }
 
     @Test

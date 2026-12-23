@@ -133,6 +133,17 @@ public final class Builtins {
             return Optional.ofNullable(r);
         }
 
+        /** A word of small letters, digits and underscores. */
+        Optional<String> word(final String key) {
+            final JsonElement e = json.get(key);
+            if (e == null) return Optional.empty();
+            if (!(e instanceof JsonPrimitive p) || !p.isString() || !p.getAsString().matches("[a-z0-9_]{1,64}")) {
+                fail("\"" + key + "\" must be a word of small letters, digits and underscores");
+                return Optional.empty();
+            }
+            return Optional.of(p.getAsString());
+        }
+
         <E extends Enum<E>> Optional<E> choice(final String key, final Class<E> type) {
             final JsonElement e = json.get(key);
             if (e == null) return Optional.empty();

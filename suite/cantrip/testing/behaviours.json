@@ -264,6 +264,21 @@
       "name": "a-behaviour-rests",
       "says": "a behaviour that answered does not answer again until its cooldown is over",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java"
+    },
+    {
+      "name": "a-driven-creature-is-told",
+      "says": "a creature that another mod's mind drives is told the word its cantrip:blink_away names, for as long as it says",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java"
+    },
+    {
+      "name": "a-driven-creature-is-not-moved",
+      "says": "no behaviour of a Species moves a creature that another mod's mind drives",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
+    },
+    {
+      "name": "a-told-word-is-taken-back",
+      "says": "a word told is taken back when its time is up, and as the creature returns where it was away then",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
     }
   ]
 }

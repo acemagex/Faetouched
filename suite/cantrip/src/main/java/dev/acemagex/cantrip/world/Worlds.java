@@ -91,8 +91,19 @@ public final class Worlds {
      *  found and never said to be removed, and only this would keep it. */
     private final Map<ResourceKey<Level>, Set<LivingEntity>> arrived = new HashMap<>();
 
+    private Driver driver = Driver.NONE;
+
     public Worlds(final Staves staves) {
         this.staves = staves;
+    }
+
+    /** What drives creatures in place of their goals; {@link Driver#NONE} until another mod's is set. */
+    public Driver driver() {
+        return driver;
+    }
+
+    public void driver(final Driver driver) {
+        this.driver = driver;
     }
 
     public void register(final IEventBus bus) {
@@ -297,6 +308,7 @@ public final class Worlds {
             return;
         }
         w.takeUp(e);
+        w.behaves.arrived(e);
         final Keeping k = e.getData(CantripItems.KEEPING.get());
         if (!k.joined() && w.battle.joined(w.of(e))) k.markJoined();
         if (e instanceof ServerPlayer p) w.battle.present(p.getUUID());

@@ -67,6 +67,10 @@
     {"name":"species never asked of a bolt","key":"cantrip_species.behaviours","row":"species-turn-aside","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java","from":"if (aside.isPresent()) {","to":"if (aside.isPresent() && tickCount < 0) {"},
     {"name":"species turns a bolt no way","key":"cantrip/a-species-turns-a-bolt-aside","row":"species-turn-aside","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java","from":"setDeltaMovement(aside.get().normalize().scale(getDeltaMovement().length()));","to":""},
     {"name":"species never answers a blow","key":"cantrip/a-species-blinks-away","row":"species-blink-away","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java","from":"        w.behaves.tick();\n","to":""},
-    {"name":"species never rests","key":"cantrip/a-behaviour-rests","row":"species-blink-away","file":"cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java","from":"if (b.cooldown() > 0) rests","to":"if (b.cooldown() < 0) rests"}
+    {"name":"species never rests","key":"cantrip/a-behaviour-rests","row":"species-blink-away","file":"cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java","from":"if (b.cooldown() > 0) rests","to":"if (b.cooldown() < 0) rests"},
+    {"name":"species driven is told nothing","key":"cantrip/a-driven-creature-is-told","row":"species-driven-told","file":"cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java","from":"if (s.tells().isPresent() && to.driven())","to":"if (s.tells().isPresent() && to.driven() && s.told() < 0)"},
+    {"name":"species driven is moved","key":"cantrip/a-driven-creature-is-not-moved","row":"species-driven-told","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java","from":"            if (driven()) return false;\n","to":""},
+    {"name":"species word is told for ever","key":"cantrip/a-told-word-is-taken-back","row":"species-driven-told","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java","from":"over.forEach(w -> driver().tell(e, w, false));","to":""},
+    {"name":"species word of one that was away","key":"cantrip/a-told-word-is-taken-back","row":"species-driven-away","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java","from":"        w.behaves.arrived(e);\n","to":""}
   ]
 }
