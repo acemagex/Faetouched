@@ -19,6 +19,7 @@
 
 ## Gameplay & Systems (v2)
 
+- [Helve's Fan and One-Player Surfaces](knowledge/gameplay/diegetic-ui/fan.md): A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.
 - [Helve: The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
 - [Diegetic UI: Plain Words and Decisions](knowledge/gameplay/diegetic-ui/plain-words.md): One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.
 - [The Staff Workshop, Worked by Hand](knowledge/gameplay/diegetic-ui/staff-station.md): Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.
