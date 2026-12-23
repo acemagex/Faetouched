@@ -738,6 +738,32 @@ test('findClientProcesses: the pack\'s client by instance path or client markers
   assert.deepStrictEqual(h.findClientProcesses([procs[4]], [inst, '']), []);
 });
 
+test('findClientProcesses: a test program run from a task worktree is not a client; the game beside it is', () => {
+  const inst = 'C:\\Prism\\instances\\Faetouched';
+  const plain = `java -Xmx512m -Dinstinct.docs=${inst}\\.claude\\worktrees\\x\\suite\\docs -cp "${inst}\\.tasks\\gh-1\\a.jar;C:\\m2\\b.jar" PlainRun a.B`;
+  const procs = [{ pid: 1, name: 'java.exe', cmd: plain }, { pid: 2, name: 'javaw.exe', cmd: `javaw -Djava.library.path=${inst}/natives -jar launcher.jar` }, { pid: 3, name: 'java.exe', cmd: `${plain};${inst}\\minecraft\\mods\\a.jar` }];
+  assert.deepStrictEqual(h.findClientProcesses(procs, [inst, `${inst}\\.claude\\worktrees\\x`]).map((p) => p.pid), [2]);
+});
+
+test('mods: the jars of a pack are read and chosen (loadSelection once named a variable that was gone, and no pack run started)', () => {
+  const root = tmp();
+  try {
+    put(root, 'minecraft/mods/a.jar', emptyZip());
+    put(root, 'knowledge/generated/testpack-drop-lists.md', '<!-- drop-lists:start -->\n<!-- drop-lists:end -->\n');
+    const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'headless-test.js'), 'mods', '--pack', root], { encoding: 'utf8' });
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^1 jars: 1 kept, 0 left out/m);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+// A zip with no entries: its end record alone.
+function emptyZip() {
+  const b = Buffer.alloc(22);
+  b.writeUInt32LE(0x06054b50, 0);
+  return b;
+}
+
 test('findClientProcesses: a Gradle build naming the instance folder is not a client (B-095)', () => {
   const inst = 'C:\\Users\\Ace\\AppData\\Roaming\\PrismLauncher\\instances\\Faetouched';
   const java = '"C:\\Users\\Ace\\AppData\\Roaming\\PrismLauncher\\java\\java-runtime-delta/bin/java.exe"';
@@ -1048,6 +1074,21 @@ const runAsync = (async () => {
       s.opts.pins.files.set(`${MACHINES}/gas_vent.cm`, Buffer.from('head'));
       assert.deepStrictEqual((await h.prepare(s.opts, { decisions: [] })).machines, ['gas_vent.cm']);
       assert.strictEqual(fs.readFileSync(path.join(s.server, MACHINES, 'gas_vent.cm'), 'utf8'), 'head');
+    } finally {
+      fs.rmSync(s.root, { recursive: true, force: true });
+    }
+  });
+
+  await testAsync('prepare: the pack\'s trees folder is copied and an earlier run\'s is not kept (issue 85)', async () => {
+    const s = staleScratch();
+    try {
+      const rel = 'trees/dynamictrees/world_gen/default.json';
+      put(s.pack, `minecraft/${rel}`, 'committed');
+      put(s.server, 'trees/dynamictrees/world_gen/stale.json', 'old');
+      const prep = await h.prepare(s.opts, { decisions: [] });
+      assert.ok(prep.copy.folders.includes('trees'));
+      assert.strictEqual(fs.readFileSync(path.join(s.server, rel), 'utf8'), 'committed');
+      assert.ok(!fs.existsSync(path.join(s.server, 'trees/dynamictrees/world_gen/stale.json')), 'the stale file is gone');
     } finally {
       fs.rmSync(s.root, { recursive: true, force: true });
     }
