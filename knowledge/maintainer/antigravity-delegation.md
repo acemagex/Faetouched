@@ -48,7 +48,7 @@ Antigravity (desktop app + `agy` CLI) operates as a first-class peer alongside C
 | `node tools/agy.js runs [<#>]` | Lists delegated `agy` and `ask-claude` runs or prints a specific run's brief, reply, guard refusals, and resume command. |
 
 - **Quota exit (`5`):** On `RESOURCE_EXHAUSTED` (HTTP 429), `agy.js` prints `QUOTA:` with the reset time and exits `5` — stop and ask the user before falling back to another model. Check Antigravity's own quota without spending a turn via `agy -p "/usage"` (prefix `MSYS_NO_PATHCONV=1` in Git Bash).
-- **Live watching:** Follow active headless runs in a terminal with `node tools/agy-watch.js` (`--all`, `--once`, `--list`, `--feed`); `agy.js` also updates `.claude/agy-live.js` every ~2 s, which `agy-watch.js` reads (mark `.claude/agy-live.js` off-limits in blind-review briefs).
+- **Live watching:** Follow active headless runs in a terminal with `node tools/agy-watch.js` (`--all`, `--once`, `--list`, `--feed`); `agy.js` also updates `.claude/agy-live.js` every ~2 s, a live feed for the session meter that its meter-only mode doesn't draw (mark `.claude/agy-live.js` off-limits in blind-review briefs).
 - **Ask Claude (`.agents/skills/ask-claude/`):** `node tools/ask-claude.js <question.md> [--model sonnet|opus]` queries the signed-in local Claude CLI read-only from inside Antigravity chats (refuses inside delegated runs or above the 95% overflow threshold).
 
 ## Fail-Closed Guard Hook (`tools/agy-guard.js`)

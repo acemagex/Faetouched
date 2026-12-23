@@ -154,10 +154,14 @@ function readStatusFiles(dir) {
   return out;
 }
 
-// This session's own CLI, from ~/.claude/sessions: by session id, else by CLAUDE_PID.
+// This session's own CLI, from ~/.claude/sessions. A process that ended can leave its file, so
+// of several with this session id the one CLAUDE_PID names wins, then the latest started.
+// None has the id just after /clear: then CLAUDE_PID alone.
 function findSession(sessionId) {
-  const all = restart.readSessions();
-  return all.find((s) => s && sessionId && s.sessionId === sessionId) || all.find((s) => s && String(s.pid) === process.env.CLAUDE_PID) || null;
+  const all = restart.readSessions().filter(Boolean);
+  const own = (s) => String(s.pid) === process.env.CLAUDE_PID;
+  const named = all.filter((s) => sessionId && s.sessionId === sessionId).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  return named.find(own) || named[0] || all.find(own) || null;
 }
 
 const processMarker = (s) => (s && s.pid ? markerPath('loaded-' + s.pid + '-' + (s.procStart || s.startedAt || '')) : null);
@@ -177,7 +181,7 @@ function gather(dir, sessionId) {
 function lookUp(facts, sessionId) {
   try {
     const known = (facts.session && facts.session.sessionId) || sessionId;
-    const t = restart.findTarget({ sessions: restart.readSessions(), procs: restart.listProcs(), sessionId: known, selfPid: process.pid });
+    const t = restart.findTarget({ sessions: restart.readSessions(), procs: restart.listProcs(6000), sessionId: known, selfPid: process.pid });
     const spare = t.ok ? true : t.spare === false ? false : null;
     return t.ok && known !== sessionId ? { ok: false, spare, reason: 'the registry still has the id ' + known } : { ...t, spare };
   } catch (e) {

@@ -232,6 +232,7 @@ try {
     fs.writeFileSync(statusFile, JSON.stringify({ session: 'someone-else' }));
     session(111, sessionId + '-two');
     assert.strictEqual(ask(111, sessionId + '-two', ' --verbose'), '');
+    assert.strictEqual(ask(111, sessionId + '-two', ' --verbose', { FAETOUCHED_MODS_GUARD_FAKE_PROCS: path.join(tmp, 'no-such-list.json') }), '', 'marked: not looked up again');
     session(112, sessionId + '-three');
     assert.strictEqual(JSON.parse(ask(112, sessionId + '-three', ' --verbose --await-claim')).decision, 'block');
   });
@@ -241,6 +242,15 @@ try {
     fs.writeFileSync(statusFile, JSON.stringify({ session: 'someone-else' }));
     assert.match(ask(115, sid, ' --verbose', { FAETOUCHED_MODS_GUARD_FAKE_PROCS: path.join(tmp, 'no-such-list.json') }), /did not load/);
     assert.strictEqual(ask(115, sid, ' --verbose'), '');
+  });
+  test('hook: the file a dead process left does not hide a spare-born one', () => {
+    const sid = sessionId + '-resumed';
+    session(105, sid);
+    fs.writeFileSync(statusFile, JSON.stringify({ session: sid }));
+    assert.strictEqual(ask(105, sid, ' --verbose'), '', 'the first process loaded');
+    fs.writeFileSync(path.join(sessionsDir, '119.json'), JSON.stringify({ pid: 119, sessionId: sid, startedAt: Date.now() + 5000, procStart: 'p119' }));
+    assert.strictEqual(JSON.parse(ask(119, sid, ' --verbose --await-claim')).decision, 'block');
+    fs.unlinkSync(path.join(sessionsDir, '119.json'));
   });
   test('hook: a claude.exe outside the desktop app is a plain process', () => {
     const sid = sessionId + '-cli';

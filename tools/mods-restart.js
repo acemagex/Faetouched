@@ -74,7 +74,7 @@ function readSessions() {
 }
 
 // Every process: { pid, ppid, name, exe, cmd }. Win32 only (Get-CimInstance).
-function listProcs() {
+function listProcs(timeout = 8000) {
   if (process.env.FAETOUCHED_MODS_GUARD_FAKE_PROCS) {
     // Tests only: a JSON list in listProcs' shape; pid "SELF" stands for this process.
     return JSON.parse(fs.readFileSync(process.env.FAETOUCHED_MODS_GUARD_FAKE_PROCS, 'utf8'))
@@ -82,7 +82,7 @@ function listProcs() {
   }
   if (process.platform !== 'win32') return [];
   const ps = 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine | ConvertTo-Json -Compress';
-  const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout: 6000, maxBuffer: 64 * 1024 * 1024 });
+  const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout, maxBuffer: 64 * 1024 * 1024 });
   let list = JSON.parse(raw || '[]');
   if (!Array.isArray(list)) list = [list];
   return list.map(p => ({ pid: p.ProcessId, ppid: p.ParentProcessId, name: p.Name || '', exe: p.ExecutablePath || '', cmd: p.CommandLine || '' }));
