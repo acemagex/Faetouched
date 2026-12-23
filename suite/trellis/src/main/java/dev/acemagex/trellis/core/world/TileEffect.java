@@ -27,11 +27,16 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 enum TileEffect {
 
-    TILLED(false), CRACKED(false), CLEARED(false), WEED_ROSE(false), WEED_HIT(false), RING(false), PLANTED(false), GREW(true), WATERED(false), WITHERED(false),
-    POLLINATING(false), ENCHANTED(false), GONE(false);
+    TILLED(false), CRACKED(false), CLEARED(false), WEED_ROSE(false), WEED_HIT(false), RING(false), PLANTED(false), GREW(true), HARVESTED(false), WATERED(false),
+    WITHERED(false), POLLINATING(false), ENCHANTED(false), GONE(false);
+
+    /** One click can harvest, water or cut many tiles at once: each is seen, and this many of a kind are heard in a tick. */
+    static final int HEARD_AT_ONCE = 4;
 
     /** Many plants grow at once and none by a hand: seen, not heard. */
     private final boolean silent;
+    private long heardAt = Long.MIN_VALUE;
+    private int heard;
 
     TileEffect(final boolean silent) {
         this.silent = silent;
@@ -79,6 +84,7 @@ enum TileEffect {
         if (a instanceof Top.Plant p && b instanceof Top.Plant q) {
             if (!p.species().equals(q.species())) return Optional.of(PLANTED);
             if (q.stage() > p.stage()) return Optional.of(GREW);
+            if (q.stage() < p.stage()) return Optional.of(HARVESTED);
             if (q.enchanted() && !p.enchanted()) return Optional.of(ENCHANTED);
             if (q.pollinating() && !p.pollinating()) return Optional.of(POLLINATING);
             if (q.dry() != p.dry()) return Optional.of(q.dry() ? WITHERED : WATERED);
@@ -88,11 +94,19 @@ enum TileEffect {
         return Optional.empty();
     }
 
+    /** Whether one more of these makes its sound in this tick. Server thread. */
+    boolean heard(final long tick) {
+        if (silent) return false;
+        if (tick != heardAt) heard = 0;
+        heardAt = tick;
+        return heard++ < HEARD_AT_ONCE;
+    }
+
     /** {@code was}: the block that stood on the tile before, for its own crumbs. */
     void play(final ServerLevel level, final BlockPos top, final BlockState was) {
         final double y = this == TILLED || this == RING ? 0.1 : 0.4;
         level.sendParticles(particle(was), top.getX() + 0.5, top.getY() + y, top.getZ() + 0.5, count(), 0.25, 0.2, 0.25, 0.02);
-        if (!silent) level.playSound(null, top, Sounds.TILES.get(this).get(), SoundSource.BLOCKS, 0.7f, 0.9f + level.random.nextFloat() * 0.2f);
+        if (heard(level.getGameTime())) level.playSound(null, top, Sounds.TILES.get(this).get(), SoundSource.BLOCKS, 0.7f, 0.9f + level.random.nextFloat() * 0.2f);
     }
 
     private int count() {
@@ -102,7 +116,7 @@ enum TileEffect {
     private ParticleOptions particle(final BlockState was) {
         return switch (this) {
             case TILLED -> new BlockParticleOption(ParticleTypes.BLOCK, TrellisRegistry.SOIL.get().defaultBlockState());
-            case CRACKED, CLEARED, WEED_HIT, GONE -> was.isAir() ? ParticleTypes.POOF : new BlockParticleOption(ParticleTypes.BLOCK, was);
+            case CRACKED, CLEARED, WEED_HIT, HARVESTED, GONE -> was.isAir() ? ParticleTypes.POOF : new BlockParticleOption(ParticleTypes.BLOCK, was);
             case WEED_ROSE -> new BlockParticleOption(ParticleTypes.BLOCK, TrellisRegistry.WEED.get().defaultBlockState());
             case RING -> ParticleTypes.MYCELIUM;
             case PLANTED -> ParticleTypes.COMPOSTER;

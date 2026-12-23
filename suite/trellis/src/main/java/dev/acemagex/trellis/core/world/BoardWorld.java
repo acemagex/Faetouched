@@ -60,10 +60,10 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
         }
     }
 
-    /** A tile's ground and what stands on it; a plant's species and a weed's type go into its block entity. */
-    public void place(final Setter setter, final Tile at, final TileState state) {
+    /** A tile's ground and what stands on it; a plant's species and a weed's type go into its block entity. {@code shown}: with its short effect. */
+    public void place(final Setter setter, final Tile at, final TileState state, final boolean shown) {
         final BlockPos g = ground(at);
-        final Optional<TileState> was = read(at);
+        final Optional<TileState> was = shown ? read(at) : Optional.empty();
         final BlockState stood = level.getBlockState(g.above());
         setter.set(g, TrellisRegistry.SOIL.get().defaultBlockState().setValue(TileBlocks.HELD, true)
                 .setValue(TileBlocks.TILLED, state.tilled()).setValue(TileBlocks.RING, state.ring()).setValue(TileBlocks.EDGE, state.edge()));
@@ -152,11 +152,13 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
         level.addFreshEntity(e);
     }
 
-    public void remove(final UUID pest) {
+    public void remove(final UUID pest, final boolean shown) {
         final Entity e = level.getEntity(pest);
         if (e == null) return;
-        level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.2, e.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
-        level.playSound(null, e.blockPosition(), TileEffect.Sounds.PEST_GONE.get(), SoundSource.NEUTRAL, 0.7f, 1);
+        if (shown) {
+            level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.2, e.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
+            level.playSound(null, e.blockPosition(), TileEffect.Sounds.PEST_GONE.get(), SoundSource.NEUTRAL, 0.7f, 1);
+        }
         e.discard();
     }
 

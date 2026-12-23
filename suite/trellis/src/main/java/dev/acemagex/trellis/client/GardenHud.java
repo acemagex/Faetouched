@@ -9,8 +9,9 @@ import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.world.GardeningTool;
 import dev.acemagex.trellis.wiring.client.GardenViews;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -39,22 +40,15 @@ final class GardenHud implements HudPiece {
     private static final int CHOSEN = 0xFFFFE9A8;
     private static final int DARK = 0xC0101010;
 
-    /** Every picture there is. */
-    static final Set<String> ICONS = Set.of("tier", "mana", "mode/mattock", "mode/watering_can", "mode/scythe", "mode/trowel", "defence");
-
-    /** What stands in for a picture until it is drawn. */
-    private static Item standIn(final String icon) {
-        return switch (icon) {
-            case "tier" -> Items.FLOWER_POT;
-            case "mana" -> Items.LAPIS_LAZULI;
-            case "mode/mattock" -> Items.IRON_PICKAXE;
-            case "mode/watering_can" -> Items.WATER_BUCKET;
-            case "mode/scythe" -> Items.IRON_HOE;
-            case "mode/trowel" -> Items.IRON_SHOVEL;
-            case "defence" -> Items.SHIELD;
-            default -> Items.BARRIER;
-        };
-    }
+    /** Every picture there is, with the item that stands in for it until it is drawn. */
+    static final Map<String, Supplier<Item>> STAND_INS = Map.of(
+            "tier", () -> Items.FLOWER_POT,
+            "mana", () -> Items.LAPIS_LAZULI,
+            "mode/mattock", () -> Items.IRON_PICKAXE,
+            "mode/watering_can", () -> Items.WATER_BUCKET,
+            "mode/scythe", () -> Items.IRON_HOE,
+            "mode/trowel", () -> Items.IRON_SHOVEL,
+            "defence", () -> Items.SHIELD);
 
     /** The row as last made: asked for several times a frame, and it changes with a tick at most. */
     private HudRow row;
@@ -146,7 +140,7 @@ final class GardenHud implements HudPiece {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(0.5625f, 0.5625f, 1);
-        g.renderItem(new ItemStack(standIn(icon)), 0, 0);
+        g.renderItem(new ItemStack(STAND_INS.get(icon).get()), 0, 0);
         g.pose().popPose();
     }
 

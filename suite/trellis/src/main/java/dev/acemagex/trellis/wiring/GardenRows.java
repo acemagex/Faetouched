@@ -350,7 +350,7 @@ final class GardenRows {
                     w.place((pos, state) -> {
                         final BlockState found = level.getBlockState(pos);
                         check(found == state, () -> "at " + t + " stands " + found + ", and the rules say " + state);
-                    }, t, s.tile(t));
+                    }, t, s.tile(t), false);
                     check(w.read(t).equals(Optional.of(s.tile(t))), () -> "the blocks at " + t + " read back as " + w.read(t) + ", and the rules say " + s.tile(t));
                 }
             }

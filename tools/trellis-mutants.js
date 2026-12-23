@@ -143,6 +143,10 @@ const MUTANTS = [
   { name: 'row: the seed named is not the one a click plants', file: C + 'client/HudRow.java', from: 'comparing(s -> !s.bred())', to: 'comparing(s -> s.bred())', expect: 'HudRowTest' },
   { name: 'row: seeds past the sixth are not counted', file: C + 'client/HudRow.java', from: 'if (more > 0) seeds.add(', to: 'if (false) seeds.add(', expect: 'HudRowTest' },
   { name: 'effects: a plant that dries looks watered', file: C + 'core/world/TileEffect.java', from: 'q.dry() ? WITHERED : WATERED', to: 'q.dry() ? WATERED : WITHERED', expect: 'TileEffectTest' },
+  { name: 'row: a kind bred in two rounds is counted by one of them', file: C + 'client/HudRow.java', from: 'a.count() + b.count()', to: 'a.count()', expect: 'HudRowTest' },
+  { name: 'row: a wait is told once and never again', file: C + 'core/rules/GardenSession.java', from: '!force && !untold && lastView', to: '!force && lastView', expect: 'TickTest' },
+  { name: 'effects: a whole board bursts as it is cleared away', file: C + 'core/rules/GardenSession.java', from: 'was != null && !over', to: 'was != null', expect: 'TickTest' },
+  { name: 'effects: a harvested field is heard plant by plant', file: C + 'core/world/TileEffect.java', from: 'return heard++ < HEARD_AT_ONCE;', to: 'return true;', expect: 'TileEffectTest' },
   { name: 'effects: a tile that did not change makes a burst', file: C + 'core/world/TileEffect.java', from: 'return Optional.empty();', to: 'return Optional.of(TILLED);', expect: 'TileEffectTest' },
 ];
 

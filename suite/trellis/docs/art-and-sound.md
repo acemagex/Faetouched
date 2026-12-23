@@ -62,9 +62,9 @@ GUI sprites of 9×9, under `assets/trellis/textures/gui/sprites/garden/`. While 
 
 ## Sounds
 
-Each sound has a name of its own in `assets/trellis/sounds.json`, which plays a vanilla sound until its line names a file at `assets/trellis/sounds/<path>.ogg`.
+Each sound has a name of its own in `assets/trellis/sounds.json`, which plays a vanilla sound for now. To use a file of your own at `assets/trellis/sounds/tile/tilled.ogg`, put `"sounds": ["trellis:tile/tilled"]` in its entry, in place of the whole list there: the `"type": "event"` in it makes the game look for a sound event of that name and not for a file. Four of one name are heard in a tick at most.
 
-`tile.tilled`, `tile.cracked`, `tile.cleared`, `tile.weed_rose`, `tile.weed_hit`, `tile.ring`, `tile.planted`, `tile.watered`, `tile.withered`, `tile.pollinating`, `tile.enchanted`, `tile.gone`, `pest.hit`, `pest.gone`
+`tile.tilled`, `tile.cracked`, `tile.cleared`, `tile.weed_rose`, `tile.weed_hit`, `tile.ring`, `tile.planted`, `tile.harvested`, `tile.watered`, `tile.withered`, `tile.pollinating`, `tile.enchanted`, `tile.gone`, `pest.hit`, `pest.gone`
 
 The bursts themselves are vanilla particles, chosen in `TileEffect`.
 

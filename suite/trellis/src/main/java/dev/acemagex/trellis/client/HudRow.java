@@ -7,7 +7,9 @@ import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.world.Names;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -44,8 +46,13 @@ record HudRow(List<Cell> tools, List<Cell> seeds) {
         if (v.defence()) tools.add(text("defence", Component.translatable("trellis.hud.defence")));
 
         final List<Cell> seeds = new ArrayList<>();
+        // one kind of seed is one cell, whichever rounds it was bred in: a click picks among those by itself
+        final Map<Map.Entry<String, Boolean>, Seeds> kinds = new LinkedHashMap<>();
+        for (final Seeds s : v.hand()) {
+            if (s.count() > 0) kinds.merge(Map.entry(s.species(), s.bred()), s, (a, b) -> new Seeds(a.species(), a.bred(), b.round(), a.count() + b.count()));
+        }
         // the order a click plants in: bred seeds first, each kind as the hand has it
-        final List<Seeds> hand = v.hand().stream().filter(s -> s.count() > 0).sorted(Comparator.comparing(s -> !s.bred())).toList();
+        final List<Seeds> hand = kinds.values().stream().sorted(Comparator.comparing(s -> !s.bred())).toList();
         for (final Seeds s : hand.subList(0, Math.min(MOST_SEEDS, hand.size()))) {
             final boolean first = seeds.isEmpty();
             final Component count = Component.literal(Integer.toString(s.count()));

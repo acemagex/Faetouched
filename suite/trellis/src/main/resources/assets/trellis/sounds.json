@@ -53,6 +53,15 @@
       }
     ]
   },
+  "tile.harvested": {
+    "subtitle": "trellis.subtitle.tile.harvested",
+    "sounds": [
+      {
+        "name": "minecraft:block.sweet_berry_bush.pick_berries",
+        "type": "event"
+      }
+    ]
+  },
   "tile.planted": {
     "subtitle": "trellis.subtitle.tile.planted",
     "sounds": [

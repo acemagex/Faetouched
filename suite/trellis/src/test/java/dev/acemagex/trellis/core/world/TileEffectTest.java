@@ -1,6 +1,7 @@
 package dev.acemagex.trellis.core.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -43,6 +44,7 @@ class TileEffectTest {
     @Test
     void eachChangeOfAPlantHasItsBurst() {
         makes(TileEffect.GREW, PLANT, new Top.Plant("mypack:dewcap", 2, false, false, false, false, false));
+        makes(TileEffect.HARVESTED, new Top.Plant("mypack:dewcap", 3, false, false, true, false, false), new Top.Plant("mypack:dewcap", 0, false, false, true, false, false));
         makes(TileEffect.WITHERED, PLANT, new Top.Plant("mypack:dewcap", 1, true, false, false, false, false));
         makes(TileEffect.WATERED, new Top.Plant("mypack:dewcap", 1, true, false, false, false, false), PLANT);
         makes(TileEffect.POLLINATING, PLANT, new Top.Plant("mypack:dewcap", 1, false, true, false, false, false));
@@ -55,6 +57,16 @@ class TileEffectTest {
         makes(null, PLANT, new Top.Plant("mypack:dewcap", 1, false, false, false, true, false));
         makes(null, new Top.Plant("mypack:dewcap", 1, false, true, false, false, false), PLANT);
         assertEquals(Optional.empty(), TileEffect.of(SOIL.withTilled(true), SOIL), "tilled ground that falls back");
+    }
+
+    @Test
+    void aFieldHarvestedAtOnceIsHeardAFewTimes() {
+        for (final long tick : new long[] { 100, 101 }) {
+            int heard = 0;
+            for (int i = 0; i < 50; i++) if (TileEffect.HARVESTED.heard(tick)) heard++;
+            assertEquals(TileEffect.HEARD_AT_ONCE, heard, "in tick " + tick);
+        }
+        assertFalse(TileEffect.GREW.heard(100), "growth is never heard");
     }
 
     @Test

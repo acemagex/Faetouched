@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 final class PestLook<T extends PestEntity, M extends EntityModel<T>> extends MobRenderer<T, M> {
 
     /** Which textures there are, asked of the resource packs once for each. Forgotten as the renderers are made again, on every resource load. */
-    private final Map<String, Optional<ResourceLocation>> own = new HashMap<>();
+    private final Map<ResourceLocation, Boolean> there = new HashMap<>();
     private final ResourceLocation standIn;
 
     PestLook(final EntityRendererProvider.Context c, final M model, final ResourceLocation standIn) {
@@ -34,8 +34,9 @@ final class PestLook<T extends PestEntity, M extends EntityModel<T>> extends Mob
     }
 
     private Optional<ResourceLocation> own(final String type) {
-        return own.computeIfAbsent(type, t -> file(t, TileModels.pest(t).map(SeedBook.Pest::model).orElse(""))
-                .filter(f -> Minecraft.getInstance().getResourceManager().getResource(f).isPresent()));
+        // which file a type wants comes with the server's data and may change under a running client
+        return file(type, TileModels.pest(type).map(SeedBook.Pest::model).orElse(""))
+                .filter(f -> there.computeIfAbsent(f, k -> Minecraft.getInstance().getResourceManager().getResource(k).isPresent()));
     }
 
     /** Where a pest type's texture would be; empty where its model's name is no path. */

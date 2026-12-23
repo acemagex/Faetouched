@@ -22,6 +22,8 @@ public final class FakeHost implements GardenHost {
     public final Set<UUID> holders = new LinkedHashSet<>(List.of(ALEX));
     public final Map<Tile, TileState> board = new HashMap<>();
     public final List<Tile> placements = new ArrayList<>();
+    /** Of those, the ones a player should notice. */
+    public final List<Tile> shown = new ArrayList<>();
     public final Map<UUID, PestState> pests = new HashMap<>();
     public final List<GardenView> views = new ArrayList<>();
     public Set<String> won;
@@ -33,9 +35,10 @@ public final class FakeHost implements GardenHost {
     }
 
     @Override
-    public void place(final Tile at, final TileState state) {
+    public void place(final Tile at, final TileState state, final boolean notice) {
         board.put(at, state);
         placements.add(at);
+        if (notice) shown.add(at);
     }
 
     @Override
@@ -44,7 +47,7 @@ public final class FakeHost implements GardenHost {
     }
 
     @Override
-    public void removePest(final UUID pest) {
+    public void removePest(final UUID pest, final boolean notice) {
         pests.remove(pest);
     }
 

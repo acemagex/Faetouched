@@ -86,6 +86,12 @@ class HudRowTest {
     }
 
     @Test
+    void aKindBredInTwoRoundsIsOneCell() {
+        final List<Cell> s = HudRow.of(view(2, 1, 0, List.of(new Seeds("mypack:elder", true, 1, 2), new Seeds("mypack:elder", true, 2, 1), new Seeds("mypack:elder", false, 0, 4)), false), 0, null).seeds();
+        assertEquals(List.of("trellis.hud.next trellis.species.mypack.elder 3", "4"), s.stream().map(c -> said(c.text())).toList(), "a click takes the last round's first, and says the kind");
+    }
+
+    @Test
     void aFullHandIsCutShortAndTheRestCounted() {
         final List<Seeds> hand = IntStream.range(0, HudRow.MOST_SEEDS + 2).mapToObj(i -> new Seeds("mypack:p" + i, false, 0, 3)).toList();
         final List<Cell> s = HudRow.of(view(1, 0, 0, hand, false), 0, null).seeds();
@@ -94,9 +100,9 @@ class HudRowTest {
     }
 
     @Test
-    void everyPictureHasAStandIn() {
+    void everyPictureInTheRowHasAStandIn() {
         final HudRow r = HudRow.of(view(2, 1, 4, List.of(), true), 0, null);
-        for (final Cell c : r.tools()) assertTrue(GardenHud.ICONS.contains(c.icon()), c.icon());
+        for (final Cell c : r.tools()) assertTrue(GardenHud.STAND_INS.containsKey(c.icon()), c.icon());
     }
 
     @Test

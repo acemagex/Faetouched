@@ -57,7 +57,7 @@ final class PickOutline {
         hide();
         final Minecraft mc = Minecraft.getInstance();
         picked = p;
-        level = mc.level;
+        level = p.pos().isEmpty() ? null : mc.level;
         until = level == null ? 0 : level.getGameTime() + p.ticks();
     }
 

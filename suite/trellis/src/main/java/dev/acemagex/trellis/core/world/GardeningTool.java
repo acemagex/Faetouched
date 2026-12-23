@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -46,7 +47,7 @@ public final class GardeningTool extends Item {
     public static final TagKey<Block> PLOT_GROUND = TagKey.create(Registries.BLOCK, Trellis.id("plot_ground"));
 
     /** A first click waiting for its second: a staking corner, the brush's first plant, the trowel's plant. */
-    private record Pending(BlockPos pos, long at) {
+    private record Pending(BlockPos pos, ResourceKey<Level> level, boolean corner, long at) {
     }
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
@@ -54,16 +55,29 @@ public final class GardeningTool extends Item {
 
     /** Keeps a first click, and tells its player's game, which draws it. */
     private static void keep(final ServerPlayer player, final BlockPos pos, final boolean corner) {
-        PENDING.put(player.getUUID(), new Pending(pos, player.level().getGameTime()));
+        PENDING.put(player.getUUID(), new Pending(pos, player.level().dimension(), corner, player.level().getGameTime()));
         PacketDistributor.sendToPlayer(player, new Picked(Optional.of(pos), corner, PENDING_TICKS));
     }
 
-    /** The first click this one is the second to; null when there is none, or it waited too long. */
-    private static Pending take(final ServerPlayer player) {
+    /**
+     * The first click this one is the second to: a corner to a corner, a tile to a tile, in one world. Null when there is
+     * none, or it waited too long; whatever waited is forgotten, as its player's game is told.
+     */
+    private static Pending take(final ServerPlayer player, final boolean corner) {
         final Pending first = PENDING.remove(player.getUUID());
         if (first == null) return null;
         PacketDistributor.sendToPlayer(player, Picked.NOTHING);
-        return player.level().getGameTime() - first.at > PENDING_TICKS ? null : first;
+        final boolean fits = first.corner == corner && first.level.equals(player.level().dimension()) && player.level().getGameTime() - first.at <= PENDING_TICKS;
+        return fits ? first : null;
+    }
+
+    /** A player left or went to another world: their game forgets the first click by itself. */
+    static void forget(final UUID player) {
+        PENDING.remove(player);
+    }
+
+    static void forgetAll() {
+        PENDING.clear();
     }
 
     public GardeningTool(final Properties p) {
@@ -129,7 +143,7 @@ public final class GardeningTool extends Item {
             if (seed.isPresent()) return new GardenAct.Plant(t, seed.get().species(), seed.get().bred());
         }
         if (mode == Mode.BRUSH || mode == Mode.TROWEL) {
-            final Pending first = take(player);
+            final Pending first = take(player, false);
             if (first == null || !w.contains(first.pos)) {
                 keep(player, w.ground(t), false);
                 player.displayClientMessage(Component.translatable("trellis.pick.second"), true);
@@ -143,7 +157,7 @@ public final class GardeningTool extends Item {
 
     /** Staking: two corners of the ground, then the rule (the contract's "Where a plot may be staked"). */
     static void stake(final ServerLevel level, final ServerPlayer player, final BlockPos pos) {
-        final Pending first = take(player);
+        final Pending first = take(player, true);
         if (first == null) {
             keep(player, pos, true);
             player.displayClientMessage(Component.translatable("trellis.stake.first", pos.getX(), pos.getY(), pos.getZ()), false);

@@ -122,8 +122,11 @@ public abstract class PestEntity extends PathfinderMob {
             case HIT -> {
                 final int before = state().map(PestState::health).orElse(0);
                 if (player instanceof ServerPlayer p) board.act(p, new GardenAct.HitPest(getUUID()));
-                // the rules took it: shown as vanilla shows a hit (red for a moment, and its sound), though its own health is untouched
-                if (!isRemoved() && state().map(PestState::health).orElse(0) < before) level().broadcastDamageEvent(this, source);
+                // the rules took it: red for a moment, and its sound, as vanilla shows a hit, though its own health is untouched
+                if (!isRemoved() && state().map(PestState::health).orElse(0) < before) {
+                    level().broadcastDamageEvent(this, source);
+                    playHurtSound(source);
+                }
                 return false;
             }
             case REMOVE -> {
