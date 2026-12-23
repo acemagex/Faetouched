@@ -62,4 +62,4 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 - `--jvm-prop` takes no slashes, so no path: put the path in a file inside the test mod's jar. (2026-12-23)
 - **A test client that keeps its folder keeps its settings:** Helve's new default (words beside the part) went untested through a whole run, because `helve-client.toml` from an earlier run still held the old one. Remove the mod's config file before a run that tests defaults, and compare the versions of reused jars, not only their names. (2026-12-23)
 - **Do no work inside `sendSuccess(() -> ...)`:** the game asks for the text only when someone will read it, so with `sendCommandFeedback` off a command that filled its stage in there placed the blocks and left them empty. Do the work first, then build the message. (2026-12-23)
-- **A type check with plain `javac` needs an empty `-sourcepath`:** ModDevGradle's merged jar holds sources too, which gave 1264 false errors. (2026-12-23)
+- Plain `javac` on the merged jar: pass an empty `-sourcepath`, or its sources compile too. (2026-12-23)
