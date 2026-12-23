@@ -152,7 +152,7 @@
         { "cmd": "/qualia ingredient check <item> <json>", "does": "Tests a `qualia:quale` ingredient given as text on an item.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe index [network]", "does": "Builds the recipe viewer's index and gives its summary.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe demands <recipe> [network]", "does": "One recipe's demands as the index finds them.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/qualia test row describer|effect-follows|conversion-keeps", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a mob's attack following a quale, or a drowned as tough as the zombie was.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
+        { "cmd": "/qualia test row describer|gas|effect-follows|conversion-keeps", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, or a drowned as tough as the zombie was.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
         { "cmd": "/qualia lines <carrier>", "does": "The lines Qualia draws for a carrier, as text.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia lines item|fluid|entity|block ...", "does": "The same for an item, fluid, entity or a block's tanks.", "side": "server", "op": 2, "use": "check", "also": ["item", "fluid", "entity", "block"] },
         { "cmd": "/qualia sync [client]", "does": "The definitions sent to clients; `client`: how many this game received.", "side": "server", "op": 2, "use": "check" },

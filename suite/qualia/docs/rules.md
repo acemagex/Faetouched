@@ -3,7 +3,7 @@ title: "Qualia Heddle Rule Types"
 summary: "Schema-validated Heddle conditions, quantities, and outcomes registered by Qualia for reading, testing, and setting qualia."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/qualia/schemas/rules.schema.json
 depends_on:
@@ -15,12 +15,12 @@ For a pack maker, and for a mod author whose mod reads rules through Heddle. Qua
 
 ## Which thing a rule reads or writes
 
-Every rule below takes an optional `"carrier": "item"`, `"fluid"` or `"entity"` (`"entity"` since 0.4.0: [Qualia on entities](entities.md)).
+Every rule below takes an optional `"carrier": "item"`, `"fluid"` or `"entity"` (`"entity"` since 0.4.0: [Qualia on entities](entities.md)). The quantity and the condition also take `"gas"` (since 0.11.0), which reads the context's fluid stack as [a gas mod fills it](gases.md#in-rules).
 
 - **The quantity and the condition**, with `carrier` left out, read:
-  1. the one kind the quale lists among item, fluid and entity, if it lists only one;
+  1. the one kind the quale lists, gas counting only for a quale that lists nothing else;
   2. otherwise, among the kinds it lists, the first the context has, in the order item, fluid, entity;
-  3. and when neither applies (a quale that lists none of the three, such as a gas-only one, or a context with none of its kinds), as in 0.3.0: the context's item when it has one, else its fluid.
+  3. and when neither applies (a context with none of its kinds), as in 0.3.0: the context's item when it has one, else its fluid.
 
   **The entity is never chosen for a quale that does not list `entity`,** so every quale written for 0.3.0 answers exactly as before, on every context. Under a `"subject"` focused on an entity the item and the fluid are empty, so a quale on entities reads the entity.
 - **The outcomes**, with `carrier` left out, write the outputs of every stack kind the quale lists, **and also the context's entity** when the context has one and the quale lists `entity`. Focused on an entity, an outcome has no stack outputs and writes the entity alone. `"carrier": "entity"` writes the entity alone.
@@ -115,15 +115,15 @@ A rule is read before Qualia's quale files are loaded whenever the file holding 
 - **otherwise checked at the rule's first answer**: one error line in the log, and the rule answers as Heddle's stand-ins do (no, 0, nothing) until the next `/reload`;
 - **an undeclared quale** is never an error at read time (its file may load later); a rule naming one answers as a stand-in, logged once per load.
 
-Always caught when read: a missing or malformed `quale` ID, a `carrier` that is not item, fluid or entity, `outputs` together with `"carrier": "entity"`, no test or two tests in `quale_is`, a `set_quale` with no `value`, a `set_quale_from_number` with no `number` or one that is not a quantity.
+Always caught when read: a missing or malformed `quale` ID, a `carrier` that is not item, fluid, gas or entity, an outcome with `"carrier": "gas"`, `outputs` together with `"carrier": "entity"`, no test or two tests in `quale_is`, a `set_quale` with no `value`, a `set_quale_from_number` with no `number` or one that is not a quantity.
 
 ## Blending: the merger
 
-Heddle's merger for `qualia:values` blends any number of portions of the same item, fluid or gas whose qualia differ (or where any holder carries a remainder; [Heddle's merging](../../heddle/docs/merging.md)): each quale is combined once over all portions by its own `combine` (and its minimum share; [combine rules](qualia-files.md#combine-rules)), a side that stores none taking part at the default, with no random source. It reads the definitions of `MergeContext.side()` (never the calling thread) and treats `MergeKind.GAS` as `FLUID` until a gas mark exists. Values that differ are kept apart (the merge is refused) when the quale has no `combine` (a quale on items and entities only may have none) or is not declared. A result at every default is a plain stack. A caller with no holder blends with `HeddleApi.mergers().mergeFluids(a, b)` or `mergeItems(a, b)` and never names Qualia.
+Heddle's merger for `qualia:values` blends any number of portions of the same item, fluid or gas whose qualia differ (or where any holder carries a remainder; [Heddle's merging](../../heddle/docs/merging.md)): each quale is combined once over all portions by its own `combine` (and its minimum share; [combine rules](qualia-files.md#combine-rules)), a side that stores none taking part at the default, with no random source. It reads the definitions of `MergeContext.side()` (never the calling thread), and `MergeKind.GAS` changes nothing: gas in a tank mixes as a fluid does. Gas in the world mixes through [`QualiaApi.gas()`](gases.md#mixing) instead. Values that differ are kept apart (the merge is refused) when the quale has no `combine` (a quale on items and entities only may have none) or is not declared. A result at every default is a plain stack. A caller with no holder blends with `HeddleApi.mergers().mergeFluids(a, b)` or `mergeItems(a, b)` and never names Qualia.
 
 ### Holding a blend: remainders
 
-A mod that holds a blend (a vessel, a tank, a gas cell) calls `HeddleApi.mergers().merge(prototype, ctx, portions)` with each portion's `HeldPortion` and follows a holder's duties as stated on [Heddle's merging page](../../heddle/docs/merging.md#what-a-remainder-is-and-a-holders-duties):
+A mod that holds a blend (a vessel, a tank) calls `HeddleApi.mergers().merge(prototype, ctx, portions)` with each portion's `HeldPortion` and follows a holder's duties as stated on [Heddle's merging page](../../heddle/docs/merging.md#what-a-remainder-is-and-a-holders-duties):
 
 - keep the remainder tags `MergeResult.Joined.remainders()` returns beside its contents, and save them with its own data;
 - drop them when the holder empties, and whenever anything other than a merge writes its contents (a rule, a command, a script);
