@@ -9,7 +9,11 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Station and smithing rulings (the author):** a half-worked piece is lifted off by hand, by sneaking with an empty hand; machines may feed fuel while a player works; bog iron hardens and tempers, steel with a higher best; the Leshy's gore holds a player for 1.5 seconds.
 - **Create's start crash:** Faetouched Fixes 1.19.0 repairs and records it. The likely cause is a bug in Java 25 (JDK-8385993), not proven; the author's instance has the two arguments that switch that shortcut off.
 - **One turn for the whole computer:** `node tools/headless-test.js whole`, after three takers of all slots had jammed the queue.
-- **Merged overnight:** Heddle 0.22 (chunk holds) and 0.23 (clocks), Qualia 0.10, Cantrip 0.6.0, Trellis 0.4.0, Instinct's mind, Effluvia's groundwork and movement, and Fixes 1.20.0 (far land beside Immersive Portals). None is installed in the author's game yet.
+- **Merged overnight:** Heddle 0.22 (chunk holds) and 0.23 (clocks), Qualia 0.10, Cantrip 0.6.0, Trellis 0.4.0, Instinct's mind, Effluvia's groundwork and movement, and Fixes 1.20.0 (far land beside Immersive Portals).
+- **Installed on 2026-12-23, about 07:35:** Heddle 0.23.1, Qualia 0.10.0, Knack 0.4.1, Stint 0.13.1, Cantrip 0.6.0, Trellis 0.4.0, Fixes 1.20.0 and the throwaway workshop trial 0.0.1 (never merged; passes AA to CC on the author's test list). The full pack starts and stops cleanly on a test server with the same versions, the trial left out.
+- **Twilight closed:** no new portals, the four magic trees out, 387 items with no source hidden in EMI (pull request 155, issue 16). 21 materials our designs name need a new source.
+- **Immersive Portals doesn't cause the stalls in new land:** three matched pairs; the gas script's fan scan waits for unfinished chunks (mend in pull request 161).
+- **GitHub didn't read the jar rules:** Helve 0.1.0 merged with a breach that stopped the installer; mended in pull request 164, and pull request 163 adds the check.
 
 ## 2026-12-22
 
