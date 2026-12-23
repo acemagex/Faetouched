@@ -9,13 +9,17 @@ import dev.acemagex.heddle.api.PickReport;
 import dev.acemagex.heddle.api.PickSample;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.stint.Stint;
+import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepReason;
 import dev.acemagex.stint.api.StepResolvedEvent;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StepView;
+import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StrokeEnd;
+import dev.acemagex.stint.api.StrokeView;
 import dev.acemagex.stint.step.TracePicks;
+import dev.acemagex.stint.step.TraceStep;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,12 +41,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /**
  * Stint 0.16.0's rows for a trace of one stroke: what begins it, and that each of its ends ends it once. The files are
  * {@code stint:test/stroke} (one line down a block's north face, done within 20 ticks) and {@code stint:test/stroke_after} (the
- * same line traced as ever, then once more in one stroke). Every report goes in where Heddle hands Stint a player's, as their
+ * same line traced as ever, then once more in one stroke) and {@code stint:test/stroke_optional} (two such lines, each optional
+ * and before a required step). Every report goes in where Heddle hands Stint a player's, as their
  * client makes it. Run and logged as {@link CarveRows}' are. Internal: test only.
  */
 final class StrokeRows {
 
-    private static final List<String> ROWS = List.of("stroke-old", "stroke-held", "stroke-release", "stroke-away", "stroke-time", "stroke-screen", "stroke-logout", "stroke-waits");
+    private static final List<String> ROWS = List.of("stroke-old", "stroke-held", "stroke-release", "stroke-away", "stroke-time", "stroke-screen", "stroke-logout", "stroke-waits", "trace-optional");
     private static final TracePicks PICKS = new TracePicks();
     private static final int WITHIN = 20;
     /** The line, in blocks above the block's foot. */
@@ -61,9 +66,17 @@ final class StrokeRows {
     static boolean run(final ServerLevel level, final String row) {
         final int at = ROWS.indexOf(row);
         if (at < 0) return false;
-        if (!listening) NeoForge.EVENT_BUS.addListener(StepResolvedEvent.class, e -> RESOLVED.add(new Resolved(e.record().identity(), e.step(), e.reason(), Stint.engine().now())));
+        if (!listening) {
+            NeoForge.EVENT_BUS.addListener(StepResolvedEvent.class, e -> {
+                if (e.step().type().equals(TraceStep.ID)) RESOLVED.add(new Resolved(e.record().identity(), e.step(), e.reason(), Stint.engine().now()));
+            });
+        }
         listening = true;
-        final Smith s = new Smith(level, CarveRows.place(level, 70 + at), row, row.equals("stroke-old") || row.equals("stroke-held") ? Blocks.TUFF_BRICKS : Blocks.POLISHED_TUFF);
+        final Smith s = new Smith(level, CarveRows.place(level, 70 + at), row, switch (row) {
+            case "stroke-old", "stroke-held" -> Blocks.TUFF_BRICKS;
+            case "trace-optional" -> Blocks.CHISELED_TUFF_BRICKS;
+            default -> Blocks.POLISHED_TUFF;
+        });
         final String why = switch (row) {
             case "stroke-old" -> old(s);
             case "stroke-held" -> held(s);
@@ -72,6 +85,7 @@ final class StrokeRows {
             case "stroke-time" -> time(s);
             case "stroke-screen" -> screen(s);
             case "stroke-logout" -> logout(s);
+            case "trace-optional" -> optional(s);
             default -> waits(s);
         };
         if (CarveRows.GOING_ON.equals(why)) return true;
@@ -143,6 +157,11 @@ final class StrokeRows {
         /** The north face's u runs from +x to -x, v from top to bottom. */
         PickSample at(final double y, final int millis) {
             return new PickSample(Optional.of(new Anchor.Face(pos, Direction.NORTH, 0.5F, (float) (1 - y))), Direction.NORTH, 0, millis);
+        }
+
+        /** The step after a line is done: it asks for nothing more. */
+        boolean done(final String id) {
+            return StintApi.stints().act(p, on, id, new TestOpen.Score(1)) instanceof ActResult.Taken;
         }
 
         void logOut() {
@@ -294,6 +313,28 @@ final class StrokeRows {
         t.report(PickPhase.CANCEL, 1, t.at(0.55, 300));
         final String second = t.ended(StrokeEnd.LEFT, StepReason.LEFT, 0.4, 0.65);
         return second == null ? null : "the session first: " + second;
+    }
+
+    /** An optional line is skipped as the next required step is done, a stroke on it with it, and that stroke is nothing to the next line. */
+    private static String optional(final Smith s) {
+        if (!s.open("line") || !s.open("go")) return "its line and the step after it are not open together: " + CarveRows.lastStart;
+        s.press(1);
+        s.draw(1, TOP, 0.55);
+        if (!s.begun("line") || !s.done("go")) return "the step after the line could not be done with a stroke on the line: " + s.step("line");
+        final List<Resolved> skipped = RESOLVED.stream().filter(r -> r.step().id().equals("line")).toList();
+        if (skipped.size() != 1 || skipped.get(0).step().state() != StepState.SKIPPED || skipped.get(0).step().score().isPresent()) return "the line was not skipped, once: " + skipped;
+        s.draw(1, 0.5, FOOT);
+        s.release(1);
+        if (!s.open("after") || s.begun("after")) return "a stroke on the line before counted for the next: " + s.step("after");
+        return later(s, WITHIN + 5, () -> {
+            if (RESOLVED.stream().filter(r -> r.step().id().equals("line")).count() != 1) return "the time of a skipped line ran out all the same: " + RESOLVED;
+            s.press(2);
+            s.draw(2, TOP, FOOT);
+            final StepView after = s.step("after").orElseThrow();
+            if (after.state() != StepState.PASSED || !after.stroke().flatMap(StrokeView::end).equals(Optional.of(StrokeEnd.COVERED))) return "the next line was not drawn: " + after;
+            if (!s.done("end") || Stint.engine().get(s.on).isPresent()) return "the stint did not end: " + Stint.engine().get(s.on);
+            return s.level.getBlockState(s.pos).is(Blocks.CHISELED_TUFF_BRICKS) ? null : "what it stood on is gone: " + s.level.getBlockState(s.pos);
+        });
     }
 
     /** Left before it began, the line waits whole for whoever comes next. */

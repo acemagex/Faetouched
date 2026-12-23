@@ -364,6 +364,11 @@
       "name": "stroke-waits",
       "says": "a stroke not begun waits when its player leaves, and its time does not run",
       "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "trace-optional",
+      "says": "an optional trace is skipped as the next required step is done, a stroke on it with it, and that stroke is nothing to a later trace (0.16.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/seq/Progress.java"
     }
   ]
 }

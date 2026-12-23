@@ -311,6 +311,33 @@ public final class Readers {
         return DataResult.success(new ClockDef(ids.get(from), ids.get(through), length.result().orElseThrow(), zero));
     }
 
+    /** Stint's own steps that take the player's clicks on the target, so a trace open beside one would share them (0.16.0). */
+    private static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.Drive.ID, dev.acemagex.stint.step.CarveStep.ID,
+            dev.acemagex.stint.step.TraceStep.ID, dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.LiveSession.ID);
+
+    /**
+     * 0.16.0: what is wrong with an optional trace, or null. The steps between one required step and the next are open together, that
+     * next one too ({@link dev.acemagex.stint.seq.Progress#open}), so none of them may take the same clicks: another trace would even
+     * share its scene. Two traces with a required step between them never meet, for the first is skipped as that step resolves.
+     */
+    private static String traceProblem(final List<StepDef> steps) {
+        for (int i = 0; i < steps.size(); i++) {
+            final StepDef d = steps.get(i);
+            if (!d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID) || !d.optional()) continue;
+            int from = i;
+            while (from > 0 && steps.get(from - 1).optional()) from--;
+            for (int k = from; k < steps.size(); k++) {
+                final StepDef o = steps.get(k);
+                if (k != i && CLICKED.contains(o.typeId())) {
+                    return "steps " + steps.get(Math.min(i, k)).id() + " and " + steps.get(Math.max(i, k)).id() + " could be open at once and take the same clicks: "
+                            + d.id() + ", an optional stint:trace, stays open until the next required step is done, and " + o.id() + " is a " + o.typeId();
+                }
+                if (!o.optional()) break;
+            }
+        }
+        return null;
+    }
+
     public static DataResult<SequenceFile> sequence(final ResourceLocation id, final JsonElement element, final Env env) {
         final String ns = namespaceProblem(id);
         if (ns != null) return err(id, ns);
@@ -357,15 +384,16 @@ public final class Readers {
         for (final StepDef d : steps) if (d.typeId().equals(BEAT) && d.optional()) return err(id, "step " + d.id() + ": a stint:beat step is required, never optional");
         // 0.3.0: and a recall: two open at once would share one scene and its picks
         for (final StepDef d : steps) if (d.typeId().equals(RECALL) && d.optional()) return err(id, "step " + d.id() + ": a stint:recall step is required, never optional");
-        // 0.7.0: and a carve or a trace, 0.11.0 a chisel: two open at once would share one scene and its picks
+        // 0.7.0: and a carve, 0.11.0 a chisel: two open at once would share one scene and its picks
         for (final StepDef d : steps) {
-            if ((d.typeId().equals(dev.acemagex.stint.step.CarveStep.ID) || d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID)
-                    || d.typeId().equals(dev.acemagex.stint.step.ChiselStep.ID)) && d.optional()) {
+            if ((d.typeId().equals(dev.acemagex.stint.step.CarveStep.ID) || d.typeId().equals(dev.acemagex.stint.step.ChiselStep.ID)) && d.optional()) {
                 return err(id, "step " + d.id() + ": a " + d.typeId() + " step is required, never optional");
             }
         }
         final String live = liveProblem(steps);
         if (live != null) return err(id, live);
+        final String shared = traceProblem(steps);
+        if (shared != null) return err(id, shared);
         // 0.8.0: a hammer too, and "ended_by" names the next required step (an act on it ends this one), between required steps
         for (int i = 0; i < steps.size(); i++) {
             final StepDef d = steps.get(i);
@@ -487,10 +515,10 @@ public final class Readers {
         final JsonObject json = settled.getOrThrow();
         for (final String k : json.keySet()) if (!FINISH_KEYS.contains(k)) return err(id, "\"finish\" has no key \"" + k + "\"");
         final String along = string(json.get("along"));
-        // only these two keep a line in their state
-        final boolean line = steps.stream().anyMatch(d -> d.id().equals(along)
+        // only these two keep a line in their state; one that may be skipped may never have had it (0.16.0)
+        final boolean line = steps.stream().anyMatch(d -> d.id().equals(along) && !d.optional()
                 && (d.typeId().equals(dev.acemagex.stint.step.ChiselStep.ID) || d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID)));
-        if (!line) return err(id, "\"finish\".\"along\" names a stint:chisel or stint:trace step of this sequence, not " + json.get("along"));
+        if (!line) return err(id, "\"finish\".\"along\" names a required stint:chisel or stint:trace step of this sequence, not " + json.get("along"));
         final int[] ticks = {40, 40};
         final String[] keys = {"light_ticks", "pop_ticks"};
         for (int i = 0; i < keys.length; i++) {

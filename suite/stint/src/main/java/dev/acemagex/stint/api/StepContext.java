@@ -169,7 +169,10 @@ public interface StepContext<S, T> {
     /**
      * Sets this step's deadline anew, {@code ticks} (at least 1) of the server from now: {@link StepType#deadline} is called when
      * they have passed, whatever {@code "length"} its file gave it. Saved with the record. A live mechanic sets its length once,
-     * as it begins ({@code LiveContext.setLength}), and this is the same there.
+     * as it begins ({@code LiveContext.setLength}), and this is the same there. Stint's own contexts all have it; the default is for
+     * another mod's stand-in for a test.
      */
-    void deadlineIn(long ticks);
+    default void deadlineIn(final long ticks) {
+        throw new UnsupportedOperationException("this context sets no deadline");
+    }
 }

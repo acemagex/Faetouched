@@ -138,7 +138,7 @@
         { "if": { "properties": { "type": { "const": "stint:carve" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/carve" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:trace" } }, "required": ["type"] },
-          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/trace" }, "optional": { "const": false } } } },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/trace" }, "optional": { "description": "Since 0.16.0 a trace may be optional, where no other step that takes the player's clicks can be open beside it: the loader looks." } } } },
         { "if": { "properties": { "type": { "const": "stint:chisel" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/chisel" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },

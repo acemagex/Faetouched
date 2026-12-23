@@ -13,6 +13,7 @@
   { "id": "stroke-screen", "watches": ["stint/stroke-interrupted"], "cmd": "stint test row stroke-screen", "waitFor": "\\[stint-test\\] stroke-screen ok", "failOn": "\\[stint-test\\] stroke-screen FAIL", "timeoutMin": 2 },
   { "id": "stroke-logout", "watches": ["stint/stroke-left"], "cmd": "stint test row stroke-logout", "waitFor": "\\[stint-test\\] stroke-logout ok", "failOn": "\\[stint-test\\] stroke-logout FAIL", "timeoutMin": 2 },
   { "id": "stroke-waits", "watches": ["stint/stroke-waits"], "cmd": "stint test row stroke-waits", "waitFor": "\\[stint-test\\] stroke-waits ok", "failOn": "\\[stint-test\\] stroke-waits FAIL", "timeoutMin": 2 },
+  { "id": "trace-optional", "watches": ["stint/trace-optional"], "cmd": "stint test row trace-optional", "waitFor": "\\[stint-test\\] trace-optional ok", "failOn": "\\[stint-test\\] trace-optional FAIL", "timeoutMin": 2 },
   { "id": "carve-free", "cmd": "stint test row carve-free", "waitFor": "\\[stint-test\\] carve-free ok", "failOn": "\\[stint-test\\] carve-free FAIL", "timeoutMin": 3 },
   { "id": "trace-body", "watches": ["stint_sequence.remains", "stint_sequence.$defs.trace.path", "stint_sequence.$defs.trace.complete"], "cmd": "stint test row trace-body", "waitFor": "\\[stint-test\\] trace-body ok", "failOn": "\\[stint-test\\] trace-body FAIL", "timeoutMin": 2 },
   { "id": "carve-blocks", "watches": ["stint_sequence.steps.settings.resolution"], "cmd": "stint test row carve-blocks", "waitFor": "\\[stint-test\\] carve-blocks ok", "failOn": "\\[stint-test\\] carve-blocks FAIL", "timeoutMin": 2 },
