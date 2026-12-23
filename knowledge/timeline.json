@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 95,
+  "count": 96,
   "entries": [
     {
       "id": "0008-commit-gate-and-session-meter",
@@ -50,6 +50,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/testing-and-open-items.md",
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
+    },
+    {
+      "id": "lobby-world",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "The Lobby World",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-world.md",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
     },
     {
       "id": "bows-by-the-bend",

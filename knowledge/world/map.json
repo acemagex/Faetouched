@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 309,
-  "total_kb": 1866.6,
+  "doc_count": 310,
+  "total_kb": 1875.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -796,9 +796,9 @@
       "summary": "Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2944,
-      "kb": 2.9,
+      "updated": "2026-12-22",
+      "bytes": 3120,
+      "kb": 3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -807,6 +807,24 @@
       "related_by": [
         "knowledge/vision/pack-vision.md"
       ]
+    },
+    "knowledge/gameplay/lobby-world.md": {
+      "id": "knowledge/gameplay/lobby-world.md",
+      "title": "The Lobby World",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8887,
+      "kb": 8.7,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/ideas.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/magic.md": {
       "id": "knowledge/gameplay/magic.md",
