@@ -12,8 +12,8 @@ const BS = String.fromCharCode(92); // a backslash, never written literally in c
 
 const cases = {
   python: {
-    hit: ['python x.py', 'python3 - <<EOF', 'ls; python --version', 'a && python3 x', 'x | python -'],
-    pass: ['grep python x', 'echo "python is absent"', 'node python.js', 'ls python'],
+    hit: ['python3 x.py', 'python3 - <<EOF', 'ls; python3 --version', 'a && python3 x', 'x | python3 -', 'x | python3', 'python3.exe x.py'],
+    pass: ['py -3.12 x.py', 'python x.py', 'grep python3 x', 'echo "python3 is absent"', 'node python3.js', 'ls python3'],
   },
   strings: {
     hit: ['strings -n 4 a.class', 'cat a.class | strings', 'x; strings y'],
