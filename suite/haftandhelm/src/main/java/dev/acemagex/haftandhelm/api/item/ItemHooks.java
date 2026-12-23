@@ -4,8 +4,11 @@ import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -28,7 +31,20 @@ public interface ItemHooks {
     /** Something took durability that is neither a block broken, a hit nor a use on a block. */
     void damaged(ItemStack stack, int amount, @Nullable LivingEntity who);
 
+    /** Whether it is of any use as it is: not without its head. */
+    boolean works(ItemStack stack);
+
     boolean can(ItemStack stack, ItemAbility ability);
+
+    /** A use in the air: begins to mend it, where the other hand holds what does. */
+    InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand);
+
+    /** How many ticks the mend that fits now takes; 0 when none does. */
+    int mendTicks(ItemStack stack, LivingEntity who);
+
+    void mendTick(ItemStack stack, LivingEntity who, int left);
+
+    void mended(ItemStack stack, LivingEntity who);
 
     List<Component> lines(ItemStack stack);
 

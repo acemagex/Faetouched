@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "name": "Whetting",
+  "where": "bench",
+  "parts": "my:edge",
+  "to": "worn",
+  "takes": 20
+}
