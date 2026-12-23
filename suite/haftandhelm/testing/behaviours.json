@@ -1,0 +1,9 @@
+{
+  "behaviours": [
+    {
+      "name": "never-lost",
+      "says": "However much durability anything takes, the game never uses the tool up.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
+    }
+  ]
+}

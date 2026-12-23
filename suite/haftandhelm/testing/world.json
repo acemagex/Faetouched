@@ -1,0 +1,18 @@
+[
+  { "id": "haft-break", "watches": ["haft_cause.on=break_block"], "cmd": "haftandhelm test break", "waitFor": "\\[haftandhelm-test\\] break ok", "failOn": "\\[haftandhelm-test\\] break FAIL", "timeoutMin": 2 },
+  { "id": "haft-touch", "cmd": "haftandhelm test touch", "waitFor": "\\[haftandhelm-test\\] touch ok", "failOn": "\\[haftandhelm-test\\] touch FAIL", "timeoutMin": 2 },
+  { "id": "haft-hit", "watches": ["haft_cause.on=hit"], "cmd": "haftandhelm test hit", "waitFor": "\\[haftandhelm-test\\] hit ok", "failOn": "\\[haftandhelm-test\\] hit FAIL", "timeoutMin": 2 },
+  { "id": "haft-tools", "watches": ["haft_cause.tools"], "cmd": "haftandhelm test tools", "waitFor": "\\[haftandhelm-test\\] tools ok", "failOn": "\\[haftandhelm-test\\] tools FAIL", "timeoutMin": 2 },
+  { "id": "haft-when", "watches": ["haft_cause.when"], "cmd": "haftandhelm test when", "waitFor": "\\[haftandhelm-test\\] when ok", "failOn": "\\[haftandhelm-test\\] when FAIL", "timeoutMin": 2 },
+  { "id": "haft-rules", "cmd": "haftandhelm test rules", "waitFor": "\\[haftandhelm-test\\] rules ok", "failOn": "\\[haftandhelm-test\\] rules FAIL", "timeoutMin": 2 },
+  { "id": "haft-wear", "watches": ["haft_cause.wear"], "cmd": "haftandhelm test wear", "waitFor": "\\[haftandhelm-test\\] wear ok", "failOn": "\\[haftandhelm-test\\] wear FAIL", "timeoutMin": 2 },
+  { "id": "haft-use", "watches": ["haft_cause.on=use_on_block", "haft_tool.abilities"], "cmd": "haftandhelm test use", "waitFor": "\\[haftandhelm-test\\] use ok", "failOn": "\\[haftandhelm-test\\] use FAIL", "timeoutMin": 2 },
+  { "id": "haft-damage", "watches": ["haft_cause.on=damage"], "cmd": "haftandhelm test damage", "waitFor": "\\[haftandhelm-test\\] damage ok", "failOn": "\\[haftandhelm-test\\] damage FAIL", "timeoutMin": 2 },
+  { "id": "haft-never-lost", "watches": ["haft_part.most", "haftandhelm/never-lost"], "cmd": "haftandhelm test never-lost", "waitFor": "\\[haftandhelm-test\\] never-lost ok", "failOn": "\\[haftandhelm-test\\] never-lost FAIL", "timeoutMin": 2 },
+  { "id": "haft-items", "watches": ["haft_tool.items"], "cmd": "haftandhelm test items", "waitFor": "\\[haftandhelm-test\\] items ok", "failOn": "\\[haftandhelm-test\\] items FAIL", "timeoutMin": 2 },
+  { "id": "haft-parts", "watches": ["haft_tool.parts"], "cmd": "haftandhelm test parts", "waitFor": "\\[haftandhelm-test\\] parts ok", "failOn": "\\[haftandhelm-test\\] parts FAIL", "timeoutMin": 2 },
+  { "id": "haft-states", "watches": ["haft_part.states.from"], "cmd": "haftandhelm test states", "waitFor": "\\[haftandhelm-test\\] states ok", "failOn": "\\[haftandhelm-test\\] states FAIL", "timeoutMin": 2 },
+  { "id": "haft-kept", "cmd": "haftandhelm test kept", "waitFor": "\\[haftandhelm-test\\] kept ok", "failOn": "\\[haftandhelm-test\\] kept FAIL", "timeoutMin": 2 },
+  { "id": "haft-spared", "cmd": "haftandhelm test spared", "waitFor": "\\[haftandhelm-test\\] spared ok", "failOn": "\\[haftandhelm-test\\] spared FAIL", "timeoutMin": 2 },
+  { "id": "haft-whole", "cmd": "haftandhelm test whole", "waitFor": "\\[haftandhelm-test\\] whole ok", "failOn": "\\[haftandhelm-test\\] whole FAIL", "timeoutMin": 2 }
+]
