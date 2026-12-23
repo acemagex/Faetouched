@@ -330,7 +330,6 @@ public class PerfDrive {
             }
             case "quit" -> {
                 if (jfr != null) jfr(new String[]{"stop"});
-                Recorder.stop();
                 mc.stop();
             }
             default -> LOG.error("STEP FAILED unknown step {}", line);

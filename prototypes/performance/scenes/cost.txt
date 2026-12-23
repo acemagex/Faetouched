@@ -1,0 +1,17 @@
+# What the recorder itself costs: the same views with all of it, and with --jvm -Dperfprobe.light=true (only when a frame and a tick begin).
+# Without the frame limit, so that a small cost shows. --world base. About 3 minutes.
+open base
+waitworld
+fly on
+cmd tp @s 25 215 -12
+look 0 35
+settle 60
+sleep 15
+opt maxFps 260
+opt vsync off
+sleep 3
+measure still 30
+spin 30
+measure turning 30
+spin 0
+quit

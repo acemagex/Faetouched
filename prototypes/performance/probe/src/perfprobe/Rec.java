@@ -110,6 +110,7 @@ public final class Rec {
         frames.close();
         ticks.close();
         phases.close();
+        Recorder.LOG.info("recording closed, {} MB written", WRITTEN.sum() >> 20);
     }
 
     // ---- frame marks, all on the render thread
