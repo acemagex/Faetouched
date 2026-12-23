@@ -55,6 +55,16 @@ final class BoundRules {
         }
 
         @Override
+        boolean declaresStackAlone(final Object type) {
+            return ((ConditionType) type).readsStackAlone(settings);
+        }
+
+        @Override
+        public boolean readsStackAlone() {
+            return resolved().readsStackAlone();
+        }
+
+        @Override
         public boolean answersOnClient() {
             return resolved().answersOnClient();
         }
@@ -110,6 +120,16 @@ final class BoundRules {
         }
 
         @Override
+        boolean declaresStackAlone(final Object type) {
+            return ((QuantityType) type).readsStackAlone(settings);
+        }
+
+        @Override
+        public boolean readsStackAlone() {
+            return resolved().readsStackAlone();
+        }
+
+        @Override
         public boolean answersOnClient() {
             return resolved().answersOnClient();
         }
@@ -156,6 +176,11 @@ final class BoundRules {
         @Override
         boolean declaresClient(final Object type) {
             // Outcomes never run on a client (since 0.2.0); OutcomeType.answersOnClient is for symmetry and its answer is ignored.
+            return false;
+        }
+
+        @Override
+        boolean declaresStackAlone(final Object type) {
             return false;
         }
 
@@ -332,6 +357,11 @@ final class BoundRules {
 
         @Override
         public boolean answersOnClient() {
+            return true;
+        }
+
+        @Override
+        public boolean readsStackAlone() {
             return true;
         }
     }

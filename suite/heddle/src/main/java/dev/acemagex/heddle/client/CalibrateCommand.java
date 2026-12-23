@@ -26,7 +26,7 @@ final class CalibrateCommand {
     }
 
     void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, "heddlecalibrate", Commands.literal("calibrate").executes(this::show)
+        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, Commands.literal("calibrate").executes(this::show)
                 .then(Commands.literal("sound").executes(c -> start(c, CalibrationRound.Mode.SOUND)))
                 .then(Commands.literal("sight").executes(c -> start(c, CalibrationRound.Mode.SIGHT)))
                 .then(Commands.literal("stop").executes(this::stop))

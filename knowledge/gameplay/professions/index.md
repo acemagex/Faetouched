@@ -19,6 +19,9 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Reusable Structural Patterns](reusable-patterns.md) | reference | draft | Evergreen structural rules from the 2026-11-21 design (shared cores vs forks, signature processes & 7 modulators, reward taxonomy, pair/trio balance, graph checks) |
 | [Pack Craft Designs](craft-designs.md) | proposal | draft | Pack-level craft gameplay designs at Textiles' complexity baseline: Metallurgy/Smithing (Iron Shadow, `B-238`), Equipment Care & Cloth Lining, Carpenter (`B-237`/`B-240`), and Alchemy Great Work |
 | [Vein by Ear](vein-by-ear.md) | proposal | draft | Sounding a vein for its flaws and driving wedges evenly by their ring, in place of the memory flashes (issue 51) |
+| [Smithing by Colour](smithing-by-colour.md) | proposal | draft | Bloomery, anvil, quench and tempering read by the metal's glow, with stations and first build (issue 53) |
+| [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
+| [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
 
 ## Settled Direction
 
