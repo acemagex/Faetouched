@@ -225,6 +225,43 @@ test('rule 2 (B-144): a mod that requires Stint may name its api, and nothing el
   assert.ok(p.some((x) => /declares a dependency on the suite mod stint/.test(x)) && p.some((x) => /does not require stint/.test(x)), p.join('\n'));
 });
 
+test('rule 2: an optional suite mod\'s api is named from its own compat package alone, by a mod whose entry lists it', () => {
+  const GAS = { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] } };
+  const api = { classes: ['dev/acemagex/qualia/api/QualiaApi'] };
+  const inCompat = cls('dev/acemagex/effluvia/compat/qualia/Grades', api);
+  const optional = toml(GAS, [...['neoforge', 'minecraft', 'heddle'].map((d) => dep(d)), dep('qualia', 'optional')]);
+  assert.deepStrictEqual(check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat] })), []);
+  const only = /another suite mod outside heddle's api package and qualia's from compat\/qualia\/$/;
+  const refused = (name, opts) => {
+    const p = check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat, cls(name, opts)] }));
+    expectOne(p, only);
+    assert.ok(p[0].startsWith(`effluvia: ${name}.class: names dev`), p[0]);
+  };
+  // from anywhere else: by class, by name for reflection, from another mod's compat package, from a lookalike folder
+  refused('dev/acemagex/effluvia/engine/Cells', api);
+  refused('dev/acemagex/effluvia/engine/Cells', { strings: ['dev.acemagex.qualia.api.QualiaApi'] });
+  refused('dev/acemagex/effluvia/compat/jade/Cells', api);
+  refused('dev/acemagex/effluvia/compat/qualiax/Cells', api);
+  refused('dev/acemagex/effluvia/engine/compat/qualia/Cells', api);
+  expectOne(check(GAS, modJar(GAS, { files: [['effluvia/x.json', Buffer.from('{ "class": "dev.acemagex.qualia.api.QualiaApi" }')]] })), only);
+  // and even from its compat package nothing of Qualia's but the api
+  refused('dev/acemagex/effluvia/compat/qualia/Core', { classes: ['dev/acemagex/qualia/QualiaCore'] });
+  refused('dev/acemagex/effluvia/compat/qualia/Core', { classes: ['dev/acemagex/qualia/apix/Y'] });
+  // no class outside may name the compat class, and Qualia's client api stays client code
+  expectOne(check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat, cls('dev/acemagex/effluvia/engine/Cells', { classes: ['dev/acemagex/effluvia/compat/qualia/Grades'] })] })), /inside a compat package, from outside it/);
+  expectOne(check(GAS, modJar(GAS, { tomlText: optional, files: [cls('dev/acemagex/effluvia/compat/qualia/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), /common code names dev\/acemagex\/qualia\/api\/client\/Lines, in qualia's api\.client package/);
+  assert.deepStrictEqual(check(GAS, modJar(GAS, { tomlText: optional, files: [cls('dev/acemagex/effluvia/compat/qualia/client/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), []);
+  // the control: a mod whose entry does not list it may not, from the same folder either
+  expectOne(check(KNACK_MOD, modJar(KNACK_MOD, { files: [cls('dev/acemagex/knack/compat/qualia/Grades', api)] })), /names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package$/);
+  // mods.toml: declared by a mod that names it, optional only, and with a range the workspace's Qualia satisfies
+  assert.deepStrictEqual(check(GAS, modJar(GAS)), [], 'listed and not used yet');
+  expectOne(check(GAS, modJar(GAS, { files: [inCompat, cls('dev/acemagex/effluvia/compat/qualia/More', api)] })), /^effluvia: compat\/qualia\/ names qualia's api, and mods\.toml does not declare qualia as optional$/);
+  const required = toml(GAS, ['neoforge', 'minecraft', 'heddle', 'qualia'].map((d) => dep(d)));
+  expectOne(check(GAS, modJar(GAS, { tomlText: required })), /declares a dependency on the suite mod qualia: effluvia may depend only on heddle, as required, and on qualia, as optional/);
+  const late = toml(GAS, [...['neoforge', 'minecraft', 'heddle'].map((d) => dep(d)), dep('qualia', 'optional').replace('[0,)', '[0.11,)')]);
+  expectOne(check(GAS, modJar(GAS, { tomlText: late })), /requires qualia \[0\.11,\), which the workspace's qualia 0\.9\.0 does not satisfy/);
+});
+
 test('rule 2 (B-144): an outside mod is required only where the mod\'s entry allows it, and its classes are allowed there', () => {
   const withLd = toml(CANTRIP, ['neoforge', 'minecraft', 'heddle', 'ldlib2'].map((d) => dep(d)));
   const ui = cls('dev/acemagex/cantrip/client/Ui', { classes: ['com/lowdragmc/lowdraglib2/gui/ui/ModularUI'] });
@@ -283,6 +320,12 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   const cases = [
     [[heddle, m('qualia', ['heddle']), m('x', ['heddle', 'qualia'])], /requires qualia, which is not one of the suite's libraries/],
     [[heddle, m('x', [])], /does not require heddle/],
+    [[heddle, m('knack', ['heddle']), m('x', ['heddle'], { optional: { knack: ['dev/acemagex/knack/api/'] } })], /lists the suite mod knack as optional, which is not one another may \(qualia\)/],
+    [[heddle, m('qualia', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists itself as optional/],
+    [[m('heddle', [], { optional: { qualia: ['dev/acemagex/qualia/api/'] } }), m('qualia', ['heddle'])], /a library or a standalone mod names no such mod/],
+    [[heddle, m('qualia', ['heddle']), m('x', [], { standalone: true, optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /a library or a standalone mod names no such mod/],
+    [[heddle, m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists qualia as optional, which has no entry/],
+    [[heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/'] } })], /gives the optional suite mod qualia other class prefixes than dev\/acemagex\/qualia\/api\//],
     [[heddle, m('x', ['heddle'], { standalone: true })], /is marked standalone and requires heddle/],
     [[heddle, m('x', [], { standalone: 'yes' })], /has standalone set to something other than true/],
     [[m('heddle', [], { standalone: true })], /is marked standalone: the library needs no such mark/],
@@ -307,6 +350,7 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   // an allowance with good prefixes, the client one inside them, passes
   assert.deepStrictEqual(s.tableProblems([heddle, m('cantrip', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/gui/'] } } })]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, stint, m('garden', ['heddle', 'stint'])]), []);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })]), []);
   // a standalone mod (B-214) requires nothing of the suite's
   assert.deepStrictEqual(s.tableProblems([heddle, m('x', [], { standalone: true })]), []);
 });
