@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 312,
-  "total_kb": 1905.2,
+  "doc_count": 318,
+  "total_kb": 1950,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -10,9 +10,9 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4731,
-      "kb": 4.6,
+      "updated": "2026-12-22",
+      "bytes": 5144,
+      "kb": 5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -25,6 +25,7 @@
       "relates_to": [],
       "used_by": [
         "fixes/docs/development.md",
+        "fixes/docs/immersive-portals.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
       ],
@@ -36,9 +37,9 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6061,
-      "kb": 5.9,
+      "updated": "2026-12-22",
+      "bytes": 6280,
+      "kb": 6.1,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -57,15 +58,41 @@
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
     },
+    "fixes/docs/immersive-portals.md": {
+      "id": "fixes/docs/immersive-portals.md",
+      "title": "Faetouched Fixes: Immersive Portals",
+      "summary": "Five client fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations, and what they cannot mend.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 6497,
+      "kb": 6.3,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**",
+        "fixes/src/main/java/net/faetouched/fixes/core/MixinRemoval.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
+    },
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.",
+      "summary": "Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3835,
-      "kb": 3.7,
+      "updated": "2026-12-22",
+      "bytes": 4843,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -579,6 +606,94 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/index.md": {
+      "id": "knowledge/gameplay/diegetic-ui/index.md",
+      "title": "Diegetic UI (Hands Instead of Menus)",
+      "summary": "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.",
+      "kind": "router",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 2290,
+      "kb": 2.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/ideas.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/library.md": {
+      "id": "knowledge/gameplay/diegetic-ui/library.md",
+      "title": "Helve: The Diegetic UI Library",
+      "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 10936,
+      "kb": 10.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/heddle/docs/scenes-picking-and-effects.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/diegetic-ui/staff-station.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/plain-words.md",
+        "knowledge/gameplay/diegetic-ui/staff-station.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/plain-words.md": {
+      "id": "knowledge/gameplay/diegetic-ui/plain-words.md",
+      "title": "Diegetic UI: Plain Words and Decisions",
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 4447,
+      "kb": 4.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/staff-station.md",
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/staff-station.md": {
+      "id": "knowledge/gameplay/diegetic-ui/staff-station.md",
+      "title": "The Staff Workshop, Worked by Hand",
+      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 14490,
+      "kb": 14.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ],
+      "relates_to": [
+        "suite/cantrip/docs/playable-core.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/plain-words.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ]
+    },
     "knowledge/gameplay/economy.md": {
       "id": "knowledge/gameplay/economy.md",
       "title": "Economy & Stock Demand (Parked)",
@@ -832,8 +947,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3284,
-      "kb": 3.2,
+      "bytes": 3473,
+      "kb": 3.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -867,9 +982,9 @@
       "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 8362,
-      "kb": 8.2,
+      "updated": "2026-12-22",
+      "bytes": 8537,
+      "kb": 8.3,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -884,6 +999,8 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/index.md",
+        "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
@@ -1050,7 +1167,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 5381,
+      "bytes": 5437,
       "kb": 5.3,
       "depth": 2,
       "covers": [],
@@ -1102,8 +1219,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 8098,
-      "kb": 7.9,
+      "bytes": 8149,
+      "kb": 8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1175,8 +1292,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7520,
-      "kb": 7.3,
+      "bytes": 7744,
+      "kb": 7.6,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1428,8 +1545,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7198,
-      "kb": 7,
+      "bytes": 7300,
+      "kb": 7.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1530,6 +1647,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/library.md",
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
         "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
@@ -1546,8 +1664,8 @@
       "summary": "Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6104,
+      "updated": "2026-12-22",
+      "bytes": 6140,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1575,7 +1693,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6791,
+      "bytes": 6740,
       "kb": 6.6,
       "depth": 2,
       "covers": [],
@@ -2210,8 +2328,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 8221,
-      "kb": 8,
+      "bytes": 9111,
+      "kb": 8.9,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2525,8 +2643,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5777,
-      "kb": 5.6,
+      "bytes": 6470,
+      "kb": 6.3,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3601,15 +3719,37 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/technical/mods/performance/immersive_portals.md": {
+      "id": "knowledge/technical/mods/performance/immersive_portals.md",
+      "title": "Immersive Portals",
+      "summary": "See-through portals between dimensions (6.0.7). Not in the pack's mod list; runs beside the pack's renderer only with Faetouched Fixes 1.18.0.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 2653,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "fixes/docs/immersive-portals.md",
+        "knowledge/technical/mods/performance/sodium.md",
+        "knowledge/technical/mods/performance/unium.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "fixes/docs/immersive-portals.md"
+      ]
+    },
     "knowledge/technical/mods/performance/index.md": {
       "id": "knowledge/technical/mods/performance/index.md",
       "title": "Performance & Rendering Mods",
-      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).",
+      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1520,
-      "kb": 1.5,
+      "updated": "2026-12-22",
+      "bytes": 1676,
+      "kb": 1.6,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3681,9 +3821,9 @@
       "summary": "Rendering engine replacement that improves frame rates and reduces lag spikes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2612,
-      "kb": 2.6,
+      "updated": "2026-12-22",
+      "bytes": 2793,
+      "kb": 2.7,
       "depth": 3,
       "covers": [
         "minecraft/config/sodium-fingerprint.json",
@@ -3693,7 +3833,9 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
     },
     "knowledge/technical/mods/performance/structure_layout_optimizer.md": {
       "id": "knowledge/technical/mods/performance/structure_layout_optimizer.md",
@@ -3717,9 +3859,9 @@
       "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5149,
-      "kb": 5,
+      "updated": "2026-12-22",
+      "bytes": 5303,
+      "kb": 5.2,
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -3731,7 +3873,9 @@
         "fixes/docs/worldgen-and-c2me.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
     },
     "knowledge/technical/mods/worldgen/bclib.md": {
       "id": "knowledge/technical/mods/worldgen/bclib.md",
@@ -5228,7 +5372,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/diegetic-ui/staff-station.md"
+      ]
     },
     "suite/cantrip/docs/rules-engine.md": {
       "id": "suite/cantrip/docs/rules-engine.md",
@@ -5702,7 +5848,9 @@
         "suite/heddle/docs/scenes-props-and-drawings.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ],
       "related_by": []
     },
     "suite/heddle/docs/scenes-props-and-drawings.md": {
@@ -7082,7 +7230,9 @@
       "used_by": [
         "suite/trellis/docs/tiers-and-balance.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ]
     },
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
