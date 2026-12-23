@@ -15,6 +15,12 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// A mod for test servers only: it breaks one Create item on purpose, to prove create_item_rescue
+// (docs/development.md). Built by `gradlew faultJar` into build/faultmod/, never into the shipped jar.
+sourceSets {
+    faultmod
+}
+
 repositories {
     exclusiveContent {
         forRepository {
@@ -39,6 +45,7 @@ neoForge {
     // Tests of fixes whose plain classes use Minecraft's own (CellularCells: the random source) need
     // Minecraft on the test classpath; no game is started for them.
     addModdingDependenciesTo(sourceSets.test)
+    addModdingDependenciesTo(sourceSets.faultmod)
 }
 
 // C2ME's NeoForge jar is a shell: its modules sit nested in META-INF/jars/. So is Sodium's (META-INF/jarjar/).
@@ -91,12 +98,21 @@ dependencies {
     compileOnly "maven.modrinth:entityculling:${entityculling_modrinth_version}"
     compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version_id}"
 
+    // The faults the rescue is tested against are the ones the fault mod makes on a server.
+    testImplementation sourceSets.faultmod.output.classesDirs
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+}
+
+tasks.register('faultJar', Jar) {
+    archiveBaseName = 'faetouched_faults'
+    archiveVersion = ''
+    destinationDirectory = layout.buildDirectory.dir('faultmod')
+    from sourceSets.faultmod.output
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
