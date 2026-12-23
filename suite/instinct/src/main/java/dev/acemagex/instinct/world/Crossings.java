@@ -1,0 +1,201 @@
+package dev.acemagex.instinct.world;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.api.InstinctApi;
+import dev.acemagex.instinct.core.Tree;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * What a creature cannot walk and may cross in another way. When to look is way-finding's to say, whether to take what is
+ * offered the tree's, and how it is done that of whoever has given the type its hands ({@link InstinctApi#crosses}).
+ */
+final class Crossings {
+    private static final Logger LOG = LogUtils.getLogger();
+    static final List<String> STAGES = List.of("lead", "wind_up", "air", "landing");
+
+    private Crossings() {
+    }
+
+    private record By(InstinctApi.Look look, InstinctApi.Move move) {
+    }
+
+    /** A crossing that may be begun in this very tick. */
+    record Offer(String way, String plan) {
+    }
+
+    private static final Map<String, By> KNOWN = new HashMap<>();
+    /** Types whose fault was told already: a script's would be told each tick. */
+    private static final Set<String> TOLD = new HashSet<>();
+
+    static void set(final String type, @Nullable final InstinctApi.Look look, @Nullable final InstinctApi.Move move) {
+        TOLD.remove(type);
+        if (look == null || move == null) KNOWN.remove(type);
+        else KNOWN.put(type, new By(look, move));
+    }
+
+    private static String type(final Life life) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(life.mob.getType()).toString();
+    }
+
+    /** Whether its state allows more than walking now, and someone knows how. */
+    static boolean may(final Life life) {
+        return life.held("ways") instanceof List<?> ways && ways.stream().anyMatch(w -> !"walk".equals(w)) && KNOWN.containsKey(type(life));
+    }
+
+    /** Looks once for a crossing from where it is. */
+    @Nullable
+    static Offer look(final Life life, final Vec3 to, final double clear) {
+        final Offer[] got = new Offer[1];
+        final By by = KNOWN.get(type(life));
+        if (by == null) return null;
+        life.asked++;
+        try {
+            by.look.look(life.mob, new InstinctApi.Ask() {
+                @Override
+                public double x() {
+                    return to.x;
+                }
+
+                @Override
+                public double y() {
+                    return to.y;
+                }
+
+                @Override
+                public double z() {
+                    return to.z;
+                }
+
+                @Override
+                public double clear() {
+                    return clear;
+                }
+
+                @Override
+                public double speed() {
+                    return life.overGround;
+                }
+
+                @Override
+                public int paced() {
+                    return life.age - life.pacedAt;
+                }
+
+                @Override
+                public boolean allows(final String way) {
+                    return life.held("ways") instanceof List<?> ways && ways.contains(way);
+                }
+
+                @Override
+                public boolean offer(final String way, final String plan, final double x, final double y, final double z) {
+                    if (!allows(way) || !life.inArea(new Vec3(x, y, z))) return false;
+                    got[0] = new Offer(way, plan);
+                    return true;
+                }
+            });
+        } catch (final RuntimeException | LinkageError ex) {
+            fault(life, "look for a crossing", ex);
+            return null;
+        }
+        return got[0];
+    }
+
+    private static void fault(final Life life, final String what, final Throwable ex) {
+        if (TOLD.add(type(life))) LOG.error("Instinct: {} ({}) could not {}; told once", life.mob.getType(), life.mob.getStringUUID(), what, ex);
+    }
+
+    /** {@code cross}: takes what is on offer in the tick it begins, and moves from that tick on. */
+    static final class Cross extends Tasks.Running implements InstinctApi.Leg {
+        @Nullable private final Offer offer;
+        @Nullable private final By by;
+        private int tick;
+        private String stage = "lead";
+        private boolean over;
+        @Nullable private Tasks.Ended ended;
+
+        Cross(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+            offer = life.offer;
+            by = KNOWN.get(type(life));
+            life.offer = null;
+            if (offer == null || by == null) {
+                over = true;
+                ended = Tasks.Ended.failed("nothing is on offer");
+                return;
+            }
+            life.mob.getNavigation().stop();
+            life.crosses(this);
+            move();
+        }
+
+        private void move() {
+            try {
+                by.move.move(life.mob, this);
+            } catch (final RuntimeException | LinkageError ex) {
+                fault(life, "cross", ex);
+                if (ended == null) ended = Tasks.Ended.failed("it went wrong: " + ex.getClass().getSimpleName());
+            }
+            tick++;
+        }
+
+        @Override
+        Tasks.Ended tick() {
+            if (ended == null) move();
+            return ended;
+        }
+
+        @Override
+        void stop() {
+            if (!over) {
+                over = true;
+                move();
+            }
+            life.crosses(null);
+        }
+
+        @Override
+        public String plan() {
+            return offer == null ? "" : offer.plan();
+        }
+
+        @Override
+        public int age() {
+            return tick;
+        }
+
+        @Override
+        public boolean over() {
+            return over;
+        }
+
+        String stage() {
+            return stage;
+        }
+
+        @Override
+        public void stage(final String next) {
+            if (!STAGES.contains(next)) throw new IllegalArgumentException("a crossing has no stage " + next + ", only " + STAGES);
+            stage = next;
+        }
+
+        @Override
+        public void done(final String landed) {
+            if (!landed.equals("hands") && !landed.equals("feet")) throw new IllegalArgumentException("it lands on its hands or its feet, not its " + landed);
+            life.landed = landed;
+            ended = Tasks.Ended.DONE;
+        }
+
+        @Override
+        public void fail(final String why) {
+            ended = Tasks.Ended.failed(why);
+        }
+    }
+}

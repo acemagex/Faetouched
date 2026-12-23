@@ -38,6 +38,11 @@
     {"name":"one clip for all","key":"instinct/clip","row":"mind-clip","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"            clips++;\n","to":""},
     {"name":"its own goals never stopped","key":"instinct/own-goals-run","row":"mind-own","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"                Minds.still(life.mob);\n","to":""},
     {"name":"no edge","key":"instinct/area","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Senses.java","from":" || !l.inArea(p.position())) continue;","to":") continue;"},
-    {"name":"always empty","key":"instinct/area-empty","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"                visited = age;\n","to":""}
+    {"name":"always empty","key":"instinct/area-empty","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"                visited = age;\n","to":""},
+    {"name":"never offered","key":"instinct/cross","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"got[0] = new Offer(way, plan);","to":"got[0] = null;"},
+    {"name":"it leaps what it could walk round","key":"instinct/cross-last","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"(path == null || partly || length(path) > off * 1.5 + 2)","to":"off > 0.5"},
+    {"name":"nobody is told that it is over","key":"instinct/cross-over","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"            if (!over) {\n","to":"            if (!over && ended == null) {\n"},
+    {"name":"it asks for ever","key":"instinct/cross-gives-up","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"clear < 1.5 && ++vain > TRIES","to":"clear < 1.5 && ++vain > 9999"},
+    {"name":"it leaps out of its area","key":"instinct/cross-area","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"!allows(way) || !life.inArea(new Vec3(x, y, z))","to":"!allows(way)"}
   ]
 }

@@ -86,6 +86,8 @@ final class Rows {
         rows.put("clip", this::clip);
         rows.put("own", this::own);
         rows.put("area", this::area);
+        rows.put("cross", this::cross);
+        rows.put("cross-not", this::crossNot);
         rows.put("cost", this::cost);
     }
 
@@ -858,6 +860,103 @@ final class Rows {
                 .after(1, () -> plot.fill(14, 16, 10, 10, Blocks.STONE)).when("them to be too deep", 20, () -> state(pig[0]).equals("calm"), () -> plot.fill(14, 16, 10, 10, Blocks.AIR))
                 .when("it to see them again", 20, () -> state(pig[0]).equals("sees"), () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
                 .after(20, () -> check(!state(pig[0]).equals("alone"), () -> "it takes its area for empty at once")).when("it to know that it is alone", 60, () -> state(pig[0]).equals("alone"), () -> { });
+    }
+
+    /** A test creature's leap: 8 blocks ahead in 16 ticks, from the edge. It counts how often it is told that it is over. */
+    private static void leaps(final String type, final int[] overs, final int breaksAt) {
+        InstinctApi.crosses(type, (mob, ask) -> {
+            if (ask.clear() > 2.5) return;
+            final double far = Math.hypot(ask.x() - mob.getX(), ask.z() - mob.getZ());
+            final double dx = (ask.x() - mob.getX()) / far;
+            final double dz = (ask.z() - mob.getZ()) / far;
+            ask.offer("leap", dx + " " + dz, mob.getX() + dx * 8, mob.getY(), mob.getZ() + dz * 8);
+        }, (mob, leg) -> {
+            if (leg.over()) {
+                overs[0]++;
+                return;
+            }
+            final String[] way = leg.plan().split(" ");
+            final int t = leg.age();
+            if (t == breaksAt) {
+                leg.fail("the test breaks it off");
+                return;
+            }
+            leg.stage(t < 3 ? "lead" : "air");
+            final double up = (15 - 2 * t) * 8 / 256.0; // the rise of 8u(1 - u) from one sixteenth to the next
+            mob.setDeltaMovement(Double.parseDouble(way[0]) / 2, up, Double.parseDouble(way[1]) / 2);
+            mob.fallDistance = 0;
+            if (t == 15) leg.done("hands");
+        });
+    }
+
+    /** What it can walk round it walks round, and asks nobody. Over a gap that nothing leads round it asks, leaps when its tree says so, and goes on. */
+    private void cross(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] overs = new int[1];
+        s.run(() -> {
+            leaps("minecraft:iron_golem", overs, -1);
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(8, 1, 0), plot.origin.offset(8, 4, 5))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 4);
+            p[0] = plot.join("behind the wall", 14);
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("it to walk round the wall", 200, () -> state(golem[0]).equals("there"), () -> {
+            check(life(golem[0]).asked == 0, () -> "it asked " + life(golem[0]).asked + " times how to cross what it could walk round");
+            minds.call(golem[0], null);
+            look(plot, p[0], 34);
+        }).when("it to be calm", 20, () -> state(golem[0]).equals("calm"), () -> minds.call(golem[0], p[0].player)).when("it to leap", 200, () -> state(golem[0]).equals("come.over"), () -> {
+            check(life(golem[0]).stage().equals("lead"), () -> "it begins with " + life(golem[0]).stage());
+            check(life(golem[0]).senses.read("crossing").equals("leap"), () -> "it leapt on the offer of a " + life(golem[0]).senses.read("crossing"));
+        }).after(6, () -> {
+            check(life(golem[0]).stage().equals("air") && golem[0].getY() > Y + 1.5, () -> "six ticks on it is in its " + life(golem[0]).stage() + ", at height " + (golem[0].getY() - Y));
+            check(!InstinctApi.boxed(golem[0]), () -> "its state lays its box in the air too");
+            check(overs[0] == 0, () -> "it is told in the air that it is over");
+        }).when("it to run on", 20, () -> state(golem[0]).equals("come.open"), () -> {
+            check(overs[0] == 1, () -> "it was told " + overs[0] + " times that it is over");
+            check(life(golem[0]).stage().equals("none") && life(golem[0]).landed.equals("hands"), () -> "it is past it, in " + life(golem[0]).stage() + ", on its " + life(golem[0]).landed);
+            check(golem[0].getX() - plot.at(0).x > 24, () -> "it is at " + (golem[0].getX() - plot.at(0).x) + ", not across");
+        }).when("it to be there", 200, () -> state(golem[0]).equals("there"), () -> {
+            check(golem[0].getX() - plot.at(0).x > 30, () -> "it is there, at " + (golem[0].getX() - plot.at(0).x));
+            check(life(golem[0]).asked < 25, () -> "it asked " + life(golem[0]).asked + " times");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+        });
+    }
+
+    /** A crossing that breaks is over; where none is offered it says that there is no way, and stops asking; and none leads out of an area. */
+    private void crossNot(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] who = new Mob[2];
+        final StandIn[] p = new StandIn[1];
+        final int[] overs = new int[1];
+        final int[] asked = new int[1];
+        s.run(() -> {
+            leaps("minecraft:iron_golem", overs, 1);
+            plot.fill(14, 18, 0, 0, Blocks.AIR);
+            who[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("across", 28);
+        }).after(5, () -> minds.call(who[0], p[0].player)).when("its leap to break", 200, () -> state(who[0]).equals("broken"), () -> {
+            check(overs[0] == 1 && life(who[0]).stage().equals("none"), () -> "it was told " + overs[0] + " times that it is over, and is in " + life(who[0]).stage());
+            minds.call(who[0], null);
+            place(plot, who[0], 6);
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { }, (mob, leg) -> { });
+        }).when("it to be calm", 20, () -> state(who[0]).equals("calm"), () -> minds.call(who[0], p[0].player)).when("it to find no way", 300, () -> state(who[0]).equals("there"), () -> {
+            check(who[0].getX() - plot.at(0).x < 15, () -> "it is across");
+            asked[0] = life(who[0]).asked;
+            check(asked[0] > 3 && asked[0] < 30, () -> "it asked " + asked[0] + " times");
+        }).after(60, () -> {
+            check(life(who[0]).asked - asked[0] < 3, () -> "it asks on and on: " + (life(who[0]).asked - asked[0]) + " times in 60 ticks");
+            who[0].discard();
+            leaps("minecraft:pig", overs, -1);
+            who[1] = plot.put(EntityType.PIG, 9);
+        }).after(5, () -> minds.call(who[1], p[0].player)).when("the pig to be stuck", 300, () -> {
+            check(!state(who[1]).equals("come.over"), () -> "it leaps out of its area");
+            return state(who[1]).equals("stuck");
+        }, () -> {
+            check(life(who[1]).asked > 3, () -> "it asked only " + life(who[1]).asked + " times");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+            InstinctApi.crosses("minecraft:pig", null, null);
+        });
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */

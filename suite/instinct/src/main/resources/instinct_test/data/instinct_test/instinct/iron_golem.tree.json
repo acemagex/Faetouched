@@ -28,6 +28,12 @@
     },
     "clear": {
       "type": "clear_ahead"
+    },
+    "crossing": {
+      "type": "crossing"
+    },
+    "landed": {
+      "type": "landed"
     }
   },
   "states": {
@@ -105,7 +111,8 @@
         "pace": "run",
         "box": "upright",
         "ways": [
-          "walk"
+          "walk",
+          "leap"
         ]
       },
       "do": [
@@ -123,6 +130,10 @@
         {
           "to": "there",
           "when": "going == 'arrived' or going == 'no_way'"
+        },
+        {
+          "to": "come.over",
+          "when": "crossing == 'leap'"
         }
       ]
     },
@@ -170,6 +181,39 @@
     },
     "there": {
       "says": "Is there.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "box": "upright"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    },
+    "come.over": {
+      "says": "Crosses what it cannot walk.",
+      "commits": true,
+      "do": [
+        {
+          "type": "cross"
+        }
+      ],
+      "then": [
+        {
+          "to": "come.open",
+          "when": "landed == 'hands'"
+        },
+        {
+          "to": "there"
+        }
+      ],
+      "otherwise": "broken"
+    },
+    "broken": {
+      "says": "Its crossing went wrong.",
       "stays": true,
       "while": {
         "pace": "still",

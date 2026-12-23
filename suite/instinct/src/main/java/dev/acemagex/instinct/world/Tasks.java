@@ -74,6 +74,7 @@ final class Tasks {
         KNOWN.put("stroll", (l, s) -> new Wander(l, s, true));
         KNOWN.put("face", Face::new);
         KNOWN.put("play", Play::new);
+        KNOWN.put("cross", Crossings.Cross::new);
     }
 
     static boolean known(final String type) {
@@ -118,8 +119,21 @@ final class Tasks {
         private Vec3 stood = Vec3.ZERO;
         private Vec3 aim = Vec3.ZERO;
         private boolean straight;
+        private boolean open;
+        private static final int LOOKS = 5;
+        private static final int TRIES = 5;
+        private static final int WALKS = 100;
         private boolean steep;
         private boolean waits;
+        /** How far the straight line is clear, and how high the ground is there. */
+        private double clear;
+        private double edge;
+        /** It keeps to the straight line up to what cuts it, to cross that: walking leads nowhere, or a long way round. */
+        private boolean crosses;
+        /** Looks in vain from as near as it gets, and until when it does not try again to get where it then wanted. */
+        private int vain;
+        private int walksUntil;
+        private Vec3 refused = Vec3.ZERO;
 
         GoTo(final Life life, final Tree.TaskSpec spec) {
             super(life, spec);
@@ -132,30 +146,68 @@ final class Tasks {
 
         @Override
         String ahead() {
-            return waits || !going.equals("under_way") ? null : !straight ? "round" : steep ? "steep" : "open";
+            return waits || !going.equals("under_way") ? null : !straight && !(crosses && open) ? "round" : steep ? "steep" : "open";
         }
 
         /** Sets out in a straight line, if its whole body can go it. Gives whether it does. */
         private boolean line(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
             straight = false;
+            clear = 0;
+            edge = mob.getY();
             if (gap <= 0.5 || !(mob.getNavigation() instanceof GroundPathNavigation)) return false;
             final Line.Steep s = life.steep();
             final Line.Seen seen = new Ground(mob).look((to.x - mob.getX()) / gap, (to.z - mob.getZ()) / gap, gap, s);
+            clear = seen.far();
+            edge = seen.y();
             // a line cut short says nothing of what lies past it: then it keeps what it knew
             final boolean cut = seen.far() < Math.min(s.within(), gap) - 0.01;
             steep = seen.steep() < s.ahead() || steep && (cut || seen.climb() >= s.level());
             if (seen.far() < gap - 0.01 || Math.abs(seen.y() - to.y) >= 1.5) return false;
+            straight = make(to.x, seen.y(), to.z);
+            return straight;
+        }
+
+        /** Sends it straight to a point, whatever lies between. */
+        private boolean make(final double x, final double y, final double z) {
+            final Mob mob = life.mob;
             // a point of the game's path is the corner of its block, and a creature makes for half its own width, in whole blocks, past that
             final double half = Math.floor(mob.getBbWidth() + 1) / 2;
-            final BlockPos end = new BlockPos((int) Math.round(to.x - half), Mth.floor(seen.y() + 0.01), (int) Math.round(to.z - half));
-            straight = mob.getNavigation().moveTo(new Path(List.of(new Node(end.getX(), end.getY(), end.getZ())), end, true), 1.0);
-            return straight;
+            final BlockPos end = new BlockPos((int) Math.round(x - half), Mth.floor(y + 0.01), (int) Math.round(z - half));
+            return mob.getNavigation().moveTo(new Path(List.of(new Node(end.getX(), end.getY(), end.getZ())), end, true), 1.0);
+        }
+
+        /**
+         * Keeps to the straight line although something cuts it, and looks for a crossing as it comes. Looking is dear, so only
+         * where walking leads nowhere or half as far again, only every few ticks, and not for a while once nothing was found from
+         * as near as it gets.
+         */
+        private boolean across(final Vec3 to, final double gap) {
+            final Mob mob = life.mob;
+            life.offer = Crossings.look(life, to, clear);
+            if (life.offer == null && clear < 1.5 && ++vain > TRIES) {
+                crosses = false;
+                walksUntil = life.age + WALKS;
+                refused = to;
+                return false;
+            }
+            // open ground still for one with the room to keep its stride, and to come into it at first
+            open = clear > (open ? 7 : 12);
+            final double far = Math.max(1, clear);
+            make(mob.getX() + (to.x - mob.getX()) / gap * far, edge, mob.getZ() + (to.z - mob.getZ()) / gap * far);
+            return true;
+        }
+
+        private static double length(final Path path) {
+            double sum = 0;
+            for (int i = 1; i < path.getNodeCount(); i++) sum += path.getNode(i).distanceTo(path.getNode(i - 1));
+            return sum;
         }
 
         @Override
         void pause(final boolean on) {
             waits = on;
+            crosses = false; // it may stand elsewhere when it goes on
             if (on) life.mob.getNavigation().stop();
             else looked = -NO_WAY_AGAIN;
         }
@@ -188,25 +240,35 @@ final class Tasks {
             if (going.equals("arrived")) going = "looking";
             final int since = life.age - looked;
             // its way is at an end and it is not there: it came as near as it can, or something holds it where it stands
-            if (since >= 2 && way.isDone() && going.equals("under_way") && to.distanceTo(aim) < 0.5 && (partly || mob.position().distanceTo(stood) < 0.5)) {
+            if (!crosses && since >= 2 && way.isDone() && going.equals("under_way") && to.distanceTo(aim) < 0.5 && (partly || mob.position().distanceTo(stood) < 0.5)) {
                 going = !partly && level && off <= within + NEAR ? "arrived" : "no_way";
                 looked = life.age - 1;
                 return null;
             }
-            if (since < (going.equals("no_way") || partly && !way.isDone() ? NO_WAY_AGAIN : way.isDone() ? 2 : AGAIN)) return null;
+            if (since < (crosses ? LOOKS : going.equals("no_way") || partly && !way.isDone() ? NO_WAY_AGAIN : way.isDone() ? 2 : AGAIN)) return null;
             if (!mob.onGround() && !mob.isInLiquid()) return null; // the game finds no way from the air
             looked = life.age;
             life.looks++;
             stood = mob.position();
             aim = to;
-            if (line(to, off)) {
+            final boolean clearWay = line(to, off);
+            if (clearWay || !Crossings.may(life)) crosses = false;
+            if (clearWay) {
                 partly = false;
                 going = "under_way";
                 return null;
             }
+            if (crosses && across(to, off)) return null;
             // where nothing leads there, the game gives a way to the nearest place instead
             final Path path = way.createPath(BlockPos.containing(to), Math.max(0, (int) within - 1));
             partly = path != null && !path.canReach();
+            if (off > 0.5 && Crossings.may(life) && (life.age >= walksUntil || to.distanceTo(refused) > 3) && (path == null || partly || length(path) > off * 1.5 + 2)) {
+                crosses = true;
+                open = false;
+                vain = 0;
+                going = "under_way";
+                if (across(to, off)) return null;
+            }
             if (path == null || partly && (path.getEndNode() == null || Vec3.atBottomCenterOf(path.getEndNode().asBlockPos()).distanceTo(to) > stood.distanceTo(to) - 1)) {
                 way.stop();
                 going = "no_way";

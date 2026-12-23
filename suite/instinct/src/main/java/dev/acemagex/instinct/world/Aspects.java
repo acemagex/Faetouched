@@ -37,6 +37,8 @@ final class Aspects {
             @Override
             public void hold(final Life life, final Object value) {
                 pace(life, life.grown.tree().body.paces.get(String.valueOf(value)));
+                if (!value.equals(life.paced)) life.pacedAt = life.age;
+                life.paced = value;
             }
 
             /** A child grows up, and what quickened it is gone. */
@@ -63,7 +65,7 @@ final class Aspects {
                 life.box(0, 0);
             }
         });
-        // the ways allowed are what the way may look for; walking is all it does so far, so nothing is laid on
+        // asked by way-finding, which walks, and looks for another way only where one is allowed
         KNOWN.put("ways", new Quiet());
         KNOWN.put("labels", new Quiet());
         KNOWN.put("own_goals", new Quiet() { // asked by the goal that holds the others still
@@ -99,7 +101,7 @@ final class Aspects {
     /** Why the game side cannot hold this yet, or null. */
     static String cannot(final String name, final Object value) {
         if (!KNOWN.containsKey(name)) return "\"" + name + "\" cannot be held in the game yet";
-        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!"walk".equals(way)) return "a creature cannot " + way + " in the game yet";
+        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!"walk".equals(way) && !"leap".equals(way)) return "a creature cannot " + way + " in the game yet";
         return null;
     }
 

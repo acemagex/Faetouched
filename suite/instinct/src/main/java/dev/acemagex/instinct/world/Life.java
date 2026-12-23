@@ -61,6 +61,18 @@ public final class Life {
     private double top;
     private Vec3 last;
     private int hurtAt = -999;
+    /** Blocks it went over the ground in the last tick. */
+    double overGround;
+    /** When its state last gave it another pace. */
+    int pacedAt;
+    @Nullable Object paced;
+    /** What it may cross in this very tick, or null. */
+    @Nullable Crossings.Offer offer;
+    /** How its last crossing ended. */
+    String landed = "feet";
+    @Nullable private Crossings.Cross crossing;
+    /** How often it looked for a crossing, for a test to count. */
+    int asked;
     /** When a player was last in its area. */
     private int visited;
 
@@ -158,12 +170,13 @@ public final class Life {
     private void feel() {
         final Vec3 now = mob.position();
         speed = now.distanceTo(last);
+        overGround = Math.hypot(now.x - last.x, now.z - last.z);
         last = now;
         if (mob.onGround() || mob.isPassenger()) {
             if (airborne > 0) fell = Math.max(0, top - now.y);
             airborne = 0;
             top = now.y;
-            if (grown.tree().fresh && mob.onGround() && !mob.isInLiquid()) kept.stood = now;
+            if (grown.tree().fresh && mob.onGround() && !mob.isInLiquid() && crossing == null) kept.stood = now;
         } else {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
@@ -192,6 +205,7 @@ public final class Life {
     }
 
     private void live() {
+        offer = null;
         final Map<String, String> failed = new LinkedHashMap<>();
         final List<String> done = new ArrayList<>();
         for (final Map.Entry<Mind.Task, Tasks.Running> e : List.copyOf(running.entrySet())) {
@@ -237,6 +251,21 @@ public final class Life {
     boolean holds(final String aspect) {
         final Object v = held.get(aspect);
         return v != null && !Boolean.FALSE.equals(v);
+    }
+
+    @Nullable
+    Object held(final String aspect) {
+        return held.get(aspect);
+    }
+
+    /** The crossing it is on; while it is, its box is laid by who moves it. */
+    void crosses(@Nullable final Crossings.Cross on) {
+        crossing = on;
+        shown = false;
+    }
+
+    String stage() {
+        return crossing == null ? "none" : crossing.stage();
     }
 
     // ---- what goes wrong ----
@@ -365,8 +394,10 @@ public final class Life {
         shown = true;
         if (plays == null) clip = "";
         final Look before = mob.hasData(shows) ? mob.getData(shows) : null;
-        final Look now = clip.isEmpty() ? new Look("", 0, 0, box[0], box[1]) : new Look(clip, clipTime, clips, box[0], box[1]);
-        if (before == null ? clip.isEmpty() && box[1] == 0 : now.same(before)) return;
+        final float wide = crossing == null ? box[0] : 0;
+        final float high = crossing == null ? box[1] : 0;
+        final Look now = clip.isEmpty() ? new Look("", 0, 0, wide, high) : new Look(clip, clipTime, clips, wide, high);
+        if (before == null ? clip.isEmpty() && high == 0 : now.same(before)) return;
         mob.setData(shows, now.after(before));
     }
 

@@ -1,0 +1,160 @@
+// The Leshy leaps by itself on a server: Instinct asks for a leap where walking leads nowhere, its state tree takes it, and
+// faetouched_leshy.js flies it (leshyAsk, leshyCross). The leap itself is M2's to test.
+//   gap            hunting over a gap six wide: out of its sprint, onto its hands, and on at a sprint without a stop
+//   up a ledge     four blocks up onto its feet, and on
+//   from standing  three blocks from the edge
+//   round          a wall it can walk round it walks round
+//   will not       a player on an island three blocks wide: it stares, and never leaps
+//   broken off     a wall put in its way in mid-air: it falls, the clients are told, and it hunts on
+//   cost           what its looks for a leap take, in all these
+// Stone floors at y 150 in the overworld, their chunks held loaded and let go at the end. About 2 minutes.
+// Needs Instinct, and -Dcantrip.standin=true for the player.
+var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
+var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
+var TW_M5_KEY = 'tw_m5_leshy_leaps'
+var TW_M5_AREA = '3648 0 3711 31'
+TEST_WORLD_RESTORES[TW_M5_KEY] = ['execute in minecraft:overworld run forceload remove ' + TW_M5_AREA]
+
+TEST_WORLD_TESTS['M5'] = {
+  id: 'M5',
+  title: 'The Leshy leaps by itself while it hunts, where walking leads nowhere',
+  from: 'Instinct (issue 45)',
+  where: 'overworld',
+  timeout: 20 * 60 * 5,
+  expect: 120,
+  run: function (t) {
+    if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
+    var StandIn, testRun = false
+    try {
+      StandIn = Java.loadClass('dev.acemagex.cantrip.test.StandIn')
+      testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
+    } catch (err) { testRun = false }
+    if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
+    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3648, looks = []
+
+    function check(name, fn, describe) {
+      var got
+      try { got = fn() } catch (err) { t.row(name, 'error', 'threw ' + err); return false }
+      t.row(name, got === true ? 'pass' : 'fail', describe + (got === true ? '' : ' (got ' + got + ')'))
+      return got === true
+    }
+    function clear() { for (var y = 140; y <= 160; y += 10) t.cmd('fill ' + X + ' ' + y + ' 0 ' + (X + 63) + ' ' + (y + 9) + ' 31 minecraft:air') }
+    function stone(x0, y0, z0, x1, y1, z1) { t.cmd('fill ' + (X + x0) + ' ' + y0 + ' ' + z0 + ' ' + (X + x1) + ' ' + y1 + ' ' + z1 + ' minecraft:stone') }
+    function finish() {
+      over = true
+      Mind.crosses('faetouched:leshy', leshyAsk, leshyCross)
+      if (me != null) try { me.leave() } catch (err) { t.log('leave: ' + err) }
+      leshyNear(level, t.pos(X + 32, 151, 16).getCenter()).forEach(function (m) { m.discard() })
+      clear()
+      t.cmd('forceload remove ' + TW_M5_AREA)
+      server.persistentData.remove(TW_M5_KEY)
+      t.data(data)
+      t.fromRows('the Leshy leaps by itself on a server')
+    }
+    function watch(ticks, each, done, then) {
+      var n = 0
+      t.poll(1, function () {
+        n++
+        var there
+        try { each(n); there = done(n) } catch (err) { t.row('watching', 'error', 'threw ' + err); finish(); return true }
+        if (!there && n < ticks) return false
+        try { then(there === true, n) } catch (err) { t.row('after watching', 'error', 'threw ' + err); finish() }
+        return true
+      })
+    }
+    function state() { return String(Mind.state(mob)) }
+    function flight() { return global.leshyFlights[String(mob.getStringUuid())] }
+
+    server.persistentData.putBoolean(TW_M5_KEY, true)
+    t.cmd('forceload add ' + TW_M5_AREA)
+    // every look is timed: they are what a leap costs the server
+    Mind.crosses('faetouched:leshy', function (m, ask) { var from = Date.now(); leshyAsk(m, ask); looks.push(Date.now() - from) }, leshyCross)
+
+    // Each ground is laid afresh: the near floor to x + 23, then what it has to get over. land: what it shall land on, or none for no leap.
+    var cases = [
+      { name: 'gap', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 2.5, prey: 31.5, up: 151, kind: 'run', land: 'hands', says: 'over six blocks of nothing, out of its sprint, and on' },
+      { name: 'up a ledge', lay: function () { stone(24, 150, 0, 63, 154, 31) }, from: 2.5, prey: 31.5, up: 155, land: 'feet', says: 'four blocks up, onto its feet, and on' },
+      { name: 'from standing', lay: function () { stone(30, 150, 0, 63, 150, 31) }, from: 20.5, prey: 45.5, up: 151, kind: 'stand', land: 'hands', says: 'three blocks from the edge, with no run-up' },
+      { name: 'round', lay: function () { stone(24, 150, 0, 63, 150, 31); stone(14, 151, 11, 14, 158, 21) }, from: 2.5, prey: 28.5, up: 151, says: 'a wall eleven wide: it walks round it' },
+      { name: 'will not', lay: function () { stone(31, 150, 15, 33, 150, 17) }, from: 4.5, prey: 32.5, up: 151, stays: true, says: 'a player on an island three wide: it stares at them, and stays' }
+    ]
+    var at = -1
+
+    watch(400, function () {}, function () {
+      return [[1, 1], [62, 1], [1, 30], [62, 30]].every(function (p) { return level.isPositionEntityTicking(t.pos(X + p[0], 151, p[1])) })
+    }, function (ready) {
+      if (!ready) { t.row('setup', 'error', 'the chunks did not load'); finish(); return }
+      clear()
+      stone(0, 150, 0, 63, 150, 31)
+      me = StandIn.join(level, 'm5_player', X + 60, 151, 16.5)
+      t.poll(1, function () {
+        if (over) return true
+        try { me.tick() } catch (err) { t.log('a tick of the stand-in: ' + err) }
+        return false
+      })
+      next()
+    })
+
+    function begin(c) {
+      if (mob != null) mob.discard()
+      clear()
+      stone(0, 150, 0, 23, 150, 31)
+      c.lay()
+      t.cmd('tp ' + String(me.player.getGameProfile().getName()) + ' ' + (X + c.prey) + ' ' + c.up + ' 16.5')
+      mob = level.createEntity('faetouched:leshy')
+      mob.setPosition(X + c.from, 151, 16.5)
+      mob.setYaw(-90)
+      mob.setBodyYaw(-90)
+      mob.setYHeadRot(-90)
+      level.addFreshEntity(mob)
+    }
+
+    function next() {
+      var c = cases[++at]
+      if (c == null) { broken(); return }
+      begin(c)
+      var order = [], leaps = [], plan = null, health = -1, after = -1, slow = 9, was = null
+      watch(700, function (n) {
+        if (health < 0) health = Number(mob.getHealth())
+        var s = state(), f = flight(), x = Number(mob.getX()), z = Number(mob.getZ())
+        if (order[order.length - 1] != s) order.push(s)
+        if (f != null && f.plan !== plan) { plan = f.plan; leaps.push(plan.kind + ' ' + plan.land) }
+        // the ten ticks after it: how slow it gets
+        if (plan != null && f == null && after < 10) { after++; if (was != null) slow = Math.min(slow, Math.sqrt((x - was[0]) * (x - was[0]) + (z - was[1]) * (z - was[1]))) }
+        was = [x, z]
+      }, function () { return state() == 'hunt.caught' || c.stays && state() == 'leave_be' }, function (there, n) {
+        data[c.name] = { ticks: n, order: order.join(' '), leaps: leaps, slow: slow, end: String(mob.persistentData.getString('leshy_leapt')) }
+        check(c.name, function () {
+          var told = order.join(' ') + '; leaps: ' + leaps.join(', ') + '; ' + data[c.name].end
+          if (!there || Number(mob.getHealth()) < health) return told + ', health ' + mob.getHealth()
+          if (c.land == null) return leaps.length == 0 ? true : told
+          if (leaps.length != 1 || leaps[0].split(' ')[1] != c.land || c.kind != null && leaps[0].split(' ')[0] != c.kind) return told
+          if (c.kind == 'run' && slow < Number(LeshyPaces.sprint.blocksPerTick) * 0.8) return 'it runs on at only ' + slow.toFixed(3) + ' blocks a tick'
+          return Math.abs(Number(mob.getY()) - c.up) < 0.1 ? true : 'it stands at ' + mob.getY()
+        }, c.says)
+        next()
+      })
+    }
+
+    function broken() {
+      begin(cases[0])
+      var cut = false, told = ''
+      watch(500, function () {
+        var f = flight()
+        if (f == null || cut || f.t < f.plan.off + 3) return
+        cut = true
+        stone(25, 145, 0, 26, 165, 31)
+      }, function () { return cut && flight() == null }, function (off) {
+        told = String(mob.getSyncedData('leshy_plan'))
+        var s = state(), end = String(mob.persistentData.getString('leshy_leapt'))
+        data.broken = { state: s, told: told, end: end }
+        check('broken off', function () { return off && told == '' && !/leap/.test(s) && /^broken off/.test(end) ? true : 'cut ' + cut + ', now in ' + s + ', the clients are told "' + told + '", ' + end }, 'a wall in its way in mid-air: it lets go of its leap, and the clients know')
+        looks.sort(function (a, b) { return a - b })
+        var sum = looks.reduce(function (a, b) { return a + b }, 0)
+        data.cost = { looks: looks.length, all: sum, most: looks[looks.length - 1] }
+        check('cost', function () { return looks.length > 0 && looks[looks.length - 1] < 40 ? true : looks.join(' ') }, looks.length + ' looks took ' + sum + ' ms together, the longest ' + looks[looks.length - 1])
+        finish()
+      })
+    }
+  }
+}

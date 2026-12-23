@@ -3,6 +3,7 @@ package dev.acemagex.instinct.api;
 import java.util.Objects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import org.jetbrains.annotations.Nullable;
 
 /** What a pack's script or another mod may ask of Instinct and tell it. Server side, but for {@link #clip}. */
@@ -51,6 +52,74 @@ public final class InstinctApi {
         return hands().boxed(creature);
     }
 
+    /**
+     * Who knows how creatures of a type cross what they cannot walk: a leap, say. Asked and played on the server. Another
+     * for the same type takes the place of the one before; null for none.
+     */
+    public static void crosses(final String type, @Nullable final Look look, @Nullable final Move move) {
+        hands().crosses(type, look, move);
+    }
+
+    /** Looks whether a crossing may be begun here and now, and says so by {@link Ask#offer}. */
+    @FunctionalInterface
+    public interface Look {
+        void look(Mob creature, Ask ask);
+    }
+
+    /** Moves a creature one tick along a crossing it has begun. */
+    @FunctionalInterface
+    public interface Move {
+        void move(Mob creature, Leg leg);
+    }
+
+    /** What a creature that stands before something it cannot walk asks. */
+    public interface Ask {
+        /** Where it wants to get to. */
+        double x();
+
+        double y();
+
+        double z();
+
+        /** Blocks it can still go straight towards that. */
+        double clear();
+
+        /** Blocks it went over the ground in the last tick. */
+        double speed();
+
+        /** Ticks since its state gave it the pace it has. */
+        int paced();
+
+        /** Whether its state allows this way of going now. */
+        boolean allows(String way);
+
+        /**
+         * Offers a crossing that begins here and lands there. The plan is the asked one's own text, and comes back with each
+         * {@link Leg}. Gives whether it stands: not where its state does not allow it, or where it would leave its area.
+         */
+        boolean offer(String way, String plan, double x, double y, double z);
+    }
+
+    /** A crossing under way. */
+    public interface Leg {
+        String plan();
+
+        /** Ticks since it began, from 0. */
+        int age();
+
+        /** Whether it is over, ended or broken off by anything at all: the last call for it, to clean up. Nothing is to be moved. */
+        boolean over();
+
+        /** How far it has got: {@code lead}, {@code wind_up}, {@code air} or {@code landing}. */
+        void stage(String stage);
+
+        /** This tick is its last. It landed on its {@code hands}, running on, or on its {@code feet}. */
+        void done(String landed);
+
+        /** It has left its plan. */
+        void fail(String why);
+    }
+
     private static Hands hands() {
         if (hands == null) throw new IllegalStateException("Instinct is not loaded yet");
         return hands;
@@ -70,6 +139,8 @@ public final class InstinctApi {
         String clip(Entity creature);
 
         boolean boxed(Entity creature);
+
+        void crosses(String type, @Nullable Look look, @Nullable Move move);
     }
 
     /** For Instinct alone. */

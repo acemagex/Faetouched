@@ -470,7 +470,7 @@ StartupEvents.registry('entity_type', event => {
     // while a command shows a move, its tree lets the scripts' goals run (its state "shown"), and no longer
     let mind = global.leshyMind()
     if (!client && mind != null) {
-      let data = entity.persistentData, busy = leap != null || data.contains('leshy_lane') || data.contains('leshy_spot') || data.contains('leshy_show')
+      let data = entity.persistentData, busy = leap != null && !leap.tree || data.contains('leshy_lane') || data.contains('leshy_spot') || data.contains('leshy_show')
       if (mind.told(entity, 'shown') != busy) mind.tell(entity, 'shown', busy)
     }
     // its state's box is Instinct's to lay; a leap's, and that of a move shown, are laid here

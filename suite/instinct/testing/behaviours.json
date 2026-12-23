@@ -184,6 +184,31 @@
       "name": "area-empty",
       "says": "a creature knows for how long no player has been in its area",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "cross",
+      "says": "over what nothing leads round a creature is offered a crossing, begins it when its tree says so, and goes on where it lands",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-last",
+      "says": "it looks for a crossing only where walking leads nowhere or a long way round",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-over",
+      "says": "a crossing is told once that it is over, however it ended",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-gives-up",
+      "says": "where none is offered it says that there is no way, and does not ask on and on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-area",
+      "says": "no crossing leads out of its area",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
     }
   ]
 }

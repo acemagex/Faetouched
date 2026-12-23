@@ -1,7 +1,7 @@
 {
   "format": 1,
   "creature": "faetouched:leshy",
-  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. Its leaps and its attacks come later: until then it stands over whom it has caught.",
+  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. It leaps what it cannot walk. Its attacks come later: until then it stands over whom it has caught.",
   "body": "leshy.body.json",
   "area": { "radius": "area_radius", "under": "area_under" },
   "comes_back": "fresh",
@@ -40,7 +40,9 @@
     "health": { "type": "health_share" },
     "empty_for": { "type": "area_empty" },
     "going": { "type": "going" },
-    "ahead": { "type": "ahead" }
+    "ahead": { "type": "ahead" },
+    "crossing": { "type": "crossing" },
+    "landed": { "type": "landed" }
   },
 
   "memory": {
@@ -88,10 +90,11 @@
     "called": {
       "says": "Comes to whoever called it by command: sprints from far, jogs nearer, walks the last of it, and turns at a walk.",
       "rest": 40,
-      "while": { "box": "upright", "ways": ["walk"] },
+      "while": { "box": "upright", "ways": ["walk", "leap"] },
       "do": [{ "type": "go_to", "to": "caller", "within": 4 }],
       "start": "called.walk",
       "go": [
+        { "to": "called.leap", "when": "crossing == 'leap'" },
         { "to": "calm", "when": "not has(caller) or going == 'arrived' or going == 'no_way'" },
         { "to": "hunt", "when": "has(prey)" }
       ]
@@ -121,12 +124,23 @@
       ]
     },
 
+    "called.leap": {
+      "says": "Leaps over what it cannot walk, and breaks off for nothing.",
+      "commits": true,
+      "ignores": ["shown", "fall", "calm"],
+      "while": { "pace": "walk" },
+      "do": [{ "type": "cross" }],
+      "then": [{ "to": "called.sprint", "when": "landed == 'hands'" }, { "to": "called.walk" }],
+      "otherwise": "calm"
+    },
+
     "hunt": {
       "says": "Goes for the player it senses.",
-      "while": { "box": "upright", "ways": ["walk"] },
+      "while": { "box": "upright", "ways": ["walk", "leap"] },
       "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
       "start": [{ "to": "hunt.notice", "when": "off >= 45" }, { "to": "hunt.walk" }],
       "go": [
+        { "to": "hunt.leap", "when": "crossing == 'leap'" },
         { "to": "calm", "when": "not has(prey)" },
         { "to": "hunt.baffled", "when": "going == 'no_way' or going == 'arrived' and rise >= 2" }
       ],
@@ -168,6 +182,15 @@
         { "to": "hunt.walk", "when": "off > 45" },
         { "to": "hunt.jog", "when": "ahead != 'open'" }
       ]
+    },
+    "hunt.leap": {
+      "says": "Leaps over what it cannot walk, and breaks off for nothing.",
+      "commits": true,
+      "ignores": ["shown", "fall", "calm"],
+      "while": { "pace": "walk" },
+      "do": [{ "type": "cross" }],
+      "then": [{ "to": "hunt.sprint", "when": "landed == 'hands'" }, { "to": "hunt.walk" }],
+      "otherwise": "calm"
     },
     "hunt.caught": {
       "says": "Has caught them: rears up and stands over them, its face to theirs. Its attacks begin here.",
