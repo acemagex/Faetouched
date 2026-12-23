@@ -187,13 +187,13 @@ public final class CreateItems {
         return listed;
     }
 
-    /** What a Java option is really set to, whether or not the launch named it; "not in this Java" where it has none. */
+    /** What a Java option is really set to, whether or not the launch named it. Java hides a diagnostic one until unlocked. */
     static String option(String name) {
         try {
             HotSpotDiagnosticMXBean options = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
             return name + "=" + options.getVMOption(name).getValue();
         } catch (IllegalArgumentException e) {
-            return name + " not in this Java";
+            return name + " hidden (at its default) or not in this Java";
         } catch (RuntimeException | LinkageError e) {
             return name + " not readable (" + e + ")";
         }

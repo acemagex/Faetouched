@@ -54,7 +54,7 @@ class CreateItemsTest {
     @Test
     void anOptionIsReadAsItIsSet() {
         assertEquals("MaxHeapFreeRatio=70", CreateItems.option("MaxHeapFreeRatio"));
-        assertEquals("NoSuchOption not in this Java", CreateItems.option("NoSuchOption"));
+        assertEquals("NoSuchOption hidden (at its default) or not in this Java", CreateItems.option("NoSuchOption"));
     }
 
     @Test
