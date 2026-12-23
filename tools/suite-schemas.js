@@ -94,6 +94,7 @@ const EXPECTED_META_SCHEMA = 'https://json-schema.org/draft/2020-12/schema';
 // Heddle first. kinds.json:
 //   kinds:      { "<kind>": { "schema": "<file in schemas/>", "pack": "<folder from the repository root>",
 //                             "packLater": true (the folder may not exist yet: no pack file needed),
+//                             "match": ".tree.json" (of the folder's files only those whose names end so),
 //                             "world": [...] (B-169, rule 8: the keys the world acts on; read by tools/suite-world.js,
 //                             not here) } }
 //   rules:      the schema a rule block is checked against ("rule" in fixtures, with "schema": "<mod>")
@@ -111,7 +112,7 @@ function loadModSchemas(root = ROOT) {
     .map((d) => d.name)
     .sort();
   const ordered = [...mods.filter((m) => m === 'heddle'), ...mods.filter((m) => m !== 'heddle')];
-  const out = { schemaFiles: [], kindSchemas: {}, packDirs: {}, packLater: new Set(), docDirs: [], ruleSchemas: {}, ruleMarkers: {}, defaultRuleMod: null };
+  const out = { schemaFiles: [], kindSchemas: {}, packDirs: {}, packMatch: {}, packLater: new Set(), docDirs: [], ruleSchemas: {}, ruleMarkers: {}, defaultRuleMod: null };
   for (const mod of ordered) {
     const dir = path.join(suite, mod, 'schemas');
     if (fs.existsSync(path.join(suite, mod, 'docs'))) out.docDirs.push({ mod, dir: path.join(suite, mod, 'docs') });
@@ -129,12 +130,13 @@ function loadModSchemas(root = ROOT) {
     for (const [kind, spec] of Object.entries(k.kinds || {})) {
       if (kind === 'rule' || out.kindSchemas[kind]) fail(`suite/${mod}/schemas/kinds.json: the kind "${kind}" is taken`);
       // world (B-169): the keys the world acts on, read and checked by tools/suite-world.js (rule 8), not here.
-      for (const key of Object.keys(spec)) if (!['schema', 'pack', 'packLater', 'world'].includes(key)) fail(`suite/${mod}/schemas/kinds.json: kind ${kind} has an unknown key "${key}"`);
+      for (const key of Object.keys(spec)) if (!['schema', 'pack', 'packLater', 'match', 'world'].includes(key)) fail(`suite/${mod}/schemas/kinds.json: kind ${kind} has an unknown key "${key}"`);
       if (!spec.schema || !fs.existsSync(path.join(dir, spec.schema))) fail(`suite/${mod}/schemas/kinds.json: kind ${kind}'s schema ${spec.schema} is not in suite/${mod}/schemas/`);
       if (typeof spec.pack !== 'string' || !spec.pack) fail(`suite/${mod}/schemas/kinds.json: kind ${kind} names no pack folder`);
       out.kindSchemas[kind] = path.join(dir, spec.schema);
       out.packDirs[kind] = path.join(root, ...spec.pack.split('/'));
       if (spec.packLater === true) out.packLater.add(kind);
+      if (typeof spec.match === 'string') out.packMatch[kind] = spec.match;
     }
     if (k.rules) {
       if (!fs.existsSync(path.join(dir, k.rules))) fail(`suite/${mod}/schemas/kinds.json: rules schema ${k.rules} is not in suite/${mod}/schemas/`);
@@ -158,6 +160,7 @@ const PACK_DIRS = MOD_SCHEMAS.packDirs;
 // Kinds whose pack folders come later (packLater in kinds.json: Stint's, the vein's files, with
 // phase 2b segment 5): an absent folder counts as zero files, and the kind needs no pack file to pass its minimum.
 const PACK_LATER = MOD_SCHEMAS.packLater;
+const PACK_MATCH = MOD_SCHEMAS.packMatch;
 
 const DOC_DIRS = MOD_SCHEMAS.docDirs;
 
@@ -1273,7 +1276,7 @@ function main() {
 
   // 3. Validate all real pack files.
   for (const [kind, dir] of Object.entries(PACK_DIRS)) {
-    const files = PACK_LATER.has(kind) && !fs.existsSync(dir) ? [] : walkJsonFiles(dir);
+    const files = PACK_LATER.has(kind) && !fs.existsSync(dir) ? [] : walkJsonFiles(dir).filter((f) => f.endsWith(PACK_MATCH[kind] || ''));
     const schemaFile = schemaForKind(kind);
     const schema = loadSchema(schemaFile);
     for (const file of files) {
