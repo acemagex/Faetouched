@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "creature": "minecraft:pig",
+  "says": "The test creature that keeps to an area.",
+  "body": "plain.body.json",
+  "area": {
+    "radius": 8,
+    "under": 5
+  },
+  "start": "calm",
+  "facts": {
+    "prey": {
+      "type": "player_near",
+      "stands": 20,
+      "crouches": 20,
+      "keeps_within": 24
+    },
+    "empty": {
+      "type": "area_empty"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Nobody is in its area.",
+      "while": {
+        "pace": "still"
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "sees",
+          "when": "has(prey)"
+        },
+        {
+          "to": "alone",
+          "when": "empty >= 40"
+        }
+      ]
+    },
+    "sees": {
+      "says": "Someone is.",
+      "while": {
+        "pace": "still"
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(prey)"
+        }
+      ]
+    },
+    "alone": {
+      "says": "Nobody has been for a while.",
+      "while": {
+        "pace": "still"
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "empty < 40"
+        }
+      ]
+    }
+  }
+}

@@ -188,7 +188,6 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     /** What the tree asks for that the shelf names and the game side does not do yet. */
     static List<String> cannot(final Tree tree) {
         final List<String> out = new ArrayList<>();
-        if (tree.area != null) out.add("area: a creature cannot keep to an area in the game yet");
         for (final Map.Entry<String, Json.Obj> f : tree.facts.entrySet()) {
             final String type = String.valueOf(f.getValue().get("type"));
             if (Boolean.TRUE.equals(tree.vocabulary.facts().get(type).get("own"))) continue;
