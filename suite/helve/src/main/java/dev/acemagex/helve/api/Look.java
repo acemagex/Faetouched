@@ -19,7 +19,7 @@ public record Look(List<Component> words, ItemStack ghost) {
     public Look {
         words = List.copyOf(words);
         if (words.size() > MAX_WORDS) throw new IllegalArgumentException("at most " + MAX_WORDS + " lines, not " + words.size());
-        Objects.requireNonNull(ghost, "ghost");
+        ghost = Objects.requireNonNull(ghost, "ghost").copy();   // it is sent later, when the hand may hold something else
     }
 
     public static Look words(final Component... lines) {

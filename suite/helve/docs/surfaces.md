@@ -45,7 +45,7 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 ## A Press From Start to End
 
 1. `beforeUse`, then the revision, then `mayUse`. A no shows its reason above the hotbar, or nothing if the owner has spoken already (`Answer.NO`).
-2. `hold`: how long this press must last. It is asked before anything happens, so the press that lays a thing down doesn't also work it.
+2. `hold`: how long this press must last. It is asked before anything happens, so the press that lays a thing down doesn't also work it. If the part changed during these calls, the press is refused as out of date.
 3. `used` with `PRESS`.
 4. `used` with `HELD` when the time is full, after `mayUse` is asked again. `Hold.every(n)` counts again every `n` ticks while the button stays down.
 5. `used` with `END`, exactly once for each `PRESS`.
@@ -53,7 +53,8 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 **The server counts the ticks.** The client only says when the player let go or looked away, so it can't shorten a hold.
 
 - **The press ends** when the player lets go, looks away, moves out of reach, dies, leaves or changes level, or when the part goes.
-- **Only the hold stops** (the press goes on to its end) when either hand holds another item than at the start, when `mayUse` says no, or when somebody else changed the part meanwhile. What the press itself changed doesn't stop it.
+- **Only the hold stops** (the press goes on to its end) when either hand changes to another item, when somebody else changed the part, or when `mayUse` says no as the time is full. What the press itself changed, in the part or in the hands, doesn't stop it.
+- **If your code throws,** Helve logs it once for each kind and call and goes on: `beforeUse` and `mayUse` count as a no, `hold` as none, `look` as nothing to show.
 
 `Use.player()` is the live player: read both hands there, and take from them what the work costs.
 
@@ -64,7 +65,7 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 | A real player, alive, not a spectator | nothing happens |
 | The surface and the part are there, and its chunk is loaded | nothing happens |
 | The eye is within the player's block range of the part's box, plus 1 block | nothing happens |
-| At most 40 messages a second from one player | the rest are dropped |
+| At most 40 messages a second from one player (letting go always counts) | the rest are dropped |
 
 **Protected land and claims are not checked:** ask in `mayUse`, where you can give one reason for all of it.
 
