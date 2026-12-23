@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-22
 
+- **Far land stays off (the author's call, 2026-12-23):** Unium's `distantPreviews` is false in the pack and stays so. The far trees check (issue 46) waits until it is ever switched on.
 - **Four mod names (the author's call):** Anneal (`anneal`) for smithing, Pollard (`pollard`) for felling Dynamic Trees, Nock (`nock`) for bows and Cotter (`cotter`) for Create compatibility.
 - **Craft and station rulings (the author):** a bad smith can lose metal, not only quality; a cracked bow leaves sticks; anyone may finish half-done work at a station; the shared parts for working things by hand get a mod of their own over Heddle; the first two golem proof stages may be built once Stint is free.
 - **Sessions keep their own effort:** `model-router`'s routing is off and the agents are files in `.claude/agents/` (ADR 0021). A live check found the session and all six agents on their exact model and effort.
