@@ -87,6 +87,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - **Stops the train:** the main folder leaves `main`, cannot be fast-forwarded, or its uncommitted files change meanwhile; anything goes wrong between a merge and that check; or something else reaches `main` in the same moment.
 - **Refuses to start:** no list, an unknown option (there is no force or admin), a second copy running, a main folder not on `main` or ahead of GitHub.
 - It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
+- **Start a branch on top of an open pull request's branch with `--no-track`** (`git worktree add --no-track -b <new> <folder> origin/<its branch>`). Without it git gives the new branch that upstream, its work counts as unpushed work on the pull request below, and that one is set aside. `git branch --unset-upstream <new>` mends it.
 - Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter
