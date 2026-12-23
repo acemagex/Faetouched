@@ -1,0 +1,37 @@
+---
+title: Diegetic UI (Hands Instead of Menus)
+summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts."
+kind: router
+status: draft
+updated: 2026-12-22
+relates_to:
+  - knowledge/ideas.md
+  - knowledge/gameplay/magic.md
+---
+
+# Diegetic UI (Hands Instead of Menus)
+
+A diegetic interface lives in the world: the player works the object itself and no menu opens.
+
+## The Author's Rule
+
+It holds for **all of our own systems**, and not for other mods.
+
+- 2026-12-22: "is there a note an diagetic UI anywhere? That's a big focus to remember. I think the entire staff building system has to be rebuilt with that in mind, because a big cluttered menu is the opposite."
+- 2026-12-18: "God it just looks so much more engaging and tactile. Not necessary for pre-existing systems, but for all of OUR stuff... How hard? Could we build a mod specifically to solve this problem that others could use as a library? Are there other solutions already?"
+
+- 2026-12-22, on the staff station: the author chose "A workshop", one block for each job.
+- 2026-12-22, on the shared parts: the author chose a mod of their own, which needs Heddle, and named it Helve.
+
+The author allowed a throwaway test on 2026-12-22. The real workshop is not built until they have read the design; [one question](plain-words.md) is open.
+
+## Pages
+
+| Page | Read when you need... |
+|---|---|
+| [Plain words and decisions](plain-words.md) | The whole proposal on one page, with the choices only the author can make |
+| [The staff workshop](staff-station.md) | The four blocks, every action of the present screen and where it goes, and what code stays |
+| [Helve, the shared library](library.md) | The parts other systems need, where they live, build pieces, and trials |
+| [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
+
+The lobby world is separate research, kept in [ideas](../../ideas.md). The library page says only which parts it could share.

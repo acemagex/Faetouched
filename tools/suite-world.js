@@ -607,6 +607,7 @@ function worldFaults(opts, deps) {
         try {
           ({ jars } = deps.build(opts, dir, null, deps.SUITE_MODS, { tests: true }));
         } catch (e) {
+          if (e.slotBusy) throw e; // no build slot in time says nothing about the tests
           if (!change) return { built: false, why: firstLine(e) };
           // A fault the plain tests already catch (B-179): built again without them, so its row is still run; the
           // clean copy built with them, so this failure is theirs (or another check's), never the compiler's.
@@ -614,6 +615,7 @@ function worldFaults(opts, deps) {
             ({ jars } = deps.build(opts, dir, null, deps.SUITE_MODS, { tests: false }));
             plainTests = firstLine(e);
           } catch (e2) {
+            if (e2.slotBusy) throw e2;
             return { built: false, why: firstLine(e2) };
           }
         }
