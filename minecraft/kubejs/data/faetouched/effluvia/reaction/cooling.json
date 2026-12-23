@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "order": 380,
+  "gas": "faetouched:scalding_steam",
+  "with": [
+    {
+      "fluid": "#minecraft:water"
+    },
+    {
+      "block": "#minecraft:ice"
+    },
+    {
+      "gas": "faetouched:rime"
+    },
+    {
+      "gas": "faetouched:condensate"
+    }
+  ],
+  "consume": "all",
+  "result": {
+    "gas": "faetouched:steam",
+    "layers": "same"
+  }
+}

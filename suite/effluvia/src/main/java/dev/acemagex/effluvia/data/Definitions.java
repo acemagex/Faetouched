@@ -1,0 +1,88 @@
+package dev.acemagex.effluvia.data;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Everything the loaded data files say. It never changes; a reload makes a new one.
+ *
+ * @param gases     by id; a gas's place here is its number in cell codes, which are never saved
+ * @param reactions in the order they are tried
+ * @param bleaches  in the order they are tried
+ */
+public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<Intake> intakes, List<Sensor> sensors,
+                          List<Mask> masks, List<Detector> detectors, List<Bleach> bleaches) {
+
+    public static final Definitions EMPTY = new Definitions(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+
+    public Definitions {
+        gases = List.copyOf(gases);
+        reactions = reactions.stream().sorted(Comparator.comparingInt(Reaction::order).thenComparing(Reaction::id)).toList();
+        intakes = List.copyOf(intakes);
+        sensors = List.copyOf(sensors);
+        masks = List.copyOf(masks);
+        detectors = List.copyOf(detectors);
+        bleaches = bleaches.stream().sorted(Comparator.comparingInt(Bleach::order).thenComparing(Bleach::id)).toList();
+    }
+
+    /** A gas's number, or -1. */
+    public int gasIndex(final String id) {
+        for (int i = 0; i < gases.size(); i++) {
+            if (gases.get(i).id().equals(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * A collector touching {@code block} draws {@code gas} from it, a layer every {@code every} ticks on average for each
+     * face, where all of {@code when} holds at the block.
+     */
+    public record Intake(String id, String gas, String block, int every, List<Condition> when) {
+        public Intake {
+            when = List.copyOf(when);
+        }
+    }
+
+    /**
+     * A block that reads the gas against it.
+     *
+     * @param faces     the faces read, by name
+     * @param minLayers layers a face's cell needs to count
+     * @param minFaces  faces that must count
+     * @param spend     layers a reading that is met takes, fullest cell first
+     * @param every     ticks between two readings
+     * @param property  a boolean property of the block that shows the reading, or null
+     */
+    public record Sensor(String id, String block, Set<String> gases, List<String> faces, int minLayers, int minFaces, int spend,
+                         int every, String property) {
+        public Sensor {
+            gases = Set.copyOf(gases);
+            faces = List.copyOf(faces);
+        }
+    }
+
+    /** An item that, worn on the head, spares its wearer everything these gases do. */
+    public record Mask(String id, String item, Set<String> gases) {
+        public Mask {
+            gases = Set.copyOf(gases);
+        }
+    }
+
+    /** An item that, held, gives a signal for each of these gases nearby: gas id to signal name. */
+    public record Detector(String id, String item, Map<String, String> signals) {
+        public Detector {
+            signals = Map.copyOf(signals);
+        }
+    }
+
+    /** Bleaching turns {@code from} (an id or a tag) into {@code to}, but never a block in {@code except}. The first that fits decides. */
+    public record Bleach(String id, int order, String from, String to, Set<String> except) {
+        public Bleach {
+            except = Set.copyOf(except);
+        }
+    }
+}

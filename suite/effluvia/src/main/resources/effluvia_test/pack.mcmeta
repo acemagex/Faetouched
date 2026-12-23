@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Effluvia's test gases (test data, loaded only with -Deffluvia.test=true)"
+  }
+}

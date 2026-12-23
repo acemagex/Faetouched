@@ -2,7 +2,7 @@
   "about": "The one source for the pack's command reference (B-201). COMMANDS.md and the visualizer's Commands tab are both made from this file; `node tools/commands.js --check` compares it with the code. Edit here, then run `node tools/commands.js` to rewrite COMMANDS.md.",
   "op": { "0": "anyone", "2": "operator (cheats on)", "4": "owner / console" },
   "switches": [
-    { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's `test` branch" },
+    { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches" },
     { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
     { "id": "qualia", "name": "Qualia test switch", "how": "`-Dqualia.test=true` (Java argument only).", "gates": "`/qualia test row` and the test qualia" },
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
@@ -28,10 +28,12 @@
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
     "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
+    "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
+    "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
-    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java"] },
+    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
@@ -255,10 +257,22 @@
     {
       "id": "effluvia",
       "title": "Check Effluvia",
-      "blurb": "The Java gas engine being built beside the live one. Its commands need its test switch.",
+      "blurb": "The Java gas engine being built beside the live one. Its test commands need its test switch.",
       "commands": [
-        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia data", "does": "What Effluvia read from the data packs, and each file it left out with why.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
         { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
+      ]
+    },
+    {
+      "id": "anneal",
+      "title": "Anneal: smithing by colour",
+      "blurb": "The forge hearth and the smith's anvil, with one test blade.",
+      "commands": [
+        { "cmd": "/anneal setup", "does": "A hearth and an anvil ahead of you, a hammer and 8 blanks in your pack, and survival mode.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/anneal piece <work> [<degrees>]", "does": "A piece of that work in your pack, at that heat or cold.", "side": "server", "op": 2, "use": "check", "example": "/anneal piece anneal:plain_blade 1080" },
+        { "cmd": "/anneal look", "does": "What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/annealc look", "does": "The same line as `/anneal look`, worked out by your own game: the two should agree.", "side": "client", "op":0,"use": "check" }
       ]
     },
     {
@@ -326,6 +340,7 @@
         { "cmd": "/heddle test row hold-restart-before|hold-restart-after", "does": "The chunk holds' restart row, one half before the server stops and one after it starts again on the same world.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
+        { "cmd": "/anneal test row <name>", "does": "Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
