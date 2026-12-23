@@ -44,8 +44,10 @@ class SeedTest {
         assertEquals(book, SeedBook.STREAM_CODEC.decode(b));
         assertEquals(0, b.readableBytes(), "nothing left over");
         assertEquals(17, book.entries().size());
+        assertEquals(TestData.data().weeds().keySet(), book.weeds().keySet());
+        assertTrue(book.weeds().values().stream().noneMatch(String::isEmpty), "a weed's model is its name in the files");
 
-        final SeedBook two = new SeedBook(java.util.Map.of(PLAIN.id(), new Entry(PLAIN, false), LEAVES.id(), new Entry(LEAVES, true)));
+        final SeedBook two = new SeedBook(java.util.Map.of(PLAIN.id(), new Entry(PLAIN, false), LEAVES.id(), new Entry(LEAVES, true)), java.util.Map.of("mypack:bramble", "thorny"));
         SeedBook.STREAM_CODEC.encode(b, two);
         assertEquals(two, SeedBook.STREAM_CODEC.decode(b), "every number, the produce and the crossbreed's mark");
     }
