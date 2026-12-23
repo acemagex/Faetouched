@@ -3,7 +3,7 @@ title: Pack Craft Designs (Suite-Backed)
 summary: Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-22
 relates_to:
   - knowledge/gameplay/professions/index.md
   - knowledge/gameplay/textiles.md
@@ -22,9 +22,9 @@ Faetouched-specific gameplay designs for Metallurgy/Smithing, Equipment Care & C
   - **Stock axes:** `Purity` and `Origin` (with mixing collapsing to the lowest grade via Qualia combine rules).
   - **Forged-part axes:** `Temper` (visually read from oxide surface colour, with text accessibility parity), `Work` (`cast` / `wrought` / `folded`), and `Infusion`.
 - **The Iron Shadow (spatial factory puzzle):** Cold-iron blocks radiate a spatial field (via planned Heddle rooms/fields in Phase 4) that **stills nearby fae processes**, splitting late-game bases into a hard cold-iron side and a soft fae side.
-- **Hand stations & sensory instruments:** Tempering bed, quench trough, grindstone, and sensory probes (ring, spark, streak tests with non-colour/text accessibility parity) built on planned [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) + Heddle synced time curves for cooling hot workpieces.
+- **Hand stations & sensory instruments:** Grindstone and sensory probes (ring, spark, streak tests with non-colour/text accessibility parity) built on planned [Hand and Hearth](../suite-roadmap/hand-and-hearth.md).
 - **Blacksmithing stint chain (author selection, 2026-12-18 — `B-238`, thread = reading heat by colour):**
-  - **Chosen targets:** Tending a bloomery by flame & bellows; working a hot piece on the anvil only inside its colour window (counted in heats); quenching by medium & plunge; tempering by running oxide colours.
+  - **Chosen targets:** bloomery, anvil, quench and tempering, designed in [Smithing by Colour](smithing-by-colour.md) as a suite mod of its own. Its hands-on stations do not wait for `Hand and Hearth`.
   - **Deferred seeds (`ideas.md`):** Hammering slag out of a bloom, two-player striker role, narrow weld window, grinding an edge, wedge hafting, carved casting moulds.
 - **Non-staff typed weapons (author call, 2026-12-14):** Smithing, enchanting, and engraving will grant non-staff weapons typed damage and effect triggers interfacing with [Cantrip](../magic.md)'s 8 elements, resistances, and Break Meter.
 
@@ -47,7 +47,7 @@ Added by author call on 2026-11-30, splitting forestry at tree fall: **Cultivato
 - **Reading real tree geometry:** Uses the planned [Dynamic Trees Compatibility Mod](../suite-roadmap/deferred-and-compat.md) (`BranchDestructionData` radius/connections) with a **timber scribe** to preview and harvest distinct wood cuts from felled trees (`bole`, `crook`, `fork`, `burl`).
 - **Seasoning, bending & vessels:** Layered seasoning stacks on `Hand and Hearth` (requiring *"roofed and airy"* room/place checks); steam bending via [Gases](../gases/index.md) / [Effluvia](../suite-roadmap/effluvia.md); wooden casks and vats serving as vessels for other crafts; precision wood joints feeding [Haft and Helm](../suite-roadmap/haft-and-helm.md).
 - **Woodcutting stint chain (author selection, 2026-12-18 — `B-237`):** Because pack trees rarely lean naturally (`1%` of `12,197` measured in `prototypes/woodcutting/README.md`), trees receive a system-drawn synthetic lean; players cut an aimed **notch** (`stint:carve`), stop the **back cut** on the tree's creak, and drive **felling wedges**. *(Seeds held in `ideas.md`: limbing under tension, pinched-log bucking, bark peeling via `stint:trace`, riving stave blanks, Leshy answering for its trees.)*
-- **Bow-making & fletching stints (author selection, 2026-12-18 — `B-240`, thread = reading bend by eye):** Roughing out bow limbs (`stint:carve`), **tillering** (drawing progressively on a tillering stick and scraping stiff spots until limbs bend evenly), stringing, and one unified **sheaf arrow-assembly** stint combining head, shaft, and feathers. *(Seeds held in `ideas.md`: tracing one growth ring on a riven stave, steam-bent tips, sinew/hide backing, twisted fibre bowstrings, sighting/spine-sorting shafts.)*
+- **Bow-making & fletching stints (author selection, 2026-12-18 — `B-240`, thread = reading bend by eye):** Roughing out, tillering and stringing, designed in [Bows by the Bend](bows-by-the-bend.md), and one unified **sheaf arrow-assembly** stint combining head, shaft, and feathers. *(Seeds held in `ideas.md`: tracing one growth ring on a riven stave, steam-bent tips, sinew/hide backing, twisted fibre bowstrings, sighting/spine-sorting shafts.)*
 
 ## 4. Alchemy (Great Work & Hub Reagents)
 
