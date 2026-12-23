@@ -24,6 +24,10 @@ test {
     }
     // The architecture test reads the compiled classes from here.
     systemProperty 'trellis.classes', sourceSets.main.output.classesDirs.asPath
+    // PackDataTest reads the pack's own garden data from here, where the suite stands inside the pack.
+    def pack = rootProject.file('../minecraft/kubejs/data')
+    systemProperty 'trellis.pack', pack.path
+    inputs.files(fileTree(pack) { include '*/trellis/**' }).withPropertyName('packGardenData').withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events 'failed'
         exceptionFormat 'full'
