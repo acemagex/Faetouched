@@ -1,0 +1,14 @@
+[
+  { "id": "anneal-cools", "watches": ["anneal_metal.air"], "cmd": "anneal test row cools", "waitFor": "\\[anneal-test\\] cools ok", "failOn": "\\[anneal-test\\] cools FAIL", "timeoutMin": 2 },
+  { "id": "anneal-heats", "watches": ["anneal_fire.steady", "anneal_fire.pull", "anneal_fire.stroke"], "cmd": "anneal test row heats", "waitFor": "\\[anneal-test\\] heats ok", "failOn": "\\[anneal-test\\] heats FAIL", "timeoutMin": 2 },
+  { "id": "anneal-unloads", "watches": ["anneal/heat-while-unloaded"], "cmd": "anneal test row unloads", "waitFor": "\\[anneal-test\\] unloads ok", "failOn": "\\[anneal-test\\] unloads FAIL", "timeoutMin": 5 },
+  { "id": "anneal-forges", "watches": ["anneal_work.blows", "anneal_work.result", "anneal/one-press-one-blow", "anneal/lifting-ends-the-visit"], "cmd": "anneal test row forges", "waitFor": "\\[anneal-test\\] forges ok", "failOn": "\\[anneal-test\\] forges FAIL", "timeoutMin": 3 },
+  { "id": "anneal-cracks", "watches": ["anneal_work.crack"], "cmd": "anneal test row cracks", "waitFor": "\\[anneal-test\\] cracks ok", "failOn": "\\[anneal-test\\] cracks FAIL", "timeoutMin": 2 },
+  { "id": "anneal-burns", "watches": ["anneal_work.burn"], "cmd": "anneal test row burns", "waitFor": "\\[anneal-test\\] burns ok", "failOn": "\\[anneal-test\\] burns FAIL", "timeoutMin": 2 },
+  { "id": "anneal-leaves", "watches": ["anneal/leaving-ends-the-visit"], "cmd": "anneal test row leaves", "waitFor": "\\[anneal-test\\] leaves ok", "failOn": "\\[anneal-test\\] leaves FAIL", "timeoutMin": 2 },
+  { "id": "anneal-logs-out", "watches": ["anneal/nothing-lost-by-leaving"], "cmd": "anneal test row logs-out", "waitFor": "\\[anneal-test\\] logs-out ok", "failOn": "\\[anneal-test\\] logs-out FAIL", "timeoutMin": 2 },
+  { "id": "anneal-two-smiths", "watches": ["anneal/one-smith-an-anvil"], "cmd": "anneal test row two-smiths", "waitFor": "\\[anneal-test\\] two-smiths ok", "failOn": "\\[anneal-test\\] two-smiths FAIL", "timeoutMin": 2 },
+  { "id": "anneal-broken", "watches": ["anneal/falls-once"], "cmd": "anneal test row broken", "waitFor": "\\[anneal-test\\] broken ok", "failOn": "\\[anneal-test\\] broken FAIL", "timeoutMin": 2 },
+  { "id": "anneal-full-pack", "watches": ["anneal/stays-without-room"], "cmd": "anneal test row full-pack", "waitFor": "\\[anneal-test\\] full-pack ok", "failOn": "\\[anneal-test\\] full-pack FAIL", "timeoutMin": 2 },
+  { "id": "anneal-creative", "watches": ["anneal/creative-leaves-no-visit"], "cmd": "anneal test row creative", "waitFor": "\\[anneal-test\\] creative ok", "failOn": "\\[anneal-test\\] creative FAIL", "timeoutMin": 2 }
+]

@@ -14,6 +14,7 @@ class CourseTest {
     private static final Shaping SHAPING = Forge.SHAPING;
 
     private static void same(final Piece long1, final Piece many, final String what) {
+        assertTrue(Double.isFinite(long1.degrees()), what + ": " + long1.degrees() + " degrees");
         assertEquals(long1.degrees(), many.degrees(), 1e-6, what + ": degrees");
         assertEquals(long1.burnt(), many.burnt(), what + ": ticks burnt");
     }
@@ -48,6 +49,14 @@ class CourseTest {
             }
             same(start.settled(fire.heating(IRON, start, blaze), IRON, SHAPING, end), many, "run " + run + " with " + fire);
         }
+    }
+
+    @Test
+    void aFadeAsLongAsTheSoakIsTheLimitOfOneAlmostAsLong() {
+        for (double t = 0; t < 2000; t += 13) {
+            assertEquals(new Course.Heating(20, 980, 100, 300, 100.001).at(t), new Course.Heating(20, 980, 100, 300, 100).at(t), 0.01, "after " + t);
+        }
+        assertEquals(new Course.Heating(20, 980, 100, 3000, 100.001).turn(), new Course.Heating(20, 980, 100, 3000, 100).turn(), 0.01);
     }
 
     @Test

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anneal work file",
+  "description": "One thing to forge: data/<namespace>/anneal/work/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: the metal has loaded, every item exists, and no other work starts from the same blank.",
+  "type": "object",
+  "required": [
+    "format",
+    "metal",
+    "blank",
+    "look",
+    "result",
+    "blows",
+    "chill",
+    "burn",
+    "crack",
+    "forging"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "metal": {
+      "$ref": "#/$defs/id",
+      "description": "The metal file it is made of."
+    },
+    "blank": {
+      "$ref": "#/$defs/id",
+      "description": "The item that becomes the piece when it is laid on a station."
+    },
+    "look": {
+      "$ref": "#/$defs/id",
+      "description": "The item whose model the piece is drawn with, and whose name it takes, while it is worked."
+    },
+    "result": {
+      "$ref": "#/$defs/portion",
+      "description": "What the last blow leaves on the anvil."
+    },
+    "blows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "The good blows that finish it."
+    },
+    "chill": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2000,
+      "description": "The degrees a blow takes from it."
+    },
+    "burn": {
+      "type": "object",
+      "required": [
+        "limit",
+        "warn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 72000,
+          "description": "The ticks it can burn for. At the limit, the next pull or blow on it while it still burns destroys it; time alone never does."
+        },
+        "warn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 72000,
+          "description": "From here on the player is told how close the limit is: below it (checked at load)."
+        },
+        "leaves": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/portion"
+          },
+          "default": [],
+          "description": "What is left of the piece."
+        }
+      },
+      "description": "What burning can cost."
+    },
+    "crack": {
+      "type": "object",
+      "required": [
+        "limit",
+        "warn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "The crack that breaks it."
+        },
+        "warn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "From here on the player is told how close the limit is: below it (checked at load)."
+        },
+        "leaves": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/portion"
+          },
+          "default": [],
+          "description": "What is left of the piece."
+        }
+      },
+      "description": "What blows struck too cold can cost."
+    },
+    "forging": {
+      "type": "object",
+      "required": [
+        "heats",
+        "per_heat",
+        "per_crack",
+        "burnt"
+      ],
+      "additionalProperties": false,
+      "description": "What each fault takes from the finished work's score, which starts at 1 and never falls below 0.",
+      "properties": {
+        "heats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "The heats that cost nothing."
+        },
+        "per_heat": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "For each heat past those."
+        },
+        "per_crack": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "For each crack."
+        },
+        "burnt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "For burning right up to the limit; less for less."
+        }
+      }
+    },
+    "finish": {
+      "description": "A Heddle outcome run on the result, with the score as its context's. It may carry conditions of its own: when they do not hold, the work loads without it.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "neoforge:conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+    },
+    "portion": {
+      "type": "object",
+      "required": [
+        "item"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/id"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 1
+        }
+      }
+    }
+  }
+}

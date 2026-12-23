@@ -1,0 +1,31 @@
+{
+  "$comment": "Read by tools/suite-schemas.js: Anneal's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it, here the placeholder set the jar ships. world (rule 8): the keys a station acts on in the world, each watched by a row in ../testing/world.json and broken by a fault in ../testing/world-faults.json (suite/anneal/docs/testing.md).",
+  "kinds": {
+    "anneal_metal": {
+      "schema": "metal.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/metal",
+      "world": [
+        "air"
+      ]
+    },
+    "anneal_work": {
+      "schema": "work.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/work",
+      "world": [
+        "blows",
+        "result",
+        "burn",
+        "crack"
+      ]
+    },
+    "anneal_fire": {
+      "schema": "fire.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/fire",
+      "world": [
+        "steady",
+        "pull",
+        "stroke"
+      ]
+    }
+  }
+}

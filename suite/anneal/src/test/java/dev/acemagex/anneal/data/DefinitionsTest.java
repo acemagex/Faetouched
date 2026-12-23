@@ -31,7 +31,15 @@ class DefinitionsTest {
 
     private Loaded<String, JsonElement> read(final Files files) {
         log.clear();
-        return Definitions.read(files, Codec.STRING, json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), log::add);
+        return Definitions.read(files, Codec.STRING, json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
+    }
+
+    /** Stands in for the game's own conditions: "yes", "no", or one it cannot read. */
+    private static boolean holds(final JsonObject json) {
+        final JsonElement c = json.get(Definitions.CONDITIONS);
+        if (c.isJsonArray()) return true;
+        if (c.getAsString().equals("odd")) throw new IllegalStateException("no such condition");
+        return c.getAsString().equals("yes");
     }
 
     private static Files with(final Consumer<JsonObject> metal, final Consumer<JsonObject> work, final Consumer<JsonObject> fire) {
@@ -83,6 +91,7 @@ class DefinitionsTest {
         assertEquals(1, l.definitions().works().size());
         assertEquals(1, l.definitions().fires().size());
         assertEquals("qualia:set_quale_from_score", l.finishes().get(BLADE).getAsJsonObject().get("type").getAsString());
+        assertTrue(!l.finishes().get(BLADE).getAsJsonObject().has(Definitions.CONDITIONS), "the outcome is read without them");
         assertEquals(BLADE, l.definitions().ofBlank("anneal:blade_blank").orElseThrow());
         assertTrue(l.definitions().ofBlank("minecraft:stick").isEmpty());
     }
@@ -138,6 +147,25 @@ class DefinitionsTest {
         assertEquals(2, l.refused());
         assertTrue(l.definitions().works().isEmpty() && l.finishes().isEmpty());
         assertEquals(1, l.definitions().fires().size(), "the rest still load");
+    }
+
+    @Test
+    void aFileWhoseConditionsDoNotHoldIsPassedOver() {
+        Loaded<String, JsonElement> l = read(with(same(), put(Definitions.CONDITIONS, "\"no\""), same()));
+        assertEquals(List.of(), log, "in silence");
+        assertTrue(l.definitions().works().isEmpty());
+        l = read(with(put(Definitions.CONDITIONS, "\"yes\""), same(), same()));
+        assertEquals(List.of(), log);
+        assertEquals(1, l.definitions().metals().size());
+        fire(put(Definitions.CONDITIONS, "\"odd\""), "neoforge:conditions: no such condition");
+    }
+
+    @Test
+    void aFinishThatNeedsAModNotThereIsLeftOffAndTheWorkLoads() {
+        final Loaded<String, JsonElement> l = read(with(same(), o -> o.getAsJsonObject("finish").addProperty(Definitions.CONDITIONS, "no"), same()));
+        assertEquals(List.of(), log);
+        assertEquals(1, l.definitions().works().size());
+        assertTrue(l.finishes().isEmpty());
     }
 
     @Test

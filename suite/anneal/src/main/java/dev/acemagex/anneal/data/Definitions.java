@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 
 /** Every metal, work and fire that loaded: what a client is sent too, so both sides work a temperature out alike. */
@@ -23,6 +24,8 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
     public static final String METALS = "anneal/metal";
     public static final String WORKS = "anneal/work";
     public static final String FIRES = "anneal/fire";
+    /** NeoForge's own key: a file, or a work's {@code finish}, whose conditions do not hold is passed over in silence. */
+    public static final String CONDITIONS = "neoforge:conditions";
 
     private static final DataFormat METAL = DataFormat.builder(id("metal"), 1).build();
     private static final DataFormat WORK = DataFormat.builder(id("work"), 1).build();
@@ -66,29 +69,32 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
      * Reads every file, the metals first. A file that fails is refused with one line naming it and why, and the rest load.
      *
      * @param finish reads a work's {@code finish}
+     * @param holds  whether an object's {@link #CONDITIONS} hold; throws for ones that cannot be read
      * @param log    takes one line for each file refused
      */
-    public static <I, F> Loaded<I, F> read(final Files files, final Codec<I> items, final Function<JsonElement, DataResult<F>> finish, final Consumer<String> log) {
+    public static <I, F> Loaded<I, F> read(final Files files, final Codec<I> items, final Function<JsonElement, DataResult<F>> finish,
+            final Predicate<JsonObject> holds, final Consumer<String> log) {
         final int[] refused = {0};
         final Consumer<String> refuse = line -> {
             refused[0]++;
             log.accept(line);
         };
-        final Map<ResourceLocation, Metal> metals = each(files.metals(), METAL, "metal", MetalFile.CODEC, refuse);
-        final Map<ResourceLocation, Fire> fires = each(files.fires(), FIRE, "fire", FireFile.CODEC, refuse);
+        final Map<ResourceLocation, Metal> metals = each(wanted(files.metals(), "metal", holds, refuse), METAL, "metal", MetalFile.CODEC, refuse);
+        final Map<ResourceLocation, Fire> fires = each(wanted(files.fires(), "fire", holds, refuse), FIRE, "fire", FireFile.CODEC, refuse);
         final Map<ResourceLocation, WorkFile<I>> works = new TreeMap<>();
         final Map<ResourceLocation, F> finishes = new HashMap<>();
         final Map<I, ResourceLocation> blanks = new HashMap<>();
-        for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(files.works()).entrySet()) {
+        for (final Map.Entry<ResourceLocation, JsonElement> e : wanted(files.works(), "work", holds, refuse).entrySet()) {
             final ResourceLocation id = e.getKey();
-            final JsonElement ends = e.getValue().isJsonObject() ? e.getValue().getAsJsonObject().get("finish") : null;
+            final DataResult<Optional<JsonElement>> ends = e.getValue().isJsonObject() && e.getValue().getAsJsonObject().has("finish")
+                    ? wanted(e.getValue().getAsJsonObject().get("finish"), holds) : DataResult.success(Optional.empty());
             final DataResult<WorkFile<I>> read = one(e.getValue(), id, WORK, WorkFile.codec(items), "finish").flatMap(w -> {
                 if (!metals.containsKey(w.metal())) return DataResult.error(() -> "metal: no metal file " + w.metal() + " has loaded");
                 if (blanks.containsKey(w.blank())) return DataResult.error(() -> "blank: " + w.blank() + " is the blank of " + blanks.get(w.blank()) + " already");
                 return DataResult.success(w);
             });
-            final DataResult<Optional<F>> end = ends == null ? DataResult.success(Optional.empty())
-                    : finish.apply(ends).<Optional<F>>map(Optional::of).mapError(why -> "finish: " + why);
+            final DataResult<Optional<F>> end = ends.flatMap(json -> json.isEmpty() ? DataResult.success(Optional.<F>empty()) : finish.apply(json.get()).map(Optional::of))
+                    .mapError(why -> "finish: " + why);
             final Optional<String> why = read.isError() ? read.error().map(DataResult.Error::message) : end.error().map(DataResult.Error::message);
             if (why.isPresent()) {
                 refuse.accept("Anneal: work file " + id + " refused: " + why.get());
@@ -100,6 +106,31 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
             end.getOrThrow().ifPresent(f -> finishes.put(id, f));
         }
         return new Loaded<>(new Definitions<>(metals, works, fires), Map.copyOf(finishes), refused[0]);
+    }
+
+    /** The files whose conditions hold, in ID order. */
+    private static Map<ResourceLocation, JsonElement> wanted(final Map<ResourceLocation, JsonElement> files, final String kind, final Predicate<JsonObject> holds,
+            final Consumer<String> refuse) {
+        final Map<ResourceLocation, JsonElement> out = new TreeMap<>();
+        for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(files).entrySet()) {
+            final DataResult<Optional<JsonElement>> file = wanted(e.getValue(), holds);
+            file.result().flatMap(f -> f).ifPresent(f -> out.put(e.getKey(), f));
+            file.error().ifPresent(why -> refuse.accept("Anneal: " + kind + " file " + e.getKey() + " refused: " + why.message()));
+        }
+        return out;
+    }
+
+    /** The same without its conditions, when they hold; empty when they do not. */
+    private static DataResult<Optional<JsonElement>> wanted(final JsonElement json, final Predicate<JsonObject> holds) {
+        if (!json.isJsonObject() || !json.getAsJsonObject().has(CONDITIONS)) return DataResult.success(Optional.of(json));
+        try {
+            if (!holds.test(json.getAsJsonObject())) return DataResult.success(Optional.empty());
+        } catch (final RuntimeException ex) {
+            return DataResult.error(() -> CONDITIONS + ": " + ex.getMessage());
+        }
+        final JsonObject rest = json.getAsJsonObject().deepCopy();
+        rest.remove(CONDITIONS);
+        return DataResult.success(Optional.of(rest));
     }
 
     private static <T> Map<ResourceLocation, T> each(final Map<ResourceLocation, JsonElement> files, final DataFormat format, final String kind,

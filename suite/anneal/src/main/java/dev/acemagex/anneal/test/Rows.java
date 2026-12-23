@@ -1,0 +1,460 @@
+package dev.acemagex.anneal.test;
+
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.WorkFile;
+import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceState;
+import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Fire;
+import dev.acemagex.anneal.rules.Fire.Blaze;
+import dev.acemagex.anneal.rules.Metal;
+import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Shaping;
+import dev.acemagex.anneal.station.AnnealBlocks;
+import dev.acemagex.anneal.station.AnvilEntity;
+import dev.acemagex.anneal.station.HearthEntity;
+import dev.acemagex.anneal.station.StationEntity;
+import dev.acemagex.heddle.api.MadeEvent;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * The server's own rows ({@code /anneal test row <name>}, testing/world.json): what only a running world shows, played with
+ * stand-in players through the game's own handlers. Under Heddle's test switch only.
+ */
+public final class Rows {
+
+    private static final ResourceLocation BLADE = ResourceLocation.fromNamespaceAndPath("anneal", "plain_blade");
+    private static final Map<String, Consumer<Scene>> ROWS = new LinkedHashMap<>();
+    /** The score the last made notice of the blade carried. */
+    private static OptionalDouble made = OptionalDouble.empty();
+    private static boolean listening;
+
+    static {
+        ROWS.put("cools", Rows::cools);
+        ROWS.put("heats", Rows::heats);
+        ROWS.put("unloads", Rows::unloads);
+        ROWS.put("forges", Rows::forges);
+        ROWS.put("cracks", Rows::cracks);
+        ROWS.put("burns", Rows::burns);
+        ROWS.put("leaves", Rows::leaves);
+        ROWS.put("logs-out", Rows::logsOut);
+        ROWS.put("two-smiths", Rows::twoSmiths);
+        ROWS.put("broken", Rows::broken);
+        ROWS.put("full-pack", Rows::fullPack);
+        ROWS.put("creative", Rows::creative);
+    }
+
+    private Rows() {
+    }
+
+    public static Iterable<String> names() {
+        return ROWS.keySet();
+    }
+
+    /** Runs a row by name; false when there is none. */
+    public static boolean run(final ServerLevel level, final String name) {
+        final Consumer<Scene> row = ROWS.get(name);
+        if (row == null) return false;
+        if (!listening) {
+            listening = true;
+            NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> Scene.tick(e.getServer().overworld()));
+            NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
+                if (e.process().equals(BLADE)) made = e.context().score();
+            });
+        }
+        final Scene s = new Scene(level, name, Scene.slot(level, java.util.List.copyOf(ROWS.keySet()).indexOf(name)));
+        s.guard(() -> {
+            s.lay();
+            // a tick for the stations' chunk to be there
+            s.later(2, () -> row.accept(s));
+        });
+        return true;
+    }
+
+    // ---- what the rows read ------------------------------------------------------------------------------------------
+
+    private static WorkFile<Item> work() {
+        return AnnealData.server().works().get(BLADE);
+    }
+
+    private static Metal metal() {
+        return AnnealData.server().metalOf(work()).orElseThrow();
+    }
+
+    private static Shaping shaping() {
+        return work().shaping();
+    }
+
+    private static Fire fire() {
+        return AnnealData.server().fires().get(ResourceLocation.fromNamespaceAndPath("anneal", "forge_hearth"));
+    }
+
+    private static Piece stored(final StationEntity station) {
+        return station.held().get(AnnealItems.PIECE_STATE.get()).piece();
+    }
+
+    private static Reading reading(final Scene s, final StationEntity station) {
+        return station.reading().orElseGet(() -> {
+            s.fail("no piece lies there: " + Scene.at(station));
+            return null;
+        });
+    }
+
+    private static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
+        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks)));
+    }
+
+    private static final double HOT = 1080;
+
+    // ---- the heat --------------------------------------------------------------------------------------------------
+
+    /** On the anvil and then in the pack a piece cools by the clock alone: nothing is written until it is touched. */
+    private static void cools(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        final long from = s.level.getGameTime();
+        anvil.lay(piece(s, HOT, 0, 0, 0));
+        final Piece was = stored(anvil);
+        s.later(120, () -> {
+            final double air = 20;
+            final double wanted = air + (HOT - air) * Math.exp(-(s.level.getGameTime() - from) / 600.0);
+            s.near(wanted, reading(s, anvil).now().degrees(), 1e-6, "after 120 ticks on the anvil");
+            s.check(stored(anvil).equals(was), "the anvil wrote its piece while nobody touched it");
+            s.use(p, s.anvilPos(), Direction.UP);
+            final ItemStack held = p.getOffhandItem();
+            s.check(anvil.held().isEmpty() && held.is(AnnealItems.PIECE.get()), "it was not lifted into the free hand: " + held);
+            s.later(80, () -> {
+                final double then = air + (HOT - air) * Math.exp(-(s.level.getGameTime() - from) / 600.0);
+                s.near(then, Reading.inAir(AnnealData.server(), held, s.level.getGameTime()).orElseThrow().now().degrees(), 1e-6, "carried for 80 more");
+                s.ok("");
+            });
+        });
+    }
+
+    /** A blank laid in the hearth follows the fire, and each pull of the bellows drives it, one a stroke. */
+    private static void heats(final Scene s) {
+        final HearthEntity hearth = s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(AnnealItems.BLADE_BLANK.get(), 2));
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        s.check(p.getOffhandItem().getCount() == 1 && hearth.held().is(AnnealItems.PIECE.get()), "the blank was not laid in: " + Scene.at(hearth));
+        final long from = s.level.getGameTime();
+        s.later(100, () -> {
+            // the numbers the shipped file gives, not read from it: a file read wrong would agree with itself
+            s.near(980 + (20 - 980) * Math.exp(-(s.level.getGameTime() - from) / 100.0), reading(s, hearth).now().degrees(), 1e-6, "in the fire alone");
+            final Piece before = reading(s, hearth).now();
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.near(60, hearth.extra(), 1e-6, "two presses at once are one pull");
+            final long pulled = s.level.getGameTime();
+            s.later(40, () -> {
+                Piece step = before;
+                final Blaze blaze = fire().pulled(Blaze.NONE, pulled);
+                for (long t = pulled + 1; t <= s.level.getGameTime(); t++) step = step.settled(fire().heating(metal(), step, blaze), metal(), shaping(), t);
+                s.near(step.degrees(), reading(s, hearth).now().degrees(), 1e-6, "one gap of 40 ticks after a pull is 40 of one");
+                s.use(p, s.hearthPos(), Direction.SOUTH);
+                s.check(hearth.extra() > 60, "a second pull a stroke later adds to the first: " + hearth.extra());
+                s.ok("");
+            });
+        });
+    }
+
+    /** A chunk away is time passed: the piece is as hot and as burnt as if someone had watched, and never lost. */
+    private static void unloads(final Scene near) {
+        final BlockPos spawn = near.level.getSharedSpawnPos();
+        final ChunkPos c = new ChunkPos((spawn.getX() >> 4) + 44, (spawn.getZ() >> 4) - 44);
+        final Scene s = new Scene(near.level, near.row, new BlockPos(c.getMinBlockX() + 7, 150, c.getMinBlockZ() + 7));
+        s.level.setChunkForced(c.x, c.z, true);
+        s.until(200, () -> s.level.isLoaded(s.at), "the far chunk", () -> {
+            final HearthEntity hearth = s.hearth();
+            final AnvilEntity anvil = s.anvil();
+            hearth.lay(piece(s, 1200, 5, 3, 1));
+            hearth.pull();
+            anvil.lay(piece(s, 1250, 90, 3, 3));
+            final Piece inFire = stored(hearth);
+            final Piece inAir = stored(anvil);
+            final Blaze blaze = new Blaze(hearth.extra(), s.level.getGameTime());
+            s.level.setChunkForced(c.x, c.z, false);
+            s.until(2400, () -> !s.level.isLoaded(s.at), "the far chunk to unload", () -> s.later(60, () -> {
+                s.check(!s.level.isLoaded(s.at), "a station loaded its chunk again");
+                s.level.setChunkForced(c.x, c.z, true);
+                s.until(200, () -> s.level.isLoaded(s.at), "the far chunk again", () -> {
+                    final long now = s.level.getGameTime();
+                    final HearthEntity h = s.hearth();
+                    final AnvilEntity a = s.anvil();
+                    s.check(h != hearth && a != anvil, "the stations were never unloaded");
+                    final Piece wantedFire = inFire.settled(fire().heating(metal(), inFire, blaze), metal(), shaping(), now);
+                    final Piece wantedAir = inAir.settled(metal().cooling(inAir.degrees()), metal(), shaping(), now);
+                    s.check(reading(s, h).now().equals(wantedFire), "in the hearth: " + reading(s, h).now() + ", not " + wantedFire);
+                    s.check(reading(s, a).now().equals(wantedAir), "on the anvil: " + reading(s, a).now() + ", not " + wantedAir);
+                    s.check(wantedAir.burnt() > 90 && wantedAir.degrees() < 1150, "the row waited too short to show anything: " + wantedAir);
+                    s.level.setBlock(s.hearthPos(), Blocks.AIR.defaultBlockState(), 3);
+                    s.level.setBlock(s.anvilPos(), Blocks.AIR.defaultBlockState(), 3);
+                    s.level.setChunkForced(c.x, c.z, false);
+                    s.ok("away for " + (now - inFire.at()) + " ticks");
+                });
+            }));
+        });
+    }
+
+    // ---- the work -------------------------------------------------------------------------------------------------
+
+    /** The whole of it by hand: a blank, two or three heats, and a blade, with nothing left behind that holds the anvil. */
+    private static void forges(final Scene s) {
+        s.hearth();
+        s.anvil();
+        made = OptionalDouble.empty();
+        final FakePlayer p = s.smith("anneal_a");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(AnnealItems.BLADE_BLANK.get()));
+        heat(s, p, 4);
+    }
+
+    private static void heat(final Scene s, final FakePlayer p, final int left) {
+        s.check(left > 0, "four heats were not enough: " + Scene.at(s.anvil()));
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        s.check(!s.hearth().held().isEmpty(), "nothing was laid in the hearth");
+        draw(s, p, left);
+    }
+
+    /** Pulls until the piece is a good yellow, then carries it over. */
+    private static void draw(final Scene s, final FakePlayer p, final int left) {
+        if (reading(s, s.hearth()).now().degrees() < 1075) {
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.later(1, () -> draw(s, p, left));
+            return;
+        }
+        s.use(p, s.hearthPos(), Direction.UP);
+        s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()), "the hot piece did not come to the free hand: " + p.getOffhandItem());
+        s.later(25, () -> {
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.later(8, () -> strikes(s, p, left));
+        });
+    }
+
+    private static void strikes(final Scene s, final FakePlayer p, final int left) {
+        if (s.anvil().held().is(AnnealItems.PLAIN_BLADE.get())) {
+            s.check(!s.visited(s.anvilPos()), "the visit was not over with the blade made");
+            s.check(made.isPresent() && made.getAsDouble() >= 0.85, "the made notice carried " + made);
+            final boolean qualia = ModList.get().isLoaded("qualia");
+            if (qualia) {
+                final String saved = s.anvil().held().save(s.level.registryAccess()).toString();
+                s.check(saved.contains("anneal:forging"), "the blade carries no Forging: " + saved);
+            }
+            s.later(8, () -> {
+                s.use(p, s.anvilPos(), Direction.UP);
+                s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.anvil().held().isEmpty(), "the blade was not lifted off: " + p.getOffhandItem());
+                breaks(s, p);
+                s.ok("forged at " + made.getAsDouble() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
+            });
+            return;
+        }
+        final Reading r = reading(s, s.anvil());
+        if (!r.band().works()) {
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()), "the cooled piece was not lifted off: " + p.getOffhandItem());
+            s.check(!s.visited(s.anvilPos()), "lifting the piece off did not end the visit");
+            s.later(8, () -> heat(s, p, left - 1));
+            return;
+        }
+        final int before = r.now().blows();
+        s.attack(p, s.anvilPos());
+        s.attack(p, s.anvilPos());
+        s.check(s.anvil().held().is(AnnealItems.PLAIN_BLADE.get()) || stored(s.anvil()).blows() == before + 1, "two presses in one tick are one blow: " + before + ", then " + Scene.at(s.anvil()));
+        s.later(8, () -> strikes(s, p, left));
+    }
+
+    /** A pickaxe takes the anvil: no visit left behind guards it. */
+    private static void breaks(final Scene s, final FakePlayer p) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+        s.attack(p, s.anvilPos());
+        s.check(p.gameMode.destroyBlock(s.anvilPos()), "the anvil could not be broken after the work");
+    }
+
+    /** Struck cold it cracks, is said to be near its end, and breaks at its limit into what the file leaves. */
+    private static void cracks(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        anvil.lay(piece(s, 400, 0, 2, 0));
+        blow(s, p, 1);
+    }
+
+    private static void blow(final Scene s, final FakePlayer p, final int n) {
+        s.later(6, () -> {
+            s.attack(p, s.anvilPos());
+            if (n < 4) {
+                s.check(reading(s, s.anvil()).now().cracks() == n, "blow " + n + ": " + Scene.at(s.anvil()));
+                s.check(reading(s, s.anvil()).danger().isPresent() == (n >= 3), "the danger is said from the third crack on: crack " + n);
+                blow(s, p, n + 1);
+                return;
+            }
+            s.check(s.anvil().held().isEmpty(), "the fourth crack did not break it: " + Scene.at(s.anvil()));
+            s.check(s.dropped(Items.IRON_NUGGET) == 9, "it left " + s.dropped(Items.IRON_NUGGET) + " nuggets, not 9");
+            s.check(!s.visited(s.anvilPos()), "the visit outlived the piece");
+            breaks(s, p);
+            s.ok("");
+        });
+    }
+
+    /** Burnt to its limit it still lies there until someone pulls or strikes; lifted out in time it is saved. */
+    private static void burns(final Scene s) {
+        final HearthEntity hearth = s.hearth();
+        final FakePlayer p = s.smith("anneal_a");
+        hearth.lay(piece(s, 1400, 30, 2, 0));
+        s.later(40, () -> {
+            s.check(reading(s, hearth).burningAway() && !reading(s, hearth).doomed(), "the danger is said before the limit: " + Scene.at(hearth));
+            hearth.lay(piece(s, 1400, 99, 2, 0));
+            s.later(10, () -> {
+                s.check(reading(s, hearth).doomed(), "ten ticks on it is at its limit: " + Scene.at(hearth));
+                s.use(p, s.hearthPos(), Direction.UP);
+                s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()), "it could not be saved from the fire: " + p.getOffhandItem());
+                s.use(p, s.hearthPos(), Direction.SOUTH);
+                s.check(!hearth.held().isEmpty(), "it was not laid in again");
+                s.later(10, () -> {
+                    s.use(p, s.hearthPos(), Direction.SOUTH);
+                    s.check(hearth.held().isEmpty(), "a pull on a doomed piece did not take it: " + Scene.at(hearth));
+                    s.check(s.dropped(Items.IRON_NUGGET) == 3, "it left " + s.dropped(Items.IRON_NUGGET) + " nuggets, not 3");
+                    s.ok("");
+                });
+            });
+        });
+    }
+
+    // ---- the visit ------------------------------------------------------------------------------------------------
+
+    /** Walking off ends the visit and leaves the piece as it was worked; another smith goes on with it. */
+    private static void leaves(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        anvil.lay(piece(s, HOT, 0, 0, 0));
+        s.attack(p, s.anvilPos());
+        s.check(stored(anvil).blows() == 1 && s.visited(s.anvilPos()), "the first blow did not begin a visit: " + Scene.at(anvil));
+        p.moveTo(s.at.getX() + 30, s.at.getY(), s.at.getZ());
+        s.until(200, () -> !s.visited(s.anvilPos()), "the visit to end with its smith gone", () -> {
+            s.check(stored(anvil).blows() == 1, "the piece forgot its blow");
+            s.attack(s.smith("anneal_b"), s.anvilPos());
+            s.check(stored(anvil).blows() == 2, "another smith could not go on: " + Scene.at(anvil));
+            s.ok("");
+        });
+    }
+
+    /** Logging out mid-heat takes nothing: the piece lies there, and the anvil is free. */
+    private static void logsOut(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        anvil.lay(piece(s, HOT, 99, 0, 3));
+        s.attack(p, s.anvilPos());
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
+        s.later(5, () -> {
+            s.check(!s.visited(s.anvilPos()), "the visit outlived its smith");
+            s.check(stored(anvil).blows() == 1 && stored(anvil).cracks() == 3, "the piece changed: " + Scene.at(anvil));
+            s.check(s.dropped(Items.IRON_NUGGET) == 0, "metal was lost");
+            s.ok("");
+        });
+    }
+
+    /** One anvil is one smith's while they work it, and two smiths at two anvils do not meet. */
+    private static void twoSmiths(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final BlockPos other = s.at.offset(-2, 0, 0);
+        s.level.setBlock(other, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState(), 3);
+        final AnvilEntity second = (AnvilEntity) s.level.getBlockEntity(other);
+        final FakePlayer a = s.smith("anneal_a");
+        final FakePlayer b = s.smith("anneal_b");
+        anvil.lay(piece(s, HOT, 0, 0, 0));
+        second.lay(piece(s, HOT, 0, 0, 0));
+        s.later(10, () -> {
+            s.attack(a, s.anvilPos());
+            s.attack(b, other);
+            s.check(stored(anvil).blows() == 1 && stored(second).blows() == 1, "each strikes their own: " + Scene.at(anvil) + " and " + Scene.at(second));
+            s.later(10, () -> {
+                s.attack(b, s.anvilPos());
+                s.check(stored(anvil).blows() == 1, "a second smith struck the first one's piece");
+                s.use(b, s.anvilPos(), Direction.UP);
+                s.check(!anvil.held().isEmpty() && b.getOffhandItem().isEmpty(), "a second smith took the first one's piece");
+                s.use(a, s.anvilPos(), Direction.UP);
+                s.check(anvil.held().isEmpty(), "the smith could not take their own piece");
+                s.ok("");
+            });
+        });
+    }
+
+    // ---- never lost for nothing --------------------------------------------------------------------------------------
+
+    /** Whatever takes a station away, what lay on it falls once, as warm as it was. */
+    private static void broken(final Scene s) {
+        s.anvil().lay(piece(s, HOT, 0, 4, 1));
+        s.hearth().lay(piece(s, HOT, 0, 5, 1));
+        s.later(20, () -> {
+            s.level.destroyBlock(s.anvilPos(), false);
+            s.level.setBlock(s.hearthPos(), Blocks.STONE.defaultBlockState(), 3);
+            s.later(5, () -> {
+                s.check(s.dropped(AnnealItems.PIECE.get()) == 2, s.dropped(AnnealItems.PIECE.get()) + " pieces fell from two stations");
+                s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6)).forEach(e -> {
+                    final Piece p = e.getItem().get(AnnealItems.PIECE_STATE.get()).piece();
+                    s.check(p.cracks() == 1 && (p.blows() == 4 || p.blows() == 5) && p.degrees() > 900, "it fell changed: " + p);
+                });
+                s.ok("");
+            });
+        });
+    }
+
+    /** With no room the piece stays on the anvil, in creative too, where the pack takes a stack by eating it. */
+    private static void fullPack(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        anvil.lay(piece(s, HOT, 0, 1, 0));
+        for (int i = 0; i < p.getInventory().items.size(); i++) p.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE, 64));
+        s.later(10, () -> {
+            for (final net.minecraft.world.level.GameType mode : new net.minecraft.world.level.GameType[] {net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.GameType.CREATIVE}) {
+                p.setGameMode(mode);
+                s.use(p, s.anvilPos(), Direction.UP);
+                s.check(!anvil.held().isEmpty(), "the piece left the anvil with no room for it, in " + mode.getName());
+            }
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            p.getInventory().items.set(20, ItemStack.EMPTY);
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.check(anvil.held().isEmpty() && p.getInventory().items.get(20).is(AnnealItems.PIECE.get()), "one free place was not used");
+            s.ok("");
+        });
+    }
+
+    /** A smith who turns creative mid-visit leaves nothing that keeps the anvil from the next one. */
+    private static void creative(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        final FakePlayer p = s.smith("anneal_a");
+        anvil.lay(piece(s, HOT, 0, 0, 0));
+        s.attack(p, s.anvilPos());
+        s.check(s.visited(s.anvilPos()), "no visit began");
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        s.later(30, () -> {
+            final FakePlayer next = s.smith("anneal_b");
+            s.attack(next, s.anvilPos());
+            s.check(stored(anvil).blows() == 2, "the next smith could not strike: " + Scene.at(anvil));
+            s.later(8, () -> {
+                s.use(next, s.anvilPos(), Direction.UP);
+                s.check(!s.visited(s.anvilPos()), "a visit was left behind");
+                breaks(s, next);
+                s.ok("");
+            });
+        });
+    }
+}

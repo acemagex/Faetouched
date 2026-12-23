@@ -73,6 +73,8 @@ const MUTANTS = [
     from: 'if (blanks.containsKey(w.blank()))', to: 'if (false)', expect: 'DefinitionsTest' },
   { name: 'a finish that cannot be read passes', file: JAVA + 'data/Definitions.java',
     from: 'read.isError() ? read.error().map(DataResult.Error::message) : end.error().map(DataResult.Error::message)', to: 'read.error().map(DataResult.Error::message)', expect: 'DefinitionsTest' },
+  { name: 'a finish whose conditions fail is read all the same', file: JAVA + 'data/Definitions.java',
+    from: 'if (!holds.test(json.getAsJsonObject())) return', to: 'if (false) return', expect: 'DefinitionsTest' },
   { name: 'a component sent short', file: JAVA + 'piece/PieceState.java',
     from: 'buf.writeVarInt(p.cracks());', to: 'buf.writeVarInt(0);', expect: 'PieceStateTest' },
 ];
@@ -112,7 +114,7 @@ function main() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anneal-mutants-'));
   let missed = 0;
   try {
-    copySuite(dir);
+    copySuite(path.join(ROOT, 'suite'), dir);
     const clean = annealTests(jdk, dir);
     if (clean.status !== 0) {
       console.log(clean.out.split(/\r?\n/).slice(-40).join('\n'));

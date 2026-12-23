@@ -1,0 +1,19 @@
+{
+  "fixtures": [
+    { "file": "anneal_metal/bad-unknown-key.json", "kind": "anneal_metal", "path": "$.melts", "keyword": "additionalProperties", "expect": "unknown key \"melts\"" },
+    { "file": "anneal_metal/bad-one-band.json", "kind": "anneal_metal", "path": "$.bands", "keyword": "minItems", "expect": "a metal of one colour" },
+    { "file": "anneal_metal/bad-colour-by-name.json", "kind": "anneal_metal", "path": "$.bands[1].colour", "keyword": "pattern", "expect": "a colour not written #RRGGBB" },
+    { "file": "anneal_metal/bad-both-spellings.json", "kind": "anneal_metal", "path": "$.bands[1]", "keyword": "oneOf", "expect": "a band with colour and color" },
+    { "file": "anneal_metal/bad-glow-too-bright.json", "kind": "anneal_metal", "path": "$.bands[5].glow", "keyword": "maximum", "expect": "a glow above 1" },
+    { "file": "anneal_metal/bad-never-cools.json", "kind": "anneal_metal", "path": "$.air.slow", "keyword": "minimum", "expect": "a piece cold at once" },
+    { "file": "anneal_fire/bad-unknown-key.json", "kind": "anneal_fire", "path": "$.fuel", "keyword": "additionalProperties", "expect": "unknown key \"fuel\"" },
+    { "file": "anneal_fire/bad-no-soak.json", "kind": "anneal_fire", "path": "$", "keyword": "required", "expect": "missing required key \"soak\"" },
+    { "file": "anneal_fire/bad-stroke-in-parts.json", "kind": "anneal_fire", "path": "$.stroke", "keyword": "type", "expect": "a stroke of half a tick" },
+    { "file": "anneal_work/bad-unknown-key.json", "kind": "anneal_work", "path": "$.anvil", "keyword": "additionalProperties", "expect": "unknown key \"anvil\"" },
+    { "file": "anneal_work/bad-no-blows.json", "kind": "anneal_work", "path": "$.blows", "keyword": "minimum", "expect": "a work finished before it is struck" },
+    { "file": "anneal_work/bad-loss-not-told.json", "kind": "anneal_work", "path": "$.crack", "keyword": "required", "expect": "a limit with no warning before it" },
+    { "file": "anneal_work/bad-result-too-many.json", "kind": "anneal_work", "path": "$.result.count", "keyword": "maximum", "expect": "more than a stack" },
+    { "file": "anneal_work/bad-forging-above-one.json", "kind": "anneal_work", "path": "$.forging.per_crack", "keyword": "maximum", "expect": "a crack that costs more than everything" },
+    { "file": "anneal_work/bad-finish-without-type.json", "kind": "anneal_work", "path": "$.finish", "keyword": "required", "expect": "an outcome with no type" }
+  ]
+}

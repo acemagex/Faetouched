@@ -27,6 +27,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
 
@@ -97,7 +98,8 @@ public final class AnnealData {
 
         @Override
         protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
-            server = Definitions.read(files, ITEM, json -> HeddleApi.rules(registries).outcome(json), LOG::error);
+            server = Definitions.read(files, ITEM, json -> HeddleApi.rules(registries).outcome(json),
+                    json -> ICondition.conditionsMatched(makeConditionalOps(), json), LOG::error);
             final Definitions<Item> d = server.definitions();
             LOG.info("Anneal: {} metal(s), {} work(s) and {} fire(s) loaded, {} file(s) refused", d.metals().size(), d.works().size(), d.fires().size(), server.refused());
         }

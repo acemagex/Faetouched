@@ -2,6 +2,8 @@ package dev.acemagex.anneal.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.acemagex.anneal.data.AnnealData;
@@ -11,6 +13,8 @@ import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.test.Rows;
+import dev.acemagex.heddle.api.TestSwitch;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -33,7 +37,18 @@ public final class AnnealCommands {
     }
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("anneal").requires(s -> s.hasPermission(2))
+        final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("anneal").requires(s -> s.hasPermission(2));
+        if (TestSwitch.on()) {
+            root.then(Commands.literal("test").then(Commands.literal("row").then(Commands.argument("row", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(Rows.names(), b))
+                    .executes(c -> {
+                        final String row = StringArgumentType.getString(c, "row");
+                        if (Rows.run(c.getSource().getServer().overworld(), row)) return 1;
+                        c.getSource().sendFailure(Component.literal("Anneal has no row " + row));
+                        return 0;
+                    }))));
+        }
+        dispatcher.register(root
                 .then(Commands.literal("look").executes(c -> {
                     c.getSource().sendSuccess(() -> Describe.looked(c.getSource().getPlayer(), "server"), false);
                     return 1;
