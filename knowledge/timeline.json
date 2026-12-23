@@ -64,6 +64,18 @@
       "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
     },
     {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
       "id": "0002-okf-knowledge-base",
       "category": "decision-archived",
       "date": "2026-12-20",
@@ -578,18 +590,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
     },
     {
       "id": "guardians",

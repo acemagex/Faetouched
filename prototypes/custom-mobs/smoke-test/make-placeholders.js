@@ -6,7 +6,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 // Writes into the pack since B-073 (2026-11-26), where the smoke test now lives.
-const base = path.join(__dirname, '..', '..', '..', 'minecraft', 'kubejs', 'assets', 'kubejs');
+const base = path.join(__dirname, 'assets', 'kubejs');
 // Never overwrites an existing file (the author's art may have replaced a placeholder) unless --force.
 const force = process.argv.includes('--force');
 const out = (rel, data) => {
