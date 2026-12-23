@@ -1,0 +1,190 @@
+[
+{
+  "id": "afterdamp/fire",
+  "about": "firedamp (8) beside minecraft:fire",
+  "seed": 100,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:fire","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"afterdamp":1,"smothering":1},
+  "record": [
+    {"n":1,"updates":2,"draws":1,"fired":["afterdamp 2 2 2","smothering 2 2 2"],"set":["2 2 2 carbon_dioxide:4","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"],"explosions":["2 2 2 1.2 false none"]},
+    {"n":7,"updates":1,"draws":3,"set":["2 2 2 carbon_dioxide:3","3 2 2 carbon_dioxide:1"]},
+    {"n":13,"updates":2,"draws":6,"set":["2 2 2 carbon_dioxide:2","3 2 2 carbon_dioxide:2"]},
+    {"n":19,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":19,"queued":0,"draws":13,"gas":{"carbon_dioxide":4},"cells":["2 2 2 carbon_dioxide:2","3 2 2 carbon_dioxide:2"],"blocks":[]}
+},
+{
+  "id": "afterdamp/fire-from-3",
+  "about": "an odd number of layers",
+  "seed": 101,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:fire","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:3"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"afterdamp":1,"smothering":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["afterdamp 2 2 2"],"set":["2 2 2 carbon_dioxide:1"],"explosions":["2 2 2 0.44999999999999996 false none"]},
+    {"n":7,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":13,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":13,"queued":0,"draws":4,"gas":{"carbon_dioxide":1},"cells":["2 2 2 carbon_dioxide:1"],"blocks":[]}
+},
+{
+  "id": "afterdamp/fire-from-5",
+  "about": "an odd number of layers",
+  "seed": 102,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:fire","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:5"]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"afterdamp":1,"smothering":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["afterdamp 2 2 2"],"set":["2 2 2 carbon_dioxide:2"],"explosions":["2 2 2 0.75 false none"]},
+    {"n":7,"updates":1,"draws":4},
+    {"n":17,"updates":1,"draws":4},
+    {"n":27,"updates":1,"draws":1,"fired":["smothering 2 2 2"],"set":["3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":33,"updates":1,"draws":3,"set":["2 2 2 carbon_dioxide:1","3 2 2 carbon_dioxide:1"]},
+    {"n":39,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":39,"queued":0,"draws":18,"gas":{"carbon_dioxide":2},"cells":["2 2 2 carbon_dioxide:1","3 2 2 carbon_dioxide:1"],"blocks":[]}
+},
+{
+  "id": "afterdamp/room-1",
+  "about": "a sealed 5x4x5 room with 20 layers of firedamp and minecraft:fire in the middle",
+  "seed": 7001,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone","3 2 3 3 2 3 minecraft:fire"],"gas":[]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 firedamp 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":3,"draws":7,"set":["2 3 1 firedamp:4","3 3 2 firedamp:8","2 4 2 firedamp:8"]},
+    {"n":7,"updates":3,"draws":11,"set":["2 3 1 minecraft:air","3 3 2 minecraft:air","2 4 1 firedamp:5","1 4 2 firedamp:1","2 4 2 firedamp:5","3 4 2 firedamp:8","2 4 3 firedamp:1"]},
+    {"n":13,"updates":5,"draws":39,"set":["1 4 1 firedamp:2","2 4 1 firedamp:3","3 4 1 firedamp:2","2 4 2 firedamp:3","3 4 2 firedamp:5","4 4 2 firedamp:1","3 4 3 firedamp:1","2 4 4 firedamp:1"]},
+    {"n":19,"updates":10,"draws":76,"set":["2 4 1 firedamp:2","4 4 1 firedamp:1","2 4 2 firedamp:2","3 4 2 firedamp:3","1 4 3 firedamp:1","4 4 3 firedamp:1","3 4 4 firedamp:1"]},
+    {"n":25,"updates":14,"draws":106,"set":["3 4 2 firedamp:2","3 4 3 firedamp:2"]},
+    {"n":26,"updates":6,"draws":40},
+    {"n":31,"updates":1,"draws":9}
+  ],
+  "end": {"ticks":31,"queued":0,"draws":288,"gas":{"firedamp":20},"cells":["1 4 1 firedamp:2","2 4 1 firedamp:2","3 4 1 firedamp:2","4 4 1 firedamp:1","1 4 2 firedamp:1","2 4 2 firedamp:2","3 4 2 firedamp:2","4 4 2 firedamp:1","1 4 3 firedamp:1","2 4 3 firedamp:1","3 4 3 firedamp:2","4 4 3 firedamp:1","2 4 4 firedamp:1","3 4 4 firedamp:1"],"blocks":[]}
+},
+{
+  "id": "afterdamp/room-2",
+  "about": "a sealed 5x4x5 room with 20 layers of firedamp and minecraft:fire in the middle",
+  "seed": 7002,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone","3 2 3 3 2 3 minecraft:fire"],"gas":[]}],
+  "palette": {"minecraft:fire":{"tags":["minecraft:fire"],"dimsLight":0,"blocksMotion":false},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 firedamp 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":3,"draws":7,"set":["2 3 1 firedamp:4","3 3 2 firedamp:8","2 4 2 firedamp:8"]},
+    {"n":7,"updates":3,"draws":11,"set":["2 3 1 minecraft:air","3 3 2 minecraft:air","2 4 1 firedamp:5","1 4 2 firedamp:1","2 4 2 firedamp:5","3 4 2 firedamp:8","2 4 3 firedamp:1"]},
+    {"n":13,"updates":5,"draws":39,"set":["1 4 1 firedamp:1","2 4 1 firedamp:3","3 4 1 firedamp:2","2 4 2 firedamp:3","3 4 2 firedamp:5","4 4 2 firedamp:1","1 4 3 firedamp:1","3 4 3 firedamp:1","2 4 4 firedamp:1"]},
+    {"n":19,"updates":11,"draws":82,"set":["1 4 1 firedamp:2","2 4 1 firedamp:2","4 4 1 firedamp:1","1 4 2 firedamp:2","2 4 2 firedamp:2","3 4 2 firedamp:2","5 4 2 firedamp:1","4 4 3 firedamp:1"]},
+    {"n":25,"updates":9,"draws":69},
+    {"n":26,"updates":2,"draws":15}
+  ],
+  "end": {"ticks":26,"queued":0,"draws":223,"gas":{"firedamp":20},"cells":["1 4 1 firedamp:2","2 4 1 firedamp:2","3 4 1 firedamp:2","4 4 1 firedamp:1","1 4 2 firedamp:2","2 4 2 firedamp:2","3 4 2 firedamp:2","4 4 2 firedamp:1","5 4 2 firedamp:1","1 4 3 firedamp:1","2 4 3 firedamp:1","3 4 3 firedamp:1","4 4 3 firedamp:1","2 4 4 firedamp:1"],"blocks":[]}
+},
+{
+  "id": "afterdamp/campfire-facing=east-lit=true",
+  "about": "firedamp (8) beside minecraft:campfire[facing=east,lit=true]",
+  "seed": 105,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:campfire[facing=east,lit=true]","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:campfire[facing=east,lit=false]":{"tags":["minecraft:campfires"],"dimsLight":15,"blocksMotion":true},"minecraft:campfire[facing=east,lit=true]":{"tags":["minecraft:campfires"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"afterdamp":1,"snuffing":1},
+  "record": [
+    {"n":1,"updates":2,"draws":1,"fired":["afterdamp 2 2 2","snuffing 2 2 2"],"set":["2 2 2 carbon_dioxide:4","3 2 2 minecraft:campfire[facing=east,lit=false]"],"events":["2 2 2 minecraft:block_activate"],"explosions":["2 2 2 1.2 false none"]},
+    {"n":7,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":4,"gas":{"carbon_dioxide":4},"cells":["2 2 2 carbon_dioxide:4"],"blocks":["3 2 2 minecraft:campfire[facing=east,lit=false]"]}
+},
+{
+  "id": "afterdamp/candle-candles=3-lit=true",
+  "about": "firedamp (8) beside minecraft:candle[candles=3,lit=true]",
+  "seed": 106,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:candle[candles=3,lit=true]","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:candle[candles=3,lit=false]":{"tags":["minecraft:candles"],"dimsLight":15,"blocksMotion":true},"minecraft:candle[candles=3,lit=true]":{"tags":["minecraft:candles"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"afterdamp":1,"snuffing":1},
+  "record": [
+    {"n":1,"updates":2,"draws":1,"fired":["afterdamp 2 2 2","snuffing 2 2 2"],"set":["2 2 2 carbon_dioxide:4","3 2 2 minecraft:candle[candles=3,lit=false]"],"events":["2 2 2 minecraft:block_activate"],"explosions":["2 2 2 1.2 false none"]},
+    {"n":7,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":4,"gas":{"carbon_dioxide":4},"cells":["2 2 2 carbon_dioxide:4"],"blocks":["3 2 2 minecraft:candle[candles=3,lit=false]"]}
+},
+{
+  "id": "afterdamp/lava",
+  "about": "firedamp (8) beside minecraft:lava",
+  "seed": 107,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:lava","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:lava":{"fluid":{"id":"minecraft:lava","source":true,"tags":["minecraft:lava"],"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"afterdamp":1},
+  "record": [
+    {"n":1,"updates":2,"draws":3,"fired":["afterdamp 2 2 2"],"set":["2 2 2 carbon_dioxide:4"],"explosions":["2 2 2 1.2 false none"]}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"carbon_dioxide":4},"cells":["2 2 2 carbon_dioxide:4"],"blocks":[]}
+},
+{
+  "id": "afterdamp/not-campfire-facing=east-lit=false",
+  "about": "minecraft:campfire[facing=east,lit=false] is no partner",
+  "seed": 108,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:campfire[facing=east,lit=false]","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:campfire[facing=east,lit=false]":{"tags":["minecraft:campfires"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"firedamp":8},"cells":["2 2 2 firedamp:8"],"blocks":[]}
+},
+{
+  "id": "afterdamp/not-candle-candles=3-lit=false",
+  "about": "minecraft:candle[candles=3,lit=false] is no partner",
+  "seed": 109,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:candle[candles=3,lit=false]","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:candle[candles=3,lit=false]":{"tags":["minecraft:candles"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"firedamp":8},"cells":["2 2 2 firedamp:8"],"blocks":[]}
+},
+{
+  "id": "afterdamp/not-torch",
+  "about": "minecraft:torch is no partner",
+  "seed": 110,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["3 2 2 3 2 2 minecraft:torch","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 firedamp:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:torch":{"dimsLight":0,"blocksMotion":false}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"firedamp":8},"cells":["2 2 2 firedamp:8"],"blocks":[]}
+}
+]
