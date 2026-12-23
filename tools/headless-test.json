@@ -9,7 +9,7 @@
   "ignoreIds": {
     "faetouched:cut": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/cut.json, B-146); quales are held by no registry, and N1 checks it loads",
     "faetouched:richness": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/richness.json, B-146), as faetouched:cut",
-    "faetouched:vein_memory": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/vein_memory.json, B-156), as faetouched:cut; N5 and N6 check it is written",
+    "faetouched:vein_memory": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/vein_memory.json, B-156), as faetouched:cut; only veins begun before 2026-12-23 write it, N9 checks that",
     "faetouched:vein_tin": "the old stone tin vein feature, removed in B-166 when Lode took the veins over; N2 names it to check it is gone",
     "faetouched:vein_deepslate_tin": "the old deepslate tin vein feature, removed in B-166 as faetouched:vein_tin; N2 names it to check it is gone",
     "faetouched:burning": "one of Cantrip's parts, a file under kubejs/data/faetouched/cantrip/ written by prototypes/magic/pack-slice.js (B-212); no registry holds them, Cantrip refuses a name with no file, and C1 checks they load",
@@ -270,6 +270,9 @@
     "faetouched:t_split": "module V's test effect ID (B-149), named by the drive in minecraft/kubejs/server_scripts/test_world/tests/v0_stint_vein_data.js, generated only under -Dstint.test=true; sent, never played headless; held by no registry",
     "faetouched:vein/tin": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/target/vein/tin.json); held by no registry, and N4 checks it loads",
     "faetouched:vein/deepslate_tin": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/target/vein/deepslate_tin.json); held by no registry, and N4 checks it loads",
+    "faetouched:vein/tier1_plain": "a file ID of the tin veins' Stint files (issue 51; kubejs/data/faetouched/stint/sequence/vein/tier1_plain.json); held by Stint's data, not a registry",
+    "faetouched:vein/tier2_plain": "a file ID of the tin veins' Stint files (issue 51; kubejs/data/faetouched/stint/sequence/vein/tier2_plain.json); held by Stint's data, not a registry",
+    "faetouched:vein/": "the start of the tin veins' file IDs, put together in n4_tin_vein_stints.js (issue 51)",
     "faetouched:vein/tier1": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/sequence/vein/tier1.json); held by no registry, and N4 checks it loads",
     "faetouched:vein/tier2": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/sequence/vein/tier2.json); held by no registry, and N4 checks it loads",
     "faetouched:vein_split": "the split's effect file (B-150; kubejs/assets/faetouched/heddle_effects/vein_split.json), a client file held by no registry",
@@ -292,6 +295,7 @@
     "faetouched:t_timed": "module T's test files (B-142), generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/t0_stint_data.js; file IDs, held by no registry",
     "faetouched:t_live": "module T's test files (B-142), generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/t0_stint_data.js; file IDs, held by no registry",
     "faetouched:t_fails": "module T's test files (B-142), generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/t0_stint_data.js; file IDs, held by no registry",
+    "faetouched:stint/target/t_old_vein": "N9's target file on the older vein sequence (issue 51), written out in full in n9_tin_vein_notes.js; a file, not a registry ID",
     "faetouched:stint/target/t_no_floor": "module T's refused test file's path (B-142), written out in full in t0_stint_data.js; a file ID, held by no registry",
     "faetouched:stint/target/": "module T's test files (B-142), generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/t0_stint_data.js; file IDs, held by no registry (the folder the target files are written under)",
     "faetouched:stint/sequence/": "module T's test files (B-142), generated only under -Dstint.test=true by minecraft/kubejs/server_scripts/test_world/tests/t0_stint_data.js; file IDs, held by no registry (the folder the sequence files are written under)"
