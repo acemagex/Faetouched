@@ -36,4 +36,4 @@ List<Component> lines = HeddleApi.describers().describe(stack, Item.TooltipConte
 
 ## Seeing it
 
-`/heddle describe` (a client command) prints the described lines of the stack in the main hand. Under the test switch (`-Dheddle.test=true`, or `/heddle test on` and a restart) Heddle registers a describer for `minecraft:max_damage`, so any damageable item shows one line ("Heddle's test describer: durability ..."). No suite mod registers a describer in Heddle 0.9.0; Qualia's comes with a later Qualia release.
+`/heddle describe` (a client command) prints the described lines of the stack in the main hand. Under the test switch (`-Dheddle.test=true`, or `/heddle test on` and a restart) Heddle registers a describer for `minecraft:max_damage`, so any damageable item shows one line ("Heddle's test describer: durability ..."). Qualia registers one for its values since Qualia 0.10.0 ([display](../../qualia/docs/display.md)).

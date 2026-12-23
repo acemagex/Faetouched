@@ -131,6 +131,8 @@ public final class Heddle {
             ServerConfig::holdMargin);
     /** The chunk holds' server rows, used only with the test switch on. */
     private final dev.acemagex.heddle.hold.HoldRows holdRows = new dev.acemagex.heddle.hold.HoldRows(chunkHolds, ServerConfig::holdsPerPlayer);
+    /** 0.23.0: the two clocks' server row, used only with the test switch on. */
+    private final dev.acemagex.heddle.clock.ClockRows clockRows = new dev.acemagex.heddle.clock.ClockRows();
     /** Heddle's own attachment types (0.7.0): the running set of activities and the player's clock. */
     private final DeferredRegister<AttachmentType<?>> attachments = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MOD_ID);
     private final ActivitiesImpl activities = new ActivitiesImpl(attachments, ServerConfig::allowFakePlayers);
@@ -395,6 +397,8 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> holdRows.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> holdRows.tick());
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, holdRows::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> clockRows.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> clockRows.tick());
     }
 
     /**

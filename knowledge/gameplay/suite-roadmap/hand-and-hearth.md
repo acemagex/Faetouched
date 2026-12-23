@@ -48,7 +48,6 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
 
 Services designed on paper in the gameplan and scheduled for Heddle only when `Hand and Hearth` needs them:
 
-- **Two clocks & synced time curves:** Tracks both game time and BetterDays day time (half-speed days, up to 55× faster sleep) and evaluates smooth start-time curves identically on server and client (e.g., glowing cooling metal colour without per-tick packets).
 - **Station hold & station-stint contract:** Reserves a station against hoppers and other players while a Stint runs on it, reading/writing station slots through Heddle quantities and outcomes.
 - **Rooms & spatial fields (Phase 4):** Capped flood-fill room detection (*roofed & airy*) and spatial fields (`Iron Shadow`, hearth warmth, ward reach).
 

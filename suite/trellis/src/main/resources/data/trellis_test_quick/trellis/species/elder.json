@@ -9,5 +9,6 @@
   "fertility": 1,
   "mana": 2,
   "wilt": 45,
-  "model": "elder"
+  "model": "elder",
+  "produce": "minecraft:glow_berries"
 }

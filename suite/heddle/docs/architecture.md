@@ -1,6 +1,6 @@
 ---
 title: "Heddle Architecture & Settled Invariants"
-summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.22.0."
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.23.0."
 kind: spec
 status: active
 updated: 2026-12-22
@@ -9,7 +9,7 @@ covers:
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.22.0`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.23.0`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 
@@ -46,6 +46,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 - **Player actions & guards:** `PlayerActions` routes block breaks (including optional `BreakRequest.noTool()` + `allowUnbreakable`) and non-breaking tool damage through standard game events and `TouchGuard`s (queried for suite actions and `GAME` break/explosion/place/fluid-formed events). Server-side fluid-spread mixins are intentionally excluded. See [actions.md](actions-and-guards.md).
 - **Zone watches:** Disturbing a watched held zone notifies `ZoneWatchListener` with a `DisturbanceCause` (`PLAYER`, `EXPLOSION`, `FLUID`, `PISTON`, `MOB`, `OTHER`, `UNKNOWN`) rather than blocking fluid spread. Watches read via `getChunkNow` so watched zones never keep chunks loaded and catch up on reload. Entities are not zone intrusions; `mob_guess_yields` defaults to `false`.
 - **Chunk holds:** A place with something running in it that cannot be worked out afterwards asks for a hold and is kept ticking with nobody near, within a cap per player and per server; past them it is frozen, and its owner is told why. Places that only need elapsed time never ask. See [chunk-holds.md](chunk-holds.md).
+- **Clocks & curves:** Two clocks, the game's (what something really takes) and the day's (what takes days; a mod may bend it). A value that changes by itself is a curve over one of them, sent once and worked out alike on both sides, never stepped. See [clocks-and-curves.md](clocks-and-curves.md).
 - **Activities & input claims:** `Activities` arbitrate claims, priorities, life rules, and a logout-paused player clock (fake/machine players refused). `InputClaims` resolve crosshair and ray-hit input priority by band (Stint band `20` overrides Spell band `10` on claimed blocks by kind and on entities while a stint runs; `Claims.USE` lets a stint stop a spell channel). See [activities.md](activities.md) and [claims.md](claims.md).
 - **Unused right-clicks:** Reported once per fresh press (no hold spam) carrying one `OptionalLong` note per mod. Controlled by `config/heddle-server.toml` (`input.while_mining`, `sneaking_at_usable`).
 - **Timed input:** First beat falls one period after start; client judges press timing on a real-time frame clock (`sound_on_frame = true`), server enforces real-time and player-clock bounds so slow server ticks never drop honest hits. Players calibrate delays with `/heddle calibrate sound|sight`. See [timed-input.md](timed-input.md) and [timing-readout.md](timing-readout.md).
@@ -70,8 +71,8 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 
 | Status | Services |
 |---|---|
-| **Built (`0.2.0`–`0.22.0`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
-| **Planned (deferred to first caller)** | Rule-watch server-to-client service; game/day clocks & synced curves (Phase 3b); station hold & station stint contract (Phase 4); assembled-tool sub-stack inspection (Phase 5); rooms & fields (when first profession needs them) |
+| **Built (`0.2.0`–`0.23.0`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `TimeClock` + `TimeCurve`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
+| **Planned (deferred to first caller)** | Rule-watch server-to-client service; station hold & station stint contract (Phase 4); assembled-tool sub-stack inspection (Phase 5); rooms & fields (when first profession needs them) |
 
 ## Open Items
 
