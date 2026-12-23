@@ -120,6 +120,41 @@ public final class WorkshopTrial {
         }
     }
 
+    /** "Where would the gem on this tray go?", asked near a cutting block with one. */
+    public record AskSend(BlockPos pos, int step) implements CustomPacketPayload {
+        public static final Type<AskSend> TYPE = new Type<>(id("ask_send"));
+        static final StreamCodec<RegistryFriendlyByteBuf, AskSend> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, AskSend::pos, ByteBufCodecs.VAR_INT, AskSend::step, AskSend::new);
+
+        @Override
+        public Type<AskSend> type() {
+            return TYPE;
+        }
+    }
+
+    /** The answer: face -1 when the arrow points nowhere. No lines: no arrow. */
+    public record SendsTo(BlockPos pos, List<Component> lines, BlockPos to, int face) implements CustomPacketPayload {
+        public static final Type<SendsTo> TYPE = new Type<>(id("sends_to"));
+        static final StreamCodec<RegistryFriendlyByteBuf, SendsTo> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, SendsTo::pos, ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), SendsTo::lines,
+                BlockPos.STREAM_CODEC, SendsTo::to, ByteBufCodecs.VAR_INT, SendsTo::face, SendsTo::new);
+
+        @Override
+        public Type<SendsTo> type() {
+            return TYPE;
+        }
+    }
+
+    /** The click on the arrow, with both blocks as the player saw them. */
+    public record Send(BlockPos pos, int seen, BlockPos to, int face, int seenThere) implements CustomPacketPayload {
+        public static final Type<Send> TYPE = new Type<>(id("send"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Send> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Send::pos, ByteBufCodecs.VAR_INT, Send::seen, BlockPos.STREAM_CODEC, Send::to,
+                ByteBufCodecs.VAR_INT, Send::face, ByteBufCodecs.VAR_INT, Send::seenThere, Send::new);
+
+        @Override
+        public Type<Send> type() {
+            return TYPE;
+        }
+    }
+
     /** The caption for a part. */
     public record Says(BlockPos pos, String part, List<Component> lines) implements CustomPacketPayload {
         public static final Type<Says> TYPE = new Type<>(id("says"));
@@ -134,6 +169,7 @@ public final class WorkshopTrial {
 
     /** The client's half sets this as it loads. */
     static volatile java.util.function.Consumer<Says> shown = s -> { };
+    static volatile java.util.function.Consumer<SendsTo> pointed = s -> { };
 
     private static void messages(final RegisterPayloadHandlersEvent e) {
         final PayloadRegistrar r = e.registrar("1");
@@ -150,7 +186,19 @@ public final class WorkshopTrial {
             if (be.revision() != m.seen()) say(p, "It changed while you clicked");
             else act(p, be, m.part(), m.held());
         });
+        r.playToServer(AskSend.TYPE, AskSend.CODEC, (m, c) -> {
+            if (!(c.player() instanceof ServerPlayer p) || !p.level().isLoaded(m.pos()) || p.distanceToSqr(m.pos().getCenter()) > 144) return;
+            if (!(p.level().getBlockEntity(m.pos()) instanceof TrialEntity be) || be.kind() != TrialBlock.Kind.CUTTER) return;
+            final Sending.Answer a = Sending.answer(p, be, m.step());
+            PacketDistributor.sendToPlayer(p, new SendsTo(m.pos(), a.lines(), a.to().map(t -> t.stand().getBlockPos()).orElse(BlockPos.ZERO), a.to().map(Sending.Place::face).orElse(-1)));
+        });
+        r.playToServer(Send.TYPE, Send.CODEC, (m, c) -> {
+            if (!(c.player() instanceof ServerPlayer p) || !p.level().isLoaded(m.to())) return;
+            final TrialEntity be = near(p, m.pos());
+            if (be != null && be.kind() == TrialBlock.Kind.CUTTER && p.level().getBlockEntity(m.to()) instanceof TrialEntity stand) Sending.send(p, be, stand, m.face(), m.seen(), m.seenThere());
+        });
         r.playToClient(Says.TYPE, Says.CODEC, (m, c) -> shown.accept(m));
+        r.playToClient(SendsTo.TYPE, SendsTo.CODEC, (m, c) -> pointed.accept(m));
     }
 
     private static TrialEntity near(final ServerPlayer p, final BlockPos pos) {
@@ -192,7 +240,7 @@ public final class WorkshopTrial {
     }
 
     /** Into the main hand if it is free, else the inventory, else the ground. */
-    private static void give(final ServerPlayer p, final ItemStack s) {
+    static void give(final ServerPlayer p, final ItemStack s) {
         if (s.isEmpty()) return;
         if (p.getMainHandItem().isEmpty()) p.setItemInHand(InteractionHand.MAIN_HAND, s);
         else if (!p.getInventory().add(s) || !s.isEmpty()) p.drop(s, false);
@@ -232,6 +280,11 @@ public final class WorkshopTrial {
         });
     }
 
+    static boolean trayTakes(final TrialEntity cutter, final ItemStack cut) {
+        final ItemStack t = cutter.tray();
+        return t.isEmpty() || ItemStack.isSameItemSameComponents(t, cut) && t.getCount() < t.getMaxStackSize();
+    }
+
     private static void cutter(final ServerPlayer p, final TrialEntity be, final String part, final boolean held) {
         final ItemStack hand = p.getMainHandItem();
         final ItemStack raw = be.stack();
@@ -249,14 +302,25 @@ public final class WorkshopTrial {
             }
             return;
         }
+        if (part.equals("tray")) {
+            if (!hand.isEmpty() || be.tray().isEmpty()) return;
+            final ItemStack was = be.tray();
+            be.setTray(ItemStack.EMPTY);
+            give(p, was);
+            return;
+        }
         final int i = number(part, 'c');
         if (!held || i < 0 || i >= be.cuts().size()) return;
         final ResourceLocation spell = CantripItems.spellOf(be.cuts().get(i)).orElse(null);
         if (spell == null || !CantripItems.CASTER.get(p).known().contains(spell)) return;
         final ItemStack cut = Cutting.cut(Cantrip.definitions(), raw, spell);
         if (cut.isEmpty()) return;
+        if (!trayTakes(be, cut)) {
+            say(p, "Clear the tray first");
+            return;
+        }
         be.set(raw.copyWithCount(raw.getCount() - 1));
-        give(p, cut);
+        be.setTray(cut.copyWithCount(be.tray().getCount() + 1));
     }
 
     /** The staff the stone answers about: the main hand's, or, with that hand empty, the player's own in the other. */
@@ -294,14 +358,59 @@ public final class WorkshopTrial {
         final List<Supplier<TrialBlock>> row = List.of(STAND, STAND, CUTTER, STONE);
         for (int i = 0; i < row.size(); i++) {
             for (int y = 0; y < 3; y++) {
-                if (!p.level().getBlockState(middle.relative(right, i * 2 - 3).above(y)).isAir()) {
+                final var there = p.level().getBlockState(middle.relative(right, i * 2 - 3).above(y));
+                if (!there.isAir() && !(there.getBlock() instanceof TrialBlock)) {
                     source.sendFailure(Component.literal("No room: seven blocks across and three high must be clear, three blocks ahead of you"));
                     return 0;
                 }
             }
         }
         for (int i = 0; i < row.size(); i++) p.level().setBlockAndUpdate(middle.relative(right, i * 2 - 3), row.get(i).get().defaultBlockState());
-        source.sendSuccess(() -> Component.literal("Left to right: two staff stands, the cutting block, the attuning stone. For staves: /cantrip test staff 1 (or 2). For gems: /cantrip test station"), false);
+        source.sendSuccess(() -> Component.literal(stock(p, middle.relative(right, -3), middle.relative(right, -1), middle.relative(right, 1))
+                ? "Left to right: your staff (west face empty), another staff, the cutting block with raw gems, the attuning stone" : "The blocks stand, but the pack's test staves and gems are not in this game"), false);
         return 1;
+    }
+
+    private static ItemStack item(final String path) {
+        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("faetouched", path)));
+    }
+
+    /** The pack's first test staves (cantrip_pens.js holds the same two), the first without its west gem; raw gems; every cut known. */
+    private static boolean stock(final ServerPlayer p, final BlockPos first, final BlockPos second, final BlockPos cutting) {
+        if (item("cantrip_staff").isEmpty() || Cantrip.definitions().spells().isEmpty()) return false;
+        CantripItems.CASTER.update(p, c -> c.withKnown(Cantrip.definitions().spells().keySet()));
+        final ItemStack mine = staff("1", "s1 l1 s2 l4 s3 l2 - l6");
+        CantripItems.attune(p, mine);
+        final ItemStack other = staff("2", "s1 l5 s2 l3 s3 l1 s5 l1");
+        other.set(CantripItems.STAFF.get(), staff(other).withId(java.util.UUID.randomUUID()));
+        if (p.level().getBlockEntity(first) instanceof TrialEntity e) e.set(mine);
+        if (p.level().getBlockEntity(second) instanceof TrialEntity e) e.set(other);
+        if (p.level().getBlockEntity(cutting) instanceof TrialEntity e) {
+            e.setTray(ItemStack.EMPTY);
+            e.set(item("cantrip_raw_j5").copyWithCount(8));
+        }
+        p.getInventory().add(item("cantrip_raw_j1").copyWithCount(8));
+        return true;
+    }
+
+    private static ItemStack staff(final String kind, final String parts) {
+        final String[] w = parts.split(" ");
+        StaffData d = StaffData.BARE;
+        for (int i = 0; i < 4; i++) {
+            final ResourceLocation glyph = ResourceLocation.fromNamespaceAndPath("faetouched", w[i * 2 + 1]);
+            StaffData.Face f = d.faces().get(i).withGlyph(java.util.Optional.of(glyph));
+            if (!w[i * 2].equals("-")) {
+                final ResourceLocation spell = ResourceLocation.fromNamespaceAndPath("faetouched", w[i * 2]);
+                final ResourceLocation type = Cantrip.definitions().spells().get(spell).gem().orElseThrow();
+                final ItemStack gem = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Cantrip.definitions().gems().get(type).cut()));
+                gem.set(CantripItems.CUT_GEM.get(), dev.acemagex.cantrip.staff.CutGem.of(spell));
+                f = f.withGem(GemStack.of(gem));
+            }
+            d = d.withFace(i, f);
+        }
+        final ItemStack out = item("cantrip_staff");
+        out.set(CantripItems.STAFF.get(), new StaffData(d.id(), java.util.Optional.of(ResourceLocation.fromNamespaceAndPath("faetouched", "f" + kind)), java.util.Optional.of(ResourceLocation.fromNamespaceAndPath("faetouched", "w" + kind)),
+                java.util.Optional.of(ResourceLocation.fromNamespaceAndPath("faetouched", "n1")), d.faces(), d.charges(), d.rest(), d.newer()));
+        return out;
     }
 }

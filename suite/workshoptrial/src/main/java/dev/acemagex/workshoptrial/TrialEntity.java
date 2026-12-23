@@ -31,6 +31,12 @@ public final class TrialEntity extends BlockEntity {
     /** Every cut of the raw gem on a cutting block, known or not, by spell. */
     private List<ItemStack> cuts = List.of();
     private int revision;
+    /** The cut gem lying finished on a cutting block. */
+    private ItemStack tray = ItemStack.EMPTY;
+    /** The last thing sent here: its part, the block it came from, and when. Each client draws it arriving. */
+    private String flownTo = "";
+    private BlockPos flownFrom = BlockPos.ZERO;
+    private long flownAt;
 
     public TrialEntity(final BlockPos pos, final BlockState state) {
         super(WorkshopTrial.ENTITY.get(), pos, state);
@@ -53,8 +59,37 @@ public final class TrialEntity extends BlockEntity {
         return revision;
     }
 
+    public ItemStack tray() {
+        return tray;
+    }
+
+    public String flownTo() {
+        return flownTo;
+    }
+
+    public BlockPos flownFrom() {
+        return flownFrom;
+    }
+
+    public long flownAt() {
+        return flownAt;
+    }
+
+    void setTray(final ItemStack next) {
+        tray = next;
+        set(stack);
+    }
+
+    void receive(final ItemStack next, final String part, final BlockPos from) {
+        set(next);
+        flownTo = part;
+        flownFrom = from.immutable();
+        flownAt = level == null ? 0 : level.getGameTime();
+    }
+
     void set(final ItemStack next) {
         stack = next;
+        flownTo = "";
         revision++;
         final List<ItemStack> all = new ArrayList<>();
         if (kind() == TrialBlock.Kind.CUTTER && !next.isEmpty()) {
@@ -87,6 +122,10 @@ public final class TrialEntity extends BlockEntity {
         final ListTag list = new ListTag();
         cuts.forEach(c -> list.add(c.save(registries)));
         tag.put("cuts", list);
+        tag.put("tray", tray.saveOptional(registries));
+        tag.putString("flown_to", flownTo);
+        tag.putLong("flown_from", flownFrom.asLong());
+        tag.putLong("flown_at", flownAt);
         return tag;
     }
 
@@ -105,5 +144,9 @@ public final class TrialEntity extends BlockEntity {
         final ListTag list = tag.getList("cuts", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) all.add(ItemStack.parseOptional(registries, list.getCompound(i)));
         cuts = List.copyOf(all);
+        tray = ItemStack.parseOptional(registries, tag.getCompound("tray"));
+        flownTo = tag.getString("flown_to");
+        flownFrom = BlockPos.of(tag.getLong("flown_from"));
+        flownAt = tag.getLong("flown_at");
     }
 }

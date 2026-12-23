@@ -16,6 +16,14 @@ public final class TrialHooks {
         WorkshopTrial.shown = show;
     }
 
+    public static void arrows(final Consumer<WorkshopTrial.SendsTo> point) {
+        WorkshopTrial.pointed = point;
+    }
+
+    public static boolean trayTakes(final TrialEntity cutter, final ItemStack cut) {
+        return WorkshopTrial.trayTakes(cutter, cut);
+    }
+
     public static Set<TrialEntity> onClient() {
         return TrialEntity.ON_CLIENT;
     }

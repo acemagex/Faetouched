@@ -88,7 +88,10 @@ public final class TrialBlock extends BaseEntityBlock {
 
     @Override
     protected void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState next, final boolean moved) {
-        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof TrialEntity be) Block.popResource(level, pos, be.stack());
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof TrialEntity be) {
+            Block.popResource(level, pos, be.stack());
+            Block.popResource(level, pos, be.tray());
+        }
         super.onRemove(state, level, pos, next, moved);
     }
 }

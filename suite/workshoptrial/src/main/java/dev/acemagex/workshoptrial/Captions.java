@@ -26,7 +26,7 @@ final class Captions {
 
     private static final int MOST_STATS = 4;
     /** The sockets by the side they sit on, in the staff's order. */
-    private static final String[] SIDES = {"North", "East", "South", "West"};
+    static final String[] SIDES = {"North", "East", "South", "West"};
 
     private Captions() {
     }
@@ -42,7 +42,7 @@ final class Captions {
     static List<Component> of(final ServerPlayer p, final TrialEntity be, final String part) {
         return switch (be.kind()) {
             case STAND -> part.equals("shaft") ? shaft(p, be) : socket(p, be, WorkshopTrial.number(part, 'g'));
-            case CUTTER -> part.equals("raw") ? raw(p, be) : cut(p, be, WorkshopTrial.number(part, 'c'));
+            case CUTTER -> part.equals("raw") ? raw(p, be) : part.equals("tray") ? tray(p, be) : cut(p, be, WorkshopTrial.number(part, 'c'));
             case STONE -> stone(p);
         };
     }
@@ -98,7 +98,7 @@ final class Captions {
         return false;
     }
 
-    private static Optional<ResolvedSpell> resolved(final ServerPlayer p, final StaffData d, final int i) {
+    static Optional<ResolvedSpell> resolved(final ServerPlayer p, final StaffData d, final int i) {
         if (!d.readable()) return Optional.empty();
         return Cantrip.worlds().at(p.serverLevel()).battle().previewed(p.getUUID(), Cantrip.staves().preview(p, d), i);
     }
@@ -149,6 +149,11 @@ final class Captions {
                 hint(p.getMainHandItem().isEmpty() ? "Click to take them back" : "Hold a cut above to make it"));
     }
 
+    private static List<Component> tray(final ServerPlayer p, final TrialEntity be) {
+        if (be.tray().isEmpty()) return List.of();
+        return List.of(text(be.tray().getCount() + " ").append(CantripItems.spellOf(be.tray()).map(s -> Words.name("spell", s)).orElse(text("cut gem"))), hint(p.getMainHandItem().isEmpty() ? "Click to take it" : "Empty your hand to take it"));
+    }
+
     private static List<Component> cut(final ServerPlayer p, final TrialEntity be, final int c) {
         if (c < 0 || c >= be.cuts().size()) return List.of();
         final ItemStack gem = be.cuts().get(c);
@@ -167,7 +172,7 @@ final class Captions {
         } else {
             fits = hint("Hold your staff to see where it would work");
         }
-        return List.of(Words.name("spell", spell), fits, hint("Hold to cut. A cut is final"));
+        return List.of(Words.name("spell", spell), fits, WorkshopTrial.trayTakes(be, gem) ? hint("Hold to cut. A cut is final") : text("✖ Clear the tray first").withStyle(ChatFormatting.RED));
     }
 
     // ---- the attuning stone -------------------------------------------------------------------------------------------------
