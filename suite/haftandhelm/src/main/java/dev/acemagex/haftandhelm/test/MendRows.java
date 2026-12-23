@@ -13,11 +13,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -712,11 +714,19 @@ final class MendRows {
         r.want("in the pack of the living", 1, who.player.getInventory().countItem(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))));
     }
 
-    /** Two from a file whose places cannot be read: both come back to the pack. */
+    /** Two from a file whose places cannot be read: both come back to the pack. So do two that it has at one place. */
     private static void laidNowhere(final Rows.Row r, final StandIn who) {
+        final Item pick = BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"));
         reads(r, who, laidPick(r), laidPick(r));
         who.looks();
-        r.want("in the pack", 2, who.player.getInventory().countItem(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))));
+        r.want("in the pack", 2, who.player.getInventory().countItem(pick));
+
+        r.level.setBlockAndUpdate(BENCH, Blocks.AIR.defaultBlockState());
+        final CompoundTag one = laidPick(r);
+        one.put("at", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, GlobalPos.of(r.level.dimension(), BENCH)).getOrThrow());
+        reads(r, who, one, one.copy());
+        who.looks();
+        r.want("in the pack with two of one place", 4, who.player.getInventory().countItem(pick));
     }
 
     /** One whose component throws as it is read, as another mod's may: it takes no other with it, and stays in the file as it was. */
