@@ -13,6 +13,7 @@ import dev.acemagex.stint.api.TracePoint;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -53,11 +54,15 @@ public final class PlungeLine implements TracePathSource {
         return List.of(new TracePoint(foot.add(0, s.from(), 0), normal), new TracePoint(foot.add(0, s.to(), 0), normal));
     }
 
-    /** Of the sides nothing stands against, the one that faces the smith most; empty with none. */
+    /** The sides nothing stands against. */
+    static Stream<Direction> open(final ServerLevel level, final BlockPos pos) {
+        return Direction.Plane.HORIZONTAL.stream().filter(d -> !level.getBlockState(pos.relative(d)).isFaceSturdy(level, pos.relative(d), d.getOpposite()));
+    }
+
+    /** Of those, the one that faces the smith most; empty with none. */
     private static Optional<Direction> side(final ServerLevel level, final BlockPos pos, final Vec3 smith) {
         final Vec3 towards = smith.subtract(Vec3.atBottomCenterOf(pos));
-        return Direction.Plane.HORIZONTAL.stream()
-                .filter(d -> !level.getBlockState(pos.relative(d)).isFaceSturdy(level, pos.relative(d), d.getOpposite()))
+        return open(level, pos)
                 .max(Comparator.comparingDouble(d -> towards.x * d.getStepX() + towards.z * d.getStepZ()));
     }
 }

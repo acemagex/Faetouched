@@ -55,7 +55,7 @@
     {
       "name": "a finished piece comes off as the piece it was",
       "key": "anneal_work.result",
-      "row": "anneal-forges",
+      "row": "anneal-tempers",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
       "from": "new ItemStack(work.result().item(), work.result().count())",
       "to": "held.copy()"
@@ -154,7 +154,7 @@
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak, pull, most, fade * 2, stroke))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside) -> new Fire(steady, soak, pull, most, fade * 2, stroke, beside))), \"steady\""
     },
     {
       "name": "the bellows drive the fire past what the file allows",
@@ -162,7 +162,7 @@
       "row": "anneal-bellows",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak, pull, most * 2, fade, stroke))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside) -> new Fire(steady, soak, pull, most * 2, fade, stroke, beside))), \"steady\""
     },
     {
       "name": "the metal burns far later than its bands say",
@@ -183,7 +183,7 @@
     {
       "name": "every fault costs the whole score",
       "key": "anneal_work.forging",
-      "row": "anneal-forges",
+      "row": "anneal-tempers",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
       "from": "crack.rules(), forging, quench)",
       "to": "crack.rules(), new Shaping.Forging(1, 1, 1, 1), quench)"
@@ -301,12 +301,12 @@
       "to": "f.heating"
     },
     {
-      "name": "a metal's temper colours are not read",
+      "name": "only the first of a metal's temper colours is read",
       "key": "anneal_metal.temper",
       "row": "anneal-tempers",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
       "from": "temper.orElse(Metal.Temper.NONE)",
-      "to": "Metal.Temper.NONE"
+      "to": "temper.map(t -> new Metal.Temper(t.colours().subList(0, 1), t.gone())).orElse(Metal.Temper.NONE)"
     },
     {
       "name": "a tempered blade comes off as the piece it was",
@@ -367,7 +367,7 @@
     {
       "name": "warp takes nothing from the score, whatever the file says",
       "key": "anneal_work.quench",
-      "row": "anneal-plunges",
+      "row": "anneal-tempers",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
       "from": "crack.rules(), forging, quench)",
       "to": "crack.rules(), forging, quench.map(q -> new Shaping.Quench(q.soft(), 0)))"
@@ -411,6 +411,22 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
       "from": "line.stroke().map(StrokeView::began).orElse(OptionalLong.empty()).orElseGet(level::getGameTime)",
       "to": "level.getGameTime()"
+    },
+    {
+      "name": "nobody asks before a visit to the trough",
+      "key": "anneal/a-guard-has-the-last-word",
+      "row": "anneal-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "!station.justPressed(player) && may(player, station.getBlockPos(), TouchKind.INTERACT)) laid(",
+      "to": "!station.justPressed(player)) laid("
+    },
+    {
+      "name": "a visit begins with nowhere to draw the line",
+      "key": "anneal/no-line-without-a-side",
+      "row": "anneal-walled",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "PlungeLine.open(level, trough.getBlockPos()).findAny().isPresent()",
+      "to": "true"
     }
   ]
 }

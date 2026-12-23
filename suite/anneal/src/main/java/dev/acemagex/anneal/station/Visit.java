@@ -4,8 +4,10 @@ import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StintStart;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +30,15 @@ public final class Visit {
 
     public static boolean holds(final ServerPlayer player, final BlockPos pos) {
         return record(player, pos).filter(r -> r.holders().contains(player.getUUID())).isPresent();
+    }
+
+    /** Whether this smith is in the middle of a line that takes one stroke. */
+    public static boolean drawing(final ServerPlayer player, final BlockPos pos) {
+        return holds(player, pos) && drawing(record(player, pos).orElseThrow().steps());
+    }
+
+    static boolean drawing(final List<StepView> steps) {
+        return steps.stream().flatMap(step -> step.stroke().stream()).anyMatch(stroke -> stroke.began().isPresent() && stroke.end().isEmpty());
     }
 
     /** Begins a visit, or touches one left waiting; false when the station takes none now, and the player was told why. */

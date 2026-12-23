@@ -96,10 +96,10 @@ The file's ID is the hearth block's ID, so the shipped hearth reads `anneal:forg
 | Key | Meaning | Allowed |
 |---|---|---|
 | `fluid` | The fluid, or with a `#` a tag of fluids. The trough takes no fluid that no bath names | One bath for each; required |
-| `sound` | The sound of a plunge | Required |
+| `sound` | The sound of a plunge: the ID of one that a mod or a resource pack has. With none by that ID the plunge is silent, and the client's log says so | Required |
 | `hardness` | How hard it makes a piece of the right colour | 0.01 to 1; required |
 | `forgives` | The degrees by which a piece may be too dull or too bright and still count as right | 0 to 1000; default 0 |
-| `to` | The degrees a piece comes out at | Default 60 |
+| `to` | The degrees a piece comes out at. Keep it under the first temper colour of every metal quenched in it: from there on the piece comes out tempered already, and from the metal's `gone` on already soft | -300 to 2000; default 60 |
 
 A bath that names the fluid itself counts before one that names a tag. The shipped two are water (`#minecraft:water`) and oil (`#anneal:quenching_oil`, which holds Create Diesel Generators' plant oil when that mod is there). **To add an oil,** add its fluid to that tag. **To add another bath,** write a file. A plunge uses none of the fluid up.
 

@@ -30,6 +30,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `ShippedStintsTest` | Stint's own reader takes every sequence the jar ships |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
+| `ReadingTest` | Which danger is said after a line at the trough |
+| `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |
 
@@ -52,6 +54,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
 | `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; a smith who left mid-stroke changed nothing |
 | `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
+| `walled` | With a block against every side of the trough no visit begins; with one side free it does |
 | `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
 | `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |
 | `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |
@@ -59,7 +62,8 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
-| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
+| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
+| `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts and empties nothing. The guard is the rows' own (`Rows.guards`) |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, and started again: the pieces have the heat the clock says, in a chest too, the anvil can be worked, and the next smith at the trough gets a line of their own |
@@ -70,6 +74,6 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 
 ## Not Covered by a Server
 
-- The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had.
+- The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had. The attack key pressed in the middle of it, and a sneaking click on the side it runs down, are a client's too.
 - How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
 - A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

@@ -1,9 +1,9 @@
 ---
 title: "Anneal Documentation"
-summary: "Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth and a smith's anvil."
+summary: "Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth, a smith's anvil and a quench trough."
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/anneal/gradle.properties
   - suite/anneal/build.gradle

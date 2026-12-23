@@ -2,7 +2,6 @@ package dev.acemagex.anneal.quench;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import dev.acemagex.anneal.station.QuenchTroughBlock;
 import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.stint.api.RecordView;
@@ -61,7 +60,7 @@ public final class QuenchStep implements StepType<Unit, Unit, QuenchStep.Act> {
     /** Taken up on a trough with nothing to plunge (Stint's own mark was used on it): over at once, so it holds nobody's trough. */
     @Override
     public void begin(final StepContext<Unit, Unit> ctx) {
-        if (trough(ctx.level(), ctx.record()).filter(t -> QuenchTroughBlock.refusal(t).isEmpty()).isEmpty()) ctx.passUnscored();
+        if (trough(ctx.level(), ctx.record()).filter(t -> Plunges.missing(ctx.level(), t).isEmpty()).isEmpty()) ctx.passUnscored();
     }
 
     @Override

@@ -71,6 +71,16 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
     },
     {
+      "name": "a-guard-has-the-last-word",
+      "says": "whom a guard of Heddle's keeps out does nothing at a station: no visit, no blow, no pull, no piece laid or lifted, no bucket",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
+    },
+    {
+      "name": "no-line-without-a-side",
+      "says": "a trough with a block against every side begins no visit, for there is nowhere to draw the line",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java"
+    },
+    {
       "name": "a-blank-comes-back",
       "says": "a blank lifted off cold and untouched is as it was laid down, its name and all",
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java"

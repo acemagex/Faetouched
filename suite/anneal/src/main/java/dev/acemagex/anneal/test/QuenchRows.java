@@ -26,6 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
@@ -46,6 +47,7 @@ final class QuenchRows {
         rows.put("plunge-drawn", QuenchRows::plungeDrawn);
         rows.put("tempers", QuenchRows::tempers);
         rows.put("temper-gone", QuenchRows::temperGone);
+        rows.put("walled", QuenchRows::walled);
     }
 
     /** A forged blade, soft and at a heat. */
@@ -54,7 +56,7 @@ final class QuenchRows {
     }
 
     private static ItemStack quenched(final Scene s, final double degrees, final int cracks, final Quenched quenched) {
-        return AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(degrees, s.level.getGameTime(), 0, 2, false, 18, cracks, Piece.UNTOLD, quenched)));
+        return AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(degrees, s.level.getGameTime(), 0, 2, false, Rows.shaping().blows(), cracks, Piece.UNTOLD, quenched)));
     }
 
     /** A bucket fills the trough and empties it, one a press however long the key is held, and only with what something is quenched in. */
@@ -138,7 +140,7 @@ final class QuenchRows {
                     s.use(other, s.troughPos(), Direction.UP);
                     s.check(!s.trough().held().isEmpty(), "another smith took the piece");
                     NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
-                    s.later(5, () -> {
+                    s.later(8, () -> {
                         s.check(!s.visited(s.troughPos()) && untouched(s.trough().held()), "logged out, the visit went on or the piece changed: " + Scene.at(s.trough()));
                         s.use(other, s.troughPos(), Direction.NORTH);
                         s.check(s.visited(s.troughPos()), "another smith could not go on");
@@ -149,6 +151,22 @@ final class QuenchRows {
                     });
                 });
             });
+        });
+    }
+
+    /** With a block against every side there is nowhere to draw the line: no visit begins, and one does once a side is free. */
+    private static void walled(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        filled(s);
+        for (final Direction side : Direction.Plane.HORIZONTAL) s.level.setBlock(s.troughPos().relative(side), Blocks.STONE.defaultBlockState(), 3);
+        p.setItemInHand(InteractionHand.OFF_HAND, forged(s, 1000, 2));
+        s.use(p, s.troughPos(), Direction.UP);
+        s.check(!s.trough().held().isEmpty() && !s.visited(s.troughPos()), "a visit began with no side for its line: " + Scene.at(s.trough()));
+        s.level.setBlock(s.troughPos().north(), Blocks.AIR.defaultBlockState(), 3);
+        s.later(8, () -> {
+            s.use(p, s.troughPos(), Direction.NORTH);
+            s.check(s.visited(s.troughPos()), "no visit began with a side free again");
+            s.ok("");
         });
     }
 
@@ -215,7 +233,7 @@ final class QuenchRows {
 
     private static boolean untouched(final ItemStack stack) {
         final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
-        return state != null && state.piece().quenched().equals(Quenched.NEVER) && state.piece().cracks() == 2 && state.piece().blows() == 18;
+        return state != null && state.piece().quenched().equals(Quenched.NEVER) && state.piece().cracks() == 2 && state.piece().blows() == Rows.shaping().blows();
     }
 
     /** The rest of the way for a forged blade in the off hand: heated, quenched at cherry, tempered to straw and lifted off as what it is. */
@@ -296,7 +314,7 @@ final class QuenchRows {
                 s.near(900 + (at - 900) * Math.exp(-20 / 850.0), Rows.reading(s, hearth).now().degrees(), 1e-6, "soft again it lies where it lay");
                 s.use(p, s.hearthPos(), Direction.UP);
                 final Piece now = p.getOffhandItem().get(AnnealItems.PIECE_STATE.get()).piece();
-                s.check(!Rows.somethingMade() && now.quenched().equals(new Quenched(0.2, 0, 0)) && now.cracks() == 1 && now.blows() == 18, "it is not as it was, soft: " + now);
+                s.check(!Rows.somethingMade() && now.quenched().equals(new Quenched(0.2, 0, 0)) && now.cracks() == 1 && now.blows() == Rows.shaping().blows(), "it is not as it was, soft: " + now);
                 s.ok("");
             });
         });

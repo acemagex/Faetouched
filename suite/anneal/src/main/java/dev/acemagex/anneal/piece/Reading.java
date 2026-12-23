@@ -111,10 +111,11 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return Component.translatableWithFallback("anneal.band." + b.name(), b.name().replace('_', ' ')).withColor(b.colour());
     }
 
-    /** A line about something else, and after it the danger the piece is in, where there is one. */
+    /** A line at the trough, and after it the danger the piece is in, where there is one. The cracks come first: there a crack can take it, burning cannot. */
     public Component withDanger(final MutableComponent line) {
-        burnWord().or(() -> crackingApart() ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED)) : Optional.empty())
-                .ifPresent(danger -> line.append(". ").append(danger));
+        final Optional<Component> danger = crackingApart()
+                ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED)) : burnWord();
+        danger.ifPresent(word -> line.append(". ").append(word));
         return line;
     }
 

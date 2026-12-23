@@ -73,6 +73,7 @@
   "anneal.trough.no_piece": "Lay a forged piece over it first",
   "anneal.trough.hard": "It is hard already: temper it by the hearth",
   "anneal.trough.not_forged": "Not forged yet: %s of %s blows",
+  "anneal.trough.walled": "Every side is blocked: free one to quench at",
   "anneal.trough.empty": "The trough is empty: fill it from a bucket",
   "anneal.quench.wait": "Wait for %s, then draw it down the line",
   "anneal.quench.now": "Now: draw it straight down the line",

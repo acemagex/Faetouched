@@ -1,9 +1,9 @@
 ---
 title: "Anneal Architecture: Heat, Piece & Stations"
-summary: "How Anneal works out a piece's heat from time passed, what hearth and anvil do with it, how a visit is a Stint, and when metal is lost."
+summary: "How Anneal works out a piece's heat from time passed, what hearth, anvil and trough do with it, how a visit is a Stint, and when metal is lost."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/anneal/src/main/java/dev/acemagex/anneal/**
   - suite/anneal/src/main/resources/assets/anneal/**
@@ -55,7 +55,7 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 | Station | Use key | Attack key |
 |---|---|---|
 | `anneal:forge_hearth` | Lays a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
-| `anneal:quench_trough` | A bucket fills or empties it. Lays a piece over it; then a side is where the line is drawn, the top lifts the piece off | Ends the visit, then breaks it |
+| `anneal:quench_trough` | A bucket fills or empties it. Lays a piece over it; then a side is where the line is drawn, the top lifts the piece off | Ends the visit, then breaks it; nothing while the line is being drawn |
 | `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
@@ -76,10 +76,10 @@ A visit is a Stint on a single-block target (`heddle:block`), begun by the first
 
 A visit to the trough begins as a forged piece lies over a bath, whichever came last. Its sequence, `data/anneal/stint/sequence/quench.json`, has two steps open at once:
 
-- `plunge`, an optional `stint:trace` of one stroke, done within 20 ticks. Its path source `anneal:plunge_line` runs straight down the open side that faces the smith; `from` and `to` are heights on the block.
+- `plunge`, an optional `stint:trace` of one stroke, done within 20 ticks. Its path source `anneal:plunge_line` runs straight down the open side that faces the smith; `from` and `to` are heights on the block. With a block against every side no visit begins, and the smith is told so (`Plunges.missing`).
 - `quench`, the required `anneal:quench`. It holds the trough and passes once the line is drawn, the piece is lifted off or the smith leaves. A line not begun by then is skipped, and **the piece is as it was**.
 
-**The first stroke is the only one.** Let go, looked away or too slow, the piece is in as far as the line came, and the smith is told why. Only leaving with it half drawn (a logout, a death, walking off) changes nothing: a logout never costs a piece.
+**The first stroke is the only one.** Let go, looked away or too slow, the piece is in as far as the line came, and the smith is told why. The attack key undoes nothing meanwhile (`Visit.drawing`). A sneaking click with an empty main hand begins no stroke: it lifts the piece. Only leaving with it half drawn (a logout, a death, walking off) changes nothing: a logout never costs a piece.
 
 The stroke over, the piece goes in (`Plunges.drawn`, `Piece.plunged`):
 
@@ -91,7 +91,9 @@ The stroke over, the piece goes in (`Plunges.drawn`, `Piece.plunged`):
 
 How straight the line was drawn is the trace's own score, and the rest is warp. A second quench adds its warp to the first. A hard piece shows its **temper colour**, the hottest it has been since the plunge; past the metal's `gone` its hardness is lost, and it wants the quench again.
 
-The last blow puts the work's result on the anvil: the work's `finish` runs on it, then Heddle's `MadeEvent` is posted with the work's ID and the score. What a listener leaves there is what lies on the anvil, nothing included.
+## When a Piece Is Finished
+
+A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the score. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
 
 ## When Metal Is Lost
 
@@ -115,6 +117,8 @@ Time alone never takes a piece: at its burning limit it lies there, smoking, and
 | Sparks and a crackle while it burns | The same |
 | A ring for a good blow, higher when hotter; a dull crack for a cold one | The anvil |
 | A line above the hotbar: blows so far, "Too cold now", cracks of how many and why | The anvil |
+| A line above the hotbar: "Wait for Cherry red", "Now", "Too dull", and what the plunge made of it, with the cracks | The trough |
+| A hiss, higher when hotter, and steam, more when hotter; a dull crack after it when the piece was too bright | The trough |
 
 Every sound has a subtitle.
 

@@ -12,10 +12,13 @@ import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnnealSounds;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.strike.StrikeStep;
+import dev.acemagex.anneal.test.Rows;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.heddle.api.TestSwitch;
 import dev.acemagex.stint.api.RegisterStintEvent;
 import dev.acemagex.stint.api.StepResolvedEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -44,6 +47,7 @@ public final class Anneal {
         modBus.addListener(RegisterHeddleEvent.class, e -> {
             AnnealData.register(e);
             e.quantity(TemperQuantity.ID, new TemperQuantity());
+            if (TestSwitch.on()) e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test"), Rows::guards);
         });
         modBus.addListener(RegisterStintEvent.class, e -> {
             e.stepType(StrikeStep.ID, new StrikeStep());

@@ -43,7 +43,7 @@ public final class QuenchTroughBlock extends StationBlock {
         if (!(station instanceof TroughEntity trough)) return;
         if (FluidUtil.getFluidHandler(player.getMainHandItem()).isPresent()) pour(player, trough);
         else if (face == Direction.UP) take(player, station);
-        else if (!station.held().isEmpty() && !station.justPressed(player)) laid(player, station);
+        else if (!station.held().isEmpty() && !station.justPressed(player) && may(player, station.getBlockPos(), TouchKind.INTERACT)) laid(player, station);
     }
 
     @Override
@@ -56,10 +56,10 @@ public final class QuenchTroughBlock extends StationBlock {
         Plunges.end(player, pos);
     }
 
-    /** A press of the attack key: the smith is done here, and the trough can be broken. */
+    /** A press of the attack key: the smith is done here, and the trough can be broken. Not with the line half drawn: that stroke is the only one, and nothing undoes it. */
     @Override
     protected void attack(final BlockState state, final Level level, final BlockPos pos, final Player player) {
-        if (player instanceof ServerPlayer server) Plunges.end(server, pos);
+        if (player instanceof ServerPlayer server && !Visit.drawing(server, pos)) Plunges.end(server, pos);
     }
 
     /** A bucket, or whatever else holds a fluid, into the trough or out of it. A key held down does it once. */

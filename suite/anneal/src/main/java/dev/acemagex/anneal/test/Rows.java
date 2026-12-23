@@ -18,9 +18,15 @@ import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
 import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.TouchActor;
+import dev.acemagex.heddle.api.TouchQuery;
+import dev.acemagex.heddle.api.Verdict;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,11 +43,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * The server's own rows ({@code /anneal test row <name>}, testing/world.json): what only a running world shows, played with
@@ -54,6 +62,8 @@ public final class Rows {
     /** The score the last made notice of the blade carried. */
     private static OptionalDouble made = OptionalDouble.empty();
     private static boolean listening;
+    /** Whom {@link #guards} keeps out: nobody once a row begins. */
+    private static final Set<UUID> BARRED = new HashSet<>();
 
     static {
         ROWS.put("cools", Rows::cools);
@@ -77,6 +87,7 @@ public final class Rows {
         ROWS.put("not-loaded", Rows::notLoaded);
         ROWS.put("crumbles", Rows::crumbles);
         ROWS.put("sneaks", Rows::sneaks);
+        ROWS.put("guarded", Rows::guarded);
         QuenchRows.register(ROWS);
     }
 
@@ -87,10 +98,16 @@ public final class Rows {
         return ROWS.keySet();
     }
 
+    /** The rows' own touch guard, there only under the test switch: it keeps out whom a row names. */
+    public static Verdict guards(final TouchQuery q) {
+        return q.actor() instanceof TouchActor.Player p && BARRED.contains(p.player().getUUID()) ? Verdict.no(Component.literal("kept out by the row")) : Verdict.yes();
+    }
+
     /** Runs a row by name; false when there is none. */
     public static boolean run(final ServerLevel level, final String name) {
         final Consumer<Scene> row = ROWS.get(name);
         if (row == null) return false;
+        BARRED.clear();
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> Scene.tick(e.getServer().overworld()));
@@ -583,10 +600,10 @@ public final class Rows {
         final FakePlayer p = s.smith("anneal_a");
         final AnvilEntity anvil = s.anvil();
         final HearthEntity hearth = s.hearth();
-        sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> {
+        sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> sneaksAt(s, p, s.trough(), () -> {
             s.check(hearth.extra() == 0, "it pulled the bellows");
             s.ok("");
-        }));
+        })));
     }
 
     private static void sneaksAt(final Scene s, final FakePlayer p, final StationEntity station, final Runnable then) {
@@ -612,6 +629,42 @@ public final class Rows {
                     s.check(!s.use(p, pos, Direction.SOUTH).consumesAction() && station.held().isEmpty(), "with nothing to lift the click was not left to the game");
                     p.setShiftKeyDown(false);
                     then.run();
+                });
+            });
+        });
+    }
+
+    /** Whom a guard keeps out does nothing at any station, with either key, a bucket or a piece; let in, the same press begins the visit. */
+    private static void guarded(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        BARRED.add(p.getUUID());
+        s.anvil().lay(piece(s, HOT, 0, 0, 0));
+        s.hearth().lay(piece(s, HOT, 0, 0, 0));
+        s.trough().fill(new FluidStack(Fluids.WATER, 1000));
+        s.trough().lay(QuenchRows.forged(s, 1000, 0));
+        s.attack(p, s.anvilPos());
+        s.check(stored(s.anvil()).blows() == 0 && !s.visited(s.anvilPos()), "they struck: " + Scene.at(s.anvil()));
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        s.check(s.hearth().extra() == 0, "they pulled the bellows");
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(!s.visited(s.troughPos()), "they began a visit to the trough");
+        s.later(8, () -> {
+            for (final BlockPos pos : new BlockPos[] {s.anvilPos(), s.hearthPos(), s.troughPos()}) s.use(p, pos, Direction.UP);
+            s.check(!s.anvil().held().isEmpty() && !s.hearth().held().isEmpty() && !s.trough().held().isEmpty(), "they lifted a piece");
+            s.later(8, () -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(!s.trough().fluid().isEmpty(), "they took the water");
+                s.hearth().clear();
+                p.setItemInHand(InteractionHand.OFF_HAND, QuenchRows.forged(s, 1000, 0));
+                s.use(p, s.hearthPos(), Direction.UP);
+                s.check(s.hearth().held().isEmpty(), "they laid a piece in");
+                BARRED.clear();
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+                s.later(8, () -> {
+                    s.use(p, s.troughPos(), Direction.SOUTH);
+                    s.check(s.visited(s.troughPos()), "let in, they could not begin");
+                    s.ok("");
                 });
             });
         });

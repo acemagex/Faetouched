@@ -25,6 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * A smith's visit to the trough: it begins as a forged piece is laid over the bath, and draws them a line down its side. The
@@ -42,7 +43,7 @@ public final class Plunges {
 
     /** The piece lies over the trough: the line is drawn for this smith, or they are told what is missing (server). */
     public static void begin(final ServerPlayer player, final TroughEntity trough) {
-        final Optional<Component> no = QuenchTroughBlock.refusal(trough);
+        final Optional<Component> no = missing(player.serverLevel(), trough);
         if (no.isPresent()) {
             StationBlock.say(player, no.get());
             return;
@@ -51,6 +52,12 @@ public final class Plunges {
         // one left by a server that stopped has its line on the side of whoever stood there: it ends, and this smith gets their own
         if (!Visit.holds(player, pos)) end(player, pos);
         if (Visit.holds(player, pos) || Visit.begin(player, pos)) StationBlock.say(player, waiting(trough.reading().orElseThrow(), trough.bath().orElseThrow().rules()));
+    }
+
+    /** Why no line can be drawn here now: the piece or the bath, or no side of the trough is free for it. */
+    static Optional<Component> missing(final ServerLevel level, final TroughEntity trough) {
+        return QuenchTroughBlock.refusal(trough).or(() -> PlungeLine.open(level, trough.getBlockPos()).findAny().isPresent() ? Optional.empty()
+                : Optional.of(Component.translatable("anneal.trough.walled").withStyle(ChatFormatting.GOLD)));
     }
 
     /** What its colour says of a plunge now, and what danger the piece is in: a crack more may be the last. */
@@ -89,11 +96,16 @@ public final class Plunges {
         return line.stroke().map(StrokeView::began).orElse(OptionalLong.empty()).orElseGet(level::getGameTime);
     }
 
+    /** A sound by its ID; one only a resource pack has is no less a sound, and a client without it says so in its log. */
+    private static SoundEvent sound(final ResourceLocation id) {
+        return BuiltInRegistries.SOUND_EVENT.getOptional(id).orElseGet(() -> SoundEvent.createVariableRangeEvent(id));
+    }
+
     /** What a plunge sounds and looks like, and its word to the smith; {@code cut} is Stint's own on a stroke cut short, which this one takes the place of. */
     private static void show(final ServerPlayer smith, final BlockPos pos, final TroughEntity.Quench q, final Optional<Component> cut) {
         final ServerLevel level = smith.serverLevel();
         final double heat = q.plunged().metal().glow(q.plunged().now().degrees());
-        BuiltInRegistries.SOUND_EVENT.getOptional(q.bath().sound()).ifPresent(sound -> AnnealSounds.play(level, pos, () -> sound, 1, (float) (0.8 + 0.4 * heat)));
+        AnnealSounds.play(level, pos, () -> sound(q.bath().sound()), 1, (float) (0.8 + 0.4 * heat));
         level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6 + (int) (14 * heat), 0.25, 0.05, 0.25, 0.03);
         final Reading r = q.plunged();
         final Reading after = new Reading(r.state(), r.work(), r.metal(), q.after());
