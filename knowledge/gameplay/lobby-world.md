@@ -1,6 +1,6 @@
 ---
 title: The Lobby World
-summary: "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+summary: "A walkable fae castle in place of the title menu: a real lobby world that stays on screen as scenery while the chosen world loads, with a live doorway."
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -11,77 +11,114 @@ relates_to:
 
 # The Lobby World
 
-**It can be done, but not with Immersive Portals, and not as a real world with its own server.** The castle is best drawn as scenery, with a doorway that shows the real world once it has loaded. **The key trick works:** a throwaway trial showed a real save live in the doorway, with and without shaders. Nothing of the real mod is built.
+**The lobby is a real world, as the author wants. The way proposed (E) keeps it on screen as scenery while the chosen world loads.** In the code it holds. The live doorway it ends in already works in a throwaway trial, with and without shaders. The step from the real lobby to its scenery is untried, and nothing of the real mod is built.
 
 The author, 2026-12-22: "Instead of to a regular menu, the player launches straight into a 'lobby' world that is a custom built fae castle interior area or similar"; every necessary menu item gets an in-world replacement worked by hand; and "Add immersive portals. The player will select their chosen world or server, confirm, and it will load into an immersive portal entryway that lets them walk STRAIGHT IN to the world, which then loads their inventory."
+
+## What the Author Decided (2026-12-23)
+
+1. **A real world:** "I'd prefer it be a real world, with the inventory system and hud disabled, with the portal un-linked, displaying nothing, until the player selects the world. They cannot reach the portal until the world has loaded, which opens the door to the portal. The reason this should be a world is because it doubles as a showcasing of the features of the pack. But that is not something to worry about til the system works entirely. The diegetic ui system will be used to implement the menu functionalities."
+2. **Options, the mod list and world creation** may open their normal screens from an object in the castle.
+3. **When:** the real lobby is built after the workshop's in-world parts.
 
 ## How It Would Feel
 
 ![The doorway in three steps](lobby-doorway.svg)
 
-1. The game starts in the castle. The player walks about and picks a world or server.
-2. The door shows a picture from the last visit, behind mist. The castle stays on screen while the world loads.
-3. **The mist clears and the doorway shows the real world, live.** The player walks through and is there, with their inventory.
+The drawing shows mist where the author now wants a shut door.
 
-There is no loading screen and no cut. A save still takes its normal loading time, and the picture stands still for two to three seconds of it.
+1. The game starts in the castle, a real world. The player walks about and picks a world or server. The portal's door is shut.
+2. The castle becomes a still copy of itself, and its server stops. The player can keep walking while the chosen world loads.
+3. **The door opens on the real world, live.** The player walks through and is there, with their inventory.
 
-## Could the Castle Be a Real World?
+## Way E: A Real Lobby, Then Its Scenery
 
-**Not with a server of its own.** One game can't run the castle's server and the chosen save's server side by side:
+| Step | The game | The player sees |
+|---|---|---|
+| Before the choice | The lobby's own server runs. The copy of its blocks is made in small pieces | A living castle; the pack's features work |
+| World chosen | Block entities and creatures are added to the copy, then the game leaves the lobby as it leaves any world | The castle, now still; the door is shut |
+| Loading | The ordinary opening of a save or server | The still castle, with the hitches measured below |
+| Ready | The chosen world is drawn behind the castle | The door opens |
+
+**What stays drawn.** Not the real level: the game has one place for a level and one drawer for it. Leaving empties both, and joining rebuilds them (`Minecraft.disconnect`, `LevelRenderer.setLevel`, Sodium's `unloadLevel`). At least 39 mods also listen for a world closing. So the lobby is left properly, and only finished shapes are kept: blocks, block entities and creatures in their last pose, and what the player can bump into. Machines, creatures, particles and lights then stand still, and nothing but the door answers.
+
+**What freezes.**
+
+| Moment | Measured | Cause |
+|---|---|---|
+| Leaving the lobby | 1.6 to 2.9 s | Mostly a mod taking a panorama picture (its owner is being looked for) and JourneyMap saving its map. Neither is needed for a lobby |
+| The lobby's server saving | 0.4 to 1.2 s, once 2.7 s | The game can draw during it |
+| Loading the chosen world | As in the trial below, 2.4 s at most without shaders | The creative menu's tabs |
+| Making the copy | Not measured | Grows with the castle |
+
+**Registries and tags.** On a save nothing is renumbered, because the connection stays inside the game. A server renumbers blocks and items (`RegistryManager.applySnapshot`), but the blocks themselves stay the same objects, and finished shapes hold no numbers. **So the copy survives both.** A kept level would not: crowded parts of it look blocks up by number (`GlobalPalette`). One danger is left: a server that sends its own resource pack makes the game rebuild its textures, so the copy must then be made again from its list of blocks.
+
+**Start-up time.** The first world of a session is slow and later ones are quick, whichever world comes first. In the trial's start the title came after 56 s; the first save took about 20 s to join and the next five 5 to 8 s. The lobby pays the slow load at launch, so **the start gets about 20 s longer and the chosen world opens 12 to 15 s sooner.** A lobby without the overworld pays only part of it early. This is one start.
+
+**Memory.** The two servers never run together, so the peak should be the chosen world's own plus the copy. A played world settles at about 3 GB here. The copy's size, and whether mods let go of the lobby, need measuring.
+
+**Patches.** The trial's four small ones in the game's loading and drawing, and one or two more to keep the panorama and the map out of the lobby. **None goes into Immersive Portals**, and the leaving and joining stay the game's own. So they last far better than way D's. Hiding the HUD and the inventory needs no patch.
+
+**Weak points:**
+
+- **With shaders the castle's look changes at the choice**, from shader light to the game's plain light.
+- **Create's machines draw in their own way**, past the ordinary route, so the copy must ask for their plain drawing. Other mods may do the same.
+- **Coming back from a world loads the lobby again**, 5 to 8 s after leaving.
+- **The portal stands for nothing until the door opens.** Immersive Portals links worlds of one server only, so what shows in the door is the trial's drawing, not a linked portal.
+- The lobby is a save like any other. It must be hidden from the world list and put back to its clean state at every launch.
+
+## Why Not Both Worlds at Once?
+
+One game can't run the castle's server and the chosen save's server side by side:
 
 | What there is one of | Where | With two servers |
 |---|---|---|
 | The running server | `Minecraft.singleplayerServer`, `ServerLifecycleHooks.currentServer` | Mods that ask for "the server" get the wrong one |
 | Block and item tags | `MappedRegistry.bindTags`; a load empties them first (`TagCollector`) | The second save's tags replace the first's |
-| Registry numbers | `RegistryManager.applySnapshot` | Joining a server renumbers them for both |
 | The way in | `Minecraft.doWorldLoad` leaves the old world and waits for its server to stop | It would have to be rewritten |
 
-The pack's scripts and most mods also keep their state once per game. That can't be patched for good.
+The pack's scripts and most mods also keep their state once per game.
 
-**Without a server it is possible, but dear (way D).** The castle would be a level only the client knows, and the save would load beside it. Immersive Portals already keeps several client levels and swaps between them (`ClientWorldLoader`). What would have to give way:
+**A castle level without a server is possible, but dear (way D).** Only the client would know it, and the save would load beside it. Immersive Portals already keeps several client levels (`ClientWorldLoader`). What would have to give way:
 
-- **A level needs a connection.** `ClientLevel` takes its registries, recipes and features from it, and the menu has none. So the castle needs a stand-in, then has to be rebuilt on the real connection at the moment of joining.
-- **The portal mod refuses it.** Its worlds must be on the server's own list, one player must exist, and walking through is reported to the server (`isPortalValidClient`, `initializeIfNeeded`, `TeleportPacket`). Each needs a patch into its insides, kept up at every update.
-- **The player would be in two places:** in the castle on the client, at the arrival point on the server. Every mod that reads the player would see the castle.
-
-What D would buy: shaders on the castle, and other mods' blocks working in it.
+- **A level needs a connection.** `ClientLevel` takes its registries, recipes and features from it. The castle needs a stand-in, then has to be rebuilt at the moment of joining.
+- **The portal mod refuses it.** Its worlds must be on the server's own list, and walking through is reported to the server (`isPortalValidClient`, `initializeIfNeeded`, `TeleportPacket`). Each needs a patch into its insides, kept up at every update.
+- **The player would be in two places:** in the castle on the client, at the arrival point on the server.
 
 ## Can Immersive Portals Draw the Doorway?
 
-**Only in way D.** It draws a portal that stands in a level, during that level's own drawing, with a player present. Way A has no level around the door.
-
-**It would not be better for shaders either.** In way A the world is drawn in the ordinary way, shader pack and all, before the castle goes over it. Immersive Portals draws a second world inside the first and has separate drawing code for Iris.
+**Only in way D.** It draws a portal that stands in a level, during that level's own drawing. By the time the door opens, the castle is scenery and has no level around it.
 
 **One of its ideas is needed: cutting the world off at the door.** The player's eye is in the castle, some blocks behind the arrival point, so a wall or tree standing there would show in the doorway. The trial moves the near edge of the view onto the door.
 
-## Four Ways to Build It
+## The Ways Compared
 
-| | A. Scenery (recommended) | B. A real save | C. A dimension in every world | D. A client-only level |
+| | A. Scenery only | C. A dimension in every world | D. A client-only level | E. A real lobby, then scenery (proposed) |
 |---|---|---|---|---|
-| What the castle is | Block models drawn by a screen, with simple walking | A bundled world opened at launch | A place inside each save or server | A real level with no server |
-| Extra start-up time | Loading the castle's models; not measured | One more world load on every launch | None, but the world must be chosen first | Building the level; not measured |
-| During loading | The castle stays | The castle is gone; only a picture is left | Nothing left to load | The castle stays |
-| Doorway | Live view once loaded | A picture, then a cut | A true portal | A true portal |
-| Back from a world | At once | Another world load | Walk back | At once |
-| Weak point | It can't use other mods' machines, and shaders don't light it | Slow, and every mod treats it as a real world | **It isn't a title menu** | Deep patches into the game and the portal mod, for good |
+| The pack's features in the castle | None | All | Some; no server answers | **All, until a world is chosen** |
+| Extra start-up time | The castle's models | None, but the world must be chosen first | Building the level | About 20 s, most of it given back later |
+| During loading | The castle stays | Nothing left to load | The castle stays | The castle stays, still |
+| Doorway | Live once loaded | A true portal | A true portal | Live once loaded |
+| Back from a world | At once | Walk back | At once | Another world load |
+| Weak point | No machines or creatures | **It isn't a title menu** | Deep patches into the game and the portal mod, for good | The look changes with shaders |
 
-**World loading here takes 15 to 18 seconds**, measured from the title screen to being in the world in the three quickest starts in the logs of 17 and 18 December. That includes the player's clicking. The title screen itself arrives after 45 to 62 seconds in most launches. So B would make every start about a third longer.
+Way B is E without the scenery: a picture, then a cut.
 
-## How the Doorway Works in A
+## How the Doorway Works
 
-The game draws the world first and any open screen over it (`GameRenderer.render`). The castle is a screen, so it can leave a hole the shape of the doorway.
+The game draws the world first and any open screen over it (`GameRenderer.render`). The castle's scenery is a screen, so it can leave a hole the shape of the doorway.
 
 | Step | The game | The player sees |
 |---|---|---|
 | World chosen | Reads the save's data packs; the drawing thread only waits, so it can draw meanwhile | The castle, with short hitches |
-| Server starts | Draws frames while it waits | The castle moving again, mist in the door |
-| World received | The world is drawn behind the screen | Mist; one still picture of two to three seconds |
-| Ready | Nothing more to load | The mist clears: the live world |
+| Server starts | Draws frames while it waits | The castle moving again, the door shut |
+| World received | The world is drawn behind the screen | The door shut; one still picture of two to three seconds |
+| Ready | Nothing more to load | The door opens: the live world |
 | Walked through | The screen closes | The world, from where the player last stood |
 
 - **Joining a server should have no long still picture**, because it connects on a thread of its own. This is untested.
-- **Inventory needs no work.** The server sends it on joining, as always. The castle has no items, so nothing is carried between.
-- **The player is already in the world while the mist clears**, so something could attack them. On their own save the world can be held until they step through. On a server it can't, so the door should clear as soon as it is safe to, and pull the player in after a few seconds.
+- **Inventory needs no work.** The server sends it on joining, as always. The lobby is a save of its own, so nothing is carried between.
+- **The player is already in the world while the door opens**, so something could attack them. On their own save the world can be held until they step through. On a server it can't, so the door should open as soon as it can, and pull the player in after a few seconds.
 - **Refusals** (a full server, a ban, the wrong mods) come back as words at the door.
 
 ## What the Trial Showed
@@ -138,7 +175,7 @@ Objects are examples; the castle is the author's to design.
 
 The diegetic UI library is a separate draft. The castle could use five of its parts: **captions, controls, look closer, pages and fans**. It has no use for sockets.
 
-**One thing must be right from the start:** those parts are planned on Heddle, which needs a world and a server to answer clicks. The castle has neither. So the library must keep *what a part is* apart from *where it is drawn and who answers*, or the castle needs its own copies.
+**While the lobby runs, the library works in it unchanged**, because Heddle has its world and server there. In the still copy only the door answers, and that part is the lobby's own.
 
 ## What Exists
 
@@ -152,26 +189,28 @@ None found is a castle to walk through with a live doorway. Dreams Menu's page s
 
 ## Other Points
 
-- **Shaders** would not light the castle; they apply to the world behind it. It would have the game's plain look.
-- **The castle can be built in the game** in creative and saved as a structure, which the mod then draws. Moving machines and other mods' animated blocks may not show.
+- **The castle is built in the game**, as the lobby save itself.
 - **FancyMenu and Drippy Loading Screen**, both installed, also change these screens. They must stand aside.
-- It is client-only, so servers need nothing.
+- It runs only on the player's own computer, so servers need nothing.
 
-## What Is Left to Try
+## The Next Trial (proposed, not started)
 
-- **The castle:** how long a large structure takes to load, and how much memory it uses.
-- **A server** in place of a save.
+One throwaway jar and one hidden client start, on top of the doorway trial: a small real room with a chest, a sign, a turning Create machine and two creatures, then a save, five times over, with shaders on and off. It has to show:
 
-The real thing is a **large** mod of its own: walking, drawing, doors, loading, and every menu item. It needs small changes to four places in the game, all in the loading and drawing of the first moments.
+1. The last picture of the real room beside the first of its copy, and what is missing.
+2. The longest freeze from the choice to the open door, and the walk going on meanwhile.
+3. How long the copy takes and how big it is.
+4. Memory after five rounds, to see that nothing piles up.
 
-## Decisions for the Author
+A second start joins a small test server in place of the save. It fails if the lobby can't be left without a freeze over a second, or if memory grows every round.
 
-1. **Is a castle drawn as scenery right, even though it isn't a real world?** Recommended: yes. It looks and walks like one, starts fast, and its live doorway works. The other mods' machines and creatures would not work inside it.
-2. **May options, mods and world creation open their normal screens from an object in the castle?** Recommended: yes. They hold hundreds of settings, many from other mods.
-3. **When?** Recommended: after the staff stand works, since the castle reuses its parts.
+## Still Open for the Author
+
+**With shaders, how should the change to still scenery be covered?** Best answered from the trial's pictures: the lamps go down as the door is worked, or the lobby runs without shaders.
 
 ## Sources
 
-- Minecraft 1.21.1 with NeoForge 21.1.265: `Minecraft`, `WorldOpenFlows`, `ConnectScreen`, `GameRenderer`
+- Minecraft 1.21.1 with NeoForge 21.1.265: `Minecraft`, `WorldOpenFlows`, `ConnectScreen`, `GameRenderer`, `LevelRenderer`, `ClientPacketListener`, `RegistryManager`, `GlobalPalette`; Sodium's `SodiumWorldRenderer`; Iris's `MixinMinecraft_PipelineManagement`
+- Start, load and leaving times: the doorway trial's log, 2026-12-23
 - The Immersive Portals session's findings, 2026-12-22, from the v6.0.7 source
 - [Live Main Menu](https://github.com/ZLT9/live-main-menu), [Dreams Menu](https://modrinth.com/mod/dreams-menu), [Seamless Loading Screen](https://modrinth.com/mod/seamless-loading-screen), [Emberbound Menu](https://www.curseforge.com/minecraft/mc-mods/ember-menu)
