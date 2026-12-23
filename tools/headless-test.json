@@ -164,6 +164,7 @@
     "knack:test_flat": "a test behaviour in Knack's jar, under -Dknack.test=true (K1); not a registry ID",
     "knack:test_mode": "a test behaviour in Knack's jar, under -Dknack.test=true (K1); not a registry ID",
     "heddle:not": "Heddle's negating condition type, in K4's test tool type (it keeps K6's marked pickaxes out); a rule type, not a registry ID",
+    "heddle:item_is": "a Heddle 0.21.0 condition type; a rule type, not a registry ID",
     "heddle:tool_can": "Heddle's condition type, the pickaxe tool type's own test (data/faetouched/knack/tool_type/pickaxe.json); a rule type, not a registry ID",
     "qualia:quale": "a Heddle rule type Qualia registers in Java (B-097), named in the test world's H3 (server_scripts/test_world/tests/h3_qualia_core.js); no registry holds a rule type",
     "qualia:quale_is": "a Heddle rule type of Qualia's, named in H3, as qualia:quale",

@@ -20,7 +20,7 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.21.0`, netwo
 - **Where placed state lives:** three homes, by what the state is.
   - A suite mod's own block keeps its state in its **block entity**, non-ticking and settled on load or interaction.
   - Many small records on blocks that are not ours (gas cells, veins, a block's qualia) sit in a **chunk attachment**: they load, save and go with their chunk, and nothing reads them while it is away. Lode's veins do this.
-  - A short list that must be walked while its chunks are unloaded (held sites, stint records) is **saved data** on the level. Stint's records do this.
+  - A short list that must be walked while its chunks are unloaded (held sites, stint records) is **saved data**: on its level, or in the overworld's when one list serves every dimension, as Stint's records do.
 
 ## Registries & Rule Evaluation
 

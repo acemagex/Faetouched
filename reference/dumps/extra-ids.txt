@@ -1209,6 +1209,9 @@ create:non_breakable
 heddle:block_blob
 heddle:zone
 heddle:entity
+# Heddle 0.21.0: a fourth kind of target, heddle:block (target/Kinds.java), and the condition type heddle:item_is (rule/WorldRules.java). Neither is a registry ID.
+heddle:block
+heddle:item_is
 # B-142: Stint 0.1.0's own IDs: step types stint:mark (step/Mark.java) and stint:live_session (step/LiveSession.java); under -Dstint.test=true stint:test_open (test/TestOpen.java) and stint:test_mechanic (test/TestMechanic.java); the session activity kind stint:session and touch guard stint:records (run/Sessions.java); the harvest cause stint:harvest (run/Engine.java); the zone watch owner stint:held_zone (run/Zones.java); the note stint:mark (Stint.java NOTE); the test bulk records' kind and file stint:test_bulk (command/StintCommands.java). None is a registry ID.
 stint:mark
 stint:live_session
