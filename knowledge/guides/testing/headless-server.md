@@ -3,7 +3,7 @@ title: Headless Server & Slots
 summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - tools/headless-test.js
   - tools/headless-slots.js
@@ -27,8 +27,7 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 
 ## What a Run Copies (and Pinning Rules)
 
-- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
-- **NOT copied (`trees/` caveat):** Dynamic Trees' `minecraft/trees/` folder is not copied automatically. Any run that depends on hosted trees must pass `--overlay <dir>` containing `trees/`, and because `trees/` is not wiped between runs, recycle `<scratch>/slots/<slot>/server/trees` with `tools/recycle.ps1` afterwards.
+- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
 - **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Do not edit pack files while a batch is copying.
 
 ## Core Modes & Options
@@ -45,8 +44,8 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 ## Built-In ID & Recipe Checks
 
 - **ID check:** Validates every quoted `namespace:path` in `kubejs/` and `datapacks/` against server registries, and checks template-pool `location` targets against `data/<ns>/structure/<path>.nbt`.
-  - Non-registry or gated strings go in `ignoreIds` in `tools/headless-test.json` (with explanation).
-  - Custom suite data-file names (e.g., Cantrip effect pieces, stats, events) go under `modNames` in `tools/headless-test.json` (cross-checked against mod source by `tools/test-headless-test.js`).
+  - Non-registry or gated strings go under `ignoreIds` in `tools/headless-test.d/<mod or system>.json` (with explanation). Each mod or pack system has its own file, read together with `tools/headless-test.json`.
+  - Custom suite data-file names (e.g., Cantrip effect pieces, stats, events) go under `modNames` in the same file (cross-checked against mod source by `tools/test-headless-test.js`).
 - **Recipe check:** Verifies every explicit `.id('...')` in KubeJS scripts (excluding `server_scripts/test_world/tests/`). Scripts gated on `local/suite-test.json` are excluded when the gate is absent and checked when present via `--overlay`.
 - **Fail-on rule:** Any `--commands` entry whose `waitFor` matches `FAIL` must also include `FAIL` in `failOn`. Lines matching `[<mod>-test] ... FAIL` fail runs automatically.
 

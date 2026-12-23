@@ -12,7 +12,7 @@
       "#namespace:tag [registry] -> member, member". It is about 16 MB, so it
       stays out of the top level: the ID guard reads only top-level files, and
       skips any over 4 MB. tag-names.txt is what the guard reads for tags.
-  Keeps reference/dumps/extra-ids.txt (hand-confirmed IDs) untouched.
+  Keeps reference/dumps/extra-ids.txt and extra-ids-<mod>.txt (hand-confirmed IDs) untouched.
 
   Reports when each dump was written, and warns (exit code 0) when:
     - the dumps are older than the last change in minecraft/mods: the mod set
@@ -114,7 +114,7 @@ if (Test-Path -LiteralPath $mods) {
 # Dump files this import didn't write are left as they were: their age is unknown.
 [void]$writtenFiles.Add((Join-Path $out 'extra-ids.txt'))   # hand-kept, never written here
 foreach ($f in @(Get-ChildItem -LiteralPath $out -File -Filter *.txt) + @(Get-ChildItem -LiteralPath $full -File -Filter *.txt)) {
-    if (-not $writtenFiles.Contains($f.FullName)) { $warnings.Add(("{0} wasn't written by this import and was left as it was." -f $f.FullName.Substring($root.Length + 1).Replace('\', '/'))) }
+    if ($f.Name -notlike 'extra-ids-*.txt' -and -not $writtenFiles.Contains($f.FullName)) { $warnings.Add(("{0} wasn't written by this import and was left as it was." -f $f.FullName.Substring($root.Length + 1).Replace('\', '/'))) }
 }
 # The ID guard skips top-level files over 4 MB without saying so.
 foreach ($f in Get-ChildItem -LiteralPath $out -File) {
