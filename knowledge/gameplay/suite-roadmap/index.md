@@ -20,7 +20,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 | Mod (`id`, ver) | Role | Standalone Docs | Pack Integration Bridge |
 |---|---|---|---|
-| **Heddle** (`heddle`, `0.20.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
+| **Heddle** (`heddle`, `0.21.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
 | **Qualia** (`qualia`, `0.9.1`) | Graded item/fluid/entity traits (4 shapes), carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
 | **Knack** (`knack`, `0.4.0`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
 | **Stint** (`stint`, `0.13.0`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |

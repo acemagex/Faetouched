@@ -17,7 +17,7 @@ Heddle is verified across four layers without requiring a full modpack install f
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. Seventy-two test classes cover every pure subsystem without starting Minecraft:
+Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. Seventy-five test classes cover every pure subsystem without starting Minecraft:
 
 - **Rules & registries:** Context subjects, random seeds, vanilla predicates/loot bridge, late binding, reserved keys, `answersOnClient` default safety, mergers with rational remainders, `DataFormat`.
 - **Services & arbitration:** `Activities` exclusivity/priorities/player clock, `InputClaims` band resolution, `PlayerData`, `Targets` flood fills and unloaded-chunk safety, `ZoneWatches` disturbance causes and non-chunk-loading reads, `Describers`, `Worn`.

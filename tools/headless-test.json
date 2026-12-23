@@ -267,6 +267,7 @@
     "faetouched:spike_b2": "the spike's tier B Multiblocked2 recipe (server_scripts/test_world/spike_tier_b.js), added only behind the same gate as faetouched:spike_run",
     "faetouched:spike_machine": "the spike's tier B Multiblocked2 test machine (mbd2/machines/spike_machine.json, named by server_scripts/test_world/spike_tier_b.js), generated only behind the same gate as faetouched:spike_run and git-ignored; it resolved before 2026-12-02 only because a stale spike_machine.sm sat in the scratch server's ldlib2/ (B-062)",
     "entityjs:mob": "the name of an EntityJS builder type passed to event.create, not a registry ID (startup_scripts/smoke_entities.js, B-062)",
+    "heddle:block": "a Heddle 0.21.0 kind of target, as heddle:block_blob",
     "heddle:block_blob": "a Heddle 0.9.0 kind of target (suite/heddle/docs/targets.md), named by Stint's test target files (B-142); kinds are held by no registry",
     "heddle:zone": "a Heddle 0.9.0 kind of target, as heddle:block_blob",
     "heddle:entity": "a Heddle 0.9.0 kind of target, as heddle:block_blob",

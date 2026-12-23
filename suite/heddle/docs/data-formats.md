@@ -1,11 +1,12 @@
 ---
 title: "Heddle Data Formats & Version Checks"
-summary: "Using DataFormat to enforce integer format versions across suite datapack and resource-pack JSON files."
+summary: "DataFormat: one integer format version on every suite data file; Spelling: American and British spellings of a key."
 kind: reference
 status: active
 updated: 2026-12-20
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java
+  - suite/heddle/src/main/java/dev/acemagex/heddle/api/Spelling.java
 depends_on:
   - suite/heddle/docs/architecture.md
 ---
@@ -38,3 +39,19 @@ version.ifError(e -> LOG.error(e.message()));
 - A change that breaks a file is a new number and a line in the mod's change list.
 - Heddle's rules carry no format of their own: a rule always sits inside a file of its owning mod, whose format covers it. Heddle itself loads no data files.
 - Editor validation and completion for rules: [editor schemas](schemas.md) (`schemas/rule.schema.json`).
+
+## American and British spellings (0.21.0)
+
+Every suite mod's data files take either spelling of a word in the format's own keys and settings (`color` or `colour`, `colorize` or `colourise`). A file that gives both spellings of one key is refused. A reader keeps the British spelling in its code and settles each object before reading it:
+
+```java
+private static final Set<String> KEYS = Set.of("when", "mode", "colour");
+
+DataResult<JsonObject> settled = Spelling.settle(json, KEYS);   // {"color": ...} comes back as {"colour": ...}
+String mode = Spelling.word(text, MODES);                       // "colorize" comes back as "colourise"
+```
+
+- **`settle`** goes first, before the check for unknown keys. It renames on a copy, keeps the order, and leaves a key it does not know for the reader to refuse. The error reads `"colour" and "color" are two spellings of one key: give one of them`.
+- **One object at a time**, and only the keys handed to it: settle an inner object with its own keys. Never settle an object whose keys a pack chooses (a map by name), or a pack's own name would change.
+- **`other(key)`** gives the other spelling, for a message or a schema test. Words inside a key count (`light_colour`, `light_color`). The words are listed in `Spelling.java`; add one there when a format needs it.
+- **A schema** lists both keys and refuses the pair.
