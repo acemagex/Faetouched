@@ -39,8 +39,11 @@ final class EarRows {
 
     static boolean run(final ServerLevel level, final String row) {
         switch (row) {
-            case "ear-sound" -> sound(level, row);
             // the row before may have tapped as the same stand-in: let the wait between taps pass
+            case "ear-sound" -> CarveRows.later(row, 8, () -> {
+                sound(level, row);
+                return CarveRows.GOING_ON;
+            });
             case "ear-wedge" -> CarveRows.later(row, 8, () -> {
                 wedge(level, row);
                 return CarveRows.GOING_ON;
