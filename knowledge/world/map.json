@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 305,
-  "total_kb": 1835.9,
+  "total_kb": 1836.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1299,7 +1299,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6426,
+      "bytes": 6424,
       "kb": 6.3,
       "depth": 2,
       "covers": [
@@ -1333,7 +1333,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5431,
+      "bytes": 5432,
       "kb": 5.3,
       "depth": 2,
       "covers": [],
@@ -1360,7 +1360,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5928,
+      "bytes": 5931,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1391,8 +1391,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5643,
-      "kb": 5.5,
+      "bytes": 5908,
+      "kb": 5.8,
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2031,8 +2031,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8438,
-      "kb": 8.2,
+      "bytes": 8535,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2346,7 +2346,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4010,
+      "bytes": 4024,
       "kb": 3.9,
       "depth": 1,
       "covers": [
