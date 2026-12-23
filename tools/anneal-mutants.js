@@ -146,7 +146,8 @@ function main() {
   const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
   if (stale.length) throw new Error(`anneal-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
   const jdk = findJdk(opts.java);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anneal-mutants-'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'anneal-mutants-'));
+  const dir = path.join(base, 'suite');
   let missed = 0;
   try {
     copySuite(path.join(ROOT, 'suite'), dir);
@@ -168,7 +169,7 @@ function main() {
       console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${caught ? '' : why})`);
     }
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(base, { recursive: true, force: true });
   }
   if (missed) {
     console.log(`anneal-mutants: ${missed} of ${chosen.length} mutant(s) not caught`);
