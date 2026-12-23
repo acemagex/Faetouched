@@ -633,7 +633,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11217,
+      "bytes": 11229,
       "kb": 11,
       "depth": 2,
       "covers": [],
@@ -1666,7 +1666,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6141,
+      "bytes": 6132,
       "kb": 6,
       "depth": 2,
       "covers": [
