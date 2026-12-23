@@ -25,7 +25,7 @@ relates_to:
 2. Inspect the target class in its jar (`node tools/jar.js class <mod> <class>`) and record the exact method descriptor and hook point.
 3. If the fix needs target types at compile time, pin the immutable Modrinth version ID from `minecraft/mods/.index/<mod>.pw.toml` as `<mod>_modrinth_version` in `fixes/gradle.properties` and add `compileOnly "maven.modrinth:<slug>:${<mod>_modrinth_version}"` in `fixes/build.gradle`.
    - **Shell jars (nested mods in `META-INF/jars/` or `META-INF/jarjar/`):** Put the shell in a non-transitive configuration and extract the nested jar with `zipTree` (see `c2meShell` in `fixes/build.gradle`).
-   - **Mods outside the pack's list:** Name the pin differently (`immersive_portals_version_id`); `fixes.js check` compares every `*_modrinth_version` with a `.index` file.
+   - **Mods outside the pack's list:** Name the pin differently (`<mod>_version_id`); `fixes.js check` compares every `*_modrinth_version` with a `.index` file.
    - **No target types needed:** Reference `@Mixin(targets = "...")` as a string and skip adding a Gradle dependency.
 4. Add a `Fix` entry to `Fixes.java` (lower_snake_case ID, side, `Map.of("<modid>", List.of("<fml-version>"))`, mixin names relative to `net.faetouched.fixes.mixin`, one-line summary) and place code in `fix/<target>/` and `mixin/<target>/`.
    - Prefer MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`, `@WrapWithCondition`) over `@Redirect`/`@Overwrite`.

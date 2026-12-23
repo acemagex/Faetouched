@@ -32,6 +32,8 @@ With the gardening tool in hand, in a garden the player works:
 
 ## The Seed Fan
 
+**Decided by the author (2026-12-23):** every click on an empty tile opens this fan, with the kind planted last in the middle, so two quick clicks plant it again.
+
 | Part | Rule |
 |---|---|
 | Choices | each kind in the shared hand: a species, brought or bred here. At most 9 with the pack's data |
@@ -116,7 +118,6 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 
 | Question | Default |
 |---|---|
-| May a quick second click plant the seed named by the crosshair before the fan is seen? | Yes |
 | May a bred seed lie in the middle? | No |
 | Does what a tier doesn't offer stay hidden, or is it shown grey as a promise? | Hidden |
 
