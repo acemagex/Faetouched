@@ -42,6 +42,13 @@ class OptionalTraceTest {
         return "{ \"id\": \"" + id + "\", \"type\": \"stint:hammer\", \"settings\": { \"props\": \"spikes\" } }";
     }
 
+    private static final String DRIVE = "{ \"id\": \"drive\", \"type\": \"stint:drive\", \"settings\": { \"props\": \"spikes\" } }";
+
+    /** A step with more keys. */
+    private static String with(final String step, final String more) {
+        return step.substring(0, step.lastIndexOf(" }")) + more;
+    }
+
     private static Optional<SequenceFile> read(final List<String> log, final String more, final String... steps) {
         final JsonElement json = TestEnv.json("{ \"format\": 1, \"steps\": [ " + MARK + ", " + SPIKES + ", " + String.join(", ", steps) + " ]" + more + " }");
         return StintData.readAll(Map.of(), Map.of(S, json), TestEnv.ENV, log::add).sequence(S);
@@ -77,6 +84,10 @@ class OptionalTraceTest {
         refused("line", "other", trace("line"), plain("look", true), trace("other"), plain("go", false));
         refused("line", "last", trace("line"), line("last", "stint:trace", false));
         refused("line", "last", trace("line"), plain("look", true), line("last", "stint:trace", false));
+        // needs that exclude each other are asked as each step begins, and may both have been true by then
+        final String needs = ", \"needs\": { \"type\": \"heddle:tool_can\", \"ability\": \"pickaxe_dig\" } }";
+        final String not = ", \"needs\": { \"type\": \"heddle:not\", \"condition\": { \"type\": \"heddle:tool_can\", \"ability\": \"pickaxe_dig\" } } }";
+        refused("line", "other", with(trace("line"), needs), with(trace("other"), not), plain("go", false));
         // after a stretch that is as it should be
         refused("two", "three", trace("one"), plain("go", false), trace("two"), trace("three"), plain("end", false));
     }
@@ -86,6 +97,9 @@ class OptionalTraceTest {
         refused("line", "hammer", trace("line"), hammer("hammer"));
         refused("line", "cut", trace("line"), line("cut", "stint:chisel", false));
         loads(trace("line"), plain("go", false), hammer("hammer"));
+        // one that takes none may
+        loads(trace("line"), DRIVE);
+        loads(DRIVE.replace("\"stint:drive\"", "\"stint:drive\", \"optional\": true"), trace("line"), plain("go", false));
     }
 
     @Test

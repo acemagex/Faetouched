@@ -18,6 +18,8 @@ import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.api.StrokeView;
+import dev.acemagex.stint.record.Rec;
+import dev.acemagex.stint.step.Stroke;
 import dev.acemagex.stint.step.TracePicks;
 import dev.acemagex.stint.step.TraceStep;
 import java.util.ArrayList;
@@ -30,6 +32,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -40,14 +43,16 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * Stint 0.16.0's rows for a trace of one stroke: what begins it, and that each of its ends ends it once. The files are
- * {@code stint:test/stroke} (one line down a block's north face, done within 20 ticks) and {@code stint:test/stroke_after} (the
- * same line traced as ever, then once more in one stroke) and {@code stint:test/stroke_optional} (two such lines, each optional
- * and before a required step). Every report goes in where Heddle hands Stint a player's, as their
- * client makes it. Run and logged as {@link CarveRows}' are. Internal: test only.
+ * {@code stint:test/stroke} (one line down a block's north face, done within 20 ticks), {@code stint:test/stroke_after} (the
+ * same line traced as ever, then once more in one stroke), {@code stint:test/stroke_optional} (two such lines, each optional
+ * and before a required step) and {@code stint:test/stroke_ended} (one to begin within 10 ticks, which the next step ends).
+ * Every report goes in where Heddle hands Stint a player's, as their client makes it. Run and logged as {@link CarveRows}' are.
+ * Internal: test only.
  */
 final class StrokeRows {
 
-    private static final List<String> ROWS = List.of("stroke-old", "stroke-held", "stroke-release", "stroke-away", "stroke-time", "stroke-screen", "stroke-logout", "stroke-waits", "trace-optional");
+    private static final List<String> ROWS = List.of("stroke-old", "stroke-held", "stroke-release", "stroke-away", "stroke-time", "stroke-screen", "stroke-logout", "stroke-waits", "trace-optional",
+            "stroke-gone", "stroke-restart", "stroke-ended", "stroke-unreadable");
     private static final TracePicks PICKS = new TracePicks();
     private static final int WITHIN = 20;
     /** The line, in blocks above the block's foot. */
@@ -75,6 +80,7 @@ final class StrokeRows {
         final Smith s = new Smith(level, CarveRows.place(level, 70 + at), row, switch (row) {
             case "stroke-old", "stroke-held" -> Blocks.TUFF_BRICKS;
             case "trace-optional" -> Blocks.CHISELED_TUFF_BRICKS;
+            case "stroke-ended" -> Blocks.CHISELED_TUFF;
             default -> Blocks.POLISHED_TUFF;
         });
         final String why = switch (row) {
@@ -86,6 +92,10 @@ final class StrokeRows {
             case "stroke-screen" -> screen(s);
             case "stroke-logout" -> logout(s);
             case "trace-optional" -> optional(s);
+            case "stroke-gone" -> gone(s);
+            case "stroke-restart" -> restart(s);
+            case "stroke-ended" -> endedByTheNext(s);
+            case "stroke-unreadable" -> unreadable(s);
             default -> waits(s);
         };
         if (CarveRows.GOING_ON.equals(why)) return true;
@@ -168,8 +178,12 @@ final class StrokeRows {
             NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
         }
 
-        /** Null when the one stroke ended so, once, passing its step with a score between these, and its word was told; else what is wrong. */
+        /** Null when the one stroke ended so, once, passing its step with a score between these, and its word was told to one still there; else what is wrong. */
         String ended(final StrokeEnd how, final StepReason reason, final double least, final double most) {
+            return ended(how, reason, least, most, true);
+        }
+
+        String ended(final StrokeEnd how, final StepReason reason, final double least, final double most, final boolean there) {
             final List<Resolved> all = RESOLVED.stream().filter(r -> r.on().equals(on) && r.step().stroke().isPresent()).toList();
             if (all.size() != 1) return "the stroke ended " + all.size() + " times: " + all;
             final StepView step = all.get(0).step();
@@ -177,7 +191,8 @@ final class StrokeRows {
             final double score = step.score().orElse(-1);
             if (score < least || score > most) return "score " + score + ", expected " + least + " to " + most;
             final String told = Stint.takeRefusalForTest(p.getScoreboardName());
-            final String word = how.word().map(Component::getString).orElse("none");
+            if (how != StrokeEnd.COVERED && how.word().isEmpty()) return how + " has no word";
+            final String word = there ? how.word().map(Component::getString).orElse("none") : "none";
             if (!told.equals(word)) return "the player was told \"" + told + "\", not \"" + word + "\"";
             return word.startsWith("stint.") ? "its word is in no language file: " + word : null;
         }
@@ -241,20 +256,21 @@ final class StrokeRows {
         return s.ended(StrokeEnd.RELEASED, StepReason.PASSED, 0.4, 0.65);
     }
 
-    /** A slip over an edge is not looking away; four ticks off the line's block are. */
+    /** A slip over an edge is not looking away, however late its report; four ticks off the line's block, counted from the first miss, are. */
     private static String away(final Smith s) {
         if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
         s.press(1);
         s.draw(1, TOP, 0.7);
-        return later(s, 2, () -> {
-            s.report(PickPhase.SAMPLES, 1, PickSample.miss(100));
-            if (!s.open("line")) return "a slip of two ticks ended it: " + RESOLVED;
+        return later(s, Stroke.AWAY + 1, () -> {
+            s.report(PickPhase.SAMPLES, 1, PickSample.miss(240), s.at(0.65, 250));
+            if (!s.open("line")) return "one slip in a late report ended it: " + RESOLVED;
             s.draw(1, 0.65, 0.6);
-            return later(s, 3, () -> {
-                s.report(PickPhase.SAMPLES, 1, PickSample.miss(250));
-                if (!s.open("line")) return "a second slip, the line seen in between, ended it: " + RESOLVED;
+            s.report(PickPhase.SAMPLES, 1, PickSample.miss(300));
+            return later(s, 2, () -> {
+                s.report(PickPhase.SAMPLES, 1, PickSample.miss(400), PickSample.miss(410));
+                if (!s.open("line")) return "two ticks away ended it: " + RESOLVED;
                 return later(s, 2, () -> {
-                    s.report(PickPhase.SAMPLES, 1, PickSample.miss(350), PickSample.miss(360));
+                    s.report(PickPhase.SAMPLES, 1, PickSample.miss(500), PickSample.miss(510));
                     s.release(1);
                     return s.ended(StrokeEnd.LOOKED_AWAY, StepReason.PASSED, 0.3, 0.6);
                 });
@@ -302,7 +318,7 @@ final class StrokeRows {
         s.p.disconnect();
         s.report(PickPhase.CANCEL, 1, s.at(0.55, 300));
         s.logOut();
-        final String first = s.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65);
+        final String first = s.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65, false);
         if (first != null) return "the cancel first: " + first;
         final Smith t = new Smith(s.level, s.pos, s.row, Blocks.POLISHED_TUFF);
         if (!t.open("line")) return "its trace is not open again: " + CarveRows.lastStart;
@@ -311,8 +327,111 @@ final class StrokeRows {
         t.p.disconnect();
         t.logOut();
         t.report(PickPhase.CANCEL, 1, t.at(0.55, 300));
-        final String second = t.ended(StrokeEnd.LEFT, StepReason.LEFT, 0.4, 0.65);
+        final String second = t.ended(StrokeEnd.LEFT, StepReason.LEFT, 0.4, 0.65, false);
         return second == null ? null : "the session first: " + second;
+    }
+
+    /** A cancel as its player dies or travels is a leaving; and one who goes to another target leaves the line, and reads that they did. */
+    private static String gone(final Smith s) {
+        if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
+        s.press(1);
+        s.draw(1, TOP, 0.55);
+        s.p.setHealth(0);
+        s.report(PickPhase.CANCEL, 1, s.at(0.55, 300));
+        final String dead = s.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65, false);
+        if (dead != null) return "dead: " + dead;
+
+        final ServerLevel other = s.level.getServer().getLevel(Level.NETHER);
+        if (other == null) return "this world has no other dimension to travel to";
+        final Smith t = new Smith(s.level, s.pos, s.row, Blocks.POLISHED_TUFF);
+        if (!t.open("line")) return "its trace is not open again: " + CarveRows.lastStart;
+        t.press(1);
+        t.draw(1, TOP, 0.55);
+        t.p.setServerLevel(other);
+        t.report(PickPhase.CANCEL, 1, t.at(0.55, 300));
+        t.p.setServerLevel(s.level);
+        final String travelled = t.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65);
+        if (travelled != null) return "travelled: " + travelled;
+
+        final Smith u = new Smith(s.level, s.pos, s.row, Blocks.POLISHED_TUFF);
+        if (!u.open("line")) return "its trace is not open a third time: " + CarveRows.lastStart;
+        u.press(1);
+        u.draw(1, TOP, 0.55);
+        final BlockPos next = s.pos.above(2);
+        s.level.setBlock(next, Blocks.POLISHED_TUFF.defaultBlockState(), 3);
+        if (CarveRows.mark(Stint.engine(), u.p, next, Direction.NORTH).isEmpty()) return "the other target was not taken up: " + CarveRows.lastStart;
+        final String elsewhere = u.ended(StrokeEnd.LEFT, StepReason.LEFT, 0.4, 0.65);
+        return elsewhere == null ? null : "gone to another target: " + elsewhere;
+    }
+
+    /**
+     * A server that stops in the middle of a stroke tells no step: read back, the stroke ends as left, when its player takes the
+     * stint up again, or when its time runs out with nobody there. A touch while it is drawn is no such thing.
+     */
+    private static String restart(final Smith s) {
+        if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
+        s.press(1);
+        s.draw(1, TOP, 0.55);
+        CarveRows.mark(Stint.engine(), s.p, s.pos, Direction.NORTH);
+        if (!s.open("line")) return "a touch by the one who draws ended it: " + RESOLVED;
+        Stint.restartForTest();
+        if (!s.open("line") || !s.begun("line") || !RESOLVED.isEmpty()) return "read back, the stroke is not where it was: " + s.step("line") + " " + RESOLVED;
+        CarveRows.mark(Stint.engine(), s.p, s.pos, Direction.NORTH);
+        final String taken = s.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65);
+        if (taken != null) return "taken up again: " + taken;
+
+        final Smith t = new Smith(s.level, s.pos, s.row, Blocks.POLISHED_TUFF);
+        if (!t.open("line")) return "its trace is not open again: " + CarveRows.lastStart;
+        t.press(1);
+        t.draw(1, TOP, 0.55);
+        Stint.restartForTest();
+        CarveRows.once(s.row, () -> !RESOLVED.isEmpty(), () -> {
+            final String alone = t.ended(StrokeEnd.LEFT, StepReason.DEADLINE_PASSED, 0.4, 0.65, false);
+            return alone == null ? null : "with nobody there: " + alone;
+        });
+        return CarveRows.GOING_ON;
+    }
+
+    /** The press ends the time to begin it; and the next step, touched twice, ends a stroke under way as interrupted. */
+    private static String endedByTheNext(final Smith s) {
+        if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
+        s.press(1);
+        s.draw(1, TOP, 0.55);
+        final long deadline = s.step("line").orElseThrow().deadline().orElse(-1);
+        if (deadline != s.now() + WITHIN) return "pressed at " + s.now() + ", its time runs to " + deadline;
+        return later(s, 12, () -> {
+            if (!s.open("line")) return "the time to begin it ended a stroke under way: " + RESOLVED;
+            if (s.done("go")) return "one touch of the next step ended it unasked: " + RESOLVED;
+            Stint.takeRefusalForTest(s.p.getScoreboardName());
+            if (!s.done("go")) return "the next step did not end it: " + s.step("line");
+            return s.ended(StrokeEnd.INTERRUPTED, StepReason.PASSED, 0.4, 0.65);
+        });
+    }
+
+    /** A stroke a later version wrote: its record can still be looked at, its time still runs out, and so does that of the next. */
+    private static String unreadable(final Smith s) {
+        if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
+        s.press(1);
+        s.draw(1, TOP, 0.55);
+        final Rec r = Stint.engine().file().get(s.on).orElseThrow();
+        for (final Rec.Step step : r.steps) {
+            if (!step.id.equals("line")) continue;
+            step.data.putInt("format", 99);
+            step.value = null;
+        }
+        final Optional<StepView> seen = s.step("line");
+        if (seen.isEmpty() || seen.get().stroke().isEmpty() || seen.get().stroke().get().began().isPresent()) return "looked at, it is " + seen;
+        final BlockPos next = s.pos.above(2);
+        s.level.setBlock(next, Blocks.POLISHED_TUFF.defaultBlockState(), 3);
+        final Smith t = new Smith(s.level, next, s.row, Blocks.POLISHED_TUFF);
+        if (!t.open("line")) return "the trace beside it is not open: " + CarveRows.lastStart;
+        t.press(1);
+        t.draw(1, TOP, 0.55);
+        CarveRows.once(s.row, () -> RESOLVED.stream().anyMatch(x -> x.on().equals(t.on)), () -> {
+            if (RESOLVED.stream().noneMatch(x -> x.on().equals(s.on) && x.step().state() == StepState.FAILED && x.reason() == StepReason.DEADLINE_PASSED)) return "its time did not run out: " + RESOLVED;
+            return t.ended(StrokeEnd.OUT_OF_TIME, StepReason.DEADLINE_PASSED, 0.4, 0.65);
+        });
+        return CarveRows.GOING_ON;
     }
 
     /** An optional line is skipped as the next required step is done, a stroke on it with it, and that stroke is nothing to the next line. */

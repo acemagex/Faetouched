@@ -312,28 +312,27 @@ public final class Readers {
     }
 
     /** Stint's own steps that take the player's clicks on the target, so a trace open beside one would share them (0.16.0). */
-    private static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.Drive.ID, dev.acemagex.stint.step.CarveStep.ID,
+    private static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.CarveStep.ID,
             dev.acemagex.stint.step.TraceStep.ID, dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.LiveSession.ID);
 
     /**
      * 0.16.0: what is wrong with an optional trace, or null. The steps between one required step and the next are open together, that
      * next one too ({@link dev.acemagex.stint.seq.Progress#open}), so none of them may take the same clicks: another trace would even
      * share its scene. Two traces with a required step between them never meet, for the first is skipped as that step resolves.
+     * A step's {@code needs} are no proof that two never meet: they are asked as each begins, and what they ask of may change.
      */
     private static String traceProblem(final List<StepDef> steps) {
-        for (int i = 0; i < steps.size(); i++) {
-            final StepDef d = steps.get(i);
-            if (!d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID) || !d.optional()) continue;
-            int from = i;
-            while (from > 0 && steps.get(from - 1).optional()) from--;
-            for (int k = from; k < steps.size(); k++) {
-                final StepDef o = steps.get(k);
-                if (k != i && CLICKED.contains(o.typeId())) {
-                    return "steps " + steps.get(Math.min(i, k)).id() + " and " + steps.get(Math.max(i, k)).id() + " could be open at once and take the same clicks: "
-                            + d.id() + ", an optional stint:trace, stays open until the next required step is done, and " + o.id() + " is a " + o.typeId();
-                }
-                if (!o.optional()) break;
-            }
+        int from = 0;
+        for (int to = 1; to <= steps.size(); to++) {
+            if (to < steps.size() && steps.get(to - 1).optional()) continue;
+            final List<StepDef> clicked = steps.subList(from, to).stream().filter(s -> CLICKED.contains(s.typeId())).toList();
+            from = to;
+            final StepDef line = clicked.stream().filter(s -> s.optional() && s.typeId().equals(dev.acemagex.stint.step.TraceStep.ID)).findFirst().orElse(null);
+            final StepDef other = clicked.stream().filter(s -> s != line).findFirst().orElse(null);
+            if (line == null || other == null) continue;
+            return "steps " + clicked.stream().filter(s -> s == line || s == other).map(StepDef::id).collect(java.util.stream.Collectors.joining(" and "))
+                    + " could be open at once and take the same clicks: " + line.id() + ", an optional stint:trace, stays open until the next required step is done, and "
+                    + other.id() + " is a " + other.typeId();
         }
         return null;
     }

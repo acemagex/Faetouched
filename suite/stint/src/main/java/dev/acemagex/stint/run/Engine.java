@@ -312,9 +312,20 @@ public final class Engine implements Stints, StintRecords {
     private Optional<dev.acemagex.stint.api.StrokeView> stroke(final Rec r, final SequenceFile seq, final int i) {
         if (seq == null || r.released || i >= seq.steps().size()) return Optional.empty();
         final StepDef d = seq.steps().get(i);
-        return d.settings() instanceof dev.acemagex.stint.step.TraceStep.Settings t && t.within().isPresent()
-                ? Optional.of(((dev.acemagex.stint.step.TraceStep.State) state(r, i, d)).view()) : Optional.empty();
+        if (!(d.settings() instanceof dev.acemagex.stint.step.TraceStep.Settings t) || t.within().isEmpty()) return Optional.empty();
+        // state() gives a step its first state, and one that has a state has begun: a view must not begin it
+        if (!begun(r.steps.get(i))) return NOT_DRAWN;
+        try {
+            return Optional.of(((dev.acemagex.stint.step.TraceStep.State) state(r, i, d)).view());
+        } catch (final RuntimeException ex) {
+            // every path takes a view, a tick's deadlines and a reset among them: a state this version cannot read stops none
+            if (strokeLogged.add(r.identity().asKey())) LOG.error("Stint: the stroke of step {} of {} cannot be read: {}", d.id(), r.identity().asKey(), ex.toString());
+            return NOT_DRAWN;
+        }
     }
+
+    private static final Optional<dev.acemagex.stint.api.StrokeView> NOT_DRAWN = Optional.of(new dev.acemagex.stint.api.StrokeView(OptionalLong.empty(), Optional.empty()));
+    private final Set<String> strokeLogged = new java.util.HashSet<>();
 
     /**
      * The sequence a record plays, or null when it no longer loads or has changed since the stint began (its steps' IDs

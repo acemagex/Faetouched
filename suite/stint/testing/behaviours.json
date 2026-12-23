@@ -366,6 +366,41 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
     },
     {
+      "name": "stroke-seen-not-begun",
+      "says": "looking at a record does not begin a trace of one stroke (0.16.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "stroke-gone",
+      "says": "a stroke cancelled as its player died or travelled ended because they left",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TracePicks.java"
+    },
+    {
+      "name": "stroke-gone-says-why",
+      "says": "a player who left the line for another target, and is still there, is told so",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-restart",
+      "says": "a stroke that a restart cut off ends as left, as the stint is taken up or its time runs out",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-touched",
+      "says": "a touch by the player who draws ends nothing",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-ended",
+      "says": "the next step ends a stroke under way as interrupted, and the time to begin it ends with the press",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-unreadable",
+      "says": "a stroke this version cannot read stops neither a view of its record nor the deadlines of a tick",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
       "name": "trace-optional",
       "says": "an optional trace is skipped as the next required step is done, a stroke on it with it, and that stroke is nothing to a later trace (0.16.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/seq/Progress.java"
