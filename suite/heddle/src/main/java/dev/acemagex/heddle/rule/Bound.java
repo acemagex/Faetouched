@@ -18,7 +18,8 @@ import org.slf4j.Logger;
  *
  * <p>Since 0.6.0 (B-114, H8), each resolve also works out whether the rule can answer on a client: true only when its
  * type declared {@code true} for these settings and every nested rule its {@code parse} read through the handed reader
- * answered {@code true}. It is recomputed on every re-resolve and never kept across a reload.
+ * answered {@code true}. It is recomputed on every re-resolve and never kept across a reload. Since 0.21.0 whether the rule
+ * reads the stack alone is worked out the same way.
  *
  * @param <R> the rule interface (Condition, Quantity, Outcome)
  */
@@ -26,12 +27,19 @@ abstract class Bound<R> {
 
     private static final Logger LOG = LogUtils.getLogger();
 
-    /** One consistent resolve at a lookup generation: the parsed rule (or null for stand-in) and whether it can answer on a client. */
-    record Resolved<R>(int generation, @Nullable R rule, boolean answersOnClient) {
+    /** One consistent resolve at a lookup generation: the parsed rule (or null for stand-in), whether it can answer on a client and whether it reads the stack alone. */
+    record Resolved<R>(int generation, @Nullable R rule, boolean answersOnClient, boolean readsStackAlone) {
+        /** No rule: an unknown type, or settings that no longer read. */
+        static <R> Resolved<R> none(final int generation) {
+            return new Resolved<>(generation, null, false, false);
+        }
     }
 
-    /** What one parse produced: the rule, and whether its type and every nested rule read through the handed reader answered yes for a client. */
-    private record Parsed<R>(R rule, boolean answersOnClient) {
+    /** What one parse produced: the rule, and whether its type and every nested rule read through the handed reader said yes to each flag. */
+    private record Parsed<R>(R rule, boolean answersOnClient, boolean readsStackAlone) {
+        Resolved<R> at(final int generation) {
+            return new Resolved<>(generation, rule, answersOnClient, readsStackAlone);
+        }
     }
 
     final Reader reader;
@@ -60,6 +68,9 @@ abstract class Bound<R> {
      */
     abstract boolean declaresClient(Object type);
 
+    /** Whether {@code type} declares that a rule with {@link #settings} reads the stack alone. Outcomes never do. */
+    abstract boolean declaresStackAlone(Object type);
+
     /** The first resolve, at read time: bad settings of a known type are an error; an unknown type is not. */
     final DataResult<Void> first() {
         final TypeLookup lookup = reader.lookup();
@@ -67,13 +78,13 @@ abstract class Bound<R> {
         final Object type = lookup.find(kind, id);
         if (type == null) {
             lookup.warnUnknown(kind, id);
-            state = new Resolved<>(g, null, false);
+            state = Resolved.none(g);
             return DataResult.success(null);
         }
         final DataResult<Parsed<R>> r = parse(type);
         if (r.error().isPresent()) return DataResult.error(() -> id + ": " + r.error().get().message());
         final Parsed<R> p = r.result().orElseThrow();
-        state = new Resolved<>(g, p.rule(), p.answersOnClient());
+        state = p.at(g);
         return DataResult.success(null);
     }
 
@@ -101,16 +112,16 @@ abstract class Bound<R> {
             final Resolved<R> next;
             if (type == null) {
                 lookup.warnUnknown(kind, id);
-                next = new Resolved<>(currentGen, null, false);
+                next = Resolved.none(currentGen);
             } else {
                 final DataResult<Parsed<R>> r = parse(type);
                 if (r.error().isPresent()) {
                     LOG.warn("Heddle: the {} type {} no longer reads this rule's settings ({}); it answers as a stand-in until the types change again: {}",
                             kind.word, id, r.error().get().message(), source);
-                    next = new Resolved<>(currentGen, null, false);
+                    next = Resolved.none(currentGen);
                 } else {
                     final Parsed<R> p = r.result().orElseThrow();
-                    next = new Resolved<>(currentGen, p.rule(), p.answersOnClient());
+                    next = p.at(currentGen);
                 }
             }
             state = next;
@@ -150,8 +161,9 @@ abstract class Bound<R> {
             final DataResult<R> r = parseWith(type, recording);
             if (r.error().isPresent()) return DataResult.error(() -> r.error().get().message());
             final R made = r.result().orElseThrow();
-            final boolean declared = declaresClient(type);
-            return DataResult.success(new Parsed<>(made, declared && recording.allAnswerOnClient()));
+            final boolean client = declaresClient(type);
+            final boolean stack = declaresStackAlone(type);
+            return DataResult.success(new Parsed<>(made, client && recording.allAnswerOnClient(), stack && recording.allReadStackAlone()));
         } catch (final RuntimeException e) {
             return DataResult.error(() -> "its type threw " + e);
         }

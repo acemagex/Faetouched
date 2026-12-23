@@ -2,6 +2,7 @@ package dev.acemagex.heddle.activity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.acemagex.heddle.api.ActivityAnchor;
 import dev.acemagex.heddle.api.ActivityListener;
 import dev.acemagex.heddle.api.ActivityRules;
+import dev.acemagex.heddle.api.BeginRequest;
 import dev.acemagex.heddle.api.Claims;
 import dev.acemagex.heddle.api.EndReason;
 import dev.acemagex.heddle.api.Keep;
@@ -16,6 +18,8 @@ import dev.acemagex.heddle.api.WhenOutranked;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -307,6 +311,37 @@ class ArbiterTest {
     @SuppressWarnings("unused")
     private static ResourceKey<Level> overworld() {
         return ANCHOR.dimension();
+    }
+
+    /** 0.21.0: an activity begun with its own idle time and distance ends by them, not by its kind's, also after a save. */
+    @Test
+    void anActivitysOwnLimitsStandInForItsKinds() {
+        final ActivitySet set = new ActivitySet();
+        set.begin(SESSION, "tree", Optional.of(ANCHOR), OptionalLong.empty(), OptionalInt.of(1000), OptionalDouble.of(20), 0);
+        assertTrue(set.tick(999, true, true, a -> 19).isEmpty(), "past the kind's 200 ticks and 8 blocks, within its own");
+        assertEquals(EndReason.IDLE, set.tick(1000, true, true, a -> 0).get(0).reason());
+
+        final ActivitySet kept = new ActivitySet();
+        kept.begin(SESSION, "tree", Optional.of(ANCHOR), OptionalLong.empty(), OptionalInt.of(1000), OptionalDouble.of(20), 0);
+        final Tag saved = ActivityEntry.Entries.CODEC.encodeStart(NbtOps.INSTANCE, kept.entries()).getOrThrow();
+        final ActivitySet back = ActivitySet.restore(ActivityEntry.Entries.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().entries(), id -> SESSION, 0, gone -> { });
+        assertTrue(back.tick(999, true, true, a -> 19).isEmpty());
+        assertEquals(EndReason.TOO_FAR, back.tick(999, true, true, a -> 21).get(0).reason());
+        assertThrows(IllegalArgumentException.class, () -> BeginRequest.of(SESSION.id(), "x").idleTicks(0));
+        assertThrows(IllegalArgumentException.class, () -> BeginRequest.of(SESSION.id(), "x").maxDistance(Double.NaN));
+    }
+
+    /** 0.21.0: the owner's own word for an end travels with that end only. */
+    @Test
+    void anOwnersNoteTravelsWithItsEnd() {
+        final ActivitySet set = new ActivitySet();
+        final ActivitySet.Live strike = begin(set, STRIKE, "s", 0).activity();
+        final ActivitySet.Live session = begin(set, SESSION, "x", 0).activity();
+        final List<ActivitySet.Event> events = set.end(session, EndReason.OWNER, "command", 1);
+        assertEquals("command", events.get(0).note());
+        assertEquals(ActivitySet.Type.RESUMED, events.get(1).type());
+        assertNull(events.get(1).note());
+        assertNull(set.end(strike, EndReason.OWNER, 2).get(0).note());
     }
 
     /** The change counter the login path compares (ActivitiesImpl.onLogin's stamps): every pause, resume and end counts. */

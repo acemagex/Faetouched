@@ -82,6 +82,11 @@ public final class ToolRulesImpl implements ToolRules {
             public boolean answersOnClient(final JsonObject settings) {
                 return true;
             }
+
+            @Override
+            public boolean readsStackAlone(final JsonObject settings) {
+                return true;
+            }
         };
     }
 

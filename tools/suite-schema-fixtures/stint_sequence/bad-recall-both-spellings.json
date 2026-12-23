@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "steps": [
+    {
+      "id": "mark",
+      "type": "stint:mark"
+    },
+    {
+      "id": "line",
+      "type": "stint:recall",
+      "settings": {
+        "length": 4,
+        "hit_colour": 1,
+        "hit_color": 1
+      }
+    }
+  ]
+}

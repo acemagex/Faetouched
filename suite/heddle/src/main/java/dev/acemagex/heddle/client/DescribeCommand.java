@@ -21,7 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 final class DescribeCommand {
 
     void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, "heddledescribe", Commands.literal("describe").executes(this::describe));
+        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, Commands.literal("describe").executes(this::describe));
     }
 
     private int describe(final CommandContext<CommandSourceStack> c) {

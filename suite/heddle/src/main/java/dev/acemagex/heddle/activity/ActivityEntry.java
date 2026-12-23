@@ -6,6 +6,8 @@ import dev.acemagex.heddle.api.ActivityAnchor;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -16,10 +18,11 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * One activity as saved and sent, in {@code heddle:activities} format 1 (api-sketch-0.7.md, section 5): its kind, key,
  * whether paused, when begun and when it ends on the player's clock, its anchor, and the timed input it holds (a
- * compound the timed input service writes; empty until it does). Internal.
+ * compound the timed input service writes; empty until it does). Since 0.21.0 also its own idle time and distance, when it
+ * was begun with them. Internal.
  */
 public record ActivityEntry(ResourceLocation kind, String key, boolean paused, long begun, OptionalLong ends, Optional<ActivityAnchor> anchor,
-        Optional<CompoundTag> timed) {
+        Optional<CompoundTag> timed, OptionalInt idle, OptionalDouble reach) {
 
     public ActivityEntry {
         Objects.requireNonNull(kind, "kind");
@@ -47,9 +50,12 @@ public record ActivityEntry(ResourceLocation kind, String key, boolean paused, l
             Codec.LONG.fieldOf("begun").forGetter(ActivityEntry::begun),
             Codec.LONG.optionalFieldOf("ends").forGetter(e -> e.ends().isPresent() ? Optional.of(e.ends().getAsLong()) : Optional.empty()),
             ANCHOR.optionalFieldOf("anchor").forGetter(ActivityEntry::anchor),
-            CompoundTag.CODEC.optionalFieldOf("timed").forGetter(ActivityEntry::timed))
-            .apply(i, (kind, key, paused, begun, ends, anchor, timed) -> new ActivityEntry(kind, key, paused, begun,
-                    ends.map(OptionalLong::of).orElseGet(OptionalLong::empty), anchor, timed)));
+            CompoundTag.CODEC.optionalFieldOf("timed").forGetter(ActivityEntry::timed),
+            Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("idle").forGetter(e -> e.idle().isPresent() ? Optional.of(e.idle().getAsInt()) : Optional.empty()),
+            Codec.doubleRange(0, Double.MAX_VALUE).optionalFieldOf("reach").forGetter(e -> e.reach().isPresent() ? Optional.of(e.reach().getAsDouble()) : Optional.empty()))
+            .apply(i, (kind, key, paused, begun, ends, anchor, timed, idle, reach) -> new ActivityEntry(kind, key, paused, begun,
+                    ends.map(OptionalLong::of).orElseGet(OptionalLong::empty), anchor, timed,
+                    idle.map(OptionalInt::of).orElseGet(OptionalInt::empty), reach.map(OptionalDouble::of).orElseGet(OptionalDouble::empty))));
 
     /** The whole running set, the value of {@code heddle:activities}. */
     public record Entries(List<ActivityEntry> entries) {

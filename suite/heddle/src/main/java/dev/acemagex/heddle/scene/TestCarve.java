@@ -182,7 +182,7 @@ public final class TestCarve implements PickHandler {
     // ---------------------------------------------------------------- commands
 
     public void register(final CommandDispatcher<CommandSourceStack> d) {
-        dev.acemagex.heddle.command.CommandPaths.underTest(d, 2, "heddlecarve", Commands.literal("carve").requires(s -> s.hasPermission(2))
+        dev.acemagex.heddle.command.CommandPaths.underTest(d, 2, Commands.literal("carve").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("here").executes(c -> here(c, false, false))
                         .then(Commands.literal("block").executes(c -> here(c, false, false))
                                 .then(Commands.literal("rough").executes(c -> here(c, false, true))))

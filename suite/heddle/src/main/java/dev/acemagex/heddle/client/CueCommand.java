@@ -46,7 +46,7 @@ final class CueCommand {
     }
 
     void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, "heddlecue", Commands.literal("cue")
+        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, Commands.literal("cue")
                 .then(Commands.literal("test").executes(c -> test(c, BLUE, new CueFaces.LookedAt()))
                         .then(Commands.literal("all").executes(c -> test(c, BLUE, CueFaces.Fixed.all()))
                                 .then(Commands.argument("argb", StringArgumentType.word()).executes(c -> testWith(c, CueFaces.Fixed.all()))))
