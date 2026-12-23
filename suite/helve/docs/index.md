@@ -30,4 +30,4 @@ Working things by hand: parts that live in the world, with no menu (`helve`, pac
 
 ## Not Built Yet
 
-No mod in the suite puts a surface in the world so far. Fans of choices, pages, looking closer and the narrator are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).
+No mod in the suite puts a surface in the world so far. Fans of choices, pages, looking closer, the narrator and a size setting for the words are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).
