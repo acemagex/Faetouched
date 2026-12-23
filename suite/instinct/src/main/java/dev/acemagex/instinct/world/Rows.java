@@ -876,7 +876,9 @@ final class Rows {
         }).after(20, () -> {
             check(state(pig[0]).equals("calm"), () -> "it sees one 10 blocks off, 2 beyond its area");
             look(plot, p[0], 15);
-        }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> check((Double) life(pig[0]).senses.read("empty") < 15, () -> "someone is in it, and it counts " + life(pig[0]).senses.read("empty")))
+        }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> { })
+                // who is in its area is looked for every ten ticks, so it may know them before it counts them
+                .after(12, () -> check((Double) life(pig[0]).senses.read("empty") < 15, () -> "someone is in it, and it counts " + life(pig[0]).senses.read("empty")))
                 .after(1, () -> plot.fill(14, 16, 10, 10, Blocks.STONE)).when("them to be too deep", 20, () -> state(pig[0]).equals("calm"), () -> plot.fill(14, 16, 10, 10, Blocks.AIR))
                 .when("it to see them again", 20, () -> state(pig[0]).equals("sees"), () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
                 .after(20, () -> check(!state(pig[0]).equals("alone"), () -> "it takes its area for empty at once")).when("it to know that it is alone", 60, () -> state(pig[0]).equals("alone"), () -> { });
