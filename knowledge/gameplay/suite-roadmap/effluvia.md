@@ -1,6 +1,6 @@
 ---
 title: Effluvia (Planned Phase 3a Gas Mod)
-summary: Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.
+summary: Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.
 kind: proposal
 status: draft
 updated: 2026-12-22
@@ -17,7 +17,7 @@ relates_to:
 
 # Effluvia (Planned Phase 3a Gas Mod)
 
-**Mod ID:** `effluvia` (an empty shell in `suite/effluvia/`; **no content yet**).
+**Mod ID:** `effluvia` (in `suite/effluvia/`, not installed in the game; what it does now is in [its docs](../../../suite/effluvia/docs/index.md)).
 
 ## Mandate & Sequencing (Phase 3a)
 
@@ -41,21 +41,22 @@ Three independent architectural drafts (`plan-fable.md`, `plan-opus.md`, `plan-g
 
 - **Open gas stays real layered cloud blocks** (`faetouched:` IDs via Effluvia-supplied classes) so native meshing, glimmermist light, explosions, `entityInside`, and third-party visibility work out of the box.
 - **Unified cell accessor** hides storage behind one API so every movement/reaction rule is written once (and seamlessly accommodates sparse chunk attachments if host-block gaslogging is added).
-- **M0 validation spike before full port:** Confirm cloud/host rendering under **Sodium `0.8.15` + Iris**, chunk attachments under **C2ME**, and `faetouched:` block registration from pack data/KubeJS.
-- **Divergences to settle in Phase 3a contract:** Block-change detection (events + read-checks vs block-change mixin), native Create kinetic Gas Vent vs MBD2 `gas_vent`, and running parallel KubeJS comparison tests during the port.
+- **Divergences to settle in Phase 3a contract:** native Create kinetic Gas Vent vs MBD2 `gas_vent`, and running parallel KubeJS comparison tests during the port.
 
 ## AgriCraft Crops & Gaslogging Disposition
 
 - **Settled AgriCraft route (live today):** Liquid crops use AgriCraft `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`quicksilver`, `moonwater`, `vitriol`, `vermilion`; `816` blockstates per listed fluid — never list raw gases, which lack fluid blocks and risk flowing as air). Gas-fed crops sense gases from **beneath the soil** (`block_conditions` 2 blocks below crop sticks), with optional future `AgriGrowthConditionRegistry` integration if an [AgriCraft Compatibility Mod](deferred-and-compat.md) is built.
 - **General block-in-block logging mod (Option B):** Permanently **parked** (author call, 2026-11-27 — too high maintenance against Lithium/Sodium/C2ME).
-- **Host-block gaslogging inside Effluvia (OPEN — author call, 2026-12-20):** Unbuilt in live KubeJS; whether Effluvia adds sparse-chunk gaslogging inside `#pass`/`#hold` host blocks (fences, crop sticks, etc.) stays an **open Phase 3a design question**.
+- **Host-block gaslogging inside Effluvia:** left out of the port. The cell interface keeps the door open (default taken 2026-12-22; the author can reopen it).
 
 ## Open Phase 3a Questions
 
-1. Which planned gas and craft process first uses a readable **gas quale** (`systems-suite-gameplan.md:252`), and how do combine/`min_share` rules behave on mixed clouds?
-2. Include host-block gaslogging inside Effluvia, or stay strictly open-cell clouds + permeable pass-through?
-3. Native Create kinetic Gas Vent (in Create compat mod) vs keeping MBD2 `gas_vent`?
-4. AgriCraft details when crops are authored: exact condensate list in `fluidloggable_fluids`, whether under-soil gas is consumed on growth, and whether gas acts via `block_conditions` or a script rule.
+The port takes these defaults; the author can change any of them.
+
+1. **First gas quale:** none yet. Gas Qualia is tested with a throwaway quale until the author names a real one. Meeting gases average by amount, and `min_share` applies once per merge.
+2. **Noticing block changes near gas:** events and checks on reading, no mixin.
+3. **Gas Vent:** the MBD2 `gas_vent` stays; a native Create kinetic vent waits for the Create compatibility mod.
+4. **AgriCraft details** wait until crops are written: the condensate list in `fluidloggable_fluids`, whether gas under the soil is used up by growth, and whether gas acts through `block_conditions` or a script rule.
 
 ## Sources
 

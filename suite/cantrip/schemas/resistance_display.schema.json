@@ -8,6 +8,6 @@
   "properties": {
     "format": { "const": 1, "description": "The file format: 1." },
     "element": { "$ref": "common.schema.json#/$defs/id", "description": "The element file." },
-    "show": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome", "description": "A Heddle outcome run to show the resistance." }
+    "show": { "$ref": "rules.schema.json#/$defs/outcome", "description": "A Heddle outcome run to show the resistance." }
   }
 }
