@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.acemagex.trellis.FakeHost;
 import dev.acemagex.trellis.TestData;
 import dev.acemagex.trellis.core.rules.Defs.Settings;
 import dev.acemagex.trellis.core.rules.GardenData;
+import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.Kinds.Mechanic;
 import java.util.EnumSet;
 import java.util.List;
@@ -162,6 +164,38 @@ class ReadersTest {
         assertEquals(7, m.data().pairs().all().size());
         assertEquals(7, l.data().pairs().all().size(), "the good pairs file still loads");
         assertEquals(10, l.data().tiers().size());
+    }
+
+    @Test
+    void aMixsWeightsAreWholeNumbersAndTheirSumIsOneToo() {
+        final TrellisReaders.Files f = TestData.files();
+        final JsonObject tier = f.tiers().get(TestData.id("tier5")).getAsJsonObject();
+        for (final String kind : List.of("weeds", "pests")) {
+            final String a = TestData.id(kind.equals("weeds") ? "creepvine" : "nibbler");
+            final String b = TestData.id(kind.equals("weeds") ? "thornrush" : "mothling");
+            // together past the largest int: such a tier was read without a word, and its gardens broke as they drew one
+            tier.add(kind, mix(a, 2_000_000_000, b, 2_000_000_000));
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be 1 to 1000000"), kind);
+            tier.add(kind, mix(a, 1.9, b, 1));
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be a whole number"), kind);
+            tier.add(kind, mix(a, 0, b, 1));
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be 1 to 1000000"), kind);
+            // the control: the heaviest a mix may hold is read, and its garden draws from it
+            tier.add(kind, mix(a, 1_000_000, b, 1_000_000));
+            tier.addProperty("pest_interval", 30);
+            tier.addProperty("pest_cap", 8);
+            final TrellisReaders.Loaded l = TrellisReaders.read(f);
+            assertEquals(List.of(), l.refused());
+            final GardenSession s = GardenSession.begin(TestData.ids("saltreed", "dewcap", "glimmerbean", "thimbleroot"), 12, 12, 42, l.data(), new FakeHost()).session();
+            for (int k = 0; k < 60 * GardenSession.TPS; k++) s.tick();
+        }
+    }
+
+    private static JsonObject mix(final String a, final double first, final String b, final double second) {
+        final JsonObject o = new JsonObject();
+        o.addProperty(a, first);
+        o.addProperty(b, second);
+        return o;
     }
 
     @Test

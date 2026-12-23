@@ -37,6 +37,8 @@ import java.util.function.Predicate;
 public final class TrellisReaders {
 
     private static final java.util.regex.Pattern ITEM_ID = java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    /** The rules add a mix's weights up in an int. */
+    private static final int MOST_WEIGHT = 1_000_000;
 
     private TrellisReaders() {
     }
@@ -347,11 +349,10 @@ public final class TrellisReaders {
     private static Map<String, Integer> mix(final JsonObject o, final String key, final Set<String> known, final String what) {
         final Map<String, Integer> out = new TreeMap<>();
         if (!o.has(key)) return out;
-        for (final Map.Entry<String, JsonElement> e : object(o.get(key)).entrySet()) {
-            if (!known.contains(e.getKey())) throw new Refused(key + " names " + e.getKey() + ", which is no " + what + " type");
-            final int w = e.getValue().getAsInt();
-            if (w < 1) throw new Refused(key + ": " + e.getKey() + " weighted below 1");
-            out.put(e.getKey(), w);
+        final JsonObject weights = object(o.get(key));
+        for (final String type : weights.keySet()) {
+            if (!known.contains(type)) throw new Refused(key + " names " + type + ", which is no " + what + " type");
+            out.put(type, whole(number(weights, type), key + ": " + type, 1, MOST_WEIGHT));
         }
         return out;
     }
@@ -399,9 +400,12 @@ public final class TrellisReaders {
     }
 
     static int intIn(final JsonObject o, final String key, final int lo, final int hi) {
-        final double v = number(o, key);
-        if (v != Math.rint(v)) throw new Refused(key + " must be a whole number");
-        if (v < lo || v > hi) throw new Refused(key + " must be " + lo + " to " + hi);
+        return whole(number(o, key), key, lo, hi);
+    }
+
+    private static int whole(final double v, final String what, final int lo, final int hi) {
+        if (v != Math.rint(v)) throw new Refused(what + " must be a whole number");
+        if (v < lo || v > hi) throw new Refused(what + " must be " + lo + " to " + hi);
         return (int) v;
     }
 
