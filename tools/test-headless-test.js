@@ -400,7 +400,7 @@ test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
     ...all(/into\.accept\(id\("([a-z_]+)"\)/g, src('piece/Builtins.java'), 'piece'),
     ...all(/= add\("([a-z_]+)"/g, src('engine/StatDef.java'), 'stat'),
     ...all(/([A-Z_]+)/g, /enum EventKind \{([^}]*)\}/.exec(src('engine/Model.java'))[1], 'event').map((s) => s.toLowerCase()),
-    ...all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src('world/Worlds.java'), 'outcome or quantity'),
+    ...['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity')),
     ...shipped,
   ]);
   const c = modNames().cantrip;
