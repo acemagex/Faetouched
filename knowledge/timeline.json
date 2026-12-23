@@ -301,7 +301,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-world.md",
-      "summary": "A walkable fae castle in place of the title menu: a real lobby world that stays on screen as scenery while the chosen world loads, with a live doorway."
+      "summary": "A walkable fae castle in place of the title menu: a real, living lobby world that keeps running while the chosen world's data loads, then a short passage."
     },
     {
       "id": "magic",
