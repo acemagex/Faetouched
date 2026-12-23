@@ -2,8 +2,8 @@
 // Run with: node tools/test-kubejs-lint.js
 'use strict';
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const { parseJavap, stripJs, lintSource, indexTable, loadTable } = require('./kubejs-lint');
 
 let passed = 0;
@@ -45,14 +45,11 @@ test('B-046: context.entity.getType().create(level)', () => {
   assert.deepStrictEqual(names('const copy = context.entity.getType().create(level)'), ['getType']);
 });
 
-// --- B-046 regression: the fixed scripts as committed in a134565 are clean ---
+// --- B-046 regression: the fixed scripts, in the pack since B-073, are clean ---
 test('B-046: fixed smoke scripts give no warnings', () => {
   const root = path.join(__dirname, '..');
-  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'a134565', '--', 'prototypes/custom-mobs/smoke-test/kubejs'], { cwd: root, encoding: 'utf8' })
-    .split('\n').filter((f) => /\.js$/.test(f));
-  assert.ok(files.length >= 2, `smoke scripts found: ${files.length}`);
-  for (const f of files) {
-    const src = execFileSync('git', ['show', `a134565:${f}`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 24 });
+  for (const f of ['minecraft/kubejs/server_scripts/smoke_goals.js', 'minecraft/kubejs/startup_scripts/smoke_entities.js']) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
     assert.deepStrictEqual(lintSource(src, byName, f).map((h) => `${h.line}:${h.name}`), [], f);
   }
 });

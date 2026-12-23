@@ -39,8 +39,8 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    ```
    When modifying `suite/` or `fixes/`, also build and test with JDK 21:
    ```bash
-   ./suite/gradlew -p suite build
-   ./fixes/gradlew -p fixes build
+   sh ./suite/gradlew -p suite build
+   sh ./fixes/gradlew -p fixes build
    ```
 4. **Push and open a Pull Request:**
    ```bash

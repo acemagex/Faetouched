@@ -51,7 +51,7 @@ const FULL = (why) => [
   'Say so in your first reply, in one plain line, before anything else. Until the session is restarted cold:',
   '- reviews come from a general-purpose subagent briefed with the reviewer\'s checks, and the ID rule and command checks are kept by hand;',
   '- git\'s own hooks still run (the secret scan, no Claude commits on main); hand work that needs the mods to a session started with start_session, which loads them.',
-  'Details: ' + PLAYBOOK + ', "The Claude Code mods" (B-061).',
+  'Details: ' + PLAYBOOK + ', "Claude Code Plugins & Spare-Process Mitigations" (B-061).',
 ].join('\n');
 
 const SHORT = '[mods-guard] Reminder: the Claude Code mods are still not loaded in this session (no ID guard, command checks or model-router agents; B-061).';
