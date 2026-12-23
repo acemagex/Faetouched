@@ -75,5 +75,6 @@ They exist once the server has sent its files, so a model with them shows its pl
 | The bench is copied by a command or a schematic | One tool. The copy's picture goes when it is used with the owner in the game; until then nobody can use the copy, but it can be broken |
 
 - **A tool that the game cannot write** (another mod's component gone wrong) is not taken: the bench says that it cannot be left there. Such a tool would be missing from the file.
+- **A tool that the game cannot read back** (its mod was updated or taken out) stays in the owner's file as it is, with a line in the log, and lies on its bench again once it can be read. If its bench is gone, it comes back to the pack.
 - **A head that flew off** is only something to see. The tool never leaves the hand. Its owner has the head back by walking into it, on the tool it left before another like it, or by a mend that needs no head. One that flew off a machine's tool is nobody's. It lies for at most 1200 ticks, which is in the code and not in a file.
 - **A player removed for good** takes the tools with them, as they do their pack.

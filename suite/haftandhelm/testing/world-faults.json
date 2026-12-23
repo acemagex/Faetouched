@@ -196,9 +196,21 @@
       "from": "!ItemStack.matches(bench.shown(), tool)", "to": "bench.bare()" },
     { "name": "a tool from nowhere is gone", "key": "haftandhelm/bench-gone", "row": "haft-laid-nowhere",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java",
-      "from": "if (!tool.isEmpty()) out.lying.put(at, tool);", "to": "if (!tool.isEmpty() && at.pos().getY() != NOWHERE) out.lying.put(at, tool);" },
+      "from": "out.lying.put(out.lying.containsKey(at) ? out.nowhere() : at, tool);", "to": "if (at.pos().getY() != NOWHERE) out.lying.put(at, tool);" },
     { "name": "the other hand goes on after a mend", "key": "haftandhelm/one-press", "row": "haft-whet-held",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
-      "from": "return uses.whole(player) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.pass(stack);", "to": "return InteractionResultHolder.pass(stack);" }
+      "from": "return uses.whole(player) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.pass(stack);", "to": "return InteractionResultHolder.pass(stack);" },
+    { "name": "one that cannot be read takes the others with it", "key": "haftandhelm/laid-kept", "row": "haft-laid-unread",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java",
+      "from": "return ItemStack.parseOptional(registries, tool);\n        } catch (final RuntimeException threw) {", "to": "return ItemStack.parseOptional(registries, tool);\n        } catch (final IllegalStateException threw) {" },
+    { "name": "one that cannot be read is dropped", "key": "haftandhelm/laid-kept", "row": "haft-laid-unread",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java",
+      "from": "out.unread.add(one);", "to": "" },
+    { "name": "a mend that is ended early counts", "key": "haftandhelm/cut-short", "row": "haft-whet-swapped",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
+      "from": "if (!still(began, stack, who)) return;", "to": "if (began == null) return;" },
+    { "name": "a line takes the other hand's use", "key": "haftandhelm/one-press", "row": "haft-whet-held",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java",
+      "from": "uses.told(player);", "to": "uses.done(player);" }
   ]
 }
