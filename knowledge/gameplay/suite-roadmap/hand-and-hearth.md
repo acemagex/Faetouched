@@ -16,7 +16,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth` (tracked in `PLANNED_IDS` in `tools/suite.js`; **unbuilt**).
+**Mod ID:** `handandhearth` (an empty shell in `suite/handandhearth/`; **no content yet**).
 
 ## Capability Boundaries
 
