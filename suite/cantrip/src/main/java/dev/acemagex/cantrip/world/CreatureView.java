@@ -55,7 +55,7 @@ public record CreatureView(Optional<ResourceLocation> kind, List<Resist> resists
             if (v != 0) resists.add(new Resist(el.id(), el.colour(), v));
         });
         final Battle.MeterNow m = w.battle().meterNow(c);
-        final CreatureView out = new CreatureView(c.nature().kind(), resists, m.fill(), m.broken());
+        final CreatureView out = new CreatureView(w.battle().natural(c) ? c.nature().kind() : Optional.empty(), resists, m.fill(), m.broken());
         return out.says() ? Optional.of(out) : Optional.empty();
     }
 

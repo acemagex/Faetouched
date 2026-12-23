@@ -5,6 +5,7 @@ import dev.acemagex.cantrip.cast.CastSounds;
 import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.data.Look.Moment;
+import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.CutGem;
@@ -125,14 +126,14 @@ public final class Shows {
         look.cue(Moment.CAST).seen().ifPresent(e -> play(level, at(level.dimension(), e, hand(eye, way), 1, colour(Optional.of(spell))), Optional.ofNullable(shown)));
     }
 
-    static void line(final ServerLevel level, final Vec3 from, final Vec3 to, final CastRecord by) {
-        line(level.dimension(), from, to, look(by), colour(by.spell())).ifPresent(run -> play(level, run, shown(level, by)));
+    static void line(final ServerLevel level, final Vec3 from, final Vec3 to, final Arena.Delivery d) {
+        line(level.dimension(), from, to, look(d.record()), colour(d.record().spell())).ifPresent(run -> play(level, run, shown(level, d)));
     }
 
-    static void burst(final ServerLevel level, final Vec3 at, final double radius, final CastRecord by) {
-        final Look look = look(by);
-        final Optional<ServerPlayer> shown = shown(level, by);
-        burst(level.dimension(), at, radius, look, colour(by.spell())).ifPresent(run -> play(level, run, shown));
+    static void burst(final ServerLevel level, final Vec3 at, final Arena.Delivery d) {
+        final Look look = look(d.record());
+        final Optional<ServerPlayer> shown = shown(level, d);
+        burst(level.dimension(), at, d.radiusOrWidth(), look, colour(d.record().spell())).ifPresent(run -> play(level, run, shown));
         look.cue(Moment.HIT).heard().ifPresent(s -> sound(level, CastSounds.of(s), at, shown.orElse(null)));
     }
 
@@ -162,8 +163,8 @@ public final class Shows {
     }
 
     /** The player whose own client showed this at the press, if one did. */
-    static Optional<ServerPlayer> shown(final ServerLevel level, final CastRecord by) {
-        return by.depth() == 0 && by.paid() && !by.periodic() && level.getPlayerByUUID(by.caster()) instanceof ServerPlayer p ? Optional.of(p) : Optional.empty();
+    static Optional<ServerPlayer> shown(final ServerLevel level, final Arena.Delivery d) {
+        return d.atPress() && level.getPlayerByUUID(d.caster()) instanceof ServerPlayer p ? Optional.of(p) : Optional.empty();
     }
 
     private static void play(final ServerLevel level, final EffectRun run, final Optional<ServerPlayer> shown) {

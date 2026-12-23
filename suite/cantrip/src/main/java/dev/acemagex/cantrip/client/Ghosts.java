@@ -94,7 +94,7 @@ final class Ghosts {
 
     /** Whether the server's bolt is one of these, and so is drawn already. */
     static boolean covers(final SpellBolt b) {
-        if (FLIGHTS.isEmpty() || b.press().number() == 0 || b.getOwner() != Minecraft.getInstance().player) return false;
+        if (FLIGHTS.isEmpty() || b.press().number() == 0 || !b.by(Minecraft.getInstance().player)) return false;
         for (final Flight f : FLIGHTS) {
             if (f.of.equals(b.press())) {
                 f.theirs = b;
@@ -107,9 +107,9 @@ final class Ghosts {
     /** After the level's own tick, so that the server's bolts have moved. */
     static void tick() {
         final LocalPlayer p = Minecraft.getInstance().player;
-        if (p != null && !p.level().tickRateManager().runsNormally()) return;               // /tick freeze
+        final boolean still = p != null && !p.level().tickRateManager().runsNormally();     // /tick freeze: they hang, but one refused is gone
         FLIGHTS.removeIf(f -> {
-            if (p != null && p.level() == f.level && f.tick(p)) return false;
+            if (p != null && p.level() == f.level && (still ? f.lead.state() != BoltLead.State.OVER : f.tick(p))) return false;
             f.ours.discard();
             return true;
         });

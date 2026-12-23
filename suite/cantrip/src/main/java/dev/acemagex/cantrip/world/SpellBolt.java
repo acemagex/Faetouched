@@ -135,6 +135,11 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         return elements;
     }
 
+    /** Whether it is this one's, by ID: after a respawn the player is another object, and the game finds no owner. */
+    public boolean by(final @Nullable Entity who) {
+        return who != null && ownedBy(who);
+    }
+
     public Press press() {
         return new Press(entityData.get(PRESS), entityData.get(NTH));
     }

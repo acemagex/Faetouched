@@ -105,6 +105,19 @@ class BoltLeadTest {
         assertEquals(State.OVER, b.tick(WAY, Optional.of(at(1.5)), FREE), "and stays so");
     }
 
+    /** A stream that is let go says so by its press, while its first bolt still flies. */
+    @Test
+    void theEndOfAStreamEndsNoBoltOfIt() {
+        final BoltLead b = new BoltLead(Vec3.ZERO, 200);
+        b.answered(true);
+        for (int t = 1; t <= 6; t++) b.tick(WAY, theirs(t, 3), FREE);
+        final Vec3 was = b.at();
+        b.answered(false);
+        assertEquals(State.FLYING, b.state());
+        assertEquals(State.FLYING, b.tick(WAY, theirs(7, 3), FREE));
+        assertTrue(b.at().x > was.x, "and it goes on");
+    }
+
     /** One that struck as it was let go is never seen here. */
     @Test
     void aBoltThatNeverComesIsWaitedForAShortWhile() {

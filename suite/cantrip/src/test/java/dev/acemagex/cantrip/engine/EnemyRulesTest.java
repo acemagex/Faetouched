@@ -215,7 +215,9 @@ class EnemyRulesTest {
         f.cast(0);
         assertEquals(List.of(13), f.landed());
         assertTrue(f.broken(d));
+        assertTrue(f.h.battle.natural(d), "a control: a creature's own");
         d.summon = Optional.of(new Combatant.SummonRecord(f.caster.id, CastRecord.paid(99, f.caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertFalse(f.h.battle.natural(d), "nor is it shown to have any");
         f.hits.clear();
         f.h.battle.breaks().forget(d.id);
         f.cast(0);
@@ -942,6 +944,21 @@ class EnemyRulesTest {
         assertEquals(4, reaction.rootId());
         assertEquals(3, reaction.depth());
         assertEquals(new CastRecord.Marks(false, false, false, true, Set.of("worn")), r.answered(5).marks(), "a blow is no pulse and no minion's, but the break effect and the sources stay");
+    }
+
+    @Test
+    void aPlayersSummonAnswersNothingAsItsSpecies() {
+        final Harness h = new Harness(DEFS);
+        final Harness.Stand caster = h.caster();
+        final Harness.Stand goat = h.enemy("goat", 20, 0, "goat", new Vec3(5, 0, 0));
+        final Harness.Stand pig = h.enemy("pig", 20, 0, "pig", new Vec3(9, 0, 0));
+        assertEquals(2, h.battle.behaviours(goat).size());
+        assertEquals(List.of(), h.battle.behaviours(pig), "no Species");
+        assertEquals(List.of(), h.battle.behaviours(caster));
+        goat.summon = Optional.of(new Combatant.SummonRecord(pig.id, CastRecord.paid(99, pig.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(2, h.battle.behaviours(goat).size(), "an enemy's summon is a creature like any");
+        goat.summon = Optional.of(new Combatant.SummonRecord(caster.id, CastRecord.paid(99, caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(List.of(), h.battle.behaviours(goat));
     }
 
     @Test

@@ -50,10 +50,12 @@ public final class BoltLead {
         return at;
     }
 
-    /** What the server answered the press with. Kept for later is as good as refused: that cast is shown when it comes. */
+    /** What the server answered the press with. Kept for later is as good as refused: that cast is shown when it comes. Once
+     *  cast it stays so: a stream's end is told by the same press, while the bolts it let go fly on. */
     public void answered(final boolean cast) {
-        if (!cast) state = State.OVER;
-        else if (sinceCast < 0) sinceCast = 0;
+        if (sinceCast >= 0) return;
+        if (cast) sinceCast = 0;
+        else state = State.OVER;
     }
 
     /**
