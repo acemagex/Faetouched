@@ -30,7 +30,7 @@ The names are placeholders.
 ![Four moments in the workshop](workshop-moments.svg)
 
 - **You carry things from block to block by hand, or send them with one click.** Nothing moves by itself.
-- **Sending.** A cut gem lies on the cutting block's tray. An arrow beside it points at the place it would go, which lights up: "To the stand: north face". Click the arrow and the gem flies there. Sneak and click to point it somewhere else.
+- **Sending.** A cut gem lies on the cutting block's tray. An arrow beside it points at the place it would go, which lights up: "To the stand: north face". Right click the arrow and the gem flies there. Left click to point it somewhere else.
 - **Hold a gem and look at a socket.** A ghost of the gem appears in it, with up to three short lines: the spell, whether it works with that glyph, and its main numbers. Click to set it.
 - **Look closer** with a key. The view zooms in, and a page beside the staff gives every number.
 - **Blocks close together help each other.** The cutting block tells you which faces of the staff on a nearby stand a cut would work on.
