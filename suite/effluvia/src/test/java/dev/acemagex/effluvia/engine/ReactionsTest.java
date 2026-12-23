@@ -29,7 +29,7 @@ class ReactionsTest {
                 .map(id -> new GasFile(id, id, id, new Gas(id, true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0), null, List.of())).toList();
         final GasLevel level = new GasLevel(place, place, Rules.of(new Definitions(gases, List.of(reactions), List.of(), List.of(), List.of(), List.of(), List.of())),
                 "a:world", 0, 100, false);
-        for (int x = 4; x <= 7; x++) {
+        for (int x = 4; x <= 9; x++) {
             level.hold(x, 5, 5, Long.MAX_VALUE);
         }
         return level;
@@ -112,6 +112,17 @@ class ReactionsTest {
     }
 
     @Test
+    void aFullPartnerLeavesTheTurnToOneWithRoom() {
+        place.east = 8;
+        place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 8));
+        place.cells.put(Pos.of(7, 5, 5), CellAccess.gas(STEAM, 8));
+        place.cells.put(Pos.of(8, 5, 5), CellAccess.gas(1, 8));
+        run(level(rule(FUME, 3, new Reaction.MakeGas("a:smoke", 0, 0, true, false))), 7);
+        assertEquals(CellAccess.gas(STEAM, 5), place.at(7));
+        assertEquals(CellAccess.gas(SMOKE, 3), place.at(5), "the smoke belongs beside the partner to the west");
+    }
+
+    @Test
     void aProductGoesFromThePartnerIntoTheCellTheRuleEmpties() {
         place.steam(8);
         place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 8));
@@ -149,7 +160,34 @@ class ReactionsTest {
         assertEquals(List.of(), place.said, "gas that came later went off");
     }
 
-    /** Stone all round a row of cells along x, at 5 5 5 and beside it. */
+    @Test
+    void aBlastSetsOffTheFirstExplosionOfAGas() {
+        place.steam(2);
+        final GasLevel level = level(
+                rule(STONE, List.of(), Reaction.ALL, 0, null, new Reaction.Explosion(1, 8, true, true), null),
+                rule(STONE, List.of(), Reaction.ALL, 0, null, new Reaction.Explosion(3, 8, true, true), null));
+        level.exploded(LongArrayList.of(Pos.of(5, 5, 5)), 1);
+        new GasEngine(() -> 0.5).tick(List.of(level), 1);
+        assertEquals(List.of("explosion of 2.0 at 5"), place.said);
+    }
+
+    @Test
+    void anExplosionIsNoStrongerThanItsRuleAllows() {
+        place.steam(8);
+        place.stone(6);
+        run(level(rule(STONE, List.of(), Reaction.ALL, 0, null, new Reaction.Explosion(3, 7, true, true), null)), 5);
+        assertEquals(List.of("explosion of 7.0 at 5"), place.said);
+    }
+
+    @Test
+    void aBlastWakesTheGasBelowItsSides() {
+        place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(STEAM, 2));
+        final GasLevel level = level();
+        assertEquals(LongArrayList.of(), level.exploded(LongArrayList.of(Pos.of(5, 6, 5)), 1));
+        assertEquals(1, level.queued());
+    }
+
+    /** Stone all round a row of cells along x, from 5 5 5 to {@link #east}. */
     private static final class Place extends NoSurroundings implements CellAccess {
         final Map<Long, Integer> cells = new HashMap<>();
         final List<String> said = new ArrayList<>();
@@ -157,6 +195,7 @@ class ReactionsTest {
         boolean refuses;
         boolean cannot;
         int sunny = -1;
+        int east = 6;
         private int stone = -1;
 
         void steam(final int layers) {
@@ -173,7 +212,7 @@ class ReactionsTest {
 
         @Override
         public int read(final int x, final int y, final int z) {
-            return x < 5 || x > 6 || y != 5 || z != 5 || x == stone ? BLOCKED : at(x);
+            return x < 5 || x > east || y != 5 || z != 5 || x == stone ? BLOCKED : at(x);
         }
 
         @Override
@@ -215,7 +254,7 @@ class ReactionsTest {
 
         @Override
         public void explode(final int x, final int y, final int z, final double power, final boolean fire, final boolean breaksBlocks) {
-            said.add("explosion at " + x);
+            said.add("explosion of " + power + " at " + x);
         }
 
         @Override

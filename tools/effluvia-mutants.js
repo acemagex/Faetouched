@@ -6,7 +6,9 @@
 // The work is done in one copy of suite/, the traces and the pack's gas files in the system's temp folder. The clean copy runs first and must
 // pass; each replacement must occur exactly once.
 //
-//   node tools/effluvia-mutants.js [--only <part of a name>] [--java <JDK folder>]
+//   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--java <JDK folder>]
+//
+// --from starts at the first mutant with that in its name, to go on after a run that stopped.
 //
 // About 6 s a mutant, one after another, on two Gradle workers. A build slot is kept for a batch of them, about as long as
 // one ordinary build, and then given up: queueing for each one took minutes apiece while other sessions were building.
@@ -115,11 +117,11 @@ const MUTANTS = [
   { name: "conditions read at the partner", file: REACT, from: "new Weather(level, n).holds", to: "new Weather(level, p).holds", expect: OTHER },
   { name: "a pair tried from one side", file: RULES, from: "                    rules.byGas.get(partner).add(new Listed(rule, true));\n", to: "", expect: REPLAY },
   { name: "a cell without fire goes off", file: RULES, from: "if (rule.explodes() && rules", to: "if (rules", expect: REPLAY },
-  { name: "the last explosion rule of a gas", file: RULES, from: " && rules.ignitions[rule.gas()] == null", to: "", expect: REPLAY },
+  { name: "the last explosion rule of a gas", file: RULES, from: " && rules.ignitions[rule.gas()] == null", to: "", expect: OTHER },
   { name: "a blast does not prime", file: LEVEL, from: "                spared.add(pos);\n                prime(pos, now);\n", to: "                spared.add(pos);\n", expect: REPLAY },
   { name: "primed gas is blown away", file: LEVEL, from: "                spared.add(pos);\n", to: "", expect: REPLAY },
   { name: "a blast wakes nobody", file: LEVEL, from: "        if (seen.add(pos)) {", to: "        if (false) {", expect: REPLAY },
-  { name: "a blast wakes nobody below its sides", file: LEVEL, from: "                wakeOnce(Pos.offset(Pos.side(pos, s), 0, -1, 0), seen, now);\n", to: "", expect: REPLAY },
+  { name: "a blast wakes nobody below its sides", file: LEVEL, from: "                wakeOnce(Pos.offset(Pos.side(pos, s), 0, -1, 0), seen, now);\n", to: "", expect: OTHER },
   { name: "over the limit, forgotten", file: ENGINE, from: "                level.prime(p, now + 1);\n", to: "", expect: REPLAY },
   { name: "a primed mark that stays", file: ENGINE, from: "            level.takePrimed(p);\n            return;", to: "            return;", expect: OTHER },
   { name: "reactions at the ceiling only", file: ENGINE, from: "if (out == Outcome.WAITS || out == Outcome.FIRED) {", to: "if (out == Outcome.WAITS) {", expect: REPLAY },
@@ -130,7 +132,7 @@ const MUTANTS = [
   { name: "a full partner never flips the cell", file: REACT, from: "|| g.flip() ||", to: "||", expect: REPLAY },
   { name: "a full partner that counts", file: REACT, from: "return !(r.def().result()", to: "return true || !(r.def().result()", expect: OTHER },
   { name: "the emptied cell is no room", file: REACT, from: "            room += MAX_LAYERS;\n", to: "", expect: OTHER },
-  { name: "a stronger blast than allowed", file: REACT, from: "Math.min(e.maxPower(), e.powerPerLayer() * taken)", to: "e.powerPerLayer() * taken", expect: REPLAY },
+  { name: "a stronger blast than allowed", file: REACT, from: "Math.min(e.maxPower(), e.powerPerLayer() * taken)", to: "e.powerPerLayer() * taken", expect: OTHER },
   { name: "a firing wakes nobody", file: REACT, from: "        level.wakeWide(s.cell, due);\n        if (partnerChanged) {", to: "        if (partnerChanged) {", expect: REPLAY },
   { name: "the partner's neighbours sleep on", file: REACT, from: "            level.wakeWide(s.partner, due);\n", to: "", expect: REPLAY },
   { name: "no bleaching", file: REACT, from: "out == Outcome.FIRED && def.bleachRadius() > 0", to: "false", expect: REPLAY },
@@ -192,6 +194,8 @@ const MUTANTS = [
 
 /** Mutants run in one turn of a build slot. */
 const BATCH = 8;
+// Minutes to wait for a slot: other sessions can keep them all for longer than the usual hour.
+const WAIT = 240;
 
 function run(suite, java) {
   const args = [':effluvia:test', '--max-workers=2', '--console=plain'];
@@ -205,7 +209,10 @@ function run(suite, java) {
 function main() {
   const args = process.argv.slice(2);
   const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
-  const chosen = MUTANTS.filter((m) => !opt('--only') || m.name.includes(opt('--only')));
+  const first = opt('--from') ? MUTANTS.findIndex((m) => m.name.includes(opt('--from'))) : 0;
+  if (first < 0) throw new Error('no mutant has the --from text in its name');
+  const only = opt('--only') && opt('--only').split(',');
+  const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
   if (!chosen.length) throw new Error('no mutant has that in its name');
   const java = findJdk(opt('--java') || undefined).home;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'effluvia-mutants-'));
@@ -216,9 +223,11 @@ function main() {
     fs.cpSync(path.join(ROOT, 'suite'), suite, { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
     fs.cpSync(path.join(ROOT, 'prototypes/gases/traces/data'), path.join(tmp, 'prototypes/gases/traces/data'), { recursive: true });
     fs.cpSync(path.join(ROOT, PACK), path.join(tmp, PACK), { recursive: true });
-    const clean = run(suite, java);
-    if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);
-    console.log('ok    the clean copy passes');
+    const proveClean = () => {
+      const clean = run(suite, java);
+      if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);
+      console.log('ok    the clean copy passes');
+    };
     const judge = (m) => {
       const f = path.join(suite, m.file);
       const text = fs.readFileSync(f, 'utf8');
@@ -234,7 +243,10 @@ function main() {
         : `BAD   ${m.name}: ${r.ok ? 'no test noticed' : failed.length ? `failed in ${failed.join(', ')}` : r.out.slice(-600)}`);
     };
     for (let i = 0; i < chosen.length; i += BATCH) {
-      withBuildSlot('effluvia mutants', () => chosen.slice(i, i + BATCH).forEach(judge));
+      withBuildSlot('effluvia mutants', () => {
+        if (i === 0) proveClean();
+        chosen.slice(i, i + BATCH).forEach(judge);
+      }, { wait: WAIT });
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
