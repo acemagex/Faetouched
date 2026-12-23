@@ -1,6 +1,8 @@
 # IDs confirmed by hand that the dumps don't contain (e.g. recipe types registered late).
 # One per line, with a comment naming where it was confirmed:
 # examplemod:widget  # from examplemod jar, data/examplemod/recipe/widget.json
+# New IDs of a suite mod or a pack system go in a file of their own beside this one, extra-ids-<mod or system>.txt
+# (every tool reads all of them), so parallel branches never edit the same list.
 
 # B-017: worldgen features, textures and models defined in minecraft/kubejs/data/faetouched/ and assets/faetouched/
 faetouched:block/bog_ore_overlay
