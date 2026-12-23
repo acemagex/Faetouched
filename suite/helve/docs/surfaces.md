@@ -40,6 +40,7 @@ SurfaceOwner owner = new SurfaceOwner() {
 - **A surface for one player:** `put(player, id, …)` instead of `put(level, id, …)`. Nobody else is told of it, sees it or can work it, and an arrow sends nothing to it for them. Helve removes it when that player leaves the level or the server; `live()` then says no. It shares the IDs of all other surfaces, so two players need two places.
 - **Boxes and poses are measured from the origin,** along the world's axes, and reach at most 16 blocks from it. The origin is at most 8 blocks from the ID's position. Anything farther is refused as you put it.
 - **You may draw a part yourself:** leave its model empty (`Part.bare`). Helve then gives the box, the outline and the words.
+- **With a mod that shows two dimensions at once** (Immersive Portals), a surface is drawn in its own level only, and can be seen through the portal. It is worked only by a player who is in that level.
 - Players who have the surface's chunk are told of changes at the end of the tick, all of one surface's changes at once.
 
 ## When a Click Is Out of Date
