@@ -44,7 +44,7 @@ The context of an `eval` is built from where the command runs: `level` and `posi
 | `/heddle merge <item a> <item b>` | `joined: <patch>`, or `refused: <component>: <reason>` | 2 joined, 1 refused |
 | `/heddle made <process> with <item>` | posts a made notice with the item as its one output; the outputs after the listeners | the outputs' item count |
 | `/heddle sync` | the sync channels and the last round sent | the number of channels |
-| `/heddle holds` | every [chunk hold](chunk-holds.md) in line order, held or frozen and by which cap, and how many chunks they keep | how many are held |
+| `/heddle holds` | the first 40 [chunk holds](chunk-holds.md) in line order, held or frozen and by which cap, and how many chunks tick for all of them | how many are held |
 | `/heddle medium emit <fluid> <amount> [simulate]` | offers `<amount>` mB of the fluid to the [medium](medium.md) at the source's position: `accepted <a>, vented <v>` and the engine | `a` (0 on error) |
 | `/heddle medium read` | the stacks at the source's position, and `stored` or `default` | their total amount |
 | `/heddle medium simulating` | `yes` or `no` | 1 or 0 |

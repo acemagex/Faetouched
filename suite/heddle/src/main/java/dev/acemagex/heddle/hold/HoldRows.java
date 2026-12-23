@@ -57,6 +57,7 @@ public final class HoldRows implements HoldListener {
     private final IntSupplier perPlayer;
     private final Deque<Step> steps = new ArrayDeque<>();
     private final List<HoldView> thawed = new ArrayList<>();
+    private final List<HoldView> frozen = new ArrayList<>();
     private final List<HoldView> dropped = new ArrayList<>();
     /** The chunks whose unloading ends the row. */
     private final List<ChunkPos> used = new ArrayList<>();
@@ -97,6 +98,7 @@ public final class HoldRows implements HoldListener {
         steps.clear();
         used.clear();
         thawed.clear();
+        frozen.clear();
         if (!name.equals("hold-restart-after")) dropped.clear();
         what.run();
         return 1;
@@ -122,7 +124,7 @@ public final class HoldRows implements HoldListener {
         // dry farmland turns to dirt by a random tick alone; a layer of 256 gets one about every five ticks
         steps.add(new Step("no random tick reached the held place", 1200, () -> dried(at)));
         steps.add(new Step("no random tick reached the held margin", 1200, () -> dried(beside)));
-        steps.add(new Step("a chunk of the held place is not ticking", 1, () -> {
+        steps.add(new Step("a chunk of the held place is not ticking", LOAD_TICKS, () -> {
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (!ticking(TICKS_AT + x, z)) return false;
             holds.release(SERVICE, level, at);
             return true;
@@ -130,13 +132,19 @@ public final class HoldRows implements HoldListener {
         steps.add(new Step("the place stayed loaded after its hold was released", UNLOAD_TICKS, () -> present(TICKS_AT, 1) == 0));
     }
 
-    /** The place past a player's cap is frozen and not kept loaded; it is held, and told so, once another is released. */
+    /**
+     * The place past a player's cap is frozen and not kept loaded, and its clock stands still; it is held, and told so,
+     * once another is released, and frozen again, and told so, once a place before it becomes that player's.
+     */
     private void cap() {
         final int cap = perPlayer.getAsInt();
-        line(CAP_AT, cap + 1);
+        line(CAP_AT, cap + 2);
+        final BlockPos first = block(CAP_AT);
         final BlockPos last = block(CAP_AT + cap * APART);
+        final BlockPos nobodys = block(CAP_AT + (cap + 1) * APART);
+        final long[] clocks = new long[2];
         steps.add(new Step("the places within the cap were not all held at once, or the one past it was", 1, () -> {
-            boolean right = true;
+            boolean right = holds.request(new HoldRequest(SERVICE, level, nobodys, 0)).held();
             for (int i = 0; i <= cap; i++) {
                 final HoldView v = holds.request(new HoldRequest(SERVICE, level, block(CAP_AT + i * APART), 0, Optional.of(SOMEBODY)));
                 right &= i < cap ? v.held() : !v.held() && v.limit() == HoldLimit.PLAYER && v.why().isPresent();
@@ -148,13 +156,23 @@ public final class HoldRows implements HoldListener {
             return true;
         }));
         steps.add(new Step("the frozen place stayed loaded", UNLOAD_TICKS, () -> !here(new ChunkPos(last))));
-        steps.add(new Step("the frozen place was told of room before there was any", 1, () -> {
-            final boolean quiet = thawed.isEmpty();
-            holds.release(SERVICE, level, block(CAP_AT));
+        steps.add(new Step("a clock could not be read", 1, () -> {
+            clocks[0] = time(first);
+            clocks[1] = time(last);
+            return true;
+        }));
+        steps.add(new Step("the held place's clock stood still with nobody near, or the frozen one's ran", 42,
+                () -> ++still > 40 && time(first) >= clocks[0] + 40 && time(last) == clocks[1]));
+        steps.add(new Step("a place was told of a change before there was any", 1, () -> {
+            final boolean quiet = thawed.isEmpty() && frozen.isEmpty();
+            holds.release(SERVICE, level, first);
             return quiet;
         }));
         steps.add(new Step("the frozen place was not held and told once there was room", 5, () -> thawed.size() == 1 && thawed.get(0).at().equals(last) && thawed.get(0).held()));
         steps.add(new Step("the thawed place did not load and tick", LOAD_TICKS, () -> ticking(CAP_AT + cap * APART, 0)));
+        steps.add(new Step("a place before the others was not held for its new player", 1,
+                () -> holds.request(new HoldRequest(SERVICE, level, nobodys, 0, Optional.of(SOMEBODY))).held()));
+        steps.add(new Step("the place that lost its room was not told", 5, () -> frozen.size() == 1 && frozen.get(0).at().equals(last) && !frozen.get(0).held()));
     }
 
     /** A margin chunk is not forced while the land around it is new, and is once somebody has made that land. */
@@ -182,30 +200,43 @@ public final class HoldRows implements HoldListener {
         steps.add(new Step("the margin was not held once the land was there", LOAD_TICKS, () -> ticking(NEW_LAND_AT + 1, 1) && ticking(NEW_LAND_AT - 1, -1)));
     }
 
-    /** Fills one player's cap and one more, and leaves them for the next start. */
+    /**
+     * Fills one player's cap and one more, and leaves them for the next start, with a ticket that has no hold behind it.
+     * The server is stopped right after this row, so it ends only once nothing is being made or unloaded any more.
+     */
     private void beforeRestart() {
         keep = true;
         final int cap = perPlayer.getAsInt();
-        line(RESTART_AT, cap + 1);
+        final int stray = RESTART_AT + (cap + 1) * APART;
+        line(RESTART_AT, cap + 2);
         steps.add(new Step("the holds were not made", 1, () -> {
             for (int i = 0; i <= cap; i++) holds.request(new HoldRequest(SERVICE, level, block(RESTART_AT + i * APART), 0, Optional.of(SOMEBODY)));
+            holds.strayTicket(level, new ChunkPos(stray, 0));
             return holds.get(SERVICE, level, block(RESTART_AT + cap * APART)).map(v -> !v.held()).orElse(false);
         }));
         steps.add(new Step("the held places are not all ticking", LOAD_TICKS, () -> {
             for (int i = 0; i < cap; i++) if (!ticking(RESTART_AT + i * APART, 0)) return false;
-            return true;
+            return ticking(stray, 0);
+        }));
+        steps.add(new Step("the land around the held places was not finished, or the frozen one stayed loaded", 4 * LOAD_TICKS, () -> {
+            boolean quiet = whole(stray) && !here(new ChunkPos(RESTART_AT + cap * APART, 0));
+            for (int i = 0; i < cap; i++) quiet &= whole(RESTART_AT + i * APART);
+            still = quiet ? still + 1 : 0;
+            return still > SETTLE_TICKS;
         }));
     }
 
     /**
      * After the restart: the held places load by themselves and stay held, since each was asked for again when its chunk
-     * loaded, except the second, which nobody asks for: it is dropped, and the frozen one takes its room.
+     * loaded, except the second, which nobody asks for: it is dropped, and the frozen one takes its room. The ticket with
+     * no hold behind it is gone.
      */
     private void afterRestart() {
         final int cap = perPlayer.getAsInt();
         final BlockPos forgotten = block(RESTART_AT + APART);
         final BlockPos frozen = block(RESTART_AT + cap * APART);
-        for (int i = 0; i <= cap; i++) used.add(new ChunkPos(RESTART_AT + i * APART, 0));
+        final ChunkPos stray = new ChunkPos(RESTART_AT + (cap + 1) * APART, 0);
+        for (int i = 0; i <= cap + 1; i++) used.add(new ChunkPos(RESTART_AT + i * APART, 0));
         steps.add(new Step("the hold nobody asked for again was not dropped", LOAD_TICKS + ChunkHoldsImpl.CONFIRM_TICKS,
                 () -> dropped.size() == 1 && dropped.get(0).at().equals(forgotten) && dropped.get(0).held()));
         steps.add(new Step("the frozen hold did not take its room", 5, () -> holds.get(SERVICE, level, frozen).map(HoldView::held).orElse(false)));
@@ -216,6 +247,7 @@ public final class HoldRows implements HoldListener {
             return true;
         }));
         steps.add(new Step("another hold was dropped", ChunkHoldsImpl.CONFIRM_TICKS + 41, () -> dropped.size() == 1 && ++still > ChunkHoldsImpl.CONFIRM_TICKS + 40));
+        steps.add(new Step("a chunk no hold wants was forced again by the restart", 1, () -> !here(stray)));
     }
 
     // ---------- as a block entity would ----------
@@ -232,6 +264,11 @@ public final class HoldRows implements HoldListener {
     @Override
     public void thawed(final ServerLevel at, final HoldView hold) {
         thawed.add(hold);
+    }
+
+    @Override
+    public void frozen(final ServerLevel at, final HoldView hold) {
+        frozen.add(hold);
     }
 
     @Override
@@ -281,6 +318,15 @@ public final class HoldRows implements HoldListener {
 
     private boolean ticking(final int x, final int z) {
         return here(new ChunkPos(x, z)) && level.shouldTickBlocksAt(ChunkPos.asLong(x, z)) && level.getChunkSource().isPositionTicking(ChunkPos.asLong(x, z));
+    }
+
+    private long time(final BlockPos at) {
+        return holds.get(SERVICE, level, at).orElseThrow().time();
+    }
+
+    /** Whether a ticking chunk and the two rings the game keeps around it are all there. */
+    private boolean whole(final int cx) {
+        return present(cx, HoldPlan.RINGS) == 25;
     }
 
     private int present(final int cx, final int around) {

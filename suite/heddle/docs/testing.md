@@ -20,7 +20,7 @@ Heddle is verified across four layers without requiring a full modpack install f
 Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. Seventy-seven test classes cover every pure subsystem without starting Minecraft:
 
 - **Rules & registries:** Context subjects, random seeds, vanilla predicates/loot bridge, late binding, reserved keys, `answersOnClient` default safety, mergers with rational remainders, `DataFormat`.
-- **Services & arbitration:** `Activities` exclusivity/priorities/player clock, `InputClaims` band resolution, `PlayerData`, `Targets` flood fills and unloaded-chunk safety, `ZoneWatches` disturbance causes and non-chunk-loading reads, `ChunkHolds` line, caps, time and save (`HoldBookTest`) and which chunks they keep (`HoldPlanTest`), `Describers`, `Worn`.
+- **Services & arbitration:** `Activities` exclusivity/priorities/player clock, `InputClaims` band resolution, `PlayerData`, `Targets` flood fills and unloaded-chunk safety, `ZoneWatches` disturbance causes and non-chunk-loading reads, `ChunkHolds` line, caps, clocks and save (`HoldBookTest`) and which chunks they keep (`HoldPlanTest`), `Describers`, `Worn`.
 - **Timed input & calibration:** `BeatClockTest`, `BeatCueTest`, `BeatLedgerTest`, `TimingReadoutTest`, `CalibrationTest`.
 - **Scenes, picking & carving:** Scene size caps, props/drawings/darken-grain layer sorting, pick ray hit tests (`Boxes`, `Cells`, `Faces`), `CellGrid` snapshot/change codecs, `CellReplay` validation, `CellShapes` exact collision, `CarveCubeTest`, `PlaneChipTest`, `FaceOutline` edge visibility, and first-load `ClientConfigTest`.
 
@@ -37,7 +37,7 @@ All JUnit tests run in `build/test-run` and avoid triggering `BuiltInRegistries`
 
 - `node tools/suite.js server --bare` boots NeoForge with Heddle alone (verifying zero client-class loading and optional KubeJS/Photon/GeckoLib/Curios absence).
 - `suite/heddle/testing/behaviours.json`, `world.json`, and `world-faults.json` define server-tick watched rows (such as chip replay, zone watches, and non-chunk-loading reads) paired with code faults verified by `node tools/suite.js world-faults --mod heddle`.
-- The chunk holds' restart test needs a second start on the same world: `hold-restart-before` ends `world.json`, and `world-again.json` holds `hold-restart-after`. Run both with `node tools/headless-test.js run --bare --jvm-prop heddle.test=true --extra-mod <heddle jar> --commands suite/heddle/testing/world.json --then suite/heddle/testing/world-again.json`. Neither has a mark or a world fault, since the fault run starts each world once.
+- The chunk holds' restart test needs a second start on the same world: `hold-restart-before` ends `world.json`, and `world-again.json` holds `hold-restart-after`. Run both with `node tools/headless-test.js run --bare --jvm-prop heddle.test=true --extra-mod <heddle jar> --commands suite/heddle/testing/world.json --then suite/heddle/testing/world-again.json`. Neither has a mark or a world fault, since the fault run starts each world once. Three faults, each put into a copy by hand and each caught by that pair: the saved tickets are not thrown away, a hold nobody asks for again is kept, and a frozen hold is read as held.
 
 ## 4. In-Game Test Switch
 

@@ -19,28 +19,29 @@ A mod asks Heddle to keep a place loaded and ticking with nobody near, because s
 
 ```java
 // in RegisterHeddleEvent: one service per kind of place, in your own namespace
-event.chunkHolds(VATS, new HoldListener() {
-    @Override public void frozen(ServerLevel level, HoldView hold) {
-        vatIfLoaded(level, hold.at()).ifPresent(v -> v.workOut(hold));   // it may unload from the next tick on
-    }
-});
+event.chunkHolds(VATS, new HoldListener() { });      // override what you want to be told of
 
 // in the block entity
+void start(ServerLevel s) {
+    running = true;
+    workedOut = ask(s).time();                       // the place's own clock, not the game time: see "Time"
+    setChanged();
+}
+
 @Override public void onLoad() {
     super.onLoad();
-    if (!(level instanceof ServerLevel s)) return;
-    loadedAt = s.getGameTime();
-    if (running) workOut(ask(s));                                        // after a restart too: this confirms the saved hold
+    if (running && level instanceof ServerLevel s) workOut(ask(s));      // after a restart too: this confirms the saved hold
+}
+
+// also whenever somebody looks at it or touches it
+void workOut(HoldView hold) {
+    advance(hold.elapsed(workedOut));
+    workedOut = hold.time();
+    setChanged();
 }
 
 HoldView ask(ServerLevel s) {
     return HeddleApi.chunkHolds().request(new HoldRequest(VATS, s, worldPosition, 1, owner));   // 1: one chunk of margin
-}
-
-void workOut(HoldView hold) {
-    long now = level.getGameTime();
-    advance(hold.elapsed(workedOutAt, loadedAt, now));                   // never now - workedOutAt: see "Time"
-    workedOutAt = now;
 }
 
 // when the process ends, and when the block is removed
@@ -48,7 +49,7 @@ HeddleApi.chunkHolds().release(VATS, serverLevel, worldPosition);
 ```
 
 - **One hold per service and block.** `request` answers at once: `HELD`, or `FROZEN` with `hold.why()`, a line for the player. Heddle tells players nothing itself; the mod that owns the place does. The chunks are kept from the end of that tick on.
-- **Asking again** is always allowed. It keeps the place in line and the time, and changes only the margin and the player.
+- **Asking again** is always allowed. It keeps the place in line and its clock, and changes only the margin and the player.
 - **The player** is whoever built or started it, and the hold counts under their cap. Leave it empty when nobody is known: then only the server's cap applies.
 - **`release` when the block goes,** not when its chunk unloads (`setRemoved` runs for both).
 - Every call is for the server's thread and is refused on another. An unregistered service throws.
@@ -63,41 +64,50 @@ A frozen place keeps its turn: it is held as soon as one before it is released. 
 
 | Setting | Default | Range | Meaning |
 |---|---|---|---|
-| `per_player` | 8 | 0 to 1000 | places that may count for one player |
-| `per_server` | 32 | 0 to 1000 | places on the whole server, those with no known player included |
+| `per_player` | 8 | 0 to 256 | places that may count for one player |
+| `per_server` | 32 | 0 to 256 | places on the whole server, those with no known player included |
 | `max_margin` | 1 | 0 to 4 | the most chunks kept on every side of a place, whatever its mod asks for |
 
 A place with a margin of 1 has 9 ticking chunks and keeps 49 loaded, since the game loads two more rings around a ticking chunk. All 32 places, far apart, are 288 ticking and 1,568 loaded chunks.
 
 ## Time
 
-**Held:** all of its time counts. **Frozen:** only the time its chunk is loaded counts, so a frozen place goes on while somebody is near and stops when they leave. `hold.elapsed(from, loaded, now)` is that rule. The plain difference `now - from` is wrong: a place whose turn comes while it is unloaded finds itself held when it loads, and the difference would give it all the time it was frozen.
+Each hold has a clock of its own, `hold.time()`. It runs with the game time and stands still while the place does:
 
-The three times are the level's game time: when the place last worked its time out, when its chunk was loaded this time, and now. Work the time out in `frozen` too, while the chunk is still loaded; time that was held and never worked out is lost once the place unloads frozen.
+| The place is | Its chunk is loaded | Its chunk is not loaded |
+|---|---|---|
+| held | runs | runs |
+| frozen | runs: somebody near keeps it going | stands still |
+
+**Keep the clock's reading when you work the time out, and pass it to `hold.elapsed(workedOut)` the next time.** Never subtract game times: a place whose turn comes while it is unloaded finds itself held when it loads, and the plain difference would give it all the time it was frozen.
+
+- **Nothing is lost by missing a moment.** The place may be frozen, thawed, unloaded or restarted in between, without having worked anything out or been told; the clock has counted it.
+- **A new hold counts nothing from before it was made.** A place that let its hold go, or lost it, gets no time for the gap.
+- The clock is saved with the hold. It is set at the end of each tick, so it can be a tick behind.
 
 ## What is told
 
-`HoldListener` hears, at the end of a tick, of every hold of its service that changed on its own, and never of the one a `request` or `release` was about:
+`HoldListener` hears, at the end of a tick, of every hold of its service that changed on its own, and never of the one a `request` or `release` was about, nor of a change that was undone in the same tick:
 
 | Method | When |
 |---|---|
-| `thawed` | room was found; its chunks load now if they are not loaded |
+| `thawed` | room was found; its chunks load from now on if they are not loaded |
 | `frozen` | it lost its room: a cap was lowered, or a hold before it was given to its player |
 | `dropped` | it is forgotten (below) |
 
-A listener may ask for and release holds. It must not load the place's chunk: read it with `getChunkNow`. One that throws is logged, and the others are still told.
+It is there for telling whoever is near; the time needs no attention. A listener may ask for and release holds. It must not load the place's chunk, which may be unloaded: read it with `getChunkNow`. One that throws is logged, and the others are still told.
 
 ## What a held place gets
 
 - **Ticks as if somebody were near:** random ticks, scheduled ticks, block entities and entities, also in a dimension with no player in it. Mobs do not spawn naturally there.
-- **No new land.** A margin chunk is kept only where it and the two rings around it exist already, so nothing is generated for a margin. It joins within about 10 seconds of somebody exploring there. The place's own chunk is kept if it exists.
-- **No long pauses.** At most one chunk a tick is read from disk for all holds together, the places' own chunks first.
+- **No new land for a margin.** A margin chunk is kept only where it and the two rings around it exist already. It joins within about 10 seconds of somebody exploring there. The place's own chunk is kept if it exists; should the rings around that one be missing, which they hardly are where a player built, the game makes them.
+- **No long pauses.** Heddle asks for at most one chunk a tick that is not loaded yet, each level's places before their margins. The game loads the rings around it on its own threads.
 
 ## Restarts
 
 The line is saved with the world (`data/heddle_holds.dat`), frozen ones as frozen, and the held places load by themselves after a start. Each hold must then be asked for again, as `onLoad` does above. One is **dropped** when:
 
-- its chunk has been loaded for 200 ticks and nothing asked for it: the block is gone, or no longer needs it;
+- its chunk has been loaded for 200 ticks, in a level whose blocks tick, and nothing asked for it: the block is gone, or no longer needs it;
 - its chunk is not in the world any more;
 - its service is not registered, or its dimension is gone (logged; nobody is left to tell).
 
@@ -107,4 +117,4 @@ NeoForge saves the chunk tickets as well. Heddle throws those away at each start
 
 ## Looking at it
 
-`/heddle holds` lists every hold in line order, with its state, margin, player and time in that state, and how many chunks are kept; it returns how many are held ([commands](commands.md)). The server rows are in [testing](testing.md), section 3.
+`/heddle holds` lists the first 40 holds in line order, with their state, margin, player and time in that state, and says how many chunks are ticking for all of them; it returns how many are held ([commands](commands.md)). The server rows are in [testing](testing.md), section 3.

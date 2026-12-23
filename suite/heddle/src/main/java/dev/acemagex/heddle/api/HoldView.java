@@ -13,13 +13,16 @@ import net.minecraft.world.level.Level;
  * A chunk hold as it stood when it was asked about. A plain value: ask {@link ChunkHolds#get} again for a later one.
  *
  * @param margin the chunks around the place's own that are wanted, within the server's {@code max_margin}
- * @param since  the level's game time from which the state holds; {@link #elapsed} is what to count by it
+ * @param since  the game time its state began, for show: count time by {@link #elapsed}
  * @param limit  the cap a frozen hold waits for, {@link HoldLimit#NONE} for a held one
+ * @param time   the place's own clock: it runs with the game time, and stands still while the place does, that is while it
+ *               is frozen and its chunk is not loaded
+ * @param begun  what that clock said when this hold was made
  *
  * <p>Since 0.22.0. Documentation: suite/heddle/docs/chunk-holds.md.
  */
 public record HoldView(ResourceLocation service, ResourceKey<Level> dimension, BlockPos at, int margin, Optional<UUID> player, HoldState state, long since,
-        HoldLimit limit) {
+        HoldLimit limit, long time, long begun) {
     public HoldView {
         Objects.requireNonNull(service, "service");
         Objects.requireNonNull(dimension, "dimension");
@@ -34,17 +37,14 @@ public record HoldView(ResourceLocation service, ResourceKey<Level> dimension, B
     }
 
     /**
-     * How much game time to count for the place: all of it while it is held, and while it is frozen only what passed
-     * since its chunk was loaded (somebody near keeps a frozen place going). Use this and not {@code now - from}: a
-     * place whose turn comes while it is unloaded finds itself held when it loads, and the plain difference would count
-     * the time it was frozen too.
+     * How many ticks to count for the place since it last worked its time out; keep {@link #time} for the next time.
+     * Nothing from before this hold was made is counted, so a place that let its hold go, or lost it, gets no time for
+     * the gap.
      *
-     * @param from   when the place last worked out its time
-     * @param loaded when its chunk was loaded this time (a block entity notes it in {@code onLoad})
-     * @param now    the level's game time, as both of the others
+     * @param workedOut the {@link #time} of its hold when it last did
      */
-    public long elapsed(final long from, final long loaded, final long now) {
-        return Math.max(0L, now - Math.max(from, state == HoldState.FROZEN ? loaded : Math.min(since, loaded)));
+    public long elapsed(final long workedOut) {
+        return Math.max(0L, time - Math.max(workedOut, begun));
     }
 
     /** Why it is frozen, in words for a player; empty when it is held. */

@@ -125,7 +125,10 @@ public final class HeddleCommands {
 
     // ---------- /heddle holds ----------
 
-    /** Every chunk hold in line order, and how many chunks they force; returns how many are held. */
+    /** What one chat line can carry with room to spare. */
+    private static final int HOLDS_LISTED = 40;
+
+    /** The chunk holds in line order, and how many chunks they force; returns how many are held. */
     private int holds(final CommandContext<CommandSourceStack> c) {
         final List<HoldView> all = holds.all();
         final long now = c.getSource().getServer().overworld().getGameTime();
@@ -133,12 +136,13 @@ public final class HeddleCommands {
         int held = 0;
         for (final HoldView h : all) {
             if (h.held()) held++;
+            if (lines.size() == HOLDS_LISTED) continue;
             lines.add(h.service() + " at " + h.at().toShortString() + " in " + h.dimension().location() + ", margin " + h.margin() + ": "
                     + (h.held() ? "held" : "frozen by the " + h.limit().name().toLowerCase(java.util.Locale.ROOT) + " cap") + " for " + (now - h.since()) + " ticks"
                     + h.player().map(p -> ", for player " + p).orElse(""));
         }
         return answer(c.getSource(), "holds", held + " of " + all.size() + " held, " + holds.forcedChunks() + " chunks forced"
-                + (lines.isEmpty() ? "" : "; " + String.join("; ", lines)), held);
+                + (lines.isEmpty() ? "" : "; " + String.join("; ", lines)) + (all.size() > lines.size() ? "; and " + (all.size() - lines.size()) + " more" : ""), held);
     }
 
     // ---------- /heddle medium ... ----------

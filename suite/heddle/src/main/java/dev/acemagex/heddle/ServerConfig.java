@@ -60,11 +60,11 @@ public final class ServerConfig {
         b.push("chunk_holds");
         HOLDS_PER_PLAYER = b.comment("Places kept loaded with nobody near, while something runs in them that needs it (suite/heddle/docs/chunk-holds.md):",
                 "how many may count for one player. A place past the cap is frozen while it is unloaded, and is held when its turn comes. 0: none.")
-                .defineInRange("per_player", 8, 0, 1000);
+                .defineInRange("per_player", 8, 0, 256);
         HOLDS_PER_SERVER = b.comment("How many places the whole server keeps loaded, those nobody is known to own included. 0: none.")
-                .defineInRange("per_server", 32, 0, 1000);
+                .defineInRange("per_server", 32, 0, 256);
         HOLD_MARGIN = b.comment("The most chunks kept on every side of such a place, whatever its mod asks for: 1 is nine ticking chunks a place, 2 is twenty-five.",
-                "Land that has not been explored is never generated for it.").defineInRange("max_margin", 1, 0, dev.acemagex.heddle.api.ChunkHolds.MOST_MARGIN);
+                "No land is generated for it: a chunk joins once it and the two rings around it exist.").defineInRange("max_margin", 1, 0, dev.acemagex.heddle.api.ChunkHolds.MOST_MARGIN);
         b.pop();
         b.push("debug");
         ALLOW_FAKE_PLAYERS = b.comment("For tests only: let a machine's stand-in player (a FakePlayer) begin activities, which the arbiter otherwise always refuses.",

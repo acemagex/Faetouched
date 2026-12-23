@@ -6,20 +6,19 @@ import net.minecraft.server.level.ServerLevel;
  * Told when a hold of the service it was registered with changes on its own: never of the hold a
  * {@link ChunkHolds#request} or {@link ChunkHolds#release} was about (its caller knows), but of every other one it changed. Implemented by mods.
  * Server thread, at the end of a server tick. The place's chunk may be unloaded: read it with {@code getChunkNow}, never
- * load it for this. Every method has an empty default. A listener that throws is logged and the others are still told.
+ * load it for this. No time is lost by doing nothing here: the hold's own clock keeps it ({@link HoldView#elapsed}). Every method has an empty default. A listener that throws is logged and the others are still told.
  *
  * <p>Since 0.22.0. Documentation: suite/heddle/docs/chunk-holds.md.
  */
 public interface HoldListener {
 
-    /** Room was found: its chunks load now, if they are not. Its time is {@link HoldView#elapsed}. */
+    /** Room was found: its chunks load from now on, if they are not. */
     default void thawed(final ServerLevel level, final HoldView hold) {
     }
 
     /**
      * It lost its room, because a cap was lowered or a hold before it was given to its player ({@code hold.why()} says
-     * which cap). Its chunks may unload from the next tick on, so work its time out now if its chunk is loaded, and tell
-     * whoever is there.
+     * which cap), and stops once its chunk unloads. Tell whoever is there.
      */
     default void frozen(final ServerLevel level, final HoldView hold) {
     }

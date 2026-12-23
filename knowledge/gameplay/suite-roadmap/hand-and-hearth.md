@@ -31,7 +31,7 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
 - **Gas-coupled site modes (built against [Effluvia](effluvia.md)):**
   - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).
   - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
-  - `frozen`: past the cap (8 places a player and 32 a server by default, placeholders in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
+  - `frozen`: past the server's cap (`[chunk_holds]` in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
 - **Four generic host block kinds:**
   1. **Layered stack:** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
   2. **Slotted surface:** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).

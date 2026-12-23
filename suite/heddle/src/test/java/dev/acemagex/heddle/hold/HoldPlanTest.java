@@ -27,7 +27,7 @@ class HoldPlanTest {
     private static HoldView hold(final int chunkX, final int chunkZ, final int margin, final HoldState state) {
         return new HoldView(ResourceLocation.fromNamespaceAndPath("vats", "retting"),
                 ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld")), new BlockPos(chunkX * 16 + 15, 64, chunkZ * 16), margin,
-                Optional.empty(), state, 0, state == HoldState.HELD ? HoldLimit.NONE : HoldLimit.SERVER);
+                Optional.empty(), state, 0, state == HoldState.HELD ? HoldLimit.NONE : HoldLimit.SERVER, 0, 0);
     }
 
     private static LongSet square(final int cx, final int cz, final int around) {
@@ -96,12 +96,14 @@ class HoldPlanTest {
         assertFalse(explored.exists(7));
         assertFalse(explored.exists(7));
         assertFalse(explored.absent(7), "not known yet");
+        assertTrue(explored.unsure());
         assertEquals(List.of(7L), asked);
         replies.get(0).complete(true);
         assertFalse(explored.exists(7), "answers are taken in the tick");
         assertTrue(explored.tick(1));
         assertTrue(explored.exists(7));
         assertFalse(explored.tick(2), "no more answers");
+        assertFalse(explored.unsure());
         assertEquals(1, asked.size());
     }
 
@@ -147,5 +149,6 @@ class HoldPlanTest {
         explored.tick(1);
         assertTrue(explored.exists(7));
         assertFalse(explored.absent(7));
+        assertFalse(explored.unsure());
     }
 }

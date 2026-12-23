@@ -74,7 +74,7 @@
         { "cmd": "/heddle merge <item a> <item b>", "does": "Joins two stacks' components through Heddle's mergers: joined or refused.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle made <process> with <item>", "does": "Posts a made notice with the item as its one output, and shows the outputs after the listeners.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle sync", "does": "The sync channels and the last round sent.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/heddle holds", "does": "Every place kept loaded with nobody near, in line order: held or frozen, by which cap, and how many chunks they keep.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle holds", "does": "The places kept loaded with nobody near, the first 40 in line order: held or frozen, by which cap, and how many chunks tick for all of them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle medium emit <fluid> <amount> [simulate]", "does": "Offers a fluid to the medium at the command's position.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle medium read|simulating|engine", "does": "The stacks at the position, whether it simulates, and which engine answers.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle describe", "does": "Prints the described lines of the item in your main hand.", "side": "client", "op": 0, "use": "check" },

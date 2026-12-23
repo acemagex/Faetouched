@@ -4,7 +4,7 @@
   "heddle.target.too_large": "Too large to work at once (more than %s blocks)",
   "heddle.target.unloaded": "Move closer: part of it is not loaded",
   "heddle.target.zone_too_large": "Too large: at most %s by %s by %s",
-  "heddle.hold.frozen.player": "This stops while nobody is near: you already have as many places running unattended as one player may",
+  "heddle.hold.frozen.player": "This stops while nobody is near: its player already has as many places running unattended as one player may",
   "heddle.hold.frozen.server": "This stops while nobody is near: the server already has as many places running unattended as it allows",
   "heddle.rule.unknown_type": "No %s type %s is registered",
   "heddle.rule.no_subject": "No subject named %s",

@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
  * out. Holds are saved. After a restart each must be asked for again once its chunk has loaded (a block entity does it
  * in {@code onLoad}), or it is dropped.
  *
+ * <p>Each hold has a clock of its own ({@link HoldView#time}), which stands still while the place does. Count time by it.
+ *
  * <p>A place that only needs elapsed time (drying, cooling) needs no hold: work it out when it loads.
  *
  * <p>Since 0.22.0. Provisional until its first user ships. Documentation: suite/heddle/docs/chunk-holds.md.

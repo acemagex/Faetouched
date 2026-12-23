@@ -51,7 +51,7 @@ final class Explored {
         boolean any = false;
         for (Answer a = answers.poll(); a != null; a = answers.poll()) {
             any = true;
-            if (a.full().orElse(false)) {
+            if (a.full().orElse(false) || full.contains(a.chunk())) {
                 found(a.chunk());
                 continue;
             }
@@ -79,6 +79,11 @@ final class Explored {
     /** Whether the save was read and does not hold it: false while the answer is out, and when the save could not be read. */
     boolean absent(final long chunk) {
         return !exists(chunk) && nowhere.contains(chunk);
+    }
+
+    /** Whether some chunk that was asked about is not known to exist, so asking again later may give another answer. */
+    boolean unsure() {
+        return !again.isEmpty();
     }
 
     private void found(final long chunk) {

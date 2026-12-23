@@ -53,7 +53,7 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle merge <item a> <item b>` | Joins two stacks' components through Heddle's mergers: joined or refused. | op 2 |
 | `/heddle made <process> with <item>` | Posts a made notice with the item as its one output, and shows the outputs after the listeners. | op 2 |
 | `/heddle sync` | The sync channels and the last round sent. | op 2 |
-| `/heddle holds` | Every place kept loaded with nobody near, in line order: held or frozen, by which cap, and how many chunks they keep. | op 2 |
+| `/heddle holds` | The places kept loaded with nobody near, the first 40 in line order: held or frozen, by which cap, and how many chunks tick for all of them. | op 2 |
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
