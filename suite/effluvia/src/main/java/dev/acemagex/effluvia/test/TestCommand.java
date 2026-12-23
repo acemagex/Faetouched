@@ -1,0 +1,96 @@
+package dev.acemagex.effluvia.test;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.logging.LogUtils;
+import dev.acemagex.effluvia.cloud.WakeSink;
+import dev.acemagex.effluvia.cloud.Wakes;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import org.slf4j.Logger;
+
+/**
+ * {@code /effluvia test ...}: the server rows. Each prints {@code [effluvia-test] <row> ok: ...} or
+ * {@code [effluvia-test] <row> FAIL: ...}, which the lists in suite/effluvia/testing/ wait for.
+ */
+final class TestCommand {
+
+    private static final Logger LOG = LogUtils.getLogger();
+
+    /** Work that goes on over several ticks: true once it is finished. */
+    private final List<Predicate<MinecraftServer>> running = new ArrayList<>();
+
+    void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("effluvia").requires(s -> s.hasPermission(2)).then(Commands.literal("test")
+                .then(Commands.literal("cloud").executes(c -> row("cloud", c.getSource(), CloudRows::cloud)))
+                .then(Commands.literal("wakes").executes(c -> row("wakes", c.getSource(), CloudRows::wakes)))
+                .then(Commands.literal("liquid").executes(c -> row("liquid", c.getSource(), CloudRows::liquid)))
+                .then(Commands.literal("blast").executes(c -> row("blast", c.getSource(), CloudRows::blast)))
+                .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
+                .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),
+                        s -> CostRows.moves(s, BuiltInRegistries.BLOCK.get(ResourceLocationArgument.getId(c, "block")))))))
+                .then(Commands.literal("tablecost").executes(c -> row("tablecost", c.getSource(), CostRows::tables)))
+                .then(Commands.literal("save").executes(c -> start(new SaveRow())))
+                .then(Commands.literal("reload").executes(c -> row("reload", c.getSource(), SaveRow::afterRestart)))));
+    }
+
+    /** A row's check: what it saw, or an exception whose message says what is wrong. */
+    interface Check {
+        String run(MinecraftServer server);
+    }
+
+    private int row(final String name, final CommandSourceStack source, final Check check) {
+        CloudRows.hold(source.getServer().overworld());
+        running.add(new Predicate<>() {
+            private int waited;
+
+            @Override
+            public boolean test(final MinecraftServer server) {
+                if (!CloudRows.ready(server.overworld()) && waited++ < 600) {
+                    return false;
+                }
+                say(name, check, server);
+                return true;
+            }
+        });
+        return 1;
+    }
+
+    private int start(final Predicate<MinecraftServer> work) {
+        running.add(work);
+        return 1;
+    }
+
+    static void say(final String name, final Check check, final MinecraftServer server) {
+        try {
+            LOG.info("[effluvia-test] {} ok: {}", name, check.run(server));
+        } catch (final RuntimeException e) {
+            LOG.error("[effluvia-test] {} FAIL: {}", name, e.getMessage(), e);
+        } finally {
+            Wakes.sink(WakeSink.NONE);
+        }
+    }
+
+    static void require(final boolean good, final String otherwise) {
+        if (!good) {
+            throw new IllegalStateException(otherwise);
+        }
+    }
+
+    void tick(final MinecraftServer server) {
+        for (final Predicate<MinecraftServer> work : List.copyOf(running)) {
+            if (work.test(server)) {
+                running.remove(work);
+            }
+        }
+    }
+
+    void stopped() {
+        running.clear();
+    }
+}

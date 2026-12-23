@@ -75,7 +75,7 @@ The general rules are Helve's ([Send](library.md#sending)). In the workshop:
 |---|---|
 | No stand with a staff is in reach | No arrow is shown |
 | The staff already holds that spell | "S1 is already on this staff" |
-| Every face is full | "No empty face. Sneak and click to choose one to replace" |
+| Every face is full | "No empty face. Left click to choose one to replace" |
 | Somebody's stint has the stand | "Somebody is working there" |
 | The stand changed since you looked | "It changed. Look again" |
 
