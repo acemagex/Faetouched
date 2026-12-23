@@ -427,9 +427,9 @@ class DataReaderTest {
 
     @Test
     void aResistanceDisplayNamesAnElementAndAnOutcome() {
-        final DataReader.Result r = slicePlus("resistance_display", "cantrip_test:rd", "{\"format\":1,\"element\":\"cantrip:fire\",\"show\":{\"type\":\"test:anything\"}}");
+        final DataReader.Result r = slicePlus("resistance_display", "cantrip_test:rd", "{\"format\":1,\"element\":\"cantrip:ice\",\"show\":{\"type\":\"test:anything\"}}");
         assertEquals(List.of(), r.log());
-        assertEquals(1, r.definitions().resistanceDisplays().size());
+        assertEquals(2, r.definitions().resistanceDisplays().size(), "the slice's own is Fire's");
         assertTrue(refusal(slicePlus("resistance_display", "cantrip_test:rd", "{\"format\":1,\"element\":\"cantrip:wind\",\"show\":{\"type\":\"test:anything\"}}"),
                 "refused resistance_display cantrip_test:rd: ").contains("no such file"));
     }

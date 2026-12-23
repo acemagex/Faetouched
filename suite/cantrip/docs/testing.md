@@ -18,11 +18,11 @@ Cantrip's pure rules engine, enemy break system, playable casting core, and LDLi
 
 ## 1. Plain JUnit & Balance Oracle Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Twenty test classes verify:
+Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Twenty-one test classes verify:
 
 - **Data loaders & forms:** `DataReaderTest`, `EnemyDataTest`, `FormsTest`, `CodexTest` (all 21 data kinds, transitive refusal on broken references).
 - **What a pack writes & what a player reads:** `MakeSettingsTest` (the settings of the five making outcomes), `LangTest` (every text the code asks for is in `en_us.json`).
-- **Rules engine & enemy rules:** `EngineRulesTest`, `EnemyRulesTest`, `PlayableRulesTest`, `HeldSpellTest`, `HeldCountTest`, `HandCountTest`, `KeepingTest`, `KeptPressesTest`.
+- **Rules engine & enemy rules:** `EngineRulesTest`, `EnemyRulesTest`, `PlayableRulesTest`, `HeldSpellTest`, `HeldCountTest`, `HandCountTest`, `KeepingTest`, `ShownTest` (which resistance displays run, and when), `KeptPressesTest`.
 - **Balance & ceiling verification:** `SliceFiguresTest` and `RandomLoadoutTest` simulate 2,000+ seeded staves over the built-in vertical slice and enforce deterministic oracle outputs, runaway ceilings, CC clarity limits, and 10 negative controls (see [slice-and-roadmap.md](slice-and-roadmap.md)).
 
 ## 2. Mutants, Schemas & Balance Audits
@@ -33,7 +33,7 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 
 ## 3. Bare Dedicated Server & Rule 8 World Faults
 
-- `node tools/suite.js server --bare` boots NeoForge with Heddle, LDLib2, and Cantrip alone (confirming LDLib2 client screens never load server-side).
+- `node tools/suite.js server --bare` boots NeoForge with Heddle, LDLib2, and Cantrip alone (confirming LDLib2 client screens never load server-side). Add `--extra-mod <Jade's jar>` to load its plugin too.
 - `suite/cantrip/testing/` (`behaviours.json`, `world.json`, `world-again.json`, `world-curios.json`, `world-faults.json`) drives bare-server rows watched over ticks; verify with `node tools/suite.js world-faults --mod cantrip`.
 
 ## 4. Built-In Test Slice Switch

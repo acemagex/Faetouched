@@ -4,7 +4,8 @@
 // hit, its effect, weapon hits, whose kill it was, creatures' own budget, the display. Of the staff: the pair's tags, the frame and the wood, curios joined, a source in its own chain,
 // once a cast, admission before a cooldown, the minion's mark, a match's fields, the one rounding, the hit limit for each
 // player, clarity, who a piece reaches, aims and peace, the chain, up_to and max_active, the loader's reports, a dropped
-// action told. Of making (MAG-1): what its outcomes may be written with, and that every text has its words. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
+// action told. Of making (MAG-1): what its outcomes may be written with, and that every text has its words. Of what shows a creature (MAG-3, "V "): its own resistance, when it is
+// shown, and what is kept of it. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
 // test class the mutant names. The clean copy runs first and must pass. One copy of suite/ serves them all, each
 // mutant's file put back after it (tools/trellis-mutants.js copies per mutant).
 //
@@ -27,6 +28,30 @@ const E = 'cantrip/src/main/java/dev/acemagex/cantrip/engine/';
 const D = 'cantrip/src/main/java/dev/acemagex/cantrip/data/';
 
 const MUTANTS = [
+  { name: 'V an old number stays when the files take it away', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: 'if (value != was || afresh',
+    to: 'if (afresh', expect: 'ShownTest' },
+  { name: 'V a player comes with an old number', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: '(all || value != 0)',
+    to: '(value != 0)', expect: 'ShownTest' },
+  { name: 'V a creature at nothing is remembered', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: 'if (value != 0) out.put(d.element(), value);',
+    to: 'out.put(d.element(), value);', expect: 'ShownTest' },
+  { name: 'V what was shown is not saved', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Keeping.java',
+    from: 'if (k.isEmpty() && !joined && shown.isEmpty()) return null;',
+    to: 'if (k.isEmpty() && !joined) return null;', expect: 'KeepingTest' },
+  { name: 'V a status is shown for good', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'creature, element, List.of(), c.isPlayer()',
+    to: 'creature, element, statusBoons(c.id()), c.isPlayer()', expect: 'EnemyRulesTest' },
+  { name: 'V a player is shown past the ceiling', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'return DamageFunction.clamp(own, s().resistanceFloor(), s().ceilingFor(!creature));',
+    to: 'return own;', expect: 'EngineRulesTest' },
+  { name: 'V a broken creature\'s meter is empty', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'x.broken() > 0 ? 100 : ',
+    to: 'x.broken() > 0 ? 0 : ', expect: 'EnemyRulesTest' },
+  { name: 'V two displays for one element', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DataReader.java',
+    from: 'claims.put(r.element().toString(), "a resistance display for "',
+    to: 'claims.put(r.id().toString(), "a resistance display for "', expect: 'EnemyDataTest' },
   { name: 'M a setting no outcome has is let through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
     from: 'if (!key.equals("type") && !key.equals(op.part) && !op.more.contains(key)) return',
     to: 'if (false) return', expect: 'MakeSettingsTest' },

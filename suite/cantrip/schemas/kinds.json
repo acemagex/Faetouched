@@ -85,8 +85,7 @@
     },
     "cantrip_resistance_display": {
       "schema": "resistance_display.schema.json",
-      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/resistance_display",
-      "packLater": true
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/resistance_display"
     }
   }
 }

@@ -701,6 +701,24 @@ public final class Battle {
         return resistance(c, element).counted();
     }
 
+    /** A creature's own resistance to an element, for what shows it for good [contract 2.11]: without its statuses, which show
+     *  themselves and end, and the same whether it is broken or not. A player's is what their staff gives, held at the
+     *  player ceiling. */
+    public int ownResistance(final Combatant c, final ResourceLocation element) {
+        final boolean creature = !heldLikeAPlayer(c);
+        final int own = Resistances.of(defs, c, creature, element, List.of(), c.isPlayer() ? staffResistance(c.id(), element) : 0, s(), host, instruments);
+        return DamageFunction.clamp(own, s().resistanceFloor(), s().ceilingFor(!creature));
+    }
+
+    /** A meter now: how full it is, in whole percent, and the ticks its creature is still broken. */
+    public record MeterNow(int fill, int broken) { }
+
+    /** A creature's meter now; empty, and never broken, for a player and a player's summon, which have none. */
+    public MeterNow meterNow(final Combatant c) {
+        final Optional<Kept.Meter> m = heldLikeAPlayer(c) ? Optional.empty() : breaks.keep(c.id(), now());
+        return m.map(x -> new MeterNow(x.broken() > 0 ? 100 : (int) (x.fill() * 100L / breakRule(c).size()), x.broken())).orElse(new MeterNow(0, 0));
+    }
+
     /** A meter in words, for a command. */
     public String meter(final Combatant c) {
         if (heldLikeAPlayer(c)) return "no meter";

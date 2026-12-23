@@ -242,6 +242,27 @@ class EnemyRulesTest {
     }
 
     @Test
+    void whatShowsACreatureForGoodLeavesItsStatusesAndItsBreakOut() {
+        final F f = new F("f10");
+        final Harness.Stand d = f.dummy("silverfish", 12);
+        final Harness.Stand s = f.h.enemy("cursed", 1000, 0, "silverfish", new Vec3(40, 0, 0));
+        f.h.battle.statuses().apply(s.id, DEFS.statuses().get(rl("fire_cut")), CastRecord.reactive(0, s.id), 0, java.util.OptionalInt.of(400));
+        assertEquals(-325, f.h.battle.resistanceNow(s, c("fire")), "a control: the status counts for a hit");
+        assertEquals(-25, f.h.battle.ownResistance(s, c("fire")), "and shows itself");
+        assertEquals(new Battle.MeterNow(0, 0), f.h.battle.meterNow(d));
+        f.cast(0);
+        assertEquals(-50, f.h.battle.resistanceNow(d, c("fire")), "a control: broken, its weakness is doubled");
+        assertEquals(-25, f.h.battle.ownResistance(d, c("fire")), "a break rewrites nothing");
+        assertEquals(new Battle.MeterNow(100, f.h.battle.keep(d.id).orElseThrow().meter().orElseThrow().broken()), f.h.battle.meterNow(d));
+        assertTrue(f.h.battle.meterNow(d).broken() > 0);
+        assertEquals(100, f.h.battle.ownResistance(f.h.enemy("bones", 20, 0, "stray", new Vec3(60, 0, 0)), c("fire")), "a Kind's immunity");
+        final Harness.Stand golem = f.h.enemy("golem", 1000, 0, "iron_golem", new Vec3(80, 0, 0));
+        f.sword(golem, 50);
+        assertEquals((int) (100L * f.fill(golem) / Breaks.size(1000, f.h.settings.breaks().share())), f.h.battle.meterNow(golem).fill(), "part of the way there");
+        assertTrue(f.h.battle.meterNow(golem).fill() > 0);
+    }
+
+    @Test
     void aKindsImmunityStandsInPlaceOfEverythingAStatusIncluded() {
         final F f = new F("f10", "i10");
         final Harness.Stand d = f.dummy("stray", 1000);

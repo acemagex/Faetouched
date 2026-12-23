@@ -473,6 +473,7 @@ public final class DataReader {
                     || among("species", (final Defs.Species s, final Map<String, String> claims) ->
                             s.entities().forEach(e -> claims.put(e.toString(), "a species of the entity type " + e)))
                     || among("break_display", (final Defs.BreakDisplay b, final Map<String, String> claims) -> claims.put("", "the pack's one break display"))
+                    || among("resistance_display", (final Defs.ResistanceDisplay r, final Map<String, String> claims) -> claims.put(r.element().toString(), "a resistance display for " + r.element()))
                     || among("pair", (final Defs.Pair p, final Map<String, String> claims) ->
                             claims.put(p.spell() + " + " + p.glyph(), "a design for spell " + p.spell() + " and glyph " + p.glyph()));
         }
