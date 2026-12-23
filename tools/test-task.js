@@ -1,5 +1,6 @@
 // Tests tools/task.js's local commands (new, status, remove) and its folder helpers in a
-// scratch repository. The gh-* commands talk to GitHub and are not run here.
+// scratch repository, and the labels gh-new and gh-remove leave, against a fake gh
+// (tools/test-task-fake-gh.js). gh-pr and gh-status are not run here.
 // Run with: node tools/test-task.js
 'use strict';
 const assert = require('assert');
@@ -98,6 +99,55 @@ try {
     assert.match(must(task(['new', 'B-920'])), /already has a worktree at .*worktrees/);
     must(task(['remove', 'B-920', '--yes']));
     assert.ok(!fs.existsSync(old) && !branchExists('B-920'));
+  });
+
+  // Runs a gh-* command against the fake gh; returns its result and the issue it leaves.
+  const stateFile = path.join(scratch, 'gh.json');
+  const ghTask = (args, issue) => {
+    fs.writeFileSync(stateFile, JSON.stringify({ state: 'OPEN', calls: [], ...issue }));
+    env.FAKE_GH_STATE = stateFile;
+    const r = run(process.execPath, ['--require', path.join(__dirname, 'test-task-fake-gh.js'), TASK, ...args], repo);
+    return { ...r, issue: JSON.parse(fs.readFileSync(stateFile, 'utf8')) };
+  };
+
+  test('gh-new leaves exactly one status label, whatever the issue had', () => {
+    const others = ['type:task', 'area:suite'];
+    const cases = [['status:needs-design'], ['status:ready'], [], ['status:in-progress'], ['status:blocked', 'status:needs-playtest', 'status:in-progress']];
+    cases.forEach((before, i) => {
+      const r = ghTask(['gh-new', String(701 + i)], { labels: [...others, ...before] });
+      must(r);
+      assert.deepStrictEqual(r.issue.labels.slice().sort(), [...others, 'status:in-progress'].sort(), `from ${before}`);
+      assert.doesNotMatch(r.out, /warning/);
+    });
+  });
+
+  test('gh-new makes the worktree but says so when the label change fails', () => {
+    const r = ghTask(['gh-new', '711'], { labels: ['status:needs-design'], failEdit: true });
+    must(r);
+    assert.ok(fs.existsSync(folder('gh-711')));
+    assert.match(r.out, /warning: .*#711.*label change refused/);
+    assert.match(r.out, /gh issue edit 711 --add-label status:in-progress --remove-label status:needs-design/);
+  });
+
+  test('gh-new changes no label when it cannot read the issue, and says so', () => {
+    const r = ghTask(['gh-new', '712'], { labels: ['status:needs-design'], failView: true });
+    must(r);
+    assert.match(r.out, /warning: .*#712/);
+    assert.deepStrictEqual(r.issue.labels, ['status:needs-design']);
+  });
+
+  test('gh-remove points out an issue left open as in-progress, and only that', () => {
+    const left = ghTask(['gh-remove', '701', '--yes'], { labels: ['status:in-progress'] });
+    must(left);
+    assert.ok(!fs.existsSync(folder('gh-701')));
+    assert.match(left.out, /#701 is still open with status:in-progress/);
+    assert.deepStrictEqual(left.issue.labels, ['status:in-progress']);
+    const closed = ghTask(['gh-remove', '702', '--yes'], { labels: ['status:in-progress'], state: 'CLOSED' });
+    assert.doesNotMatch(must(closed), /still open|warning/);
+    const moved = ghTask(['gh-remove', '703', '--yes'], { labels: ['status:needs-playtest'] });
+    assert.doesNotMatch(must(moved), /still open|warning/);
+    const unread = ghTask(['gh-remove', '704', '--yes'], { labels: [], failView: true });
+    assert.match(must(unread), /warning: .*#704/);
   });
 } finally {
   fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
