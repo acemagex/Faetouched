@@ -642,7 +642,7 @@ final class Picker implements Picks {
             if (sendFailed.add(scene)) LOG.error("Heddle: sending a pick of scene {} failed", scene, e);
         }
         final ClientPick pick = new ClientPick(scene, target, volume, button, phase, number, samples, locals);
-        scenes.live().stream().filter(x -> x.id.equals(scene)).findFirst().ifPresent(s -> listen(scene, target, l -> l.picked(pick)));
+        listen(scene, target, l -> l.picked(pick));   // whatever has become of the scene: a stroke that began must be heard to end
     }
 
     // ---------------------------------------------------------------- the outline

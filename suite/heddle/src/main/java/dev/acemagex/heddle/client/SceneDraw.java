@@ -159,7 +159,7 @@ final class SceneDraw {
         final List<Laid> laid = new ArrayList<>();
         final List<Words> words = new ArrayList<>();
         for (final SceneService.Shown s : here) {
-            s.drawProps(pose, base, (p, to) -> drawProp(mc, pose, to, frames, s, p, cam, now, propReach));
+            s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach));
             for (final Drawing d : s.drawingsNow()) {
                 if (d instanceof Drawing.Text t) {
                     guarded(pose, s, () -> words(frames, s, t, cam, reach).ifPresent(words::add));
@@ -295,7 +295,7 @@ final class SceneDraw {
             final PoseStack.Pose outside = pose.last();
             pose.pushPose();
             try {
-                s.drawProps(pose, out, (p, to) -> drawProp(mc, pose, to, frames, s, p, cam, now, propReach));
+                s.drawProps(pose, out, props(mc, pose, frames, s, cam, now, propReach));
                 for (final Drawing d : s.drawingsNow()) {
                     drawDrawing(pose, out, frames, s, d, cam, now, reach);
                     if (d instanceof Drawing.Text t) {
@@ -324,7 +324,22 @@ final class SceneDraw {
 
     // ---------------------------------------------------------------- props
 
-    /** Whether there was anything to draw. */
+    private SceneService.PropDraw props(final Minecraft mc, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam,
+                                        final double now, final double reach) {
+        return new SceneService.PropDraw() {
+            @Override
+            public boolean draw(final PropLine p, final MultiBufferSource to) {
+                return drawProp(mc, pose, to, frames, s, p, cam, now, reach);
+            }
+
+            @Override
+            public boolean geo(final PropLine p) {
+                return p.geo().flatMap(hooks::geo).isPresent();
+            }
+        };
+    }
+
+    /** Whether anything was drawn. */
     private boolean drawProp(final Minecraft mc, final PoseStack pose, final MultiBufferSource base, final ClientFrames frames, final SceneService.Shown s,
                           final PropLine p, final Vec3 cam, final double now, final double reach) {
         if (p.entity().isPresent() || p.alpha() <= 0) return false;   // a backing entity's renderer draws it; alpha 0 is picked only
@@ -349,7 +364,8 @@ final class SceneDraw {
                     pose.translate(at.pivot().x, at.pivot().y, at.pivot().z);   // a GeckoLib model's origin, its floor centre, on the anchor
                     if (geo.get().draw(pose, base, draw)) return true;
                 } catch (final RuntimeException | LinkageError e) {
-                    hooks.geoFailed(p.geo().get(), e);   // its block model is drawn instead from now on
+                    hooks.geoFailed(p.geo().get(), e);
+                    return false;   // its block model is drawn instead from the next frame on, once that has been tried
                 } finally {
                     pose.popPose();
                 }
