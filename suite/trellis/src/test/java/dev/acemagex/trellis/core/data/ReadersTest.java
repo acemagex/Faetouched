@@ -68,6 +68,22 @@ class ReadersTest {
     }
 
     @Test
+    void aSpeciesKeepsWhatItsPlantsLeave() {
+        final TrellisReaders.Files f = TestData.files();
+        f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("produce", "mypack:cap");
+        f.species().get(TestData.id("hushmoss")).getAsJsonObject().addProperty("produce", "mypack:gone");
+        final TrellisReaders.Loaded l = TrellisReaders.read(f, "mypack:cap"::equals);
+        assertEquals("mypack:cap", l.data().species(TestData.id("dewcap")).orElseThrow().produce());
+        assertEquals("", l.data().species(TestData.id("glimmerbean")).orElseThrow().produce(), "none named, none left");
+        assertEquals("", l.data().species(TestData.id("hushmoss")).orElseThrow().produce(), "the plant is kept, what it leaves is not");
+        assertEquals(List.of("species trellis_test:hushmoss: its produce mypack:gone is no item: its plants leave seeds alone"), l.warnings());
+        assertEquals(List.of(), l.refused());
+
+        f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("produce", "cap");
+        assertTrue(any(TrellisReaders.read(f).refused(), "species trellis_test:dewcap: produce must be an item's ID with its namespace"));
+    }
+
+    @Test
     void pairsAreCheckedAgainstTheSpecies() {
         final TrellisReaders.Files f = TestData.files();
         final JsonArray pairs = f.pairs().get(TestData.id("starting")).getAsJsonObject().getAsJsonArray("pairs");

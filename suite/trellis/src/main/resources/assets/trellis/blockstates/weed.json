@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "trellis:block/weed"
+      "model": "trellis:trellis/weed/placeholder/health_1"
     }
   }
 }

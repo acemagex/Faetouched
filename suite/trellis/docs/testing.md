@@ -3,7 +3,7 @@ title: "Trellis Testing & Verification"
 summary: "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/trellis/src/test/java/**
   - suite/trellis/testing/**
@@ -18,15 +18,17 @@ Trellis isolates its pure rules from Minecraft and Stint so gameplay logic, Stin
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`. Ten test classes verify:
+Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`. The test classes verify:
 
 - **Pure rules (`core.rules`):** `GeneratorTest`, `BeginTest`, `ActsTest`, `TickTest`, `CheckpointTest`, `ScriptedTest` (full multi-round garden simulations, watering/wilting, crossbreeding, pests/weeds, party unlocks).
 - **Data & world rules:** `ReadersTest` (all 6 data kinds), `WorldRulesTest` (staking verdicts and fist-only pest damage filter).
+- **What a player is told (`core.world`):** `SeedTest` (the seed book over the wire, a seed's lines, a species' name).
+- **What a player sees (`client`):** `LooksTest` (which model each plant and weed is drawn with; every block state has a model file whose textures exist; every placeholder is a model the game reads, its parents and textures with it; no two of 32 fully grown species, nor two of eight weeds, look alike). How `TileModels` bakes, colours and redraws them has no automatic test.
 - **Stint wiring & boundary:** `WiringTest` (Stint `0.9.0` `LiveMechanic` integration, checkpoint serialization, party acts) and `ArchitectureTest` (bytecode check enforcing that only `dev.acemagex.trellis.wiring` references `dev.acemagex.stint.api`).
 
 ## 2. Rule Mutants, Schemas & Rule 8 World Faults
 
-- `node tools/trellis-mutants.js` runs 29 rule mutants across pure garden logic and asserts the JUnit suite catches every one.
+- `node tools/trellis-mutants.js` runs every rule mutant listed in it and asserts the JUnit suite catches each; `--only <name prefix>` runs some.
 - `node tools/suite.js check` verifies bytecode isolation, Heddle + Stint dependency ranges, server safety, embedded `META-INF/trellis/schemas/`, and Rule 8 marks.
 - `node tools/suite-schemas.js` validates all 6 schemas (`species`, `pairs`, `pest`, `weed`, `tier`, `settings`) against doc examples in [data-formats.md](data-formats.md) and negative fixtures.
 - `node tools/suite.js world-faults --mod trellis` runs `suite/trellis/testing/` (`behaviours.json`, `garden-rows.json`, `host-commands.json`, `world-faults.json`) on a bare server, watching pest movement (`swarm`, `flee`, `flying`, `burrowing`, `speed`), `settings.party`, tier `timer`, and live-session behaviours over ticks and verifying every injected fault is caught.
@@ -35,4 +37,4 @@ Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`
 
 - `node tools/suite.js server --bare` boots NeoForge with Heddle, Stint, and Trellis alone.
 - Passing `-Dtrellis.test=true` loads the built-in placeholder datasets (`data/trellis_test/` and fast-growth `data/trellis_test_quick/`) and enables `/trellis test begin|tick|end|restart` on the standalone `WorldHost`.
-- **Client checks deferred to Segment 10+:** Custom pest/plant models, radial menu, seed picker, begin screen, and 500-plant rendering cost.
+- **Client checks deferred to Segment 10+:** The radial menu, the seed picker and the begin screen.

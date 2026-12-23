@@ -9,7 +9,8 @@ import net.minecraft.util.StringRepresentable;
 
 /**
  * How a prop moves between two poses ({@link PropMove}): the share of the way covered at a share of the time.
- * <b>Not frozen:</b> a switch over it needs a default branch. Stored as its lower-case name, sent as its ordinal.
+ * <b>Not frozen:</b> a switch over it needs a default branch. Stored as its lower-case name, sent as its ordinal. Products
+ * only, so that every machine gets the same number to the last bit (Math.pow may differ there).
  *
  * <p>Since 0.10.0.
  */
@@ -21,10 +22,14 @@ public enum Ease implements StringRepresentable {
         final double x = t < 0 ? 0 : (t > 1 ? 1 : t);
         return switch (this) {
             case LINEAR -> x;
-            case OUT_CUBIC -> 1 - Math.pow(1 - x, 3);
-            case IN_CUBIC -> x * x * x;
-            case IN_OUT_CUBIC -> x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            case OUT_CUBIC -> 1 - cube(1 - x);
+            case IN_CUBIC -> cube(x);
+            case IN_OUT_CUBIC -> x < 0.5 ? 4 * cube(x) : 1 - cube(-2 * x + 2) / 2;
         };
+    }
+
+    private static double cube(final double x) {
+        return x * x * x;
     }
 
     @Override

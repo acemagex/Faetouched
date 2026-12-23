@@ -94,6 +94,11 @@ public final class HeddleApi {
         return services().inputClaims();
     }
 
+    /** Keeping a place loaded and ticking while something runs in it, within the server's caps (since 0.22.0). Server thread. */
+    public static ChunkHolds chunkHolds() {
+        return services().chunkHolds();
+    }
+
     /**
      * Called once by Heddle itself, from its constructor. Refuses any caller outside Heddle's module and
      * {@code dev.acemagex.heddle}, and refuses a second call.
@@ -151,5 +156,7 @@ public final class HeddleApi {
         InputClaims inputClaims();
         /** Since 0.11.0. */
         Worn worn();
+        /** Since 0.22.0. */
+        ChunkHolds chunkHolds();
     }
 }
