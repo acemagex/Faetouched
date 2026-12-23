@@ -58,6 +58,17 @@ class EnemyDataTest {
     }
 
     @Test
+    void aSpeciesBehavioursReadInEitherSpellingAndNotInBoth() {
+        final DataReader.Result r = with("species", "c1", GOLEM + ",'behaviors':[{'behavior':'other:hops','color':3}]}");
+        assertEquals(List.of(), r.log());
+        final var b = r.definitions().species().get(id("c1")).behaviours().get(0);
+        assertEquals(with("species", "c1", GOLEM + ",'behaviours':[{'behaviour':'other:hops','color':3}]}").definitions().species().get(id("c1")).behaviours().get(0), b);
+        assertEquals(3, b.settings().get("color").getAsInt(), "the behaviour's own keys are left as they are");
+        refused("\"behaviours\" and \"behaviors\" are two spellings of one key", "species", "c1", GOLEM + ",'behaviors':[],'behaviours':[]}");
+        refused("\"behaviour\" and \"behavior\" are two spellings of one key", "species", "c1", GOLEM + ",'behaviours':[{'behaviour':'other:hops','behavior':'other:hops'}]}");
+    }
+
+    @Test
     void aSpeciesHoldsItsBreakItsClarityItsResistancesAndItsBehaviours() {
         final DataReader.Result r = with("species", "c1", GOLEM + ",'types':['cantrip_test:y1'],'break':{'share':10,'lockout':0},'clarity':{'cantrip:immobilize':200},"
                 + "'statuses':['cantrip_test:chill'],'behaviours':[{'behaviour':'other:hops','height':3}],'resistances':{'cantrip:holy':10,'cantrip:fire':{'type':'test:anything'}}}");
