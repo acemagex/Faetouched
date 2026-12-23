@@ -111,7 +111,7 @@ function findTarget({ sessions, procs, sessionId, pid, selfPid }) {
   if (pid != null && session.pid !== pid) return { ok: false, reason: 'session file names pid ' + session.pid + ', not ' + pid };
   const proc = byPid.get(session.pid);
   if (!isDesktopCli(proc.exe)) return { ok: false, reason: 'pid ' + session.pid + ' is not the desktop app\'s CLI (' + (proc.exe || proc.name || 'unknown') + ')' };
-  if (!isSpare(proc.cmd)) return { ok: false, reason: 'pid ' + session.pid + ' has no --await-claim: not a spare-born process' };
+  if (!isSpare(proc.cmd)) return { ok: false, spare: false, reason: 'pid ' + session.pid + ' has no --await-claim: not a spare-born process' };
   if (selfPid != null) {
     let cur = byPid.get(selfPid);
     let found = false;

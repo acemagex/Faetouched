@@ -1,70 +1,72 @@
 ---
-title: Model Routing & Review Tiers
-summary: Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, session meter, and config updates.
+title: Agents, Models & Usage Meter
+summary: The Claude Code agents in .claude/agents/, when to use each, choosing a session's model and effort, and model-router's usage meter.
 kind: guide
 status: active
 updated: 2026-12-22
 covers:
-  - .claude/routing.json
-  - .claude/routing-policy.md
-  - .claude/commit-gate.json
+  - .claude/agents/analyst.md
+  - .claude/agents/builder.md
+  - .claude/agents/researcher.md
+  - .claude/agents/reviewer.md
+  - .claude/agents/reviewer-deep.md
+  - .claude/agents/scout.md
 relates_to:
   - knowledge/decisions/0019-equal-agent-parity.md
+  - knowledge/decisions/0021-agent-files-instead-of-routing.md
   - knowledge/maintainer/antigravity-delegation.md
 ---
 
-# Model Routing & Review Tiers
+# Agents, Models & Usage Meter
 
-Documents the local Claude Code `model-router` plugin configuration (`.claude/routing.json` and `.claude/routing-policy.md`). Under [ADR 0019](../decisions/0019-equal-agent-parity.md), Claude Code and Antigravity have full functional parity on `acemagex/Faetouched` — the earlier creative-work separation ([ADR 0015](../archive/decisions/0015-creative-work-on-gemini.md)) is retired, and PR + CI is the universal merge gate.
+Claude Code reads its agents from `.claude/agents/`, one file each with an exact model, an effort and a tool list ([ADR 0021](../decisions/0021-agent-files-instead-of-routing.md)). Nothing changes a session's effort by itself: it runs at the model and effort it was given.
 
-## Default Claude Code Routes (`.claude/routing.json`)
+## The Agents (`.claude/agents/`)
 
-| Role | Model | Effort | Used For |
+| Agent | Model | Effort | Used For |
 |---|---|---|---|
-| Main session (chat / research) | Opus 5.6 | medium | Questions, git inspection, small edits |
-| Main session (plan / build / debug) | Opus 5.6 | high | Subsystem planning, multi-file edits, debugging |
-| `model-router:scout` | Haiku | low | Registry ID lookups, config searches, log summaries |
-| `model-router:researcher` | Sonnet 5.6 | medium | Mod docs, source clones, comparisons |
-| `model-router:builder` | Sonnet 5.6 | medium | Implementing an approved spec |
-| `model-router:reviewer` | By tier | By tier | Optional pre-PR diff audits against `AGENTS.md` / `CLAUDE.md` |
-| `model-router:analyst` | Opus 5.6 | xhigh (fixed) | Fresh-context spec checks, compounding numbers, second bug attempts |
-| `model-router:escalation` | Fable | high (fixed) | Opt-in only when the user explicitly requests Fable |
+| `scout` | Haiku 5.5 | low | Registry ID lookups, config searches, log summaries |
+| `researcher` | Sonnet 5.6 | medium | Mod docs, source clones, comparisons |
+| `builder` | Sonnet 5.6 | medium | Implementing an approved spec |
+| `reviewer` | Opus 5.6 | high | Optional check before a pull request |
+| `reviewer-deep` | Opus 5.6 | xhigh | The same check for risky changes |
+| `analyst` | Opus 5.6 | xhigh | Fresh-context spec checks, compounding numbers, second bug attempts |
 
-- **No automatic `max` effort:** Automatic routing caps at `xhigh` (`scalesWithChange: false`, `maxWhen.tiers: []`). `max` runs only when requested explicitly by the user.
-- **Usage never downgrades routes (`model-router 0.16.0+`):** Account utilization never lowers main effort, subagent routes, or review tiers. Only the separate 95% Antigravity overflow check (`tools/agy.js`) reads usage meters.
+- **Read-only agents:** every agent but `builder` has no Edit or Write tool. They keep a shell for `git` and the project's tools, so "never edit files" is still an instruction there, not a lock.
+- **An Agent call's own `model` or `effort` wins** over the file. Leave both out to get the values above.
+- **Changing an agent:** edit its file. Running sessions pick a change up within seconds. A session in a worktree reads that worktree's own copy.
+- **Fable and `max` effort** run only when the author names them. No agent file uses either.
 
-## Steering & Adaptation
+## When to Use Which
 
-- **Message prefixes:** `quick:` (medium), `deep:` (xhigh), `max:` (max), `fable:` (permits Fable escalation for that turn).
-- **Natural-language unlocks (`0.15.0+`):** Naming `Fable` as a whole word unlocks Fable escalation for one turn; an effort phrase (`max effort`, `maximum thinking`, `opus max`, `fable 5.2 max`, `effort: max`, not negated or questioned) raises main-session effort to `max` for one turn (subagent effort stays unchanged unless passed explicitly). Unlocks never carry into notification or scheduled turns.
-- **Commands:** `/route` (current routes/offsets), `/route stats` (decision log summary), `/route why` (last 10 route explanations), `/route worse` (bump last route up one step), `/route undo`, `/route reset`.
-- **Automatic adaptation:** Complaints at the start of a message raise effort first, then model; 5 clean turns step raised routes back down toward base (never below base). Every change logs to `.claude/routing-log.md`.
+- **Scout:** questions about IDs. It reads `reference/dumps`, which is authoritative.
+- **Analyst:** tell the author when calling it. Call it when a builder job touches many files (check the spec first), when numbers compound across the pack (Stock Demand prices, factory ratios, progression gating), or when a bug fix has already failed once. Give it only what the problem needs.
+- **Stay in the main session** for step-by-step debugging and checks that build on context already held: a fresh agent would have to rebuild it. After a failed fix, call the analyst with the evidence so far.
+- **Game errors** arrive as `[game]` context from game-watch: start from those lines and the log they name.
+- **Nested build sessions** (`start_session`) run on Opus 5.6 or Sonnet 5.6 at `high` or `xhigh`. Pass both `model` and `effort`, chosen for each session by how hard its work is, and say which and why (the author's call, 2026-12-08). A session started without a `model` inherits the planner's, Fable included.
 
-## Optional Pre-PR Review Tiers
+## Reviews Before a Pull Request
 
-GitHub Actions CI (`verify` + `gradle`) is the canonical merge gate on `main` ([Git, Branches & PRs](../guides/git-and-prs.md)). Local `model-router:reviewer` is an **optional pre-PR quality check** for large or high-risk changes:
+GitHub Actions CI is the merge gate on `main` ([Git, Branches & PRs](../guides/git-and-prs.md)). A local review is optional, worth running before the pull request of a large or risky change:
 
-| Tier | Route | Matching Paths (`.claude/routing.json`) |
-|---|---|---|
-| `light` | Sonnet medium | Bookkeeping & generated manifests (`now.md`, `log.md`, `backlog.md`, `reserve*.md`, `**/index.md`, `routing-log.md`, `reference/dumps/**`, `modlist.csv`, `mod-meta.json`, `minecraft/mods/.index/**`) |
-| `standard` | Opus high | Default (scripts, configs, guides, tools) |
-| `deep` | Opus xhigh | Claim-heavy v2 domains (`knowledge/{gameplay,vision,world,technical,decisions}/**`), `reference/research/**`, or `>= 400` changed lines |
+- **`reviewer-deep`** for claim-heavy pages (`knowledge/{gameplay,vision,world,technical,decisions}/**`), `reference/research/**`, or 400 or more changed lines. **`reviewer`** for other scripts, configs, guides and tools. Bookkeeping pages and generated files need none.
+- Name the repository path in the brief, above all for a worktree.
+- A report without a `PASS` or `FAIL` line is no review. Bundle its findings into one fix commit.
 
-- Highest tier wins; put `[deep]` or `[standard]` in a reviewer's description to raise the floor (note: router tier sizing inspects the main checkout rather than a worktree, so pass `[deep]` / `[standard]` explicitly for worktree reviews).
-- `model-router:*` subagents override custom `effort` parameters on every step; to run a custom effort, spawn a `general-purpose` subagent with the reviewer prompt.
-- **What counts as a change (`.claude/commit-gate.json`):** The router skips this file's `ignore` globs (dumps, manifests, generated injectors) when it counts changed files to size a review. The name comes from the retired commit gate; the plugin reads it under that name.
-- **A review counts only with a verdict:** Treat a report that lacks an explicit `PASS` or `FAIL` line as no review.
+## Gas Stub Control
 
-## Session Meter & Companion
+`prototypes/gases/tests/control-par.js` takes about 45 minutes in full. While iterating, run only the mutants of the area touched (`ONLY=<name prefixes>`, a few minutes, no prompt up to 40 mutants). Run it in full once, on the final text, before the commit. A full run opens a start window and waits for the author's click: launch it in the background, say it is waiting, and never get around the window. Brief agents the same way.
 
-- **Session meter ([archived ADR 0008](../archive/decisions/0008-commit-gate-and-session-meter.md)):** `/route chart [session|day|week|window]` plots measured 5-hour or 7-day account usage (dashed ground-truth line), per-agent weighted estimates, and dotted `"elsewhere"` attribution (merging `<claude-mods>` logs via `meterLogs` in the git-ignored `.claude/routing.local.json` and listing `tools/agy.js` / `ask-claude` runs from `.claude/agy-log.jsonl` without double-counting Anthropic usage).
-- **Companion avatar:** `/companion` toggles the mood avatar (sits under the meter pane when open, or above the prompt; `/companion band` hides the prompt band only).
+## Overflow to Antigravity
 
-## Updating Router Config & Code
+When the weekly or the 5-hour meter is at 95% or more (`node tools/agy.js status`), `builder`, `researcher`, `scout` and `analyst` jobs go to `node tools/agy.js run <role> <brief.md>` with the same full brief; a builder job needs `--worktree`. Reviews stay on Claude. Below 95% use the Agent tool, and never pass `--force` unless the author asked for that run. Starting a Gemini run is the author's choice. Details: [Antigravity Delegation & Guard](antigravity-delegation.md).
 
-- Edit `.claude/routing.json` or `.claude/routing-policy.md` (takes effect on the next session).
-- For plugin source changes in `<claude-mods>` (`plugins/model-router`): run `tools\claude.ps1 plugin validate` and `plugin test`, bump version, push, run `tools\update-mods.ps1`, and start a fresh session.
+## Usage Meter & Companion
+
+- **Meter:** the `model-router` plugin runs in meter-only mode, since there is no `.claude/routing.json`. `/route chart [session|day|week|window]` plots account usage and each agent's estimated share; no other `/route` command works. Its records live in the plugin's store under `~/.claude/plugins/store/`, one list per folder, and `tools/agy.js`, `tools/ask-claude.js` and `tools/histogram.js` read the newest one.
+- **Companion avatar:** `/companion` toggles the mood avatar (`/companion band` hides only the band above the prompt).
+- **Plugin code** lives in `<claude-mods>`: [Knowledge & Session Tools](knowledge-tools.md), "Updating plugins".
 
 ## Sources
 
-- Archived v1 snapshot (including 2026-11-03 routing audit and pre-ADR-0019 history): [model-routing-v1.md](../archive/maintainer/model-routing-v1.md).
+- Archived v1 snapshot: [model-routing-v1.md](../archive/maintainer/model-routing-v1.md).

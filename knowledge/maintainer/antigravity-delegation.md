@@ -3,7 +3,7 @@ title: Antigravity Delegation & Guard
 summary: Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - AGENTS.md
   - .agents/rules/antigravity.md
@@ -41,8 +41,8 @@ Antigravity (desktop app + `agy` CLI) operates as a first-class peer alongside C
 
 | Command | Purpose & Gate |
 |---|---|
-| `node tools/agy.js status` | Displays current Anthropic 5-hour / 7-day usage readings and configured routes. |
-| `node tools/agy.js run <role> <brief.md> [--worktree <dir>] [--force]` | Overflow delegation for `builder`, `researcher`, `scout`, `analyst`, or `suite-builder*` routes when either Anthropic meter is `>= 95%` (exits `4` below 95% unless `--force` is explicitly requested by the user). Write runs require a task worktree whose guard files match `main` byte-for-byte. |
+| `node tools/agy.js status` | Displays current Anthropic 5-hour / 7-day usage readings (the newest in `model-router`'s meter records) and configured routes. |
+| `node tools/agy.js run <role> <brief.md> [--worktree <dir>] [--force]` | Overflow delegation for `builder`, `researcher`, `scout`, `analyst`, or `suite-builder*` routes when either Anthropic meter is `>= 95%` (exits `4` below 95% unless `--force` is explicitly requested by the user). Each run gets its role's instructions from `.claude/agents/<role>.md`. Write runs require a task worktree whose guard files match `main` byte-for-byte. |
 | `node tools/agy.js reddit "<question>" [--model <slug>]` | Unmetered read-only Gemini 4 Neon (`medium`) web-grounded Reddit synthesis (4 sections: Answer, Signal, Gaps, Summary). In Git Bash write `r/feedthebeast` without a leading slash so MSYS does not rewrite paths; treat returned identifiers as leads to verify in source/jars. |
 | `node tools/agy.js creative <writer\|critic> <brief.md>` | Optional read-only Gemini 4 Neon (`xhigh`) drafting or critique when requested (`artist` is not wired in headless mode; use interactive Antigravity or the [Job Board](job-board.md) for MCP-driven Blockbench/Cascadeur work). |
 | `node tools/agy.js runs [<#>]` | Lists delegated `agy` and `ask-claude` runs or prints a specific run's brief, reply, guard refusals, and resume command. |
