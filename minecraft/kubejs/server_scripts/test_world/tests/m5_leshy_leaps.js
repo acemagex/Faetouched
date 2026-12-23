@@ -129,8 +129,8 @@ TEST_WORLD_TESTS['M5'] = {
           // it lands beside them, and would stop there at once: they are on from there, for it to run after
           if (c.on != null) t.cmd('tp ' + String(me.player.getGameProfile().getName()) + ' ' + (X + c.on) + ' ' + c.up + ' 16.5')
         }
-        // the ten ticks after it: how slow it gets
-        if (plan != null && f == null && after < 10) { after++; if (was != null) slow = Math.min(slow, Math.sqrt((x - was[0]) * (x - was[0]) + (z - was[1]) * (z - was[1]))) }
+        // the ten ticks after it: how slow it gets. The first without a flight still shows the flight's own last step, the end of the landing clip
+        if (plan != null && f == null && after < 10) { after++; if (after > 0) slow = Math.min(slow, Math.sqrt((x - was[0]) * (x - was[0]) + (z - was[1]) * (z - was[1]))) }
         was = [x, z]
       }, function () { return state() == 'hunt.caught' || c.stays && state() == 'leave_be' }, function (there, n) {
         data[c.name] = { ticks: n, asks: asks.slice(0, 40), order: order.join(' '), leaps: leaps, slow: slow, end: String(mob.persistentData.getString('leshy_leapt')) }
