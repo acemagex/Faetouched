@@ -45,7 +45,7 @@
 //      Heddle, which every mod requires but one marked standalone (B-214); Stint, which a system mod may require where its SUITE_MODS entry says so,
 //      B-144, and Heddle, Qualia and Knack never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
 //      Qualia), and that one only from classes under dev/acemagex/<mod>/compat/<that mod>/: any dev/acemagex/<other>/
-//      (slashes or dots) elsewhere fails. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry
+//      (slashes or dots) elsewhere fails, and so does naming one that mods.toml does not declare. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry
 //      requires (as required), its listed optional mods, and an outside mod its entry allows by the author's name
 //      (requiresOutside, B-144). Its versionRange on each suite mod it declares is one this tool reads, with a lower
 //      bound, that the workspace's version of that mod satisfies (B-144). The table itself is checked (tableProblems), and the
@@ -518,7 +518,7 @@ function inRange(range, version) {
   return true;
 }
 
-// The version-range rule (B-144): a mod's range on each suite mod it requires is a range this tool reads, with a lower
+// The version-range rule (B-144): a mod's range on each suite mod it declares is a range this tool reads, with a lower
 // bound, and the workspace's own version of that mod lies within it, so the jars built together load together. No
 // policy beyond that while the suite is 0.x (bounded ranges are the author's choice, not made).
 function rangeProblems(depId, rangeText, workspaceVersion) {
@@ -761,6 +761,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   const manifestEntry = entries.find((e) => e.name === 'META-INF/MANIFEST.MF');
   const mixinConfigs = namedMixinConfigs(tomlEntry ? tomlEntry.read().toString('utf8') : '', manifestEntry ? manifestEntry.read().toString('utf8') : '');
   for (const c of mixinConfigs) if (!names.has(c)) say(`${c}: a mixin config the jar names (mods.toml [[mixins]] or MixinConfigs) is not in the jar`);
+  let deps = [];
   if (!tomlEntry) say('no META-INF/neoforge.mods.toml');
   else {
     const t = tomlEntry.read().toString('utf8');
@@ -769,7 +770,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     if (!t.includes(`displayName="${mod.name}"`)) say(`mods.toml does not carry displayName "${mod.name}"`);
     if (!/^license\s*=\s*"[^"]+"/m.test(t)) say('mods.toml has no licence');
     if (t.includes('${')) say('mods.toml still holds an unexpanded ${...} placeholder');
-    const deps = tomlDependencies(t);
+    deps = tomlDependencies(t);
     const mayRequire = ['neoforge', 'minecraft', ...mod.requires, ...Object.keys(outside)];
     for (const d of deps) {
       if (d.modId === mod.id) continue;
@@ -792,6 +793,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   // The schemas and typings the jar carries (B-161).
   if (shipped) for (const p of shippedProblems(entries, mod, shipped)) say(p);
 
+  const undeclared = new Set();
   for (const e of entries) {
     if (e.name.endsWith('/')) continue;
     // Rule 3, entry names.
@@ -828,7 +830,11 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       for (const m of suiteMentions(t)) {
         if (m.mod === mod.id) continue;
         if (mod.requires.includes(m.mod) && m.next === 'api') continue;
-        if (isClass && optionalSuite.includes(m.mod) && m.next === 'api' && compatOf(e.name) === m.mod) continue;
+        if (isClass && optionalSuite.includes(m.mod) && m.next === 'api' && compatOf(e.name) === m.mod) {
+          // Undeclared, its version range would be checked by nobody, and an older one would fail only in the game.
+          if (!deps.some((d) => d.modId === m.mod && d.type === 'optional')) undeclared.add(m.mod);
+          continue;
+        }
         if (seen.has(m.text)) continue;
         seen.add(m.text);
         say(`${e.name}: names ${m.text}, ${apisText ? `another suite mod outside ${apisText}` : `another suite mod: ${mod.standalone ? 'a standalone mod' : 'the library'} names none`}`);
@@ -869,6 +875,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
     }
   }
+  for (const id of undeclared) say(`compat/${id}/ names ${id}'s api, and mods.toml does not declare ${id} as optional`);
   return problems;
 }
 
@@ -1013,7 +1020,7 @@ function check(opts) {
     for (const p of problems) console.error(`suite check: ${p}`);
     throw Object.assign(new Error(`${problems.length} problem(s)`), { exit: 1 });
   }
-  console.log(`suite check: OK (${jars.length} jars: the table and the layout agree, metadata, api package, no suite mod named outside the api of what it requires, no pack namespace, no client class in common code (another mod's api.client included), only declared dependencies, version ranges the workspace satisfies, mixin targets exist, every translation key in the language file, the schemas and typings in the jar as in suite/, every key and behaviour the world acts on watched and broken, source stamp)`);
+  console.log(`suite check: OK (${jars.length} jars: the table and the layout agree, metadata, api package, no suite mod named outside the api of what it requires or, from its compat package, lists as optional, no pack namespace, no client class in common code (another mod's api.client included), only declared dependencies, version ranges the workspace satisfies, mixin targets exist, every translation key in the language file, the schemas and typings in the jar as in suite/, every key and behaviour the world acts on watched and broken, source stamp)`);
   if (/All Rights Reserved/.test(readProps(path.join(ROOT, 'suite', 'gradle.properties')).mod_license || '')) console.log('suite check: note: the licence is still the placeholder "All Rights Reserved" (the author has not chosen one)');
 }
 
@@ -1134,10 +1141,10 @@ const MUTANTS = [
   { rule: '2 a Stint dependent names another system mod', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Cross', 'final class Cross {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.knack.api.KnackApi"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Cross\.class: names dev\.acemagex\.knack\.api, another suite mod outside heddle's api package and stint's api package/m },
   { rule: '2 Qualia requires Stint (not allowed for it)', mod: 'qualia', toml: '\n[[dependencies.${mod_id}]]\nmodId="stint"\ntype="required"\nversionRange="[0.1,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^qualia: mods\.toml declares a dependency on the suite mod stint: qualia may depend only on heddle, as required/m },
   { rule: '2 an outside mod required without an allowance', mod: 'knack', toml: '\n[[dependencies.${mod_id}]]\nmodId="ldlib2"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^knack: mods\.toml requires ldlib2, which is not one of its declared dependencies/m },
-  // B-155: the range is worked out from the workspace's own Stint (the next minor above it), never written as a
-  // number: a fixed [0.2,) stopped biting once Stint reached 0.2.0 (B-149). staleRangeMutants checks it before a build.
   { rule: '2 an optional suite mod named outside its compat package', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Loose', 'final class Loose {\n    static Class<?> uses() { return dev.acemagex.qualia.api.QualiaApi.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Loose\.class: names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package and stint's api package and qualia's from compat\/qualia\/$/m },
   { rule: '2 an optional suite mod named outside its api', mod: 'stintuser', add: [J('dev.acemagex.stintuser.compat.qualia', 'Core', 'final class Core {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.qualia.QualiaCore"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/compat\/qualia\/Core\.class: names dev\.acemagex\.qualia\.QualiaCore, another suite mod outside/m },
+  // B-155: the range is worked out from the workspace's own Stint (the next minor above it), never written as a
+  // number: a fixed [0.2,) stopped biting once Stint reached 0.2.0 (B-149). staleRangeMutants checks it before a build.
   { rule: '2 a version range the workspace does not satisfy', mod: 'stintuser', replace: ['templates/META-INF/neoforge.mods.toml', 'modId="stint"\ntype="required"\nversionRange="[0.1,)"', (v) => `modId="stint"\ntype="required"\nversionRange="${rangeAbove(v.stint)}"`], expect: /^stintuser: mods\.toml requires stint \[\d+\.\d+,\), which the workspace's stint \d+\.\d+\.\d+(-\S+)? does not satisfy/m },
   { rule: '4 common code names another mod\'s api.client (Stint\'s)', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Hud', 'final class Hud {\n    static Class<?> records() { return dev.acemagex.stint.api.client.ClientRecords.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Hud\.class: common code names dev\/acemagex\/stint\/api\/client\/ClientRecords, in stint's api\.client package/m },
   { rule: '4 common code names another mod\'s api.client (Heddle\'s, from Knack)', mod: 'knack', add: [J('dev.acemagex.knack', 'Cues', 'final class Cues {\n    static Class<?> cues() { return dev.acemagex.heddle.api.client.BlockCues.class; }\n}')], expect: /^knack: dev\/acemagex\/knack\/Cues\.class: common code names dev\/acemagex\/heddle\/api\/client\/BlockCues, in heddle's api\.client package/m },

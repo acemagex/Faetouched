@@ -248,12 +248,14 @@ test('rule 2: an optional suite mod\'s api is named from its own compat package 
   refused('dev/acemagex/effluvia/compat/qualia/Core', { classes: ['dev/acemagex/qualia/QualiaCore'] });
   refused('dev/acemagex/effluvia/compat/qualia/Core', { classes: ['dev/acemagex/qualia/apix/Y'] });
   // no class outside may name the compat class, and Qualia's client api stays client code
-  expectOne(check(GAS, modJar(GAS, { files: [inCompat, cls('dev/acemagex/effluvia/engine/Cells', { classes: ['dev/acemagex/effluvia/compat/qualia/Grades'] })] })), /inside a compat package, from outside it/);
-  expectOne(check(GAS, modJar(GAS, { files: [cls('dev/acemagex/effluvia/compat/qualia/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), /common code names dev\/acemagex\/qualia\/api\/client\/Lines, in qualia's api\.client package/);
-  assert.deepStrictEqual(check(GAS, modJar(GAS, { files: [cls('dev/acemagex/effluvia/compat/qualia/client/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), []);
+  expectOne(check(GAS, modJar(GAS, { tomlText: optional, files: [inCompat, cls('dev/acemagex/effluvia/engine/Cells', { classes: ['dev/acemagex/effluvia/compat/qualia/Grades'] })] })), /inside a compat package, from outside it/);
+  expectOne(check(GAS, modJar(GAS, { tomlText: optional, files: [cls('dev/acemagex/effluvia/compat/qualia/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), /common code names dev\/acemagex\/qualia\/api\/client\/Lines, in qualia's api\.client package/);
+  assert.deepStrictEqual(check(GAS, modJar(GAS, { tomlText: optional, files: [cls('dev/acemagex/effluvia/compat/qualia/client/Lines', { classes: ['dev/acemagex/qualia/api/client/Lines'] })] })), []);
   // the control: a mod whose entry does not list it may not, from the same folder either
   expectOne(check(KNACK_MOD, modJar(KNACK_MOD, { files: [cls('dev/acemagex/knack/compat/qualia/Grades', api)] })), /names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package$/);
-  // mods.toml: optional only, and with a range the workspace's Qualia satisfies
+  // mods.toml: declared by a mod that names it, optional only, and with a range the workspace's Qualia satisfies
+  assert.deepStrictEqual(check(GAS, modJar(GAS)), [], 'listed and not used yet');
+  expectOne(check(GAS, modJar(GAS, { files: [inCompat, cls('dev/acemagex/effluvia/compat/qualia/More', api)] })), /^effluvia: compat\/qualia\/ names qualia's api, and mods\.toml does not declare qualia as optional$/);
   const required = toml(GAS, ['neoforge', 'minecraft', 'heddle', 'qualia'].map((d) => dep(d)));
   expectOne(check(GAS, modJar(GAS, { tomlText: required })), /declares a dependency on the suite mod qualia: effluvia may depend only on heddle, as required, and on qualia, as optional/);
   const late = toml(GAS, [...['neoforge', 'minecraft', 'heddle'].map((d) => dep(d)), dep('qualia', 'optional').replace('[0,)', '[0.11,)')]);
