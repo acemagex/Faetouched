@@ -41,7 +41,7 @@
 - [Golems That Repeat a Stint (Assessment)](knowledge/gameplay/professions/golem-assessment.md): Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what "exactly" can mean, costs, and a proof plan.
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and...
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
-- [Vein by Ear (Sounding, Plug and Feather)](knowledge/gameplay/professions/vein-by-ear.md): Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.
+- [Vein by Ear (Sounding, Plug and Feather)](knowledge/gameplay/professions/vein-by-ear.md): Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.
 - [Contracts & Exclusive Choices](knowledge/gameplay/progression/contracts-and-choices.md): Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.
 - [Stage Gating & Progression Scope](knowledge/gameplay/progression/stage-gating.md): Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,...
 - [Stage & Quest Mechanics Reference](knowledge/gameplay/progression/stage-mechanics-reference.md): Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges.
@@ -122,7 +122,7 @@
 - [MBD2 Machine Design](knowledge/technical/mbd2/mbd2-machine-design.md): Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
 - [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
-- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.23.1), linking its canonical standalone docs under suite/heddle/docs/.
+- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.24.0), linking its canonical standalone docs under suite/heddle/docs/.
 - [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
 - [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.
@@ -139,13 +139,13 @@
 ## Custom Mod Suite Docs
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
-- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.0.1): an empty shell that loads and registers nothing yet.
+- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth and a smith's anvil.
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.6.0), the carved-staff real-time magic and enemy-break mod.
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.0.1): an empty shell that loads and registers nothing yet.
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine core and the saved gas table. Nothing runs the engine yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.1.0): tools made of parts, each wearing through named states from data.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.23.1), the shared library beneath the systems suite.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.24.0), the shared library beneath the systems suite.
 - [Helve Documentation](suite/helve/docs/index.md): Router for Helve: parts in the world that a player looks at and works by hand, with every use checked by the server.
 - [Instinct](suite/instinct/docs/index.md): Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change.
 - [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.

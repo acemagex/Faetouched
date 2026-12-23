@@ -1,0 +1,296 @@
+{
+  "commands": "world.json",
+  "jvmProps": [
+    "heddle.test=true"
+  ],
+  "faults": [
+    {
+      "name": "the air cools a piece at half the pace the file gives",
+      "key": "anneal_metal.air",
+      "row": "anneal-cools",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
+      "from": "new Metal(air.degrees(), air.slow(), blend, bands)",
+      "to": "new Metal(air.degrees(), air.slow() * 2, blend, bands)"
+    },
+    {
+      "name": "the hearth heats nothing",
+      "key": "anneal_fire.steady",
+      "row": "anneal-heats",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "fire().map(f -> f.heating(metal, piece, blaze))",
+      "to": "fire().map(f -> metal.cooling(piece.degrees()))"
+    },
+    {
+      "name": "a pull drives nothing",
+      "key": "anneal_fire.pull",
+      "row": "anneal-heats",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "blaze = fire.get().pulled(blaze, now());",
+      "to": ""
+    },
+    {
+      "name": "a press is a pull, however soon",
+      "key": "anneal_fire.stroke",
+      "row": "anneal-heats",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "fire.isEmpty() || !fire.get().ready(blaze, now())",
+      "to": "fire.isEmpty()"
+    },
+    {
+      "name": "a saved fire forgets when it was pulled",
+      "key": "anneal/heat-while-unloaded",
+      "row": "anneal-unloads",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "tag.putLong(\"pulled\", blaze.at());",
+      "to": "tag.putLong(\"pulled\", 0);"
+    },
+    {
+      "name": "four times the blows the file asks",
+      "key": "anneal_work.blows",
+      "row": "anneal-forges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
+      "from": "new Shaping(blows, chill,",
+      "to": "new Shaping(blows * 4, chill,"
+    },
+    {
+      "name": "the last blow leaves the piece as it was",
+      "key": "anneal_work.result",
+      "row": "anneal-forges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "new ItemStack(result.item(), result.count())",
+      "to": "held().copy()"
+    },
+    {
+      "name": "every press is a blow",
+      "key": "anneal/one-press-one-blow",
+      "row": "anneal-forges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "        lastBlow = now();",
+      "to": ""
+    },
+    {
+      "name": "lifting the piece off leaves the visit open",
+      "key": "anneal/lifting-ends-the-visit",
+      "row": "anneal-forges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java",
+      "from": "    protected void lifted(final ServerPlayer player, final BlockPos pos) {\n        Visits.end(player, pos);",
+      "to": "    protected void lifted(final ServerPlayer player, final BlockPos pos) {"
+    },
+    {
+      "name": "nine cracks are borne, whatever the file says",
+      "key": "anneal_work.crack",
+      "row": "anneal-cracks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
+      "from": "burn.rules(), crack.rules(), forging)",
+      "to": "burn.rules(), new Shaping.Limit(9, 3), forging)"
+    },
+    {
+      "name": "a burnt piece leaves what a broken one does",
+      "key": "anneal_work.burn",
+      "row": "anneal-burns",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "lose(reading.get().work().burntLeaves());",
+      "to": "lose(reading.get().work().brokenLeaves());"
+    },
+    {
+      "name": "a smith who leaves keeps the anvil",
+      "key": "anneal/leaving-ends-the-visit",
+      "row": "anneal-leaves",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "    public void left(final StepContext<Settings, State> ctx) {\n        over(ctx);",
+      "to": "    public void left(final StepContext<Settings, State> ctx) {"
+    },
+    {
+      "name": "leaving takes a cracked piece",
+      "key": "anneal/nothing-lost-by-leaving",
+      "row": "anneal-logs-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "    public void left(final StepContext<Settings, State> ctx) {\n",
+      "to": "    public void left(final StepContext<Settings, State> ctx) {\n        anvil(ctx).filter(a -> a.reading().filter(r -> r.now().cracks() > 0).isPresent()).ifPresent(AnvilEntity::clear);\n"
+    },
+    {
+      "name": "a refusal is said and not kept",
+      "key": "anneal/one-smith-an-anvil",
+      "row": "anneal-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "return v.passed();",
+      "to": "return true;"
+    },
+    {
+      "name": "a removed station drops its piece twice",
+      "key": "anneal/falls-once",
+      "row": "anneal-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "StationEntity.fall(level, pos, out);",
+      "to": "StationEntity.fall(level, pos, out.copy()); StationEntity.fall(level, pos, out);"
+    },
+    {
+      "name": "the pack is not asked for room",
+      "key": "anneal/stays-without-room",
+      "row": "anneal-full-pack",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "if (!Hands.room(player)) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "a visit left waiting takes the first press and gives no blow",
+      "key": "anneal/creative-leaves-no-visit",
+      "row": "anneal-creative",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/Visits.java",
+      "from": "tries < 2",
+      "to": "tries < 1"
+    },
+    {
+      "name": "a piece takes the fire's heat at half the pace the file gives",
+      "key": "anneal_fire.soak",
+      "row": "anneal-heats",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
+      "from": ").apply(i, Fire::new)), \"steady\"",
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak * 2, pull, most, fade, stroke))), \"steady\""
+    },
+    {
+      "name": "a pull lasts twice as long as the file gives",
+      "key": "anneal_fire.fade",
+      "row": "anneal-heats",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
+      "from": ").apply(i, Fire::new)), \"steady\"",
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak, pull, most, fade * 2, stroke))), \"steady\""
+    },
+    {
+      "name": "the bellows drive the fire past what the file allows",
+      "key": "anneal_fire.most",
+      "row": "anneal-bellows",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
+      "from": ").apply(i, Fire::new)), \"steady\"",
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak, pull, most * 2, fade, stroke))), \"steady\""
+    },
+    {
+      "name": "the metal burns far later than its bands say",
+      "key": "anneal_metal.bands",
+      "row": "anneal-burns",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Metal.java",
+      "from": "if (b.burns()) return b.from();",
+      "to": "if (b.burns()) return b.from() + 400;"
+    },
+    {
+      "name": "a blow takes twice the heat the file gives",
+      "key": "anneal_work.chill",
+      "row": "anneal-leaves",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
+      "from": "new Shaping(blows, chill,",
+      "to": "new Shaping(blows, chill * 2,"
+    },
+    {
+      "name": "every fault costs the whole score",
+      "key": "anneal_work.forging",
+      "row": "anneal-forges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
+      "from": "crack.rules(), forging)",
+      "to": "crack.rules(), new Shaping.Forging(1, 1, 1, 1))"
+    },
+    {
+      "name": "a burning piece is taken at the first word",
+      "key": "anneal/told-before-it-burns-away",
+      "row": "anneal-burns",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java",
+      "from": "at - told >= shaping.burn().most() - shaping.burn().warn()",
+      "to": "true"
+    },
+    {
+      "name": "lifting a burning piece out is no word",
+      "key": "anneal/told-before-it-burns-away",
+      "row": "anneal-burns",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "lifted(Reading::warned)",
+      "to": "lifted()"
+    },
+    {
+      "name": "a piece out of the fire forgets the word",
+      "key": "anneal/the-word-goes-with-the-piece",
+      "row": "anneal-crumbles",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java",
+      "from": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);",
+      "to": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, UNTOLD);"
+    },
+    {
+      "name": "an emptied station sends nothing",
+      "key": "anneal/clients-see-it-go",
+      "row": "anneal-shown",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "        tag.put(\"held\", held.saveOptional(registries));",
+      "to": "        if (!held.isEmpty()) tag.put(\"held\", held.saveOptional(registries));"
+    },
+    {
+      "name": "a held key counts as a new press after a while",
+      "key": "anneal/one-press-one-thing",
+      "row": "anneal-held-key",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "        if (!justPressed(player)) return false;\n        pressed(player);",
+      "to": "        if (!justPressed(player)) return false;"
+    },
+    {
+      "name": "a held key holds up every other smith",
+      "key": "anneal/one-press-one-thing",
+      "row": "anneal-held-key",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "final Long at = presses.get(player.getUUID());",
+      "to": "final Long at = presses.values().stream().findAny().orElse(null);"
+    },
+    {
+      "name": "a blank comes back plain",
+      "key": "anneal/a-blank-comes-back",
+      "row": "anneal-blank-back",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java",
+      "from": "        blank.applyComponents(stack.getComponentsPatch().forget(type -> type == PIECE_STATE.get()));",
+      "to": ""
+    },
+    {
+      "name": "a full off hand keeps a sneaking smith from the station",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": " e.setUseBlock(TriState.TRUE);",
+      "to": " e.setUseBlock(TriState.DEFAULT);"
+    },
+    {
+      "name": "a sneaking smith's key held on is a new press",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (station.stillHeld(player)) {",
+      "to": "        if (false) {"
+    },
+    {
+      "name": "a sneaking smith pulls the bellows from the side",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (lifting(server) && !station.held().isEmpty()) {",
+      "to": "        if (lifting(server) && hit.getDirection() == Direction.UP) {"
+    },
+    {
+      "name": "a pull drives the fire under a piece nobody can read",
+      "key": "anneal/a-piece-nobody-can-read",
+      "row": "anneal-not-loaded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "        if (reading.isEmpty() && !held().isEmpty()) return Pull.UNKNOWN;",
+      "to": ""
+    },
+    {
+      "name": "a hammer in creative breaks the anvil",
+      "key": "anneal/creative-leaves-the-anvil",
+      "row": "anneal-creative",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/Anneal.java",
+      "from": "        e.setCanceled(true);",
+      "to": ""
+    },
+    {
+      "name": "metal falls only where blocks drop",
+      "key": "anneal/falls-once",
+      "row": "anneal-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);",
+      "to": "Block.popResource(level, pos, stack);"
+    }
+  ]
+}

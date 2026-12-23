@@ -20,7 +20,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 | Mod (`id`, ver) | Role | Standalone Docs | Pack Integration Bridge |
 |---|---|---|---|
-| **Heddle** (`heddle`, `0.23.1`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
+| **Heddle** (`heddle`, `0.24.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
 | **Qualia** (`qualia`, `0.11.0`) | Graded item/fluid/gas/entity traits, carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
 | **Knack** (`knack`, `0.4.1`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
 | **Stint** (`stint`, `0.13.1`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
@@ -31,7 +31,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
-`handandhearth`, `anneal`, `pollard`, `nock` and `cotter` are empty shells; `effluvia`, `instinct`, `helve` and [`haftandhelm`](../../../suite/haftandhelm/docs/index.md) have code. All are `notInstalled` in `tools/suite.js`. `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Empty: `handandhearth`, `pollard`, `nock`, `cotter`. Begun: `effluvia`, `instinct`, `helve`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). Only Anneal installs (`tools/suite.js`); `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|
