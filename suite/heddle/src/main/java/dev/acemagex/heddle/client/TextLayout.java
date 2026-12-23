@@ -32,6 +32,7 @@ record TextLayout<T>(List<Row<T>> rows, float left, float right, float bottom) {
         return t.row() / ROW;
     }
 
+    /** A sheet too faint to see has its margins too, so that nothing moves while one fades. */
     private static int margin(final Drawing.Text t) {
         return t.backing() >>> 24 == 0 ? 0 : MARGIN;
     }
@@ -68,6 +69,6 @@ record TextLayout<T>(List<Row<T>> rows, float left, float right, float bottom) {
     /** The whole in blocks, with the pose's scale. */
     TextSize size(final Drawing.Text t) {
         final float block = pixel(t) * t.pose().scale();
-        return new TextSize(rows.size(), (right - left) * block, bottom * block);
+        return new TextSize(rows.size(), left * block, (right - left) * block, bottom * block);
     }
 }

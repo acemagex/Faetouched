@@ -105,15 +105,15 @@ new Drawing.Ribbon("cut", points, 0.08F, Blend.dark(0.45F), List.of(), Layer.RIB
 
 ```java
 Drawing.Text label = Drawing.Text.of("price", at, List.of(Component.translatable("mymod.price", 4)), 0.5F, 0.08F).withCentred(true).withBacking(0xC0101010);
-float next = HeddleClientApi.scenes().size(label).height();   // how far down the next thing can go
+TextSize size = HeddleClientApi.scenes().size(label);   // size.height(): how far down the next thing can go; size.right(): how far right
 ```
 
 - **Lines** are `Component`s (1 to 32), each in its own style and translated on the client. Heddle breaks one that is too long for `width` (blocks, at most 16). A row is `row` blocks high, a letter seven tenths of that.
-- **Place:** the middle of the top edge sits on the anchor, so more rows reach farther down. The pose moves, turns and scales it; its pivot isn't used. On a face or at a zone point the words read as a texture there does. In the air, at a free point facing up, a turn of `(90, yaw, 0)` stands them upright, facing south at a yaw of 0.
-- **Colour:** `argb` colours the words whose style names no colour, and its alpha counts for all of them. `backing` is a sheet behind the words, 2 of the font's pixels wider on each side; its margins count in `width` and in the size.
+- **Place:** the words stand in a space `width` wide, in its middle or from its left edge. The middle of its top edge sits on the anchor, so more rows reach farther down. The pose moves, turns and scales it; its pivot isn't used. On a face or at a zone point the words read as a texture there does. In the air, at a free point facing up, a turn of `(90, yaw, 0)` stands them upright, facing south at a yaw of 0.
+- **Colour:** `argb` colours the words whose style names no colour, and its alpha counts for all of them. `backing` is a sheet behind the words, 2 of the font's pixels wider on each side; its margins count in `width` and in the size. The game draws nothing whose alpha is under 26, but a sheet that faint still takes its margins, so nothing moves while one fades.
 - **In the air give it a backing.** Under a shader pack, thin things vanish there with nothing solid behind them.
 - It is always fully lit, is seen from its front alone, and lies over every layer. Texts are drawn from the farthest to the nearest, so one shows through the sheet of another.
-- `Scenes.size(text)` gives the rows, width and height with this player's font and language. Ask again rather than keep it.
+- `Scenes.size(text)` gives the rows, the edges and the height with this player's font and language. Ask again rather than keep it.
 - `/heddle test draw text` shows words on a face, on nothing and in the air.
 
 ## Bodies of cells (0.13.0)

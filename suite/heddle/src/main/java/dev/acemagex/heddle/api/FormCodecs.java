@@ -138,7 +138,6 @@ final class FormCodecs {
         };
     }
 
-    /** ARGB as a stored number (any int) and sent as four bytes. */
     private static final StreamCodec<ByteBuf, Component> BARE_WORDS = ByteBufCodecs.fromCodec(ComponentSerialization.CODEC);
 
     /**
@@ -158,5 +157,6 @@ final class FormCodecs {
         }
     };
 
+    /** ARGB as a stored number (any int) and sent as four bytes. */
     static final StreamCodec<ByteBuf, Integer> ARGB = StreamCodec.of((b, c) -> b.writeInt(c), ByteBuf::readInt);
 }

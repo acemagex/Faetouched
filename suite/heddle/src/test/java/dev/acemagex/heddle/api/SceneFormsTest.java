@@ -113,6 +113,7 @@ class SceneFormsTest {
         assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 0, 0.1F), "no width");
         assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 17, 0.1F), "too wide");
         assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 1, 0), "no height");
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 1, 4.1F), "too high");
         assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, Float.NaN, 0.1F), "not a number");
     }
 

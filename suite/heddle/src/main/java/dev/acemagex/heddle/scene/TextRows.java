@@ -83,7 +83,7 @@ public final class TextRows {
     private static String wrong(final ServerLevel level) {
         final Drawing.Text t = text(
                 Component.literal("Oak ").append(Component.literal("staff").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)),
-                Component.translatable("commands.give.success.single", 3, Component.translatable("item.minecraft.stick").withStyle(ChatFormatting.AQUA), "you"),
+                Component.translatable("commands.give.success.single", "3", Component.translatable("item.minecraft.stick").withStyle(ChatFormatting.AQUA), "you"),
                 Component.empty(),
                 shows(new ItemStack(Items.STICK, 2)));
         final Tag tag = Drawing.CODEC.encodeStart(NbtOps.INSTANCE, t).getOrThrow();

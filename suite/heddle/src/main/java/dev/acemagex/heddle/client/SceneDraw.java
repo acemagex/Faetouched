@@ -38,6 +38,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -162,7 +163,7 @@ final class SceneDraw {
             s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach));
             for (final Drawing d : s.drawingsNow()) {
                 if (d instanceof Drawing.Text t) {
-                    guarded(pose, s, () -> words(frames, s, t, cam, reach).ifPresent(words::add));
+                    guarded(pose, s, () -> words(mc, frames, s, t, cam, reach).ifPresent(words::add));
                 } else {
                     laid.add(new Laid(s, d));
                 }
@@ -184,8 +185,8 @@ final class SceneDraw {
             guarded(pose, l.scene, () -> drawDrawing(pose, to, frames, l.scene, l.drawing, cam, now, reach));
         }
         // 0.25.0: over all layers, and the far ones first, since a sheet may be seen through
-        words.sort(Comparator.comparingDouble((final Words w) -> w.at.origin().distanceToSqr(cam)).reversed());
-        for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, ordered, w.at, w.text, cam));
+        words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
+        for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, ordered, w.at, w.text, w.laid, cam));
         own().endBatch();
         pose.pushPose();
         try {
@@ -212,12 +213,13 @@ final class SceneDraw {
     /** One drawing of a shown scene. */
     private record Laid(SceneService.Shown scene, Drawing drawing) { }
 
-    /** One text of a shown scene, and where it is (0.25.0). */
-    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at) { }
+    /** One text of a shown scene, where it is, and its rows (0.25.0). */
+    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid) { }
 
-    /** A text and its place, unless its anchor is gone or it is too far off. */
-    private static Optional<Words> words(final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
-        return frames.frame(s.scene.target(), t.at()).map(f -> new Words(s, t, TextDraw.posed(f, t))).filter(w -> w.at.origin().distanceToSqr(cam) <= reach * reach);
+    /** A text and its place, unless its anchor is gone, it is too far off or it is seen from behind. */
+    private static Optional<Words> words(final Minecraft mc, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
+        return frames.frame(s.scene.target(), t.at()).map(f -> TextDraw.posed(f, t))
+                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> new Words(s, t, at, TextDraw.layout(mc.font, t)));
     }
 
     /**
@@ -299,7 +301,7 @@ final class SceneDraw {
                 for (final Drawing d : s.drawingsNow()) {
                     drawDrawing(pose, out, frames, s, d, cam, now, reach);
                     if (d instanceof Drawing.Text t) {
-                        words(frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(mc.font, pose, out.getBuffer(CueService.CUE), w.at, t, cam));
+                        words(mc, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
                     }
                 }
                 for (final BodyState b : s.bodies.values()) {

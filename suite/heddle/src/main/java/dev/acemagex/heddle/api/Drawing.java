@@ -176,15 +176,18 @@ public sealed interface Drawing {
 
     /**
      * Words (since 0.25.0). Each of the {@code lines} has its own style and is translated on the client; Heddle breaks one
-     * that is too long, so that nothing is wider than {@code width} blocks. A row is {@code row} blocks high. The middle of the text's
-     * top edge sits on the anchor, moved, turned and scaled by the pose (the pose's pivot is not used): more rows reach farther
-     * down, and {@code Scenes.size} says how far. On a face or at a zone point the words read as a texture there does. At a
-     * free point facing up, a turn of {@code (90, yaw, 0)} stands them upright, facing +z at a yaw of 0.
+     * that is too long for {@code width} blocks. A row is {@code row} blocks high.
+     *
+     * <p>They stand in a space {@code width} wide, the middle of whose top edge sits on the anchor, moved, turned and scaled
+     * by the pose (the pose's pivot is not used): in its middle, or from its left edge. More rows reach farther down;
+     * {@code Scenes.size} says where the edges are. On a face or at a zone point the words read as a texture there does. At
+     * a free point facing up, a turn of {@code (90, yaw, 0)} stands them upright, facing +z at a yaw of 0.
      *
      * <p>{@code argb} colours the words whose style names no colour; its alpha counts for all of them. {@code backing} is a
-     * sheet behind the words, a little wider than they are; with an alpha of 0 there is none. Give words in the air one:
-     * under a shader pack, thin things vanish there with nothing solid behind them. A text is always fully lit and is seen from its front alone. It lies
-     * above every {@link Layer}: {@link #layer} is fixed.
+     * sheet behind the words, a little wider than they are; 0 for none. The game draws nothing whose alpha is under 26, but
+     * a sheet that faint still takes its room, so that nothing moves while one fades. Give words in the air a sheet: under a
+     * shader pack, thin things vanish there with nothing solid behind them. A text is always fully lit, is seen from its
+     * front alone, and lies above every {@link Layer}: {@link #layer} is fixed.
      */
     record Text(String key, Anchor at, PropPose pose, List<Component> lines, float width, float row, boolean centred, int argb, int backing) implements Drawing {
         public static final int MAX_LINES = 32;

@@ -24,11 +24,8 @@ import org.joml.Matrix4f;
 final class TextDraw {
 
     /** The sheet lies above every {@link Layer}, and the letters above the sheet, in blocks. */
-    private static final double SHEET = Layer.FILL.lift() + 0.002;
-    private static final double LETTERS = SHEET + 0.004;
-    /** The game's font draws a colour of less alpha than this as if it had none missing. */
-    private static final int LEAST_ALPHA = 4;
-
+    static final double SHEET = Layer.FILL.lift() + 0.002;
+    static final double LETTERS = SHEET + 0.004;
     private TextDraw() {
     }
 
@@ -39,6 +36,22 @@ final class TextDraw {
     /** Where a text is, by its anchor's frame: its pose's offset and turn. The pose's pivot is not used. */
     static AnchorFrame.Frame posed(final AnchorFrame.Frame anchor, final Drawing.Text t) {
         return AnchorFrames.posed(anchor, t.pose().offset(), t.pose().rotation());
+    }
+
+    /** Whether {@code eye} is in front of a text: from behind there is nothing to see. */
+    static boolean faces(final AnchorFrame.Frame posed, final Vec3 eye) {
+        return AnchorFrames.toLocal(posed, eye).y > 0;
+    }
+
+    /** The middle of a text in the world: what it is as far as, whatever its height. */
+    static Vec3 middle(final AnchorFrame.Frame posed, final Drawing.Text t, final TextLayout<?> laid) {
+        final double k = TextLayout.pixel(t) * t.pose().scale();
+        return AnchorFrames.toWorld(posed, new Vec3((laid.left() + laid.right()) / 2 * k, 0, laid.bottom() / 2 * k));
+    }
+
+    /** Whether a colour shows at all: the game's text shaders drop a pixel under an alpha of 0.1. */
+    private static boolean shows(final int argb) {
+        return argb >>> 24 >= CutShapes.FAINTEST;
     }
 
     /**
@@ -55,9 +68,9 @@ final class TextDraw {
     }
 
     /** Draws a text; {@code to} draws what waits in it whenever the type changes. */
-    static void draw(final Font font, final PoseStack pose, final MultiBufferSource to, final AnchorFrame.Frame posed, final Drawing.Text t, final Vec3 cam) {
-        final TextLayout<FormattedCharSequence> laid = layout(font, t);
-        if (t.backing() >>> 24 != 0) {
+    static void draw(final Font font, final PoseStack pose, final MultiBufferSource to, final AnchorFrame.Frame posed, final Drawing.Text t,
+                     final TextLayout<FormattedCharSequence> laid, final Vec3 cam) {
+        if (shows(t.backing())) {
             pose.pushPose();
             place(pose, posed, t, SHEET, cam);
             final Matrix4f m = pose.last().pose();
@@ -67,7 +80,7 @@ final class TextDraw {
             }
             pose.popPose();
         }
-        if (t.argb() >>> 24 < LEAST_ALPHA) return;
+        if (!shows(t.argb())) return;
         pose.pushPose();
         place(pose, posed, t, LETTERS, cam);
         final Matrix4f m = pose.last().pose();
@@ -77,24 +90,23 @@ final class TextDraw {
         pose.popPose();
     }
 
-    /** The place a text takes, for the picture that is cut out of the outlines of blocks' faces: its sheet, or each row's box. */
-    static void picture(final Font font, final PoseStack pose, final VertexConsumer out, final AnchorFrame.Frame posed, final Drawing.Text t, final Vec3 cam) {
-        final TextLayout<FormattedCharSequence> laid = layout(font, t);
+    /** The place a text takes, for the picture that is cut out of the outlines of blocks' faces: its sheet, or each row's box; what is too faint to see cuts nothing. */
+    static void picture(final PoseStack pose, final VertexConsumer out, final AnchorFrame.Frame posed, final Drawing.Text t, final TextLayout<?> laid, final Vec3 cam) {
         pose.pushPose();
         place(pose, posed, t, SHEET, cam);
         final Matrix4f m = pose.last().pose();
-        if (t.backing() >>> 24 != 0) {
-            for (final float[] c : corners(laid.left(), 0, laid.right(), laid.bottom())) out.addVertex(m, c[0], c[1], 0).setColor(0xFFFFFFFF);
+        if (shows(t.backing())) {
+            for (final float[] c : corners(laid.left(), 0, laid.right(), laid.bottom())) out.addVertex(m, c[0], c[1], 0).setColor(t.backing());
         } else {
-            for (final TextLayout.Row<FormattedCharSequence> row : laid.rows()) {
-                for (final float[] c : corners(row.x(), row.y(), row.x() + row.wide(), row.y() + TextLayout.ROW)) out.addVertex(m, c[0], c[1], 0).setColor(0xFFFFFFFF);
+            for (final TextLayout.Row<?> row : laid.rows()) {
+                for (final float[] c : corners(row.x(), row.y(), row.x() + row.wide(), row.y() + TextLayout.ROW)) out.addVertex(m, c[0], c[1], 0).setColor(t.argb());
             }
         }
         pose.popPose();
     }
 
     /** A box's corners in the order the game writes a letter's: down the left side, then up the right. Seen from behind it is culled, as letters are. */
-    private static float[][] corners(final float x0, final float y0, final float x1, final float y1) {
+    static float[][] corners(final float x0, final float y0, final float x1, final float y1) {
         return new float[][] {{x0, y0}, {x0, y1}, {x1, y1}, {x1, y0}};
     }
 }

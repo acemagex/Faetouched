@@ -146,7 +146,7 @@ public final class TestScenes {
                 Component.literal("A test page").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                 Component.empty(),
                 Component.literal("This line is too long for its page, so it goes on in the next row, and in the one after that."),
-                Component.translatable("block.minecraft.pale_oak_log").withStyle(ChatFormatting.AQUA).append(Component.literal(" x4").withStyle(ChatFormatting.GREEN))), 1.4F, 0.1F)
+                Component.translatable("block.minecraft.oak_log").withStyle(ChatFormatting.AQUA).append(Component.literal(" x4").withStyle(ChatFormatting.GREEN))), 1.4F, 0.1F)
                 .withCentred(true).withBacking(SHEET);
         final Drawing.Text bare = Drawing.Text.of("bare", at, List.of(Component.literal("On nothing, from the left"), Component.literal("and see-through")), 1.4F, 0.1F)
                 .withPose(PropPose.DEFAULT.withOffset(new Vec3(0, 0, -0.3))).withArgb(0x90FFFFFF);
@@ -162,7 +162,7 @@ public final class TestScenes {
     }
 
     /** A step right, up and toward the reader of an upright label, in the world's directions. */
-    private static Vec3 turned(final Drawing.Text label, final Vec3 step) {
+    public static Vec3 turned(final Drawing.Text label, final Vec3 step) {
         return step.yRot((float) Math.toRadians(label.pose().turn().y));
     }
 
