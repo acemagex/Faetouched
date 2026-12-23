@@ -1,0 +1,11 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "It looks about for a way to them, and they are gone: it is calm again.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 12, "off": 2, "rise": 5, "ahead": "open", "clear_ahead": 32, "going": "no_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 111, "expect": "search" },
+  { "at": 150, "facts": { "prey": null, "gap": 999 } },
+  { "at": 231, "expect": "calm.stand" }
+ ],
+ "end": 235
+}

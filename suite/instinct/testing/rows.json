@@ -1,0 +1,22 @@
+[
+  {"id":"mind-hunt","watches":["instinct/pace","instinct/go-to","instinct/face"],"cmd":"instinct test hunt","waitFor":"\\[instinct-test\\] hunt ok","failOn":"\\[instinct-test\\] hunt FAIL","timeoutMin":2},
+  {"id":"mind-sense","watches":["instinct/crouching","instinct/creative"],"cmd":"instinct test sense","waitFor":"\\[instinct-test\\] sense ok","failOn":"\\[instinct-test\\] sense FAIL","timeoutMin":2},
+  {"id":"mind-own-goals","watches":["instinct/goals-still","instinct/brains-left"],"cmd":"instinct test own-goals","waitFor":"\\[instinct-test\\] own-goals ok","failOn":"\\[instinct-test\\] own-goals FAIL","timeoutMin":2},
+  {"id":"mind-told","watches":["instinct/told","instinct/untouchable","instinct/heals"],"cmd":"instinct test told","waitFor":"\\[instinct-test\\] told ok","failOn":"\\[instinct-test\\] told FAIL","timeoutMin":2},
+  {"id":"mind-unload","watches":["instinct/saved"],"cmd":"instinct test unload","waitFor":"\\[instinct-test\\] unload ok","failOn":"\\[instinct-test\\] unload FAIL","timeoutMin":5},
+  {"id":"mind-files","watches":["instinct/files-again","instinct/refused-keeps"],"cmd":"instinct test files","waitFor":"\\[instinct-test\\] files ok","failOn":"\\[instinct-test\\] files FAIL","timeoutMin":2},
+  {"id":"mind-fault","watches":["instinct/stands-still"],"cmd":"instinct test fault","waitFor":"\\[instinct-test\\] fault ok","failOn":"\\[instinct-test\\] fault FAIL","timeoutMin":2},
+  {"id":"mind-ride","watches":["instinct/rides-nothing","instinct/sets-down"],"cmd":"instinct test ride","waitFor":"\\[instinct-test\\] ride ok","failOn":"\\[instinct-test\\] ride FAIL","timeoutMin":2},
+  {"id":"mind-far","watches":["instinct/seldom-far"],"cmd":"instinct test far","waitFor":"\\[instinct-test\\] far ok","failOn":"\\[instinct-test\\] far FAIL","timeoutMin":2},
+  {"id":"mind-log","watches":["instinct/log-replays"],"cmd":"instinct test log","waitFor":"\\[instinct-test\\] log ok","failOn":"\\[instinct-test\\] log FAIL","timeoutMin":2},
+  {"id":"mind-death","watches":["instinct/ends-at-death"],"cmd":"instinct test death","waitFor":"\\[instinct-test\\] death ok","failOn":"\\[instinct-test\\] death FAIL","timeoutMin":2},
+  {"id":"mind-no-way","watches":["instinct/no-way"],"cmd":"instinct test no-way","waitFor":"\\[instinct-test\\] no-way ok","failOn":"\\[instinct-test\\] no-way FAIL","timeoutMin":2},
+  {"id":"mind-back","watches":["instinct/wakes-up"],"cmd":"instinct test back","waitFor":"\\[instinct-test\\] back ok","failOn":"\\[instinct-test\\] back FAIL","timeoutMin":2},
+  {"id":"mind-fell","watches":["instinct/fell"],"cmd":"instinct test fell","waitFor":"\\[instinct-test\\] fell ok","failOn":"\\[instinct-test\\] fell FAIL","timeoutMin":2},
+  {"id":"mind-baby","watches":["instinct/baby-pace"],"cmd":"instinct test baby","waitFor":"\\[instinct-test\\] baby ok","failOn":"\\[instinct-test\\] baby FAIL","timeoutMin":2},
+  {"id":"mind-fresh","watches":["instinct/comes-back-fresh"],"cmd":"instinct test fresh","waitFor":"\\[instinct-test\\] fresh ok","failOn":"\\[instinct-test\\] fresh FAIL","timeoutMin":5},
+  {"id":"mind-world","watches":["instinct/other-world"],"cmd":"instinct test world","waitFor":"\\[instinct-test\\] world ok","failOn":"\\[instinct-test\\] world FAIL","timeoutMin":2},
+  {"id":"mind-stroll","watches":["instinct/task-done"],"cmd":"instinct test stroll","waitFor":"\\[instinct-test\\] stroll ok","failOn":"\\[instinct-test\\] stroll FAIL","timeoutMin":2},
+  {"id":"mind-called","watches":["instinct/called"],"cmd":"instinct test called","waitFor":"\\[instinct-test\\] called ok","failOn":"\\[instinct-test\\] called FAIL","timeoutMin":2},
+  {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
+]

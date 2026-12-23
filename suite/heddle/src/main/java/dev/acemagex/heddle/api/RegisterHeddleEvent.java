@@ -93,7 +93,7 @@ public class RegisterHeddleEvent extends Event implements IModBusEvent {
 
     /**
      * A kind of target (since 0.9.0): its ID in the registering mod's namespace, read from a mod's target files through
-     * {@link Targets#read}. A second kind under one ID throws. Heddle ships heddle:block_blob, heddle:zone and heddle:entity.
+     * {@link Targets#read}. A second kind under one ID throws. Heddle ships heddle:block, heddle:block_blob, heddle:zone and heddle:entity.
      */
     public void targetKind(final ResourceLocation id, final TargetKind kind) {
         registrar.targetKind(id, kind);

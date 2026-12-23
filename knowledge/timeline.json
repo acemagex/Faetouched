@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 91,
+  "count": 102,
   "entries": [
+    {
+      "id": "0005-model-routing-mod",
+      "category": "decision-archived",
+      "date": "2026-12-22",
+      "title": "0005 Model Routing Through a Reusable Plugin",
+      "status": "superseded",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "path": "knowledge/archive/decisions/0005-model-routing-mod.md",
+      "summary": "Superseded by ADR 0021: the model-router plugin picked effort and agent models per message from .claude/routing.json."
+    },
     {
       "id": "0008-commit-gate-and-session-meter",
       "category": "decision-archived",
@@ -14,6 +26,18 @@
       "superseded_by": "knowledge/decisions/0019-equal-agent-parity.md",
       "path": "knowledge/archive/decisions/0008-commit-gate-and-session-meter.md",
       "summary": "Superseded by ADR 0019: a local gate that blocked unreviewed commits of 8+ files on main, plus the per-agent usage meter, which is still in use."
+    },
+    {
+      "id": "0007-shared-mods-repository",
+      "category": "decision",
+      "date": "2026-12-22",
+      "title": "0007 Shared Plugins Repository and Hardening",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0007-shared-mods-repository.md",
+      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
     },
     {
       "id": "0019-equal-agent-parity",
@@ -40,6 +64,78 @@
       "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines."
     },
     {
+      "id": "0021-agent-files-instead-of-routing",
+      "category": "decision",
+      "date": "2026-12-22",
+      "title": "0021 Agent Files Instead of Routing",
+      "status": "active",
+      "verdict": null,
+      "supersedes": "knowledge/archive/decisions/0005-model-routing-mod.md",
+      "superseded_by": null,
+      "path": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "summary": "Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs."
+    },
+    {
+      "id": "library",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Helve: The Diegetic UI Library",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/library.md",
+      "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first."
+    },
+    {
+      "id": "plain-words",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Diegetic UI: Plain Words and Decisions",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/plain-words.md",
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided."
+    },
+    {
+      "id": "staff-station",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "The Staff Workshop, Worked by Hand",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
+      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+    },
+    {
+      "id": "enchanting-and-mining",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Enchanting Removal & Skill Mining",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/enchanting-and-mining.md",
+      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
+    },
+    {
+      "id": "enchantment-ledger",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Enchantment Ledger",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/enchantment-ledger.md",
+      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet."
+    },
+    {
       "id": "testing-and-open-items",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -50,6 +146,90 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/testing-and-open-items.md",
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
+    },
+    {
+      "id": "lobby-world",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "The Lobby World",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-world.md",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+    },
+    {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo..."
+    },
+    {
+      "id": "bows-by-the-bend",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot."
+    },
+    {
+      "id": "craft-designs",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Pack Craft Designs (Suite-Backed)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/craft-designs.md",
+      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
+    },
+    {
+      "id": "golem-assessment",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Golems That Repeat a Stint (Assessment)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/golem-assessment.md",
+      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan."
+    },
+    {
+      "id": "smithing-by-colour",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Smithing by Colour (Bloomery, Anvil, Quench, Tempering)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/smithing-by-colour.md",
+      "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history."
+    },
+    {
+      "id": "vein-by-ear",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Vein by Ear (Sounding, Plug and Feather)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/vein-by-ear.md",
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes."
     },
     {
       "id": "deferred-and-compat",
@@ -76,6 +256,18 @@
       "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
     },
     {
+      "id": "station-contract",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Station Contract",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2026-12-22",
@@ -86,6 +278,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/custom-mob-engineering.md",
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "Territorial Boss Guardians",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -148,18 +352,6 @@
       "summary": "Track Prism's mods/.index/*.pw.toml metadata and a generated reference/modlist.csv instead of committing 500 MB of mod jars."
     },
     {
-      "id": "0005-model-routing-mod",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0005 Model Routing Through a Reusable Plugin",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0005-model-routing-mod.md",
-      "summary": "Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure)."
-    },
-    {
       "id": "0006-knowledge-and-companion-mods",
       "category": "decision",
       "date": "2026-12-20",
@@ -170,18 +362,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0006-knowledge-and-companion-mods.md",
       "summary": "Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json."
-    },
-    {
-      "id": "0007-shared-mods-repository",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0007 Shared Plugins Repository and Hardening",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0007-shared-mods-repository.md",
-      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
     },
     {
       "id": "0009-session-integrity",
@@ -304,18 +484,6 @@
       "summary": "Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways."
     },
     {
-      "id": "enchanting-and-mining",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Enchanting Removal & Skill Mining",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/enchanting-and-mining.md",
-      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
-    },
-    {
       "id": "factories",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -364,18 +532,6 @@
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
     },
     {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo..."
-    },
-    {
       "id": "chains-and-catalogue",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -422,18 +578,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
       "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
-    },
-    {
-      "id": "craft-designs",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Pack Craft Designs (Suite-Backed)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/craft-designs.md",
-      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
     },
     {
       "id": "reusable-patterns",
@@ -590,18 +734,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "leshy-design",

@@ -1,0 +1,113 @@
+---
+title: Smithing by Colour (Bloomery, Anvil, Quench, Tempering)
+summary: Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
+kind: proposal
+status: draft
+date: 2026-12-22
+updated: 2026-12-22
+depends_on:
+  - suite/stint/docs/architecture.md
+relates_to:
+  - knowledge/gameplay/professions/craft-designs.md
+  - knowledge/gameplay/professions/vein-by-ear.md
+  - knowledge/gameplay/suite-roadmap/haft-and-helm.md
+  - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
+---
+
+# Smithing by Colour
+
+A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
+
+**Every figure and sound here is a placeholder.**
+
+## The Idea That Holds It Together
+
+**The hot piece carries its own heat and history:** its temperature and when that was true, the blows it has taken, its heats, and its faults. Its colour now is worked out from the time passed, the same way for every player.
+
+So **each visit to a station is one short stint**, and the piece in the player's hand joins them up. A smith can stop between any two acts, log out, or hand the piece to someone else. No stint has to stretch over two blocks.
+
+| Colour | Degrees | Meaning |
+|---|---|---|
+| Black | Under 600 | Cold |
+| Dark red | 600 to 780 | Too cold to work |
+| Cherry | 780 to 850 | Right for the quench |
+| Orange | 850 to 1,000 | Workable |
+| Yellow | 1,000 to 1,150 | Best to work |
+| White, sparking | Over 1,150 | Burning |
+
+In still air a piece loses heat fast while bright and slowly while dull: yellow to cherry takes about 8 seconds.
+
+## The Four Acts
+
+**1. Bloomery.** The player lays ore and charcoal in turn, four layers of each, and lights it. It burns for 90 seconds. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow**: too dull and no iron forms, white and the iron burns. The share of time held in the band sets the bloom's **Purity**.
+
+**2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
+- A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
+- It needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
+- A blow on dull metal shapes nothing and leaves a crack. Heating it white burns it.
+- The hearth alone stops at orange. The bellows take it to yellow, and past it. A piece forgotten there never burns.
+
+**3. Quench.** The smith holds the piece over the trough, waits for **cherry**, then holds right-click and draws it straight down a line within a second.
+- **Colour** at the plunge sets hardness: too bright cracks it, too dull leaves it soft.
+- **Straightness** sets warp.
+- **Fluid** is a choice. Water is hard and strict about colour. Oil is a little softer and forgiving.
+
+**4. Tempering.** The piece lies with its back to the hearth. Colours run from the back to the edge: straw, bronze, purple, blue, each about 2 seconds at the edge. The smith lifts it when the wanted one arrives. Straw is hard and brittle; blue is tough and soft. **None is a mistake.** Past blue the hardness is gone, and it goes back to the quench.
+
+## Good and Bad Results
+
+| Property | Set by | Values |
+|---|---|---|
+| `Purity` | Bloomery | 0 to 100% |
+| `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100% |
+| `Temper` | Tempering | untempered, straw, bronze, purple, blue |
+
+**A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
+
+**Colour is never the only sign.** A blow on good metal clangs and on dull metal clacks, white metal spits sparks, and the piece's tooltip names its colour.
+
+## Stations
+
+Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and tempers), **smith's anvil**, **quench trough**. Each holds its piece itself. The game's own anvil opens a menu on right-click, so it cannot be used.
+
+Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
+
+## What It Uses and What Is Missing
+
+**Uses:** Stint's sequences, step deadlines (the bloomery's burn) and `stint:trace` (the plunge line); Heddle's picks and props; Qualia for the three properties.
+
+**The mod brings:** the heat rule, the piece and its stored history, the four blocks, step types for tending, striking and tempering, and one drawer for a glowing piece. Heddle's props have no tint and no glow, so the mod draws the piece itself, in the block and in the hand.
+
+**Needed from others:**
+
+1. **Single-block targets in Heddle.** Two anvils side by side count as one oversized target today.
+2. **Results from a station.** Because the block keeps the piece and the strike step writes to it, the anvil does not wait for Stint's planned item outputs. The bloomery is simpler with them.
+
+## Smallest Version First
+
+**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. Then the quench and tempering, then the bloomery. Until then the test blank comes from a command.
+
+## Tests Without the Author
+
+- **Heat rule (JUnit):** cooling over one long gap equals many short ones; blows a heat; no burning on an unattended hearth.
+- **Two scripted smiths:** a careful one finishes in 2 or 3 heats with high Forging; one striking at random does not.
+- **Server rows:** a hot piece through logout, chunk unload and restart; dropped, traded, or put in a chest; two players at one anvil; the block broken with a piece on it; nothing lost or doubled.
+- **Client and server agree** on the colour at the same moment.
+
+**Only the author can judge:** whether the colours can be told apart by day, in a dark forge and under shaders; whether the pace feels hurried; whether the plunge feels like a plunge.
+
+## Sounds and Art Needed
+
+- **Models** (`minecraft/kubejs/assets/faetouched/models/block/`): `bloomery.json`, `forge_hearth.json`, `smiths_anvil.json`, `quench_trough.json`; and in `models/item/`: `smiths_hammer.json`, `tongs.json`, `blade_blank.json`.
+- **Sounds** (`minecraft/kubejs/assets/faetouched/sounds/smithing/`): `strike_hot.ogg`, `strike_cold.ogg`, `sparks.ogg`, `bellows.ogg`, `quench_water.ogg`, `quench_oil.ogg`.
+- **Stand-ins:** the game's blast furnace, anvil and cauldron models; `minecraft:block.anvil.land`, `minecraft:block.grindstone.use`, `minecraft:block.fire.extinguish`.
+
+If the mod ships its own assets, the same files go under its own `assets/` folder instead.
+
+Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, and `createdieselgenerators:plant_oil`.
+
+## Questions for the Author
+
+1. **Does bog iron from the bloomery harden and temper, or only steel?** Default: iron goes through all four acts; steel later reaches a higher best.
+2. **What is the first real thing forged?** Default: a plain knife blade, for testing only.
+3. **Does a second player strike?** Default: not together, but anyone may take over a piece.

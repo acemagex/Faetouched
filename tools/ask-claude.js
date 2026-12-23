@@ -19,7 +19,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { latestWeekly, overflowGate, parseArgs, briefTitle, runTree } = require('./agy.js');
+const { readingFrom, overflowGate, parseArgs, briefTitle, runTree } = require('./agy.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const MODELS = { sonnet: 'sonnet', opus: 'opus' };
@@ -41,8 +41,7 @@ async function main(argv) {
   if (!model) { console.log(`refused: --model is sonnet or opus, not ${args.model}`); return 2; }
 
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'agy-routes.json'), 'utf8'));
-  const logFile = path.join(ROOT, '.claude', 'routing-decisions.jsonl');
-  const gate = overflowGate(fs.existsSync(logFile) ? latestWeekly(fs.readFileSync(logFile, 'utf8')) : null, cfg);
+  const gate = overflowGate(readingFrom(ROOT), cfg);
   if (gate.on && !args.force) { console.log(`refused: ${gate.why}, so Claude work is being moved off Claude for now; ask the author`); return 4; }
 
   const handoffs = path.join(ROOT, '.claude', 'handoffs');

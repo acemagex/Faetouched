@@ -6,6 +6,9 @@ status: active
 updated: 2026-12-22
 covers:
   - tools/task.js
+  - tools/merge-train.js
+  - tools/check-docs-follow.js
+  - .github/workflows/docs-follow.yml
   - tools/verify.js
   - tools/kubejs-lint.js
   - .githooks/pre-commit
@@ -48,7 +51,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    ```
    Checks for a clean working tree, runs `tools/verify.js --changed`, pushes the branch, and opens a PR containing `Closes #<issue#>`. (For non-issue branches, push with `git -C "<worktree>" push -u origin <branch>` and open a PR with `gh pr create`.)
 5. **CI & merge:**
-   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci --public`) and **Build & test suite + fixes (JDK 21)**.
+   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci --public`) and **Build & test suite + fixes (JDK 21)**. A job that hangs fails by itself, after 10 and 30 minutes. A build far slower than its usual 3 to 4 minutes is most likely a slow GitHub runner: cancel it and run it again.
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
    - Two PRs that both edit docs conflict in the generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`), and CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
@@ -58,6 +61,33 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    node tools/task.js gh-remove <issue#> --yes
    ```
    Check active worktrees, open PRs, and `agent-ready` / `status:in-progress` issues anytime with `node tools/task.js gh-status`.
+
+## Docs Follow the Change
+
+A pull request that changes behaviour also updates a page that describes it. `tools/check-docs-follow.js` checks this on every pull request (**Docs follow the change**), and `verify.js --changed` warns about it locally.
+
+- **A mod** (`suite/<mod>/`, `fixes/`): a page in that mod's own `docs/`. Each changed mod needs one.
+- **Anything else:** one of the pages whose `covers:` list matches a changed file. A file that no page covers needs nothing, so a page's `covers:` list decides whether it is kept up.
+- **Never counted:** lesson files, patterns as wide as `tools/**`, and a page where only the `updated:` date changed. **Never asked about:** tests, generated files, art, and edits to white space or comments only.
+- **No page needs it?** Put this line in the pull request's description; editing it runs the check again: `Docs: none needed, because <reason>`
+
+The check is not required by branch protection, but the merge tool below honours it. Test: `node tools/test-check-docs-follow.js`.
+
+## Merging Several Pull Requests
+
+A branch must hold the newest `main` before it merges, so each merge puts every other pull request out of date. `tools/merge-train.js` (maintainer only; one person or session runs it) takes them in the order given:
+
+```bash
+node tools/merge-train.js --dry-run 93 95 94   # what would happen; changes nothing
+node tools/merge-train.js 93 95 94             # merge them, in this order
+```
+
+- **For each one** it merges `main` into the branch in a temporary worktree, rebuilds the four generated files named above, pushes normally, waits for the required checks on that exact commit, merges with the commit pinned, then fast-forwards the main folder and compares its uncommitted files before and after. Allow about 4 to 5 minutes each, so run it in the background. `--wait-minutes <n>` changes the longest wait for checks (30).
+- **Set aside, and the rest go on:** a fork, another author, a draft, a base other than `main`; failed, cancelled or missing checks; a conflict or generator change in any other file (`knowledge/generated/mod-catalog.md` included); a branch whose local worktree has uncommitted changes, an unfinished merge or rebase, or unpushed commits; a branch that contains another open pull request; a change to a file with an uncommitted, untracked or ignored copy in the main folder.
+- **Stops the train:** the main folder leaves `main`, cannot be fast-forwarded, or its uncommitted files change meanwhile; anything goes wrong between a merge and that check; or something else reaches `main` in the same moment.
+- **Refuses to start:** no list, an unknown option (there is no force or admin), a second copy running, a main folder not on `main` or ahead of GitHub.
+- It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
+- Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter
 

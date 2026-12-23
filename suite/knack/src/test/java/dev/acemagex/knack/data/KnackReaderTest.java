@@ -158,4 +158,11 @@ class KnackReaderTest {
         assertTrue(KnackReader.colour("#12345").isEmpty());
         assertTrue(KnackReader.colour("112233").isEmpty());
     }
+
+    @Test
+    void aBehaviourIsNamedInEitherSpellingAndNotInBoth() {
+        final KnackDefinition<?> d = read("{ \"format\": 1, \"behavior\": \"knack:test_flat\", \"settings\": { \"multiplier\": 4 } }").getOrThrow();
+        assertEquals(ResourceLocation.parse("knack:test_flat"), d.behaviourId());
+        refused("{ \"format\": 1, \"behaviour\": \"knack:test_flat\", \"behavior\": \"knack:test_flat\" }", "\"behaviour\" and \"behavior\" are two spellings of one key");
+    }
 }

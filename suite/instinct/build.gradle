@@ -1,7 +1,9 @@
-// Instinct: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Instinct: depends on Heddle by the suite's rule, and may name only Heddle's api package (tools/suite.js check
+// enforces it on the built classes), and only from the game side, world (ArchitectureTest).
 // Shared settings are in suite/build.gradle; this file holds only what is Instinct's own.
 
-// Plain Java tests (no game): run by every build. They get the mod's own classpath.
+// Plain Java tests of the engine, the checker, the stories and the docs: run by every build, so `node tools/suite.js
+// check` runs them. The core names no game class, and its tests need none.
 configurations {
     testCompileClasspath.extendsFrom compileClasspath
     testRuntimeClasspath.extendsFrom runtimeClasspath
@@ -14,6 +16,14 @@ dependencies {
 }
 
 test {
+    // The docs and the schemas, which DocsTest reads; the trial's folder, which AgreementTest names only in its messages.
+    systemProperty 'instinct.docs', file('docs').absolutePath
+    systemProperty 'instinct.schemas', file('schemas').absolutePath
+    // For tools/instinct-mutants.js: fewer random fights, and an end to a mutant that loops for ever.
+    if (project.hasProperty('instinctQuick')) {
+        systemProperty 'instinct.quick', 'true'
+        timeout = java.time.Duration.ofMinutes(4)
+    }
     useJUnitPlatform()
     testLogging {
         events 'failed'

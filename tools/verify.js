@@ -102,6 +102,9 @@ function main() {
     },
   ];
 
+  // A local run has no pull request text, so this only warns; docs-follow.yml decides on GitHub.
+  if (changed) steps.push({ name: 'docs-follow', script: 'tools/check-docs-follow.js', args: [], warns: true });
+
   const results = [];
   let allOk = true;
 
@@ -113,6 +116,7 @@ function main() {
     if (!json) {
       const badge = r.skipped ? 'SKIP' : ok ? 'PASS' : 'FAIL';
       console.log(`[${badge}] ${s.name.padEnd(15)} (${r.ms} ms)`);
+      if (s.warns && ok && r.out.includes('WARNING')) console.log(r.out.replace(/^/gm, '       '));
       if (!ok && r.out) {
         const lines = r.out.split(/\r?\n/);
         for (const l of lines.slice(0, 25)) console.error(`       ${l}`);

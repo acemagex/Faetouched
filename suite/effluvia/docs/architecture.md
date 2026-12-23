@@ -49,4 +49,4 @@ A cloud reports a change to `Wakes` when it is placed, when a neighbour changes,
 2. The attachment is never removed. An emptied table stays attached and is left out of the save. Removing it could break the write in progress, and NeoForge then logs the error and drops the chunk's attachments.
 3. A table is written only to a chunk just fetched from its level, never to one kept from an earlier tick. Replacing a table is safe at any moment, but putting in the first one during that write breaks it as removing one does.
 
-Do not listen to `ChunkDataEvent.Save` to fill the table at save time: C2ME checks for listeners of that event and saves differently when there is one.
+Writing the table every tick is cheap: about 2 microseconds for a chunk with 4,096 listed cells, against 2 to 4 milliseconds for 1,000 moves of cloud blocks. So there is no need to write it only when the chunk saves. Do not listen to `ChunkDataEvent.Save` for that: C2ME checks for listeners of that event and saves differently when there is one.

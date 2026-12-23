@@ -1,0 +1,18 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "The same, on the very tick the hand closes: the hold cannot be kept.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 40, "facts": { "gap": 4.6 }, "expect": "gore" },
+  { "at": 60, "facts": { "gap": 3.9, "off": 80 } },
+  { "at": 64, "expect": "turn" },
+  { "at": 67, "facts": { "off": 20 }, "expect": "grab.reach", "holds": { "grip": null } },
+  { "at": 76, "expect": "grab.reach", "holds": { "grip": null } },
+  { "at": 77, "facts": { "held": "player" }, "expect": "grab.reach", "holds": { "grip": "prey" } },
+  { "at": 80, "facts": { "prey": null, "held": null, "gap": 999, "off": 180 }, "lose": { "grip": "the player left the game" }, "expect": "grab.miss", "holds": { "grip": null } },
+  { "at": 90, "expect": "recover" }
+ ],
+ "end": 95
+}

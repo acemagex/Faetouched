@@ -3,7 +3,7 @@ title: Unium
 summary: Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - minecraft/config/unium-common.toml
 relates_to:
@@ -37,6 +37,7 @@ One mod must own chunk scheduling when [C2ME](c2me.md) (`0.4.0-alpha.0.124+1.21.
   - `[worldgen]`: off-lane steps, priority pool, sky cells, stronghold ring shortcut, lock-free jigsaws/structures, layer/column caches, fast biome search (most apply only when leading).
   - `[compat]`: game-rule cache, vanilla lookup cache.
 - **Active pack integrations:** [C2ME](c2me.md), Chunky, [ModernFix](modernfix.md) (`ProtoDropMap`, `UnloadPacing`, `SkyCells`, `BiomeZoomGrid`), Balm (`BalmConfigMixin`), [Lithium](lithium.md), [Sodium](sodium.md), and JourneyMap. (`FlywheelPageBoundsMixin` is pinned to Flywheel 1.0.4 while Create 6.0.10 bundles 1.0.6, so it stays inactive; Iris has no Unium preview hook.)
+- **[Immersive Portals](immersive_portals.md) (not in the pack):** replaces the client chunk store, so distant previews are off in every world beside it.
 - **Dynamic Trees distant previews (fixed):** Unium's built-in previewer sketches trees from vanilla features (which Dynamic Trees strips), leaving far Dynamic Trees forests bare. [Faetouched Fixes](../../../../fixes/docs/worldgen-and-c2me.md) (`unium_dt_preview`, added in `1.12.0`, verified on Unium `2.1`) injects Dynamic Trees' own placements into Unium previews.
 - **Lithostitched variance & combined speed:** After Faetouched Fixes `1.10.0` fixed Lithostitched's per-launch injector ordering (`B-111`), full-pack headless generation with Unium stabilized at `5.48 ± 0.23` chunks per CPU-second (+72% over unfixed baseline).
 

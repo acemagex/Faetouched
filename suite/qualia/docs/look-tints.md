@@ -57,7 +57,7 @@ A **look file** sits in a **resource pack**, not a data pack: `assets/<namespace
 | `colour` | `"#RRGGBB"`. With `multiply` the mob's texture is multiplied by it: white leaves it as it is, `#C8CCD8` greys and cools it, and nothing gets lighter. With `colourise` the texture is dressed in it. Required for both; optional for `hue_shift`, where it is only the stand-in (below) |
 | `degrees` | For `hue_shift` only, and required there: a whole number from -360 to 360, read modulo 360 (-170 is 190) |
 
-`"colorize"` is refused with a hint: every word in a look file is spelt the British way, as `colour` is.
+The American `color` and `"colorize"` are read as `colour` and `"colourise"` (since 0.9.2); a file that gives both spellings of one key is refused.
 
 A tint is drawn on the mob's **base model**, by two small client mixins on the calls that draw it. It does not reach the mob's layers: a sheep's wool, a saddle, armour, a spider's eyes, a mooshroom's mushrooms and a villager's clothes keep their own colours.
 

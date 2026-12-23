@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 305,
-  "total_kb": 1836,
+  "doc_count": 318,
+  "total_kb": 1947.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -10,9 +10,9 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4731,
-      "kb": 4.6,
+      "updated": "2026-12-22",
+      "bytes": 5144,
+      "kb": 5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -25,6 +25,7 @@
       "relates_to": [],
       "used_by": [
         "fixes/docs/development.md",
+        "fixes/docs/immersive-portals.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
       ],
@@ -36,9 +37,9 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6061,
-      "kb": 5.9,
+      "updated": "2026-12-22",
+      "bytes": 6280,
+      "kb": 6.1,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -57,15 +58,41 @@
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
     },
+    "fixes/docs/immersive-portals.md": {
+      "id": "fixes/docs/immersive-portals.md",
+      "title": "Faetouched Fixes: Immersive Portals",
+      "summary": "Five client fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations, and what they cannot mend.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 6497,
+      "kb": 6.3,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**",
+        "fixes/src/main/java/net/faetouched/fixes/core/MixinRemoval.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
+    },
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.",
+      "summary": "Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3835,
-      "kb": 3.7,
+      "updated": "2026-12-22",
+      "bytes": 4843,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -86,9 +113,9 @@
       "summary": "Active compatibility patches for Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8603,
-      "kb": 8.4,
+      "updated": "2026-12-22",
+      "bytes": 10589,
+      "kb": 10.3,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
@@ -171,31 +198,6 @@
       ],
       "related_by": []
     },
-    "knowledge/decisions/0005-model-routing-mod.md": {
-      "id": "knowledge/decisions/0005-model-routing-mod.md",
-      "title": "0005 Model Routing Through a Reusable Plugin",
-      "summary": "Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure).",
-      "kind": "decision",
-      "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2072,
-      "kb": 2,
-      "depth": 1,
-      "covers": [
-        ".claude/routing.json",
-        ".claude/routing-policy.md"
-      ],
-      "depends_on": [
-        "knowledge/decisions/0007-shared-mods-repository.md"
-      ],
-      "relates_to": [
-        "knowledge/maintainer/model-routing.md"
-      ],
-      "used_by": [],
-      "related_by": [
-        "knowledge/decisions/0007-shared-mods-repository.md"
-      ]
-    },
     "knowledge/decisions/0006-knowledge-and-companion-mods.md": {
       "id": "knowledge/decisions/0006-knowledge-and-companion-mods.md",
       "title": "0006 Knowledge Tooling and Companion as Reusable Plugins",
@@ -226,8 +228,8 @@
       "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2074,
+      "updated": "2026-12-22",
+      "bytes": 2050,
       "kb": 2,
       "depth": 1,
       "covers": [
@@ -237,14 +239,15 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
       "used_by": [
-        "knowledge/decisions/0005-model-routing-mod.md",
         "knowledge/decisions/0006-knowledge-and-companion-mods.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md"
+      ]
     },
     "knowledge/decisions/0009-session-integrity.md": {
       "id": "knowledge/decisions/0009-session-integrity.md",
@@ -508,7 +511,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3060,
+      "bytes": 3072,
       "kb": 3,
       "depth": 1,
       "covers": [
@@ -553,7 +556,39 @@
         "knowledge/decisions/0019-equal-agent-parity.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md"
+      ]
+    },
+    "knowledge/decisions/0021-agent-files-instead-of-routing.md": {
+      "id": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "title": "0021 Agent Files Instead of Routing",
+      "summary": "Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs.",
+      "kind": "decision",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 2930,
+      "kb": 2.9,
+      "depth": 1,
+      "covers": [
+        ".claude/agents/analyst.md",
+        ".claude/agents/builder.md",
+        ".claude/agents/researcher.md",
+        ".claude/agents/reviewer.md",
+        ".claude/agents/reviewer-deep.md",
+        ".claude/agents/scout.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0007-shared-mods-repository.md",
+        "knowledge/decisions/0020-public-project-for-contributors.md",
+        "knowledge/maintainer/model-routing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/decisions/0007-shared-mods-repository.md",
+        "knowledge/maintainer/model-routing.md"
+      ]
     },
     "knowledge/decisions/index.md": {
       "id": "knowledge/decisions/index.md",
@@ -562,14 +597,102 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3958,
-      "kb": 3.9,
+      "bytes": 4178,
+      "kb": 4.1,
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
       "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/index.md": {
+      "id": "knowledge/gameplay/diegetic-ui/index.md",
+      "title": "Diegetic UI (Hands Instead of Menus)",
+      "summary": "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.",
+      "kind": "router",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 2290,
+      "kb": 2.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/ideas.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/library.md": {
+      "id": "knowledge/gameplay/diegetic-ui/library.md",
+      "title": "Helve: The Diegetic UI Library",
+      "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 10936,
+      "kb": 10.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/heddle/docs/scenes-picking-and-effects.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/diegetic-ui/staff-station.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/plain-words.md",
+        "knowledge/gameplay/diegetic-ui/staff-station.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/plain-words.md": {
+      "id": "knowledge/gameplay/diegetic-ui/plain-words.md",
+      "title": "Diegetic UI: Plain Words and Decisions",
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 4447,
+      "kb": 4.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/staff-station.md",
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/staff-station.md": {
+      "id": "knowledge/gameplay/diegetic-ui/staff-station.md",
+      "title": "The Staff Workshop, Worked by Hand",
+      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 14490,
+      "kb": 14.2,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ],
+      "relates_to": [
+        "suite/cantrip/docs/playable-core.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/plain-words.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ]
     },
     "knowledge/gameplay/economy.md": {
       "id": "knowledge/gameplay/economy.md",
@@ -601,9 +724,9 @@
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236 stints.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 6403,
-      "kb": 6.3,
+      "updated": "2026-12-22",
+      "bytes": 6270,
+      "kb": 6.1,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -612,15 +735,42 @@
         "knowledge/technical/suite-bridges/suite-lode.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/metals-and-ores.md",
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ],
       "related_by": [
         "knowledge/gameplay/magic.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
+      ]
+    },
+    "knowledge/gameplay/enchantment-ledger.md": {
+      "id": "knowledge/gameplay/enchantment-ledger.md",
+      "title": "Enchantment Ledger",
+      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8240,
+      "kb": 8,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/enchanting-and-mining.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/suite-bridges/suite-knack.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/enchanting-and-mining.md"
       ]
     },
     "knowledge/gameplay/factories.md": {
@@ -651,6 +801,7 @@
       "related_by": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/professions/golem-assessment.md",
         "knowledge/gameplay/professions/reusable-patterns.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/technical/mbd2/mbd2-machine-design.md"
@@ -773,12 +924,13 @@
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7051,
-      "kb": 6.9,
+      "updated": "2026-12-22",
+      "bytes": 7491,
+      "kb": 7.3,
       "depth": 2,
       "covers": [
         "prototypes/gases/tests/control-par.js",
+        "prototypes/gases/traces/record.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js"
       ],
       "depends_on": [
@@ -794,9 +946,9 @@
       "summary": "Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2944,
-      "kb": 2.9,
+      "updated": "2026-12-22",
+      "bytes": 3473,
+      "kb": 3.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -806,15 +958,33 @@
         "knowledge/vision/pack-vision.md"
       ]
     },
+    "knowledge/gameplay/lobby-world.md": {
+      "id": "knowledge/gameplay/lobby-world.md",
+      "title": "The Lobby World",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8887,
+      "kb": 8.7,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/ideas.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/magic.md": {
       "id": "knowledge/gameplay/magic.md",
       "title": "Magic (Faetouched Pack Design)",
       "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 8362,
-      "kb": 8.2,
+      "updated": "2026-12-22",
+      "bytes": 8537,
+      "kb": 8.3,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -829,7 +999,10 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/index.md",
+        "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -987,15 +1160,36 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bows-by-the-bend.md": {
+      "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 5437,
+      "kb": 5.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/craft-designs.md": {
       "id": "knowledge/gameplay/professions/craft-designs.md",
       "title": "Pack Craft Designs (Suite-Backed)",
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 8210,
-      "kb": 8,
+      "updated": "2026-12-22",
+      "bytes": 8047,
+      "kb": 7.9,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1009,10 +1203,37 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
+    },
+    "knowledge/gameplay/professions/golem-assessment.md": {
+      "id": "knowledge/gameplay/professions/golem-assessment.md",
+      "title": "Golems That Repeat a Stint (Assessment)",
+      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8149,
+      "kb": 8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/architecture.md",
+        "suite/heddle/docs/activities.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/world/creatures/guardians.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/professions/index.md": {
       "id": "knowledge/gameplay/professions/index.md",
@@ -1020,9 +1241,9 @@
       "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 3886,
-      "kb": 3.8,
+      "updated": "2026-12-22",
+      "bytes": 4566,
+      "kb": 4.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1063,6 +1284,54 @@
       ],
       "used_by": [],
       "related_by": []
+    },
+    "knowledge/gameplay/professions/smithing-by-colour.md": {
+      "id": "knowledge/gameplay/professions/smithing-by-colour.md",
+      "title": "Smithing by Colour (Bloomery, Anvil, Quench, Tempering)",
+      "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 7744,
+      "kb": 7.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/vein-by-ear.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md"
+      ]
+    },
+    "knowledge/gameplay/professions/vein-by-ear.md": {
+      "id": "knowledge/gameplay/professions/vein-by-ear.md",
+      "title": "Vein by Ear (Sounding, Plug and Feather)",
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 6740,
+      "kb": 6.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/veins.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/technical/suite-bridges/suite-stint.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
     },
     "knowledge/gameplay/progression/contracts-and-choices.md": {
       "id": "knowledge/gameplay/progression/contracts-and-choices.md",
@@ -1276,7 +1545,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7246,
+      "bytes": 7300,
       "kb": 7.1,
       "depth": 2,
       "covers": [],
@@ -1299,7 +1568,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6543,
+      "bytes": 6541,
       "kb": 6.4,
       "depth": 2,
       "covers": [
@@ -1333,7 +1602,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5431,
+      "bytes": 5432,
       "kb": 5.3,
       "depth": 2,
       "covers": [],
@@ -1349,8 +1618,10 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
-        "knowledge/gameplay/professions/craft-designs.md"
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
@@ -1360,7 +1631,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5928,
+      "bytes": 5931,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1376,11 +1647,14 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/library.md",
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
         "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md",
         "knowledge/gameplay/textiles.md"
       ]
     },
@@ -1390,9 +1664,9 @@
       "summary": "Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5643,
-      "kb": 5.5,
+      "updated": "2026-12-22",
+      "bytes": 6140,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -1411,6 +1685,26 @@
       "related_by": [
         "knowledge/gameplay/professions/index.md"
       ]
+    },
+    "knowledge/gameplay/suite-roadmap/station-contract.md": {
+      "id": "knowledge/gameplay/suite-roadmap/station-contract.md",
+      "title": "Station Contract",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 6740,
+      "kb": 6.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "suite/heddle/docs/targets.md",
+        "suite/stint/docs/architecture.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/textiles.md": {
       "id": "knowledge/gameplay/textiles.md",
@@ -1466,7 +1760,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "bytes": 20415,
       "kb": 19.9,
       "depth": 1,
@@ -1778,11 +2072,14 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6941,
-      "kb": 6.8,
+      "bytes": 10453,
+      "kb": 10.2,
       "depth": 1,
       "covers": [
         "tools/task.js",
+        "tools/merge-train.js",
+        "tools/check-docs-follow.js",
+        ".github/workflows/docs-follow.yml",
         "tools/verify.js",
         "tools/kubejs-lint.js",
         ".githooks/pre-commit",
@@ -1808,7 +2105,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2542,
+      "bytes": 2546,
       "kb": 2.5,
       "depth": 1,
       "covers": [],
@@ -2030,9 +2327,9 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8438,
-      "kb": 8.2,
+      "updated": "2026-12-22",
+      "bytes": 9111,
+      "kb": 8.9,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2059,7 +2356,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1212,
+      "bytes": 1195,
       "kb": 1.2,
       "depth": 2,
       "covers": [],
@@ -2263,9 +2560,9 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4240,
-      "kb": 4.1,
+      "updated": "2026-12-22",
+      "bytes": 4971,
+      "kb": 4.9,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2345,9 +2642,9 @@
       "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4010,
-      "kb": 3.9,
+      "updated": "2026-12-22",
+      "bytes": 5251,
+      "kb": 5.1,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2427,9 +2724,9 @@
       "summary": "Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6757,
-      "kb": 6.6,
+      "updated": "2026-12-22",
+      "bytes": 6926,
+      "kb": 6.8,
       "depth": 1,
       "covers": [
         "AGENTS.md",
@@ -2465,8 +2762,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7221,
-      "kb": 7.1,
+      "bytes": 7441,
+      "kb": 7.3,
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -2487,10 +2784,10 @@
     "knowledge/maintainer/index.md": {
       "id": "knowledge/maintainer/index.md",
       "title": "Maintainer Operations",
-      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, model routing, Antigravity delegation, briefs, job board, and mod scouting.",
+      "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, agents and models, Antigravity delegation, briefs, job board, and mod scouting.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "bytes": 2118,
       "kb": 2.1,
       "depth": 1,
@@ -2538,7 +2835,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8155,
+      "bytes": 8189,
       "kb": 8,
       "depth": 1,
       "covers": [
@@ -2591,27 +2888,31 @@
     },
     "knowledge/maintainer/model-routing.md": {
       "id": "knowledge/maintainer/model-routing.md",
-      "title": "Model Routing & Review Tiers",
-      "summary": "Claude Code model-router defaults, steering prefixes and natural-language unlocks, review tiers, session meter, and config updates.",
+      "title": "Agents, Models & Usage Meter",
+      "summary": "The Claude Code agents in .claude/agents/, when to use each, choosing a session's model and effort, and model-router's usage meter.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6003,
-      "kb": 5.9,
+      "bytes": 5695,
+      "kb": 5.6,
       "depth": 1,
       "covers": [
-        ".claude/routing.json",
-        ".claude/routing-policy.md",
-        ".claude/commit-gate.json"
+        ".claude/agents/analyst.md",
+        ".claude/agents/builder.md",
+        ".claude/agents/researcher.md",
+        ".claude/agents/reviewer.md",
+        ".claude/agents/reviewer-deep.md",
+        ".claude/agents/scout.md"
       ],
       "depends_on": [],
       "relates_to": [
         "knowledge/decisions/0019-equal-agent-parity.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/maintainer/antigravity-delegation.md"
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/decisions/0005-model-routing-mod.md",
+        "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/lessons/agent-tools.md",
         "knowledge/maintainer/antigravity-delegation.md",
         "knowledge/maintainer/delegation-and-briefs.md"
@@ -3040,9 +3341,9 @@
       "summary": "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4496,
-      "kb": 4.4,
+      "updated": "2026-12-22",
+      "bytes": 4267,
+      "kb": 4.2,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3233,8 +3534,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8415,
-      "kb": 8.2,
+      "bytes": 8327,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "minecraft/config/apotheosis/apothic_attributes.cfg",
@@ -3418,15 +3719,37 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/technical/mods/performance/immersive_portals.md": {
+      "id": "knowledge/technical/mods/performance/immersive_portals.md",
+      "title": "Immersive Portals",
+      "summary": "See-through portals between dimensions (6.0.7). Not in the pack's mod list; runs beside the pack's renderer only with Faetouched Fixes 1.18.0.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 2653,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "fixes/docs/immersive-portals.md",
+        "knowledge/technical/mods/performance/sodium.md",
+        "knowledge/technical/mods/performance/unium.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "fixes/docs/immersive-portals.md"
+      ]
+    },
     "knowledge/technical/mods/performance/index.md": {
       "id": "knowledge/technical/mods/performance/index.md",
       "title": "Performance & Rendering Mods",
-      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).",
+      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1520,
-      "kb": 1.5,
+      "updated": "2026-12-22",
+      "bytes": 1676,
+      "kb": 1.6,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3498,9 +3821,9 @@
       "summary": "Rendering engine replacement that improves frame rates and reduces lag spikes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2612,
-      "kb": 2.6,
+      "updated": "2026-12-22",
+      "bytes": 2793,
+      "kb": 2.7,
       "depth": 3,
       "covers": [
         "minecraft/config/sodium-fingerprint.json",
@@ -3510,7 +3833,9 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
     },
     "knowledge/technical/mods/performance/structure_layout_optimizer.md": {
       "id": "knowledge/technical/mods/performance/structure_layout_optimizer.md",
@@ -3534,9 +3859,9 @@
       "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5149,
-      "kb": 5,
+      "updated": "2026-12-22",
+      "bytes": 5303,
+      "kb": 5.2,
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -3548,7 +3873,9 @@
         "fixes/docs/worldgen-and-c2me.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
     },
     "knowledge/technical/mods/worldgen/bclib.md": {
       "id": "knowledge/technical/mods/worldgen/bclib.md",
@@ -4010,7 +4337,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.5.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.5.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4033,7 +4360,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.20.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.21.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4058,11 +4385,11 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.0): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3550,
+      "bytes": 3551,
       "kb": 3.5,
       "depth": 2,
       "covers": [
@@ -4076,7 +4403,9 @@
       "used_by": [
         "knowledge/gameplay/enchanting-and-mining.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-lode.md": {
       "id": "knowledge/technical/suite-bridges/suite-lode.md",
@@ -4106,7 +4435,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.9.1), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.9.2), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4131,7 +4460,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.13.1): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4150,7 +4479,9 @@
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/metals-and-ores.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/vein-by-ear.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-tendon.md": {
       "id": "knowledge/technical/suite-bridges/suite-tendon.md",
@@ -4179,7 +4510,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.2.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.2.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4301,12 +4632,12 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7208,
+      "updated": "2026-12-22",
+      "bytes": 7212,
       "kb": 7,
       "depth": 2,
       "covers": [
-        "minecraft/kubejs/server_scripts/smoke_goals.js"
+        "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
       ],
       "depends_on": [
         "knowledge/decisions/0011-fae-and-fantasy-mobs.md"
@@ -4330,9 +4661,9 @@
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 2955,
-      "kb": 2.9,
+      "updated": "2026-12-22",
+      "bytes": 6627,
+      "kb": 6.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4343,7 +4674,9 @@
       "used_by": [
         "knowledge/world/creatures/leshy-design.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/golem-assessment.md"
+      ]
     },
     "knowledge/world/creatures/index.md": {
       "id": "knowledge/world/creatures/index.md",
@@ -4931,8 +5264,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15012,
-      "kb": 14.7,
+      "bytes": 15185,
+      "kb": 14.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -4998,7 +5331,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.5.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.5.1), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5037,7 +5370,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/diegetic-ui/staff-station.md"
+      ]
     },
     "suite/cantrip/docs/rules-engine.md": {
       "id": "suite/cantrip/docs/rules-engine.md",
@@ -5131,8 +5466,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10531,
-      "kb": 10.3,
+      "bytes": 11051,
+      "kb": 10.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/activity/**"
@@ -5141,18 +5476,20 @@
         "suite/heddle/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/golem-assessment.md"
+      ],
       "related_by": []
     },
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.20.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.21.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11156,
-      "kb": 10.9,
+      "bytes": 11355,
+      "kb": 11.1,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5209,8 +5546,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 14295,
-      "kb": 14,
+      "bytes": 14181,
+      "kb": 13.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -5251,8 +5588,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8307,
-      "kb": 8.1,
+      "bytes": 8058,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -5267,15 +5604,16 @@
     "suite/heddle/docs/data-formats.md": {
       "id": "suite/heddle/docs/data-formats.md",
       "title": "Heddle Data Formats & Version Checks",
-      "summary": "Using DataFormat to enforce integer format versions across suite datapack and resource-pack JSON files.",
+      "summary": "DataFormat: one integer format version on every suite data file; Spelling: American and British spellings of a key.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2284,
-      "kb": 2.2,
+      "bytes": 3882,
+      "kb": 3.8,
       "depth": 3,
       "covers": [
-        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/DataFormat.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/Spelling.java"
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
@@ -5307,11 +5645,11 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.20.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.21.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4389,
+      "bytes": 4435,
       "kb": 4.3,
       "depth": 3,
       "covers": [
@@ -5437,8 +5775,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8340,
-      "kb": 8.1,
+      "bytes": 9058,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -5477,8 +5815,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10598,
-      "kb": 10.3,
+      "bytes": 10885,
+      "kb": 10.6,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/rule.schema.json"
@@ -5508,7 +5846,9 @@
         "suite/heddle/docs/scenes-props-and-drawings.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ],
       "related_by": []
     },
     "suite/heddle/docs/scenes-props-and-drawings.md": {
@@ -5622,12 +5962,12 @@
     "suite/heddle/docs/targets.md": {
       "id": "suite/heddle/docs/targets.md",
       "title": "Heddle Target Kinds & Anchors",
-      "summary": "Pluggable target kinds (block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
+      "summary": "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8167,
-      "kb": 8,
+      "bytes": 8460,
+      "kb": 8.3,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/target/**"
@@ -5637,7 +5977,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
     },
     "suite/heddle/docs/testing.md": {
       "id": "suite/heddle/docs/testing.md",
@@ -5646,7 +5988,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3542,
+      "bytes": 3543,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -5813,11 +6155,11 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.0), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1847,
+      "bytes": 1848,
       "kb": 1.8,
       "depth": 3,
       "covers": [
@@ -5838,8 +6180,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7775,
-      "kb": 7.6,
+      "bytes": 7850,
+      "kb": 7.7,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -6241,11 +6583,11 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.9.1), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3574,
+      "bytes": 3575,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -6287,7 +6629,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11742,
+      "bytes": 11785,
       "kb": 11.5,
       "depth": 3,
       "covers": [
@@ -6310,8 +6652,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13096,
-      "kb": 12.8,
+      "bytes": 13174,
+      "kb": 12.9,
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
@@ -6504,6 +6846,8 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "suite/stint/docs/carving-and-tracing.md",
         "suite/stint/docs/data-formats-targets-and-sequences.md",
         "suite/stint/docs/testing.md",
@@ -6511,7 +6855,9 @@
         "suite/stint/docs/veins.md",
         "suite/stint/docs/woodcutting-and-roadmap.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
     },
     "suite/stint/docs/carving-and-tracing.md": {
       "id": "suite/stint/docs/carving-and-tracing.md",
@@ -6532,6 +6878,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
         "suite/stint/docs/data-formats-carving-and-patterns.md",
         "suite/stint/docs/pattern-editor.md"
       ],
@@ -6565,8 +6912,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15690,
-      "kb": 15.3,
+      "bytes": 15826,
+      "kb": 15.5,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -6624,7 +6971,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.13.1), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6722,6 +7069,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/vein-by-ear.md",
         "suite/stint/docs/data-formats-veins-core.md",
         "suite/stint/docs/data-formats-veins-order.md"
       ],
@@ -6847,8 +7195,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5413,
-      "kb": 5.3,
+      "bytes": 5516,
+      "kb": 5.4,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -6880,12 +7228,14 @@
       "used_by": [
         "suite/trellis/docs/tiers-and-balance.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/diegetic-ui/library.md"
+      ]
     },
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.2.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.2.1), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",

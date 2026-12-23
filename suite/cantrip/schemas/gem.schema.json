@@ -6,8 +6,7 @@
   "required": [
     "format",
     "raw",
-    "cut",
-    "colour"
+    "cut"
   ],
   "additionalProperties": false,
   "properties": {
@@ -27,6 +26,23 @@
       "type": "string",
       "pattern": "^#[0-9A-Fa-f]{6}$",
       "description": "#RRGGBB."
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "The American spelling."
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "colour"
+      ]
+    },
+    {
+      "required": [
+        "color"
+      ]
+    }
+  ]
 }

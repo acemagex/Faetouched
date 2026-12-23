@@ -22,6 +22,11 @@ public interface Condition {
         return false;
     }
 
+    /** Since 0.21.0: whether this rule reads the context's item stack and nothing else, so its answer may be kept with the stack. Default {@code false}. */
+    default boolean readsStackAlone() {
+        return false;
+    }
+
     /** Since 0.6.0: whether it can answer on this level: always on a server level, on a client one only if {@link #answersOnClient()}. */
     default boolean answersOn(final Level level) {
         return !level.isClientSide() || answersOnClient();

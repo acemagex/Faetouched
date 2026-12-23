@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "creature": "faetouched:wisp",
+  "says": "A light in the marsh that leads travellers, to something good or into the bog, and harms nobody itself.",
+  "body": "wisp.body.json",
+  "start": "asleep",
+
+  "numbers": {
+    "see_range": { "value": 16, "says": "blocks at which it takes an interest in a traveller" },
+    "too_near": { "value": 2.5, "says": "blocks at which it winks out" },
+    "patience": { "value": 200, "says": "ticks it waits for a traveller who lags behind" },
+    "slyness": { "value": 3, "says": "how likely it leads into the bog, against 1 for kindly; each traveller it has led well adds 1 to the kindly side" }
+  },
+
+  "facts": {
+    "traveller": { "type": "player_near", "stands": "see_range", "crouches": "see_range", "behind": "see_range" },
+    "gap": { "type": "distance", "to": "traveller" },
+    "light": { "type": "light" },
+    "treasure": { "type": "spot", "where": { "type": "predicate", "predicate": "faetouched:wisp_treasure" }, "within": 48 },
+    "bog": { "type": "spot", "where": { "type": "predicate", "predicate": "faetouched:wisp_bog" }, "within": 48 },
+    "left_to_go": { "type": "distance", "to": "lead_to" }
+  },
+
+  "memory": {
+    "lead_to": { "is": "place", "says": "where it is leading them" },
+    "kindly": { "is": "yesno", "says": "whether it means well this time" },
+    "led_well": { "is": "number", "says": "how many it has led to something good" }
+  },
+
+  "states": {
+    "asleep": {
+      "says": "Gone by day.",
+      "while": { "untouchable": true, "glow": 0 },
+      "stays": true,
+      "go": [{ "to": "drift", "when": "light < 4" }]
+    },
+    "drift": {
+      "says": "Drifts over the marsh.",
+      "while": { "pace": "float", "glow": 6 },
+      "do": [{ "type": "wander", "within": 12 }],
+      "stays": true,
+      "go": [
+        { "to": "asleep", "when": "light > 7" },
+        { "to": "wink", "when": "gap < too_near and time_here >= 20" },
+        { "to": "beckon", "when": "has(traveller) and time_here >= 40" }
+      ]
+    },
+    "beckon": {
+      "says": "Bobs and brightens to be noticed, and makes up its mind.",
+      "while": { "pace": "still", "glow": 15 },
+      "needs": "has(treasure) and has(bog)",
+      "start": [{ "pick": "odds", "of": [
+        { "to": "beckon.kind", "odds": "1 + led_well" },
+        { "to": "beckon.sly", "odds": "max(slyness, 0.01)" }
+      ] }],
+      "most": 60,
+      "otherwise": "drift"
+    },
+    "beckon.kind": {
+      "says": "It means well.",
+      "set": { "lead_to": "treasure", "kindly": "true" },
+      "do": [{ "type": "play", "clip": "bob" }, { "type": "face", "to": "traveller" }],
+      "then": "lead"
+    },
+    "beckon.sly": {
+      "says": "It does not.",
+      "set": { "lead_to": "bog", "kindly": "false" },
+      "do": [{ "type": "play", "clip": "bob" }, { "type": "face", "to": "traveller" }],
+      "then": "lead"
+    },
+    "lead": {
+      "says": "Leads them on.",
+      "while": { "pace": "float" },
+      "start": "lead.on",
+      "go": [
+        { "to": "asleep", "when": "light > 7" },
+        { "to": "wink", "when": "gap < too_near" },
+        { "to": "gift", "when": "left_to_go < 4 and kindly" },
+        { "to": "wink", "when": "left_to_go < 4" },
+        { "to": "drift", "when": "not has(traveller)" }
+      ],
+      "otherwise": "drift"
+    },
+    "lead.on": {
+      "says": "Floats a little ahead of them.",
+      "while": { "glow": 12 },
+      "do": [{ "type": "float_ahead", "of": "traveller", "toward": "lead_to", "by": 6 }],
+      "stays": true,
+      "go": [{ "to": "lead.wait", "when": "gap > 12" }]
+    },
+    "lead.wait": {
+      "says": "Waits, flickering, for one who lags behind.",
+      "while": { "glow": "8 + 4 * min(gap, 16) / 16" },
+      "do": [{ "type": "face", "to": "traveller" }],
+      "most": "patience",
+      "go": [{ "to": "lead.on", "when": "gap < 8" }]
+    },
+    "gift": {
+      "says": "Circles over the place, brightens and is gone.",
+      "set": { "led_well": "led_well + 1" },
+      "while": { "glow": 15 },
+      "do": [{ "type": "play", "clip": "bob" }, { "type": "give", "outcome": { "type": "faetouched:wisp_gift" } }],
+      "most": 60,
+      "then": "wink",
+      "otherwise": "wink"
+    },
+    "wink": {
+      "says": "Winks out, and is somewhere else.",
+      "while": { "untouchable": true, "glow": 0 },
+      "do": [{ "type": "play", "clip": "wink" }],
+      "most": 60,
+      "then": "drift",
+      "otherwise": "drift"
+    }
+  }
+}

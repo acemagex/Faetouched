@@ -1,0 +1,11 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "With nobody about it stands a while, strolls for fifteen seconds, and stands again. Chance gives half for how long it stands: 60 + 0.5 x 140 = 130 ticks.",
+ "steps": [
+  { "at": 1, "roll": 0.5, "expect": "calm.stand" },
+  { "at": 131, "expect": "calm.stand" },
+  { "at": 132, "expect": "calm.stroll" },
+  { "at": 431, "expect": "calm.stroll" },
+  { "at": 432, "expect": "calm.stand" }
+ ]
+}

@@ -89,13 +89,15 @@ final class CloudRows {
         return "woken by a placed cloud, by a neighbour placed or taken and by a random tick; not by the engine's own write";
     }
 
-    /** A water source on a stone floor between a cloud and air: one tick of it must fill the air and leave the cloud. */
+    /** A water source on a stone floor, walled in but for a cloud and air on two sides: one tick of it must fill the air and leave the cloud. */
     static String liquid(final MinecraftServer server) {
         final ServerLevel level = server.overworld();
         clear(level);
         for (int dx = -1; dx <= 1; dx++) {
             level.setBlock(SPOT.offset(dx, -1, 0), Blocks.STONE.defaultBlockState(), 3);
         }
+        level.setBlock(SPOT.north(), Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(SPOT.south(), Blocks.STONE.defaultBlockState(), 3);
         final BlockState cloud = TestClouds.SINKING.get().defaultBlockState();
         level.setBlock(SPOT.west(), cloud, 3);
         level.setBlock(SPOT, Blocks.WATER.defaultBlockState(), 3);

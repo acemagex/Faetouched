@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Instinct's test creatures (test data, loaded only with -Dinstinct.test=true)"
+  }
+}
