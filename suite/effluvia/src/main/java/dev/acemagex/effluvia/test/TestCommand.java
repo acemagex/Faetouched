@@ -29,6 +29,7 @@ final class TestCommand {
         dispatcher.register(Commands.literal("effluvia").requires(s -> s.hasPermission(2)).then(Commands.literal("test")
                 .then(Commands.literal("cloud").executes(c -> row("cloud", c.getSource(), CloudRows::cloud)))
                 .then(Commands.literal("wakes").executes(c -> row("wakes", c.getSource(), CloudRows::wakes)))
+                .then(Commands.literal("liquid").executes(c -> row("liquid", c.getSource(), CloudRows::liquid)))
                 .then(Commands.literal("blast").executes(c -> row("blast", c.getSource(), CloudRows::blast)))
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
                 .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),

@@ -5,25 +5,31 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One cell of open gas, 1 to 8 layers. It has no shape, so a player aims through it; anything may be placed into it; a
- * piston and an explosion destroy it; it drops nothing. It holds no behaviour of its gas: it only wakes the engine.
+ * piston and an explosion destroy it; it drops nothing. Water and lava stop at it instead of washing it away. It holds no behaviour of its gas: it only wakes the engine.
  */
-public final class CloudBlock extends Block {
+public final class CloudBlock extends Block implements LiquidBlockContainer {
 
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
 
@@ -39,7 +45,7 @@ public final class CloudBlock extends Block {
         return BlockBehaviour.Properties.of()
                 .replaceable()
                 .pushReaction(PushReaction.DESTROY)
-                .strength(0.0F, 0.0F)
+                .strength(1.5F, 0.0F)
                 .noCollission()
                 .noOcclusion()
                 .noLootTable()
@@ -65,6 +71,17 @@ public final class CloudBlock extends Block {
     @Override
     protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
+    }
+
+    /** A block that holds liquids but refuses them all is the only kind that a flowing liquid neither fills nor replaces. */
+    @Override
+    public boolean canPlaceLiquid(@Nullable final Player player, final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluid) {
+        return false;
     }
 
     @Override

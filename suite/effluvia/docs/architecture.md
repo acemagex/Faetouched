@@ -25,7 +25,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 ## The Cloud Block
 
-- It can be replaced, has no shape and no collision, drops nothing, and is destroyed by pistons and explosions. It gives its gas's light.
+- It can be replaced, has no shape and no collision, drops nothing, and is destroyed by pistons and explosions. Flowing water and lava stop at it. It gives its gas's light.
 - The mod registers no gas of its own. A pack script does, under its own namespace: `e.createCustom(id, () => EffluviaApi.cloud(...))`. The property is vanilla's `layers`, so a world saved with another block class under the same ID and property loads unchanged.
 - **Faces between two cells of one gas:** a side face is hidden when the cell beside it has as many layers or more. The face the gas rests on is hidden against a full cell, and the open face is hidden only when this cell is full. Everything goes through `skipRendering`, which vanilla, Sodium 0.8.15 and More Culling 1.0.11 all ask first. Clouds never hide the faces of other blocks.
 
@@ -43,9 +43,10 @@ A cloud reports a change to `Wakes` when it is placed, when a neighbour changes,
 
 `effluvia:gas` is a chunk attachment: the listed cells in rising order, and the game time each is next due. A listed cell with no cloud is to be ignored on load.
 
-**Two rules, both because C2ME writes a chunk's attachments on another thread, reading them live:**
+**Three rules, because C2ME writes an unloading chunk's attachments on another thread, reading them live:**
 
 1. A `GasTable` never changes. A change makes a new one and replaces it with `ChunkTables.write`, which also marks the chunk for saving.
 2. The attachment is never removed. An emptied table stays attached and is left out of the save. Removing it could break the write in progress, and NeoForge then logs the error and drops the chunk's attachments.
+3. A table is written only to a chunk just fetched from its level, never to one kept from an earlier tick. Replacing a table is safe at any moment, but putting in the first one during that write breaks it as removing one does.
 
 Do not listen to `ChunkDataEvent.Save` to fill the table at save time: C2ME checks for listeners of that event and saves differently when there is one.

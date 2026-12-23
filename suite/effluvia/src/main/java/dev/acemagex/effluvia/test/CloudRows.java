@@ -83,8 +83,29 @@ final class CloudRows {
         final int one = CellAccess.gas(1, 1);
         require(cells.write(SPOT.getX(), SPOT.getY() - 1, SPOT.getZ(), one, CellAccess.AIR), "the engine's write was refused");
         require(woken.isEmpty(), "the engine's own write woke " + woken);
+        cloud.randomTick(level, SPOT, level.random);
+        require(woken.contains(SPOT), "a random tick did not wake a cloud");
         clear(level);
-        return "woken by a placed cloud and by a neighbour placed or taken; not by the engine's own write";
+        return "woken by a placed cloud, by a neighbour placed or taken and by a random tick; not by the engine's own write";
+    }
+
+    /** A water source on a stone floor between a cloud and air: one tick of it must fill the air and leave the cloud. */
+    static String liquid(final MinecraftServer server) {
+        final ServerLevel level = server.overworld();
+        clear(level);
+        for (int dx = -1; dx <= 1; dx++) {
+            level.setBlock(SPOT.offset(dx, -1, 0), Blocks.STONE.defaultBlockState(), 3);
+        }
+        final BlockState cloud = TestClouds.SINKING.get().defaultBlockState();
+        level.setBlock(SPOT.west(), cloud, 3);
+        level.setBlock(SPOT, Blocks.WATER.defaultBlockState(), 3);
+        level.getFluidState(SPOT).tick(level, SPOT);
+        final BlockState west = level.getBlockState(SPOT.west());
+        final BlockState east = level.getBlockState(SPOT.east());
+        clear(level);
+        require(east.is(Blocks.WATER), "the water did not flow at all: " + east);
+        require(west == cloud, "the water left " + west + " where the cloud was");
+        return "water flows past a cloud, not into it";
     }
 
     static String blast(final MinecraftServer server) {

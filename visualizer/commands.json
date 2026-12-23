@@ -228,7 +228,7 @@
       "title": "Check Effluvia",
       "blurb": "The Java gas engine being built beside the live one. Its commands need its test switch.",
       "commands": [
-        { "cmd": "/effluvia test cloud|wakes|blast|cells|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
         { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },

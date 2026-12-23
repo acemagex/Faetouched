@@ -5,9 +5,9 @@
 //   layers       every layer count is placed by /setblock and read back
 //   like live    each cloud answers the game as the live steam or miasma cloud beside it does
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
-var TEST_WORLD_MODULES = typeof TEST_WORLD_MODULES == 'undefined' ? {} : TEST_WORLD_MODULES
 
-TEST_WORLD_MODULES['E'] = { name: 'Effluvia', on: false, why: 'EFF-0: the clouds are behind a gate that is off, so E1 runs by name (--test-world E1)' }
+var E1_LIQUIDS = Java.loadClass('net.minecraft.world.level.block.LiquidBlockContainer')
+var E1_WATER = Java.loadClass('net.minecraft.world.level.material.Fluids').WATER
 
 // What is asked of both clouds. Each takes the state, the level and the position.
 var E1_QUESTIONS = {
@@ -23,6 +23,8 @@ var E1_QUESTIONS = {
   'conducts redstone': (s, l, p) => s.isRedstoneConductor(l, p),
   'blocks the view': (s, l, p) => s.isViewBlocking(l, p),
   'random ticks': (s, l, p) => s.isRandomlyTicking(),
+  'hardness': (s, l, p) => Number(s.getDestroySpeed(l, p)),
+  'refuses liquids': (s, l, p) => E1_LIQUIDS.isInstance(s.getBlock()) && !s.getBlock().canPlaceLiquid(null, l, p, s, E1_WATER),
   'blast resistance': (s, l, p) => Number(s.getBlock().getExplosionResistance()),
   'shade': (s, l, p) => Number(s.getShadeBrightness(l, p))
 }
