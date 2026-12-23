@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.helve.Helve;
 import dev.acemagex.helve.surface.FanMessages;
 import dev.acemagex.helve.surface.SurfaceMessages;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -44,12 +45,16 @@ public final class HelveClient {
         SurfaceMessages.onHolding = looking::holding;
         SurfaceMessages.onAims = looking::aims;
         SurfaceMessages.onFlew = surfaces::flew;
-        modBus.addListener(RegisterHeddleClientEvent.class, e -> e.scene(Helve.SCENE, new SceneListener() {
-            @Override
-            public void picked(final ClientPick pick) {
-                looking.clicked(pick);
-            }
-        }));
+        modBus.addListener(RegisterHeddleClientEvent.class, e -> {
+            e.scene(Helve.SCENE, new SceneListener() {
+                @Override
+                public void picked(final ClientPick pick) {
+                    looking.clicked(pick);
+                }
+            });
+            e.scene(Helve.FAN, new SceneListener() {
+            });
+        });
         modBus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Helve.MOD_ID, "words"), words::screen));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             fan.tick();
@@ -66,6 +71,21 @@ public final class HelveClient {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             surfaces.clear();
             fan.clear();
+        });
+        // Another server behind the same connection counts its fans anew, and no logging out is said.
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
+            surfaces.clear();
+            fan.clear();
+        });
+        // After a respawn the server tells of every chunk anew, but not of what went meanwhile.
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.Clone.class, e -> {
+            if (e.getNewPlayer().level() instanceof ClientLevel l) surfaces.closed(l);
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> {
+            if (Minecraft.getInstance().options.keyAttack.matchesMouse(e.getButton())) fan.attack(e.getAction());
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
+            if (Minecraft.getInstance().options.keyAttack.matches(e.getKey(), e.getScanCode())) fan.attack(e.getAction());
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, InputEvent.InteractionKeyMappingTriggered.class, fan::clicked);
     }

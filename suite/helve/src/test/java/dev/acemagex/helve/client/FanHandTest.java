@@ -22,7 +22,7 @@ class FanHandTest {
 
     @Test
     void lettingGoPicksWhatLiesThere() {
-        final FanHand h = new FanHand(true);
+        final FanHand h = new FanHand(true, false);
         hold(h, null, 5);
         hold(h, SEED, 1);
         assertEquals(Act.PICK, h.tick(false, SEED));
@@ -30,12 +30,42 @@ class FanHandTest {
 
     @Test
     void lettingGoOnNothingClosesIt() {
-        assertEquals(Act.CLOSE, new FanHand(true).tick(false, null));
+        final FanHand h = new FanHand(true, false);
+        hold(h, null, 5);
+        assertEquals(Act.CLOSE, h.tick(false, null));
+    }
+
+    @Test
+    void aTapOnlyOpensIt() {
+        for (final Under at : new Under[] {null, SEED}) {
+            final FanHand h = new FanHand(true, false);
+            hold(h, at, 3);
+            assertEquals(Act.NONE, h.tick(false, at), "the same with a slow server and a fast one");
+            assertEquals(Act.PICK, h.press(SEED));
+        }
+    }
+
+    @Test
+    void aQuickFlickStillPicks() {
+        final FanHand h = new FanHand(true, false);
+        hold(h, null, 1);
+        assertEquals(Act.PICK, h.tick(false, SEED));
+    }
+
+    @Test
+    void aPressThatPickedInOneFanDoesNothingInTheNext() {
+        for (final Under at : new Under[] {null, SEED, CAP}) {
+            final FanHand h = new FanHand(true, true);
+            hold(h, at, 20);
+            assertEquals(-1, h.bar(0));
+            assertEquals(Act.NONE, h.tick(false, at));
+            assertEquals(Act.PICK, h.press(SEED), "the next click is a new one");
+        }
     }
 
     @Test
     void readingAPriceWithTheButtonDownNeverBuys() {
-        final FanHand h = new FanHand(true);
+        final FanHand h = new FanHand(true, false);
         hold(h, CAP, 100);
         assertTrue(h.ready());
         hold(h, SEED, 1);   // looked away: the bar is empty
@@ -45,7 +75,7 @@ class FanHandTest {
 
     @Test
     void aFullBarIsPickedByLettingGo() {
-        final FanHand h = new FanHand(true);
+        final FanHand h = new FanHand(true, false);
         hold(h, CAP, 6);
         assertEquals(1, h.bar(0));
         assertEquals(Act.PICK, h.tick(false, CAP));
@@ -53,14 +83,14 @@ class FanHandTest {
 
     @Test
     void theRepeatsOfAButtonThatIsDownAreNoClicks() {
-        final FanHand h = new FanHand(true);
+        final FanHand h = new FanHand(true, false);
         assertEquals(Act.NONE, h.press(SEED));
         assertEquals(Act.NONE, h.press(null));
     }
 
     @Test
     void aGreyChoiceIsNotPickedAndTheFanStaysToBeRead() {
-        final FanHand h = new FanHand(true);
+        final FanHand h = new FanHand(true, false);
         hold(h, GREY, 2);
         assertEquals(Act.NONE, h.tick(false, GREY));
         assertEquals(Act.PICK, h.press(SEED), "from then on a click picks");
@@ -70,20 +100,20 @@ class FanHandTest {
 
     @Test
     void aClickPicksAtOnce() {
-        final FanHand h = new FanHand(false);
+        final FanHand h = new FanHand(false, false);
         assertEquals(Act.NONE, h.tick(false, SEED));
         assertEquals(Act.PICK, h.press(SEED));
     }
 
     @Test
     void aClickOnNothingClosesItAndOneOnGreyDoesNothing() {
-        assertEquals(Act.CLOSE, new FanHand(false).press(null));
-        assertEquals(Act.NONE, new FanHand(false).press(GREY));
+        assertEquals(Act.CLOSE, new FanHand(false, false).press(null));
+        assertEquals(Act.NONE, new FanHand(false, false).press(GREY));
     }
 
     @Test
     void aClickIsTooShortForAHold() {
-        final FanHand h = new FanHand(false);
+        final FanHand h = new FanHand(false, false);
         assertEquals(Act.NONE, h.press(CAP));
         hold(h, CAP, 2);
         assertEquals(Act.NONE, h.tick(false, CAP));
@@ -94,7 +124,7 @@ class FanHandTest {
 
     @Test
     void aPressThatSlidesOffPicksNothing() {
-        final FanHand h = new FanHand(false);
+        final FanHand h = new FanHand(false, false);
         assertEquals(Act.NONE, h.press(CAP));
         hold(h, CAP, 6);
         assertEquals(Act.NONE, h.tick(false, SEED));
@@ -103,7 +133,7 @@ class FanHandTest {
 
     @Test
     void anotherOfferUnderTheSameNameEmptiesTheBar() {
-        final FanHand h = new FanHand(true);
+        final FanHand h = new FanHand(true, false);
         hold(h, CAP, 6);
         hold(h, new Under("cap", 4, false, 5), 1);
         assertEquals(0, h.bar(0));

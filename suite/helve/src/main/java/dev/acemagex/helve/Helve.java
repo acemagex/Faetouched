@@ -24,6 +24,8 @@ public final class Helve {
     public static final String MOD_ID = "helve";
     /** The ID Heddle knows all of Helve's scenes by. */
     public static final ResourceLocation SCENE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "surfaces");
+    /** Its own, so that a surface Heddle can't draw doesn't hide every fan, nor a fan every surface. */
+    public static final ResourceLocation FAN = ResourceLocation.fromNamespaceAndPath(MOD_ID, "fan");
     private static final Logger LOG = LogUtils.getLogger();
 
     public Helve(final IEventBus modBus, final ModContainer container) {

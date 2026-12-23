@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
 
 /** The fan this player has open: where it stands, which choice they look at, and what their buttons do to it. */
 final class ClientFan {
@@ -35,8 +36,10 @@ final class ClientFan {
     private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
     private static final int AWAY_TICKS = 10;
     private static final double WALK = 2;         // blocks
-    private static final double NEAREST = 0.45;   // blocks from the eye, however much stands in the way
+    private static final double NEAREST = 0.2;    // blocks from the eye, however much stands in the way
     private static final double BESIDE = 0.94;    // the cosine of about 20 degrees: looking so near to what the fan is about, it opens around the crosshair
+    private static final double OUT = 0.83;       // of about 34 degrees: looking so far from it, too, or the ring would open unseen
+    private static final double[] PARTS = {0.7, 1, 1.3};   // of the way out to a choice: where a block in the way is looked for
     private static final double SIZE = 0.22;      // blocks, at the ring's full distance
     private static final float LOOKED = 1.3F;
     private static final int FLAT = 110;          // GUI pixels to a block of the ring, on the screen
@@ -83,7 +86,8 @@ final class ClientFan {
         final Vec3 eye = p.getEyePosition();
         final Vec3 view = p.getViewVector(1);
         final Vec3 to = m.about().subtract(eye);
-        final Vec3 ahead = to.length() < 0.01 || to.normalize().dot(view) > BESIDE ? view : to.normalize();
+        final double off = to.normalize().dot(view);
+        final Vec3 ahead = m.flat() || to.length() < 0.01 || off > BESIDE || off < OUT ? view : to.normalize();
         final double yaw = Math.toRadians(p.getYRot());
         final boolean steep = ahead.horizontalDistance() < 0.1;
         final Vec3 right = steep ? new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)) : new Vec3(-ahead.z, 0, ahead.x).normalize();
@@ -93,20 +97,20 @@ final class ClientFan {
         final FanRing ring = new FanRing(choices.size(), middle);
         double far = FanRing.REACH;
         // Nothing may hide it: with a plant or a wall in the way, the whole ring comes nearer and is made as much smaller.
-        if (!m.flat()) for (final FanRing.Spot s : ring.spots()) {
-            final Vec3 end = eye.add(ahead.scale(FanRing.REACH)).add(right.scale(s.right() * 1.3)).add(up.scale(s.up() * 1.3));
+        if (!m.flat()) for (final FanRing.Spot s : ring.spots()) for (final double part : PARTS) {
+            final Vec3 end = eye.add(ahead.scale(FanRing.REACH)).add(right.scale(s.right() * part)).add(up.scale(s.up() * part));
             final HitResult hit = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
             if (hit.getType() != HitResult.Type.MISS) far = Math.min(far, FanRing.REACH * 0.9 * hit.getLocation().distanceTo(eye) / end.distanceTo(eye));
         }
         far = Math.max(far, NEAREST);
         final TargetIdentity target = TargetIdentity.of(KIND, mc.level.dimension(), new TargetId.AtBlock(BlockPos.containing(eye.add(ahead.scale(far)))));
-        open = new Open(m.number(), m.flat(), ring, eye, ahead, right, up, far, p.position(), target, new FanHand(mc.options.keyUse.isDown()));
+        open = new Open(m.number(), m.flat(), ring, eye, ahead, right, up, far, p.position(), target, new FanHand(mc.options.keyUse.isDown(), taken));
         away = 0;
         look(p);
     }
 
     void gone(final FanMessages.GoneFan m) {
-        if (open != null && open.number() == m.number()) away();
+        if (open != null && open.number() <= m.number()) away();   // a later one took its place, and is gone before it was shown
         over = Math.max(over, m.number());
     }
 
@@ -115,7 +119,7 @@ final class ClientFan {
         if (open == null) return;
         over = Math.max(over, open.number());
         taken = Minecraft.getInstance().options.keyUse.isDown();
-        if (placed != null) HeddleClientApi.scenes().remove(Helve.SCENE, open.target());
+        if (placed != null) HeddleClientApi.scenes().remove(Helve.FAN, open.target());
         placed = null;
         open = null;
         aim = null;
@@ -169,14 +173,15 @@ final class ClientFan {
         }
     }
 
+    /** The left button went down, whatever it then does: a mod may make a blow of its own of it, and a button held on a block is no new press. */
+    void attack(final int action) {
+        if (action == GLFW.GLFW_PRESS && open != null && Minecraft.getInstance().screen == null) close();   // and the blow lands where it was aimed
+    }
+
     /** Before anything else hears of a click. */
     void clicked(final InputEvent.InteractionKeyMappingTriggered e) {
         final LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return;
-        if (e.isAttack() && open != null) {
-            close();   // and the blow lands where it was aimed
-            return;
-        }
         if (!e.isUseItem() || open == null && !taken) return;
         e.setCanceled(true);
         e.setSwingHand(false);
@@ -210,7 +215,7 @@ final class ClientFan {
         final Offered at = looked();
         final Vec3 back = open.ahead().reverse();
         final Vector3f turn = new Vector3f((float) -Math.toDegrees(Math.asin(Mth.clamp(back.y, -1, 1))), (float) Math.toDegrees(Math.atan2(back.x, back.z)), 0);
-        if (back.horizontalDistance() < 1e-4) turn.y = (float) Math.toDegrees(Math.atan2(open.up().x, open.up().z)) + (back.y > 0 ? 180 : 0);
+        if (back.horizontalDistance() < 0.1) turn.y = (float) Math.toDegrees(Math.atan2(open.up().x, open.up().z)) + (back.y > 0 ? 180 : 0);
         final Anchor on = new Anchor.Point(Minecraft.getInstance().level.dimension(), open.middle());
         final List<PropLine> props = new ArrayList<>();
         for (int i = 0; i < choices.size(); i++) {
@@ -221,7 +226,7 @@ final class ClientFan {
             props.add(PropLine.of(c.choice().key(), c.choice().icon(), on, new PropPose(offset, turn, size, MIDDLE), "").withAlpha(c.choice().grey() ? 0.35F : 1));
         }
         final Scene scene = Scene.of(open.target()).withProps(props);
-        if (!scene.equals(placed) || HeddleClientApi.scenes().get(Helve.SCENE, open.target()).isEmpty()) HeddleClientApi.scenes().put(Helve.SCENE, scene);
+        if (!scene.equals(placed) || HeddleClientApi.scenes().get(Helve.FAN, open.target()).isEmpty()) HeddleClientApi.scenes().put(Helve.FAN, scene);
         placed = scene;
     }
 

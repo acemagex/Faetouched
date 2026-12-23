@@ -40,6 +40,8 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 | while the right button was down | letting go on a choice | letting go on nothing |
 | with the button up | a right click on a choice | a right click on nothing |
 
+- **A tap only opens it:** let go within a quarter of a second, and where the fan opened, the fan stays for a click. So two clicks in one place pick the choice in the middle, on a fast server and on a slow one.
+- **A press works one fan.** If a pick opens another fan, letting go does nothing in it.
 - **A full bar only makes a choice ready.** Letting go picks it, and looking away empties the bar, so reading a price with the button down never buys.
 - **A pick that fails to happen leaves the fan open:** on a grey choice, or let go too early. From then on a click picks.
 - **The left button closes it** and still strikes what it was aimed at. No right click reaches the world until the button has come up again.
@@ -47,7 +49,9 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 
 ## Where It Stands
 
-1.5 blocks from the eye, around the crosshair if the player looks nearly at what the fan is about, otherwise on the way there. If a block stands before any part of the ring, plants included, the whole ring comes nearer and is made as much smaller, so it looks the same. It then stays where it is.
+1.5 blocks from the eye, around the crosshair if the player looks nearly at what the fan is about or far away from it, otherwise on the way there. A flat one is always around the crosshair. If a block stands before any part of the ring, plants included, the whole ring comes nearer and is made as much smaller, so it looks the same. It then stays where it is.
+
+**Straight down it is cramped:** looking lower than about 70 degrees, the bottom choice lies past straight down, and the player must turn round to reach it.
 
 **What another mod draws without a block can still hide it,** and so can a creature.
 

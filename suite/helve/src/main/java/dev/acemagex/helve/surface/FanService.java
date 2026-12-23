@@ -123,7 +123,7 @@ public final class FanService implements Fans {
     }
 
     private static boolean can(final ServerPlayer p) {
-        return !(p instanceof FakePlayer) && p.isAlive() && !p.isSpectator();
+        return !(p instanceof FakePlayer) && !p.hasDisconnected() && p.isAlive() && !p.isSpectator();
     }
 
     @Override
