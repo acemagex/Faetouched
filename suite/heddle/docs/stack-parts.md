@@ -51,7 +51,7 @@ Each is left out with one log line per kind of item and reason, and the rest of 
 | Any part past the 64th (`MOST`) of one answer. `of` and `find` count what is directly in one holder; `all` counts its whole list in its order, so what is in a full first part can push out a later one | The same |
 | What a source lists past its 256th entry | A list may be long by mistake, or never end |
 | A second part of one name, or a name with a `/` | A path must mean one part |
-| Every part of a source that throws, or that was built against another version of a class | Its stack is read as having none |
+| Every part of a source that throws an exception, or that was built against another version of a class | Its stack is read as having none |
 
 ## What it does not do
 

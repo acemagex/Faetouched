@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -19,9 +20,14 @@ class PartWalkTest {
 
     private final Map<String, List<PartWalk.Part<String>>> inside = new HashMap<>();
     private final List<String> refused = new ArrayList<>();
+    /** The kinds of reason, in the same order: the log says each once for an item. */
+    private final List<PartWalk.Why> kinds = new ArrayList<>();
     private final List<String> failed = new ArrayList<>();
     private Function<String, Iterator<PartWalk.Part<String>>> source = t -> inside.getOrDefault(t, List.of()).iterator();
-    private final PartWalk<String> walk = new PartWalk<>(3, 8, t -> source.apply(t), String::equals, (holder, why, text) -> refused.add(holder + ": " + text), (holder, ex) -> failed.add(holder + ": " + ex.getMessage()));
+    private final PartWalk<String> walk = new PartWalk<>(3, 8, t -> source.apply(t), String::equals, (holder, why, text) -> {
+        refused.add(holder + ": " + text);
+        kinds.add(why);
+    }, (holder, ex) -> failed.add(holder + ": " + ex.getMessage()));
 
     /** Parts written {@code name=thing}. */
     private void put(final String holder, final String... parts) {
@@ -111,6 +117,7 @@ class PartWalkTest {
         put("axe", "head=one", "head=two", "a/b=three", "haft=four");
         assertEquals(List.of("head=one", "haft=four"), said(walk.direct("axe")));
         assertEquals(List.of("axe: two parts are called head", "axe: a part's own name has no /: a/b"), refused);
+        assertEquals(List.of(PartWalk.Why.NAMED_TWICE, PartWalk.Why.SLASH), kinds);
     }
 
     /** A full first part pushes the rest out of the whole list, and out of nothing else. */
@@ -135,8 +142,9 @@ class PartWalkTest {
         };
         assertEquals(List.of("head=iron head", "haft=ash haft", "binding=cord"), said(walk.all("axe")));
         assertEquals(List.of("iron head: another version", "ash haft: not ready"), failed);
-        source = t -> Collections.singletonList((PartWalk.Part<String>) null).iterator();
-        assertEquals(List.of(), walk.direct("axe"));
+        source = t -> Arrays.asList(new PartWalk.Part<>("head", "iron"), null).iterator();
+        assertEquals(List.of(), walk.direct("axe"), "a list that fails halfway counts for nothing");
+        assertEquals(3, failed.size());
         source = before;
         assertEquals(6, walk.all("axe").size(), "and it is asked again");
     }

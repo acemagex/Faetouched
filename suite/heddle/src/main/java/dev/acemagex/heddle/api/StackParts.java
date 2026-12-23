@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
  * <p>Every stack given out is a copy: changing it changes nothing in the holder. A stack inside its components is shared, as
  * in any copy of the game's: reach that one through here too. Left out, with one log line for each kind of item and reason:
  * a part that is the same as something it is in, one deeper than {@link #DEEPEST}, any past {@link #MOST}, a second one of
- * the same name, and all of a source that throws.
+ * the same name, and all of a source that throws an exception.
  *
  * <p>Since 0.24.0. Provisional until its first user ships. Documentation: suite/heddle/docs/stack-parts.md.
  */
