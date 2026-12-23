@@ -7,7 +7,7 @@ Players wield a four-faced carved staff combining swappable spell gems, permanen
 ## Dependencies
 
 - **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21.0`, LDLib2 `>= 2.2.49`
-- **Optional:** None (uses Heddle's Curios hook indirectly for worn curios)
+- **Optional:** Jade, which then shows what a creature resists (worn curios come through Heddle's own Curios hook)
 
 ## What Cantrip Provides
 
