@@ -259,6 +259,21 @@
       "name": "workpiece-used",
       "says": "a workpiece chipped, or whose stint completed or failed, never gives its item back",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "inputs-drawn-together",
+      "says": "a step draws all its inputs or none, and one stack never counts for two of them",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "inputs-named",
+      "says": "what was drawn is read by its input's name, also after a save",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "results-only-whole",
+      "says": "a target the harvest could not take gives no result, and its inputs go back",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     }
   ]
 }

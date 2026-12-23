@@ -111,12 +111,20 @@ public final class Rec {
         }
     }
 
-    /** Stacks a step drew. */
-    public record Input(ItemStack stack, String step, InputReturn returns) {
+    /** Stacks a step drew; since 0.14.0 with the input's name, saved as {@code name}. */
+    public record Input(ItemStack stack, String step, InputReturn returns, Optional<String> name) {
         public Input {
             stack = stack.copy();
         }
+
+        /** Of an input with no name (every one before 0.14.0). */
+        public Input(final ItemStack stack, final String step, final InputReturn returns) {
+            this(stack, step, returns, Optional.empty());
+        }
     }
+
+    /** 0.14.0: being paid out this moment, so a touch from inside that does not pay it again. Never saved. */
+    public boolean paying;
 
     /** A choreography not yet over. */
     public record Playing(ResourceLocation id, long start, int ticks, CompoundTag params) { }
@@ -213,6 +221,7 @@ public final class Rec {
                 it.put("stack", ItemStack.CODEC.encodeStart(ops, i.stack()).getOrThrow());
                 it.putString("step", i.step());
                 it.putString("returns", i.returns().name().toLowerCase(Locale.ROOT));
+                i.name().ifPresent(n -> it.putString("name", n));
                 in.add(it);
             }
             t.put("inputs", in);
@@ -266,7 +275,8 @@ public final class Rec {
         for (final Tag e : t.getList("inputs", Tag.TAG_COMPOUND)) {
             final CompoundTag it = (CompoundTag) e;
             final ItemStack stack = ItemStack.CODEC.parse(ops, it.get("stack")).getOrThrow(IllegalArgumentException::new);
-            r.inputs.add(new Input(stack, it.getString("step"), InputReturn.valueOf(it.getString("returns").toUpperCase(Locale.ROOT))));
+            r.inputs.add(new Input(stack, it.getString("step"), InputReturn.valueOf(it.getString("returns").toUpperCase(Locale.ROOT)),
+                    it.contains("name", Tag.TAG_STRING) ? Optional.of(it.getString("name")) : Optional.empty()));
         }
         if (t.contains("props", Tag.TAG_LIST) && t.getInt("props_format") > PROPS_FORMAT) throw new IllegalArgumentException("props of format " + t.getInt("props_format") + " (this version reads " + PROPS_FORMAT + ")");
         for (final Tag e : t.getList("props", Tag.TAG_COMPOUND)) r.props.add(((CompoundTag) e).copy());

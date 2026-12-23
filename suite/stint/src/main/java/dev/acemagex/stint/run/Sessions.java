@@ -17,6 +17,8 @@ import dev.acemagex.heddle.api.TouchOrigin;
 import dev.acemagex.heddle.api.TouchQuery;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.heddle.api.WhenOutranked;
+import dev.acemagex.stint.data.Defs.SessionDef;
+import dev.acemagex.stint.data.Defs.TargetFile;
 import dev.acemagex.stint.record.Rec;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -152,13 +154,20 @@ public final class Sessions {
             return Optional.empty();
         }
         final Optional<ActivityAnchor> anchor = anchor(r);
-        BeginRequest req = BeginRequest.of(kind, r.identity().asKey());
-        if (anchor.isPresent()) req = req.anchor(anchor.get());
-        final Begun b = HeddleApi.activities().begin(p, req);
+        final Begun b = HeddleApi.activities().begin(p, request(kind, r.identity().asKey(), anchor, engine.data().target(r.file).map(TargetFile::session).orElse(SessionDef.DEFAULT)));
         if (b instanceof Begun.Refused no) return Optional.of(no.reason());
         if (b instanceof Begun.Started s) s.activity().touch();
         if (b instanceof Begun.AlreadyRunning a) a.activity().touch();
         return Optional.empty();
+    }
+
+    /** 0.14.0: a session with its target's own idle time and distance where the file sets them. A live session has no idle time. */
+    static BeginRequest request(final ResourceLocation kind, final String key, final Optional<ActivityAnchor> anchor, final SessionDef own) {
+        BeginRequest req = BeginRequest.of(kind, key);
+        if (anchor.isPresent()) req = req.anchor(anchor.get());
+        if (own.idleTicks().isPresent() && !kind.equals(LIVE)) req = req.idleTicks(own.idleTicks().getAsInt());
+        if (own.maxDistance().isPresent()) req = req.maxDistance(own.maxDistance().getAsDouble());
+        return req;
     }
 
     /**

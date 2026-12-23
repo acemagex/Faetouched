@@ -98,6 +98,11 @@ public final class StintData {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a live session, which is played on a heddle:zone, not on " + t.spec().kind());
                 continue;
             }
+            // 0.14.0: doing nothing never ends a live session
+            if (t.session().idleTicks().isPresent() && s.steps().stream().anyMatch(d -> d.typeId().equals(LIVE_SESSION))) {
+                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a live session, which has no idle time (\"session\".\"idle_ticks\")");
+                continue;
+            }
             // 0.11.0: a finish takes the target's blocks one by one: a zone's are never taken, and an entity has none
             if (s.finish().isPresent() && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))
                     || t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {

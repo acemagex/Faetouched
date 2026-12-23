@@ -40,7 +40,7 @@ A guide needs `boxes`, `blocks` or both, or a `pattern`, or `workpiece` (`"guide
 
 At resolution 1, a member another way removed (a player mining it) counts as gone but is never a chip: it does not ruin, and it is not the step's. A chip may take at most 20 blocks a second there. Resolution 16 allows 200 chips a second.
 
-The workpiece's target file finds the block like any blob. A workpiece is one block, and two side by side are one blob too large and refused by `max_size`; one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
+The workpiece's target file finds the block like any blob. A workpiece is one block, and as a `heddle:block_blob` two side by side are one blob too large and refused by `max_size` (one-block pieces as `heddle:block` are a target each); one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
 
 <!-- schema: stint_target -->
 ```json

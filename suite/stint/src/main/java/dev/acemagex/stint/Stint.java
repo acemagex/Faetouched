@@ -201,7 +201,8 @@ public final class Stint {
     }
 
     private static Readers.Env env(final HolderLookup.Provider registries) {
-        return new Readers.Env(HeddleApi.rules(registries), REGISTRY::type, (json, keys, rules) -> HeddleApi.targets().read(json, keys, rules));
+        return new Readers.Env(HeddleApi.rules(registries), REGISTRY::type, (json, keys, rules) -> HeddleApi.targets().read(json, keys, rules),
+                id -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).filter(i -> i != net.minecraft.world.item.Items.AIR).isPresent());
     }
 
     private static void registerOwn(final RegisterStintEvent e) {
@@ -254,6 +255,7 @@ public final class Stint {
         // the remains row's outcome, under the test switch only
         if (TEST) e.outcome(dev.acemagex.stint.test.TestDouble.ID, new dev.acemagex.stint.test.TestDouble());
         if (TEST) e.outcome(dev.acemagex.stint.test.TestScore.ID, new dev.acemagex.stint.test.TestScore());
+        if (TEST) e.outcome(dev.acemagex.stint.test.TestName.ID, new dev.acemagex.stint.test.TestName());
     }
 
     /** Carving's pick handler (the rows hand it samples under the test switch). */

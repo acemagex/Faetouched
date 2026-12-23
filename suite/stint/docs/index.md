@@ -30,6 +30,7 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [data-formats-targets-and-sequences.md](data-formats-targets-and-sequences.md) | reference | Target files, held-zone failure matrix, hard limits, and sequence files |
 | [data-formats-veins-core.md](data-formats-veins-core.md) | reference | Step settings for `stint:set_props`, `stint:beat`, `stint:drive`, and `stint:recall` |
 | [data-formats-veins-order.md](data-formats-veins-order.md) | reference | Wrapped webs, `stint:hammer`, sequence clocks, `stint:chisel` (spread/grain), and `finish` |
+| [data-formats-crafts.md](data-formats-crafts.md) | reference | A craft's inputs, names, `results`, and a target's own idle time and distance |
 | [data-formats-carving-and-patterns.md](data-formats-carving-and-patterns.md) | reference | Settings for `stint:carve`, `stint:trace`, `remains`, and `stint:pattern` files |
 | [typings.md](typings.md) | reference | Embedded KubeJS typings (`META-INF/stint/typings/stint.d.ts`) |
 | [testing.md](testing.md) | guide | 45 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |

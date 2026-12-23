@@ -1,0 +1,71 @@
+---
+title: "Stint Data Formats: Crafts"
+summary: "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance."
+kind: reference
+status: active
+updated: 2026-12-22
+covers:
+  - suite/stint/schemas/sequence.schema.json
+  - suite/stint/schemas/target.schema.json
+depends_on:
+  - suite/stint/docs/data-formats-targets-and-sequences.md
+---
+# Stint Data Formats: Crafts
+
+A craft is a stint that takes things from the player and gives something new (0.14.0). It is an ordinary [target file and sequence file](data-formats-targets-and-sequences.md) with the keys on this page.
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "lay", "type": "mypack:lay", "input": [
+      { "item": "#minecraft:planks", "count": 2, "name": "wood" },
+      { "item": "minecraft:iron_ingot", "count": 1, "name": "metal" },
+      { "item": "mypack:clamp", "count": 1, "returns": "on_complete" } ] },
+    { "id": "strike", "type": "mypack:strike" } ],
+  "results": [ { "id": "mypack:blade", "name": "blade" }, { "id": "minecraft:stick", "count": 2 } ],
+  "yield": [ { "score": { "strike": 1 }, "run": { "type": "qualia:set_quale_from_score", "quale": "mypack:cut", "carrier": "item", "subject": "blade" } } ] }
+```
+
+## Inputs
+
+A step's `input` is one input or a list of 1 to 8. All of a list is drawn at once as the step begins, or none of it: a player who lacks one is told which, and the step waits for the next touch.
+
+- **One item never counts twice.** Inputs that name an item choose before those that name a tag; otherwise the first in the file does. Two overlapping tags can therefore fall short where the other order would do, so put the narrower one first.
+- **`name`** (1 to 64 lower-case letters, digits and underscores) lets every later rule of the stint read what was drawn: a rule with `"subject": "metal"` is asked about that stack. It works in `needs`, `length`, counts, `yield` and `remains.run`. Where an input came from several stacks, the name means the first.
+- **A `stint:set_props` step takes one input**, since its count is the number of props. So does any step type that draws for itself.
+
+What was drawn stays in the target's record. It waits there when the player leaves, logs out or the server stops, and whoever goes on with the stint uses it. A reset or a target that is gone drops it at the target; a failed stint loses it.
+
+## Results
+
+`results` is a list of 1 to 8 stacks (`id`, `count` from 1 to 64, default 1, and an optional `name`) given when the stint completes. An item that does not exist refuses the file at load.
+
+1. The target is harvested, unless `harvest` is false (a station that stays).
+2. The `yield` outcomes run. One with a result's name as its `subject` changes that stack alone. Results with no name are handled together with the harvest's drops, by outcomes with no `subject`.
+3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack drawn. It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
+4. Everything goes to the player. What does not fit lies at their feet.
+
+**A result is given once.** It is given with the end of the stint, in one tick, to a survival player who is there; with none, the finished stint waits for the next touch. When the harvest cannot take the whole target (a protected block, say), what stands could be worked again, so no result is given and all the inputs go back.
+
+`results` and [`finish`](data-formats-veins-order.md) are refused together: a finish takes and pays its target block by block.
+
+## One station, one target
+
+`"kind": "heddle:block"` makes each block a target of its own, so two anvils side by side are two stations with a player each. `heddle:block_blob` takes touching blocks as one.
+
+<!-- schema: stint_target -->
+```json
+{ "format": 1, "kind": "heddle:block", "blocks": "mypack:bench", "floor": "none", "sequence": "mypack:craft/blade",
+  "session": { "idle_ticks": 6000, "max_distance": 12 } }
+```
+
+**`session`** sets how long the player may do nothing there, and how far they may go, before their session ends. The stint itself is not lost by that: it waits.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `idle_ticks` | 1,200 (one minute) | 1 to 72,000 ticks with no act. Refused where the sequence has a live session, which has no idle time |
+| `max_distance` | 8 | 0 to 64 blocks from the target |
+
+A changed value reaches the next session, not one under way. The kind is part of a target's saved identity, so changing a live file from `block_blob` to `block` orphans the stints under way on it.

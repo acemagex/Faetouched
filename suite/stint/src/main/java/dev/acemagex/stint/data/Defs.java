@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -24,8 +26,9 @@ public final class Defs {
 
     /** A target file: {@code data/<namespace>/stint/target/<path>.json}. */
     public record TargetFile(ResourceLocation id, TargetSpec spec, ResourceLocation sequence, Map<String, Quantity> numbers, List<String> shown,
-                             boolean ore, int watchAbove, Optional<dev.acemagex.stint.step.Reveal.Look> reveal) {
+                             boolean ore, int watchAbove, Optional<dev.acemagex.stint.step.Reveal.Look> reveal, SessionDef session) {
         public TargetFile {
+            Objects.requireNonNull(session, "session");
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(reveal, "reveal");
             Objects.requireNonNull(spec, "spec");
@@ -35,26 +38,34 @@ public final class Defs {
         }
     }
 
-    /** What a step draws: an item or a tag, a count, and whether it comes back on completion. */
-    public record InputDef(Optional<ResourceLocation> item, Optional<TagKey<Item>> tag, Quantity count, InputReturn returns) {
+    /** A target's own idle time and distance for a session on it (0.14.0, {@code session}); each absent one is Stint's own. */
+    public record SessionDef(OptionalInt idleTicks, OptionalDouble maxDistance) {
+        public static final SessionDef DEFAULT = new SessionDef(OptionalInt.empty(), OptionalDouble.empty());
+    }
+
+    /**
+     * What a step draws: an item or a tag, a count, whether it comes back on completion and, since 0.14.0, the name rules
+     * read what was drawn by.
+     */
+    public record InputDef(Optional<ResourceLocation> item, Optional<TagKey<Item>> tag, Quantity count, InputReturn returns, Optional<String> name) {
         public InputDef {
+            Objects.requireNonNull(name, "name");
             if (item.isPresent() == tag.isPresent()) throw new IllegalArgumentException("an input names an item or a tag");
             Objects.requireNonNull(count, "count");
             Objects.requireNonNull(returns, "returns");
         }
 
-        public static InputDef ofTag(final ResourceLocation tag, final Quantity count, final InputReturn returns) {
-            return new InputDef(Optional.empty(), Optional.of(TagKey.create(Registries.ITEM, tag)), count, returns);
+        public static InputDef ofTag(final ResourceLocation tag, final Quantity count, final InputReturn returns, final Optional<String> name) {
+            return new InputDef(Optional.empty(), Optional.of(TagKey.create(Registries.ITEM, tag)), count, returns, name);
         }
     }
 
     /** One step of a sequence, with Stint's marks and the type's own settings. */
     public record StepDef(String id, ResourceLocation typeId, StepType<?, ?, ?> type, Object settings, boolean optional, Optional<Quantity> length,
-                          OnFail onFail, Optional<Condition> needs, Optional<InputDef> input, Optional<String> endedBy) {
-        /** A step no later step ends (every one before 0.8.0). */
-        public StepDef(final String id, final ResourceLocation typeId, final StepType<?, ?, ?> type, final Object settings, final boolean optional, final Optional<Quantity> length,
-                       final OnFail onFail, final Optional<Condition> needs, final Optional<InputDef> input) {
-            this(id, typeId, type, settings, optional, length, onFail, needs, input, Optional.empty());
+                          OnFail onFail, Optional<Condition> needs, List<InputDef> inputs, Optional<String> endedBy) {
+        /** The first input: the only one of a step that draws for itself. */
+        public Optional<InputDef> input() {
+            return inputs.stream().findFirst();
         }
 
         public StepDef {
@@ -66,7 +77,7 @@ public final class Defs {
             Objects.requireNonNull(length, "length");
             Objects.requireNonNull(onFail, "onFail");
             Objects.requireNonNull(needs, "needs");
-            Objects.requireNonNull(input, "input");
+            inputs = List.copyOf(inputs);
         }
     }
 
@@ -75,6 +86,14 @@ public final class Defs {
         public YieldDef {
             score = Map.copyOf(score);
             Objects.requireNonNull(run, "run");
+        }
+    }
+
+    /** One stack a completed stint gives (0.14.0, {@code results}); a named one is a named slot of the yield's outputs. */
+    public record ResultDef(ResourceLocation item, int count, Optional<String> name) {
+        public ResultDef {
+            Objects.requireNonNull(item, "item");
+            Objects.requireNonNull(name, "name");
         }
     }
 
@@ -123,8 +142,9 @@ public final class Defs {
 
     /** A sequence file: {@code data/<namespace>/stint/sequence/<path>.json}. */
     public record SequenceFile(ResourceLocation id, List<StepDef> steps, boolean harvest, List<YieldDef> yields, Optional<ResourceLocation> handOff,
-                               Optional<RemainsDef> remains, Optional<ClockDef> clock, Optional<FinishDef> finish) {
+                               Optional<RemainsDef> remains, Optional<ClockDef> clock, Optional<FinishDef> finish, List<ResultDef> results) {
         public SequenceFile {
+            results = List.copyOf(results);
             Objects.requireNonNull(id, "id");
             steps = List.copyOf(steps);
             yields = List.copyOf(yields);
@@ -132,6 +152,12 @@ public final class Defs {
             Objects.requireNonNull(remains, "remains");
             Objects.requireNonNull(clock, "clock");
             Objects.requireNonNull(finish, "finish");
+        }
+
+        /** A sequence that gives no results of its own (every file before 0.14.0). */
+        public SequenceFile(final ResourceLocation id, final List<StepDef> steps, final boolean harvest, final List<YieldDef> yields, final Optional<ResourceLocation> handOff,
+                            final Optional<RemainsDef> remains, final Optional<ClockDef> clock, final Optional<FinishDef> finish) {
+            this(id, steps, harvest, yields, handOff, remains, clock, finish, List.of());
         }
 
         /** A sequence with no finish (every file before 0.11.0). */

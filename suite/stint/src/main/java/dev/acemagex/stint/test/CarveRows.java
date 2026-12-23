@@ -150,7 +150,7 @@ public final class CarveRows {
                 case "trace-body" -> body(level, row);
                 // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item
                 default -> {
-                    return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row);
+                    return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row);
                 }
             }
         } catch (final RuntimeException ex) {

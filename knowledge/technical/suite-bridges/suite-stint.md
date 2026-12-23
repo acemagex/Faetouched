@@ -23,7 +23,7 @@ Stint (`stint`, package `dev.acemagex.stint`, version `0.14.0`, requiring Heddle
 | Area | Canonical Docs |
 |---|---|
 | Core & mechanics | [architecture.md](../../../suite/stint/docs/architecture.md), [veins.md](../../../suite/stint/docs/veins.md), [carving-and-tracing.md](../../../suite/stint/docs/carving-and-tracing.md), [pattern-editor.md](../../../suite/stint/docs/pattern-editor.md), [woodcutting-and-roadmap.md](../../../suite/stint/docs/woodcutting-and-roadmap.md) |
-| Data formats & tests | [data-formats-targets-and-sequences.md](../../../suite/stint/docs/data-formats-targets-and-sequences.md), [data-formats-veins-core.md](../../../suite/stint/docs/data-formats-veins-core.md), [data-formats-veins-order.md](../../../suite/stint/docs/data-formats-veins-order.md), [data-formats-carving-and-patterns.md](../../../suite/stint/docs/data-formats-carving-and-patterns.md), [typings.md](../../../suite/stint/docs/typings.md), [testing.md](../../../suite/stint/docs/testing.md) |
+| Data formats & tests | [data-formats-targets-and-sequences.md](../../../suite/stint/docs/data-formats-targets-and-sequences.md), [data-formats-crafts.md](../../../suite/stint/docs/data-formats-crafts.md), [data-formats-veins-core.md](../../../suite/stint/docs/data-formats-veins-core.md), [data-formats-veins-order.md](../../../suite/stint/docs/data-formats-veins-order.md), [data-formats-carving-and-patterns.md](../../../suite/stint/docs/data-formats-carving-and-patterns.md), [typings.md](../../../suite/stint/docs/typings.md), [testing.md](../../../suite/stint/docs/testing.md) |
 
 ## Faetouched Pack Integration Notes
 

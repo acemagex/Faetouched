@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Stint's workpiece block, {@code stint:workpiece} (since 0.7.0, docs/api-sketch-0.7.md, section 2): one block whose
  * block entity holds a grid of cells, 16 a block, carved by {@code stint:carve} and solid exactly to its cells. For a
  * mod that turns something into a workpiece (a carving's log). A target file finds workpieces like any block
- * ({@code "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 1}: two side by side are one blob too
+ * ({@code "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 1}: there two side by side are one blob too
  * large, and refused). Implemented by Stint only, so it may gain methods.
  */
 public interface Workpieces {

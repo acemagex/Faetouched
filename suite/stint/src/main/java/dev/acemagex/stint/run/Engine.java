@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.FindContext;
 import dev.acemagex.heddle.api.Harvest;
 import dev.acemagex.heddle.api.HarvestContext;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.MadeEvent;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.StillThere;
@@ -37,10 +38,12 @@ import dev.acemagex.stint.api.StintRecords;
 import dev.acemagex.stint.api.StintStart;
 import dev.acemagex.stint.api.Stints;
 import dev.acemagex.stint.data.Defs.InputDef;
+import dev.acemagex.stint.data.Defs.ResultDef;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.data.Defs.TargetFile;
 import dev.acemagex.stint.data.Defs.YieldDef;
+import dev.acemagex.stint.data.Readers;
 import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.record.RecordFile;
@@ -885,9 +888,13 @@ public final class Engine implements Stints, StintRecords {
             player.get().displayClientMessage(no.get(), true);
             return;
         }
-        if (d.input().isPresent() && !drawsItself(d)) {
-            final int want = inputsWanted(r, d, level.get(), player);
-            if (want > 0) take(r, d, player.get(), want);
+        if (!d.inputs().isEmpty() && !Readers.drawsItself(d)) {
+            final Optional<Component> lacking = drawAll(r, d, level.get(), player.get(), true);
+            if (lacking.isPresent()) {
+                // a count that came out higher than when it was asked about above (a random one)
+                player.get().displayClientMessage(lacking.get(), true);
+                return;
+            }
         }
         setState(r, i, d, d.type().state().initial());
         call(r, seq, i, player, c -> beginRaw(d.type(), c));
@@ -903,18 +910,42 @@ public final class Engine implements Stints, StintRecords {
         // 0.2.0: the type's own readiness, before any input is drawn (a vein too buried for its spikes)
         final Optional<Component> notReady = ready(r, i, d, level, p);
         if (notReady.isPresent()) return notReady;
-        if (d.input().isPresent() && !drawsItself(d)) {
-            final int want = inputsWanted(r, d, level, p);
-            final int have = count(player, d.input().get());
-            if (want > 0 && have < want) return Optional.of(Component.translatable("stint.step.inputs_lacking", have, want));
-        }
+        if (!d.inputs().isEmpty() && !Readers.drawsItself(d)) return drawAll(r, d, level, player, false);
         return Optional.empty();
     }
 
-    /** 0.3.0: whether a step draws its own inputs, by its settings ({@code StepType.drawsInputsItself(S)}). */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    static boolean drawsItself(final StepDef d) {
-        return ((StepType) d.type()).drawsInputsItself(d.settings());
+    /**
+     * 0.14.0: all of a step's inputs drawn at once into the record, or none and why not. Without {@code take} it only asks.
+     * One stack never counts for two inputs ({@link Inputs#allot}).
+     */
+    private Optional<Component> drawAll(final Rec r, final StepDef d, final ServerLevel level, final ServerPlayer p, final boolean take) {
+        final List<InputDef> ins = d.inputs();
+        final List<ItemStack> from = new ArrayList<>(p.getInventory().items);
+        from.addAll(p.getInventory().offhand);
+        final int[] wants = ins.stream().mapToInt(in -> inputsWanted(r, d, in, level, Optional.of(p))).toArray();
+        final int[] held = from.stream().mapToInt(ItemStack::getCount).toArray();
+        final Inputs.Allotted a = Inputs.allot(wants, k -> ins.get(k).item().isPresent(), held, (k, slot) -> matches(ins.get(k), from.get(slot)));
+        if (a.lacking() >= 0) {
+            final int k = a.lacking();
+            return Optional.of(ins.size() == 1 ? Component.translatable("stint.step.inputs_lacking", a.have(), wants[k])
+                    : Component.translatable("stint.step.input_lacking", a.have(), wants[k], named(ins.get(k))));
+        }
+        if (!take) return Optional.empty();
+        for (int k = 0; k < ins.size(); k++) {
+            for (int slot = 0; slot < held.length; slot++) {
+                final int n = a.taken()[k][slot];
+                if (n > 0) r.inputs.add(new Rec.Input(from.get(slot).split(n), d.id(), ins.get(k).returns(), ins.get(k).name()));
+            }
+        }
+        p.getInventory().setChanged();
+        file().setDirty();
+        return Optional.empty();
+    }
+
+    /** What an input asks for, in the player's language: the item's name, or the tag's where some mod names it. */
+    private static Component named(final InputDef in) {
+        if (in.tag().isPresent()) return Component.translatableWithFallback(net.neoforged.neoforge.common.Tags.getTagTranslationKey(in.tag().get()), "#" + in.tag().get().location());
+        return BuiltInRegistries.ITEM.getOptional(in.item().orElseThrow()).map(net.minecraft.world.item.Item::getDescription).orElse(Component.literal(in.item().get().toString()));
     }
 
     /** {@code StepType.ready}, asked with a context whose resolutions are ignored (a step not begun cannot resolve); a throw is logged and refuses. */
@@ -1395,8 +1426,18 @@ public final class Engine implements Stints, StintRecords {
         return p.level() == level && !p.isCreative() && !p.isSpectator();
     }
 
-    /** The whole target harvested, paid and ended at once. */
+    /** The whole target harvested, paid and ended at once; never from inside its own paying (0.14.0). */
     private void completeNow(final Rec r, final Optional<ServerPlayer> player) {
+        if (r.paying) return;
+        r.paying = true;
+        try {
+            pay(r, player);
+        } finally {
+            r.paying = false;
+        }
+    }
+
+    private void pay(final Rec r, final Optional<ServerPlayer> player) {
         final SequenceFile seq = sequenceOf(r);
         final Optional<ServerLevel> level = level(r);
         // the harvest needs the whole target loaded and a survival-like player there (a creative break drops nothing);
@@ -1410,20 +1451,38 @@ public final class Engine implements Stints, StintRecords {
         }
         final ServerPlayer p = player.get();
         Harvest h = Harvest.NOTHING;
+        boolean harvested = !seq.harvest();
         if (seq.harvest()) {
             final Optional<TargetSpec> spec = spec(r);
             if (spec.isPresent()) {
                 try {
                     final Target ht = harvestTarget(r);
-                    if (ht != null) h = spec.get().harvest(new HarvestContext(p, ht, HARVEST));
+                    if (ht != null) {
+                        h = spec.get().harvest(new HarvestContext(p, ht, HARVEST));
+                        harvested = h.refused() == 0;
+                    }
                 } catch (final RuntimeException ex) {
                     LOG.error("Stint: the harvest of {} threw: {}", r.identity().asKey(), ex.toString());
                 }
             }
         }
-        final Outputs outputs = Outputs.ofItems(new ArrayList<>(h.drops()));
+        // 0.14.0: the results are made only of a target taken whole (what stands could be worked again), and of a stint that
+        // nothing ended inside the harvest
+        final boolean made = harvested && alive(r);
+        final RuleContext ctx = context(r, level.get(), player).build();
+        // off the record before anything of another mod's runs: a reset from inside it finds none to drop
+        final List<Rec.Input> used = List.copyOf(r.inputs);
+        r.inputs.clear();
+        final Outputs.Builder ob = Outputs.builder();
+        for (final ItemStack st : h.drops()) ob.item(st);
+        for (final ResultDef rd : seq.results()) {
+            final ItemStack st = new ItemStack(BuiltInRegistries.ITEM.get(rd.item()), rd.count());
+            if (rd.name().isPresent()) ob.item(rd.name().get(), st);
+            else ob.item(st);
+        }
+        final Outputs outputs = ob.build();
         for (final YieldDef y : seq.yields()) {
-            final RuleContext.Builder b = context(r, level.get(), player);
+            final RuleContext.Builder b = ctx.toBuilder();
             final double s = weighted(r, seq, y.score());
             if (!Double.isNaN(s)) b.score(s);
             try {
@@ -1432,8 +1491,24 @@ public final class Engine implements Stints, StintRecords {
                 LOG.error("Stint: a yield outcome of {} threw: {}", r.identity().asKey(), ex.toString());
             }
         }
-        for (final ItemStack st : new ArrayList<>(outputs.items())) giveTo(p, st);
-        giveInputs(r, p);
+        if (made && !seq.results().isEmpty()) {
+            final List<ItemStack> spent = used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).toList();
+            try {
+                MadeEvent.post(seq.id(), spent, List.of(), outputs, ctx);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: a listener of what {} made threw: {}", r.identity().asKey(), ex.toString());
+            }
+        }
+        final List<ItemStack> give = new ArrayList<>(outputs.items().subList(0, h.drops().size()));
+        if (made) {
+            for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
+            for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
+        } else if (!seq.results().isEmpty()) {
+            LOG.warn("Stint: {} was not taken whole, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
+        }
+        final boolean allBack = !made && !seq.results().isEmpty();
+        for (final Rec.Input in : used) if (allBack || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
+        for (final ItemStack st : give) giveTo(p, st);
         if (h.experience() > 0) ExperienceOrb.award(p.serverLevel(), p.position(), h.experience());
         if (seq.handOff().isPresent()) for (final Target t : h.handedOff()) handOff(level.get(), t, seq.handOff().get());
         else if (!h.handedOff().isEmpty()) LOG.warn("Stint: the harvest of {} handed off {} target(s), and its sequence names no hand_off: not recorded", r.identity().asKey(), h.handedOff().size());
@@ -1518,6 +1593,14 @@ public final class Engine implements Stints, StintRecords {
             }
         }
         return total > 0 ? sum / total : Double.NaN;
+    }
+
+    /** A result as stacks a slot may hold (three swords are three). */
+    private static List<ItemStack> stacks(final ItemStack result) {
+        final ItemStack left = result.copy();
+        final List<ItemStack> out = new ArrayList<>();
+        while (!left.isEmpty()) out.add(left.split(left.getMaxStackSize()));
+        return out;
     }
 
     public static void giveTo(final ServerPlayer p, final ItemStack stack) {
@@ -1759,6 +1842,9 @@ public final class Engine implements Stints, StintRecords {
         numbers.putAll(r.numbers);
         final RuleContext.Builder b = RuleContext.of(level).target(TargetView.of(r.identity(), numbers));
         player.ifPresent(p -> b.actor(p).item(p.getMainHandItem()));
+        // 0.14.0: what was drawn, by its input's name; of several stacks the first
+        final Set<String> named = new java.util.HashSet<>();
+        for (final Rec.Input in : r.inputs) if (in.name().isPresent() && named.add(in.name().get())) b.itemSubject(in.name().get(), in.stack());
         return b;
     }
 
@@ -1800,9 +1886,12 @@ public final class Engine implements Stints, StintRecords {
     }
 
     int inputsWanted(final Rec r, final StepDef d, final ServerLevel level, final Optional<ServerPlayer> player) {
-        if (d.input().isEmpty() || player.isEmpty()) return 0;
+        return d.input().isEmpty() || player.isEmpty() ? 0 : inputsWanted(r, d, d.input().get(), level, player);
+    }
+
+    private int inputsWanted(final Rec r, final StepDef d, final InputDef in, final ServerLevel level, final Optional<ServerPlayer> player) {
         try {
-            final double v = d.input().get().count().value(context(r, level, player).build());
+            final double v = in.count().value(context(r, level, player).build());
             return Double.isFinite(v) ? Math.max(0, (int) Math.round(v)) : 0;
         } catch (final RuntimeException ex) {
             LOG.error("Stint: the input count of step {} threw: {}", d.id(), ex.toString());
@@ -1835,7 +1924,7 @@ public final class Engine implements Stints, StintRecords {
             final ItemStack split = st.split(Math.min(left, st.getCount()));
             left -= split.getCount();
             taken.add(split.copy());
-            r.inputs.add(new Rec.Input(split, d.id(), in.returns()));
+            r.inputs.add(new Rec.Input(split, d.id(), in.returns(), in.name()));
         }
         p.getInventory().setChanged();
         file().setDirty();

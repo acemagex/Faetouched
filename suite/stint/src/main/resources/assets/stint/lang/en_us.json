@@ -148,6 +148,7 @@
   "stint.set_props.taken": "There is one there already.",
   "stint.set_props.taken_back": "Taken back.",
   "stint.set_props.too_close": "Too close to another.",
+  "stint.step.input_lacking": "You need %2$s of %3$s; you have %1$s.",
   "stint.step.inputs_lacking": "You need %2$s of what this step takes; you have %1$s.",
   "stint.step.needs": "You cannot begin this step yet.",
   "stint.step.not_ready": "This step cannot begin yet.",
