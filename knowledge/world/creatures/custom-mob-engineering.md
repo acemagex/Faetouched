@@ -3,7 +3,7 @@ title: Custom Mob Engineering
 summary: EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js
 depends_on:
@@ -19,7 +19,7 @@ relates_to:
 ## Invariants
 
 - **Primary mob architecture (author call, 2026-12-19):** Each custom mob is built with **EntityJS 1.5.x + KubeJS scripts** (Blockbench/Cascadeur → GeckoLib 4.9.x animations, borrowed mod goals/projectiles, flagged script goals) while utilizing the pack's relevant custom `suite/` mods (such as [Tendon](../../../suite/tendon/docs/index.md) for client IK and future Instinct for state-tree pathfinding).
-- **Out of scope:** Follow-the-leader segmented serpent bodies and block-burrowing movers (author call, 2026-11-23).
+- **Order of new movement kinds (author call, 2026-12-17):** packs and swarms, then walls and ceilings, then follow-the-leader segmented bodies (none built yet). Block-burrowing movers are out of scope (author call, 2026-11-23).
 - **Every new mob must pass all 6 Engagement Checklist rules below** before building.
 
 ## EntityJS 1.5.x Core Capabilities
@@ -39,18 +39,20 @@ relates_to:
 
 ### Borrowable Mod AI Components (Vanilla-Typed, No Mod Casts)
 
-| Archetype Need | Ready-to-Borrow Classes |
-|---|---|
-| Light-shy / bait | Alex's Mobs `AnimalAIFleeLight`, `AnimalAITemptDistance` |
-| Families & guards | Alex's Mobs `AnimalAIFleeAdult`, `AnimalAIFollowParentRanged`, `AnimalAIPanicBaby`, `AnimalAIMeleeNearby`; Alex's Caves `AnimalHurtByTargetDefendBabiesGoal` |
-| Structure patrols | Alex's Mobs `MonsterAIWalkThroughHallsOfStructure`; Alex's Caves `MobWanderThroughStructureGoal` |
-| Dodging & ambush | Mowzie's `AvoidProjectilesGoal`, `EntityAIAvoidEntity`; Twilight `AvoidAnyEntityGoal`, `ChargeAttackGoal` (untested); Alex's Caves `MobTargetClosePlayers`, `MobTargetUntamedGoal` |
-| Squads & 3D targeting | Rotten Creatures `ZapFollowLeaderGoal`; Alex's Mobs `EntityAINearestTarget3D`; Alex's Caves `MobTarget3DGoal`; `TameableAIRide` |
-| Movement & navigation | Alex's Mobs `FlightMoveController` + `DirectPathNavigator` (pair with pathing navigator if goals path!), `SmartClimbPathNavigator`, `SemiAquaticPathNavigator`; Alex's Caves `AllFluidsPathNavigator`, `DirectAquaticMoveControl`; Twilight `NoClipMoveControl` |
-| Projectiles & state | `alexsmobs:mosquito_spit` (verified damage), `ice_shard`, `void_worm_shot`; `twilightforest:nature_bolt`, `ice_snowball`; `mowziesmobs:poison_ball`, `ice_ball`; Citadel `CitadelEntityData` |
+Only the middle column can be loaded today. The right column names classes of mods that are removed (Mowzie's Mobs, Rotten Creatures) or disabled (Alex's Mobs): ideas to rebuild, not to call.
+
+| Archetype Need | Borrow Now (Installed) | Not Installed |
+|---|---|---|
+| Light-shy / bait | — | Alex's Mobs `AnimalAIFleeLight`, `AnimalAITemptDistance` |
+| Families & guards | Alex's Caves `AnimalHurtByTargetDefendBabiesGoal` | Alex's Mobs `AnimalAIFleeAdult`, `AnimalAIFollowParentRanged`, `AnimalAIPanicBaby`, `AnimalAIMeleeNearby` |
+| Structure patrols | Alex's Caves `MobWanderThroughStructureGoal` | Alex's Mobs `MonsterAIWalkThroughHallsOfStructure` |
+| Dodging & ambush | Twilight `AvoidAnyEntityGoal`, `ChargeAttackGoal` (untested); Alex's Caves `MobTargetClosePlayers`, `MobTargetUntamedGoal` | Mowzie's `AvoidProjectilesGoal`, `EntityAIAvoidEntity` |
+| Squads & 3D targeting | Alex's Caves `MobTarget3DGoal` | Rotten Creatures `ZapFollowLeaderGoal`; Alex's Mobs `EntityAINearestTarget3D`, `TameableAIRide` |
+| Movement & navigation | Alex's Caves `AllFluidsPathNavigator`, `DirectAquaticMoveControl`, `SemiAquaticPathNavigator`; Twilight `NoClipMoveControl` | Alex's Mobs `FlightMoveController` + `DirectPathNavigator`, `SmartClimbPathNavigator` |
+| Projectiles & state | `twilightforest:nature_bolt`, `ice_snowball`; Citadel `CitadelEntityData` | Alex's Mobs `mosquito_spit` (damage was verified), `ice_shard`, `void_worm_shot`; Mowzie's `poison_ball`, `ice_ball` |
 
 ### `createCustom` Whole-Mob Bases
-Subclassing via `createCustom` inherits interface-bound AI goals (rendering with GeckoLib while reading original getters via `originalEntity`): Alex's Mobs **raccoon** (verified chest-looting & breeding in smoke test), **seagull**, **capuchin**, **crow**; Alex's Caves **gingerbread man**, **vallumraptor**, **raycat**. **Catches:** Always override `getBreedOffspring` (otherwise it breeds the original mob), and config toggles remain owned by the original mod.
+Subclassing via `createCustom` inherits interface-bound AI goals (rendering with GeckoLib while reading original getters via `originalEntity`). Bases in the pack: Alex's Caves **gingerbread man**, **vallumraptor**, **raycat** (untried). The method is proven on Alex's Mobs' raccoon (chest-looting & breeding in the smoke test), which needs that disabled mod, as do its seagull, capuchin and crow. **Catches:** Always override `getBreedOffspring` (otherwise it breeds the original mob), and config toggles remain owned by the original mod.
 
 ## The 6-Point Engagement Checklist
 
@@ -66,7 +68,7 @@ Every custom mob must satisfy all six before implementation:
 
 - **Interaction:** (1) Thief (chest/item looting), (2) Barterer with per-player reputation, (3) Mimic (mirrors kit/blocks), (4) Sabotage by dropped item.
 - **Environment:** (5) Targeted block work, (6) Wall-phasing ore/vein revealer, (7) Light/weather reactions, (8) Terrain-bound movers *(burrowing out of scope)*, (9) Non-combat alarm caller.
-- **Combat:** (10) Telegraphed reach & weak points, (11) Multipart bodies *(segmented serpents out of scope)*, (12) Boss phases/summons/shields, (13) Leader-driven packs & flock panic.
+- **Combat:** (10) Telegraphed reach & weak points, (11) Multipart bodies *(segmented bodies come third, after swarms and climbers)*, (12) Boss phases/summons/shields, (13) Leader-driven packs & flock panic.
 - **Relationship:** (14) Service pet (rescue/pouch/scout), (15) Ability mount, (16) Care/upkeep needs, (17) Pacify by offering or trophy.
 - **Ecosystem:** (18) Predator & prey loops, (19) Interruptible coordinated ritual, (20) Foraging/digging producers, (21) Gaze/minecart misdirection.
 

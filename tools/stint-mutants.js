@@ -73,6 +73,10 @@ const MUTANTS = [
   // 0.3.0 (B-151; docs/api-sketch-0.3.md, section 8): the memory step's rules, spike accuracy and set_props' new checks
   { name: 'recall: the same anchor may flash twice in a row under apart', file: JAVA + 'step/Recall.java',
     from: 'if (repeats == Repeats.APART && k > 0 && i == out[k - 1])', to: 'if (false)', expect: 'RecallRulesTest' },
+  { name: 'recall: a frame loses its partial tick in an old world', file: JAVA + 'step/Recall.java',
+    from: 'return gameTime + (double) partialTick;', to: 'return gameTime + partialTick;', expect: 'RecallRulesTest' },
+  { name: 'recall: a target on the memory step is not named as deprecated', file: JAVA + 'data/StintData.java',
+    from: 'd.typeId().equals(dev.acemagex.stint.step.RecallStep.ID)', to: 'false', expect: 'Vein03Test' },
   { name: 'recall: the flashes are not spaced by the gap', file: JAVA + 'step/Recall.java',
     from: 'return show + (long) k * (flash + gap);', to: 'return show + (long) k * flash;', expect: 'RecallRulesTest' },
   { name: 'recall: a notch is right anywhere on its block', file: JAVA + 'step/Recall.java',
@@ -476,6 +480,12 @@ const MUTANTS = [
     from: "r.name().isPresent() && !names.add(r.name().get())", to: "r.name().isPresent() && !names.add(r.name().get()) && false", expect: 'CraftReadTest' },
   { name: '0.14.0 crafts: results beside a finish load', file: JAVA + 'data/Readers.java',
     from: "if (finish.isPresent()) return err(id, \"\\\"results\\\"", to: "if (false) return err(id, \"\\\"results\\\"", expect: 'CraftReadTest' },
+  { name: '0.14.0 lift: a line stays where its piece was', file: JAVA + 'step/Line.java',
+    from: "(i % 3 == 0 ? by.getX() : i % 3 == 1 ? by.getY() : by.getZ())", to: "0", expect: 'ChiselTest' },
+  { name: '0.14.0 lift: a tracing forgets where it was moved from', file: JAVA + 'step/TraceStep.java',
+    from: "lastAlong, Line.moved(lastAt, by),", to: "lastAlong, lastAt,", expect: 'ChiselTest' },
+  { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
+    from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
 ];
 
 const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]

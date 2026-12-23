@@ -32,6 +32,7 @@ import dev.acemagex.stint.step.TraceStep;
 import dev.acemagex.stint.step.TraceStroke;
 import dev.acemagex.stint.step.Tracing;
 import dev.acemagex.stint.step.WebDrawing;
+import dev.acemagex.stint.work.HalfWorked;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -94,6 +95,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         float width;
         boolean mine;
         Vec3 builtAt;
+        /** 0.14.0: whether the player's click would have lifted a piece when this was put, so its picks were left out. */
+        boolean lifting;
         /** The held stroke and its ribbon (0.7.3: stamped, never put with the scene). */
         final TraceStroke drawn = new TraceStroke();
         TraceView view = TraceView.WORLD;
@@ -166,7 +169,7 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         for (final Open o : open.values()) {
-            if (o.mine && !o.drawn.holding() && (o.builtAt == null || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
+            if (o.mine && !o.drawn.holding() && (o.builtAt == null || o.lifting != HalfWorked.lifting(mc.player) || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
         }
     }
 
@@ -183,6 +186,7 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = volumes(o.record, o.paths, HOLD_USE);
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
+        o.lifting = HalfWorked.lifting(mc.player);
         outline(o);
     }
 
@@ -265,6 +269,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         final Minecraft mc = Minecraft.getInstance();
         final List<BlockPos> members = record.members();
         if (members.size() == 1 && mc.level.getBlockEntity(members.get(0)) instanceof Workpiece.Entity e) {
+            // 0.14.0: a sneaking player's click with an empty hand lifts the piece, so nothing here takes it
+            if (e.liftable() && HalfWorked.lifting(mc.player)) return List.of();
             return List.of(new PickVolume(TracePicks.CELLS, CarveStep.at(members.get(0)), CarveStep.POSE, new PickShape.Cells(e.grid().snapshot()), input));
         }
         final Vec3 eye = mc.player.getEyePosition();

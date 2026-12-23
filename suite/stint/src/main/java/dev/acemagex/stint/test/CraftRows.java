@@ -351,22 +351,27 @@ final class CraftRows {
         final BlockPos plain = pos.east(2);
         level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
         level.setBlock(plain, Blocks.TARGET.defaultBlockState(), 3);
+        return session(level, pos, true, () -> session(level, plain, false, () -> null));
+    }
+
+    private static String session(final ServerLevel level, final BlockPos at, final boolean own, final java.util.function.Supplier<String> next) {
         final Engine e = Stint.engine();
-        for (final boolean own : new boolean[] {true, false}) {
-            final BlockPos at = own ? pos : plain;
-            final String which = own ? "the target with its own limits" : "the target with none";
-            final FakePlayer p = player(level, at);
-            final Rec r = begin(level, p, at);
-            p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 10.5, 180F, 0F);
+        final String which = own ? "the target with its own limits" : "the target with none";
+        final FakePlayer p = player(level, at);
+        final Rec r = begin(level, p, at);
+        p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 10.5, 180F, 0F);
+        ticks(p, 20);
+        if (e.sessions().holds(p, r) != own) return which + (own ? " lost" : " kept") + " its player ten blocks away";
+        p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.6, 180F, 0F);
+        CarveRows.mark(e, p, at, Direction.SOUTH);
+        if (!e.sessions().holds(p, r)) return which + " did not take its player back: " + CarveRows.lastStart;
+        // idle time goes by the server's clock, so it has to pass
+        CarveRows.later("craft-session", 60, () -> {
             ticks(p, 20);
-            if (e.sessions().holds(p, r) != own) return which + (own ? " lost" : " kept") + " its player ten blocks away";
-            p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.6, 180F, 0F);
-            CarveRows.mark(e, p, at, Direction.SOUTH);
-            if (!e.sessions().holds(p, r)) return which + " did not take its player back: " + CarveRows.lastStart;
-            ticks(p, 60);
             if (e.sessions().holds(p, r) == own) return which + (own ? " kept" : " lost") + " a player who did nothing for three seconds";
-        }
-        return null;
+            return next.get();
+        });
+        return CarveRows.GOING_ON;
     }
 
     /** The stand-in's own ticks, which the server gives it none of. */

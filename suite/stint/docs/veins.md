@@ -11,7 +11,7 @@ depends_on:
 ---
 # Tiered Ore Veins & Vein Mechanics
 
-Ore mining in Stint requires zero custom Java per ore: a pack defines unbreakable vein blocks and composes target and sequence files from Stint's built-in step types (`stint:recall`, `stint:set_props`, `stint:chisel`, `stint:trace`, `stint:hammer`, `stint:beat`, `stint:drive`) plus progressive `finish` harvesting.
+Ore mining in Stint requires zero custom Java per ore: a pack defines unbreakable vein blocks and composes target and sequence files from Stint's built-in step types (`stint:set_props`, `stint:chisel`, `stint:trace`, `stint:hammer`, `stint:beat`, `stint:drive`) plus progressive `finish` harvesting.
 
 ## Outer-Shell & Buried-Face Rules
 
@@ -26,10 +26,10 @@ A vein target is a `heddle:block_blob` (up to `64` connected members). Starting 
 
 Packs can define distinct sequences per ore or tier. The established two-tier reference structure uses:
 
-- **Tier 1 (simple vein):** Mark (right-click) → `stint:recall` on exposed outer-shell faces → harvest yield.
+- **Tier 1 (simple vein):** Mark (right-click) → one short step of the pack's choice → harvest yield. With the mark alone, that click harvests the vein.
 - **Tier 2 (chiselled & hammered vein, Stint `0.8.0`–`0.13.0`):**
   1. **Mark:** Right-click any vein block to claim the blob, draw persistent target numbers (such as Richness), and display the wireframe outline.
-  2. **Face recall (`stint:recall`):** Flashes a sequence of exposed outer-shell faces, looping with a configurable pause (`loop`, `loop_gap_ticks >= 2`) until the player answers the first face. Supports spectrum colours (`spectrum`), exponential fade-in (`fade_in`), see-through flash outlines (`outline`, `outline_through`), rising-pitch server audio (`answer_sound`, `step`), and right-answer highlights (`highlight`). Never fails a stint; partial or zero accuracy still advances.
+  2. **Face recall (`stint:recall`, deprecated since 0.14.0 and best left out):** Flashes a sequence of exposed outer-shell faces, looping with a configurable pause (`loop`, `loop_gap_ticks >= 2`) until the player answers the first face. Supports spectrum colours (`spectrum`), exponential fade-in (`fade_in`), see-through flash outlines (`outline`, `outline_through`), rising-pitch server audio (`answer_sound`, `step`), and right-answer highlights (`highlight`). Never fails a stint; partial or zero accuracy still advances.
   3. **Spike placement (`stint:set_props`):** Places spike props on outer-shell faces using `layout: "sphere"` (ideal spots distributed over the whole outer shell, buried faces included). Supports `draw: "each"` (consuming one spike item per placement), `min_count` (e.g., at least 3 spikes), `placement: "lenient"` (imperfect placements are accepted and scored by distance within `accuracy_radius`), and optional `take_back`.
   4. **Web chiselling (`stint:chisel`, `0.11.0`–`0.13.0`):** Wraps a connecting web (`stint:web`) across the outer shell between spikes. Clicking along the web cuts stretches within `reach` blocks of line:
      - Each cut darkens the underlying rock (`look.cut_colour`, `Blend.DARKEN` at twice line width) while removing the pale guide line so overlapping transparent strips never Z-fight (`0.12.1`).
@@ -40,7 +40,7 @@ Packs can define distinct sequences per ore or tier. The established two-tier re
 
 - **By ear (Stint `0.15.0`):** the same vein with its ideal places hidden. The player taps the rock and goes by its sound to set the spikes, then drives them evenly by their ring ([data-formats-veins-ear.md](data-formats-veins-ear.md)).
 
-Legacy step types (`stint:beat` timed-input streaks, `stint:drive` automatic staggered choreography, and `stint:recall` on web notches) remain supported in Stint for backwards compatibility and alternate ore designs.
+Two older step types, `stint:beat` (timed-input streaks) and `stint:drive` (automatic staggered choreography), remain supported for alternate ore designs. `stint:recall` is [deprecated](data-formats-veins-core.md).
 
 ## Higher-Tier Sequence Clocks
 

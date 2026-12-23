@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -75,13 +76,18 @@ public final class WorkpiecesImpl implements Workpieces {
     }
 
     @Override
-    public WorkpieceResult placeFrom(final ServerPlayer player, final BlockPos at, final Direction face, final ItemStack from, final boolean tall,
+    public WorkpieceResult placeFrom(final ServerPlayer player, final BlockPos at, final Direction face, final ItemStack from, final boolean two,
                                      final Optional<ResourceLocation> pattern) {
         final ServerLevel level = player.serverLevel();
         final BlockPos pos = at.immutable();
-        if (from.isEmpty()) return WorkpieceResult.NO_ITEM;
+        // a half-worked piece says itself how tall it is, and for which pattern
+        final Optional<HalfWorked.Kept> kept = HalfWorked.read(from, level.registryAccess());
+        if (from.isEmpty() || HalfWorked.is(from) && kept.isEmpty()) return WorkpieceResult.NO_ITEM;
+        final boolean tall = kept.map(HalfWorked.Kept::tall).orElse(two);
         final List<BlockPos> places = tall ? List.of(pos, pos.above()) : List.of(pos);
         final BlockState whole = Workpiece.block().defaultBlockState();
+        final Engine engine = Stint.engine();
+        if (engine != null) places.forEach(p -> engine.settleAt(level, p));
         for (final BlockPos p : places) {
             if (level.isOutsideBuildHeight(p)) return WorkpieceResult.NO_ROOM;
             if (!level.isLoaded(p)) return WorkpieceResult.NOT_LOADED;
@@ -93,8 +99,12 @@ public final class WorkpiecesImpl implements Workpieces {
         final Optional<Workpiece.Entity> placed = set(level, player, face, places, tall);
         if (placed.isEmpty()) return WorkpieceResult.REFUSED;
         final Workpiece.Entity e = placed.get();
-        e.pattern(pattern);
-        e.from(from.copyWithCount(1));
+        if (kept.isPresent()) {
+            e.putDown(kept.get());
+        } else {
+            e.pattern(pattern);
+            e.from(from.copyWithCount(1));
+        }
         if (!player.hasInfiniteMaterials()) from.shrink(1);
         return WorkpieceResult.DONE;
     }
@@ -157,23 +167,43 @@ public final class WorkpiecesImpl implements Workpieces {
         final Workpiece.Entity e = of.get();
         if (e.from().isEmpty()) return WorkpieceResult.NO_ITEM;
         if (e.used()) return WorkpieceResult.USED;
-        // the guard lets a creative break through, and a taking is no break: a stint under way is asked for here
+        // what a dead player holds has been dropped already: a piece handed to them would be gone
+        if (!player.isAlive()) return WorkpieceResult.REFUSED;
+        // Stint's own guard keeps a piece in work from being broken; a lifting is let through, once it is asked for here
         final Engine engine = Stint.engine();
-        if (engine != null && engine.underWay(level, pos)) return WorkpieceResult.REFUSED;
+        if (engine != null && !engine.mayLift(level, pos, player)) return WorkpieceResult.REFUSED;
         // the game's own break asks these two in this order
-        if (!level.mayInteract(player, pos)
-                || CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, level.getBlockState(pos)).isCanceled()) return WorkpieceResult.REFUSED;
+        if (!level.mayInteract(player, pos) || !asked(engine, level, player, pos, e)) return WorkpieceResult.REFUSED;
         // a listener may have changed the place
-        if (Workpiece.at(level, pos).orElse(null) != e || e.returns().isEmpty()) return WorkpieceResult.REFUSED;
-        final ItemStack back = e.returns();
+        if (Workpiece.at(level, pos).orElse(null) != e || engine != null && !engine.mayLift(level, pos, player)) return WorkpieceResult.REFUSED;
+        final ItemStack back = e.returns(level);
+        if (back.isEmpty()) return WorkpieceResult.REFUSED;
         // used before it goes: whatever else its going sets off finds nothing to drop
         e.use();
         if (!level.removeBlock(e.getBlockPos(), false)) {
-            e.from(back);
+            e.unuse();
             return WorkpieceResult.REFUSED;
         }
-        Engine.giveTo(player, back);
+        try {
+            if (engine != null) engine.lifted(level, pos, player);
+        } finally {
+            // the piece is gone, so the player gets it whatever a listener of the ended stint throws. Into the hand that lifted it:
+            // that hand is a slot of its own, so a full inventory does not matter
+            HalfWorked.rest(player, back);
+            if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, back);
+            else Engine.giveTo(player, back);
+        }
         return WorkpieceResult.DONE;
+    }
+
+    /** Whether the game's break event lets this piece go, Stint's own guard knowing it for a lifting. */
+    private static boolean asked(final Engine engine, final ServerLevel level, final ServerPlayer player, final BlockPos pos, final Workpiece.Entity e) {
+        if (engine != null) engine.lifting(e);
+        try {
+            return !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, level.getBlockState(pos)).isCanceled();
+        } finally {
+            if (engine != null) engine.lifting(null);
+        }
     }
 
     @Override

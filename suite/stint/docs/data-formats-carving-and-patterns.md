@@ -48,7 +48,7 @@ The workpiece's target file finds the block like any blob. A workpiece is one bl
   "sequence": "mypack:staff/carve" }
 ```
 
-`stint:workpiece` has no block item: a mod places one with `StintApi.workpieces().placeFrom(...)` from an item, or `place(level, pos)` from none. It gives back the item it was placed from until it is used ([Placed From an Item](carving-and-tracing.md#placed-from-an-item--taken-back-0140)), and otherwise drops nothing (a pack may add `data/stint/loot_table/blocks/workpiece.json`, which every broken piece then pays, an unused one beside its item). A carving's target is never ore: a stint that can fail is refused on `"floor": "ore"`.
+`stint:workpiece` has no block item: a mod places one with `StintApi.workpieces().placeFrom(...)` from an item, or `place(level, pos)` from none. It gives back the item it was placed from, half worked if anything was done to it, until it is used ([Placed From an Item](carving-and-tracing.md#placed-from-an-item--taken-back-0140)), and otherwise drops nothing (a pack may add `data/stint/loot_table/blocks/workpiece.json`, which every broken piece then pays, an unused one beside its item). A carving's target is never ore: a stint that can fail is refused on `"floor": "ore"`.
 
 At resolution 1 the target is a real blob, for instance a block of ore round a gold seam:
 

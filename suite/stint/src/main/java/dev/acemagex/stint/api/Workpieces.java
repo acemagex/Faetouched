@@ -30,8 +30,10 @@ public interface Workpieces {
      * Nothing changes unless the answer is {@link WorkpieceResult#DONE}, and that answer is final, also inside an item's own
      * use: the place event has been asked by then. Reach is the caller's to check. Server thread.
      *
-     * <p>Until the piece is used, breaking it by any means drops the item, and {@link #take} gives it back. It is used once
-     * a cell is carved, or a stint on it completes or fails: from then it gives nothing, so an item is never paid twice.
+     * <p>Until the piece is used, breaking it by any means but a creative player's drops the item, and {@link #take} gives it back. With a cell carved
+     * or a stint under way it is given back half worked: an item of Stint's own that holds the first one, the cells and the
+     * stint, and that this method puts down as it was ({@code tall} and {@code pattern} are then the piece's own). It is used
+     * once a stint on it completes or fails: from then it gives nothing, so an item is never paid twice.
      *
      * @param pos the piece's block, the lower one of a tall piece
      * @param face the side of the neighbouring block it is placed against, as the use of an item on a block gives it
@@ -42,9 +44,11 @@ public interface Workpieces {
     WorkpieceResult placeFrom(ServerPlayer player, BlockPos pos, Direction face, ItemStack from, boolean tall, Optional<ResourceLocation> pattern);
 
     /**
-     * A player takes back an unused workpiece (since 0.14.0): it goes, both blocks of a tall one, and the item it was
-     * placed from is given to them, at their feet when it does not fit. Refused as a break by hand would be, and while a
-     * stint is under way on it, to a creative player too. {@code pos} is either block. Reach is the caller's to check. Server thread.
+     * A player lifts off an unused workpiece (since 0.14.0): it goes, both blocks of a tall one, its stint ends as
+     * {@code TARGET_GONE}, and the item, half worked if anything was done to it, is put into their empty main hand, else their
+     * inventory, else at their feet. Refused as a break by hand would be, and while somebody else works on it, to a creative
+     * player too. Stint calls it for a sneaking right-click with an empty main hand. {@code pos} is either block. Reach is the
+     * caller's to check. Server thread.
      */
     WorkpieceResult take(ServerPlayer player, BlockPos pos);
 

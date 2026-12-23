@@ -1,9 +1,9 @@
 {
-  "$comment": "Read by tools/suite-schemas.js : Instinct's kinds of data file, each with its schema in this folder and the folder whose files are checked against it. Trees, bodies and declarations have no files in the pack yet (packLater). Stories are tests, not pack data: their folder is Instinct's own test creatures', so every story there is checked against the schema. No world marks (rule 8): 0.1.0 does nothing in the game.",
+  "$comment": "Read by tools/suite-schemas.js: Instinct's kinds of data file, each with its schema in this folder and the folder whose files are checked against it. A creature's tree, body and declarations lie side by side in one folder and are told apart by their names' ends (match); the pack has none yet (packLater). Stories are tests, not pack data: their folder is Instinct's own test creatures'. What the game does with a file is watched as behaviours (testing/behaviours.json), not as keys: a tree's keys are the mind's, which plain tests hold.",
   "kinds": {
-    "instinct_tree": { "schema": "tree.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct/tree", "packLater": true },
-    "instinct_body": { "schema": "body.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct/body", "packLater": true },
-    "instinct_declarations": { "schema": "declarations.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct/declares", "packLater": true },
+    "instinct_tree": { "schema": "tree.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct", "packLater": true, "match": ".tree.json" },
+    "instinct_body": { "schema": "body.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct", "packLater": true, "match": ".body.json" },
+    "instinct_declarations": { "schema": "declarations.schema.json", "pack": "minecraft/kubejs/data/faetouched/instinct", "packLater": true, "match": ".declares.json" },
     "instinct_story": { "schema": "story.schema.json", "pack": "suite/instinct/src/test/resources/creatures/stories" }
   }
 }

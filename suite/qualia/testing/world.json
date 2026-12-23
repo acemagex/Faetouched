@@ -1,0 +1,5 @@
+[
+  {"id":"describer","watches":["qualia/describer"],"cmd":"qualia test row describer","waitFor":"\\[qualia-test\\] describer ok","failOn":"\\[qualia-test\\] describer FAIL","timeoutMin":2},
+  {"id":"effect-follows","watches":["qualia/effect-follows"],"cmd":"qualia test row effect-follows","waitFor":"\\[qualia-test\\] effect-follows ok","failOn":"\\[qualia-test\\] effect-follows FAIL","timeoutMin":2},
+  {"id":"conversion-keeps","watches":["qualia/conversion-keeps"],"cmd":"qualia test row conversion-keeps","waitFor":"\\[qualia-test\\] conversion-keeps ok","failOn":"\\[qualia-test\\] conversion-keeps FAIL","timeoutMin":2}
+]

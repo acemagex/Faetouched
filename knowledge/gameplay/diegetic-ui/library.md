@@ -46,7 +46,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 
 - **Before the click:** an arrow lies beside the finished thing, a part of its own, because a click on the thing itself takes it by hand. Looking at the arrow marks the target with a ghost and an outline, and the caption names it: "To the stand: north face".
 - **When several fit:** each accepting block ranks its own places and may put the player's own things first. Between blocks the nearest wins, and ties always fall the same way.
-- **To pick another,** sneak and click the arrow: it points at the next place, and after the last at the first. The choice is each player's own and lasts until they look away for a few seconds.
+- **To pick another,** left click the arrow (right click sends): it points at the next place, and after the last at the first. Sneaking is no good for this: it lowers the eye, and the crosshair falls off a part this small. The choice is each player's own and lasts until they look away for a few seconds.
 - **A full place is never the first choice.** It is reached only by stepping to it, and the caption says what would be replaced.
 - **A refusal moves nothing** and gives its reason: no room, wrong kind, already there, somebody working there, or changed since the player looked. Both blocks are asked, so a stint's hold on either one counts.
 - **On the server it is one step.** The click names the thing, the target and what the player saw at both ends. The server asks both blocks first and writes both only if both agree, in the same tick, so nothing is lost or doubled. One limit is shared with hoppers: if the game crashes between saving two chunks, the two blocks may disagree afterwards.
@@ -89,25 +89,20 @@ Only text in a scene and the stricter hold go into Heddle, because every scene c
 
 ## How Another Mod Uses It
 
-A mod describes its parts for a block or a point, and answers two questions. Names are not settled.
+A mod describes its parts for a block or a point, and answers what they say, who may use them, how long to hold and what a use does. The calls are in [Helve's own pages](../../../suite/helve/docs/surfaces.md).
 
-```java
-Surface.at(pos)
-    .socket("gem", shape, stack -> rules.fits(stack))      // the reason for a refusal is shown
-    .control("grip", shape, Control.hold(20))
-    .gives("tray", shape)                                  // an arrow appears beside it when a place nearby fits
-    .accepts((player, stack) -> rules.places(player, stack)) // the places it fits, best first, each with its words
-    .caption((part, held) -> words.about(part, held));     // client side, at most three lines
-// on the server, after reach, order, claims, held item and what was seen are checked:
-void used(ServerPlayer player, String part, ItemStack held, ItemStack seen);
-```
+Three things follow from asking the garden, the mending bench and smithing what they need:
+
+- **Helve never moves an item.** The mending bench keeps a tool in its player's save, and a hot piece changes as it leaves the fire, so only the owner can move them.
+- **A click is out of date for each part, not each surface,** and only when the owner says the contents changed. A shared garden changes several times a second, and metal cools all the time.
+- **Every press has an end the owner hears of,** so a tool just laid down isn't lifted again by the same press.
 
 - **The server decides everything**, as with Heddle's picks today.
 - **Each player has their own captions, pages and fans.** Socket contents are shared.
 
 ## Rules for Every Part
 
-- **Shaders:** a page is a solid sheet. Heddle's thin drawings vanish in mid-air under Iris unless something solid stands behind them. The caption is drawn on the screen, so shaders don't touch it.
+- **Shaders:** a page is a solid sheet. Heddle's thin drawings vanish in mid-air under Iris unless something solid stands behind them. The caption is drawn on the screen, so shaders don't touch it. Words in the world need their backing drawn first and themselves a little nearer: at one depth, letters go missing.
 - **Colour is never the only sign.** Every state has a mark or a word.
 - **Narrator:** it reads the caption once the look has settled.
 - **Controllers:** everything is the crosshair, use, and one key, so a controller mod should need nothing special. This is untested.
@@ -128,7 +123,7 @@ The author allowed this trial on 2026-12-22. One throwaway jar with two stands, 
 | T5 | Does a fan work with paging? | Fewer choices, larger |
 | T6 | Does carrying a staff between blocks feel like a workshop, or a chore? | Recharging moves to every block, and the author looks at the split again |
 | T7 | Is it clear which nearby stand is being compared? | Compare only with the staff in the hand; comparing while trying a gem is lost |
-| T8 | Sending a cut gem to a stand: is the target clear before the click, and is the arrow easy to hit? | A click on the gem sends it, and sneaking takes it |
+| T8 | Sending a cut gem to a stand: is the target clear before the click, even on a face turned away from the player, and is the arrow easy to hit? | A right click on the gem sends it, and a left click takes it |
 
 ## Build Pieces
 

@@ -50,6 +50,7 @@ Added by the author on 2026-11-20 for mobs that are more interesting and difficu
 ## Known issues
 
 - Its save and load hooks on `Mob` (`MixinEntitySerialization`) run for every mob, not only the enhanced ones, and keep each mob's data in a static `HashMap` with no lock. A mob saved on a world-generation thread could get null back and fail its chunk; creating a world hung at "Preparing spawn area" on 2026-12-13 (an Alex's Mobs seagull). [Faetouched Fixes](../../../../fixes/docs/index.md) runs the map's two methods under a lock (`zombieawareness_data_lock`, B-170). The map is never emptied either.
+- **Rare start crash:** it registers its renderer from the parallel client setup event, and the game's renderer map has no lock. One launch of nine in a test client (2026-12-22) stopped with `ArrayIndexOutOfBoundsException` in `EntityRenderers.register`, naming Zombie Awareness. That two threads collided is inferred from the trace. Starting again works.
 
 ## Open questions
 

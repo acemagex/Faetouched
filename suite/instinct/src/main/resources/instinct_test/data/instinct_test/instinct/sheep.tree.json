@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "creature": "minecraft:sheep",
+  "says": "The test creature that comes back fresh.",
+  "body": "plain.body.json",
+  "comes_back": "fresh",
+  "start": "calm",
+  "facts": {
+    "stand": {
+      "type": "told",
+      "word": "stand"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands still.",
+      "while": {
+        "pace": "still"
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "stood",
+          "when": "stand"
+        }
+      ]
+    },
+    "stood": {
+      "says": "Stands as it was told.",
+      "while": {
+        "pace": "still"
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "not stand"
+        }
+      ]
+    }
+  }
+}

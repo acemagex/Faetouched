@@ -17,8 +17,8 @@ public enum WorkpieceResult {
     IN_THE_WAY,
     /** Taking: there is no workpiece there. */
     NOT_THERE,
-    /** Taking: the piece is used up: a cell of it was carved, or a stint on it completed or failed. */
+    /** Taking: the piece is used up: a stint on it completed or failed. */
     USED,
-    /** The player may not build or break there, a mod refused it, or (taking) a stint is under way on the piece. */
+    /** The player may not build or break there, a mod refused it, or (taking) somebody else is working on the piece, or its stint cannot leave its place. */
     REFUSED
 }
