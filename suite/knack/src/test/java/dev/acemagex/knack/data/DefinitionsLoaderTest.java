@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
  *  what {@code /knack list} shows (docs/commands.md: "every refused file with its reason"). */
 class DefinitionsLoaderTest {
 
+    private static final String KNACK = "{ \"format\": 1, \"behaviour\": \"knack:test_flat\" }";
+
     /** A resource manager over these files (path under {@code data/mypack/} to text); it answers listResources only. */
     private static ResourceManager pack(final Map<String, String> files) {
         return (ResourceManager) Proxy.newProxyInstance(DefinitionsLoaderTest.class.getClassLoader(), new Class<?>[] {ResourceManager.class}, (p, m, a) -> {
@@ -46,6 +48,15 @@ class DefinitionsLoaderTest {
 
     private static boolean names(final Collection<String> reasons, final String start) {
         return reasons.stream().anyMatch(r -> r.startsWith(start));
+    }
+
+    @Test
+    void aFileThatIsNotJsonIsNamedAmongTheRefused() {
+        final KnackSet set = load(Map.of("knack/knack/fine.json", KNACK, "knack/knack/broken.json", "{ \"format\": 1,",
+                "knack/tool_type/broken.json", "{ \"format\": 1 \"slots\" }"));
+        assertTrue(set.knack(ResourceLocation.parse("mypack:fine")).isPresent(), "the rest load");
+        assertTrue(names(set.refused().values(), "knack mypack:broken: "), "the broken knack file: " + set.refused());
+        assertTrue(names(set.refused().values(), "tool type mypack:broken: "), "the broken tool type file: " + set.refused());
     }
 
     @Test
