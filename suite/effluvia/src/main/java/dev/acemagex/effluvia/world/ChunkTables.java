@@ -29,7 +29,8 @@ public final class ChunkTables {
     }
 
     /**
-     * Gives the chunk a new table and marks it for saving. An emptied table stays attached (it is not saved): taking the
+     * Gives the chunk a new table and marks it for saving. Only for a chunk just fetched from its level, never one kept from
+     * an earlier tick: C2ME saves an unloading chunk on another thread, and a first table put in then would break that. An emptied table stays attached (it is not saved): taking the
      * attachment away while C2ME writes the chunk on another thread would break that write.
      */
     public static void write(final LevelChunk chunk, final GasTable table) {
