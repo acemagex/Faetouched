@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 96,
+  "count": 98,
   "entries": [
     {
       "id": "0008-commit-gate-and-session-meter",
@@ -100,6 +100,18 @@
       "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo..."
     },
     {
+      "id": "bows-by-the-bend",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot."
+    },
+    {
       "id": "craft-designs",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -110,6 +122,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/craft-designs.md",
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
+    },
+    {
+      "id": "golem-assessment",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Golems That Repeat a Stint (Assessment)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/golem-assessment.md",
+      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan."
     },
     {
       "id": "smithing-by-colour",
