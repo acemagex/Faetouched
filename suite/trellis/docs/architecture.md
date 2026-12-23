@@ -9,7 +9,7 @@ covers:
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.0`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.1`) is the first system mod depending on both **Heddle** (`[0.21,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 

@@ -3,9 +3,11 @@ package dev.acemagex.qualia.look;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.heddle.api.DataFormat;
+import dev.acemagex.heddle.api.Spelling;
 import dev.acemagex.qualia.api.Carrier;
 import dev.acemagex.qualia.api.Quale;
 import dev.acemagex.qualia.effect.EffectFile;
@@ -177,15 +179,15 @@ public final class LookReader {
 
     private static DataResult<LookFile.Tint> tint(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {
         if (!element.isJsonObject()) return DataResult.error(() -> "an entry is an object");
-        final JsonObject o = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), TINT_KEYS);
+        if (settled.error().isPresent()) return settled.map(v -> null);
+        final JsonObject o = settled.getOrThrow();
         // before the unknown-key check, so a 0.6 file gets the reason, not a bare "unknown key" (api-sketch-0.7.md section 1)
         if (o.has("by")) return DataResult.error(() -> "\"by\" is gone in 0.7.0: Qualia picks the route itself; remove it");
         final DataResult<Void> k = keys(o, TINT_KEYS, "a tint entry");
         if (k.error().isPresent()) return k.map(v -> null);
-        final JsonElement m = o.get("mode");
-        if (m != null && m.isJsonPrimitive() && m.getAsJsonPrimitive().isString() && m.getAsString().equals("colorize")) {
-            return DataResult.error(() -> "\"mode\": \"colorize\" is spelt \"colourise\" here, as \"colour\" is");
-        }
+        final JsonElement given = o.get("mode");
+        final JsonElement m = given != null && given.isJsonPrimitive() && given.getAsJsonPrimitive().isString() ? new JsonPrimitive(Spelling.word(given.getAsString(), Recolour.MODES)) : given;
         final DataResult<Recolour.Mode> mode = choice(m, "mode", Recolour.Mode.values(), Recolour.Mode.MULTIPLY, x -> x.id);
         if (mode.error().isPresent()) return mode.map(v -> null);
         final Recolour.Mode md = mode.getOrThrow();
@@ -239,7 +241,9 @@ public final class LookReader {
 
     private static DataResult<LookFile.Glow> glow(final JsonElement element, final Function<JsonElement, DataResult<Optional<EffectFile.When>>> whens) {
         if (!element.isJsonObject()) return DataResult.error(() -> "an entry is an object");
-        final JsonObject o = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), GLOW_KEYS);
+        if (settled.error().isPresent()) return settled.map(v -> null);
+        final JsonObject o = settled.getOrThrow();
         final DataResult<Void> k = keys(o, GLOW_KEYS, "a glow entry");
         if (k.error().isPresent()) return k.map(v -> null);
         OptionalInt rgb = OptionalInt.empty();
