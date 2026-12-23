@@ -690,6 +690,50 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
     return d;
   };
 
+  await test('a turn passes a waiting run that lacks memory only after three minutes of it, not in the moment a game closes', async () => {
+    // A turn has ended, its game still holds its memory, and a run that waited all along needs 7.5 GB.
+    const make = (needGb) => {
+      const m = machine([other(4242)]);
+      m.free = 3;
+      fs.writeFileSync(path.join(m.scratch, 'slots', 'whole-last.json'), JSON.stringify({ id: 'before', ended: m.clock.now() }));
+      m.ticket = queued(m, 'pack', 4242);
+      fs.writeFileSync(m.ticket, JSON.stringify({ toolPid: 4242, needGb }));
+      m.held = () => fs.readdirSync(path.join(m.scratch, 'slots')).some((f) => /\.lock\.json$/.test(f));
+      return m;
+    };
+    const take = (m, wait = 30) => s.acquireAll({ scratch: m.scratch, wait }, { what: 'x' }, { ...m.deps, commandLine: 'node headless-test.js whole', env: {} });
+    const looks = s.SHORT_MS / s.POLL_MS;
+    const closing = make(7.5);
+    closing.steps[4] = (m) => { m.free = 12; };
+    closing.steps[looks * 3] = (m) => { assert.ok(!m.held(), 'the run goes first'); m.end(4242); };
+    (await take(closing)).release();
+    assert.strictEqual(closing.clock.sleeps, looks * 3);
+    const lasting = make(7.5);
+    (await take(lasting)).release();
+    assert.strictEqual(lasting.clock.sleeps, looks);
+    // Memory that comes back in between starts the three minutes anew.
+    const twice = make(7.5);
+    twice.steps[looks - 2] = (m) => { m.free = 12; };
+    twice.steps[looks - 1] = (m) => { m.free = 3; };
+    (await take(twice)).release();
+    assert.strictEqual(twice.clock.sleeps, looks * 2 - 1);
+    // So does a pause in the looks, such as a client that runs meanwhile.
+    const paused = make(7.5);
+    paused.steps[2] = (m) => m.list.push({ pid: 4343, name: 'javaw.exe', cmd: 'javaw net.minecraft.client.main.Main --assetIndex 17' });
+    paused.steps[looks + 10] = (m) => m.end(4343);
+    (await take(paused)).release();
+    assert.strictEqual(paused.clock.sleeps, looks * 2 + 10);
+    const never = make(40);
+    (await take(never)).release();
+    assert.strictEqual(never.clock.sleeps, 0, 'more than the machine has');
+  });
+
+  await test('a call waits four hours unless told otherwise', async () => {
+    const m = machine([other(4242)]);
+    s.BARE_SLOTS.forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 0 }));
+    await assert.rejects(s.acquireSlot({ scratch: m.scratch }, { kind: 'bare', command: 'run', heapGb: 1 }, m.deps), /gave up waiting for a bare slot after 240 min/);
+  });
+
   await test('a waiter survives process lists that cannot be read, and gives up at the fifth in a row', async () => {
     const bad = (m, times) => {
       const good = m.deps.processes;
