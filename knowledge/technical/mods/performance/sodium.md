@@ -3,7 +3,7 @@ title: Sodium
 summary: Rendering engine replacement that improves frame rates and reduces lag spikes.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - minecraft/config/sodium-fingerprint.json
   - minecraft/config/sodium-mixins.properties
@@ -39,7 +39,8 @@ Client rendering engine required by [CreateBetterFps](../../../archive/mods-lega
 
 ## Integration points
 
-- None found, including in its nested mod jar under META-INF/jarjar. The four Fabric API modules it bundles jar-in-jar (listed under Dependencies) are bundled libraries, not integrations.
+- [Immersive Portals](immersive_portals.md) `6.0.7` (not in the pack) stops the game beside Sodium 0.8 without [Faetouched Fixes](../../../../fixes/docs/immersive-portals.md).
+- No others found, including in its nested mod jar under META-INF/jarjar. The four Fabric API modules it bundles jar-in-jar (listed under Dependencies) are bundled libraries, not integrations.
 
 ## Test pack
 
