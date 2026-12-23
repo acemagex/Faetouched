@@ -1,0 +1,212 @@
+{
+ "source": {
+  "server": "31682a00b48d25f6a052c7d2f08abdfdf7816ba784f539c1a293ed618b09ccce",
+  "startup": "bb710fd55f10c747d47b8a1a501ae2d8382251d85ebefae4d7362eb26a0d3f62"
+ },
+ "gases": 17,
+ "reactions": 40,
+ "traces": 430,
+ "ticks": 51389,
+ "rules": {
+  "R1": {
+   "id": "condensation",
+   "traces": 9,
+   "firings": 9
+  },
+  "R2": {
+   "id": "ignition",
+   "traces": 11,
+   "firings": 48
+  },
+  "R3": {
+   "id": "dissolving",
+   "traces": 7,
+   "firings": 36
+  },
+  "R4": {
+   "id": "annihilation",
+   "traces": 5,
+   "firings": 25
+  },
+  "R5": {
+   "id": "souring",
+   "traces": 5,
+   "firings": 12
+  },
+  "R6": {
+   "id": "evaporation",
+   "traces": 5,
+   "firings": 7
+  },
+  "R7": {
+   "id": "souring_reek",
+   "traces": 5,
+   "firings": 12
+  },
+  "R8": {
+   "id": "vitriol_scrub",
+   "traces": 2,
+   "firings": 2
+  },
+  "R9": {
+   "id": "moonwater_ice",
+   "traces": 3,
+   "firings": 3
+  },
+  "R10": {
+   "id": "moonwater_rime",
+   "traces": 4,
+   "firings": 4
+  },
+  "R11": {
+   "id": "quicksilver_ice",
+   "traces": 6,
+   "firings": 6
+  },
+  "R12": {
+   "id": "quicksilver_rime",
+   "traces": 3,
+   "firings": 3
+  },
+  "R13": {
+   "id": "thaw",
+   "traces": 9,
+   "firings": 10
+  },
+  "R14": {
+   "id": "frost_condensation",
+   "traces": 14,
+   "firings": 20
+  },
+  "R15": {
+   "id": "fouling",
+   "traces": 8,
+   "firings": 42
+  },
+  "R16": {
+   "id": "afterdamp",
+   "traces": 10,
+   "firings": 30
+  },
+  "R17": {
+   "id": "burn_off",
+   "traces": 8,
+   "firings": 8
+  },
+  "R18": {
+   "id": "sweetening",
+   "traces": 9,
+   "firings": 45
+  },
+  "R19": {
+   "id": "acid_mist",
+   "traces": 6,
+   "firings": 6
+  },
+  "R20": {
+   "id": "recombination",
+   "traces": 4,
+   "firings": 4
+  },
+  "R21": {
+   "id": "sublimate",
+   "traces": 8,
+   "firings": 45
+  },
+  "R22": {
+   "id": "hepar",
+   "traces": 6,
+   "firings": 6
+  },
+  "R23": {
+   "id": "thaw_ultrawarm",
+   "traces": 6,
+   "firings": 10
+  },
+  "R24": {
+   "id": "bleaching",
+   "traces": 7,
+   "firings": 41
+  },
+  "R25": {
+   "id": "grounding",
+   "traces": 10,
+   "firings": 60
+  },
+  "R26": {
+   "id": "quenching_wind",
+   "traces": 4,
+   "firings": 4
+  },
+  "R27": {
+   "id": "ventilation",
+   "traces": 8,
+   "firings": 45
+  },
+  "R28": {
+   "id": "flash_boil",
+   "traces": 7,
+   "firings": 15
+  },
+  "R29": {
+   "id": "smothering",
+   "traces": 16,
+   "firings": 19
+  },
+  "R30": {
+   "id": "snuffing",
+   "traces": 10,
+   "firings": 10
+  },
+  "R31": {
+   "id": "fertilizing",
+   "traces": 6,
+   "firings": 13
+  },
+  "R32": {
+   "id": "freezing",
+   "traces": 6,
+   "firings": 9
+  },
+  "R33": {
+   "id": "ice_formation",
+   "traces": 3,
+   "firings": 3
+  },
+  "R34": {
+   "id": "sublimation",
+   "traces": 4,
+   "firings": 21
+  },
+  "R35": {
+   "id": "fading",
+   "traces": 4,
+   "firings": 25
+  },
+  "R36": {
+   "id": "thunder_flash",
+   "traces": 3,
+   "firings": 5
+  },
+  "R37": {
+   "id": "cooling",
+   "traces": 23,
+   "firings": 24
+  },
+  "R38": {
+   "id": "slow_cooling",
+   "traces": 35,
+   "firings": 145
+  },
+  "R39": {
+   "id": "ice_melt",
+   "traces": 6,
+   "firings": 6
+  },
+  "R40": {
+   "id": "scorching",
+   "traces": 24,
+   "firings": 57
+  }
+ }
+}

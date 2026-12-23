@@ -1,0 +1,373 @@
+[
+{
+  "id": "permeable/steam-1",
+  "about": "1 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,9,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 8 0 2 8 2 minecraft:stone","0 1 0 0 7 2 minecraft:stone","2 1 0 2 7 2 minecraft:stone","1 1 0 1 7 0 minecraft:stone","1 1 2 1 7 2 minecraft:stone","1 4 1 1 4 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"set":["1 3 1 minecraft:air","1 5 1 steam:8"]},
+    {"n":13,"updates":1,"draws":1,"set":["1 5 1 minecraft:air","1 6 1 steam:8"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 6 1 minecraft:air","1 7 1 steam:8"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":6,"gas":{"steam":8},"cells":["1 7 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/steam-2",
+  "about": "2 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,10,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 9 0 2 9 2 minecraft:stone","0 1 0 0 8 2 minecraft:stone","2 1 0 2 8 2 minecraft:stone","1 1 0 1 8 0 minecraft:stone","1 1 2 1 8 2 minecraft:stone","1 4 1 1 5 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"set":["1 3 1 minecraft:air","1 6 1 steam:8"]},
+    {"n":13,"updates":1,"draws":1,"set":["1 6 1 minecraft:air","1 7 1 steam:8"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 7 1 minecraft:air","1 8 1 steam:8"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":6,"gas":{"steam":8},"cells":["1 8 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/steam-5",
+  "about": "5 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,13,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 12 0 2 12 2 minecraft:stone","0 1 0 0 11 2 minecraft:stone","2 1 0 2 11 2 minecraft:stone","1 1 0 1 11 0 minecraft:stone","1 1 2 1 11 2 minecraft:stone","1 4 1 1 8 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"set":["1 3 1 minecraft:air","1 9 1 steam:8"]},
+    {"n":13,"updates":1,"draws":1,"set":["1 9 1 minecraft:air","1 10 1 steam:8"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 10 1 minecraft:air","1 11 1 steam:8"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":6,"gas":{"steam":8},"cells":["1 11 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/steam-30",
+  "about": "30 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,38,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 37 0 2 37 2 minecraft:stone","0 1 0 0 36 2 minecraft:stone","2 1 0 2 36 2 minecraft:stone","1 1 0 1 36 0 minecraft:stone","1 1 2 1 36 2 minecraft:stone","1 4 1 1 33 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"set":["1 3 1 minecraft:air","1 34 1 steam:8"]},
+    {"n":13,"updates":1,"draws":1,"set":["1 34 1 minecraft:air","1 35 1 steam:8"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 35 1 minecraft:air","1 36 1 steam:8"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":6,"gas":{"steam":8},"cells":["1 36 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/steam-63",
+  "about": "63 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,71,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 70 0 2 70 2 minecraft:stone","0 1 0 0 69 2 minecraft:stone","2 1 0 2 69 2 minecraft:stone","1 1 0 1 69 0 minecraft:stone","1 1 2 1 69 2 minecraft:stone","1 4 1 1 66 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"set":["1 3 1 minecraft:air","1 67 1 steam:8"]},
+    {"n":13,"updates":1,"draws":1,"set":["1 67 1 minecraft:air","1 68 1 steam:8"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 68 1 minecraft:air","1 69 1 steam:8"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":6,"gas":{"steam":8},"cells":["1 69 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/steam-64",
+  "about": "64 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,72,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 71 0 2 71 2 minecraft:stone","0 1 0 0 70 2 minecraft:stone","2 1 0 2 70 2 minecraft:stone","1 1 0 1 70 0 minecraft:stone","1 1 2 1 70 2 minecraft:stone","1 4 1 1 67 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"set":["1 3 1 minecraft:air","1 68 1 steam:8"]},
+    {"n":13,"updates":1,"draws":1,"set":["1 68 1 minecraft:air","1 69 1 steam:8"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 69 1 minecraft:air","1 70 1 steam:8"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":6,"gas":{"steam":8},"cells":["1 70 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/steam-65",
+  "about": "65 leaves between two rooms: too many, the gas stays",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,73,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 72 0 2 72 2 minecraft:stone","0 1 0 0 71 2 minecraft:stone","2 1 0 2 71 2 minecraft:stone","1 1 0 1 71 0 minecraft:stone","1 1 2 1 71 2 minecraft:stone","1 4 1 1 68 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 2 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 2 1 minecraft:air","1 3 1 steam:8"]},
+    {"n":7,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":4,"gas":{"steam":8},"cells":["1 3 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-1",
+  "about": "1 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,9,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 8 0 2 8 2 minecraft:stone","0 1 0 0 7 2 minecraft:stone","2 1 0 2 7 2 minecraft:stone","1 1 0 1 7 0 minecraft:stone","1 1 2 1 7 2 minecraft:stone","1 4 1 1 4 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 6 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 6 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 5 1 bog_miasma:8","1 6 1 minecraft:air"]},
+    {"n":13,"updates":1,"set":["1 3 1 bog_miasma:8","1 5 1 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["1 2 1 bog_miasma:8","1 3 1 minecraft:air"]},
+    {"n":37,"updates":1,"draws":1,"set":["1 1 1 bog_miasma:8","1 2 1 minecraft:air"]},
+    {"n":49,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":49,"queued":0,"draws":6,"gas":{"bog_miasma":8},"cells":["1 1 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-2",
+  "about": "2 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,10,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 9 0 2 9 2 minecraft:stone","0 1 0 0 8 2 minecraft:stone","2 1 0 2 8 2 minecraft:stone","1 1 0 1 8 0 minecraft:stone","1 1 2 1 8 2 minecraft:stone","1 4 1 1 5 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 7 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 7 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 6 1 bog_miasma:8","1 7 1 minecraft:air"]},
+    {"n":13,"updates":1,"set":["1 3 1 bog_miasma:8","1 6 1 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["1 2 1 bog_miasma:8","1 3 1 minecraft:air"]},
+    {"n":37,"updates":1,"draws":1,"set":["1 1 1 bog_miasma:8","1 2 1 minecraft:air"]},
+    {"n":49,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":49,"queued":0,"draws":6,"gas":{"bog_miasma":8},"cells":["1 1 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-5",
+  "about": "5 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,13,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 12 0 2 12 2 minecraft:stone","0 1 0 0 11 2 minecraft:stone","2 1 0 2 11 2 minecraft:stone","1 1 0 1 11 0 minecraft:stone","1 1 2 1 11 2 minecraft:stone","1 4 1 1 8 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 10 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 10 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 9 1 bog_miasma:8","1 10 1 minecraft:air"]},
+    {"n":13,"updates":1,"set":["1 3 1 bog_miasma:8","1 9 1 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["1 2 1 bog_miasma:8","1 3 1 minecraft:air"]},
+    {"n":37,"updates":1,"draws":1,"set":["1 1 1 bog_miasma:8","1 2 1 minecraft:air"]},
+    {"n":49,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":49,"queued":0,"draws":6,"gas":{"bog_miasma":8},"cells":["1 1 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-30",
+  "about": "30 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,38,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 37 0 2 37 2 minecraft:stone","0 1 0 0 36 2 minecraft:stone","2 1 0 2 36 2 minecraft:stone","1 1 0 1 36 0 minecraft:stone","1 1 2 1 36 2 minecraft:stone","1 4 1 1 33 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 35 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 35 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 34 1 bog_miasma:8","1 35 1 minecraft:air"]},
+    {"n":13,"updates":1,"set":["1 3 1 bog_miasma:8","1 34 1 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["1 2 1 bog_miasma:8","1 3 1 minecraft:air"]},
+    {"n":37,"updates":1,"draws":1,"set":["1 1 1 bog_miasma:8","1 2 1 minecraft:air"]},
+    {"n":49,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":49,"queued":0,"draws":6,"gas":{"bog_miasma":8},"cells":["1 1 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-63",
+  "about": "63 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,71,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 70 0 2 70 2 minecraft:stone","0 1 0 0 69 2 minecraft:stone","2 1 0 2 69 2 minecraft:stone","1 1 0 1 69 0 minecraft:stone","1 1 2 1 69 2 minecraft:stone","1 4 1 1 66 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 68 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 68 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 67 1 bog_miasma:8","1 68 1 minecraft:air"]},
+    {"n":13,"updates":1,"set":["1 3 1 bog_miasma:8","1 67 1 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["1 2 1 bog_miasma:8","1 3 1 minecraft:air"]},
+    {"n":37,"updates":1,"draws":1,"set":["1 1 1 bog_miasma:8","1 2 1 minecraft:air"]},
+    {"n":49,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":49,"queued":0,"draws":6,"gas":{"bog_miasma":8},"cells":["1 1 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-64",
+  "about": "64 leaves between two rooms",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,72,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 71 0 2 71 2 minecraft:stone","0 1 0 0 70 2 minecraft:stone","2 1 0 2 70 2 minecraft:stone","1 1 0 1 70 0 minecraft:stone","1 1 2 1 70 2 minecraft:stone","1 4 1 1 67 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 69 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 69 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 68 1 bog_miasma:8","1 69 1 minecraft:air"]},
+    {"n":13,"updates":1,"set":["1 3 1 bog_miasma:8","1 68 1 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["1 2 1 bog_miasma:8","1 3 1 minecraft:air"]},
+    {"n":37,"updates":1,"draws":1,"set":["1 1 1 bog_miasma:8","1 2 1 minecraft:air"]},
+    {"n":49,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":49,"queued":0,"draws":6,"gas":{"bog_miasma":8},"cells":["1 1 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/bog_miasma-65",
+  "about": "65 leaves between two rooms: too many, the gas stays",
+  "seed": 440,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,73,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 72 0 2 72 2 minecraft:stone","0 1 0 0 71 2 minecraft:stone","2 1 0 2 71 2 minecraft:stone","1 1 0 1 71 0 minecraft:stone","1 1 2 1 71 2 minecraft:stone","1 4 1 1 68 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 70 1 bog_miasma:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 70 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"set":["1 69 1 bog_miasma:8","1 70 1 minecraft:air"]},
+    {"n":13,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":13,"queued":0,"draws":4,"gas":{"bog_miasma":8},"cells":["1 69 1 bog_miasma:8"],"blocks":[]}
+},
+{
+  "id": "permeable/swap",
+  "about": "steam under chlorine with three fences between: they trade places through them",
+  "seed": 441,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[3,12,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 2 0 2 minecraft:stone","0 11 0 2 11 2 minecraft:stone","0 1 0 0 10 2 minecraft:stone","2 1 0 2 10 2 minecraft:stone","1 1 0 1 10 0 minecraft:stone","1 1 2 1 10 2 minecraft:stone","1 4 1 1 6 1 minecraft:oak_fence"],"gas":["1 3 1 steam:5","1 7 1 chlorine:6"]}],
+  "palette": {"minecraft:oak_fence":{"tags":["faetouched:gas_permeable"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 3 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"set":["1 3 1 chlorine:6","1 7 1 steam:5"]},
+    {"n":7,"updates":2,"draws":2,"set":["1 2 1 chlorine:6","1 3 1 minecraft:air","1 7 1 minecraft:air","1 8 1 steam:5"]},
+    {"n":10,"updates":1,"draws":1,"set":["1 1 1 chlorine:6","1 2 1 minecraft:air"]},
+    {"n":13,"updates":2,"draws":4,"set":["1 8 1 minecraft:air","1 9 1 steam:5"]},
+    {"n":19,"updates":1,"draws":1,"set":["1 9 1 minecraft:air","1 10 1 steam:5"]},
+    {"n":25,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":11,"gas":{"chlorine":6,"steam":5},"cells":["1 1 1 chlorine:6","1 10 1 steam:5"],"blocks":[]}
+},
+{
+  "id": "permeable/sideways",
+  "about": "gas spreads along a corridor through bars and a pane",
+  "seed": 442,
+  "reactions": false,
+  "ticks": 2000,
+  "levels": [{"size":[15,5,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 14 0 2 minecraft:stone","0 3 0 14 3 2 minecraft:stone","0 1 0 0 2 2 minecraft:stone","14 1 0 14 2 2 minecraft:stone","1 1 0 13 2 0 minecraft:stone","1 1 2 13 2 2 minecraft:stone","4 1 1 6 2 1 minecraft:iron_bars","10 1 1 10 2 1 minecraft:glass_pane"],"gas":[]}],
+  "palette": {"minecraft:glass_pane":{"tags":["faetouched:gas_permeable"],"dimsLight":0,"blocksMotion":true},"minecraft:iron_bars":{"tags":["faetouched:gas_permeable"],"dimsLight":0,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 1 1 1 steam 16","1 0 add 13 2 1 carbon_dioxide 16"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":4,"draws":6,"set":["12 1 1 carbon_dioxide:8","13 1 1 carbon_dioxide:8","1 2 1 steam:8","2 2 1 steam:8"]},
+    {"n":7,"updates":2,"draws":8,"set":["11 1 1 carbon_dioxide:1","12 1 1 carbon_dioxide:7","2 2 1 steam:7","3 2 1 steam:1"]},
+    {"n":13,"updates":6,"draws":20,"set":["9 1 1 carbon_dioxide:1","13 1 1 carbon_dioxide:7","1 2 1 steam:7","7 2 1 steam:1"]},
+    {"n":19,"updates":8,"draws":26,"set":["11 1 1 carbon_dioxide:2","12 1 1 carbon_dioxide:6","2 2 1 steam:6","3 2 1 steam:2"]},
+    {"n":25,"updates":2,"draws":8,"set":["11 1 1 carbon_dioxide:3","12 1 1 carbon_dioxide:5","2 2 1 steam:5","3 2 1 steam:3"]},
+    {"n":31,"updates":8,"draws":26,"set":["8 1 1 carbon_dioxide:1","13 1 1 carbon_dioxide:6","1 2 1 steam:6","8 2 1 steam:1"]},
+    {"n":37,"updates":10,"draws":34,"set":["9 1 1 carbon_dioxide:2","13 1 1 carbon_dioxide:5","1 2 1 steam:5","7 2 1 steam:2"]},
+    {"n":43,"updates":9,"draws":30,"set":["8 1 1 carbon_dioxide:2","12 1 1 carbon_dioxide:4","2 2 1 steam:4","8 2 1 steam:2"]},
+    {"n":49,"updates":9,"draws":31,"set":["7 1 1 carbon_dioxide:1","8 1 1 carbon_dioxide:1","8 2 1 steam:1","9 2 1 steam:1"]},
+    {"n":55,"updates":6,"draws":21}
+  ],
+  "end": {"ticks":55,"queued":0,"draws":210,"gas":{"steam":16,"carbon_dioxide":16},"cells":["7 1 1 carbon_dioxide:1","8 1 1 carbon_dioxide:1","9 1 1 carbon_dioxide:2","11 1 1 carbon_dioxide:3","12 1 1 carbon_dioxide:4","13 1 1 carbon_dioxide:5","1 2 1 steam:5","2 2 1 steam:4","3 2 1 steam:3","7 2 1 steam:2","8 2 1 steam:1","9 2 1 steam:1"],"blocks":[]}
+},
+{
+  "id": "permeable/flow-search",
+  "about": "the way out lies behind a chain",
+  "seed": 443,
+  "reactions": false,
+  "ticks": 1000,
+  "levels": [{"size":[9,6,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 8 0 2 minecraft:stone","0 3 0 8 3 2 minecraft:stone","0 1 0 0 2 2 minecraft:stone","8 1 0 8 2 2 minecraft:stone","1 1 0 7 2 0 minecraft:stone","1 1 2 7 2 2 minecraft:stone","5 3 1 5 3 1 minecraft:air","3 2 1 3 2 1 minecraft:chain"],"gas":["2 2 1 steam:3"]}],
+  "palette": {"minecraft:chain":{"tags":["faetouched:gas_permeable"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3,"set":["1 2 1 steam:1","2 2 1 steam:1","4 2 1 steam:1"]},
+    {"n":7,"updates":3,"draws":7,"set":["1 2 1 minecraft:air","4 2 1 minecraft:air","5 3 1 steam:2"]},
+    {"n":13,"updates":2,"draws":4,"set":["2 2 1 minecraft:air","5 3 1 steam:1","5 4 1 steam:2"]},
+    {"n":19,"updates":2,"draws":8,"set":["5 3 1 minecraft:air","5 4 1 steam:1","5 5 1 steam:1","6 5 1 steam:1"]},
+    {"n":25,"updates":3,"draws":1,"set":["5 4 1 minecraft:air","6 5 1 minecraft:air"]},
+    {"n":31,"updates":1,"set":["5 5 1 minecraft:air"]}
+  ],
+  "end": {"ticks":31,"queued":0,"draws":23,"gas":{},"cells":[],"blocks":[]}
+},
+{
+  "id": "permeable/pressure",
+  "about": "a U-tube with leaves in its bottom and its far arm",
+  "seed": 444,
+  "reactions": false,
+  "ticks": 2000,
+  "levels": [{"size":[12,9,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 11 8 2 minecraft:stone","1 1 1 10 1 1 minecraft:air","1 2 1 1 5 1 minecraft:air","10 2 1 10 7 1 minecraft:air","4 1 1 7 1 1 minecraft:oak_leaves[persistent=true]","10 3 1 10 4 1 minecraft:oak_leaves[persistent=true]"],"gas":[]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 1 3 1 steam 48","200 0 add 1 3 1 steam 48"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"draws":4,"set":["1 3 1 steam:7","1 4 1 steam:1","1 5 1 steam:8"]},
+    {"n":7,"updates":3,"draws":7,"set":["1 3 1 minecraft:air","1 4 1 steam:8"]},
+    {"n":200,"updates":1,"draws":3,"set":["1 3 1 steam:8"]}
+  ],
+  "end": {"ticks":200,"queued":0,"draws":14,"gas":{"steam":24},"cells":["1 3 1 steam:8","1 4 1 steam:8","1 5 1 steam:8"],"blocks":[],"refused":["1 0 add 1 3 1 steam 48 -> 32","200 0 add 1 3 1 steam 48 -> 40"]}
+},
+{
+  "id": "permeable/never-backward",
+  "about": "a free cell higher than the stuck gas, but reached only by going down through a leaf: pressure does not",
+  "seed": 445,
+  "reactions": false,
+  "ticks": 300,
+  "levels": [{"size":[5,7,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 4 6 2 minecraft:stone","3 4 1 3 4 1 minecraft:oak_leaves[persistent=true]","3 3 1 3 3 1 minecraft:air"],"gas":["1 2 1 steam:8","1 3 1 steam:8","1 4 1 steam:8","1 5 1 steam:8","2 5 1 steam:8","3 5 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 2 1","1 0 wake 1 3 1","1 0 wake 1 4 1","1 0 wake 1 5 1","1 0 wake 2 5 1","1 0 wake 3 5 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":19}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":19,"gas":{"steam":48},"cells":["1 2 1 steam:8","1 3 1 steam:8","1 4 1 steam:8","1 5 1 steam:8","2 5 1 steam:8","3 5 1 steam:8"],"blocks":[]}
+},
+{
+  "id": "permeable/sideways-too-long",
+  "about": "65 leaves along a corridor stop a spread",
+  "seed": 446,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[70,4,3],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 69 0 2 minecraft:stone","0 2 0 69 2 2 minecraft:stone","0 1 0 0 1 2 minecraft:stone","69 1 0 69 1 2 minecraft:stone","1 1 0 68 1 0 minecraft:stone","1 1 2 68 1 2 minecraft:stone","2 1 1 66 1 1 minecraft:oak_leaves[persistent=true]"],"gas":["1 1 1 steam:8"]}],
+  "palette": {"minecraft:oak_leaves[persistent=true]":{"tags":["faetouched:gas_permeable"],"dimsLight":1,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 1 1 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"steam":8},"cells":["1 1 1 steam:8"],"blocks":[]}
+}
+]

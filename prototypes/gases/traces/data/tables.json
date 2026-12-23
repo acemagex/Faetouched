@@ -1,0 +1,1038 @@
+{
+ "gases": [
+  {
+   "key": "steam",
+   "name": "Steam",
+   "density": -1000,
+   "dir": 1,
+   "interval": 2,
+   "tint": 15265522,
+   "light": 0,
+   "temperature": 373,
+   "ceiling": "top",
+   "ceilings": {
+    "minecraft:the_nether": 120
+   },
+   "effects": []
+  },
+  {
+   "key": "hydrogen",
+   "name": "Hydrogen",
+   "density": -3000,
+   "dir": 1,
+   "interval": 1,
+   "tint": 16054527,
+   "light": 0,
+   "temperature": 293,
+   "ceiling": "top",
+   "ceilings": {
+    "minecraft:the_nether": 120
+   },
+   "effects": []
+  },
+  {
+   "key": "glimmermist",
+   "name": "Glimmermist",
+   "density": -300,
+   "dir": 1,
+   "interval": 4,
+   "tint": 13215743,
+   "light": 0.5,
+   "temperature": 293,
+   "ceiling": "top",
+   "ceilings": {
+    "minecraft:the_nether": 120
+   },
+   "effects": [
+    {
+     "id": "minecraft:glowing",
+     "seconds": 10,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "bog_miasma",
+   "name": "Bog Miasma",
+   "density": 400,
+   "dir": -1,
+   "interval": 4,
+   "tint": 7049018,
+   "light": 0,
+   "temperature": 293,
+   "effects": [
+    {
+     "id": "minecraft:nausea",
+     "seconds": 8,
+     "amplifier": 0
+    },
+    {
+     "id": "minecraft:poison",
+     "seconds": 4,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "carbon_dioxide",
+   "name": "Carbon Dioxide",
+   "density": 1500,
+   "dir": -1,
+   "interval": 2,
+   "tint": 12106944,
+   "light": 0,
+   "temperature": 293,
+   "effects": [
+    {
+     "id": "minecraft:slowness",
+     "seconds": 6,
+     "amplifier": 0
+    },
+    {
+     "id": "minecraft:weakness",
+     "seconds": 6,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "chlorine",
+   "name": "Chlorine",
+   "density": 3000,
+   "dir": -1,
+   "interval": 1,
+   "tint": 14215258,
+   "light": 0,
+   "temperature": 293,
+   "effects": [
+    {
+     "id": "minecraft:poison",
+     "seconds": 4,
+     "amplifier": 1
+    }
+   ]
+  },
+  {
+   "key": "condensate",
+   "name": "Condensate",
+   "density": 5000,
+   "dir": -1,
+   "interval": 1,
+   "tint": 4159204,
+   "light": 0,
+   "temperature": 293,
+   "effects": [],
+   "settles": {
+    "into": {
+     "fluid": "minecraft:water"
+    },
+    "after": 20
+   }
+  },
+  {
+   "key": "zephyr",
+   "name": "Zephyr",
+   "density": -2000,
+   "dir": 1,
+   "interval": 1,
+   "tint": 12120288,
+   "light": 0,
+   "temperature": 293,
+   "ceiling": "top",
+   "ceilings": {
+    "minecraft:the_nether": 120
+   },
+   "effects": [
+    {
+     "id": "minecraft:slow_falling",
+     "seconds": 4,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "firedamp",
+   "name": "Firedamp",
+   "density": -1400,
+   "dir": 1,
+   "interval": 2,
+   "tint": 14932390,
+   "light": 0,
+   "temperature": 293,
+   "ceiling": "top",
+   "ceilings": {
+    "minecraft:the_nether": 120
+   },
+   "effects": []
+  },
+  {
+   "key": "scalding_steam",
+   "name": "Scalding Steam",
+   "density": -1200,
+   "dir": 1,
+   "interval": 1,
+   "tint": 16770262,
+   "light": 0,
+   "temperature": 473,
+   "ceiling": "top",
+   "ceilings": {
+    "minecraft:the_nether": 120
+   },
+   "effects": [
+    {
+     "damage": "minecraft:hot_floor",
+     "amount": 1,
+     "every": 10
+    }
+   ]
+  },
+  {
+   "key": "reek",
+   "name": "Reek",
+   "density": 900,
+   "dir": -1,
+   "interval": 3,
+   "tint": 11043898,
+   "light": 0,
+   "temperature": 293,
+   "effects": [
+    {
+     "id": "minecraft:blindness",
+     "seconds": 6,
+     "amplifier": 0
+    },
+    {
+     "id": "minecraft:hunger",
+     "seconds": 10,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "rime",
+   "name": "Rime",
+   "density": 2200,
+   "dir": -1,
+   "interval": 2,
+   "tint": 13627391,
+   "light": 0,
+   "temperature": 263,
+   "effects": [
+    {
+     "id": "minecraft:slowness",
+     "seconds": 6,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "argent",
+   "name": "Argent",
+   "density": 8000,
+   "dir": -1,
+   "interval": 1,
+   "tint": 10134708,
+   "light": 0,
+   "temperature": 293,
+   "effects": [
+    {
+     "id": "minecraft:mining_fatigue",
+     "seconds": 8,
+     "amplifier": 0
+    },
+    {
+     "id": "minecraft:nausea",
+     "seconds": 8,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "key": "moonwater_condensate",
+   "name": "Moonwater Condensate",
+   "density": 5500,
+   "dir": -1,
+   "interval": 1,
+   "tint": 14209279,
+   "light": 0,
+   "temperature": 293,
+   "effects": [],
+   "settles": {
+    "into": {
+     "fluid": "faetouched:moonwater"
+    },
+    "after": 20
+   }
+  },
+  {
+   "key": "vitriol_condensate",
+   "name": "Vitriol Condensate",
+   "density": 6500,
+   "dir": -1,
+   "interval": 1,
+   "tint": 13162602,
+   "light": 0,
+   "temperature": 293,
+   "effects": [],
+   "settles": {
+    "into": {
+     "fluid": "faetouched:vitriol"
+    },
+    "after": 20
+   }
+  },
+  {
+   "key": "vermilion_condensate",
+   "name": "Vermilion Condensate",
+   "density": 9000,
+   "dir": -1,
+   "interval": 1,
+   "tint": 13119532,
+   "light": 0,
+   "temperature": 293,
+   "effects": [],
+   "settles": {
+    "into": {
+     "fluid": "faetouched:vermilion"
+    },
+    "after": 20
+   }
+  },
+  {
+   "key": "quicksilver_condensate",
+   "name": "Quicksilver Condensate",
+   "density": 10000,
+   "dir": -1,
+   "interval": 1,
+   "tint": 13160150,
+   "light": 0,
+   "temperature": 293,
+   "effects": [],
+   "settles": {
+    "into": {
+     "fluid": "faetouched:quicksilver"
+    },
+    "after": 20
+   }
+  }
+ ],
+ "reactions": [
+  {
+   "id": "condensation",
+   "gas": "steam",
+   "with": {
+    "block": "#minecraft:ice"
+   },
+   "minLayers": 2,
+   "consume": "all",
+   "result": {
+    "gas": "condensate",
+    "ratio": 0.5
+   },
+   "skipUltraWarm": true
+  },
+  {
+   "id": "ignition",
+   "gas": "hydrogen",
+   "with": [
+    {
+     "block": "#minecraft:fire"
+    },
+    {
+     "block": "#minecraft:campfires",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "block": "#minecraft:candles",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "fluid": "#minecraft:lava"
+    }
+   ],
+   "consume": "all",
+   "effect": {
+    "type": "explode",
+    "powerPerLayer": 1,
+    "maxPower": 8,
+    "fire": true,
+    "mode": "tnt"
+   }
+  },
+  {
+   "id": "dissolving",
+   "gas": "chlorine",
+   "with": {
+    "fluid": "#minecraft:water"
+   },
+   "consume": 1,
+   "chance": 0.2
+  },
+  {
+   "id": "annihilation",
+   "gas": "chlorine",
+   "with": {
+    "gas": "hydrogen"
+   },
+   "consume": 1,
+   "consumeOther": 1,
+   "chance": 0.5,
+   "effect": {
+    "type": "particles",
+    "particle": "minecraft:smoke",
+    "count": 8
+   }
+  },
+  {
+   "id": "souring",
+   "gas": "glimmermist",
+   "with": {
+    "gas": "bog_miasma"
+   },
+   "consume": 1,
+   "result": {
+    "gas": "bog_miasma",
+    "layers": 1,
+    "at": "partner",
+    "whenFull": "flip"
+   },
+   "chance": 0.1
+  },
+  {
+   "id": "evaporation",
+   "gas": "condensate",
+   "with": {
+    "condition": "ultrawarm"
+   },
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "ratio": 2
+   }
+  },
+  {
+   "id": "souring_reek",
+   "gas": "glimmermist",
+   "with": {
+    "gas": "reek"
+   },
+   "consume": 1,
+   "result": {
+    "gas": "reek",
+    "layers": 1,
+    "at": "partner",
+    "whenFull": "flip"
+   },
+   "chance": 0.1
+  },
+  {
+   "id": "vitriol_scrub",
+   "gas": "reek",
+   "with": {
+    "fluid": "#minecraft:water",
+    "source": true
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "result": {
+    "fluid": "faetouched:vitriol",
+    "at": "partner"
+   }
+  },
+  {
+   "id": "moonwater_ice",
+   "gas": "glimmermist",
+   "with": {
+    "block": "#minecraft:ice"
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "result": {
+    "gas": "moonwater_condensate",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "moonwater_rime",
+   "gas": "glimmermist",
+   "with": {
+    "gas": "rime"
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "consumeOther": 1,
+   "result": {
+    "gas": "moonwater_condensate",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "recombination",
+   "gas": "argent",
+   "with": {
+    "gas": "reek"
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "consumeOther": 2,
+   "result": {
+    "gas": "vermilion_condensate",
+    "layers": "same"
+   },
+   "chance": 0.25
+  },
+  {
+   "id": "quicksilver_ice",
+   "gas": "argent",
+   "with": {
+    "block": "#minecraft:ice"
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "result": {
+    "gas": "quicksilver_condensate",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "quicksilver_rime",
+   "gas": "argent",
+   "with": {
+    "gas": "rime"
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "consumeOther": 2,
+   "result": {
+    "gas": "quicksilver_condensate",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "thaw",
+   "gas": "rime",
+   "with": [
+    {
+     "block": "#minecraft:fire"
+    },
+    {
+     "block": "#minecraft:campfires",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "block": "#minecraft:candles",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "fluid": "#minecraft:lava"
+    }
+   ],
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "frost_condensation",
+   "gas": "steam",
+   "with": {
+    "gas": "rime"
+   },
+   "minLayers": 2,
+   "consume": "all",
+   "consumeOther": 2,
+   "result": {
+    "gas": "condensate",
+    "ratio": 0.5
+   },
+   "skipUltraWarm": true
+  },
+  {
+   "id": "fouling",
+   "gas": "rime",
+   "with": {
+    "gas": "reek"
+   },
+   "consume": 1,
+   "consumeOther": 1,
+   "chance": 0.25,
+   "effect": {
+    "type": "particles",
+    "particle": "minecraft:white_ash",
+    "count": 8
+   }
+  },
+  {
+   "id": "afterdamp",
+   "gas": "firedamp",
+   "with": [
+    {
+     "block": "#minecraft:fire"
+    },
+    {
+     "block": "#minecraft:campfires",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "block": "#minecraft:candles",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "fluid": "#minecraft:lava"
+    }
+   ],
+   "consume": "all",
+   "result": {
+    "gas": "carbon_dioxide",
+    "ratio": 0.5
+   },
+   "effect": {
+    "type": "explode",
+    "powerPerLayer": 0.15,
+    "maxPower": 1.2,
+    "fire": false,
+    "mode": "none"
+   }
+  },
+  {
+   "id": "burn_off",
+   "gas": "bog_miasma",
+   "with": [
+    {
+     "block": "#minecraft:fire"
+    },
+    {
+     "block": "#minecraft:campfires",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "block": "#minecraft:candles",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "fluid": "#minecraft:lava"
+    }
+   ],
+   "consume": "all",
+   "result": {
+    "gas": "carbon_dioxide",
+    "layers": "same"
+   },
+   "chance": 0.5,
+   "effect": {
+    "type": "particles",
+    "particle": "minecraft:flame",
+    "count": 8
+   }
+  },
+  {
+   "id": "sweetening",
+   "gas": "bog_miasma",
+   "with": {
+    "gas": "chlorine"
+   },
+   "consume": 1,
+   "consumeOther": 1,
+   "chance": 0.3,
+   "effect": {
+    "type": "particles",
+    "particle": "minecraft:white_ash",
+    "count": 8
+   }
+  },
+  {
+   "id": "acid_mist",
+   "gas": "reek",
+   "with": [
+    {
+     "gas": "steam"
+    },
+    {
+     "gas": "scalding_steam"
+    }
+   ],
+   "minLayers": 8,
+   "consume": 8,
+   "consumeOther": 4,
+   "result": {
+    "gas": "vitriol_condensate",
+    "layers": "same"
+   },
+   "chance": 0.25
+  },
+  {
+   "id": "sublimate",
+   "gas": "argent",
+   "with": {
+    "gas": "chlorine"
+   },
+   "consume": 1,
+   "consumeOther": 1,
+   "chance": 0.25,
+   "effect": {
+    "type": "particles",
+    "particle": "minecraft:white_ash",
+    "count": 8
+   }
+  },
+  {
+   "id": "hepar",
+   "gas": "hydrogen",
+   "with": {
+    "gas": "reek"
+   },
+   "consume": "all",
+   "consumeOther": 1,
+   "result": {
+    "gas": "bog_miasma",
+    "layers": "same"
+   },
+   "chance": 0.25
+  },
+  {
+   "id": "thaw_ultrawarm",
+   "gas": "rime",
+   "with": {
+    "condition": "ultrawarm"
+   },
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "bleaching",
+   "gas": "glimmermist",
+   "with": {
+    "gas": "chlorine"
+   },
+   "consume": 1,
+   "consumeOther": 1,
+   "chance": 0.25,
+   "effect": {
+    "type": "particles",
+    "particle": "minecraft:white_ash",
+    "count": 8
+   },
+   "bleach": {
+    "radius": 2
+   }
+  },
+  {
+   "id": "grounding",
+   "gas": "zephyr",
+   "with": [
+    {
+     "block": "minecraft:iron_block"
+    },
+    {
+     "block": "minecraft:iron_bars"
+    },
+    {
+     "block": "minecraft:chain"
+    },
+    {
+     "block": "minecraft:iron_door"
+    },
+    {
+     "block": "minecraft:iron_trapdoor"
+    },
+    {
+     "block": "faetouched:steel_block"
+    }
+   ],
+   "consume": 1,
+   "chance": 0.25
+  },
+  {
+   "id": "quenching_wind",
+   "gas": "zephyr",
+   "with": {
+    "fluid": "#minecraft:lava"
+   },
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "ventilation",
+   "gas": "firedamp",
+   "with": {
+    "gas": "zephyr"
+   },
+   "consume": 1,
+   "consumeOther": 1,
+   "chance": 0.25
+  },
+  {
+   "id": "flash_boil",
+   "gas": "condensate",
+   "with": {
+    "fluid": "#minecraft:lava"
+   },
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "ratio": 2
+   }
+  },
+  {
+   "id": "smothering",
+   "gas": "carbon_dioxide",
+   "with": {
+    "block": "#minecraft:fire"
+   },
+   "consume": 0,
+   "result": {
+    "block": "minecraft:air",
+    "at": "partner"
+   },
+   "chance": 0.5
+  },
+  {
+   "id": "snuffing",
+   "gas": "carbon_dioxide",
+   "with": [
+    {
+     "block": "#minecraft:campfires",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "block": "#minecraft:candles",
+     "state": {
+      "lit": true
+     }
+    }
+   ],
+   "consume": 0,
+   "result": {
+    "state": {
+     "lit": false
+    },
+    "at": "partner"
+   },
+   "chance": 0.5
+  },
+  {
+   "id": "fertilizing",
+   "gas": "carbon_dioxide",
+   "with": [
+    {
+     "block": "#minecraft:crops",
+     "growing": true
+    },
+    {
+     "block": "agricraft:crop",
+     "growing": true
+    }
+   ],
+   "consume": 0,
+   "result": {
+    "tick": 1,
+    "at": "partner"
+   },
+   "chance": 0.2
+  },
+  {
+   "id": "freezing",
+   "gas": "rime",
+   "with": {
+    "fluid": "#minecraft:water",
+    "source": true
+   },
+   "consume": 2,
+   "result": {
+    "block": "minecraft:ice",
+    "at": "partner"
+   },
+   "chance": 0.25
+  },
+  {
+   "id": "ice_formation",
+   "gas": "condensate",
+   "with": {
+    "gas": "rime"
+   },
+   "minLayers": 8,
+   "consume": 8,
+   "consumeOther": 1,
+   "result": {
+    "block": "minecraft:ice",
+    "at": "self"
+   }
+  },
+  {
+   "id": "sublimation",
+   "gas": "rime",
+   "with": {
+    "condition": "warm"
+   },
+   "consume": 1,
+   "result": {
+    "gas": "steam",
+    "layers": "same"
+   },
+   "chance": 0.02
+  },
+  {
+   "id": "fading",
+   "gas": "glimmermist",
+   "with": [
+    {
+     "condition": "sky"
+    },
+    {
+     "condition": "day"
+    }
+   ],
+   "consume": 1,
+   "chance": 0.2
+  },
+  {
+   "id": "thunder_flash",
+   "gas": "firedamp",
+   "with": {
+    "condition": "storm"
+   },
+   "consume": "all",
+   "result": {
+    "gas": "carbon_dioxide",
+    "ratio": 0.5
+   },
+   "effect": {
+    "type": "explode",
+    "powerPerLayer": 0.15,
+    "maxPower": 1.2,
+    "fire": false,
+    "mode": "none"
+   },
+   "chance": 0.02
+  },
+  {
+   "id": "ice_melt",
+   "gas": "scalding_steam",
+   "with": {
+    "block": "minecraft:ice"
+   },
+   "consume": 1,
+   "result": {
+    "fluid": "minecraft:water",
+    "at": "partner"
+   }
+  },
+  {
+   "id": "cooling",
+   "gas": "scalding_steam",
+   "with": [
+    {
+     "fluid": "#minecraft:water"
+    },
+    {
+     "block": "#minecraft:ice"
+    },
+    {
+     "gas": "rime"
+    },
+    {
+     "gas": "condensate"
+    }
+   ],
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "layers": "same"
+   }
+  },
+  {
+   "id": "slow_cooling",
+   "gas": "scalding_steam",
+   "with": {
+    "condition": "always"
+   },
+   "skipUltraWarm": true,
+   "consume": "all",
+   "result": {
+    "gas": "steam",
+    "layers": "same"
+   },
+   "chance": 0.05
+  },
+  {
+   "id": "scorching",
+   "gas": "steam",
+   "with": [
+    {
+     "block": "#minecraft:fire"
+    },
+    {
+     "block": "#minecraft:campfires",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "block": "#minecraft:candles",
+     "state": {
+      "lit": true
+     }
+    },
+    {
+     "fluid": "#minecraft:lava"
+    }
+   ],
+   "consume": "all",
+   "result": {
+    "gas": "scalding_steam",
+    "layers": "same"
+   },
+   "chance": 0.25
+  }
+ ],
+ "bleach": [
+  {
+   "from": "#minecraft:wool",
+   "to": "minecraft:white_wool"
+  },
+  {
+   "from": "#minecraft:wool_carpets",
+   "to": "minecraft:white_carpet",
+   "except": [
+    "biomeswevegone:cattail_thatch_carpet"
+   ]
+  },
+  {
+   "from": "#minecraft:terracotta",
+   "to": "minecraft:terracotta"
+  },
+  {
+   "from": "#c:concretes",
+   "to": "minecraft:white_concrete"
+  },
+  {
+   "from": "#minecraft:concrete_powder",
+   "to": "minecraft:white_concrete_powder"
+  }
+ ]
+}
