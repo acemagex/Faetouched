@@ -167,7 +167,7 @@ class CheckerTest {
 
     @Test
     void everyRuleInAListIsLookedAt() {
-        final String text = Creatures.text("leshy.tree.json").replace("\"at\": \"hook\",", "\"then\": [{ \"type\": \"nobody:has_this\" }], \"at\": \"hook\",");
+        final String text = Creatures.text("leshy.tree.json").replace("{ \"type\": \"cantrip:stun\", \"ticks\": 30 }", "[{ \"type\": \"nobody:has_this\" }]");
         final Checker.Result r = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
         assertTrue(r.warnings().stream().anyMatch(w -> w.contains(".then[1]") && w.contains("nobody:has_this")), r.warnings().toString());
     }
