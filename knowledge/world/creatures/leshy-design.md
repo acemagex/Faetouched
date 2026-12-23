@@ -52,7 +52,7 @@ relates_to:
 
 - **Hunts** whom it senses in its area, 48 blocks round where it was put down and 15 below the surface: turns to them, walks, jogs, goes on all fours beyond 8 blocks, and does not slow as it comes near. On stairs and round obstacles it jogs.
 - **Gores** out of its sprint, within 5 blocks of them (the author's figure): one blow as its antlers hook, at the sprint's pace. It throws them along its way, runs on past, stops before a wall or a drop, and turns back. Damage (8), reach (4.5, and 2.8 to a side) and push (1.1) are placeholders.
-- **Stuns whom it gores** with the status `faetouched:gored`: they cannot walk, jump or cast, for a placeholder of 30 ticks. How long a player may lose control is for the author to decide.
+- **Stuns whom it gores** with the status `faetouched:gored`: they cannot walk, jump or cast for **1.5 seconds** (30 ticks; author call, 2026-12-23).
 - **Broken** (its guard, by [Cantrip](../../../suite/cantrip/docs/index.md)) it staggers: it stands and does nothing until its guard is back, in the middle of a gore too, but never in the air. Without Cantrip 0.6.0 it gores with neither stun nor stagger.
 - **Until its grab is built** it stands over whom it has caught (`hunt.caught`), its face to theirs. It gores only out of a sprint, so a player who stays close is not struck again.
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
