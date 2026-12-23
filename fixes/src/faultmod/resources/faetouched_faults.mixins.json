@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "net.faetouched.faults.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["RegistrationMixin"],
+  "mixins": ["DeferredHolderMixin", "RegistrationMixin"],
   "injectors": {
     "defaultRequire": 1
   }

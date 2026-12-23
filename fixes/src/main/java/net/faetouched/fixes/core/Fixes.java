@@ -31,10 +31,11 @@ public final class Fixes {
     public static final Fix CREATE_ITEM_RESCUE = new Fix(
             "create_item_rescue",
             Fix.Side.BOTH,
-            Map.of("create", List.of("6.0.10")),
-            List.of("create.CreateItemsMixin"),
+            Map.of("create", List.of("6.0.10"), "neoforge", List.of("21.1.265")),
+            List.of("create.CreateItemsMixin", "create.DeferredHolderMixin"),
             "Just before Create builds its advancements, any Create item the item registry cannot find is logged and, in "
-                    + "the states this knows, repaired (the rare unbound-item launch crash); a healthy start is untouched");
+                    + "the states this knows, repaired; so is a Create entry whose own holder misses what the registry "
+                    + "has (the rare unbound-item launch crash). A healthy start is untouched");
 
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",

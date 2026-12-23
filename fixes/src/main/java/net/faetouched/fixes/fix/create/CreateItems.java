@@ -33,7 +33,14 @@ public final class CreateItems {
     private static final String CREATE = "com.simibubi.create.Create";
     private static final String TAG = "create_item_rescue: ";
 
+    private static volatile String lastCheck = "not run";
+
     private CreateItems() {
+    }
+
+    /** What the check found, for a record made after it. */
+    static String lastCheck() {
+        return lastCheck;
     }
 
     /** A repair that began and failed. The start must stop: a world opened without some items would lose them. */
@@ -50,6 +57,7 @@ public final class CreateItems {
             List<ItemAudit.Listed> listed = listed(registrate, Registries.ITEM);
             MappedRegistry<Item> registry = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
             List<ItemAudit.Missing> missing = missing(listed, registry);
+            lastCheck = missing.size() + " of " + listed.size() + " items missing";
             if (!missing.isEmpty()) {
                 record(missing, listed.size(), registry);
                 rescue(missing, listed, registry, registrate);
@@ -73,7 +81,7 @@ public final class CreateItems {
         }
         FixesMixinPlugin.LOG.error(TAG + "{} items in the registry, thread {}, Java {}, compact object headers {}",
                 registry.size(), Thread.currentThread().getName(), Runtime.version(),
-                compactHeaders(ManagementFactory.getRuntimeMXBean().getInputArguments()));
+                compactHeaders());
     }
 
     private static void rescue(List<ItemAudit.Missing> missing, List<ItemAudit.Listed> listed,
@@ -169,6 +177,10 @@ public final class CreateItems {
             listed.add(new ItemAudit.Listed(key.location().toString(), key));
         }
         return listed;
+    }
+
+    static String compactHeaders() {
+        return compactHeaders(ManagementFactory.getRuntimeMXBean().getInputArguments());
     }
 
     /** "on" or "off" as the launch arguments say, else "not set". */
