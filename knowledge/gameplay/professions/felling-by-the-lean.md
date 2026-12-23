@@ -1,0 +1,121 @@
+---
+title: Felling by the Lean (Notch, Back Cut, Wedges)
+summary: Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.
+kind: proposal
+status: draft
+date: 2026-12-23
+updated: 2026-12-23
+depends_on:
+  - suite/pollard/docs/index.md
+relates_to:
+  - knowledge/gameplay/professions/craft-designs.md
+  - knowledge/gameplay/professions/bows-by-the-bend.md
+  - knowledge/gameplay/professions/vein-by-ear.md
+---
+
+# Felling by the Lean
+
+A feller reads a tree by how it leans, then puts it down where they want it. Three acts do it ([issue 52](https://github.com/acemagex/Faetouched/issues/52)): the **notch**, the **back cut** and the **wedges**. The mod is called **Pollard** (`pollard`).
+
+**Settled** marks what the author has said. **Everything else is a default,** and every figure and sound is a placeholder.
+
+## Settled
+
+- The three acts: "Carving the notch, the back cut, and felling wedges are the targets" (2026-12-18).
+- The lean is **given** to each tree, since the pack's trees have none of their own (1% of 12,197 are half a block off their base, [measured](../../../prototypes/woodcutting/README.md)). It is shown by changing how Dynamic Trees draws the tree (2026-12-18).
+- "All branches on the fallen side should break" (2026-12-10).
+- A tree is felled at its base and finished on the ground; the felled log can be worked itself (2026-12-10).
+- All of it is done by hand in the world, with no menu. Anyone may finish half-done work, and it is remembered.
+
+## The Lean
+
+Each tree leans one way by 0 to 7 degrees, worked out from where it stands. The same tree always leans the same way, and nothing is saved.
+
+| Lean | Trees | What it asks |
+|---|---|---|
+| Upright, under 1 degree | about 4 in 10 | Falls any way it is cut |
+| Slight, 1 to 3 | 3 in 10 | Falls most ways; wedges against the lean |
+| Marked, 3 to 5 | 2 in 10 | A good notch, or wedges |
+| Hard, 5 to 7 | 1 in 6 | Fell it with its lean, or work for it |
+
+**How a player reads it:**
+
+1. **The tree stands tilted,** by the drawing. The blocks stay where they are, so this waits for a trial and the author's look at its pictures.
+2. **A plumb line.** Hung on a trunk it drops straight, and the gap at its foot shows which way the tree leans and how hard. It works without the drawing, and for players who can't judge a slope by eye.
+3. **A strip on the ground** once the notch is begun: it lies where the trunk will lie, as long as the tree is tall. If the lean may still win, a second, fainter strip shows where it would pull the tree. The faint one fades as the notch gets better.
+
+## The Three Acts
+
+Sneak and right-click a trunk with an axe to begin. Trunks thinner than 10 pixels are too slight for it.
+
+**1. The notch, on the side the tree should fall.** The player walks to that side and chops: a level cut, and a sloping one down to meet it. The side chosen is the way it falls. The closer both cuts keep to their line, the better the notch **holds** the tree against a lean to the side.
+
+**2. The back cut, from the opposite side.** Hold to saw. The strip of wood left between the two cuts is the **hinge**, and it steers the fall.
+- The trunk **creaks** as the hinge gets thin. Let go there.
+- **Too little,** and the tree stands. Saw on.
+- **Too far,** and the hinge is gone: the tree falls the way it leans, whatever the notch says.
+
+**3. The wedges, when it leans the wrong way.** A tree that leans away from the notch stands on after the back cut. The player sets wedges in it and drives them **evenly**: always the one that rings slackest, as in [the vein](vein-by-ear.md). Each even round lifts the tree a little, until it tips.
+
+**Then it falls,** and creatures under it are hurt, as Dynamic Trees does today.
+
+## Which Way It Falls
+
+A tree falls one of four ways, as Dynamic Trees fells them. With the hinge whole:
+
+| The lean, seen from the notch | What happens |
+|---|---|
+| Towards it, or no more than 1 degree away | Tips by itself after the back cut |
+| Further away than that | Stands until the wedges have lifted the difference |
+| To the side, no more than the notch holds (2 degrees when rough, 6 when true) | Falls where it was aimed |
+| Further to the side than that | Pulled round to that side |
+
+On paper, over 200,000 random leans: aiming anywhere with a rough notch and no wedges lands the tree where it was meant 60% of the time. A true notch with wedges does it 98% of the time. The rest lean hard to the side and want another aim.
+
+## What Breaks and What Is Left
+
+- **Underneath** (within 45 degrees of the fall): every branch breaks into sticks and leaves. Settled.
+- **On top and at the sides:** branches stay on the log. A side branch whose tip lands inside a solid block breaks as well.
+- **The wood** drops at the base as it does now, until the felled log is built. A bad fall costs the place, never logs.
+- **A bad fall** may land on a fence, a pond or a friend. No block breaks.
+- **The ground:** no stump is left, and the soil becomes ordinary dirt again, as now.
+- **Half done:** a notched or half-sawn tree stands until somebody goes on with it. It never falls by itself. Chopped the ordinary way it falls as today, and the work on it is over.
+- **Ordinary chopping** stays as it is.
+
+## What It Uses and What Is Missing
+
+**Uses:** Stint's record, sessions, traced strokes and even wedges; Heddle's target kinds, picks, props and drawings; Dynamic Trees' own fall and drops.
+
+**Pollard brings:** a tree as a target, the lean, the branch rule, an outcome that fells a tree a given way, the plumb line and the strip on the ground.
+
+**Missing:**
+
+1. A step held until it creaks, with a warning and a limit. [Tillering a bow](bows-by-the-bend.md) needs the same one, so it belongs in Stint.
+2. Lines and wedges on a round trunk: Stint's lie on whole block faces.
+3. Stint's carving on a standing tree. It works only on its own workpiece, so the first notch is two traced strokes with the cut drawn dark, not chips taken out.
+
+Not now: the felled log as something to haul, trim and carve.
+
+## Smallest Version First
+
+**The rules and a command:** read a tree's lean, and fell it a given way. Then the three acts with the plumb line. The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
+
+## Tests Without the Author
+
+- **Rules (JUnit):** the same place gives the same lean, all directions come equally often, every row of the tables above at its edges, and which branches break for all four falls.
+- **Two scripted fellers:** one reads the lean and wedges, one does not. Each must land near its share above.
+- **Server rows** with Dynamic Trees: a grown tree felled each of four ways, a thick trunk, a tree changed while half cut, two players in turn, and as much wood as chopping gives.
+- **Frame time** of a forest, with and without the tilt.
+
+**Only the author can judge:** whether the tilt can be seen and looks right, and whether the creak comes in time.
+
+## Sounds and Art Needed
+
+- **Models** (`suite/pollard/src/main/resources/assets/pollard/models/item/`): `plumb_line.json`, `felling_wedge.json`, with textures of the same names.
+- **Sounds** (`suite/pollard/src/main/resources/assets/pollard/sounds/`): `chop.ogg`, `saw.ogg`, `creak.ogg`, `wedge.ogg`.
+- **Stand-ins:** the game's string and stick models; `minecraft:item.axe.strip`, `minecraft:block.wood.hit`, `minecraft:item.crossbow.loading_middle`, `minecraft:block.lantern.hit`. Dynamic Trees brings the fall's own sounds.
+
+## Questions for the Author
+
+1. **Four ways to fall, or any angle?** Default: four. Any angle would need a fall of our own in place of Dynamic Trees', and the branch rule and the felled log would have to work at every angle.
+2. **Does ordinary chopping stay for big trees?** Default: yes. If big trees may only be felled by hand, their trunks need a guard against axes, saws and machines.
