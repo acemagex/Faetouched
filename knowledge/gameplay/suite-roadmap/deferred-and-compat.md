@@ -1,9 +1,9 @@
 ---
 title: Deferred Suite Features, Compat Mods & Parked Work
-summary: Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, parked Instinct, and shelved ideas.
+summary: Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-22
 depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
 relates_to:
@@ -15,7 +15,7 @@ relates_to:
 
 # Deferred Suite Features, Compat Mods & Parked Work
 
-Consolidated tracking ledger for remaining work across the 8 already-built suite mods, planned third-party compatibility mods, specialized Stint system mods, parked mob AI, and explicitly retired Phase 2 concepts.
+Consolidated tracking ledger for remaining work across the 8 already-built suite mods, planned third-party compatibility mods, specialized Stint system mods, mob AI, and explicitly retired Phase 2 concepts.
 
 ## 1. Deferred Features on Already-Built Suite Mods
 
@@ -42,9 +42,9 @@ Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, a
 - **AgriCraft Compatibility Mod (Conditional):** Built only if AgriCraft remains beside Trellis and needs native `AgriGrowthConditionRegistry` / Qualia / Effluvia bridges.
 - **Exception-Only Pack Java Jar (Reserve Only):** Unpublished pack-only jar created *only* if single-profession Java fits no reusable mechanism mod; registers strictly into suite registries.
 
-## 3. Parked & On-Hold Independent Proposals
+## 3. Independent Proposals
 
-- **Instinct (Parked WIP — `#45` / `task/B-228` in `acemagex/Faetouched-archive`):** Hierarchical State Tree mob AI + terrain way-finding (slopes, 2–3 block ledges, leaps, boss area guardians, grab/gore moves) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). Full design archived in [archive/proposals/state-tree.md](../../archive/proposals/state-tree.md) (paused mid-Step-1 with an open NPE; port as a fresh PR when ready).
+- **Instinct (In build — [#45](https://github.com/acemagex/Faetouched/issues/45)):** Hierarchical State Tree mob AI + terrain way-finding (slopes, 2–3 block ledges, leaps, boss area guardians, grab/gore moves) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). Full design archived in [archive/proposals/state-tree.md](../../archive/proposals/state-tree.md) (released by the author on 2026-12-22; its first step is carried across from `task/B-228` in `acemagex/Faetouched-archive`).
 - **Diegetic UI Library (On Hold — `knowledge/ideas.md`):** World-space crosshair panels, dials, and slots over Heddle `Scenes`/picking as a standalone library mod; initial survey and proposal scheduled post-reset.
 
 ## 4. Explicitly Retired / Shelved Concepts (Not Planned)
