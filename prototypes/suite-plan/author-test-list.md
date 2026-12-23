@@ -16,7 +16,7 @@ A new creative test world, not one you care about. Build and light a nether port
 2. The far side's light and colour are right.
 3. Walk through and back.
 
-If something is wrong, take a screenshot and leave `latest.log` as it is. Known, no need to report: Unium's far land is off in every world while Immersive Portals is in, and "Chunk loading failure" lines in the log.
+If something is wrong, take a screenshot and leave `latest.log` as it is. Known, no need to report: "Chunk loading failure" lines in the log.
 
 ### The Magic tab in the visualizer (B-234)
 
@@ -41,9 +41,9 @@ Each arrives as one pass.
 
 The garden is wired to its new groundwork (B-211, Trellis 0.2.0, installed 2026-12-18); there is nothing to see until its look is built, which needs your decisions and art first (the list is with the plan session).
 
-## Waiting for far land to be back
+## Only if you switch far land on
 
-Immersive Portals switches off Unium's far land. On 2026-12-22 you chose to try portals while a way to have both is looked for.
+Unium's far land is off in your game (`distantPreviews`), and on 2026-12-23 you chose to leave it off. Pass Z can show nothing until it is on.
 
 ### Z. Far trees drawn whole (B-230, third round; Faetouched Fixes 1.16.0)
 
