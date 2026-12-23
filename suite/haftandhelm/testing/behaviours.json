@@ -4,6 +4,46 @@
       "name": "never-lost",
       "says": "However much durability anything takes, the game never uses the tool up.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
+    },
+    {
+      "name": "reads-unworn",
+      "says": "Its damage reads 0 whatever the stack's own component says, so a stack given a full one is not used up either.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
+    },
+    {
+      "name": "touch",
+      "says": "What breaks at a touch wears nothing.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "rules",
+      "says": "A cause may ask for the right tool, the block and a part's state, and take the block's hardness.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/rule/HaftRules.java"
+    },
+    {
+      "name": "kept",
+      "says": "Wear is saved and sent with the stack, and read again the same.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/PartWear.java"
+    },
+    {
+      "name": "spared",
+      "says": "Nothing wears in creative or with minecraft:unbreakable.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "whole",
+      "says": "Two worn tools never combine into one, and wear shows no bar.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
+    },
+    {
+      "name": "enchants",
+      "says": "An enchanting table offers it something.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
+    },
+    {
+      "name": "shields",
+      "says": "A tool that digs as an axe puts a shield down as one, and no other tool does.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
     }
   ]
 }

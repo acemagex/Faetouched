@@ -100,10 +100,10 @@ final class Readers {
         final Set<ResourceLocation> about = new LinkedHashSet<>();
         for (final JsonElement e : Json.several(o.get("tools"))) {
             final ResourceLocation tool = Json.id(e, "tools");
-            if (!tools.containsKey(tool)) throw new Json.Refusal("tools: no tool file " + tool + " was loaded");
-            about.add(tool);
+            if (tools.containsKey(tool)) about.add(tool);
+            else warn.accept("tools: no tool file " + tool + " was loaded");
         }
-        if (o.has("tools") && about.isEmpty()) throw new Json.Refusal("tools: at least one tool file; leave the key out for every tool");
+        if (o.has("tools") && about.isEmpty()) throw new Json.Refusal("tools: at least one tool file that was loaded; leave the key out for every tool");
 
         final Optional<Condition> when = o.has("when") ? Optional.of(Json.ok(env.rules().condition(o.get("when")), "when: ")) : Optional.empty();
         final List<Tool> its = tools.values().stream().filter(t -> about.isEmpty() || about.contains(t.id())).toList();

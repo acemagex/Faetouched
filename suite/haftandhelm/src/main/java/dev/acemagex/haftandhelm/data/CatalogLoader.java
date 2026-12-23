@@ -33,17 +33,18 @@ public final class CatalogLoader extends SimplePreparableReloadListener<Catalog.
 
     @Override
     protected Catalog.Files prepare(final ResourceManager resources, final ProfilerFiller profiler) {
-        return new Catalog.Files(scan(resources, "part"), scan(resources, "tool"), scan(resources, "cause"));
+        final Map<String, String> unread = new TreeMap<>();
+        return new Catalog.Files(scan(resources, "part", unread), scan(resources, "tool", unread), scan(resources, "cause", unread), unread);
     }
 
-    private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String kind) {
+    private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String kind, final Map<String, String> unread) {
         final FileToIdConverter files = FileToIdConverter.json("haftandhelm/" + kind);
         final Map<ResourceLocation, JsonElement> out = new TreeMap<>();
         for (final Map.Entry<ResourceLocation, Resource> e : files.listMatchingResources(resources).entrySet()) {
             try (Reader reader = e.getValue().openAsReader()) {
                 out.put(files.fileToId(e.getKey()), JsonParser.parseReader(reader));
             } catch (final IOException | RuntimeException x) {
-                LOG.error("Haft and Helm: refused {} {}: it is no JSON ({})", kind, files.fileToId(e.getKey()), x.getMessage());
+                unread.put(kind + " " + files.fileToId(e.getKey()), "it is no JSON (" + x.getMessage() + ")");
             }
         }
         return out;
@@ -57,6 +58,6 @@ public final class CatalogLoader extends SimplePreparableReloadListener<Catalog.
         });
         done.accept(catalog);
         LOG.info("Haft and Helm: {} part(s), {} tool(s) and {} cause file(s) read, {} refused",
-                catalog.parts().size(), catalog.tools().size(), files.causes().size(), catalog.refused().size());
+                catalog.parts().size(), catalog.tools().size(), catalog.causes(), catalog.refused().size());
     }
 }

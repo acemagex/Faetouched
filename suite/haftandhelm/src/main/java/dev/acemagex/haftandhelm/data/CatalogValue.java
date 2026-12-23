@@ -28,7 +28,7 @@ public record CatalogValue(Map<ResourceLocation, String> parts, Map<ResourceLoca
     }
 
     public Catalog.Files files() {
-        return new Catalog.Files(parsed(parts), parsed(tools), Map.of());
+        return new Catalog.Files(parsed(parts), parsed(tools), Map.of(), Map.of());
     }
 
     private static <T> Map<ResourceLocation, String> texts(final Map<ResourceLocation, T> all, final Function<T, JsonObject> source) {

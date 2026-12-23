@@ -16,7 +16,7 @@ depends_on:
 
 A pack says in three kinds of file what its tools are made of and what wears them, in its own namespace (`mypack` below). They are read at every data load, `/reload` included, in this order: parts, tools, causes.
 
-A file that cannot be used is refused whole, with one line in the log that names it and says why; the rest load. A refused part takes with it the tool files that name it. A key no such file has is refused, so a typo is caught at once. What only looks wrong (a cause about a part no tool has) is warned of and kept. `/haftandhelm list` shows what was read and what was refused.
+A file that cannot be used is refused whole, with one line in the log that names it and says why; the rest load. A refused part takes with it the tool files that name it. A cause that lists several tools goes on for those that were read, with a warning; it is refused only if none was. A key no such file has is refused, so a typo is caught at once. What only looks wrong (a cause about a part no tool has) is warned of and kept. `/haftandhelm list` shows what was read and what was refused.
 
 Every file carries `"format": 1`. Names a player reads are translation keys, or the words themselves where no translation has them. Schemas for editors: `suite/haftandhelm/schemas/`.
 

@@ -13,6 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,8 +35,24 @@ public class WearingItem extends Item {
     /** The durability the item carries and never loses. Large, so a mod that refuses a nearly broken tool never refuses this. */
     public static final int HIDDEN_POINTS = 1000;
 
+    /** How well an enchanting table takes to it, where a pack does not say: as iron tools do. */
+    public static final int ENCHANTABILITY = 14;
+
+    private final int enchantability;
+
     public WearingItem(final Properties properties) {
+        this(properties, ENCHANTABILITY);
+    }
+
+    /** @param enchantability how good the enchantments a table offers are (wood 15, iron 14, diamond 10, gold 22); 0: it offers none */
+    public WearingItem(final Properties properties, final int enchantability) {
         super(properties.durability(HIDDEN_POINTS));
+        this.enchantability = enchantability;
+    }
+
+    @Override
+    public int getEnchantmentValue(final ItemStack stack) {
+        return enchantability;
     }
 
     // ---- what wears it ----
@@ -103,6 +120,12 @@ public class WearingItem extends Item {
     @Override
     public boolean canPerformAction(final ItemStack stack, final ItemAbility ability) {
         return ItemHooks.get().can(stack, ability);
+    }
+
+    /** As an axe: a tool file that lists {@code axe_dig} makes it one. */
+    @Override
+    public boolean canDisableShield(final ItemStack stack, final ItemStack shield, final LivingEntity target, final LivingEntity who) {
+        return canPerformAction(stack, ItemAbilities.AXE_DIG);
     }
 
     @Override

@@ -18,14 +18,23 @@ public record Wear(Map<String, PartWear> parts) {
 
     public static final Wear NONE = new Wear(Map.of());
 
-    public static final Codec<Wear> CODEC = Codec.unboundedMap(Codec.STRING, PartWear.CODEC).xmap(Wear::new, Wear::parts);
+    /** The most places a stack keeps, and the longest name of one: what is sent holds no more, so what is saved does not either. */
+    private static final int MOST_PLACES = 64;
+    private static final int LONGEST_NAME = 64;
+
+    /** What cannot be read reads as new, so odd data never costs the tool itself. */
+    public static final Codec<Wear> CODEC = Codec.unboundedMap(Codec.STRING, PartWear.CODEC).xmap(Wear::new, Wear::parts).orElse(NONE);
 
     public static final StreamCodec<ByteBuf, Wear> STREAM_CODEC = ByteBufCodecs
-            .<ByteBuf, String, PartWear, Map<String, PartWear>>map(n -> new TreeMap<>(), ByteBufCodecs.stringUtf8(64), PartWear.STREAM_CODEC, 64)
+            .<ByteBuf, String, PartWear, Map<String, PartWear>>map(n -> new TreeMap<>(), ByteBufCodecs.stringUtf8(LONGEST_NAME), PartWear.STREAM_CODEC, MOST_PLACES)
             .map(Wear::new, Wear::parts);
 
     public Wear {
-        parts = Collections.unmodifiableMap(new TreeMap<>(parts));
+        final Map<String, PartWear> kept = new TreeMap<>();
+        new TreeMap<>(parts).forEach((place, own) -> {
+            if (place.length() <= LONGEST_NAME && kept.size() < MOST_PLACES) kept.put(place, own);
+        });
+        parts = Collections.unmodifiableMap(kept);
     }
 
     public PartWear part(final String place) {

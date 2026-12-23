@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.acemagex.haftandhelm.HaftAndHelm;
+import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import io.netty.buffer.Unpooled;
@@ -35,6 +36,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,6 +44,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -82,6 +85,10 @@ final class Rows {
                 Map.entry("tools", r -> r.hold("test_blade").hits().worn(5, 0)),
                 Map.entry("wear", r -> r.hold("test_axe").hits().worn(2.5, 2)),
                 Map.entry("use", Rows::use),
+                Map.entry("axe-uses", Rows::axeUses),
+                Map.entry("enchants", Rows::enchants),
+                Map.entry("shields", Rows::shields),
+                Map.entry("reads-unworn", Rows::readsUnworn),
                 Map.entry("damage", Rows::damage),
                 Map.entry("never-lost", Rows::neverLost),
                 Map.entry("states", Rows::states),
@@ -124,6 +131,39 @@ final class Rows {
         r.worn(0, 0);
     }
 
+    /** The axe's other uses, and the game's rule for a shield in the other hand. */
+    private static void axeUses(final Row r) {
+        r.hold("test_axe").uses(Blocks.EXPOSED_COPPER);
+        r.want("scraped", Blocks.COPPER_BLOCK, r.level.getBlockState(SPOT).getBlock());
+        r.uses(Blocks.WAXED_COPPER_BLOCK);
+        r.want("wax off", Blocks.COPPER_BLOCK, r.level.getBlockState(SPOT).getBlock());
+        r.worn(3, 0);
+        r.player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        r.uses(Blocks.OAK_LOG);
+        r.want("a log with a shield raised", Blocks.OAK_LOG, r.level.getBlockState(SPOT).getBlock());
+        r.player.setShiftKeyDown(true);
+        r.uses(Blocks.OAK_LOG);
+        r.want("a log with a shield, sneaking", Blocks.STRIPPED_OAK_LOG, r.level.getBlockState(SPOT).getBlock());
+        r.player.setShiftKeyDown(false);
+        r.player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    private static void shields(final Row r) {
+        r.hold("test_axe");
+        r.want("an axe against a shield", true, r.stack.canDisableShield(new ItemStack(Items.SHIELD), r.player, r.player));
+        r.want("an axe sweeps", false, r.stack.canPerformAction(ItemAbilities.SWORD_SWEEP));
+        r.hold("test_blade");
+        r.want("a blade against a shield", false, r.stack.canDisableShield(new ItemStack(Items.SHIELD), r.player, r.player));
+        r.want("a blade sweeps", true, r.stack.canPerformAction(ItemAbilities.SWORD_SWEEP));
+    }
+
+    /** What an enchanting table with fifteen shelves asks for its last slot: nothing at all for an item it takes to not at all. */
+    private static void enchants(final Row r) {
+        r.hold("test_pick");
+        r.want("enchantable", true, r.stack.isEnchantable());
+        r.want("offered", true, EnchantmentHelper.getEnchantmentCost(r.level.getRandom(), 2, 15, r.stack) >= 30);
+    }
+
     /** Durability taken by the game's own call, and by a mod that sets the damage itself. */
     private static void damage(final Row r) {
         r.hold("test_pick").stack.hurtAndBreak(6, r.player, EquipmentSlot.MAINHAND);
@@ -142,6 +182,14 @@ final class Rows {
         r.want("what is held", r.stack, r.player.getMainHandItem());
         r.want("count", 1, r.stack.getCount());
         r.worn(30, 0);
+    }
+
+    /** A stack given a full damage component outright, past everything the item is asked. */
+    private static void readsUnworn(final Row r) {
+        r.hold("test_pick");
+        r.stack.set(DataComponents.DAMAGE, WearingItem.HIDDEN_POINTS);
+        r.stack.hurtAndBreak(1, r.player, EquipmentSlot.MAINHAND);
+        r.want("count with its damage component full", 1, r.stack.getCount());
         r.mines(Blocks.STONE);
         r.want("count after one more block", 1, r.player.getMainHandItem().getCount());
     }
@@ -171,6 +219,7 @@ final class Rows {
         r.mines(Blocks.STONE).worn(0, 0);
         r.player.setGameMode(GameType.CREATIVE);
         r.hold("test_axe").uses(Blocks.OAK_LOG);
+        r.want("the log", Blocks.STRIPPED_OAK_LOG, r.level.getBlockState(SPOT).getBlock());
         r.worn(0, 0);
         r.stack.hurtAndBreak(50, r.player, EquipmentSlot.MAINHAND);
         r.worn(0, 0);

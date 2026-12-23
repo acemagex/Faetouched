@@ -3,7 +3,7 @@ title: "Lessons: KubeJS 7 & Rhino"
 summary: "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - "minecraft/kubejs/**"
   - "prototypes/**/kubejs/**"
@@ -38,3 +38,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - KubeJS 2101.7 replaces `ItemStack.set(type, value)` and `DataComponentPatch$Builder.set` with versions that turn the value into JSON ("Unsure how to convert ... to JSON!" on a mod's record) and hides `applyComponents`; kubejs-lint flags `applyComponents` but passes `stack.set(component, value)`. Set a mod's component from a script through the stack's saved form (`ItemStack.parseOptional` with the codec's NBT) or the mod's own API. (2026-12-09, B-124's module K)
 - KubeJS's class filter also refuses `net.neoforged.fml.LogicalSide`, and a refused `Java.loadClass` inside a test's `run` errors the test: pass an enum parameter by its name as a string, which KubeJS converts (K1 passes `'server'`). (2026-12-09, B-124's module K)
 - KubeJS 7's `event.cancel()`, `event.success()` and `event.exit()` end a handler by throwing `EventExit`: inside the script's own `try`/`catch` the catch swallows it, so the click isn't cancelled and a false failure is logged (the showcase's handlers, 20 times under the author's hand, unseen by headless tests). Call the exit outside the `try`, or rethrow it. The opposite also bites: a KubeJS converter that refuses a value (a wrong argument to a wrapped parameter) throws `KubeRuntimeException`, which a script's `try`/`catch` does not catch (Rhino's own conversion refusals are caught), so in the test world it stalled the runner and the later tests never started (B-120). (2026-12-08)
+- `reference/dumps/` holds no sound list, so a search there says every sound ID is missing: check vanilla ones in `SoundEvents.java` of the NeoForge sources jar. EMI writes its repair recipes itself, as `emi:/crafting/repairing/<mod>/<item>`, `emi:/grindstone/repairing/...` and `emi:/anvil/repairing/tool/...`; a filter file in `assets/emi/recipe/filters/` hides them (read in EMI 1.1.24, not yet seen in a client). (2026-12-23)

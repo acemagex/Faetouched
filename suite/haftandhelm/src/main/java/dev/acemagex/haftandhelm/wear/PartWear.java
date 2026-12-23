@@ -11,9 +11,9 @@ public record PartWear(double wear) {
 
     public static final PartWear NONE = new PartWear(0);
 
-    public static final Codec<PartWear> CODEC = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<PartWear> CODEC = RecordCodecBuilder.<PartWear>create(i -> i.group(
             Codec.DOUBLE.optionalFieldOf("wear", 0.0).forGetter(PartWear::wear)
-    ).apply(i, PartWear::new));
+    ).apply(i, PartWear::new)).orElse(NONE);
 
     public static final StreamCodec<ByteBuf, PartWear> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.DOUBLE, PartWear::wear,

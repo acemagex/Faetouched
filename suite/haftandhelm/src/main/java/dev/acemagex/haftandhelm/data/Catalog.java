@@ -17,8 +17,13 @@ public final class Catalog {
 
     public static final Catalog EMPTY = new Catalog(Map.of(), Map.of(), List.of(), Map.of());
 
-    /** The raw files of one load, by kind and then by file ID. */
-    public record Files(Map<ResourceLocation, JsonElement> parts, Map<ResourceLocation, JsonElement> tools, Map<ResourceLocation, JsonElement> causes) { }
+    /**
+     * The raw files of one load, by kind and then by file ID.
+     *
+     * @param unread each file that is no JSON at all ({@code tool mypack:pick}) and why
+     */
+    public record Files(Map<ResourceLocation, JsonElement> parts, Map<ResourceLocation, JsonElement> tools, Map<ResourceLocation, JsonElement> causes,
+            Map<String, String> unread) { }
 
     private final Map<ResourceLocation, Part> parts;
     private final Map<ResourceLocation, Tool> tools;
@@ -42,7 +47,8 @@ public final class Catalog {
      * @param log takes each refusal and each warning, as the log should show it
      */
     public static Catalog read(final Files files, final ReadEnv env, final Consumer<String> log) {
-        final Map<String, String> refused = new TreeMap<>();
+        final Map<String, String> refused = new TreeMap<>(files.unread());
+        refused.forEach((file, why) -> log.accept("refused " + file + ": " + why));
         final Map<ResourceLocation, Part> parts = each("part", files.parts(), refused, log, (id, json) -> Readers.part(id, json));
         final Map<ResourceLocation, Tool> tools = new TreeMap<>();
         final Map<ResourceLocation, ResourceLocation> taken = new TreeMap<>();
@@ -85,6 +91,10 @@ public final class Catalog {
 
     public Optional<Tool> toolOf(final ResourceLocation item) {
         return Optional.ofNullable(byItem.get(item));
+    }
+
+    public int causes() {
+        return causes.values().stream().mapToInt(List::size).sum();
     }
 
     public List<Cause> causes(final Cause.On on) {

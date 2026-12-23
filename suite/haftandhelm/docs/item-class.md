@@ -20,7 +20,7 @@ event.createCustom('mypack:axe', function () {
 })
 ```
 
-How fast it mines and how hard it hits come from the game's own `minecraft:tool` and `minecraft:attribute_modifiers` components, as for any item.
+How fast it mines and how hard it hits come from the game's own `minecraft:tool` and `minecraft:attribute_modifiers` components, as for any item. A second argument says how good the enchantments a table offers are (`new WearingItem(properties, 10)`: wood 15, iron 14, diamond 10, gold 22; 0 for none); left out, it is iron's 14. What it may be enchanted with is up to the game's item tags.
 
 ## Nothing uses it up
 
@@ -28,13 +28,15 @@ The game deletes a tool in `ItemStack.hurtAndBreak`, which first asks the item h
 
 - Its damage always reads 0, whatever the stack's `minecraft:damage` says.
 - A mod that sets the damage itself, past `hurtAndBreak`, wears the parts by that many points instead (`"on": "damage"`).
-- Two of them do not combine in a grid or a grindstone, and no material mends it on an anvil. Enchanting is as for any tool.
+- Two of them do not combine in a grid or a grindstone, and no material mends it on an anvil. An anvil still passes the enchantments of a second one on, and uses that one up, as the game does with two unworn tools; the first keeps its own wear.
 - In creative, or with `minecraft:unbreakable`, nothing wears.
 - Unbreaking does nothing, because the game counts it only after the item has answered. A pack that does not want it offered leaves the items out of `#minecraft:enchantable/durability`. Mending finds nothing to mend.
+- A loot table's `set_damage`, and gear a mob drops, set a share of the 1000 points: hundreds of `damage` points at once. With a `damage` cause such a tool comes nearly or wholly worn.
+- A tool that digs as an axe (`axe_dig` in its tool file) puts a shield down as an axe does. A mod that asks whether the item is of the game's own axe class gets no.
 
 ## Where wear is kept
 
-In the stack's component `haftandhelm:wear`, by the part's place: `{"edge": {"wear": 12.5}}`. A new tool has none. It is saved and sent with the stack. A place the tool file no longer has is kept, so a file put back finds its wear again. Wear alone neither dips the hand nor starts the block being mined over.
+In the stack's component `haftandhelm:wear`, by the part's place: `{"edge": {"wear": 12.5}}`. A new tool has none, and what cannot be read counts as new, so odd data never costs the tool. A stack keeps at most 64 places. It is saved and sent with the stack. A place the tool file no longer has is kept, so a file put back finds its wear again. Wear alone neither dips the hand nor starts the block being mined over.
 
 ## Commands
 
@@ -52,7 +54,7 @@ Read from their code on 2026-12-23. Of these only Create's Deployer has been run
 |---|---|
 | Create, Deployer | Breaks and hits with it as a player would: no test of the tool's class, and each block or hit wears it |
 | Create, item applied by hand or by a Deployer on a belt | Takes durability where an item has some, and one of the item where it has none. The hidden durability is what stops it being used up |
-| Create, Schematicannon | Takes 1 point for a block it breaks: `damage` wear |
+| Create, Schematicannon | Never takes one: it spends the durability only of what an entity in a schematic asks for, which in Create is super glue |
 | Create, filters for "damaged" items | Never match |
 | EMI | Lists repair recipes for every item with durability, which are false here. A pack hides them |
 | Multiblocked2 and KubeJS recipes that take durability | `damage` wear, and the item stays |

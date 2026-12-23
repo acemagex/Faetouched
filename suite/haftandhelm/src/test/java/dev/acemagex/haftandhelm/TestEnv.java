@@ -66,7 +66,7 @@ public final class TestEnv {
     public static Catalog read(final Map<String, String> files, final Consumer<String> log) {
         final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "cause", new TreeMap<>());
         files.forEach((name, text) -> by.get(name.split("/")[0]).put(ResourceLocation.fromNamespaceAndPath("my", name.split("/")[1]), json(text)));
-        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("cause")), ENV, log);
+        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("cause"), Map.of()), ENV, log);
     }
 
     public static JsonObject json(final String text) {

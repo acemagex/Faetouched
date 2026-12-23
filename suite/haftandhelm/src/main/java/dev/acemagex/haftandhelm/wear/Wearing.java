@@ -147,7 +147,8 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         final BlockPos pos = use.getClickedPos();
         final BlockState before = level.getBlockState(pos);
         for (final AxeUse way : AXE_USES) {
-            final BlockState after = before.getToolModifiedState(use, way.ability(), false);
+            // asked first: a mod may answer for a block without looking at what is held
+            final BlockState after = can(use.getItemInHand(), way.ability()) ? before.getToolModifiedState(use, way.ability(), false) : null;
             if (after == null) continue;
             level.playSound(player, pos, way.sound(), SoundSource.BLOCKS, 1, 1);
             if (way.particles() != 0) level.levelEvent(player, way.particles(), pos, 0);

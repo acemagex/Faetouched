@@ -10,6 +10,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -25,8 +26,9 @@ class CatalogTest {
         final String name = file.replace("/", " my:");
         assertEquals(Set.of(name), c.refused().keySet(), TestEnv.all(log));
         assertTrue(c.refused().get(name).contains(says), c.refused().get(name));
-        assertEquals(1, log.size(), TestEnv.all(log));
-        assertTrue(log.getFirst().startsWith("refused " + name), log.getFirst());
+        final List<String> refusals = log.stream().filter(line -> line.startsWith("refused ")).toList();
+        assertEquals(1, refusals.size(), TestEnv.all(log));
+        assertTrue(refusals.getFirst().startsWith("refused " + name), refusals.getFirst());
     }
 
     private void warns(final String file, final String json, final String says) {
@@ -80,7 +82,7 @@ class CatalogTest {
     @Test
     void aBadCauseIsRefused() {
         refuses("cause/bad", "{'format':1,'on':'rain','wear':{'edge':1}}", "one of break_block, damage, hit, use_on_block");
-        refuses("cause/bad", "{'format':1,'on':'hit','tools':'my:gone','wear':{'edge':1}}", "no tool file my:gone");
+        refuses("cause/bad", "{'format':1,'on':'hit','tools':'my:gone','wear':{'edge':1}}", "at least one tool file that was loaded");
         refuses("cause/bad", "{'format':1,'on':'hit','tools':[],'wear':{'edge':1}}", "leave the key out");
         refuses("cause/bad", "{'format':1,'on':'hit','wear':{}}", "at least one part");
         refuses("cause/bad", "{'format':1,'on':'hit','wear':{'edge':'much'}}", "wear.edge");
@@ -94,6 +96,22 @@ class CatalogTest {
         final Catalog c = TestEnv.catalog(log::add, "part/haft", "{}");
         assertEquals(Set.of("part my:haft", "tool my:pick"), c.refused().keySet());
         assertEquals(Set.of(ResourceLocation.parse("my:axe")), c.tools().keySet());
+    }
+
+    /** A cause about two tools goes on for the good one. */
+    @Test
+    void aCauseOutlivesOneOfItsTools() {
+        final Catalog c = TestEnv.catalog(log::add, "part/haft", "{}", "cause/both", "{'format':1,'on':'hit','tools':['my:pick','my:axe'],'wear':{'edge':1}}");
+        assertEquals(Set.of("part my:haft", "tool my:pick"), c.refused().keySet());
+        assertEquals(1, c.causes(Cause.On.HIT).size());
+        assertTrue(log.stream().anyMatch(line -> line.contains("cause my:both") && line.contains("no tool file my:pick")), TestEnv.all(log));
+    }
+
+    @Test
+    void aFileThatIsNoJsonIsRefusedToo() {
+        final Catalog c = Catalog.read(new Catalog.Files(Map.of(), Map.of(), Map.of(), Map.of("tool my:pick", "it is no JSON")), TestEnv.ENV, log::add);
+        assertEquals(Map.of("tool my:pick", "it is no JSON"), c.refused());
+        assertEquals(List.of("refused tool my:pick: it is no JSON"), log);
     }
 
     @Test
