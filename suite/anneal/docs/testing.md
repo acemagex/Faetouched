@@ -62,7 +62,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `sneaks` | Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
-| `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |
+| `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, and started again: the pieces have the heat the clock says, in a chest too, the anvil can be worked, and the next smith at the trough gets a line of their own |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs, since the fault runs have no Qualia.

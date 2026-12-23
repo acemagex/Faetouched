@@ -464,13 +464,14 @@ public final class Rows {
         });
     }
 
-    /** Leaves a hot piece in the hearth, one on the anvil in the middle of a visit and one in a chest, with the tick it did so. */
+    /** Leaves a hot piece in the hearth, one on the anvil and one over the trough, each in the middle of a visit, and one in a chest, with the tick it did so. */
     private static void restartBefore(final Scene s) {
         final AnvilEntity anvil = s.anvil();
         s.hearth().lay(piece(s, 400, 7, 5, 2));
         anvil.lay(piece(s, HOT, 0, 3, 1));
         s.attack(s.smith("anneal_a"), s.anvilPos());
         s.check(stored(anvil).blows() == 4 && s.visited(s.anvilPos()), "no visit began: " + Scene.at(anvil));
+        QuenchRows.leavesWaiting(s);
         s.level.setBlock(s.at.north(3), Blocks.CHEST.defaultBlockState(), 3);
         final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
         chest.setItem(0, piece(s, HOT, 0, 6, 2));
@@ -504,6 +505,7 @@ public final class Rows {
             s.use(next, s.anvilPos(), Direction.UP);
             s.check(s.anvil().held().isEmpty() && !s.visited(s.anvilPos()), "a visit was left behind");
             breaks(s, next);
+            QuenchRows.takesOver(s);
             s.ok(since + " ticks after");
         });
     }

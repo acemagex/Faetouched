@@ -177,9 +177,29 @@ final class QuenchRows {
         });
     }
 
+    /** The first half of the restart: a visit to the trough, its line not begun. */
+    static void leavesWaiting(final Scene s) {
+        filled(s).lay(forged(s, 1000, 2));
+        s.use(s.smith("anneal_c"), s.troughPos(), Direction.SOUTH);
+        s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
+    }
+
+    /** The second: that visit is nobody's now, its line on the side of whoever stood there; the next smith gets one of their own, and the piece is as it was. */
+    static void takesOver(final Scene s) {
+        s.check(s.visited(s.troughPos()) && visit(s).holders().isEmpty() && untouched(s.trough().held()), "the visit to the trough was not kept as it was: " + Scene.at(s.trough()));
+        final FakePlayer d = s.smith("anneal_d");
+        s.use(d, s.troughPos(), Direction.NORTH);
+        s.check(s.visited(s.troughPos()) && visit(s).holders().contains(d.getUUID()) && visit(s).begun() == s.level.getGameTime(), "no visit of their own: " + visit(s));
+        s.attack(d, s.troughPos());
+        s.check(!s.visited(s.troughPos()) && untouched(s.trough().held()), "the visit went on or the piece changed: " + Scene.at(s.trough()));
+    }
+
+    private static RecordView visit(final Scene s) {
+        return StintApi.records(s.level.getServer()).at(s.level.dimension(), s.troughPos()).orElseThrow();
+    }
+
     private static void tell(final Scene s, final FakePlayer p, final long pressed, final StrokeEnd how, final double score) {
-        final RecordView visit = StintApi.records(s.level.getServer()).at(s.level.dimension(), s.troughPos()).orElseThrow();
-        NeoForge.EVENT_BUS.post(new StepResolvedEvent(visit, Optional.of(p), new Drawn(OptionalDouble.of(score), Optional.of(new StrokeView(OptionalLong.of(pressed), Optional.of(how)))), StepReason.PASSED));
+        NeoForge.EVENT_BUS.post(new StepResolvedEvent(visit(s), Optional.of(p), new Drawn(OptionalDouble.of(score), Optional.of(new StrokeView(OptionalLong.of(pressed), Optional.of(how)))), StepReason.PASSED));
     }
 
     /** A line as it stands once its one stroke is over. */
