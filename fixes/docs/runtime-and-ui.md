@@ -36,23 +36,24 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 - **Remove when:** Azimuth fixes its flush (draft upstream patch lives in `prototypes/azimuth-oter-fix/`).
 - **Not covered:** the unbound-item launch crash below, which happened twice with this fix armed and no listener dropped.
 
-## `create_item_audit` (both sides, logs only): Create's unbound-item launch crash
+## `create_item_rescue` (both sides)
 
-- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`), read by reflection. The crash's cause is open; this gathers the evidence and repairs nothing.
+- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`), read by reflection.
+- **Problem:** a rare launch crash, "Trying to access unbound value", seen twice on Java 25: `create:belt_connector` (2026-12-17) and `create:chocolate_bucket` (2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and the item registry does not find one icon's item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is unknown.**
+- **Fix:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. A healthy start logs and changes nothing. Otherwise the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
 
-- **Seen:** twice, both on Java 25: `create:belt_connector` (2026-12-17) and `create:chocolate_bucket` (2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and `DeferredHolder.value` finds no such item in the registry ("Trying to access unbound value"). The crash report names Photon instead; the first `ExceptionInInitializerError` in `latest.log` is the real one.
-- **Known from the 2026-12-22 log:** Registrate's register listener was on Create's bus, ahead of `Create.onRegister`. Dozens of Create items checked before the bucket were bound. No registration error was logged before the crash, and only one mod-loading thread logged anything while mods were constructed.
-- **Not known:** whether one item was missing or every item after some point. The code stops at the first, and both items fit either case.
-- **Ruled out as the cause of the 2026-12-22 crash:** a missing Registrate listener. ModernFix's changed event loop keeps the phase and mod order, so it is unlikely.
-- **Suspect, unproven:** `-XX:+UseCompactObjectHeaders`, which the 2026-12-22 launch used. `MappedRegistry` finds items by the identity hash of their `ResourceKey`, so one wrong hash would hide one item. A 40-second stress of key interning and identity maps on the same Java (25.0.5) lost none of about 45 million keys with the flag, and none without it. Whether the first crash ran with the flag is not recorded.
-- **What it does:** just before `AllAdvancements` is built, it looks up every item on Registrate's Create list in the item registry. A good launch logs nothing. Otherwise `create_item_audit:` error lines name each missing item (the first 40) with its place in the list, both key hashes, and whether a second lookup finds it; the last line gives the thread, the Java version and the compact-headers flag.
-- **Reading it:**
-  - Name present, same key object: the identity lookup failed, which points at the JVM.
-  - Name present, another key object: key interning made two keys.
-  - Name absent for one item: its registration was skipped or removed.
-  - Names absent from one place to the end: Registrate's loop stopped early.
-- **Status:** unit-tested only; not yet run in a game or on a server. Look for `Fix create_item_audit armed`.
-- **Remove when:** the cause is known.
+| State | Repair | Why it is safe |
+|---|---|---|
+| `HASH`: name there, same key object, lookup by its hash fails | The entry is filed again under the same key | Same item and id; nothing else changes |
+| `SECOND_KEY`: name there under another key object | The held key is added beside it, for the same item | Same item and id. Code that walks the registry's keys meets the item twice, and `is(key)` on the registry's own holder knows only its own key |
+| `ABSENT`: one item, or all from one place to the end | Registrate's own registration of them runs now, callbacks included | Registries stay open until all register events are over. Worlds store item names; ids move to the end, and a server sends its item ids to each client that joins |
+| Anything else, or a mix | None: the start goes on as without the fix | Unknown state |
+
+- **Not covered:** a crash with no `create_item_rescue` line before it. The registry was then whole, and the fault lies in the item's `DeferredHolder`: two threads binding it at once can leave it empty.
+- **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
+- **Suspect, unproven:** `-XX:+UseCompactObjectHeaders`, on for that launch. The registry finds items by the identity hash of their `ResourceKey`. A stress of about 45 million keys on the same Java (25.0.5) lost none, with or without the flag. `HASH` in a record would point there. The author keeps the flag on (2026-12-22).
+- **Proved by:** fault injection ([development.md](development.md), "Fault injection"). A repaired client start and a client joining a repaired server are untested.
+- **Remove when:** the cause is found and fixed.
 
 ## `emi_search_order` (client)
 

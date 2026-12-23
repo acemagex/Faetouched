@@ -41,14 +41,14 @@ class CreateItemsTest {
 
     @Test
     void theListIsReadInOrderWithTheHoldersOwnKeys() throws ReflectiveOperationException {
-        List<ItemAudit.Listed> listed = CreateItems.listed(CreateShape.class, KIND);
+        List<ItemAudit.Listed> listed = CreateItems.listed(CreateItems.registrate(CreateShape.class), KIND);
         assertEquals(List.of("create:first", "create:second"), listed.stream().map(ItemAudit.Listed::name).toList());
         assertSame(holder("first").unwrapKey().orElseThrow(), listed.get(0).key());
     }
 
     @Test
-    void aCreateWithoutTheFieldIsAnErrorTheAuditCatches() {
-        assertThrows(ReflectiveOperationException.class, () -> CreateItems.listed(String.class, KIND));
+    void aCreateWithoutTheFieldIsAnErrorTheCheckCatches() {
+        assertThrows(ReflectiveOperationException.class, () -> CreateItems.registrate(String.class));
     }
 
     @Test

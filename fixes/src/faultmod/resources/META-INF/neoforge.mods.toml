@@ -1,0 +1,12 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "faetouched_faults"
+version = "1.0.0"
+displayName = "Faetouched Faults (tests only)"
+description = "Breaks one Create item on purpose, to prove create_item_rescue on a test server. Never install it."
+
+[[mixins]]
+config = "faetouched_faults.mixins.json"

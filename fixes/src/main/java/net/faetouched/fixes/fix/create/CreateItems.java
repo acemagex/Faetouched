@@ -1,57 +1,128 @@
 package net.faetouched.fixes.fix.create;
 
+import com.google.common.collect.Table;
 import java.lang.management.ManagementFactory;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.TreeSet;
 
 import net.faetouched.fixes.core.FixesMixinPlugin;
 import net.minecraft.core.Holder;
+import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
- * Fix {@code create_item_audit}: reads Registrate's list of Create items and runs {@link ItemAudit} on it.
- * Create and its nested Registrate are read by reflection, so the build needs neither. The holders are never
- * asked for their value: that would bind them earlier than Create does.
+ * Fix {@code create_item_rescue}: compares Registrate's list of Create items with the item registry, logs what is
+ * missing ({@link ItemAudit}) and repairs the states it knows ({@link ItemRescue}). Create and its nested Registrate
+ * are read by reflection, so the build needs neither. The holders are never asked for their value: that would bind
+ * them earlier than Create does.
  */
 public final class CreateItems {
 
     private static final String CREATE = "com.simibubi.create.Create";
+    private static final String TAG = "create_item_rescue: ";
 
     private CreateItems() {
     }
 
-    /** Logs the Create items the item registry cannot find; silent when there are none. */
-    public static void audit() {
+    /** Silent when the registry finds every Create item, which it does on every healthy start. */
+    public static void check() {
         try {
-            List<ItemAudit.Listed> listed = listed(Class.forName(CREATE), Registries.ITEM);
-            Registry<Item> registry = BuiltInRegistries.ITEM;
-            List<ItemAudit.Missing> missing = ItemAudit.missing(listed,
-                    key -> registry.getHolder(itemKey(key)).orElse(null),
-                    item -> registry.getHolder(itemKey(item.key()).location()).map(Holder.Reference::key).orElse(null));
+            Object registrate = registrate(Class.forName(CREATE));
+            List<ItemAudit.Listed> listed = listed(registrate, Registries.ITEM);
+            MappedRegistry<Item> registry = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
+            List<ItemAudit.Missing> missing = missing(listed, registry);
             if (!missing.isEmpty()) {
-                for (String line : ItemAudit.report(missing, listed.size())) {
-                    FixesMixinPlugin.LOG.error("create_item_audit: {}", line);
-                }
-                FixesMixinPlugin.LOG.error("create_item_audit: {} items in the registry, thread {}, Java {}, "
-                        + "compact object headers {}", registry.size(), Thread.currentThread().getName(),
-                        Runtime.version(), compactHeaders(ManagementFactory.getRuntimeMXBean().getInputArguments()));
+                record(missing, listed.size(), registry);
+                rescue(missing, listed, registry, registrate);
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            FixesMixinPlugin.LOG.warn("create_item_audit: could not compare Create's items with the registry", e);
+            FixesMixinPlugin.LOG.error(TAG + "stopped by an error; the start goes on without it", e);
         }
     }
 
-    /** Registrate's entries of one kind, in the order it registers them. */
-    static List<ItemAudit.Listed> listed(Class<?> create, ResourceKey<?> kind) throws ReflectiveOperationException {
+    private static List<ItemAudit.Missing> missing(List<ItemAudit.Listed> listed, MappedRegistry<Item> registry) {
+        return ItemAudit.missing(listed,
+                key -> registry.getHolder(itemKey(key)).orElse(null),
+                item -> registry.getHolder(itemKey(item.key()).location()).map(Holder.Reference::key).orElse(null));
+    }
+
+    private static void record(List<ItemAudit.Missing> missing, int listed, MappedRegistry<Item> registry) {
+        for (String line : ItemAudit.report(missing, listed)) {
+            FixesMixinPlugin.LOG.error(TAG + "{}", line);
+        }
+        FixesMixinPlugin.LOG.error(TAG + "{} items in the registry, thread {}, Java {}, compact object headers {}",
+                registry.size(), Thread.currentThread().getName(), Runtime.version(),
+                compactHeaders(ManagementFactory.getRuntimeMXBean().getInputArguments()));
+    }
+
+    private static void rescue(List<ItemAudit.Missing> missing, List<ItemAudit.Listed> listed,
+            MappedRegistry<Item> registry, Object registrate) throws ReflectiveOperationException {
+        ItemRescue<Item> rescue = new ItemRescue<>(registry);
+        List<ItemRescue.Fault> faults = new ArrayList<>(missing.size());
+        for (ItemAudit.Missing item : missing) {
+            faults.add(rescue.faultOf(itemKey(item.item().key())));
+        }
+        String refusal = ItemRescue.refusal(faults, missing.get(0).place(), listed.size());
+        if (refusal != null) {
+            FixesMixinPlugin.LOG.error(TAG + "not repaired ({}): {}. If Create needs one of these items now, the start stops",
+                    new TreeSet<>(faults), refusal);
+            return;
+        }
+        for (int i = 0; i < missing.size(); i++) {
+            rescue.repair(itemKey(missing.get(i).item().key()), faults.get(i), key -> register(registrate, key, registry));
+        }
+        int left = missing(listed, registry).size();
+        if (left > 0) {
+            FixesMixinPlugin.LOG.error(TAG + "the repair did not work: {} items are still missing", left);
+        } else {
+            FixesMixinPlugin.LOG.warn(TAG + "REPAIRED {} missing Create item(s) ({}), so the start goes on. "
+                    + "Something is still wrong underneath: please keep this log", missing.size(), new TreeSet<>(faults));
+        }
+    }
+
+    /** Has Registrate register one of its items now, as it does in the item event, callbacks included. */
+    private static void register(Object registrate, ResourceKey<Item> key, MappedRegistry<Item> registry)
+            throws ReflectiveOperationException {
+        Object registration = ((Table<?, ?, ?>) field(registrate, "registrations").get(registrate))
+                .get(Registries.ITEM, key.location().getPath());
+        Constructor<RegisterEvent> event = RegisterEvent.class.getDeclaredConstructor(ResourceKey.class, Registry.class);
+        event.setAccessible(true);
+        Method register = registration.getClass().getDeclaredMethod("register", RegisterEvent.class);
+        register.setAccessible(true);
+        register.invoke(registration, event.newInstance(Registries.ITEM, registry));
+    }
+
+    static Object registrate(Class<?> create) throws ReflectiveOperationException {
         Field field = create.getDeclaredField("REGISTRATE");
         field.setAccessible(true);
-        Object registrate = field.get(null);
+        return field.get(null);
+    }
+
+    /** A field of the object's class or of one it extends: Create's registrate is a subclass of Registrate's. */
+    private static Field field(Object owner, String name) throws NoSuchFieldException {
+        for (Class<?> c = owner.getClass(); c != null; c = c.getSuperclass()) {
+            for (Field field : c.getDeclaredFields()) {
+                if (field.getName().equals(name)) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    /** Registrate's entries of one kind, in the order it registers them. */
+    static List<ItemAudit.Listed> listed(Object registrate, ResourceKey<?> kind) throws ReflectiveOperationException {
         Collection<?> entries = (Collection<?>) registrate.getClass().getMethod("getAll", ResourceKey.class)
                 .invoke(registrate, kind);
         List<ItemAudit.Listed> listed = new ArrayList<>(entries.size());

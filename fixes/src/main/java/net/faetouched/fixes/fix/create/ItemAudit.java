@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Fix {@code create_item_audit}: compares a list of registered names with the registry that should hold them,
+ * Fix {@code create_item_rescue}: compares a list of registered names with the registry that should hold them,
  * and describes each one the registry cannot find by its key. It only reads. The four causes it tells apart are
  * in {@code fixes/docs/runtime-and-ui.md}.
  */
