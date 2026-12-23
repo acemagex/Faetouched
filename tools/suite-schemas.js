@@ -1379,11 +1379,18 @@ function main() {
   // 5. Validate negative fixtures (each must be refused at its stated path and keyword).
   const manifestPath = path.join(FIXTURES_DIR, 'manifest.json');
   const manifest = readJson(manifestPath, false);
+  // manifest-<mod>.json beside it holds a mod's own fixtures, in the same form (INF-3: no shared list to edit).
+  const modManifests = fs.readdirSync(FIXTURES_DIR).filter((f) => /^manifest-[a-z0-9]+\.json$/.test(f)).sort().map((f) => path.join(FIXTURES_DIR, f));
   if (!manifest || !Array.isArray(manifest.fixtures) || manifest.fixtures.length === 0) {
     throw new SchemaError(`${rel(manifestPath)}: missing non-empty "fixtures" array`);
   }
   const listedFixtures = new Set();
-  for (const entry of manifest.fixtures) {
+  const modFixtures = modManifests.flatMap((f) => {
+    const m = readJson(f, false);
+    if (!m || !Array.isArray(m.fixtures) || m.fixtures.length === 0) throw new SchemaError(`${rel(f)}: missing non-empty "fixtures" array`);
+    return m.fixtures;
+  });
+  for (const entry of [...manifest.fixtures, ...modFixtures]) {
     if (!isPlainObject(entry)) {
       throw new SchemaError(`${rel(manifestPath)}: every fixture entry must be an object`);
     }
@@ -1455,9 +1462,9 @@ function main() {
   // Ensure no orphan fixture JSON file exists without a manifest entry.
   for (const found of walkJsonFiles(FIXTURES_DIR)) {
     const resolved = path.resolve(found);
-    if (resolved === path.resolve(manifestPath)) continue;
+    if (resolved === path.resolve(manifestPath) || modManifests.some((f) => path.resolve(f) === resolved)) continue;
     if (!listedFixtures.has(resolved)) {
-      failures.push(`FAIL fixture: unlisted fixture file ${rel(found)} (add it to manifest.json)`);
+      failures.push(`FAIL fixture: unlisted fixture file ${rel(found)} (add it to manifest.json or manifest-<mod>.json)`);
     }
   }
 
@@ -1490,6 +1497,8 @@ function main() {
     console.log(`${status} ${kind.padEnd(9)} ${packPart.padEnd(24)} ${docPart.padEnd(12)} ${fixPart}`);
   }
   for (const { mod, dir: docDir } of DOC_DIRS) {
+    // A mod with no schemas/ yet (an empty shell, tools/suite-new.js) has no format to show an example of.
+    if (!fs.existsSync(path.join(path.dirname(docDir), 'schemas'))) continue;
     const count = docValidatedByMod[mod] || 0;
     if (count < MIN_MOD_DOC_EXAMPLES) {
       failures.push(`FAIL minimum [docs:${mod}]: ${rel(docDir)} had ${count} validated example(s), needs at least ${MIN_MOD_DOC_EXAMPLES}`);

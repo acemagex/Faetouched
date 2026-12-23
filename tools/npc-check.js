@@ -147,7 +147,8 @@ function readLines(file) {
   return new Set(fs.readFileSync(file, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')));
 }
 function loadRefs() {
-  const extra = readLines(path.join(DUMPS, 'extra-ids.txt')) || new Set();
+  // extra-ids.txt and each mod's or system's own extra-ids-<name>.txt
+  const extra = new Set(fs.existsSync(DUMPS) ? fs.readdirSync(DUMPS).filter((f) => /^extra-ids(-[a-z0-9_-]+)?\.txt$/.test(f)).flatMap((f) => [...readLines(path.join(DUMPS, f))]) : []);
   const strip = (s) => new Set([...s].map((l) => l.split(/\s/)[0]));
   const ex = strip(extra);
   const entities = readLines(path.join(DUMPS, 'entity_type.txt'));
