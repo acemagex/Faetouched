@@ -24,7 +24,7 @@ bench.remove();
 
 - **Surfaces are kept in memory only.** A block entity puts its own as it loads and removes it when it is removed or unloaded. A surface without a block is put and removed whenever your code likes.
 - **One surface for each kind and place.** Putting a second there replaces the first and ends the presses on it.
-- **Boxes and poses are measured from the origin,** along the world's axes.
+- **Boxes and poses are measured from the origin,** along the world's axes, and reach at most 16 blocks from it. The origin is at most 8 blocks from the ID's position. Anything farther is refused as you put it.
 - **You may draw a part yourself:** leave its model empty (`Part.bare`). Helve then gives the box, and later the outline and the words.
 - Players who have the surface's chunk are told of changes at the end of the tick, all of one surface's changes at once.
 
@@ -79,3 +79,5 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 - **Hold bar:** under the crosshair while a hold counts. It only shows the time; the server does the counting.
 
 Letting go of the button, looking away or opening a screen ends the press.
+
+**A model that fails to draw hides every surface:** Heddle then stops drawing and picking all of Helve's scenes until the game restarts, whichever mod the model is from.

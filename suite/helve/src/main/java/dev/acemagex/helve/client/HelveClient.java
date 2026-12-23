@@ -5,6 +5,7 @@ import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.helve.Helve;
 import dev.acemagex.helve.surface.SurfaceMessages;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -46,7 +47,7 @@ public final class HelveClient {
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, words::world);
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Unload.class, e -> {
-            if (e.getLevel().isClientSide()) surfaces.unloaded(e.getChunk().getPos());
+            if (e.getLevel() instanceof ClientLevel l) surfaces.unloaded(l, e.getChunk().getPos());
         });
     }
 }

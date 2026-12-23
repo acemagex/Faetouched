@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 public record Part(String key, AABB box, Optional<PropModel> model, PropPose pose, float alpha) {
 
     public static final int MAX_KEY = 32;
+    /** Blocks from the surface's origin that a part reaches at most. */
+    public static final double MAX_REACH = 16;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Part> STREAM_CODEC = StreamCodec.of((b, p) -> {
         b.writeUtf(p.key(), MAX_KEY);
@@ -41,6 +43,9 @@ public record Part(String key, AABB box, Optional<PropModel> model, PropPose pos
         Objects.requireNonNull(box, "box");
         Objects.requireNonNull(model, "model");
         Objects.requireNonNull(pose, "pose");
+        for (final double d : new double[] {box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, pose.offset().length()}) {
+            if (!(Math.abs(d) <= MAX_REACH)) throw new IllegalArgumentException("a part reaches at most " + MAX_REACH + " blocks from its surface's origin: " + key + ", " + box + ", " + pose.offset());
+        }
         if (!(alpha >= 0 && alpha <= 1)) throw new IllegalArgumentException("a part's alpha is 0 to 1, not " + alpha);
     }
 

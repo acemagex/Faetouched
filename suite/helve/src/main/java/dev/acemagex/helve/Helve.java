@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.PickEvent;
 import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.surface.SurfaceMessages;
 import dev.acemagex.helve.surface.SurfaceService;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +25,7 @@ public final class Helve {
     private static final Logger LOG = LogUtils.getLogger();
 
     public Helve(final IEventBus modBus, final ModContainer container) {
+        HelveApi.install(SurfaceService.INSTANCE);
         modBus.addListener(RegisterPayloadHandlersEvent.class, SurfaceMessages::register);
         // Heddle wants a handler for every scene that is picked. This one does nothing: a press comes in Helve's own message, which says what was seen.
         modBus.addListener(RegisterHeddleEvent.class, e -> e.pickHandler(SCENE, new PickHandler() {

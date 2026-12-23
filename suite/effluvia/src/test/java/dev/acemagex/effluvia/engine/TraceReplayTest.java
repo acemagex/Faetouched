@@ -40,6 +40,8 @@ class TraceReplayTest {
 
     @TestFactory
     Collection<DynamicTest> movesAsTheScriptDid() throws IOException {
+        assertTrue(Files.isDirectory(DATA), "the recorded gas traces are missing: there is no folder " + DATA
+                + ". They are in the repository at prototypes/gases/traces/data, and a copy of suite/ needs them beside it");
         if (GASES.isEmpty()) {
             readGases();
         }

@@ -96,6 +96,7 @@ public final class SurfaceService implements Surfaces {
 
     @Override
     public SurfaceHandle put(final ServerLevel level, final SurfaceId id, final Vec3 origin, final Collection<Part> parts, final SurfaceOwner owner) {
+        if (!(origin.distanceTo(Vec3.atCenterOf(id.pos())) <= MAX_OFFSET)) throw new IllegalArgumentException("a surface's origin is at most " + MAX_OFFSET + " blocks from its position: " + origin + ", " + id);
         final Surface s = new Surface(level, id, origin, owner);
         parts.forEach(s::draw);
         final Map<SurfaceId, Surface> here = levels.computeIfAbsent(level, l -> new LinkedHashMap<>());
@@ -210,10 +211,14 @@ public final class SurfaceService implements Surfaces {
     private <T> T ask(final Surface s, final String call, final Supplier<T> question, final T otherwise) {
         try {
             return Objects.requireNonNull(question.get(), call);
-        } catch (final RuntimeException e) {
-            if (failed.add(s.id.kind() + " " + call)) LOG.error("Helve: the owner of {} at {} failed in {}. Said once for each kind and call", s.id.kind(), s.id.pos().toShortString(), call, e);
+        } catch (final RuntimeException | LinkageError | AssertionError | StackOverflowError e) {
+            fault(s, call, e);
             return otherwise;
         }
+    }
+
+    void fault(final Surface s, final String call, final Throwable e) {
+        if (failed.add(s.id.kind() + " " + call)) LOG.error("Helve: the owner of {} at {} failed in {}. Said once for each kind and call", s.id.kind(), s.id.pos().toShortString(), call, e);
     }
 
     private void used(final Surface s, final Use use) {
