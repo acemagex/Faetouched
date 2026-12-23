@@ -12,9 +12,9 @@ import net.minecraft.server.level.ServerLevel;
  * {@link HeddleApi#chunkHolds()}. Server thread only (any other is refused).
  *
  * <p>One hold per service and block. The first in line are held: a hold keeps its place in line from its first request
- * until it is released, so a frozen one is held as soon as one before it goes, and a new one never pushes an older one
- * out. Holds are saved. After a restart each must be asked for again once its chunk has loaded (a block entity does it
- * in {@code onLoad}), or it is dropped.
+ * until it is released, so a frozen one is held as soon as one before it that filled its cap goes, and a new one never
+ * pushes an older one out. Holds are saved. After a restart each must be asked for again once its chunk has loaded (a
+ * block entity does it in {@code onLoad}), or it is dropped.
  *
  * <p>Each hold has a clock of its own ({@link HoldView#time}), which stands still while the place does. Count time by it.
  *

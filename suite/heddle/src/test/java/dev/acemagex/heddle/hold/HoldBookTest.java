@@ -170,14 +170,14 @@ class HoldBookTest {
 
     // ---------- the clock ----------
 
-    /** What the end of each tick from one to another does, both included, with these places loaded. */
+    /** What the end of each tick from one to another does, both included, with these places ticked. */
     private void ticks(final long from, final long to, final Integer... loaded) {
         final Set<HoldBook.Key> there = Arrays.stream(loaded).map(HoldBookTest::key).collect(Collectors.toSet());
-        for (long now = from; now <= to; now++) book.clocks(there::contains, now);
+        for (long now = from; now <= to; now++) book.clocks(k -> true, there::contains, now);
     }
 
     @Test
-    void theClockOfAFrozenPlaceRunsOnlyWhileItIsLoaded() {
+    void theClockOfAFrozenPlaceRunsOnlyWhileItIsTicked() {
         for (int n = 1; n <= 3; n++) ask(n, ANN, 100);
         assertEquals(100, view(3, 100).time(), "it begins with the game time");
         ticks(100, 149, 3);
@@ -205,6 +205,16 @@ class HoldBookTest {
         book.settle(new HoldBook.Caps(2, 0, 1), 900);
         ticks(900, 5000);
         assertEquals(400, view(3, 5000).time());
+    }
+
+    @Test
+    void theClockOfAHeldPlaceStandsStillWithoutItsDimension() {
+        ask(1, ANN, 100);
+        ticks(100, 199);
+        for (long now = 200; now < 700; now++) book.clocks(k -> false, k -> false, now);
+        assertEquals(200, view(1, 700).time());
+        ticks(700, 749);
+        assertEquals(250, view(1, 750).time());
     }
 
     /** The page's example: a place that notes the clock when it works its time out, whenever that happens to be. */
@@ -242,10 +252,10 @@ class HoldBookTest {
     @Test
     void onlyAClockThatStopsOrStartsIsAChangeToSave() {
         for (int n = 1; n <= 3; n++) ask(n, ANN, 100);
-        assertFalse(book.clocks(k -> true, 100));
-        assertTrue(book.clocks(k -> false, 101));
-        assertFalse(book.clocks(k -> false, 102));
-        assertTrue(book.clocks(k -> true, 103));
+        assertFalse(book.clocks(k -> true, k -> true, 100));
+        assertTrue(book.clocks(k -> true, k -> false, 101));
+        assertFalse(book.clocks(k -> true, k -> false, 102));
+        assertTrue(book.clocks(k -> true, k -> true, 103));
     }
 
     @Test
@@ -296,16 +306,16 @@ class HoldBookTest {
         final HoldFile f = new HoldFile();
         for (int n = 1; n <= 3; n++) f.book.request(key(n), 0, ANN, CAPS, 100);
         // place 1 held, 3 frozen and away since 200 after having been away before, 2 frozen by a cap lowered while the server is stopped
-        f.book.clocks(k -> false, 120);
-        f.book.clocks(k -> true, 150);
-        f.book.clocks(k -> false, 200);
+        f.book.clocks(k -> true, k -> false, 120);
+        f.book.clocks(k -> true, k -> true, 150);
+        f.book.clocks(k -> true, k -> false, 200);
         final HoldFile again = saved(f);
         for (int n = 1; n <= 3; n++) {
             assertEquals(f.book.get(key(n)).time(1000), again.book.get(key(n)).time(1000), "place " + n);
             assertEquals(100, again.book.get(key(n)).begun);
         }
         again.book.settle(new HoldBook.Caps(1, 3, 1), 1000);
-        again.book.clocks(k -> false, 1000);
+        again.book.clocks(k -> true, k -> false, 1000);
         assertEquals(900, again.book.get(key(2)).view(CAPS, 5000).elapsed(100), "all it was held for, told of or not");
         assertEquals(70, again.book.get(key(3)).view(CAPS, 5000).elapsed(100));
         assertEquals(4900, again.book.get(key(1)).view(CAPS, 5000).elapsed(100));
@@ -319,6 +329,19 @@ class HoldBookTest {
         final CompoundTag tag = f.save(new CompoundTag(), null);
         tag.getList("holds", Tag.TAG_COMPOUND).getCompound(0).remove("at");
         assertEquals(List.of(key(2)), HoldFile.load(tag, null).book.all().stream().map(h -> h.key).toList());
+    }
+
+    /** Read as 0 it would give a frozen place all the time it stood still. */
+    @Test
+    void anEntryWithoutItsClockIsLeftOut() {
+        for (final String field : List.of("begun", "stood")) {
+            final HoldFile f = new HoldFile();
+            f.book.request(key(1), 0, NOBODY, CAPS, 0);
+            f.book.request(key(2), 0, NOBODY, CAPS, 0);
+            final CompoundTag tag = f.save(new CompoundTag(), null);
+            tag.getList("holds", Tag.TAG_COMPOUND).getCompound(0).remove(field);
+            assertEquals(List.of(key(2)), HoldFile.load(tag, null).book.all().stream().map(h -> h.key).toList(), field);
+        }
     }
 
     @Test

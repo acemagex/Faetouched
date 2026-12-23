@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
  * @param since  the game time its state began, for show: count time by {@link #elapsed}
  * @param limit  the cap a frozen hold waits for, {@link HoldLimit#NONE} for a held one
  * @param time   the place's own clock: it runs with the game time, and stands still while the place does, that is while it
- *               is frozen and its chunk is not loaded
+ *               is frozen and the game does not tick its chunk
  * @param begun  what that clock said when this hold was made
  *
  * <p>Since 0.22.0. Documentation: suite/heddle/docs/chunk-holds.md.

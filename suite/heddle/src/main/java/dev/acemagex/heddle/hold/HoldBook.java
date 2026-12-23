@@ -113,6 +113,7 @@ final class HoldBook {
         static Hold read(final CompoundTag t) {
             final int[] at = t.getIntArray("at");
             if (at.length != 3) throw new IllegalArgumentException("no place");
+            if (!t.contains("begun") || !t.contains("stood")) throw new IllegalArgumentException("no clock");
             final Key key = new Key(ResourceLocation.parse(t.getString("service")),
                     ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("dimension"))), new BlockPos(at[0], at[1], at[2]));
             final Hold h = new Hold(key, Math.max(0, t.getInt("margin")), t.hasUUID("player") ? Optional.of(t.getUUID("player")) : Optional.empty(),
@@ -190,10 +191,13 @@ final class HoldBook {
         return out;
     }
 
-    /** Lets every place's clock run or stand still from now on: it runs while it is held or its chunk is loaded. Whether any changed. */
-    boolean clocks(final Predicate<Key> loaded, final long now) {
+    /**
+     * Lets every place's clock run or stand still from now on, by whether its dimension is there and whether the game ticks
+     * its chunk: a held one runs wherever it is, a frozen one while it is ticked. Whether any changed.
+     */
+    boolean clocks(final Predicate<Key> there, final Predicate<Key> ticked, final long now) {
         boolean any = false;
-        for (final Hold h : line.values()) any |= h.run(h.state == HoldState.HELD || loaded.test(h.key), now);
+        for (final Hold h : line.values()) any |= h.run(there.test(h.key) && (h.state == HoldState.HELD || ticked.test(h.key)), now);
         return any;
     }
 }

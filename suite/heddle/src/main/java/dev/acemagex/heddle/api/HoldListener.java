@@ -17,8 +17,8 @@ public interface HoldListener {
     }
 
     /**
-     * It lost its room, because a cap was lowered or a hold before it was given to its player ({@code hold.why()} says
-     * which cap), and stops once its chunk unloads. Tell whoever is there.
+     * It lost its room to one before it in line, because the caps were changed or that one was given to another player
+     * ({@code hold.why()} says which cap it waits for now), and stops once nobody is near. Tell whoever is there.
      */
     default void frozen(final ServerLevel level, final HoldView hold) {
     }

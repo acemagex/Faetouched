@@ -233,7 +233,7 @@ public final class ChunkHoldsImpl implements ChunkHolds {
         for (final Place p : places.values()) learnt |= p.explored.tick(tick);
         final boolean round = tick % ROUND == 0;
         if (round) lookForUnconfirmed(server, f);
-        if (f.book.clocks(k -> loaded(server.getLevel(k.dimension()), new ChunkPos(k.at())), time(server))) f.setDirty();
+        if (f.book.clocks(k -> server.getLevel(k.dimension()) != null, k -> ticked(server.getLevel(k.dimension()), new ChunkPos(k.at())), time(server))) f.setDirty();
         // before the chunks of a place that lost its room are let go, so its service can still look at it
         deliver(server, f);
         if (changed || round && (learnt || places.values().stream().anyMatch(p -> p.explored.unsure()))) plan(server, f);
@@ -242,6 +242,11 @@ public final class ChunkHoldsImpl implements ChunkHolds {
 
     private static boolean loaded(@Nullable final ServerLevel level, final ChunkPos c) {
         return level != null && level.getChunkSource().getChunkNow(c.x, c.z) != null;
+    }
+
+    /** Whether the game ticks this chunk as it does with somebody near: loaded is not enough, at the edge of what is or in a level at rest. */
+    private static boolean ticked(@Nullable final ServerLevel level, final ChunkPos c) {
+        return loaded(level, c) && level.shouldTickBlocksAt(c.toLong()) && awake(level);
     }
 
     /** Whether the level's block entities tick for certain: with nobody in it and nothing forced they stop after a while, and none can ask then. */
@@ -305,6 +310,7 @@ public final class ChunkHoldsImpl implements ChunkHolds {
             }
             p.waiting.clear();
             for (final long c : wanted) if (!p.forced.contains(c)) p.waiting.add(c);
+            if (here.isEmpty()) places.remove(level.dimension());
         }
     }
 
@@ -380,6 +386,11 @@ public final class ChunkHoldsImpl implements ChunkHolds {
         } catch (final RuntimeException ex) {
             LOG.error("Heddle: the chunk hold service {} threw when told of its hold at {}", hold.service(), hold.at().toShortString(), ex);
         }
+    }
+
+    /** A level made while the server runs may have holds from before: nothing of it is forced yet. */
+    public void onLevelLoad() {
+        changed = true;
     }
 
     /** A level that goes while the server runs (or at its stop) takes what is known of it along. */

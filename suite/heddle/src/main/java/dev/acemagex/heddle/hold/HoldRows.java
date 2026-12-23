@@ -98,8 +98,11 @@ public final class HoldRows implements HoldListener {
         steps.clear();
         used.clear();
         thawed.clear();
-        frozen.clear();
-        if (!name.equals("hold-restart-after")) dropped.clear();
+        // what was told since the start counts for the row after it
+        if (!name.equals("hold-restart-after")) {
+            frozen.clear();
+            dropped.clear();
+        }
         what.run();
         return 1;
     }
@@ -234,12 +237,13 @@ public final class HoldRows implements HoldListener {
     private void afterRestart() {
         final int cap = perPlayer.getAsInt();
         final BlockPos forgotten = block(RESTART_AT + APART);
-        final BlockPos frozen = block(RESTART_AT + cap * APART);
+        final BlockPos waiting = block(RESTART_AT + cap * APART);
         final ChunkPos stray = new ChunkPos(RESTART_AT + (cap + 1) * APART, 0);
         for (int i = 0; i <= cap + 1; i++) used.add(new ChunkPos(RESTART_AT + i * APART, 0));
         steps.add(new Step("the hold nobody asked for again was not dropped", LOAD_TICKS + ChunkHoldsImpl.CONFIRM_TICKS,
                 () -> dropped.size() == 1 && dropped.get(0).at().equals(forgotten) && dropped.get(0).held()));
-        steps.add(new Step("the frozen hold did not take its room", 5, () -> holds.get(SERVICE, level, frozen).map(HoldView::held).orElse(false)));
+        steps.add(new Step("the frozen hold did not take its room", 5, () -> holds.get(SERVICE, level, waiting).map(HoldView::held).orElse(false)));
+        steps.add(new Step("a place was told at the start that it had lost its room", 1, frozen::isEmpty));
         steps.add(new Step("a hold that was asked for again is gone, or not ticking", LOAD_TICKS, () -> {
             for (int i = 0; i <= cap; i++) {
                 if (i != 1 && (holds.get(SERVICE, level, block(RESTART_AT + i * APART)).isEmpty() || !ticking(RESTART_AT + i * APART, 0))) return false;

@@ -25,29 +25,46 @@ event.chunkHolds(VATS, new HoldListener() { });      // override what you want t
 void start(ServerLevel s) {
     running = true;
     workedOut = ask(s).time();                       // the place's own clock, not the game time: see "Time"
+    lookLater(s);
     setChanged();
 }
 
 @Override public void onLoad() {
     super.onLoad();
-    if (running && level instanceof ServerLevel s) workOut(ask(s));      // after a restart too: this confirms the saved hold
+    if (running && level instanceof ServerLevel s) workOut(s);       // after a restart too: this confirms the saved hold
 }
 
-// also whenever somebody looks at it or touches it
-void workOut(HoldView hold) {
-    advance(hold.elapsed(workedOut));
+// from the block's tick(), and whenever somebody looks at it or touches it
+void look(ServerLevel s) {
+    if (!running) return;
+    workOut(s);
+    if (running) lookLater(s);
+}
+
+void workOut(ServerLevel s) {
+    HoldView hold = ask(s);
+    long ticks = hold.elapsed(workedOut);
     workedOut = hold.time();
+    if (advance(ticks)) stop(s);                     // done
     setChanged();
+}
+
+// when the process ends, and when the block is removed
+void stop(ServerLevel s) {
+    running = false;
+    HeddleApi.chunkHolds().release(VATS, s, worldPosition);
 }
 
 HoldView ask(ServerLevel s) {
     return HeddleApi.chunkHolds().request(new HoldRequest(VATS, s, worldPosition, 1, owner));   // 1: one chunk of margin
 }
 
-// when the process ends, and when the block is removed
-HeddleApi.chunkHolds().release(VATS, serverLevel, worldPosition);
+void lookLater(ServerLevel s) {
+    s.scheduleTick(worldPosition, getBlockState().getBlock(), 200);
+}
 ```
 
+- **A held place must look at itself now and then,** as the scheduled tick above does. It never unloads, so `onLoad` does not come again, and nobody is near: without it a finished place is held for good, and takes the room of one that still runs.
 - **One hold per service and block.** `request` answers at once: `HELD`, or `FROZEN` with `hold.why()`, a line for the player. Heddle tells players nothing itself; the mod that owns the place does. The chunks are kept from the end of that tick on.
 - **Asking again** is always allowed. It keeps the place in line and its clock, and changes only the margin and the player.
 - **The player** is whoever built or started it, and the hold counts under their cap. Leave it empty when nobody is known: then only the server's cap applies.
@@ -58,7 +75,7 @@ HeddleApi.chunkHolds().release(VATS, serverLevel, worldPosition);
 
 Holds stand in one line for the whole server, in the order of their first request. Going down the line, a place is held unless its player already has `per_player` held ones before it, or the server has `per_server`. One that is frozen takes no room, so a place behind it that belongs to somebody else may still be held.
 
-A frozen place keeps its turn: it is held as soon as one before it is released. A new place never pushes out an older one. Lowering a cap freezes the latest ones, in the same tick.
+A frozen place keeps its turn: it is held as soon as one before it that filled its cap is released. A new place never pushes out an older one. Lowering a cap freezes the latest ones, in the same tick.
 
 `config/heddle-server.toml`, `[chunk_holds]`, read again when the file changes:
 
@@ -74,16 +91,18 @@ A place with a margin of 1 has 9 ticking chunks and keeps 49 loaded, since the g
 
 Each hold has a clock of its own, `hold.time()`. It runs with the game time and stands still while the place does:
 
-| The place is | Its chunk is loaded | Its chunk is not loaded |
+| The place is | The game ticks its chunk | The game does not |
 |---|---|---|
 | held | runs | runs |
-| frozen | runs: somebody near keeps it going | stands still |
+| frozen | runs | stands still |
+
+The game ticks a frozen place while somebody is near, or while it stands in the margin of a held one or right beside it.
 
 **Keep the clock's reading when you work the time out, and pass it to `hold.elapsed(workedOut)` the next time.** Never subtract game times: a place whose turn comes while it is unloaded finds itself held when it loads, and the plain difference would give it all the time it was frozen.
 
 - **Nothing is lost by missing a moment.** The place may be frozen, thawed, unloaded or restarted in between, without having worked anything out or been told; the clock has counted it.
 - **A new hold counts nothing from before it was made.** A place that let its hold go, or lost it, gets no time for the gap.
-- The clock is saved with the hold. It is set at the end of each tick, so it can be a tick behind.
+- The clock is saved with the hold. It is set at the end of each tick, so it can be a tick behind. A held place's clock stands still while its dimension is not there.
 
 ## What is told
 
@@ -92,7 +111,7 @@ Each hold has a clock of its own, `hold.time()`. It runs with the game time and 
 | Method | When |
 |---|---|
 | `thawed` | room was found; its chunks load from now on if they are not loaded |
-| `frozen` | it lost its room: a cap was lowered, or a hold before it was given to its player |
+| `frozen` | it lost its room to one before it: the caps were changed, or that one was given to another player |
 | `dropped` | it is forgotten (below) |
 
 It is there for telling whoever is near; the time needs no attention. A listener may ask for and release holds. It must not load the place's chunk, which may be unloaded: read it with `getChunkNow`. One that throws is logged, and the others are still told.

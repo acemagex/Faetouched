@@ -388,6 +388,9 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel l) chunkHolds.onLevelUnload(l);
         });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Load.class, e -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel) chunkHolds.onLevelLoad();
+        });
         if (!ServerConfig.testRun()) return;
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> holdRows.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> holdRows.tick());
