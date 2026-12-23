@@ -2,13 +2,35 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.20.0, Qualia 0.9.1, Knack 0.4.0, Stint 0.13.0, Lode 0.2.3, Trellis 0.2.0, Faetouched Fixes 1.18.0, Immersive Portals 6.0.7 (on trial), Unium 2.1, Tendon 0.3.1 and Cantrip 0.5.0, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.23.1, Qualia 0.10.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.4.0, Faetouched Fixes 1.20.0, Immersive Portals 6.0.7 (on trial), Unium 2.1, Tendon 0.3.1, Cantrip 0.6.0 and the throwaway workshop trial 0.0.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-### AA. A portal you build yourself (Immersive Portals 6.0.7, Faetouched Fixes 1.18.0)
+### BB. The staff workshop, by hand (throwaway; workshop trial 0.0.1, Cantrip 0.6.0, Heddle 0.23.1)
+
+Maximise the game window. In a new creative world whose name starts with "Faetouched Test", on flat open ground, run `/workshoptrial`. Run it again from the same spot to start over.
+
+1. Look at a gem on a staff: it gets an outline, and words say what it is.
+2. Hold right click on the right-hand gem floating over the cutting block. Let go early and nothing happens; hold on and the cut gem lies on the block.
+3. Look at the arrow beside it: a pale copy shows on your staff, and the words name the face. Right click: the gem flies there.
+4. Cut the other gem and left click the arrow until it says what it replaces. Right click: the old gem is in your inventory.
+5. With an empty hand, take a gem off your staff and put it back. Then lift the staff off its stand and set it down.
+6. Take the other staff to the purple stone and hold right click: the words say it is yours.
+
+Known, no need to report: all looks are placeholders, and what lies on the blocks is gone after leaving the world.
+
+**Choose:** the words beside the crosshair (`/workshopview words crosshair`) or beside the part (`/workshopview words part`). Look at both with shaders on and off.
+
+### CC. The Twilight Forest is closed (pack data)
+
+Run `/emiacc reload --force` first.
+
+1. Search EMI for `time_planks` and `naga_trophy`: nothing. Search `canopy_planks` and `steeleaf_ingot`: both show.
+2. Throw a diamond into a small pool ringed with flowers: no portal.
+
+### AA. A portal you build yourself (Immersive Portals 6.0.7, Faetouched Fixes 1.20.0)
 
 A new creative test world, not one you care about. Build and light a nether portal, and put a chest, a mob and a turning Create cogwheel on the far side.
 
@@ -32,7 +54,6 @@ Each arrives as one pass.
 
 - **The Leshy hunting by itself:** noticing you, the change from walk to sprint, looking for you when it can't reach you. Waits for its server tests. (Issue 45, pull request 127)
 - **The Leshy's gore with a stun:** after the hunt. (Cantrip 0.6.0)
-- **The staff workshop's throwaway test:** aiming at sockets, the words beside the crosshair, and sending a gem to a stand with one click. (Helve)
 - **Vein mining by ear, on tin.** (Issue 51)
 - **The first blade at the anvil,** worked by its colour. (Anneal, issue 53)
 - **Placing a workpiece and taking it back in survival.** (Stint 0.14.0)
