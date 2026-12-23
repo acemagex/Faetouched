@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 99,
+  "count": 102,
   "entries": [
     {
       "id": "0005-model-routing-mod",
@@ -76,6 +76,42 @@
       "summary": "Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs."
     },
     {
+      "id": "library",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Helve: The Diegetic UI Library",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/library.md",
+      "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first."
+    },
+    {
+      "id": "plain-words",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Diegetic UI: Plain Words and Decisions",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/plain-words.md",
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided."
+    },
+    {
+      "id": "staff-station",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "The Staff Workshop, Worked by Hand",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/staff-station.md",
+      "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
+    },
+    {
       "id": "enchanting-and-mining",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -122,6 +158,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-world.md",
       "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+    },
+    {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo..."
     },
     {
       "id": "bows-by-the-bend",
@@ -482,18 +530,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/reactions.md",
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo..."
     },
     {
       "id": "chains-and-catalogue",

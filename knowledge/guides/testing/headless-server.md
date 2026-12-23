@@ -20,9 +20,11 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 
 ## Slots, Queuing & Memory Budget (`tools/headless-slots.js`)
 
-- **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and one bare slot (`bare`, port `25574`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
-- **Queueing:** Use `--wait <min>` (default 60; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available.
+- **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and two bare slots (`bare` and `bare-2`, ports `25574` and `25576`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
+- **Queueing:** Use `--wait <min>` (default 60; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. A run or bare run given `--wait` also waits, up to as long again, for an open Minecraft client to close (`suite.js server --wait <min>` passes it on).
 - **Memory rule:** Each server reserves `heap + 1.5 GB` (`hold` reserves `heap + 2 GB`). Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers. Check free RAM before launching an 8 GB run (~13.5 GB needed).
+- **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to an hour. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
+- **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB.
 - **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
 
 ## What a Run Copies (and Pinning Rules)
