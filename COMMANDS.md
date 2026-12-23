@@ -10,9 +10,11 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 |---|---|---|
 | Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's `test` branch |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
+| Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
+| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...` and the six test tools |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
@@ -118,6 +120,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -204,6 +207,17 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/lode here` | The veins in the chunk you stand in. | op 2 |
 | `/lode test run\|check <key>\|rod <key>` | Runs Lode's server test rows on its test ores. | test switch: lode, op 2 |
 
+## Check Haft and Helm
+
+What wears tools made of parts, and how worn the held one is. Full page: suite/haftandhelm/docs/item-class.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/haftandhelm list` | The parts, tools and causes loaded, and each refused file with its reason. | anyone |
+| `/haftandhelm held` | Each part of the held tool, its state and its wear. | anyone |
+| `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
+| `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
+
 ## Check Effluvia
 
 The Java gas engine being built beside the live one. Its test commands need its test switch.
@@ -275,6 +289,7 @@ The author never types these; the test scripts do.
 |---|---|---|
 | `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
 | `/heddle test row hold-ticks\|hold-cap\|hold-new-land` | Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin. | test switch: heddle, op 2 |
+| `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |

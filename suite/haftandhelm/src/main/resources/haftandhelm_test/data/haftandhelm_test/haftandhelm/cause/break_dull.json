@@ -1,0 +1,1 @@
+{ "format": 1, "on": "break_block", "when": { "type": "haftandhelm:part_state", "part": "edge", "at_least": "dull" }, "wear": { "haft": 1 } }

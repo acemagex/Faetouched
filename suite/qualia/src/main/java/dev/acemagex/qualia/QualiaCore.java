@@ -5,9 +5,11 @@ import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.qualia.api.Carrier;
+import dev.acemagex.qualia.api.GasGrades;
 import dev.acemagex.qualia.carry.CarryRules;
 import dev.acemagex.qualia.carry.Carrying;
 import dev.acemagex.qualia.display.Lines;
+import dev.acemagex.qualia.gas.Grades;
 import dev.acemagex.qualia.api.Quale;
 import dev.acemagex.qualia.api.QualeValue;
 import dev.acemagex.qualia.api.QualiaApi;
@@ -24,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
@@ -62,6 +65,14 @@ public final class QualiaCore implements QualiaApi.Services {
         this.threadIsClient = threadIsClient;
         this.carrying = new Carrying(this, new CarryRules());
         this.life = new Life(this);
+        this.gas = new Grades(definitions, stacks);
+    }
+
+    private final Grades gas;
+
+    @Override
+    public GasGrades gas() {
+        return gas;
     }
 
     private final EntityValues entities;
@@ -107,13 +118,12 @@ public final class QualiaCore implements QualiaApi.Services {
         return definitions.side(ctx.level().isClientSide());
     }
 
-    /** The context's carrier of a kind (a stack, or for {@link Carrier#ENTITY} the context's entity), or empty (always empty for gas). */
+    /** The context's carrier of a kind (a stack, or for {@link Carrier#ENTITY} the context's entity), or empty. A gas is in a context as its fluid stack. */
     public static Optional<?> stackOf(final RuleContext ctx, final Carrier carrier) {
         return switch (carrier) {
             case ITEM -> ctx.item().filter(s -> !s.isEmpty());
-            case FLUID -> ctx.fluid().filter(s -> !s.isEmpty());
+            case FLUID, GAS -> ctx.fluid().filter(s -> !s.isEmpty());
             case ENTITY -> ctx.entity();
-            default -> Optional.empty();
         };
     }
 
@@ -127,8 +137,12 @@ public final class QualiaCore implements QualiaApi.Services {
     /** A quale's stored value on a carrier, or its default; the default for a kind the quale does not list. */
     public int read(final Object stack, final Quale quale) {
         final Optional<Carrier> c = StackValues.carrierOf(stack);
-        if (c.isEmpty() || !quale.carries(c.get())) return quale.defaultValue();
-        return dev.acemagex.qualia.value.Values.read(valuesOf(stack), quale);
+        return c.isEmpty() ? quale.defaultValue() : read(stack, c.get(), quale);
+    }
+
+    /** {@link #read(Object, Quale)} for a carrier asked as this kind: a fluid stack is asked as a fluid or as a gas. */
+    public int read(final Object stack, final Carrier as, final Quale quale) {
+        return quale.carries(as) ? dev.acemagex.qualia.value.Values.read(valuesOf(stack), quale) : quale.defaultValue();
     }
 
     public boolean isStored(final Object stack, final Quale quale) {
@@ -167,35 +181,44 @@ public final class QualiaCore implements QualiaApi.Services {
         if (q.isEmpty()) return Optional.empty();
         final Optional<?> stack = stackOf(ctx, carrier);
         if (stack.isEmpty()) return Optional.of(new QualeValue(q.get(), q.get().defaultValue(), false));
-        return Optional.of(new QualeValue(q.get(), read(stack.get(), q.get()), isStored(stack.get(), q.get())));
+        final boolean stored = q.get().carries(carrier) && dev.acemagex.qualia.value.Values.isStored(valuesOf(stack.get()), q.get());
+        return Optional.of(new QualeValue(q.get(), read(stack.get(), carrier, q.get()), stored));
     }
 
     @Override
     public List<QualeValue> values(final RuleContext ctx, final Carrier carrier) {
+        final QualiaValues v = stackOf(ctx, carrier).map(this::valuesOf).orElse(null);
+        return v == null ? new ArrayList<>() : declared(v, q -> q.carries(carrier), set(ctx));
+    }
+
+    /** What is stored of the qualia that belong here, in ID order. */
+    private static List<QualeValue> declared(final QualiaValues v, final Predicate<Quale> here, final QualeSet set) {
         final List<QualeValue> out = new ArrayList<>();
-        final Optional<?> stack = stackOf(ctx, carrier);
-        if (stack.isEmpty()) return out;
-        final QualiaValues v = valuesOf(stack.get());
-        if (v == null) return out;
-        final QualeSet set = set(ctx);
         for (final ResourceLocation id : v.map().keySet()) {
-            set.get(id).filter(q -> q.carries(carrier) && isStored(stack.get(), q)).ifPresent(q -> out.add(new QualeValue(q, read(stack.get(), q), true)));
+            set.get(id).filter(q -> here.test(q) && dev.acemagex.qualia.value.Values.isStored(v, q))
+                    .ifPresent(q -> out.add(new QualeValue(q, dev.acemagex.qualia.value.Values.read(v, q), true)));
         }
         return out;
     }
 
     @Override
     public Map<ResourceLocation, Integer> unread(final RuleContext ctx, final Carrier carrier) {
+        final QualiaValues v = stackOf(ctx, carrier).map(this::valuesOf).orElse(null);
+        return v == null ? new TreeMap<>(QualeSet.ORDER) : unknown(v, q -> q.carries(carrier), set(ctx));
+    }
+
+    /** What is stored that no declared quale belonging here reads, in ID order. */
+    private static Map<ResourceLocation, Integer> unknown(final QualiaValues v, final Predicate<Quale> here, final QualeSet set) {
         final Map<ResourceLocation, Integer> out = new TreeMap<>(QualeSet.ORDER);
-        final Optional<?> stack = stackOf(ctx, carrier);
-        if (stack.isEmpty()) return out;
-        final QualiaValues v = valuesOf(stack.get());
-        if (v == null) return out;
-        final QualeSet set = set(ctx);
         v.map().forEach((id, n) -> {
-            if (set.get(id).filter(q -> q.carries(carrier)).isEmpty()) out.put(id, n);
+            if (set.get(id).filter(here).isEmpty()) out.put(id, n);
         });
         return out;
+    }
+
+    /** A holder's stored values as lines (0.10.0), for one that is known only by its components. */
+    public static List<Component> lines(final QualiaValues v, final Predicate<Quale> here, final QualeSet set) {
+        return Lines.lines(declared(v, here, set), unknown(v, here, set));
     }
 
     /** The server's definitions when the stack is written on the server; writes on a client use the client's. */

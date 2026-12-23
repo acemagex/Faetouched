@@ -33,13 +33,25 @@ final class RuleSupport {
         return DataResult.success(id);
     }
 
-    /** {@code carrier}: optional, item, fluid or entity (gas has no stacks in this version). */
+    /** {@code carrier} of a rule that writes: optional, item, fluid or entity. Gas in the world is written by its engine alone. */
+    static DataResult<Optional<Carrier>> writtenCarrier(final JsonObject settings) {
+        final DataResult<Optional<Carrier>> c = carrier(settings);
+        if (c.result().flatMap(x -> x).filter(x -> x == Carrier.GAS).isPresent()) return DataResult.error(() -> "carrier: item, fluid or entity, not gas: no rule writes gas");
+        return c;
+    }
+
+    /** {@code carrier} of a rule that reads: optional, any of the four. A gas is read off the context's fluid stack. */
     static DataResult<Optional<Carrier>> carrier(final JsonObject settings) {
         final JsonElement e = settings.get("carrier");
         if (e == null) return DataResult.success(Optional.empty());
         final Optional<Carrier> c = e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() ? Carrier.byId(e.getAsString()) : Optional.empty();
-        if (c.isEmpty() || c.get() == Carrier.GAS) return DataResult.error(() -> "carrier: item, fluid or entity, not " + e);
+        if (c.isEmpty()) return DataResult.error(() -> "carrier: item, fluid, gas or entity, not " + e);
         return DataResult.success(c);
+    }
+
+    /** Whether the rule names the item as its carrier, and so reads that one stack, with the quale's definition. */
+    static boolean namesItem(final JsonObject settings) {
+        return carrier(settings).result().flatMap(c -> c).filter(c -> c == Carrier.ITEM).isPresent();
     }
 
     /**
@@ -47,6 +59,7 @@ final class RuleSupport {
      * and entity, if it lists one; else, among the kinds it lists, the context's item, fluid, entity, the first present;
      * else 0.3.0's own step unchanged: the context's item when it has one, else its fluid. The entity is chosen only for
      * a quale that lists it, so a quale written for 0.3.0 answers as before on every context (api-sketch-0.4.md, choice 5).
+     * Gas is chosen only for a quale that lists nothing else (0.11.0).
      */
     static Carrier readCarrier(final Optional<Carrier> named, final Quale quale, final RuleContext ctx) {
         if (named.isPresent()) return named.get();
@@ -54,6 +67,7 @@ final class RuleSupport {
         final boolean fluid = quale.carries(Carrier.FLUID);
         final boolean entity = quale.carries(Carrier.ENTITY);
         final int listed = (item ? 1 : 0) + (fluid ? 1 : 0) + (entity ? 1 : 0);
+        if (listed == 0 && quale.carries(Carrier.GAS)) return Carrier.GAS;
         if (listed == 1) return item ? Carrier.ITEM : fluid ? Carrier.FLUID : Carrier.ENTITY;
         if (item && QualiaCore.stackOf(ctx, Carrier.ITEM).isPresent()) return Carrier.ITEM;
         if (fluid && QualiaCore.stackOf(ctx, Carrier.FLUID).isPresent()) return Carrier.FLUID;

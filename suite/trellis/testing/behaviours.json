@@ -61,6 +61,11 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
     },
     {
+      "name": "garden-harvest",
+      "says": "a fully grown plant broken by hand after its garden gives two of its seeds and what its species' data says it leaves, a younger one a seed",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileBlocks.java"
+    },
+    {
       "name": "garden-data-back",
       "says": "a garden whose species are gone from the data stands still, and goes on once they are back",
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
@@ -79,6 +84,11 @@
       "name": "garden-pest-unloads",
       "says": "a pest's entity goes with its plot's chunks, never kept nor saved, so its garden makes it again",
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisRegistry.java"
+    },
+    {
+      "name": "garden-tile-read",
+      "says": "a tile's blocks read back as the tile they were made from, which its short effects are told from",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/BoardWorld.java"
     },
     {
       "name": "garden-plant-kept",

@@ -1,9 +1,9 @@
 ---
 title: "Qualia (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Qualia (0.9.2), linking its canonical standalone docs under suite/qualia/docs/."
+summary: "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/qualia/gradle.properties
   - suite/qualia/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Qualia (Pack Integration)
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.9.2`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
+Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.0`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
 
 > **Canonical standalone technical docs:** [suite/qualia/docs/index.md](../../../suite/qualia/docs/index.md) ([README](../../../suite/qualia/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-qualia-legacy.md](../../archive/apis/suite-qualia-legacy.md) and [archive/suite-v1-mods/qualia.md](../../archive/suite-v1-mods/qualia.md).
@@ -22,7 +22,7 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.9.2`, network versio
 
 | Area | Canonical Docs |
 |---|---|
-| Architecture & shapes | [architecture.md](../../../suite/qualia/docs/architecture.md), [qualia-files.md](../../../suite/qualia/docs/qualia-files.md), [shapes.md](../../../suite/qualia/docs/shapes.md), [rules.md](../../../suite/qualia/docs/rules.md) |
+| Architecture & shapes | [architecture.md](../../../suite/qualia/docs/architecture.md), [qualia-files.md](../../../suite/qualia/docs/qualia-files.md), [shapes.md](../../../suite/qualia/docs/shapes.md), [rules.md](../../../suite/qualia/docs/rules.md), [gases.md](../../../suite/qualia/docs/gases.md) |
 | Carry, recipes & display | [carry-rules.md](../../../suite/qualia/docs/carry-rules.md), [carry-formulas-and-hooks.md](../../../suite/qualia/docs/carry-formulas-and-hooks.md), [recipes.md](../../../suite/qualia/docs/recipes.md), [display.md](../../../suite/qualia/docs/display.md) |
 | Entities, effects & looks | [entities.md](../../../suite/qualia/docs/entities.md), [breeding.md](../../../suite/qualia/docs/breeding.md), [spawning.md](../../../suite/qualia/docs/spawning.md), [effects-attributes.md](../../../suite/qualia/docs/effects-attributes.md), [effects-status-and-particles.md](../../../suite/qualia/docs/effects-status-and-particles.md), [look-tints.md](../../../suite/qualia/docs/look-tints.md), [look-overlays-and-items.md](../../../suite/qualia/docs/look-overlays-and-items.md) |
 | Scripts, commands & tests | [scripts.md](../../../suite/qualia/docs/scripts.md), [commands.md](../../../suite/qualia/docs/commands.md), [schemas.md](../../../suite/qualia/docs/schemas.md), [typings.md](../../../suite/qualia/docs/typings.md), [testing.md](../../../suite/qualia/docs/testing.md) |

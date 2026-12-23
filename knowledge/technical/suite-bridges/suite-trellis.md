@@ -1,9 +1,9 @@
 ---
 title: "Trellis (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Trellis (0.2.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
+summary: "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/trellis/gradle.properties
   - suite/trellis/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Trellis (Pack Integration)
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.1`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
 
 > **Canonical standalone technical docs:** [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) ([README](../../../suite/trellis/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-garden-legacy.md](../../archive/apis/suite-garden-legacy.md) and [archive/suite-v1-mods/trellis.md](../../archive/suite-v1-mods/trellis.md).
@@ -24,6 +24,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.1`, requiring H
 |---|---|
 | Rules, balance & wiring | [gameplay.md](../../../suite/trellis/docs/gameplay.md), [tiers-and-balance.md](../../../suite/trellis/docs/tiers-and-balance.md), [architecture.md](../../../suite/trellis/docs/architecture.md) |
 | Data formats & testing | [data-formats.md](../../../suite/trellis/docs/data-formats.md), [testing.md](../../../suite/trellis/docs/testing.md) |
+| Art & sound files to make | [art-and-sound.md](../../../suite/trellis/docs/art-and-sound.md) |
 
 ## Key Settled Pack & Author Decisions
 
@@ -31,5 +32,5 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.1`, requiring H
 - **Four distinct seeds, highest tier wins:** Exactly 4 distinct species begin a plot (consumed, never returned); the highest seed's tier sets the plot tier (`1`–`11`, combined difficulty currently unused). Only survival-mode players may begin or join.
 - **Anti-cheese & pacing rules:** Watering speeds ordinary plants (`5 s`), **never** accelerates session-bred `magical` crossbreeds, and **never** speeds pollination. Each tool charge refills independently (`15 s`); cap raises add `+1` cap only; spare charges are single-use.
 - **Edge & disturbance rules:** The outer edge cannot be tilled, planted, or trowelled, though weeds and pests on it are cleared normally. Mobs walking on a plot or gas/fire drifting through plot air stay on Stint's default zone-watch rules; block changes fail the plot with no griefing arbitration.
-- **Data boundary with Qualia:** Seed properties and pair tables are plain Trellis data; Qualia formats tooltips only and never alters garden performance.
-- **Upcoming pack work:** Segment 10 (client screens, HUD, renderers, placeholder art), Segment 11 (real Faetouched species with unique crossbreeds per tier + aftermath crop loot; tool recipe deferred with progression), and Segment 12 (4-plot author play stop).
+- **Data boundary with Qualia:** Seed properties and pair tables are plain Trellis data; Trellis writes its own seed tooltip through a Heddle describer, and Qualia never alters garden performance.
+- **Upcoming pack work:** Segment 10 (the begin screen, radial menu and seed picker), Segment 11 (real Faetouched species with unique crossbreeds per tier, and what each leaves; tool recipe deferred with progression), and Segment 12 (4-plot author play stop).

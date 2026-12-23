@@ -1,0 +1,1 @@
+{ "format": 1, "shape": "percentage", "carriers": ["item", "fluid", "gas"], "combine": "weighted", "name": "Purity", "colour": "#80C0FF" }
