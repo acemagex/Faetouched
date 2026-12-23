@@ -1,6 +1,6 @@
 ---
 title: The Lobby World
-summary: "A walkable fae castle in place of the title menu: a real, living lobby world that keeps running while the chosen world's data loads, then a short passage."
+summary: "A walkable fae castle in place of the title menu. Lobby and chosen world run at the same time; the best idea gives the lobby's server a process of its own."
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -11,7 +11,7 @@ relates_to:
 
 # The Lobby World
 
-**The lobby can be a real world that stays alive through the slow part of loading. Then a short passage covers the change of worlds (route 6, proposed).** The live doorway at the end of the passage already works in a throwaway trial. Reading a save while another world runs is untried in this pack, and nothing of the real mod is built.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** Three ideas for that are below, best first. None is built and the author has not chosen. What works so far is a live doorway into a save, in a throwaway trial.
 
 ## What the Author Wants
 
@@ -21,106 +21,111 @@ relates_to:
 
 2026-12-23, on a lobby that stays as still scenery (way E, **not wanted**): "the lobby staying on screen as still scenery doesn't sound right in my head. The player should still be able to move around the lobby, it's world should keep running, and the menus should still be interactable, while the world loads. Once it does, the player is allowed to walk through the portal, which places them in their last spot in the chosen world as if they had just spawned into the game. I know this will have to be a custom mod. Perhaps the 'world' will be closer to a dimension, or just a structure? I don't know the logistics on that front, that's for you to solve. In reality, as long as it can be walked exactly like a player moves, and every mod functions in the lobby, I guess it TECHNICALLY doesn't have to be a real world, but that seems harder than just solving having one small empty world load as a menu replacement."
 
+2026-12-23, on a lobby that ends in a short passage while the world loads (route 6, **not wanted**): "Choosing a world should immediately load the world in tandem with the lobby continuing to run. That is the only way it is seamless. Yes the lobby will lag while the world loads, as expected, but the player should be able to look in and see the loaded chunks of the selected world, with the lobby still running, and the world running in tandem. Yes I know this is a big ask, and there are multiple approaches to tackle this problem. Get back to me with the best ideas."
+
 Also decided: options, the mod list and world creation may open their normal screens from an object in the castle. The real lobby is built after the workshop's in-world parts.
 
-## The Proposed Way (Route 6)
+## The Two Problems
 
-**The game reads a save's data before it leaves the current world** (`Minecraft.doWorldLoad`, line 2054, gets the finished data and only then disconnects). `/reload` does much the same with players inside. So the two servers never need to run together.
+**A. Two servers alive.** In one game they share memory that mods treat as belonging to "the" server. In two processes they share nothing.
 
-| Step | The game | The player |
+**B. One client in two worlds.** The client has one slot each for the world, the player, the connection and the HUD. This problem is the same wherever the servers run, and also when the chosen world is a multiplayer server. Three mods each solve a part:
+
+| Mod | What it shows | What it lacks |
 |---|---|---|
-| Choosing | The lobby's own server runs | In the living castle |
-| Loading, 3 to 4 s | Reads the save's packs in the background | **Still in the living castle; every mod and menu works** |
-| Door opens | The data is ready. Nothing is lost by waiting | Free to stay, change their mind, or go in |
-| Passage, about 5 to 7 s | The door shuts behind. The lobby's server stops, the save's starts, the player joins | Walks a short, plain passage, drawn as scenery |
-| Far end | The world is live behind the opening | Steps out at their last place, without a cut |
+| [MultiServer](https://github.com/tsingovo/multiserver-multisession) (MIT, Fabric 1.21.11) | One client stays in several servers and a save at once. About 20 values of the client are swapped for each packet and tick | Draws only the world in front |
+| Immersive Portals (Apache-2.0, in the pack) | Several client worlds, each with its own renderer, drawn through a doorway, with shaders | All its worlds share one connection |
+| [WorldPreview](https://github.com/contariaa/worldpreview) (MIT, Fabric 1.16.1) | A second world, player and renderer, drawn while its server is still loading | Hands nothing over: the real join starts anew |
 
-**Honest limits:**
+**Immersive Portals carries the drawing.** It lists client worlds by dimension name (`ClientWorldLoader`, line 57) and ticks and draws each one. It does not carry the connection: `withSwitchedWorld` (line 534) swaps the world and the renderer, but not the player, the connection or its registries. That part follows MultiServer. Its tables of dimensions exist once for the whole client, so they too must be kept once per session, and the lobby needs a dimension name of its own.
 
-- **The passage is still scenery**, but nothing alive is in it. Its one long freeze is about 2.4 s, up to 4.7 s the first time with shaders.
-- **The castle hitches while data is read:** pauses of 0.5 to 0.9 s, two or three times, in the trial.
-- **With shaders the passage looks plainer** than the castle. A dark passage hides that best.
-- The far opening is the trial's live view, not a linked portal.
+## Idea 1: The Lobby's Server in a Process of Its Own (recommended)
 
-**Its riskiest step:** at least 37 of our mods clean up when a server stops, and some throw away what reading the save has just filled in. Three are certain: KubeJS (`KubeJSServerEventHandler`, line 112), Easy Model Entities (`clearProfileService`) and AttributeSetter (`setServerContext(null, null)`). Each needs its value put back. The trial has to find the rest.
+The lobby's server starts beside the game and holds only the lobby. The game joins it like any server on the network. **The chosen world opens in the game itself, as today.** The other way round, the second process would stay for the whole session.
 
-## The Routes Compared
+| After the click | The player sees |
+|---|---|
+| 0 s | The choice is taken; the castle goes on |
+| 0 to 7 s | The save's data is read. A few hitches of up to 1 s |
+| 7 to 20 s | The save's server starts, then the game joins it unseen. One hitch of 2 to 5 s |
+| From about 20 s | **Chunks appear in the door, nearest first.** The world behind it is live, and so is the castle |
+| A little later | The door opens when the ground at the arrival point is there |
+| Any time after | The player walks through and stands at their last place. The lobby's process ends |
 
-Routes 1 to 5 are the delegating session's ideas.
+These are the times of a session's first world, measured without a lobby beside it; with both at work it may be 30 s (guess). A second world takes about 8 s. Later the world played last could start loading as soon as the castle stands.
 
-| | 1. Two servers at once | 2. Lobby in its own process | 3. One server takes the save in | 4. Lobby dimension in every world | 5. Client keeps the lobby alone | **6. Read first, then a passage** |
-|---|---|---|---|---|---|---|
-| Walk as a player | Yes | Yes | Yes | Yes | Yes | **Yes** |
-| Every mod works | Until the save starts, then doubtful | Yes | No | Yes, after joining | Not what a server decides | **Yes, in the castle** |
-| Runs on during the load | Yes | Yes | - | Needs another route for that | Half | **Yes, to the passage** |
-| Door opens when ready | Yes | Yes | - | Yes | Yes | **When the data is ready** |
-| At their last place | Yes | Yes | - | Yes, but a crash can lose it | Yes | **Yes** |
-| Nothing left afterwards | Yes | Yes, the process ends | - | A trace in each save | Yes | **Yes** |
-| Longest freeze | About 2.4 s at the door | About 2.4 s at the door | - | About 2.4 s, before the door | About 2.4 s at the door | **About 2.4 s, in the passage** |
-| Extra memory | A second server for the load | A second game: 6 GB is what our test servers get | - | None | None | **A second set of data for the wait** |
-| Patches | Many, in many mods | Few in the game, plus a launcher for the process | A rewrite | Medium | Few | **The trial's four and three mods** |
-| Breaks with updates | Often | Seldom | Always | Sometimes | Seldom | **Seldom; new mods need a check** |
-| Joining a multiplayer server | Works: no second server | Works | No use | Only if that server has the dimension | Works | **Works; the door opens when the server answers** |
+**How A is solved:** the two servers share nothing. The lobby's process never gets the save's folder.
 
-**1. Two servers at once.** The same packs give the same tags and numbers, so those don't clash. These do:
+**How B is solved:** the game keeps two sessions, each with its own connection, world, player, controls and HUD. Every packet, waiting task and tick runs with its own session in place. At the door the sessions change places, so there is no second join. Loading must also stop blocking the game: `Minecraft.doWorldLoad` leaves the old world first and then waits (lines 2055 and 2091).
 
-- `ServerLifecycleHooks.handleServerStopped` (lines 124 to 134) clears the current server and unloads all server configs, **whichever server stopped**. Stopping the lobby disables the save that is running.
-- At least 27 of our mods ask for "the current server", which is the save as soon as it starts. The lobby's machines could then **write into the player's save**. AttributeSetter, Easy NPC, Immersive Melodies, Just Enough Structures, Neruina and Unium also keep a server or a level in a static field.
-- The client has one place for its own server (`Minecraft.singleplayerServer`, line 343).
+**Can it be broken?** An independent review of the code found nothing that rules it out, but two things that would stop a first attempt. Both look curable:
 
-**2. A process of its own.** Nothing clashes. But it is a second full game for one small room, about 50 s to start in our tests, and Minecraft's server asks each player to accept its terms first (`server/Main`, line 105).
+- ModernFix holds a save still until its player has joined. It and the game ask the client's current connection, which is the lobby's, so the save would wait forever. The save must ask its own session.
+- Immersive Portals tells a player outside the overworld about the overworld every 5 seconds (`WorldInfoSender`). The client then makes an overworld for the lobby, and the save's name is taken. The lobby's messages about other dimensions must be dropped.
 
-**3. One server that takes the save in. Fails.** `MinecraftServer` holds its save folder, player data, registries and world data in final fields (lines 191, 192, 213 and 260). Mods load a world's data once, when a server starts.
+**What can go wrong for a save** (far less than in idea 3, but not nothing):
 
-**4. A dimension in every world.** The hand-over would be noticed: joining still freezes, and creatures and machines start afresh. In return the way out is a true linked portal. A dimension from a data pack stays written in the save (`PrimaryLevelData`, line 237). One made only for the visit avoids that, but Immersive Portals' own help for it is switched off in the NeoForge version. After a crash inside it the player would come back at the world's spawn (`PlayerList`, line 160). It can be added to route 6 later.
+- **A lobby action reaches the save.** Until the crossing, the save's connection lets only technical answers out; mod messages wait and are sent at the crossing. This can be tested.
+- **The lobby changes tables that both use in the game:** item numbers, tags and configs. They have equal content if the lobby runs every mod that adds content. The game must compare them instead of taking the lobby's.
+- **The player already stands in the save.** They must be unhurtable and unseen by monsters, without the game's own flag for it, which would be stored in the save.
+- **Changing one's mind** stops the loaded save, which unloads configs the castle still reads (`ServerLifecycleHooks`, line 134). It needs its own handling.
 
-**5. The client alone.** The player walks, looks and uses the lobby's own menus. They would notice that chests don't open, buttons and doors don't answer, creatures stand still, nothing drops or grows, and machines only turn. It could replace the drawn passage if its look with shaders disturbs.
+**Coming back:** after leaving a save there is no lobby until its server has started again. Either the player waits, or the lobby's process sleeps beside the game and keeps its memory. That is for the author to choose.
 
-## Start-up Time and Memory
+**Memory and time:** a second modded process beside the game, 3 to 5 GB (guess; a measurement of an idle small world is queued). It starts together with the game and takes about 50 s alone in our tests, so the title moment comes later than today. In play it is gone.
 
-The first world of a session is slow and later ones are quick, whichever comes first. In one measured start the title came after 56 s, the first save took about 20 s to join and the next five 5 to 8 s. So **the start gets about 20 s longer, and the chosen world opens 12 to 15 s sooner.**
+**Two open points about the second process:**
 
-A played world settles at about 3 GB here. The lobby's server is gone before the save's starts. Whether every mod lets go of the lobby needs measuring.
+- **Its files.** A player's game lacks NeoForge's server files. Its patched game file does hold the server's classes, so a start of our own from it looks possible (guess), or NeoForge's installer can fetch the files from Mojang.
+- **Its terms.** Minecraft's server program stops until the player has accepted its terms (`server/Main`, line 105). A start of our own would not ask. Whether that is right is not a technical question: the safe way is to ask each player once, in the castle.
 
-Leaving a world freezes for 1.6 to 2.9 s today, mostly from a panorama picture and JourneyMap saving its map. The lobby needs neither.
+**Stages:**
+
+1. **A lobby to walk in.** The second process, started and ended with the game; joining it in place of the title; a choice there opens the world as today, with a loading screen. Medium.
+2. **The world in the door.** Two sessions, the live view, the crossing. Large; this is the heart.
+3. **Multiplayer, shaders, sounds, HUD, a crash of either side.** Medium.
+
+**The smallest trial is the second join, without a door.** An ordinary test server with the full mod set stands in for the lobby, in a dimension of its own. The game joins it, opens a save beside it and holds both for a minute, with the save's player in the overworld and then in the Nether. It passes if both keep ticking, no lobby message reaches the save, the save's tables match a normal opening, and the save can be closed while the lobby lives. One hidden client and one small server: about 25 minutes of the whole computer. A second, cheap check starts a server from a player's own files. Only then comes the trial with the door.
+
+## Idea 2: The Lobby Inside the World Played Last
+
+The game opens the last world at the start, and the castle is a dimension of it. **"Continue" is then a true linked portal** on one server, with neither problem.
+
+- **The player sees:** no loading after the click. The door is open from the first moment. The wait moves to the start of the game, about 20 s.
+- **Out of the save:** possible. All files of a dimension go through one function (`getDimensionPath`), and a dimension added while running is not written into `level.dat`. Immersive Portals' helper for that is switched off in the NeoForge version, so it is our own work.
+- **For the save:** the castle now runs on the player's real save, with the real player in it. Their place and belongings must be set aside and given back, also after a crash, and mods count the castle as part of that world: quests, stages, statistics.
+- **Another world** doesn't fit. Loading it beside the open one puts two real saves into one game, which is idea 3's danger. Otherwise the last world closes first, and the castle with it.
+- **Work:** medium. **Memory:** none extra.
+
+**As a first stage it is not good:** it gives the best "Continue", but its hard parts (a dimension kept out of the save, the player's belongings) are thrown away in idea 1. Idea 1 can preload the last world and reach nearly the same.
+
+**Smallest trial:** enter the castle from a copy of a save, end the game by force, and compare the save.
+
+## Idea 3: Two Servers in One Game
+
+The player sees the same as in idea 1. It saves the second process: its memory, its files and its terms. **It is by far the likeliest to damage a save without a sign.** Asking "which server?" by thread does not cure it, because the worst mods never ask:
+
+| Mod | What happens when both run | Read in |
+|---|---|---|
+| AStages | Leaving the lobby writes its stages over the save's file for the same player | `PlayerStagesEvents`, 62 to 65 |
+| FTB Teams, FTB Quests | The lobby's end saves and empties the save's teams and quests; they are no longer saved | `FTBTeams`, 87; `FTBQuestsEventHandler`, 97 to 99 |
+| Create | The lobby's clock also drives the save's trains | `CommonEvents`, 142 |
+| Dynamic Trees | Shares its tree data by dimension name; the lobby's can be stored in the save's chunks | `CommonGameEventHandler`, 83 to 95 |
+
+All four act in an empty lobby too. A thread-based answer cures about eight others, such as Sophisticated Backpacks. In all it takes about 4 patches in the game and 10 to 14 in mods (estimate), to be checked again at each update. **Guards can show a leak but never prove there is none**: a wrong value left in shared memory is saved by the save's own server.
+
+**Smallest trial:** a copied save with real quests, stages and trains, and a lobby full of marked data; then search the save for the marks.
+
+## Not Worth Following
+
+- **A second copy of the server inside one game, with its own class loader:** possible in principle, but NeoForge starts through single fixed objects, so a second whole loader would be needed. It costs the memory of a second process without its safety (guess from the loader's structure).
+- **One server that takes the save in:** fails. `MinecraftServer` holds its folder, player data and registries in final fields (lines 191, 192 and 213).
 
 ## What the Doorway Trial Showed
 
 ![The doorway trial in four pictures](lobby-doorway-trial.jpg)
 
-A plain stone room, drawn by a screen, opened a real save in the full pack (2026-12-23, one start of a hidden test client, five openings). Route 6's passage is that room.
-
-| Question | Answer |
-|---|---|
-| Does the live world show in the door? | **Yes**, from every angle tried, with shaders on and off |
-| Is the step into the world seamless? | **Yes.** Without shaders the last castle picture and the first world picture are the same in every pixel, apart from the minimap |
-| Is what stands behind the arrival point hidden? | Yes, with the cut. Without it a wall there fills the door |
-| Can a save be held until the player steps through? | Yes. The server stood still while the castle was drawn |
-| What does the castle cost? | No loss without shaders; about a tenth with them (80 frames a second in the room, 88 in the world) |
-
-**How long the picture stands still**, the freezes of 0.4 seconds and longer:
-
-| | Reading the save | Starting the server | After joining | Door ready after |
-|---|---|---|---|---|
-| Castle, game's own waiting | 3.6 s | 0.6 s | 2.9, 0.6 and 0.5 s | 10.4 s |
-| **Castle, drawing while it waits** | 0.9 and 0.6 s | 0.5 s | **2.4 s** | 8.3 s |
-| The same, shaders for the first time | 0.7, 0.6 and 0.5 s | 0.7 s | **4.7 s** | 10.8 s |
-| The same, shaders again | 0.6 and 0.8 s | 0.7 s | **2.2 s** | 7.7 s |
-
-The long freeze after joining is mostly the creative menu's tabs being filled, and with shaders also the shader pack.
-
-**Flaws:** with shaders the clouds go missing in the door from close by or from the side; a second run tests the likely cause, the cut. The minimap draws over the room at the last moment. **Not tried:** a server, walking by hand.
-
-## The Next Trial (proposed, not started)
-
-**One start of a hidden client, about 15 minutes, with the doorway trial's jar extended.** A small world stands in for the lobby. From inside it a save is read, the door is entered, and the save is joined, five times over. It has to show:
-
-1. The small world's server keeps its pace during the reading, and how long the picture stops.
-2. The joined save has the same recipes, tags, script data and configs as when opened from the title, and no new errors. **This is the risky step.**
-3. The time in the passage.
-4. Memory after five rounds.
-
-It fails if a mod's lost data can't be put back in a few lines, or if memory grows every round.
+A plain room, drawn by a screen, opened a real save in the full pack (2026-12-23, one hidden client, five openings). The live world shows in the door from every angle, and the step through is the same in every pixel without shaders. With them it costs a tenth of the frames, and clouds go missing at some angles. A save took about 20 s to join the first time and 5 to 8 s later. The longest freeze, 2.4 s, is the creative menu's tabs being filled.
 
 ## What Every Menu Item Becomes
 
@@ -140,24 +145,10 @@ Objects are examples; the castle is the author's to design.
 
 **A key always opens the plain menu.** It is needed if the castle fails to draw, for accessibility, and on slow computers.
 
-**A door opens only for a chosen world.** The lobby is a save of its own: hidden from the world list, put back to its clean state at every launch, with its own empty inventory. The HUD and inventory can be hidden without a patch. FancyMenu and Drippy Loading Screen must stand aside.
-
-## What It Shares With the Interface Library
-
-Captions, controls, look closer, pages and fans. **They work in the lobby unchanged**, because Heddle has its world and server there until the player enters the passage.
-
-## What Exists
-
-| Mod | What it does | How known |
-|---|---|---|
-| Live Main Menu (MIT, NeoForge 1.21.1 beta) | Opens a save named "LiveMainMenu" behind the menu, and leaves it before opening another | Source read in part |
-| Dreams Menu (all rights reserved, NeoForge 1.21.1) | A 3D menu scene, worlds as planets, and joining as a cutscene. No walking mentioned | Its page only |
-| Emberbound Menu (NeoForge 1.21.1) | A 3D space menu | Search summary only |
-
-None found is a castle to walk through with a live doorway. Dreams Menu's page says it works with Sodium and Iris.
+**The lobby's world is not a save in the list.** It is put back to its clean state at every launch. The HUD and inventory can be hidden without a patch. FancyMenu and Drippy Loading Screen must stand aside. Heddle's captions, pages and controls work in it unchanged, because it is a real server.
 
 ## Sources
 
-- Minecraft 1.21.1 with NeoForge 21.1.265 (lines from the decompiled sources), Immersive Portals 6.0.7, and a search of the mod sources in `reference/source/`; mods without source there are not covered
-- Times: the doorway trial's log, 2026-12-23
-- [Live Main Menu](https://github.com/ZLT9/live-main-menu), [Dreams Menu](https://modrinth.com/mod/dreams-menu), [Seamless Loading Screen](https://modrinth.com/mod/seamless-loading-screen), [Emberbound Menu](https://www.curseforge.com/minecraft/mc-mods/ember-menu)
+- Minecraft 1.21.1 with NeoForge 21.1.265 (lines from the decompiled sources), Immersive Portals 6.0.7, MultiServer and WorldPreview, all read in source. Mods without source in `reference/source/` are not covered, nor is C2ME
+- Measured: the doorway trial, 2026-12-23. "Guess" and "estimate" mark the rest
+- Other lobbies: [Live Main Menu](https://github.com/ZLT9/live-main-menu) opens a save behind the menu and leaves it before opening another. [Dreams Menu](https://modrinth.com/mod/dreams-menu) shows worlds as planets
