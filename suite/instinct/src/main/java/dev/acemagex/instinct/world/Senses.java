@@ -7,6 +7,7 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.way.Line;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -63,6 +64,11 @@ final class Senses implements Mind.Source {
         KNOWN.put("depth", new Sense(2, (l, f, was) -> Math.min(8.0, Math.max(l.mob.getFluidHeight(FluidTags.WATER), l.mob.getFluidHeight(FluidTags.LAVA)))));
         KNOWN.put("home", new Sense(20, (l, f, was) -> l.kept.home == null ? null : Life.place(l.kept.home)));
         KNOWN.put("going", new Sense(1, (l, f, was) -> l.going()));
+        KNOWN.put("ahead", new Sense(1, (l, f, was) -> l.ahead()));
+        KNOWN.put("clear_ahead", new Sense(2, (l, f, was) -> {
+            final double turn = Math.toRadians(l.mob.getYRot());
+            return new Ground(l.mob).look(-Math.sin(turn), Math.cos(turn), 32, Line.Steep.NEVER).far();
+        }));
         KNOWN.put("rule", new Sense(2, (l, f, was) -> l.senses.rule(l, f)));
     }
 

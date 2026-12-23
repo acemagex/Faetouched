@@ -2,13 +2,17 @@ package dev.acemagex.instinct.world;
 
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.way.Line;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -54,6 +58,12 @@ final class Tasks {
         String going() {
             return null;
         }
+
+        /** What lies on its way next, for a task that goes somewhere; else null. */
+        @Nullable
+        String ahead() {
+            return null;
+        }
     }
 
     private static final Map<String, BiFunction<Life, Tree.TaskSpec, Running>> KNOWN = new HashMap<>();
@@ -63,6 +73,7 @@ final class Tasks {
         KNOWN.put("wander", (l, s) -> new Wander(l, s, false));
         KNOWN.put("stroll", (l, s) -> new Wander(l, s, true));
         KNOWN.put("face", Face::new);
+        KNOWN.put("play", Play::new);
     }
 
     static boolean known(final String type) {
@@ -90,7 +101,10 @@ final class Tasks {
         return Math.sqrt(x * x + z * z);
     }
 
-    /** {@code go_to}: by the game's own way-finding, looked at again as its goal moves. */
+    /**
+     * {@code go_to}: in one straight line where that is clear, else by the game's own way-finding; looked at again as its goal
+     * moves. The game's goes from block to block in eighths of a turn and slows a creature at every corner, so no pace would hold.
+     */
     private static final class GoTo extends Running {
         private static final int AGAIN = 10;
         private static final int NO_WAY_AGAIN = 20;
@@ -103,6 +117,8 @@ final class Tasks {
         /** Where it stood, and where its goal was, when it last looked. */
         private Vec3 stood = Vec3.ZERO;
         private Vec3 aim = Vec3.ZERO;
+        private boolean straight;
+        private boolean steep;
         private boolean waits;
 
         GoTo(final Life life, final Tree.TaskSpec spec) {
@@ -112,6 +128,29 @@ final class Tasks {
         @Override
         String going() {
             return waits ? null : going;
+        }
+
+        @Override
+        String ahead() {
+            return waits || !going.equals("under_way") ? null : !straight ? "round" : steep ? "steep" : "open";
+        }
+
+        /** Sets out in a straight line, if its whole body can go it. Gives whether it does. */
+        private boolean line(final Vec3 to, final double gap) {
+            final Mob mob = life.mob;
+            straight = false;
+            if (gap <= 0.5 || !(mob.getNavigation() instanceof GroundPathNavigation)) return false;
+            final Line.Steep s = life.steep();
+            final Line.Seen seen = new Ground(mob).look((to.x - mob.getX()) / gap, (to.z - mob.getZ()) / gap, gap, s);
+            // a line cut short says nothing of what lies past it: then it keeps what it knew
+            final boolean cut = seen.far() < Math.min(s.within(), gap) - 0.01;
+            steep = seen.steep() < s.ahead() || steep && (cut || seen.climb() >= s.level());
+            if (seen.far() < gap - 0.01 || Math.abs(seen.y() - to.y) >= 1.5) return false;
+            // a point of the game's path is the corner of its block, and a creature makes for half its own width, in whole blocks, past that
+            final double half = Math.floor(mob.getBbWidth() + 1) / 2;
+            final BlockPos end = new BlockPos((int) Math.round(to.x - half), Mth.floor(seen.y() + 0.01), (int) Math.round(to.z - half));
+            straight = mob.getNavigation().moveTo(new Path(List.of(new Node(end.getX(), end.getY(), end.getZ())), end, true), 1.0);
+            return straight;
         }
 
         @Override
@@ -160,6 +199,11 @@ final class Tasks {
             life.looks++;
             stood = mob.position();
             aim = to;
+            if (line(to, off)) {
+                partly = false;
+                going = "under_way";
+                return null;
+            }
             // where nothing leads there, the game gives a way to the nearest place instead
             final Path path = way.createPath(BlockPos.containing(to), Math.max(0, (int) within - 1));
             partly = path != null && !path.canReach();
@@ -231,6 +275,39 @@ final class Tasks {
 
         private static double flat(final BlockPos at, final Vec3 round) {
             return Math.hypot(at.getX() + 0.5 - round.x, at.getZ() + 0.5 - round.z) - 1;
+        }
+    }
+
+    /** {@code play}: a clip once, or from a mark on; done at its end. It moves nothing: a clip that carries the body is not played so yet. */
+    private static final class Play extends Running {
+        private final String name;
+        private final int ends;
+        private int began;
+        private boolean waits;
+
+        Play(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+            name = String.valueOf(settings.get("clip"));
+            final Tree.Clip c = life.grown.tree().body.clips.get(name);
+            ends = c.ticks();
+            began = life.play(this, name, settings.get("from") == null ? 0 : c.marks().get(String.valueOf(settings.get("from"))));
+        }
+
+        @Override
+        void pause(final boolean on) {
+            waits = on;
+        }
+
+        @Override
+        void stop() {
+            life.played(this);
+        }
+
+        @Override
+        Ended tick() {
+            if (waits) return null;
+            // another clip took its place while it waited: it is over
+            return life.age - began >= ends || !life.plays(this) ? Ended.DONE : null;
         }
     }
 

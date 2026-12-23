@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.api.InstinctApi;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -11,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +34,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
@@ -39,8 +42,9 @@ import org.slf4j.Logger;
 
 /**
  * Gives a creature whose type has a tree its {@link Life}, and takes it away again: as it joins and leaves a level, as it
- * dies, and as the files are loaded anew. The life is ticked by one goal of the creature's own, which is first in rank, is
- * never interrupted and holds every flag, so none of the creature's other goals runs beside it.
+ * dies, and as the files are loaded anew. The life is ticked by a goal of the creature's own that takes no flag, so that
+ * nothing stops it. Another, first in rank and never interrupted, holds every flag, so none of the creature's other goals runs
+ * beside it, but while a state says `own_goals`.
  */
 public final class Minds {
     private static final Logger LOG = LogUtils.getLogger();
@@ -53,8 +57,11 @@ public final class Minds {
     /** Those that got a mind since the last tick. */
     private final List<Mob> arrived = new ArrayList<>();
 
-    public Minds(final Supplier<AttachmentType<Kept>> kept) {
+    private final Supplier<AttachmentType<Look>> looks;
+
+    public Minds(final Supplier<AttachmentType<Kept>> kept, final Supplier<AttachmentType<Look>> looks) {
         this.kept = kept;
+        this.looks = looks;
     }
 
     public void register(final IEventBus bus) {
@@ -79,7 +86,10 @@ public final class Minds {
         bus.addListener(LivingIncomingDamageEvent.class, e -> {
             final Life life = of(e.getEntity());
             if (life != null && life.holds("untouchable") && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setCanceled(true);
+            // its eyes stay where they are when its box is low: under a roof that its box fits, it is not walled in
+            if (e.getSource().is(DamageTypes.IN_WALL) && Look.low(e.getEntity(), looks)) e.setCanceled(true);
         });
+        bus.addListener(EntityTickEvent.Post.class, e -> Look.lay(e.getEntity(), looks)); // on both sides
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
         bus.addListener(ServerTickEvent.Pre.class, e -> {
             if (again) bind(e.getServer());
@@ -122,6 +132,45 @@ public final class Minds {
         else if (k != null) k.told.remove(word);
     }
 
+    /** What scripts and other mods ask and tell, by the api. */
+    public InstinctApi.Hands hands() {
+        return new InstinctApi.Hands() {
+            @Override
+            public String state(@Nullable final Entity e) {
+                final Life life = of(e);
+                return life == null ? null : String.valueOf(life.mind.at());
+            }
+
+            @Override
+            public void tell(final Entity e, final String word, final boolean on) {
+                Minds.this.tell(e, word, on);
+            }
+
+            @Override
+            public boolean told(final Entity e, final String word) {
+                final Kept k = kept(e);
+                return k != null && k.told.contains(word);
+            }
+
+            @Override
+            public void call(final Entity e, @Nullable final LivingEntity who) {
+                Minds.this.call(e, who);
+            }
+
+            @Override
+            public String clip(final Entity e) {
+                if (!e.hasData(looks)) return "";
+                final Look l = e.getData(looks);
+                return l.clip.isEmpty() ? "" : l.number + " " + l.began + " " + l.clip;
+            }
+
+            @Override
+            public boolean boxed(final Entity e) {
+                return e.hasData(looks) && e.getData(looks).high > 0;
+            }
+        };
+    }
+
     /** The game takes MOVE and LOOK from every goal while a mob rides, and JUMP in a boat: the mind's goal would stop. */
     private void onMount(final EntityMountEvent e) {
         if (!e.isMounting() || e.getLevel().isClientSide()) return;
@@ -143,13 +192,14 @@ public final class Minds {
         }
         release(mob); // one that left a level and joined again still has the goals of its last life
         final Kept k = mob.getData(kept.get());
-        k.life = new Life(mob, k, grown);
+        k.life = new Life(mob, k, grown, looks);
         arrived.add(mob);
-        first(mob.goalSelector, new MindGoal(k.life));
-        first(mob.targetSelector, new Hush());
+        first(mob.goalSelector, new Hush(k.life));
+        mob.goalSelector.addGoal(Integer.MIN_VALUE, new MindGoal(k.life));
+        first(mob.targetSelector, new Hush(k.life));
         final List<String> free = new ArrayList<>();
         for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
-            for (final WrappedGoal g : goals.getAvailableGoals()) if (g.getFlags().isEmpty()) free.add(g.getGoal().getClass().getSimpleName());
+            for (final WrappedGoal g : goals.getAvailableGoals()) if (g.getFlags().isEmpty() && !(g.getGoal() instanceof MindGoal)) free.add(g.getGoal().getClass().getSimpleName());
         }
         if (!free.isEmpty() && told.add(mob.getType())) LOG.info("Instinct: {} has goals that take no flag and run beside its mind: {}", mob.getType(), free);
     }
@@ -174,13 +224,22 @@ public final class Minds {
     /** Takes the mind's goals out, each stopped first: the game's removeAllGoals leaves their flags locked by a goal that is gone. */
     private static void release(final Mob mob) {
         for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
-            for (final WrappedGoal g : List.copyOf(goals.getAvailableGoals())) if (g.getGoal() instanceof Hush) goals.removeGoal(g.getGoal());
+            for (final WrappedGoal g : List.copyOf(goals.getAvailableGoals())) if (g.getGoal() instanceof Hush || g.getGoal() instanceof MindGoal) goals.removeGoal(g.getGoal());
         }
     }
 
     private void leave(final Mob mob) {
         final Life life = of(mob);
         if (life != null) life.leave();
+    }
+
+    /** Its own goals have run and shall no more: each is stopped, and the mind's take their flags at the next look. */
+    static void still(final Mob mob) {
+        for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
+            for (final WrappedGoal g : goals.getAvailableGoals()) if (g.isRunning() && !g.getFlags().isEmpty()) g.stop();
+        }
+        mob.getNavigation().stop();
+        mob.setTarget(null);
     }
 
     /** The game's Brain has memories only in creatures that think with it. */
@@ -224,6 +283,7 @@ public final class Minds {
             if (next != null) begin(mob, next);
         } else if (next == null) {
             life.leave(); // what lasts is kept: the files may come back
+            life.show();
             release(mob);
         } else if (!next.same(life.grown)) life.reload(next);
     }
@@ -231,14 +291,17 @@ public final class Minds {
     // ---- the goals ----
 
     /** Holds every flag of a selector and does nothing: for whom it goes is the mind's to say. */
-    private static class Hush extends Goal {
-        Hush() {
+    private static final class Hush extends Goal {
+        private final Life life;
+
+        Hush(final Life life) {
+            this.life = life;
             setFlags(EnumSet.allOf(Flag.class));
         }
 
         @Override
         public boolean canUse() {
-            return true;
+            return !life.holds("own_goals");
         }
 
         @Override
@@ -247,11 +310,16 @@ public final class Minds {
         }
     }
 
-    private final class MindGoal extends Hush {
+    private final class MindGoal extends Goal {
         private final Life life;
 
         MindGoal(final Life life) {
             this.life = life;
+        }
+
+        @Override
+        public boolean canUse() {
+            return true;
         }
 
         @Override

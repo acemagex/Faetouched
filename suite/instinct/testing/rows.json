@@ -18,5 +18,11 @@
   {"id":"mind-world","watches":["instinct/other-world"],"cmd":"instinct test world","waitFor":"\\[instinct-test\\] world ok","failOn":"\\[instinct-test\\] world FAIL","timeoutMin":2},
   {"id":"mind-stroll","watches":["instinct/task-done"],"cmd":"instinct test stroll","waitFor":"\\[instinct-test\\] stroll ok","failOn":"\\[instinct-test\\] stroll FAIL","timeoutMin":2},
   {"id":"mind-called","watches":["instinct/called"],"cmd":"instinct test called","waitFor":"\\[instinct-test\\] called ok","failOn":"\\[instinct-test\\] called FAIL","timeoutMin":2},
+  {"id":"mind-straight","watches":["instinct/straight"],"cmd":"instinct test straight","waitFor":"\\[instinct-test\\] straight ok","failOn":"\\[instinct-test\\] straight FAIL","timeoutMin":2},
+  {"id":"mind-fire","watches":["instinct/round-danger"],"cmd":"instinct test fire","waitFor":"\\[instinct-test\\] fire ok","failOn":"\\[instinct-test\\] fire FAIL","timeoutMin":2},
+  {"id":"mind-ahead","watches":["instinct/ahead","instinct/clear-ahead"],"cmd":"instinct test ahead","waitFor":"\\[instinct-test\\] ahead ok","failOn":"\\[instinct-test\\] ahead FAIL","timeoutMin":2},
+  {"id":"mind-box","watches":["instinct/box","instinct/low-is-no-wall"],"cmd":"instinct test box","waitFor":"\\[instinct-test\\] box ok","failOn":"\\[instinct-test\\] box FAIL","timeoutMin":2},
+  {"id":"mind-clip","watches":["instinct/clip"],"cmd":"instinct test clip","waitFor":"\\[instinct-test\\] clip ok","failOn":"\\[instinct-test\\] clip FAIL","timeoutMin":2},
+  {"id":"mind-own","watches":["instinct/own-goals-run"],"cmd":"instinct test own","waitFor":"\\[instinct-test\\] own ok","failOn":"\\[instinct-test\\] own FAIL","timeoutMin":2},
   {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
 ]
