@@ -186,10 +186,12 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
             final List<RibbonPoint> pts = points(o.paths.get(p), o.faces.get(p));
             drawings.add(new Drawing.Ribbon("path." + p, pts, o.width, o.guide, marks(layout, covered, p, o.stroke), Layer.RIBBON));
         }
-        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = o.one && HalfWorked.lifting(mc.player) ? List.of() : volumes(o.record, o.paths, HOLD_USE);
+        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) {
+            o.lifting = HalfWorked.lifting(mc.player);
+            o.volumes = o.one && o.lifting ? List.of() : volumes(o.record, o.paths, HOLD_USE);
+        }
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
-        o.lifting = HalfWorked.lifting(mc.player);
         outline(o);
     }
 
