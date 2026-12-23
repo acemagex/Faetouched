@@ -11,7 +11,7 @@ depends_on:
 ---
 # How qualia are shown
 
-For a pack maker reading the lines, and for a mod author drawing them. Every value a thing carries is shown: no quale is hidden. The lines come from one place in Qualia, the formatter, which the item tooltip, Qualia's Jade lines, `/qualia lines` and the script binding all call, so they never disagree.
+For a pack maker reading the lines, and for a mod author drawing them. Every value a thing carries is shown: no quale is hidden. The lines come from one place in Qualia, the formatter, which the item tooltip, Qualia's Jade lines, `/qualia lines` and the script binding all call, and which Heddle hands to every other mod, so they never disagree.
 
 ## A line
 
@@ -58,7 +58,7 @@ Component one = QualiaApi.line(QualiaApi.value(ctx, Carrier.FLUID, purity).orEls
 - `QualiaApi.lines(ctx, carrier)`: every line for the context's carrier of that kind, declared ones first, unknown ones last; empty for a carrier at every default. It reads through the context like every read, on the client from the synced definitions, on the server from the loaded ones.
 - `QualiaApi.line(value)`: one declared value's line (a value at the default gets its line too, since it was asked for).
 - **Each line is an unstyled root with coloured children** (name, separator, value, mark), because Jade strips the colour of a line's root and keeps its children's. Add the lines as they are; do not restyle the root.
-- A suite mod that must not name Qualia (Stint, Effluvia, Hand and Hearth) cannot call this: Heddle has no way to draw qualia yet. One is planned, through the same function, so nothing here will change for callers.
+- **A mod that must not name Qualia** (every suite mod but Qualia) asks Heddle: `HeddleApi.describers().describe(stack, context, flag, player)` gives these lines among those of every other described component (since 0.10.0, [describers](../../heddle/docs/describers.md)). For a bare component map (a fluid stack's) it gives the values of qualia on items and on fluids, since a map does not say which it came from. As in a tooltip, there are no lines outside a world.
 
 ## Colours
 
