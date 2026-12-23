@@ -150,6 +150,45 @@ class SceneFailureTest {
     }
 
     @Test
+    void theModelThatStandsInForAGeckoLibModelIsTriedByItself() {
+        final SceneService.Shown s = put(ONE, prop("tool", "iron"));
+        final boolean[] geo = {true};
+        final SceneService.PropDraw how = new SceneService.PropDraw() {
+            @Override
+            public boolean draw(final PropLine p, final MultiBufferSource to) {
+                (to == frame ? drawn : tried).add(geo[0] ? "geckolib" : "block model");
+                if (!geo[0]) throw new IllegalStateException("the block model");
+                return true;
+            }
+
+            @Override
+            public boolean geo(final PropLine p) {
+                return geo[0];
+            }
+        };
+        s.drawProps(pose, frame, how);
+        assertEquals(List.of("geckolib"), drawn);
+        geo[0] = false;
+        s.drawProps(pose, frame, how);
+        s.drawProps(pose, frame, how);
+        assertEquals(List.of("geckolib", "block model"), tried, "each once");
+        assertEquals(List.of("geckolib"), drawn, "never into the frame's buffers");
+    }
+
+    @Test
+    void eachCauseIsLoggedOnce() {
+        final List<Boolean> first = new ArrayList<>();
+        for (int i = 0; i < 3; i++) first.add(scenes.firstTime("picking", new IllegalStateException("here, " + i)));
+        assertEquals(List.of(true, false, false), first, "one place in the code, whatever it says");
+        assertTrue(scenes.firstTime("picking", new IllegalStateException("another mod's")), "thrown elsewhere");
+        assertTrue(scenes.firstTime("drawing", new IllegalStateException("another part")));
+        final IllegalStateException bare = new IllegalStateException();
+        bare.setStackTrace(new StackTraceElement[0]);
+        assertTrue(scenes.firstTime("picking", bare));
+        assertFalse(scenes.firstTime("picking", bare));
+    }
+
+    @Test
     void aSceneTakenAwayAndPutAnewStartsAfresh() {
         put(ONE, prop("tool", "bad"));
         broken.add("bad");

@@ -52,16 +52,16 @@ Props are lit by the light in front of their face (on an entity, by the entity's
 
 ### When something fails (0.24.1)
 
-A failure stops as little as it can, so mods whose scenes share an ID don't stop each other. Each is logged once.
+A failure stops as little as it can, so mods whose scenes share an ID don't stop each other. The log names each cause once, with the first place it happened.
 
 | What throws | What stops | Until |
 |---|---|---|
-| A prop's model (block, item or own) | That prop's drawing. It can still be picked, and the rest of its scene is drawn and picked as before | It is put with another model, or its scene is removed |
-| A prop's GeckoLib model | That model: its props are drawn with their block models | The game is restarted |
+| A prop's model (block, item or own) | That prop's drawing. It can still be picked, and the rest of its scene is drawn and picked as before | It is put with another model or `GeoRef`, a put leaves it out, or its scene is removed |
+| A prop's GeckoLib model | That model: its props are drawn with their `model` instead. All GeckoLib models, if the installed GeckoLib doesn't fit Heddle | The game is restarted |
 | A drawing, the picking, or your `SceneListener` | The scene at that one target: neither drawn nor picked | It is removed. Putting it again isn't enough |
 | A body of cells | That body | The game is restarted |
 
-A prop is drawn into nothing first, once for each new model. A model that throws halfway would otherwise leave half a corner in the buffer it shares with others, which crashes the game. One that draws well at first and throws like that later still can.
+A prop is drawn into nothing first, once for each model it shows. A model that throws halfway would otherwise leave half a corner in the buffer it shares with others, which crashes the game. One that draws well at first and throws like that later still can.
 
 ## Drawings
 
