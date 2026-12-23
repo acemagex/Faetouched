@@ -1,0 +1,115 @@
+[
+{
+  "id": "rule-order/melt-before-cool",
+  "about": "plain ice and water: the ice melts (R39) before the steam cools (R37)",
+  "seed": 14,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:ice","2 1 2 2 1 2 minecraft:water","2 2 1 2 2 1 minecraft:stone","3 2 2 3 2 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","2 4 2 2 4 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","3 3 2 3 3 2 minecraft:stone","2 3 3 2 3 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","2 0 2 2 0 2 minecraft:stone","2 1 1 2 1 1 minecraft:stone","3 1 2 3 1 2 minecraft:stone","2 1 3 2 1 3 minecraft:stone","1 1 2 1 1 2 minecraft:stone"],"gas":["2 2 2 scalding_steam:8"]}],
+  "palette": {"minecraft:ice":{"tags":["minecraft:ice"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true},"minecraft:water":{"fluid":{"id":"minecraft:water","source":true,"tags":["minecraft:water"],"ownBlock":true},"dimsLight":1,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"ice_melt":1,"cooling":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["ice_melt 2 2 2"],"set":["2 2 2 scalding_steam:7","2 3 2 minecraft:water"],"events":["2 2 2 minecraft:block_activate"]},
+    {"n":4,"updates":1,"fired":["cooling 2 2 2"],"set":["2 2 2 steam:7"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":7,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":3,"gas":{"steam":7},"cells":["2 2 2 steam:7"],"blocks":["2 3 2 minecraft:water"]}
+},
+{
+  "id": "rule-order/argent-15",
+  "about": "argent beside reek, ice and rime: R20 rolls first, a failed roll falls through to R11",
+  "seed": 15,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 2 1 2 2 1 minecraft:ice","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","1 1 2 1 1 2 minecraft:stone","1 2 1 1 2 1 minecraft:stone","1 2 3 1 2 3 minecraft:stone","0 2 2 0 2 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","2 1 1 2 1 1 minecraft:stone","2 2 0 2 2 0 minecraft:stone"],"gas":["2 2 2 argent:8","3 2 2 reek:8","1 2 2 rime:8"]}],
+  "palette": {"faetouched:vermilion":{"fluid":{"id":"faetouched:vermilion","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:ice":{"tags":["minecraft:ice"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"recombination":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["recombination 2 2 2"],"set":["2 2 2 vermilion_condensate:8","3 2 2 reek:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":4,"updates":3,"draws":9},
+    {"n":24,"updates":1,"set":["2 2 2 faetouched:vermilion"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":25,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":16,"gas":{"reek":6,"rime":8},"cells":["1 2 2 rime:8","3 2 2 reek:6"],"blocks":["2 2 2 faetouched:vermilion"]}
+},
+{
+  "id": "rule-order/argent-16",
+  "about": "argent beside reek, ice and rime: R20 rolls first, a failed roll falls through to R11",
+  "seed": 16,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 2 1 2 2 1 minecraft:ice","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","1 1 2 1 1 2 minecraft:stone","1 2 1 1 2 1 minecraft:stone","1 2 3 1 2 3 minecraft:stone","0 2 2 0 2 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","2 1 1 2 1 1 minecraft:stone","2 2 0 2 2 0 minecraft:stone"],"gas":["2 2 2 argent:8","3 2 2 reek:8","1 2 2 rime:8"]}],
+  "palette": {"faetouched:quicksilver":{"fluid":{"id":"faetouched:quicksilver","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:ice":{"tags":["minecraft:ice"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"quicksilver_ice":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["quicksilver_ice 2 2 2"],"set":["2 2 2 quicksilver_condensate:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":4,"updates":3,"draws":9},
+    {"n":24,"updates":1,"set":["2 2 2 faetouched:quicksilver"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":25,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":16,"gas":{"reek":8,"rime":8},"cells":["1 2 2 rime:8","3 2 2 reek:8"],"blocks":["2 2 2 faetouched:quicksilver"]}
+},
+{
+  "id": "rule-order/argent-17",
+  "about": "argent beside reek, ice and rime: R20 rolls first, a failed roll falls through to R11",
+  "seed": 17,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 2 1 2 2 1 minecraft:ice","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone","1 3 2 1 3 2 minecraft:stone","1 1 2 1 1 2 minecraft:stone","1 2 1 1 2 1 minecraft:stone","1 2 3 1 2 3 minecraft:stone","0 2 2 0 2 2 minecraft:stone","2 3 1 2 3 1 minecraft:stone","2 1 1 2 1 1 minecraft:stone","2 2 0 2 2 0 minecraft:stone"],"gas":["2 2 2 argent:8","3 2 2 reek:8","1 2 2 rime:8"]}],
+  "palette": {"faetouched:quicksilver":{"fluid":{"id":"faetouched:quicksilver","source":true,"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:ice":{"tags":["minecraft:ice"],"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"quicksilver_ice":1},
+  "record": [
+    {"n":1,"updates":1,"draws":1,"fired":["quicksilver_ice 2 2 2"],"set":["2 2 2 quicksilver_condensate:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":4,"updates":3,"draws":9},
+    {"n":24,"updates":1,"set":["2 2 2 faetouched:quicksilver"],"events":["2 2 2 minecraft:fluid_place"]},
+    {"n":25,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":25,"queued":0,"draws":16,"gas":{"reek":8,"rime":8},"cells":["1 2 2 rime:8","3 2 2 reek:8"],"blocks":["2 2 2 faetouched:quicksilver"]}
+},
+{
+  "id": "rule-order/condensate",
+  "about": "condensate beside lava and rime: table order picks R28",
+  "seed": 18,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[5,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 2 1 2 2 1 minecraft:lava","2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone","2 3 1 2 3 1 minecraft:stone","2 1 1 2 1 1 minecraft:stone","2 2 0 2 2 0 minecraft:stone","1 2 1 1 2 1 minecraft:stone"],"gas":["2 2 2 condensate:8","3 2 2 rime:8"]}],
+  "palette": {"minecraft:lava":{"fluid":{"id":"minecraft:lava","source":true,"tags":["minecraft:lava"],"ownBlock":true},"dimsLight":15,"blocksMotion":true},"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"flash_boil":5,"frost_condensation":4,"scorching":1,"slow_cooling":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["flash_boil 2 2 2"],"set":["2 2 2 steam:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":4,"updates":2,"draws":3,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 rime:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":10,"updates":1,"fired":["flash_boil 2 2 2"],"set":["2 2 2 steam:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":13,"updates":2,"draws":3,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 rime:4"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":19,"updates":1,"fired":["flash_boil 2 2 2"],"set":["2 2 2 steam:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":22,"updates":2,"draws":3,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 rime:2"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":28,"updates":1,"fired":["flash_boil 2 2 2"],"set":["2 2 2 steam:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":31,"updates":2,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":37,"updates":1,"fired":["flash_boil 2 2 2"],"set":["2 2 2 steam:8"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":40,"updates":1,"draws":4,"set":["2 2 2 steam:7","3 2 2 steam:1"]},
+    {"n":46,"updates":2,"draws":7,"set":["2 2 2 steam:6","3 2 2 steam:2"]},
+    {"n":52,"updates":1,"draws":1,"fired":["scorching 2 2 2"],"set":["2 2 2 scalding_steam:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":58,"updates":2,"draws":7},
+    {"n":68,"updates":1,"draws":4},
+    {"n":78,"updates":1,"draws":4},
+    {"n":88,"updates":1,"draws":4},
+    {"n":98,"updates":1,"draws":4},
+    {"n":108,"updates":1,"draws":4},
+    {"n":118,"updates":1,"draws":4},
+    {"n":128,"updates":1,"draws":4},
+    {"n":138,"updates":1,"draws":4},
+    {"n":148,"updates":1,"draws":4},
+    {"n":158,"updates":1,"draws":4},
+    {"n":168,"updates":1,"draws":4},
+    {"n":178,"updates":1,"draws":4},
+    {"n":188,"updates":1,"draws":1,"fired":["slow_cooling 2 2 2"],"set":["2 2 2 steam:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":191,"updates":2,"draws":7,"set":["2 2 2 steam:5","3 2 2 steam:3"]},
+    {"n":197,"updates":1,"draws":4,"set":["2 2 2 steam:4","3 2 2 steam:4"]}
+  ],
+  "end": {"ticks":200,"queued":2,"draws":88,"gas":{"steam":8},"cells":["2 2 2 steam:4","3 2 2 steam:4"],"blocks":[]}
+}
+]

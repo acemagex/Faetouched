@@ -40,6 +40,18 @@
       "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines."
     },
     {
+      "id": "testing-and-open-items",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Gases — Testing & Open Items",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/testing-and-open-items.md",
+      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
+    },
+    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -50,6 +62,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
+    },
+    {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -328,18 +352,6 @@
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
     },
     {
-      "id": "testing-and-open-items",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Gases — Testing & Open Items",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/testing-and-open-items.md",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
-    },
-    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -578,18 +590,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
     },
     {
       "id": "guardians",
