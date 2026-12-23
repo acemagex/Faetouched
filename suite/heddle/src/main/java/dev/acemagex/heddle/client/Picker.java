@@ -430,7 +430,10 @@ final class Picker implements Picks {
         final long now = System.nanoTime();
         final PickSample first = sample(t, 0);
         final int number = ++strokes;
-        if (t.input.mode() == PickMode.HOLD) stroke = new Stroke(number, button, t, first, now);
+        if (t.input.mode() == PickMode.HOLD) {
+            endStroke(PickPhase.CANCEL);   // one held with the other button, if any: two are never open at once
+            stroke = new Stroke(number, button, t, first, now);
+        }
         final PickPhase phase = t.input.mode() == PickMode.HOLD ? PickPhase.PRESS : PickPhase.CLICK;   // a click opens no stroke
         send(t.scene.id, t.scene.scene.target(), t.key, button, phase, number, List.of(first), List.of(t.hit.point()));
     }
