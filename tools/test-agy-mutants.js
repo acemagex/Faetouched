@@ -104,6 +104,9 @@ const mutants = [
   ["agy-guard.js","const SAFE = /^[A-Za-z0-9 ._/\\\\:=+-]+$/;","const SAFE = /^[A-Za-z0-9 ._/\\\\:=+,-]+$/;","leading comma let through"],
   ["agy-guard.js","const script = head === 'node' ? (w[1] || '')","const script = true ? (w[1] || '')","any program may run tools/jar.js or tools/peek.js"],
   ['agy-guard.js', ": readCommandProblem(args.CommandLine || '', unchanged);", ": readCommandProblem(args.CommandLine || '', () => true);", 'read run runs a changed jar.js'],
+  ['agy.js', "if (key.startsWith('meter:') && Array.isArray(lines))", 'if (false)', 'readings in the plugin store missed'],
+  ['agy.js', 'Date.parse(r.at) > Date.parse(best.at)', 'false', 'an older reading wins'],
+  ['agy.js', "  p = p.replace(/^\\uFEFF?---", "  if (false) p = p.replace(/^\\uFEFF?---", 'an agent file\'s header sent as instructions'],
   ['agy.js', '  if (own) lines.push(', '  if (false) lines.push(', 'role prompt not passed'],
   ['agy.js', "  p = p.split('CLAUDE.md').join('AGENTS.md');\n", '', 'role prompt keeps CLAUDE.md'],
   ['agy.js', '  if (write) p = p.replace(', '  if (false) p = p.replace(', 'write run told not to commit'],
@@ -126,7 +129,7 @@ function freshCopy() {
   // agy-live.js: agy.js loads it (B-113); the copy list missed it until B-117, so every run of this check stopped at its baseline.
   for (const n of ['agy-guard.js', 'agy.js', 'agy-live.js', 'agy-guard-run.js', 'ask-claude.js', 'peek.js', 'test-agy.js']) fs.copyFileSync(path.join(repo, 'tools', n), path.join(work, 'tools', n));
   fs.copyFileSync(path.join(repo, '.claude', 'agy-routes.json'), path.join(work, '.claude', 'agy-routes.json'));
-  fs.copyFileSync(path.join(repo, '.claude', 'routing.json'), path.join(work, '.claude', 'routing.json')); // the role prompts (B-056)
+  fs.cpSync(path.join(repo, '.claude', 'agents'), path.join(work, '.claude', 'agents'), { recursive: true }); // the role prompts (B-056)
   // agy.js run refuses a read run without the guard hook's registration (the dry-run test).
   for (const n of ['hooks.json', 'guard-failed.json']) fs.copyFileSync(path.join(repo, '.agents', n), path.join(work, '.agents', n));
 }
