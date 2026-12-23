@@ -16,6 +16,18 @@
       "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
     },
     {
+      "id": "catalog-and-simulation",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Gases — Catalog & Simulation",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
+      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
       "id": "cast-and-plotline",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -26,6 +38,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/cast-and-plotline.md",
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "haft-and-helm",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
     },
     {
       "id": "pack-vision",
@@ -62,6 +86,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "biomes-and-injectors",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Biomes & Lithostitched Injectors",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "dimensions",
@@ -301,7 +337,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/vein-by-ear.md",
-      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes."
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes."
     },
     {
       "id": "deferred-and-compat",
@@ -362,6 +398,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/guardians.md",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
+    },
+    {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -556,18 +604,6 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
-      "id": "catalog-and-simulation",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Gases — Catalog & Simulation",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
-    },
-    {
       "id": "machines-and-gear",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -712,18 +748,6 @@
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
     },
     {
-      "id": "haft-and-helm",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
-    },
-    {
       "id": "textiles",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -758,18 +782,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "leshy-rig-and-ik",
@@ -890,18 +902,6 @@
       "superseded_by": null,
       "path": "knowledge/world/structures/tools-and-rules.md",
       "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
-    },
-    {
-      "id": "biomes-and-injectors",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Biomes & Lithostitched Injectors",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
-      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "fae-glades",

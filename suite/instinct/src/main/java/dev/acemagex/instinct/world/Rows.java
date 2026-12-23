@@ -2,6 +2,7 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.tool.Stories;
 import java.io.IOException;
@@ -78,6 +79,13 @@ final class Rows {
         rows.put("world", this::world);
         rows.put("stroll", this::stroll);
         rows.put("called", this::called);
+        rows.put("straight", this::straight);
+        rows.put("fire", this::fire);
+        rows.put("ahead", this::ahead);
+        rows.put("box", this::box);
+        rows.put("clip", this::clip);
+        rows.put("own", this::own);
+        rows.put("area", this::area);
         rows.put("cost", this::cost);
     }
 
@@ -377,7 +385,7 @@ final class Rows {
             final List<String> goals = new ArrayList<>();
             for (final var g : m[0].goalSelector.getAvailableGoals()) if (g.isRunning()) goals.add(g.getGoal().getClass().getSimpleName());
             for (final var g : m[0].targetSelector.getAvailableGoals()) if (g.isRunning()) goals.add(g.getGoal().getClass().getSimpleName());
-            check(goals.equals(List.of("MindGoal", "Hush")), () -> "these goals run: " + goals);
+            check(goals.equals(List.of("Hush", "MindGoal", "Hush")), () -> "these goals run: " + goals);
             check(m[0].goalSelector.getAvailableGoals().size() > 3, () -> "its own goals are gone, not only still");
             check(minds.of(m[1]) == null, () -> "a tree drives one that thinks with the game's Brain");
             check(minds.of(m[2]) == null, () -> "one without a tree has a mind");
@@ -722,6 +730,149 @@ final class Rows {
             check(cow[0].distanceTo(p[0].player) < 3.2, () -> "it is there, " + cow[0].distanceTo(p[0].player) + " blocks away");
             minds.call(cow[0], null);
         }).when("it to be calm", 10, () -> state(cow[0]).equals("calm"), () -> { });
+    }
+
+    /** Slantwise over open ground it runs in one straight line, at its pace in every tick. */
+    private void straight(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        final Vec3[] ends = new Vec3[2];
+        final double[] seen = {9, 0, 0};
+        s.run(() -> {
+            husk[0] = plot.put(EntityType.HUSK, plot.at(3).add(0, 0, -3.5), m -> { });
+            ends[1] = plot.at(21).add(0, 0, 3); // within the 20 blocks it senses
+            plot.join("slantwise", 21).player.teleportTo(ends[1].x, ends[1].y, ends[1].z);
+        }).when("it to run", 60, () -> state(husk[0]).equals("hunt.chase"), () -> ends[0] = husk[0].position()).after(15, () -> { }).when("it to have run 40 ticks", 60, () -> {
+            final Vec3 way = ends[1].subtract(ends[0]).normalize();
+            final Vec3 at = husk[0].position().subtract(ends[0]);
+            seen[0] = Math.min(seen[0], life(husk[0]).speed);
+            seen[1] = Math.max(seen[1], Math.abs(at.x * way.z - at.z * way.x));
+            return ++seen[2] >= 40;
+        }, () -> {
+            check(seen[0] > 0.19, () -> "it slowed to " + seen[0] + " blocks a tick");
+            check(seen[1] < 0.5, () -> "it left the straight line by " + seen[1] + " blocks");
+            check(life(husk[0]).ahead().equals("open"), () -> "it says of open ground: " + life(husk[0]).ahead());
+        });
+    }
+
+    /** Fire in the straight line is gone round. */
+    private void fire(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        s.run(() -> {
+            for (final BlockPos p : BlockPos.betweenClosed(plot.origin.offset(12, 0, 3), plot.origin.offset(12, 0, 5))) {
+                plot.level.setBlock(p, Blocks.NETHERRACK.defaultBlockState(), 2);
+                plot.level.setBlock(p.above(), Blocks.FIRE.defaultBlockState(), 2);
+            }
+            husk[0] = plot.put(EntityType.HUSK, 4);
+            plot.join("behind the fire", 20);
+        }).when("it to reach them", 300, () -> {
+            check(!husk[0].isOnFire(), () -> "it ran through the fire");
+            return state(husk[0]).equals("hunt.reach");
+        }, () -> { });
+    }
+
+    /** What lies on its way: stairs before it is on them, something to go round, and open ground again. */
+    private void ahead(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        s.run(() -> {
+            for (int i = 0; i < 4; i++) plot.fill(22 + i, LONG - 1, i + 1, i + 1, Blocks.STONE);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 5);
+            p[0] = plot.join("up the stairs", 32);
+            p[0].player.teleportTo(p[0].player.getX(), Y + 5, p[0].player.getZ());
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("it to set out", 20, () -> state(golem[0]).equals("come.open"), () -> { }).when("it to see the stairs", 120, () -> state(golem[0]).equals("come.steep"), () -> {
+            final double x = golem[0].getX() - plot.at(0).x;
+            check(x > 12 && x < 21, () -> "it saw the stairs at " + x);
+        }).when("it to be up", 200, () -> state(golem[0]).equals("there"), () -> {
+            check(golem[0].getY() > Y + 4.9, () -> "it is there, at height " + (golem[0].getY() - Y));
+            minds.call(golem[0], null);
+            place(plot, golem[0], 4);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(10, 1, 0), plot.origin.offset(10, 4, 5))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            // close behind it, or looking the wrong way would read much the same
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(1, 1, 0), plot.origin.offset(1, 4, 5))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            look(plot, p[0], 18);
+        }).after(5, () -> {
+            final double clear = (Double) life(golem[0]).senses.read("clear");
+            check(clear > 3.4 && clear < 5.4, () -> "a wall stands 5.3 blocks ahead, and it reads " + clear);
+            minds.call(golem[0], p[0].player);
+        }).when("it to go round", 20, () -> state(golem[0]).equals("come.round"), () -> { }).when("the way to be open again", 200, () -> state(golem[0]).equals("come.open"), () -> { })
+                .when("it to be there", 200, () -> state(golem[0]).equals("there"), () -> { });
+    }
+
+    /** Its box is its state's, never grown into a block, and under a roof that the box fits it is not walled in. */
+    private void box(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        s.run(() -> {
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 9);
+            plot.join("near", 20); // so that it thinks each tick
+        }).after(5, () -> {
+            check(Math.abs(golem[0].getBoundingBox().getYsize() - 2.7) < 0.01, () -> "it stands " + golem[0].getBoundingBox().getYsize() + " high");
+            minds.tell(golem[0], "low", true);
+        }).after(5, () -> {
+            check(Math.abs(golem[0].getBoundingBox().getYsize() - 1.2) < 0.01, () -> "it crouches " + golem[0].getBoundingBox().getYsize() + " high");
+            plot.fill(6, 12, 3, 3, Blocks.STONE);
+            minds.tell(golem[0], "low", false);
+        }).when("it to be calm", 20, () -> state(golem[0]).equals("calm"), () -> { }).after(30, () -> {
+            check(golem[0].getBoundingBox().getYsize() < 1.3, () -> "it stood up into the roof: " + golem[0].getBoundingBox().getYsize());
+            check(golem[0].getHealth() == golem[0].getMaxHealth(), () -> "it suffocates under a roof that its box fits");
+            golem[0].getData(minds.looks).laid = 0; // as after a reload: how high it was laid is not saved
+        }).after(5, () -> {
+            check(plot.level.noCollision(golem[0], golem[0].getBoundingBox().deflate(0.02)), () -> "loaded under a roof it stands in it: " + golem[0].getBoundingBox().getYsize());
+            plot.fill(6, 12, 3, 3, Blocks.AIR);
+        }).after(5, () -> check(Math.abs(golem[0].getBoundingBox().getYsize() - 2.7) < 0.01, () -> "it stands up again only " + golem[0].getBoundingBox().getYsize() + " high"));
+    }
+
+    /** A clip is told to all who see it, once each time it is played, and is over when its ticks are. */
+    private void clip(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final String[] was = new String[1];
+        s.run(() -> {
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 9);
+            plot.join("watches", 14);
+        }).after(5, () -> {
+            check(InstinctApi.clip(golem[0]).isEmpty(), () -> "it plays " + InstinctApi.clip(golem[0]));
+            minds.tell(golem[0], "wave", true);
+        }).when("it to wave", 10, () -> !InstinctApi.clip(golem[0]).isEmpty(), () -> {
+            was[0] = InstinctApi.clip(golem[0]);
+            final String[] w = was[0].split(" ");
+            check(w.length == 3 && w[2].equals("wave") && Math.abs(Long.parseLong(w[1]) - plot.level.getGameTime()) <= 1, () -> "it is told as " + was[0] + " at " + plot.level.getGameTime());
+        }).after(9, () -> check(InstinctApi.clip(golem[0]).equals(was[0]), () -> "its clip was cut short")).after(6, () -> {
+            check(InstinctApi.clip(golem[0]).isEmpty() && state(golem[0]).equals("calm"), () -> "it does not end: " + InstinctApi.clip(golem[0]) + " in " + state(golem[0]));
+        }).when("it to wave again", 60, () -> !InstinctApi.clip(golem[0]).isEmpty(), () -> check(!InstinctApi.clip(golem[0]).split(" ")[0].equals(was[0].split(" ")[0]), () -> "the second time is told as the first"));
+    }
+
+    /** While its state says so its own goals run, and no longer. */
+    private void own(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final BooleanSupplier greedy = () -> golem[0].goalSelector.getAvailableGoals().stream().anyMatch(g -> g.isRunning() && g.getGoal() instanceof Greedy);
+        s.run(() -> golem[0] = plot.put(EntityType.IRON_GOLEM, 9, g -> g.goalSelector.addGoal(0, new Greedy()))).after(10, () -> {
+            check(!greedy.getAsBoolean(), () -> "its own goal runs beside its mind");
+            minds.tell(golem[0], "free", true);
+        }).when("its own goal to run", 25, greedy, () -> minds.tell(golem[0], "free", false)).when("it to be calm", 25, () -> state(golem[0]).equals("calm"), () -> { }).after(4, () -> check(!greedy.getAsBoolean(), () -> "its own goal runs on"));
+    }
+
+    /** Whoever is outside its area is nobody, near as they are: beyond its edge, or too far below the surface. */
+    private void area(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        s.run(() -> {
+            pig[0] = plot.put(EntityType.PIG, 9);
+            p[0] = plot.join("at the edge", 19);
+        }).after(20, () -> {
+            check(state(pig[0]).equals("calm"), () -> "it sees one 10 blocks off, 2 beyond its area");
+            look(plot, p[0], 15);
+        }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> { })
+                // who is in its area is looked for every ten ticks, so it may know them before it counts them
+                .after(12, () -> check((Double) life(pig[0]).senses.read("empty") < 15, () -> "someone is in it, and it counts " + life(pig[0]).senses.read("empty")))
+                .after(1, () -> plot.fill(14, 16, 10, 10, Blocks.STONE)).when("them to be too deep", 20, () -> state(pig[0]).equals("calm"), () -> plot.fill(14, 16, 10, 10, Blocks.AIR))
+                .when("it to see them again", 20, () -> state(pig[0]).equals("sees"), () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
+                .after(20, () -> check(!state(pig[0]).equals("alone"), () -> "it takes its area for empty at once")).when("it to know that it is alone", 60, () -> state(pig[0]).equals("alone"), () -> { });
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */

@@ -8,7 +8,9 @@ import dev.acemagex.trellis.core.rules.Staking;
 import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.rules.TileState;
 import dev.acemagex.trellis.core.rules.TileState.Top;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -30,6 +33,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * {@code trellis:gardening_tool}: one item, its mode a data component ("the tools are all modes of one gardening tool").
@@ -43,11 +47,38 @@ public final class GardeningTool extends Item {
     public static final TagKey<Block> PLOT_GROUND = TagKey.create(Registries.BLOCK, Trellis.id("plot_ground"));
 
     /** A first click waiting for its second: a staking corner, the brush's first plant, the trowel's plant. */
-    private record Pending(BlockPos pos, long at) {
+    private record Pending(BlockPos pos, ResourceKey<Level> level, boolean corner, long at) {
     }
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
-    private static final long PENDING_TICKS = 60 * 20;
+    private static final int PENDING_TICKS = 60 * 20;
+
+    /** Keeps a first click, and tells its player's game, which draws it. */
+    private static void keep(final ServerPlayer player, final BlockPos pos, final boolean corner) {
+        PENDING.put(player.getUUID(), new Pending(pos, player.level().dimension(), corner, player.level().getGameTime()));
+        PacketDistributor.sendToPlayer(player, new Picked(Optional.of(pos), corner, PENDING_TICKS));
+    }
+
+    /**
+     * The first click this one is the second to: a corner to a corner, a tile to a tile, in one world. Null when there is
+     * none, or it waited too long; whatever waited is forgotten, as its player's game is told.
+     */
+    private static Pending take(final ServerPlayer player, final boolean corner) {
+        final Pending first = PENDING.remove(player.getUUID());
+        if (first == null) return null;
+        PacketDistributor.sendToPlayer(player, Picked.NOTHING);
+        final boolean fits = first.corner == corner && first.level.equals(player.level().dimension()) && player.level().getGameTime() - first.at <= PENDING_TICKS;
+        return fits ? first : null;
+    }
+
+    /** A player left or went to another world: their game forgets the first click by itself. */
+    static void forget(final UUID player) {
+        PENDING.remove(player);
+    }
+
+    static void forgetAll() {
+        PENDING.clear();
+    }
 
     public GardeningTool(final Properties p) {
         super(p);
@@ -112,9 +143,9 @@ public final class GardeningTool extends Item {
             if (seed.isPresent()) return new GardenAct.Plant(t, seed.get().species(), seed.get().bred());
         }
         if (mode == Mode.BRUSH || mode == Mode.TROWEL) {
-            final Pending first = PENDING.remove(player.getUUID());
-            if (first == null || w.level().getGameTime() - first.at > PENDING_TICKS || !w.contains(first.pos)) {
-                PENDING.put(player.getUUID(), new Pending(w.ground(t), w.level().getGameTime()));
+            final Pending first = take(player, false);
+            if (first == null || !w.contains(first.pos)) {
+                keep(player, w.ground(t), false);
                 player.displayClientMessage(Component.translatable("trellis.pick.second"), true);
                 return null;
             }
@@ -126,9 +157,9 @@ public final class GardeningTool extends Item {
 
     /** Staking: two corners of the ground, then the rule (the contract's "Where a plot may be staked"). */
     static void stake(final ServerLevel level, final ServerPlayer player, final BlockPos pos) {
-        final Pending first = PENDING.remove(player.getUUID());
-        if (first == null || level.getGameTime() - first.at > PENDING_TICKS) {
-            PENDING.put(player.getUUID(), new Pending(pos, level.getGameTime()));
+        final Pending first = take(player, true);
+        if (first == null) {
+            keep(player, pos, true);
             player.displayClientMessage(Component.translatable("trellis.stake.first", pos.getX(), pos.getY(), pos.getZ()), false);
             return;
         }
@@ -138,34 +169,43 @@ public final class GardeningTool extends Item {
                 : Component.translatable(why), false);
     }
 
-    /** Null when the rectangle between two ground corners may be staked; otherwise the reason key. */
-    public static String stakeProblem(final ServerLevel level, final BlockPos a, final BlockPos b) {
-        final BlockPos o = new BlockPos(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()));
+    /** Null when the rectangle between two ground corners may be staked; otherwise the reason key. Either side: a client asks it of the blocks it has. */
+    public static String stakeProblem(final Level level, final BlockPos a, final BlockPos b) {
         final int w = Math.abs(a.getX() - b.getX()) + 1;
         final int d = Math.abs(a.getZ() - b.getZ()) + 1;
-        if (w - 2 > 24 || d - 2 > 24 || w - 2 < 4 || d - 2 < 4) return Staking.check(w, d, new Staking.Column[0], a.getY(), b.getY());
-        final Staking.Column[] cols = new Staking.Column[w * d];
-        for (int z = 0; z < d; z++) {
-            for (int x = 0; x < w; x++) {
-                // the column's ground: its highest solid block from two above the corners' level to two below
-                BlockPos g = o.offset(x, 2, z);
-                while (g.getY() > o.getY() - 2 && passable(level, g)) g = g.below();
-                final BlockState ground = level.getBlockState(g);
-                final boolean clear = clear(level, g.above()) && clear(level, g.above(2));
-                cols[z * w + x] = new Staking.Column(ground.is(PLOT_GROUND), g.getY(), clear);
-            }
-        }
+        if (!withinSize(w, d) || w - 2 < 4 || d - 2 < 4) return Staking.check(w, d, new Staking.Column[0], a.getY(), b.getY());
+        final Staking.Column[] cols = grounds(level, a, b).stream().map(g -> new Staking.Column(level.getBlockState(g).is(PLOT_GROUND), g.getY(),
+                clear(level, g.above()) && clear(level, g.above(2)))).toArray(Staking.Column[]::new);
         return Staking.check(w, d, cols, a.getY(), b.getY());
     }
 
+    /** No larger than the largest plot, its edge counted. */
+    public static boolean withinSize(final int width, final int depth) {
+        return width - 2 <= 24 && depth - 2 <= 24;
+    }
+
+    /** Each column's ground between two corners, row by row: its highest solid block from two above the first corner's level to two below. */
+    public static List<BlockPos> grounds(final Level level, final BlockPos a, final BlockPos b) {
+        final BlockPos o = new BlockPos(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()));
+        final List<BlockPos> out = new ArrayList<>();
+        for (int z = 0; z <= Math.abs(a.getZ() - b.getZ()); z++) {
+            for (int x = 0; x <= Math.abs(a.getX() - b.getX()); x++) {
+                BlockPos g = o.offset(x, 2, z);
+                while (g.getY() > o.getY() - 2 && passable(level, g)) g = g.below();
+                out.add(g);
+            }
+        }
+        return out;
+    }
+
     /** Air or replaceable, a fluid included: above the ground, whatever stands there. */
-    private static boolean passable(final ServerLevel level, final BlockPos p) {
+    private static boolean passable(final Level level, final BlockPos p) {
         final BlockState s = level.getBlockState(p);
         return s.isAir() || s.canBeReplaced();
     }
 
     /** What may stand above a plot's ground: air or replaceable, never a fluid (a watery rectangle is refused). */
-    private static boolean clear(final ServerLevel level, final BlockPos p) {
+    private static boolean clear(final Level level, final BlockPos p) {
         return passable(level, p) && level.getBlockState(p).getFluidState().isEmpty();
     }
 

@@ -35,7 +35,7 @@ Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](
 | Mod | Total | Natural Spawns | Structure / Egg / Preset Only | Dimensions with Natural Spawns |
 |---|---:|---:|---:|---|
 | Minecraft | 79 | 52 | 27 | Overworld 44, Nether 9, Twilight 9, End 2 |
-| The Twilight Forest | 59 | 11 | 48 | Twilight 11 (+ 12 Twilight biomes in Overworld) |
+| The Twilight Forest | 59 | 11 | 48 | Twilight 11 (none in the Overworld) |
 | Alex's Caves | 44 | 36 | 8 | Overworld 36 (cave zones) |
 | Easy NPC | 43 | 0 | 43 | — (hand/script placed presets) |
 | Creeper Overhaul | 16 | 16 | 0 | Overworld 16 |
@@ -51,7 +51,7 @@ Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](
 
 - **Creeper variants:** Creeper Overhaul (16) spawns alongside vanilla creepers.
 - **Thinner wildlife:** Without the removed and disabled mods, Overworld wildlife is mostly vanilla, Longwings, and the biome mods' own few.
-- **Twilight Forest migration:** 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops.
+- **Twilight Forest migration:** No Twilight mob spawns in the Overworld yet. The 12 Twilight biomes there (`minecraft/kubejs/data/twilightforest/worldgen/biome/`) have empty spawn lists, so only Longwings' butterflies and moths spawn in them. 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops.
 
 ## Visualizer 3D Extraction Note
 
