@@ -120,7 +120,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
-| `/qualia test row describer\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |

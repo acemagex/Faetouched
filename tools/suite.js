@@ -5,6 +5,9 @@
 //
 //   node tools/suite.js build [--java <path>]    build suite/<mod>/build/libs/<mod>-<version>.jar for every mod
 //   node tools/suite.js check [--java <path>]    build, then enforce the build's rules on the jars (below)
+//   node tools/suite.js check --no-build         the rules on the jars already built (GitHub's build job, after
+//                                                gradlew build -PsourceTree=<suite.js stamp>). Refuses if a jar is
+//                                                missing or its stamp is not suite/'s current one. Needs no JDK
 //   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
 //                                                Every Gradle run of this tool takes one of the machine's build slots
 //                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not
@@ -160,8 +163,8 @@ const SUITE_MODS = [
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Haft and Helm: tools of parts that wear and are mended by hand. Held out of the game until the author tries its test tools.
+  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its test tools first' },
   // Helve: being built, held out of the game until a player can use it.
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: nothing is drawn yet' },
   // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -922,6 +925,22 @@ function build(opts, suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), 
   return { jars, stamp };
 }
 
+// The jars already built, for check --no-build: every one there and built from suite/ as it is now, or none are read.
+function asBuilt(suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), mods = SUITE_MODS) {
+  const refuse = (why) => { throw Object.assign(new Error(`${why}: build with node tools/suite.js build, or gradlew build -PsourceTree=<node tools/suite.js stamp>`), { exit: 2 }); };
+  if (!stamp) refuse('suite/ has no source stamp to compare the jars with');
+  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) }));
+  const bad = [];
+  for (const j of jars) {
+    const name = path.basename(j.file);
+    if (!fs.existsSync(j.file)) { bad.push(`${name} is not built`); continue; }
+    const has = jarStamp(fs.readFileSync(j.file));
+    if (has !== stamp) bad.push(`${name} was built from suite/ tree ${has}, and it is ${stamp} now`);
+  }
+  if (bad.length) refuse(bad.join('; '));
+  return { jars, stamp };
+}
+
 const TEST_WORLD_TESTS = path.join(ROOT, 'minecraft', 'kubejs', 'server_scripts', 'test_world', 'tests');
 // testsDir: the test-world tests rule 8 reads (the mutants pass a copy holding the stand-in's test too, B-179).
 function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUITE_MODS, testsDir = TEST_WORLD_TESTS) {
@@ -986,7 +1005,7 @@ function langProblems(buf, mod) {
 }
 
 function check(opts) {
-  const { jars, stamp } = build(opts);
+  const { jars, stamp } = opts.noBuild ? asBuilt() : build(opts);
   const problems = checkJars(jars, stamp);
   if (problems.length) {
     for (const p of problems) console.error(`suite check: ${p}`);
@@ -1541,6 +1560,7 @@ function parseArgs(argv) {
   };
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
+    else if (argv[i] === '--no-build' && opts.command === 'check') opts.noBuild = true;
     else if (argv[i] === '--bare' && opts.command === 'server') opts.bare = true;
     else if (argv[i] === '--wait' && opts.command === 'server' && i + 1 < argv.length) opts.wait = number(argv[++i], 'wait');
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
@@ -1552,8 +1572,9 @@ function parseArgs(argv) {
       opts[name] = number(argv[++i], name);
     } else throw new Error(`unknown option ${argv[i]}`);
   }
+  if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1577,4 +1598,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
+module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
