@@ -12,6 +12,7 @@ import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.surface.SurfaceMessages;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,7 @@ final class Looking {
     private static final int ASK_EVERY = 5;   // ticks between questions while the player goes on looking
 
     private final ClientSurfaces surfaces;
+    private final BooleanSupplier elsewhere;
     private SurfaceId surface;
     private String part = "";
     private int ticks;
@@ -48,8 +50,10 @@ final class Looking {
     private int turn;                         // clicks so far: an answer to a question from before the last one is out of date
     private int waiting;                      // ticks to wait for the answer to a click before asking again
 
-    Looking(final ClientSurfaces surfaces) {
+    /** @param elsewhere whether the player is busy with something that hangs before all surfaces */
+    Looking(final ClientSurfaces surfaces, final BooleanSupplier elsewhere) {
         this.surfaces = surfaces;
+        this.elsewhere = elsewhere;
     }
 
     boolean at(final SurfaceId id, final String key) {
@@ -155,7 +159,7 @@ final class Looking {
             holdTicks = 0;
             return;
         }
-        final var hover = HeddleClientApi.picks().hovered().filter(h -> h.scene().equals(Helve.SCENE));
+        final var hover = HeddleClientApi.picks().hovered().filter(h -> h.scene().equals(Helve.SCENE) && !elsewhere.getAsBoolean());
         if (hover.isPresent()) turnTo(id(hover.get().target()), hover.get().volume());
         else turnTo(null, "");
         if (pressing && (!mc.options.keyUse.isDown() || mc.screen != null)) letGo();

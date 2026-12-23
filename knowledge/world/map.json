@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 327,
-  "total_kb": 2060.9,
+  "total_kb": 2062.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -614,13 +614,14 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 7212,
-      "kb": 7,
+      "bytes": 7589,
+      "kb": 7.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/gameplay/diegetic-ui/library.md",
-        "suite/helve/docs/surfaces.md"
+        "suite/helve/docs/surfaces.md",
+        "suite/helve/docs/fans.md"
       ],
       "relates_to": [
         "suite/trellis/docs/gameplay.md"
@@ -656,8 +657,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2555,
-      "kb": 2.5,
+      "bytes": 2753,
+      "kb": 2.7,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -675,8 +676,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11094,
-      "kb": 10.8,
+      "bytes": 11169,
+      "kb": 10.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -701,8 +702,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4448,
-      "kb": 4.3,
+      "bytes": 4545,
+      "kb": 4.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -720,8 +721,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 14485,
-      "kb": 14.1,
+      "bytes": 14798,
+      "kb": 14.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2675,8 +2676,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2606,
-      "kb": 2.5,
+      "bytes": 2984,
+      "kb": 2.9,
       "depth": 1,
       "covers": [
         "**/*.ps1",
@@ -2717,8 +2718,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15011,
-      "kb": 14.7,
+      "bytes": 15642,
+      "kb": 15.3,
       "depth": 1,
       "covers": [
         "suite/**",

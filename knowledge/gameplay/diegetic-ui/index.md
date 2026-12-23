@@ -23,6 +23,7 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-22, on the staff station: the author chose "A workshop", one block for each job.
 - 2026-12-22, on the shared parts: the author chose a mod of their own, which needs Heddle, and named it Helve.
 - 2026-12-22, on blocks near each other: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
+- 2026-12-23, after trying the throwaway workshop: "I prefer the workshop words beside the part." and "The text should always render in front." Apart from two drawing bugs: "Everything else works."
 
 The author allowed a throwaway test on 2026-12-22. The real workshop is not built until they have read [the design](plain-words.md).
 
