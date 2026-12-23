@@ -261,9 +261,10 @@ final class StrokeRows {
         if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
         s.press(1);
         s.draw(1, TOP, 0.7);
+        s.report(PickPhase.SAMPLES, 1, PickSample.miss(150));
         return later(s, Stroke.AWAY + 1, () -> {
             s.report(PickPhase.SAMPLES, 1, PickSample.miss(240), s.at(0.65, 250));
-            if (!s.open("line")) return "one slip in a late report ended it: " + RESOLVED;
+            if (!s.open("line")) return "a slip that was over by the end of a late report ended it: " + RESOLVED;
             s.draw(1, 0.65, 0.6);
             s.report(PickPhase.SAMPLES, 1, PickSample.miss(300));
             return later(s, 2, () -> {
@@ -352,6 +353,8 @@ final class StrokeRows {
         t.p.setServerLevel(s.level);
         final String travelled = t.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65);
         if (travelled != null) return "travelled: " + travelled;
+        // done while its player was elsewhere, it waits for a touch to end
+        CarveRows.mark(Stint.engine(), t.p, t.pos, Direction.NORTH);
 
         final Smith u = new Smith(s.level, s.pos, s.row, Blocks.POLISHED_TUFF);
         if (!u.open("line")) return "its trace is not open a third time: " + CarveRows.lastStart;
@@ -365,8 +368,8 @@ final class StrokeRows {
     }
 
     /**
-     * A server that stops in the middle of a stroke tells no step: read back, the stroke ends as left, when its player takes the
-     * stint up again, or when its time runs out with nobody there. A touch while it is drawn is no such thing.
+     * A server that stops in the middle of a stroke tells no step: read back, the stroke ends as left, when its player or another
+     * takes the stint up, or when its time runs out with nobody there. A touch while it is drawn is no such thing.
      */
     private static String restart(final Smith s) {
         if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
@@ -380,6 +383,15 @@ final class StrokeRows {
         final String taken = s.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65);
         if (taken != null) return "taken up again: " + taken;
 
+        final Smith u = new Smith(s.level, s.pos.above(2), s.row, Blocks.POLISHED_TUFF);
+        if (!u.open("line")) return "the trace beside it is not open: " + CarveRows.lastStart;
+        u.press(1);
+        u.draw(1, TOP, 0.55);
+        Stint.restartForTest();
+        u.enter();
+        final String another = u.ended(StrokeEnd.LEFT, StepReason.PASSED, 0.4, 0.65, false);
+        if (another != null) return "taken up by another: " + another;
+
         final Smith t = new Smith(s.level, s.pos, s.row, Blocks.POLISHED_TUFF);
         if (!t.open("line")) return "its trace is not open again: " + CarveRows.lastStart;
         t.press(1);
@@ -392,7 +404,10 @@ final class StrokeRows {
         return CarveRows.GOING_ON;
     }
 
-    /** The press ends the time to begin it; and the next step, touched twice, ends a stroke under way as interrupted. */
+    /**
+     * The press ends the time to begin it; the next step, touched twice, ends a stroke under way as interrupted, and so does the
+     * sequence's clock. A clock that runs out on one a restart cut off ends it as left.
+     */
     private static String endedByTheNext(final Smith s) {
         if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
         s.press(1);
@@ -404,7 +419,27 @@ final class StrokeRows {
             if (s.done("go")) return "one touch of the next step ended it unasked: " + RESOLVED;
             Stint.takeRefusalForTest(s.p.getScoreboardName());
             if (!s.done("go")) return "the next step did not end it: " + s.step("line");
-            return s.ended(StrokeEnd.INTERRUPTED, StepReason.PASSED, 0.4, 0.65);
+            final String touched = s.ended(StrokeEnd.INTERRUPTED, StepReason.PASSED, 0.4, 0.65);
+            if (touched != null) return "by the next step: " + touched;
+            final Smith t = new Smith(s.level, s.pos.above(2), s.row, Blocks.CHISELED_TUFF);
+            if (!t.open("line")) return "the trace beside it is not open: " + CarveRows.lastStart;
+            t.press(1);
+            t.draw(1, TOP, 0.55);
+            CarveRows.once(s.row, () -> !RESOLVED.isEmpty(), () -> {
+                final String clocked = t.ended(StrokeEnd.INTERRUPTED, StepReason.DEADLINE_PASSED, 0.4, 0.65);
+                if (clocked != null) return "by the clock: " + clocked;
+                final Smith u = new Smith(s.level, s.pos.above(4), s.row, Blocks.CHISELED_TUFF);
+                if (!u.open("line")) return "the third trace is not open: " + CarveRows.lastStart;
+                u.press(1);
+                u.draw(1, TOP, 0.55);
+                Stint.restartForTest();
+                CarveRows.once(s.row, () -> !RESOLVED.isEmpty(), () -> {
+                    final String cut = u.ended(StrokeEnd.LEFT, StepReason.DEADLINE_PASSED, 0.4, 0.65, false);
+                    return cut == null ? null : "by the clock after a restart: " + cut;
+                });
+                return CarveRows.GOING_ON;
+            });
+            return CarveRows.GOING_ON;
         });
     }
 

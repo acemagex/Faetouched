@@ -245,7 +245,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     @Override
     public void endNow(final StepContext<Settings, State> ctx) {
         if (ctx.state().stroke().isPresent()) {
-            over(ctx, StrokeEnd.INTERRUPTED);
+            over(ctx, drawing(ctx) ? StrokeEnd.INTERRUPTED : StrokeEnd.LEFT);
             return;
         }
         passSoFar(ctx);
