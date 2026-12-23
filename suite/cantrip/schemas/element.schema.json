@@ -3,12 +3,14 @@
   "title": "Cantrip element file",
   "description": "An element: data/<namespace>/cantrip/element/<path>.json. A kind of damage with its game damage type, its colour and where every creature's resistance to it starts (suite/cantrip/docs/data-formats.md). Cantrip ships the eight under cantrip:; a pack may add more in its own namespace, or override one by the pack order (a later pack's file of the same ID replaces it). Every element needs a Cantrip tag of kind element under the same ID.",
   "type": "object",
-  "required": ["format", "damage_type", "colour", "default_resistance"],
+  "required": ["format", "damage_type", "default_resistance"],
+  "oneOf": [ { "required": ["colour"] }, { "required": ["color"] } ],
   "additionalProperties": false,
   "properties": {
     "format": { "const": 1, "description": "The file format: 1." },
     "damage_type": { "$ref": "#/$defs/id", "description": "The game damage type a hit of this element is dealt as (a datapack damage type: data/<namespace>/damage_type/<path>.json)." },
     "colour": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "The element's colour, #RRGGBB, for tints and the HUD." },
+    "color": { "$ref": "#/properties/colour", "description": "The American spelling." },
     "default_resistance": { "type": "integer", "minimum": -100, "maximum": 100, "description": "A whole percentage every creature's resistance starts from, before its Types, its Species and its statuses add to it. 100 is immunity; a negative number a weakness." }
   },
   "$defs": {

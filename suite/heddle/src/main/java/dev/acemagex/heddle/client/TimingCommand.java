@@ -20,7 +20,7 @@ final class TimingCommand {
     }
 
     void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, "heddletiming", Commands.literal("timing").executes(this::show)
+        dev.acemagex.heddle.command.CommandPaths.under(dispatcher, 0, Commands.literal("timing").executes(this::show)
                 .then(Commands.literal("reset").executes(this::reset)));
     }
 

@@ -15,6 +15,7 @@ concurrency:
 jobs:
   verify:
     name: Verify docs, IDs, lint, schemas & hygiene
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -28,6 +29,7 @@ jobs:
 
   gradle:
     name: Build & test suite + fixes (JDK 21)
+    timeout-minutes: 30 # usually 3 to 4; a slow runner once took 15 for the suite alone and still passed
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

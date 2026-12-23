@@ -48,6 +48,8 @@ modBus.addListener(RegisterHeddleEvent.class, e -> e.activityKind(STRIKE_MODE,
 | `maxDistance(blocks)` | none | Ended when the player is farther than this from the anchor, or in another dimension |
 | `oneAtATime()` | off | Only one activity of this kind per player, whatever its key |
 
+`idleTicks` and `maxDistance` are the kind's usual limits: one activity may have its own (below).
+
 A kind's ID is in your namespace; a second kind under one ID throws. Kinds are fixed after `RegisterHeddleEvent`.
 
 ### Priority bands: a rule for every suite mod
@@ -76,7 +78,8 @@ switch (HeddleApi.activities().begin(player, BeginRequest.of(BURST, knackId).end
 
 - **An end time:** `BeginRequest.endsAt(clock)` ends it by itself, with `EndReason.EXPIRED`, when the player's clock reaches that time: no polling. A paused activity's end time still comes.
 - **An anchor:** `BeginRequest.anchor(new ActivityAnchor(dimension, pos))`, for a session about a place (with `maxDistance`). Since 0.9.0 an anchor may instead follow an entity, `ActivityAnchor.following(entity)` (the distance is to the entity wherever it is in the player's level; an entity not there is as far as another dimension, so the activity ends `TOO_FAR`), or cover an area, `ActivityAnchor.around(dimension, box)` (the distance is to the box, 0 inside, so a long vein or a wide plot keeps its session wherever it is worked).
-- **Ending it yourself:** `activity.end()` (`EndReason.OWNER`). `HeddleApi.activities().get(player, kind, key)` finds a running one.
+- **Its own limits (0.21.0):** `BeginRequest.idleTicks(ticks)` and `BeginRequest.maxDistance(blocks)` stand in for the kind's, for this activity alone (a big tree, a slow craft). They are saved with it.
+- **Ending it yourself:** `activity.end()` (`EndReason.OWNER`). `activity.end("activated_again")` (0.21.0) hands your own word for why to your listener, in `ActivityChange.note()`; Heddle never reads or saves it. `HeddleApi.activities().get(player, kind, key)` finds a running one.
 - **Touching it:** `activity.touch()` resets its idle time-out.
 - **Resuming:** when an activity ends, paused ones resume, highest priority first and then in the order paused, as soon as nothing running claims a name they claim and no higher one that stays paused does. A paused activity of equal or higher priority still holds its claims, so a lower newcomer cannot slip in ahead of it. The time spent paused does not count against an idle time-out.
 
@@ -86,13 +89,13 @@ A handle stays valid until its activity ends or the player logs out, across a re
 
 ```java
 final class StrikeListener implements ActivityListener {
-    @Override public void ended(ActivityChange c) { /* c.reason(): why */ }
+    @Override public void ended(ActivityChange c) { /* c.reason(): why; c.note(): your own word, if you ended it with one */ }
     @Override public void paused(ActivityChange c) { /* c.by(): what outranked it */ }
     @Override public void restored(ActivityChange c) { /* at login, a kind kept through logout */ }
 }
 ```
 
-Every method has an empty default. At login an owner is told, in order: the ends of what does not come back, then `restored` for each kept activity, then any `resumed`. `ActivityChange` carries the player now (a respawn makes a new player object), the activity, what outranked it and why it ended. A listener that throws is logged and the arbiter goes on.
+Every method has an empty default. At login an owner is told, in order: the ends of what does not come back, then `restored` for each kept activity, then any `resumed`. `ActivityChange` carries the player now (a respawn makes a new player object), the activity, what outranked it, why it ended and the owner's note. A listener that throws is logged and the arbiter goes on.
 
 | `EndReason` | When |
 |---|---|
