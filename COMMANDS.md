@@ -8,7 +8,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 
 | Switch | How to turn it on | Gates |
 |---|---|---|
-| Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's `test` branch |
+| Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
 | Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
@@ -220,12 +220,24 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 
 ## Check Effluvia
 
-The Java gas engine being built beside the live one. Its commands need its test switch.
+The Java gas engine being built beside the live one. Its test commands need its test switch.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia data` | What Effluvia read from the data packs, and each file it left out with why. | op 2 |
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
+
+## Anneal: smithing by colour
+
+The forge hearth and the smith's anvil, with one test blade.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/anneal setup` | A hearth and an anvil ahead of you, a hammer and 8 blanks in your pack, and survival mode. | op 2 |
+| `/anneal piece <work> [<degrees>]` | A piece of that work in your pack, at that heat or cold. Example: `/anneal piece anneal:plain_blade 1080` | op 2 |
+| `/anneal look` | What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning. | op 2 |
+| `/annealc look` | The same line as `/anneal look`, worked out by your own game: the two should agree. | client, anyone |
 
 ## Check how creatures stand
 
@@ -293,6 +305,7 @@ The author never types these; the test scripts do.
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
+| `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |

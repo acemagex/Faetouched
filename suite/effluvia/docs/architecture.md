@@ -3,7 +3,7 @@ title: "Effluvia Architecture"
 summary: "The cloud block and its face hiding, the cell interface the engine reads and writes through, wakes, and the saved gas table of each chunk."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/**
 relates_to:
@@ -19,7 +19,8 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | `api/` | `EffluviaApi.cloud(rising, tint, light)`, which makes a cloud block for a pack script to register, and its `CloudLook` |
 | `cloud/` | The block, its face hiding (`CloudFaces`) and the wakes it gives (`Wakes`) |
 | `engine/` | The [engine](engine.md) and `CellAccess`, which it works through: no Minecraft types, so it runs in a plain test |
-| `world/` | `CellAccess` over cloud blocks (`WorldCells`), and the chunk attachment (`GasTable`, `ChunkTables`) |
+| `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
+| `world/` | `CellAccess` over cloud blocks (`WorldCells`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
 | `client/` | The translucent layer and the tint of every registered cloud block |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
 

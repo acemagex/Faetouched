@@ -26,6 +26,14 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.20,)"
+versionRange="[0.21,)"
+ordering="AFTER"
+side="BOTH"
+
+# Stint, which holds the strikes at the anvil as a short stint, one a visit.
+[[dependencies.${mod_id}]]
+modId="stint"
+type="required"
+versionRange="[0.13,)"
 ordering="AFTER"
 side="BOTH"

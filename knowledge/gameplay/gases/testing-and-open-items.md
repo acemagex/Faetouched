@@ -40,7 +40,7 @@ Part of the [Gases](index.md) pack system. Full historical test logs and stub ru
 ## Automated Stub & Mutant Control
 
 - `prototypes/gases/tests/control-par.js <server script> <startup script>` runs the offline stub + mutant control (`542` mutants full run, ~46 min; use `ONLY=<prefix>` while iterating).
-- Runs over `40` mutants open the mouse-only confirmation window (`tools/cpu-gate.js` / `tools/ask-start.ps1`: 14 workers / 4 workers / cancel).
+- Runs over `40` mutants wait their turn for the whole computer (`tools/whole-run.js`, `--wait <min>`) at the full worker count, and nobody has to approve them (the author, 2026-12-23). Exit `3`: nothing ran; `4`: no verdict.
 - **Engine traces:** `node prototypes/gases/traces/record.js --check` replays `432` seeded scenarios (all `40` rules) through the live scripts and compares every tick with the recordings [Effluvia](../suite-roadmap/effluvia.md) is judged against. The live gas scripts stay unchanged while the port runs; format, replay rules and what the traces cannot reach are in `prototypes/gases/traces/README.md`.
 
 ## Remaining In-Game Checks
