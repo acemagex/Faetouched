@@ -11,6 +11,11 @@ Closes #
 - [ ] Tooling / CI (`tools/`, `.github/`)
 - [ ] Art / models / structures (`art/`, `structures/`)
 
+## Docs
+<!-- If this changes behaviour, update a page that describes it in this pull request. If no page needs it,
+     write this line below the comment, with your reason:
+     Docs: none needed, because <reason> -->
+
 ## Verification
 - [ ] `node tools/verify.js` passes
 - [ ] `./suite/gradlew -p suite build` passes (if touching `suite/`)
