@@ -18,7 +18,8 @@ def gasTraces = rootProject.file('../prototypes/gases/traces/data')
 
 test {
     useJUnitPlatform()
-    inputs.dir(gasTraces)
+    // files, not dir: Gradle refuses the task over a missing dir, and the build stops there. This way the test says it.
+    inputs.files(gasTraces)
     systemProperty 'effluvia.traces', gasTraces.path
     testLogging {
         events 'failed'
