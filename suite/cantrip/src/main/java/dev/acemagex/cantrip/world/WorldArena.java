@@ -121,7 +121,7 @@ final class WorldArena implements Arena {
     /** A level fan about the way: each bolt its own instance, and its first step taken now. */
     private void bolts(final Delivery d, final Entity shooter, final Way w, final Consumer<Landing> landed) {
         final Optional<Defs.Spell> spell = d.record().spell().map(Cantrip.definitions().spells()::get);
-        final int by = Shows.shown(world.level, d.record()).isPresent() ? press : 0;          // not one a trigger lets go meanwhile
+        final int by = Shows.shown(world.level, d).isPresent() ? press : 0;                   // not one a trigger, or this one, lets go in turn
         for (int i = 0; i < d.count(); i++) {
             final int index = i;
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
