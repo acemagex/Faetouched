@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 323,
-  "total_kb": 2006.8,
+  "total_kb": 2010,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4540,11 +4540,11 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.4.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3065,
+      "bytes": 3063,
       "kb": 3,
       "depth": 2,
       "covers": [
@@ -7272,8 +7272,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8601,
-      "kb": 8.4,
+      "bytes": 8971,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7291,12 +7291,12 @@
     "suite/trellis/docs/art-and-sound.md": {
       "id": "suite/trellis/docs/art-and-sound.md",
       "title": "Trellis Art & Sound Files",
-      "summary": "The model files a garden is drawn with, by exact path, what is shown while one is missing, where textures go, and what is not asked for yet.",
+      "summary": "Every model, texture and sound file of a garden by exact path, what stands in while one is missing, and what is not asked for yet.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3206,
-      "kb": 3.1,
+      "bytes": 4545,
+      "kb": 4.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/assets/trellis/**",
@@ -7336,8 +7336,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 10726,
-      "kb": 10.5,
+      "bytes": 12162,
+      "kb": 11.9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -7356,12 +7356,12 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.4.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 1580,
-      "kb": 1.5,
+      "bytes": 1600,
+      "kb": 1.6,
       "depth": 3,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -7381,8 +7381,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3203,
-      "kb": 3.1,
+      "bytes": 3337,
+      "kb": 3.3,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",

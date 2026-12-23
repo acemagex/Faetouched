@@ -65,8 +65,8 @@ final class StintHost implements GardenHost {
     }
 
     @Override
-    public void place(final Tile at, final TileState state) {
-        board().world().place(ctx()::place, at, state);
+    public void place(final Tile at, final TileState state, final boolean shown) {
+        board().world().place(ctx()::place, at, state, shown);
     }
 
     @Override
@@ -75,8 +75,8 @@ final class StintHost implements GardenHost {
     }
 
     @Override
-    public void removePest(final UUID pest) {
-        board().world().remove(pest);
+    public void removePest(final UUID pest, final boolean shown) {
+        board().world().remove(pest, shown);
     }
 
     @Override
