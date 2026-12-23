@@ -6,6 +6,7 @@ import dev.acemagex.haftandhelm.mend.LaidTools;
 import dev.acemagex.haftandhelm.wear.FlyingHead;
 import dev.acemagex.haftandhelm.wear.PartWear;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -95,6 +96,7 @@ final class MendRows {
                 Map.entry("laid-kept", joined(MendRows::laidKept)),
                 Map.entry("laid-death", joined(MendRows::laidDeath)),
                 Map.entry("laid-nowhere", joined(MendRows::laidNowhere)),
+                Map.entry("laid-unread", joined(MendRows::laidUnread)),
                 Map.entry("ground", joined(MendRows::ground)),
                 Map.entry("ground-most", joined(MendRows::groundMost)));
     }
@@ -306,6 +308,9 @@ final class MendRows {
         r.want("edge", 25.0, r.wear().part("edge").wear());
         r.want("diamonds left", 3, who.player.getOffhandItem().getCount());
         r.want("still at it", false, who.player.isUsingItem());
+        r.stack.finishUsingItem(r.level, who.player);                                      // as when another mod ends a use early
+        r.want("edge when it is ended for them", 25.0, r.wear().part("edge").wear());
+        r.want("diamonds left then", 3, who.player.getOffhandItem().getCount());
     }
 
     /** Use held on after a mend: no next one begins, though the edge is dull again, and no line is written over the last, until it is let go. */
@@ -326,6 +331,8 @@ final class MendRows {
         r.wearTo("edge", 10);
         uses(r, who);
         r.want("told once it is used anew", List.of("Flint mends nothing on this as it is"), who.told());
+        who.player.tickCount += 4;
+        r.want("left for the other hand after a line", InteractionResult.PASS, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult());
     }
 
     /** A machine uses an item to its end at once, so a mend would take it no time at all. */
@@ -424,10 +431,11 @@ final class MendRows {
         r.stack = who.player.getMainHandItem();
         r.wearTo("edge", 0);
         click(r, who);
-        who.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RED_WOOL));
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
         who.told();
-        click(r, who);
-        r.want("told of one that is keen", List.of("Red Wool mends nothing on this as it is"), who.told());
+        for (int i = 0; i < 3; i++) click(r, who);
+        r.want("told of one that is keen", Collections.nCopies(3, "Shears mends nothing on this as it is"), who.told());
+        r.want("the shears", 0, who.player.getMainHandItem().getDamageValue());
         r.want("begun on it", false, benchData(r).contains("begun"));
     }
 
@@ -704,17 +712,46 @@ final class MendRows {
         r.want("in the pack of the living", 1, who.player.getInventory().countItem(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))));
     }
 
-    /** From a file whose place cannot be read, it comes back to the pack. */
-    @SuppressWarnings("unchecked")
+    /** Two from a file whose places cannot be read: both come back to the pack. */
     private static void laidNowhere(final Rows.Row r, final StandIn who) {
-        final Item pick = BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"));
-        final CompoundTag one = new CompoundTag();
-        one.put("tool", new ItemStack(pick).save(r.level.registryAccess()));
-        final ListTag file = new ListTag();
-        file.add(one);
-        who.player.setData((AttachmentType<LaidTools>) NeoForgeRegistries.ATTACHMENT_TYPES.get(HaftAndHelm.id("laid_tools")), LaidTools.SAVED.read(who.player, file, r.level.registryAccess()));
+        reads(r, who, laidPick(r), laidPick(r));
         who.looks();
-        r.want("in the pack", 1, who.player.getInventory().countItem(pick));
+        r.want("in the pack", 2, who.player.getInventory().countItem(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))));
+    }
+
+    /** One whose component throws as it is read, as another mod's may: it takes no other with it, and stays in the file as it was. */
+    private static void laidUnread(final Rows.Row r, final StandIn who) {
+        final CompoundTag bad = laidPick(r);
+        final ListTag bundle = new ListTag();
+        for (final int most : new int[] {97, 89, 83, 79, 73, 71}) {                        // the game adds their weights up as fractions, which overflow
+            final CompoundTag stone = (CompoundTag) new ItemStack(Items.STONE).save(r.level.registryAccess());
+            final CompoundTag components = new CompoundTag();
+            components.putInt("minecraft:max_stack_size", most);
+            stone.put("components", components);
+            bundle.add(stone);
+        }
+        final CompoundTag components = new CompoundTag();
+        components.put("minecraft:bundle_contents", bundle);
+        bad.getCompound("tool").put("components", components);
+        reads(r, who, bad.copy(), laidPick(r));
+        who.looks();
+        r.want("in the pack", 1, who.player.getInventory().countItem(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))));
+        r.want("in the file", List.of(bad), List.copyOf(laid(who)));
+        forget(who);
+    }
+
+    private static CompoundTag laidPick(final Rows.Row r) {
+        final CompoundTag one = new CompoundTag();
+        one.put("tool", new ItemStack(BuiltInRegistries.ITEM.get(HaftAndHelm.id("test_pick"))).save(r.level.registryAccess()));
+        return one;
+    }
+
+    /** Has them come back from a file that says this of their tools. */
+    @SuppressWarnings("unchecked")
+    private static void reads(final Rows.Row r, final StandIn who, final CompoundTag... laid) {
+        final ListTag file = new ListTag();
+        file.addAll(List.of(laid));
+        who.player.setData((AttachmentType<LaidTools>) NeoForgeRegistries.ATTACHMENT_TYPES.get(HaftAndHelm.id("laid_tools")), LaidTools.SAVED.read(who.player, file, r.level.registryAccess()));
     }
 
     // ---- metal ground away ----

@@ -77,7 +77,7 @@
     },
     {
       "name": "laid-kept",
-      "says": "A tool on a bench is in its owner's own save, through a logout and a death. The dead take nothing up, and one that cannot be saved is not laid down.",
+      "says": "A tool on a bench is in its owner's own save, through a logout and a death. The dead take nothing up, one that cannot be saved is not laid down, and one that cannot be read stays in the file.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java"
     },
     {

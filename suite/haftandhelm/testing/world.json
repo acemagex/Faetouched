@@ -54,6 +54,7 @@
   { "id": "haft-bench-seen", "watches": ["haftandhelm/bench-seen"], "cmd": "haftandhelm test bench-seen", "waitFor": "\\[haftandhelm-test\\] bench-seen ok", "failOn": "\\[haftandhelm-test\\] bench-seen FAIL", "timeoutMin": 2 },
   { "id": "haft-laid-death", "watches": ["haftandhelm/laid-kept"], "cmd": "haftandhelm test laid-death", "waitFor": "\\[haftandhelm-test\\] laid-death ok", "failOn": "\\[haftandhelm-test\\] laid-death FAIL", "timeoutMin": 2 },
   { "id": "haft-laid-nowhere", "watches": ["haftandhelm/bench-gone"], "cmd": "haftandhelm test laid-nowhere", "waitFor": "\\[haftandhelm-test\\] laid-nowhere ok", "failOn": "\\[haftandhelm-test\\] laid-nowhere FAIL", "timeoutMin": 2 },
+  { "id": "haft-laid-unread", "watches": ["haftandhelm/laid-kept"], "cmd": "haftandhelm test laid-unread", "waitFor": "\\[haftandhelm-test\\] laid-unread ok", "failOn": "\\[haftandhelm-test\\] laid-unread FAIL", "timeoutMin": 2 },
   { "id": "haft-bench-kept", "watches": ["haftandhelm/bench-kept"], "cmd": "haftandhelm test bench-kept", "waitFor": "\\[haftandhelm-test\\] bench-kept ok", "failOn": "\\[haftandhelm-test\\] bench-kept FAIL", "timeoutMin": 2 },
   { "id": "haft-ground", "cmd": "haftandhelm test ground", "waitFor": "\\[haftandhelm-test\\] ground ok", "failOn": "\\[haftandhelm-test\\] ground FAIL", "timeoutMin": 2 },
   { "id": "haft-ground-most", "watches": ["haft_part.can_lose"], "cmd": "haftandhelm test ground-most", "waitFor": "\\[haftandhelm-test\\] ground-most ok", "failOn": "\\[haftandhelm-test\\] ground-most FAIL", "timeoutMin": 2 }
