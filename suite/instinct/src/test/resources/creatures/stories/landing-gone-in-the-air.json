@@ -1,0 +1,16 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Awkward case 2, in the air: a block is put in its way, the body leaves the plan, the way says so, and it falls, stands and recovers.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 35, "facts": { "crossing": "leap" }, "expect": "hunt.leap" },
+  { "at": 36, "facts": { "crossing": "none", "stage": "lead" } },
+  { "at": 45, "facts": { "stage": "wind_up" }, "expect": "hunt.leap" },
+  { "at": 63, "facts": { "stage": "air", "airborne": 1 }, "expect": "hunt.leap" },
+  { "at": 68, "facts": { "stage": "none", "airborne": 6 }, "fail": { "cross": "left its plan by 0.4 blocks" }, "expect": "fall" },
+  { "at": 75, "facts": { "airborne": 0, "fell": 0.8 }, "expect": "recover" }
+ ],
+ "end": 90
+}

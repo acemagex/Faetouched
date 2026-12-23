@@ -1,0 +1,16 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Thrown well away: it runs on after them. And when they are gone by then, it recovers.",
+ "steps": [
+  { "at": 10, "facts": { "prey": "player", "gap": 25, "off": 2, "rise": 0, "ahead": "open", "clear_ahead": 32, "going": "under_way", "wall": "812 71 -340" }, "expect": "hunt.walk" },
+  { "at": 19, "expect": "hunt.jog" },
+  { "at": 28, "expect": "hunt.sprint", "holds": { "box": "all_fours", "pace": "sprint" } },
+  { "at": 40, "facts": { "gap": 4.6 }, "expect": "gore" },
+  { "at": 60, "facts": { "gap": 15 } },
+  { "at": 64, "expect": "hunt.sprint" },
+  { "at": 130, "facts": { "gap": 4.6 }, "expect": "gore" },
+  { "at": 140, "facts": { "prey": null, "gap": 999 } },
+  { "at": 154, "expect": "recover" }
+ ],
+ "end": 160
+}

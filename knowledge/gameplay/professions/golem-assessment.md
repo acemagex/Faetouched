@@ -119,4 +119,4 @@ The curio, the hearth, several stations and walking come after stage 5, as a des
 3. **What holds it to its place?** Default: the hearth.
 4. **What does it cost to run?** Default: the hearth's fuel, with no other upkeep.
 5. **May a recording be given or sold to another player?** Default: yes.
-6. **May the first two proof stages start now?** Default: no, until you say so, since you asked for an assessment only.
+**Settled, 2026-12-22:** the first two proof stages (record and replay) may be built once Stint is free, after the vein by ear. Everything past them waits for the author.

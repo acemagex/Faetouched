@@ -87,11 +87,12 @@ interface HoldOwner { boolean stillHeld(ServerLevel level, BlockPos at, String k
 | Smithing, bows | A station that only works while somebody plays needs none of this for a first build |
 | Golems | Nothing yet; rule 2 and the missing `ServerPlayer` keep the door open |
 
+**Settled by the author, 2026-12-22:** anyone may take up half-done work nobody attends.
+
 ## For the author to decide
 
-1. **Half-done work, nobody there:** anyone may take it up (as every stint today; recommended), or only the one who began it, for some time.
-2. **A half-worked piece that is no longer wanted:** break the station to get it back as it stands (recommended for a first build), or a way to call the work off by hand.
-3. **Fuel during work:** hoppers may keep feeding a fire while somebody works at it (recommended), or everything is shut.
+1. **A half-worked piece that is no longer wanted:** break the station to get it back as it stands (recommended for a first build), or a way to call the work off by hand.
+2. **Fuel during work:** hoppers may keep feeding a fire while somebody works at it (recommended), or everything is shut.
 
 ## Not decided here
 
