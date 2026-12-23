@@ -3,13 +3,13 @@ title: "Trellis Data Formats"
 summary: "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/trellis/schemas/**
 depends_on:
   - suite/trellis/docs/architecture.md
 ---
-# Trellis's data files (0.2.1)
+# Trellis's data files (0.4.0)
 
 Six kinds, each under `data/<namespace>/trellis/<kind>/<path>.json`, each with a JSON Schema in `../schemas/` (also in the jar at `META-INF/trellis/schemas/`). Every file says `"format": 1`; unknown keys are refused. `defense_multiplier` is read as `defence_multiplier` (since 0.2.1); a tier that gives both is refused. A file's ID is `<namespace>:<path>`. Times are **seconds of the simulation's time** (it runs only while a holder is present and the plot is loaded), except a tier's `timer`, on the world's clock. See [gameplay.md](gameplay.md) and [tiers-and-balance.md](tiers-and-balance.md) for the rules and tier baselines. The contract's starting data, with the author's third round of answers worked in, ships in the jar as `data/trellis_test/trellis/` (`src/main/resources`): the plain tests read it, and the game reads it only with `-Dtrellis.test=true`, for the test host; beside it `data/trellis_test_quick/trellis/`, five species that grow in a second, for the server rows.
 
@@ -30,11 +30,14 @@ The plot itself is two of Stint's files in the jar: the target `data/trellis/sti
   "fertility": 40,
   "mana": 2,
   "wilt": 45,
-  "model": "dewcap"
+  "model": "dewcap",
+  "produce": "mypack:dewcap_cap"
 }
 ```
 
-No species says whether it is magical: a session marks each plant it bred, from a seed its own pollination gave, and watering never speeds a marked plant; the same species brought to a later plot, or summoned, grows as a standard one (the author, 2026-12-12: "Can we not just have the stint itself apply a "doesn't respond to water acceleration" tag to each crossbreed plant's tile in the game?"). A `magical` key is refused as unknown. A setting for a species that is magical everywhere, his earlier "unless specified", waits until he asks for a case; it would be a key of this file ("magical" plants are any crossbreeds within a session, the author's answer to G21). `produce` names the item its plants drop once the stint is over (not read in 0.1.0).
+No species says whether it is magical: a session marks each plant it bred, from a seed its own pollination gave, and watering never speeds a marked plant; the same species brought to a later plot, or summoned, grows as a standard one (the author, 2026-12-12: "Can we not just have the stint itself apply a "doesn't respond to water acceleration" tag to each crossbreed plant's tile in the game?"). A `magical` key is refused as unknown. A setting for a species that is magical everywhere, his earlier "unless specified", waits until he asks for a case; it would be a key of this file ("magical" plants are any crossbreeds within a session, the author's answer to G21).
+
+`produce` (optional) is the ID of the item a fully grown plant drops beside its seeds when it is harvested by hand after the garden, one a plant. An ID with no namespace refuses the file; one the game has no item for is a load warning, and the plants then leave seeds alone. A species' name is a language line, `trellis.species.<namespace>.<path>`; without one it is called by its path (`mypack:dew_cap`: Dew Cap).
 
 ## The pair table: `trellis/pairs/<path>.json`
 
@@ -80,6 +83,8 @@ All files merge into one table. Refused at load (logged, the pair dropped): a pa
   "model": "creepvine"
 }
 ```
+
+`model` (optional, in every kind that has it) names what it is drawn with: [art-and-sound.md](art-and-sound.md).
 
 ## A tier: `trellis/tier/<path>.json`
 

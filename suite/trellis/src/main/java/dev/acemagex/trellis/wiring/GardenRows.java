@@ -47,6 +47,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -59,7 +60,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -628,6 +633,13 @@ final class GardenRows {
             check(QUICK.stream().allMatch(q -> seeds(a, q) == 0), () -> "seeds came back");
             final BlockState bred = plot.level.getBlockState(plot.at(t.get(2)).above());
             check(bred.getBlock() instanceof TileBlocks.Plant && bred.getValue(TileBlocks.STAGE) == 3, () -> "where the bred plant stood is " + bred);
+            harvests(plot, a, t.get(2), ELDER, 2, Map.of(Items.GLOW_BERRIES, 1));
+            // the seed's tooltip, asked for as the game asks: the winner's says nothing of a lock, the leaver's does
+            check(told(plot, a).equals(ELDER_LINES), () -> "the elder's seed tells one who won it " + told(plot, a));
+            check(told(plot, c).equals(Stream.concat(ELDER_LINES.stream(), Stream.of("trellis.seed.locked")).toList()), () -> "the elder's seed tells one who left " + told(plot, c));
+            final BlockPos young = plot.at(t.get(1)).above();
+            plot.level.setBlock(young, plot.level.getBlockState(young).setValue(TileBlocks.STAGE, 1), 2);
+            harvests(plot, a, t.get(1), QUICK.get(1), 1, Map.of());
             // what the unlock is for: bringing it to another plot
             final List<String> four = List.of(ELDER, QUICK.get(0), QUICK.get(1), QUICK.get(2));
             a.moveTo(next.origin.getX(), Y + 1, next.origin.getZ());
@@ -638,6 +650,31 @@ final class GardenRows {
             begun(next, a, four);
         });
         return true;
+    }
+
+    private static final List<String> ELDER_LINES = List.of("trellis.seed.tier_crossbreed", "trellis.seed.growth", "trellis.seed.water", "trellis.seed.worth", "trellis.seed.produce");
+
+    /** Trellis's own lines in the tooltip of an elder's seed, by key. */
+    private static List<String> told(final Plot plot, final FakePlayer p) {
+        return SeedItem.of(ELDER, 1).getTooltipLines(Item.TooltipContext.of(plot.level), p, TooltipFlag.NORMAL).stream()
+                .map(l -> l.getContents() instanceof TranslatableContents c ? c.getKey() : "").filter(k -> k.startsWith("trellis.seed.")).toList();
+    }
+
+    /** A player breaks an old garden's plant: its seeds, and what its species leaves, lie there. */
+    private static void harvests(final Plot plot, final FakePlayer p, final Tile t, final String species, final int seeds, final Map<Item, Integer> besides) {
+        final BlockPos at = plot.at(t).above();
+        p.moveTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
+        check(p.gameMode.destroyBlock(at), () -> "the plant at " + t + " would not break");
+        int seed = 0;
+        final Map<Item, Integer> other = new HashMap<>();
+        for (final ItemEntity e : plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(2))) {
+            if (species.equals(SeedItem.species(e.getItem()))) seed += e.getItem().getCount();
+            else other.merge(e.getItem().getItem(), e.getItem().getCount(), Integer::sum);
+            e.discard();
+        }
+        final int found = seed;
+        check(found == seeds, () -> "harvesting " + species + " gave " + found + " of its seeds, not " + seeds);
+        check(other.equals(besides), () -> "harvesting " + species + " gave " + other + " beside its seeds, not " + besides);
     }
 
     private static int stage(final Plot plot, final Tile t) {

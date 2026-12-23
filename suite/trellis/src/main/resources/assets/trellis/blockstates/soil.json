@@ -1,7 +1,38 @@
 {
-  "variants": {
-    "": {
-      "model": "trellis:block/soil"
+  "multipart": [
+    {
+      "when": {
+        "edge": "true"
+      },
+      "apply": {
+        "model": "trellis:block/soil_edge"
+      }
+    },
+    {
+      "when": {
+        "edge": "false",
+        "tilled": "false"
+      },
+      "apply": {
+        "model": "trellis:block/soil"
+      }
+    },
+    {
+      "when": {
+        "edge": "false",
+        "tilled": "true"
+      },
+      "apply": {
+        "model": "trellis:block/soil_tilled"
+      }
+    },
+    {
+      "when": {
+        "ring": "true"
+      },
+      "apply": {
+        "model": "trellis:block/soil_ring"
+      }
     }
-  }
+  ]
 }

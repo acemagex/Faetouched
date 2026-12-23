@@ -3,7 +3,7 @@ title: Cast & Branching Plotline
 summary: Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-23
 depends_on:
   - knowledge/gameplay/progression/contracts-and-choices.md
 relates_to:
@@ -32,7 +32,7 @@ Two rival courts follow the vision's candidate framing of the Nether as Unseelie
 | **The Queen** | 4 | Crown | Win the war by outlasting it: medicine, rations, fortifications | Freedom, contract dissolution, and largest factory modules |
 | **The King** | 4 | Crown | Win the war quickly: weapons and war machines | Freedom, contract dissolution, and largest factory modules |
 
-- Many noble payments draw on Twilight Forest materials that lose their dimension source once the Twilight portal closes ([Dimensions](../../world/worldgen/dimensions.md)), making contracts valuable. *(Note: Twilight deer/biomes rebuilt in the Overworld still provide some raw items unless gated.)*
+- Many noble payments draw on Twilight Forest materials that have no source now the Twilight portal is closed ([Dimensions](../../world/worldgen/dimensions.md)), making contracts valuable. *(Note: Twilight deer/biomes rebuilt in the Overworld still provide some raw items unless gated.)*
 - The enemy in the Stage 4 war is **`[OUTLINE: who the war is against]`**; nothing in the choice structure depends on that yet, though closing text will.
 
 ## One-Pattern Choice Wiring

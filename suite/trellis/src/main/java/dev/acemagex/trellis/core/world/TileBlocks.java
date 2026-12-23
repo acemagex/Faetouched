@@ -1,7 +1,11 @@
 package dev.acemagex.trellis.core.world;
 
+import dev.acemagex.trellis.core.rules.Defs.Species;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -200,13 +204,18 @@ public final class TileBlocks {
             if (random.nextInt(5) == 0) level.setBlock(pos, state.setValue(STAGE, state.getValue(STAGE) + 1).setValue(DRY, false), Block.UPDATE_CLIENTS);
         }
 
-        /** Harvested by hand after the stint: its species' seed, one when grown and two at stage 3 (produce waits for the pack's data). */
+        /** Harvested by hand after the stint: one seed of its species; fully grown, two and what its species' data says it leaves. */
         @Override
         protected List<ItemStack> getDrops(final BlockState s, final LootParams.Builder b) {
             if (s.getValue(HELD)) return List.of();
             final BlockEntity be = b.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
             if (!(be instanceof TileEntity t) || t.id().isEmpty()) return List.of();
-            return List.of(SeedItem.of(t.id(), s.getValue(STAGE) == 3 ? 2 : 1));
+            if (s.getValue(STAGE) < 3) return List.of(SeedItem.of(t.id(), 1));
+            final List<ItemStack> out = new ArrayList<>();
+            out.add(SeedItem.of(t.id(), 2));
+            TrellisData.get().species(t.id()).map(Species::produce).map(ResourceLocation::tryParse).flatMap(BuiltInRegistries.ITEM::getOptional)
+                    .ifPresent(item -> out.add(new ItemStack(item)));
+            return out;
         }
     }
 

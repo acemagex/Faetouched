@@ -1,9 +1,9 @@
 ---
 title: "0011 Fae and Fantasy Mobs"
-summary: Source Faerie's mobs from curated Twilight Forest, Mowzie's Mobs, Longwings, Alex's Mobs/Caves, and Zombie Awareness; reject Feywild and Born in Chaos.
+summary: Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in Chaos rejected.
 kind: decision
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 relates_to:
   - knowledge/world/creatures/roster-and-spawns.md
   - knowledge/world/worldgen/dimensions.md
@@ -20,9 +20,9 @@ Faetouched is set in Faerie, yet no installed 1.21.1 NeoForge mod supplies true 
 Curate fae-fitting and mechanically engaging creatures from existing NeoForge 1.21.1 mods (author calls, 2026-10-29 and 2026-11-20), supplemented by custom pack creatures built on EntityJS + GeckoLib:
 
 - **The Twilight Forest (mobs & 12 biomes only):** Close the Twilight dimension and leave bosses unused. Repurpose strong fae fits (`redcap`, `redcap_sapper`, `kobold`, `skeleton_druid`, `wraith`, `hostile_wolf`, `mist_wolf`, `deer`, `raven`) and secondary fauna (`troll`, `tiny_bird`, `boar`, `dwarf_rabbit`, `quest_ram`) via Overworld/Nether/End spawn rules.
-- **Mowzie's Mobs (3 mobs only):** Keep `lantern` (will-o'-the-wisp), `grottol`, and `foliaath`; disable all other mobs and bosses.
 - **Longwings:** Ambient butterflies and moths.
-- **Alex's Mobs, Alex's Caves & Zombie Awareness (addendum 2026-11-20):** Added for mechanically interesting creature interactions and AI depth, to be trimmed for ecological overlap under B-022.
+- **Alex's Caves & Zombie Awareness (addendum 2026-11-20):** Added for mechanically interesting creature interactions and AI depth, to be trimmed for ecological overlap under B-022.
+- **Mods that left (addendum 2026-12-17):** Mowzie's Mobs (kept until then for `lantern`, `grottol`, and `foliaath`), Enderman Overhaul, and Rotten Creatures are removed; Alex's Mobs and Critters and Companions are disabled. The will-o'-the-wisp and grottol roles are open again.
 
 ## Alternatives Rejected
 
@@ -32,7 +32,8 @@ Curate fae-fitting and mechanically engaging creatures from existing NeoForge 1.
 
 ## Consequences
 
-- Deferred B-022 work: author InControl/biome spawn rules for kept Twilight/Mowzie's mobs, close the Twilight portal, trim Alex's Mobs/vanilla overlap, replace Twilight-specific drops, and hide ~290 stranded Twilight items from EMI.
+- The Twilight dimension is closed and its stranded items are hidden from EMI ([The Twilight Forest](../technical/mods/mobs-and-combat/twilightforest.md)).
+- Deferred B-022 work: author InControl/biome spawn rules for kept Twilight mobs and replace Twilight-specific drops.
 - Live roster details and spawn counts live in [Mob Roster & Spawns](../world/creatures/roster-and-spawns.md).
 
 ## Revisit If

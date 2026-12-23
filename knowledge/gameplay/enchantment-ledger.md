@@ -1,9 +1,9 @@
 ---
 title: Enchantment Ledger
-summary: "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet."
-kind: proposal
-status: draft
-updated: 2026-12-22
+summary: "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet."
+kind: spec
+status: active
+updated: 2026-12-23
 date: 2026-12-22
 depends_on:
   - knowledge/gameplay/enchanting-and-mining.md
@@ -15,17 +15,17 @@ relates_to:
 
 # Enchantment Ledger
 
-> **Status: a draft for the author to strike lines from.** Enchanting is still on, and this page doesn't switch it off. Removing it whole is settled ([Enchanting & Mining](enchanting-and-mining.md)); every fate below is a proposal.
+> **Status: accepted whole by the author (2026-12-23).** Enchanting is still on, and this page doesn't switch it off. The switch waits until armour and weapons have their replacements too, and it is asked about again before it happens.
 
 The pack has **112 enchantments**: 42 from the game and 70 from nine mods.
 
-## Decisions for the Author
+## Decisions of the Author
 
-| # | Question | Proposed |
+| # | Question | Decided |
 |---|---|---|
 | 1 | Silk Touch | **A knack**, so a pick is either fast or careful. It needs new code in Knack first |
 | 2 | Fortune and Looting | **Gone.** Extra yield comes from veins and processing |
-| 3 | The 70 modded ones | **All gone.** Alex's Caves loses most, with 51. Strike any you want kept |
+| 3 | The 70 modded ones | **All gone.** Alex's Caves loses most, with 51. |
 | 4 | Gear that is made already enchanted | **Made plain**, like everything else |
 | 5 | Wall jump and double jump | **Stay free for everyone**, as they are now. Only their enchantments go |
 | 6 | Renaming items | **Stays on the anvil** until the mending bench exists |
@@ -41,11 +41,11 @@ The pack has **112 enchantments**: 42 from the game and 70 from nine mods.
 | **Armour and weapon bonuses** | Armour, swords and bows only get weaker | Haft and Helm; typed weapon damage |
 | **Trident and mace abilities** | A trident no longer returns or carries its thrower | Nothing is planned |
 
-**So the switch waits for two things:** a way for survival players to get knacks (already settled), and Silk Touch (proposed here). Whether it also waits for armour and weapons is the author's choice.
+**So the switch waits for three things (the author, 2026-12-23):** a way for survival players to get knacks, a knack for Silk Touch, and replacements for the armour and weapon bonuses. Mending tools comes with the last.
 
 ## The Game's Own 42
 
-| Enchantments | What they do | Proposed fate |
+| Enchantments | What they do | Fate |
 |---|---|---|
 | `silk_touch` | Takes blocks whole | **A knack** (decision 1) |
 | `fortune`, `looting` | More drops | **Gone** (decision 2) |
@@ -65,7 +65,7 @@ The pack has **112 enchantments**: 42 from the game and 70 from nine mods.
 
 ## The 70 from Mods
 
-All are proposed as **gone** (decision 3).
+All are **gone** at the switch (decision 3).
 
 | Mod | Enchantments | Where they come from today |
 |---|---|---|
