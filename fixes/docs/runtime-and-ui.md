@@ -39,9 +39,11 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 
 ## `create_item_rescue` (both sides)
 
-- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`), read by reflection.
-- **Problem:** a rare launch crash, "Trying to access unbound value", seen twice on Java 25: `create:belt_connector` (2026-12-17) and `create:chocolate_bucket` (2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and the item registry does not find one icon's item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is unknown.**
-- **Fix:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. A healthy start logs and changes nothing. Otherwise the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
+- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`, read by reflection), `neoforge 21.1.265`.
+- **Problem:** a rare launch crash, "Trying to access unbound value", seen three times on Java 25: `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (both 2026-12-22). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and one icon's `DeferredHolder` has no item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is unknown.**
+- **Evidence:** at the third crash a check like the one below had just looked up every listed item and missed none. The registry was whole; the item's own `DeferredHolder` came up empty.
+- **Fix, at the crash itself (`HOLDER`):** where a Create holder is about to throw, the registry is asked once more. If it has the entry with a value, the holder gets it, and the log gets a full record (with any other thread in registry or Create code) and one `REPAIRED` warning. If not, it throws as before.
+- **Fix, before it:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. A healthy start logs and changes nothing. Otherwise the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
 
 | State | Repair | Why it is safe |
 |---|---|---|
@@ -51,9 +53,9 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 | Anything else, or a mix | None: the start goes on as without the fix | Unknown state |
 
 - **A repair that fails** once it has begun stops the start, since a world opened without some items would lose them.
-- **Not covered:** a crash with no `create_item_rescue` line before it. The registry was then whole, and the fault lies in the item's `DeferredHolder`: a thread that looked the item up before it was registered could write its empty answer over a good one (from reading `DeferredHolder`, never seen).
+- **What could empty a holder:** another thread that looked the item up before it was registered and wrote its empty answer late, or a fault in Java 25. Neither is shown: a copy of the holder and registry code, loaded fresh 7,489 times on Java 25.0.5, read 210 million values on one thread without a miss.
 - **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
-- **Not needed for the crash: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the second had it on. A stress of about 45 million registry-style keys also lost none, with or without it. Both crashes happened on Java 25.
+- **Not needed for the crash: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the other two had it on. A stress of over 100 million registry-style keys lost none, with or without it.
 - **Proved by:** fault injection on a server with only Create and this mod, on Java 21 ([development.md](development.md), "Fault injection"). Untested: a repaired client start, a repair on Java 25, and a client joining a repaired server.
 - **Remove when:** the cause is found and fixed.
 
