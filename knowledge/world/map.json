@@ -114,8 +114,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 13107,
-      "kb": 12.8,
+      "bytes": 13176,
+      "kb": 12.9,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
