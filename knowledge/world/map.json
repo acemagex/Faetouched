@@ -1428,8 +1428,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7246,
-      "kb": 7.1,
+      "bytes": 7198,
+      "kb": 7,
       "depth": 2,
       "covers": [],
       "depends_on": [

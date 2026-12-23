@@ -1,0 +1,17 @@
+{
+  "fixtures": [
+    {"file":"instinct_tree/bad-format.json","kind":"instinct_tree","path":"$.format","keyword":"const","expect":"a format that is not 1"},
+    {"file":"instinct_tree/bad-state-key.json","kind":"instinct_tree","path":"$.states.a.cooldown","keyword":"additionalProperties","expect":"a key no state has"},
+    {"file":"instinct_tree/bad-unit.json","kind":"instinct_tree","path":"$.numbers.r.unit","keyword":"enum","expect":"a unit that is not one"},
+    {"file":"instinct_tree/bad-door-with-both.json","kind":"instinct_tree","path":"$.states.a.go[0]","keyword":"oneOf","expect":"a door that is both plain and a pick"},
+    {"file":"instinct_body/bad-clip-no-ticks.json","kind":"instinct_body","path":"$.clips.gore","keyword":"required","expect":"a clip with no length"},
+    {"file":"instinct_body/bad-box-one-size.json","kind":"instinct_body","path":"$.boxes.upright","keyword":"minItems","expect":"a box with a width and no height"},
+    {"file":"instinct_body/bad-pace-below-zero.json","kind":"instinct_body","path":"$.paces.walk","keyword":"minimum","expect":"a pace below 0"},
+    {"file":"instinct_declarations/bad-rule-name.json","kind":"instinct_declarations","path":"$.rules[0]","keyword":"pattern","expect":"a rule name with no namespace"},
+    {"file":"instinct_declarations/bad-fact-gives.json","kind":"instinct_declarations","path":"$.facts.moon.gives","keyword":"enum","expect":"a fact that gives no kind there is"},
+    {"file":"instinct_declarations/bad-task-no-ends.json","kind":"instinct_declarations","path":"$.tasks.howl","keyword":"required","expect":"a task that does not say whether it ends"},
+    {"file":"instinct_story/bad-no-steps.json","kind":"instinct_story","path":"$","keyword":"required","expect":"a story with no steps"},
+    {"file":"instinct_story/bad-step-at-zero.json","kind":"instinct_story","path":"$.steps[0].at","keyword":"minimum","expect":"a step before the first tick"},
+    {"file":"instinct_story/bad-step-key.json","kind":"instinct_story","path":"$.steps[0].expects","keyword":"additionalProperties","expect":"a key no step has"}
+  ]
+}

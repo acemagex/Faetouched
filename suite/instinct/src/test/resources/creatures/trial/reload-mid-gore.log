@@ -1,0 +1,21 @@
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 rise=0 off=180 clear_ahead=32 airborne=0 fell=0 depth=0 shore=none hurt_ago=999 health=1 empty_for=0 going=idle ahead=open crossing=none stage=none landed=hands wall=none held=none held_hurt=0 broken=no
+t=1 - -> calm.stand because it begins
+t=10 facts prey=player gap=25 off=2 going=under_way wall=812,71,-340
+t=10 calm.stand -> hunt.walk because has(prey (player)) and not told_calm (no) [calm.go[1]]
+t=19 hunt.walk -> hunt.jog because off (2) < 15 and time_here (9) > 8 [hunt.walk.go[2]]
+t=28 hunt.jog -> hunt.sprint because gap (25) > sprint_beyond (8) and off (2) < 15 and ahead (open) == 'open' and time_here (9) > 8 [hunt.jog.go[3]]
+t=40 facts gap=4.6
+t=40 hunt.sprint -> gore because gap (4.6) <= gore_range (5) and rise (0) < 1.5 and off (2) < 25 [hunt.sprint.go[1]]
+t=44 gore -> calm.stand because the files were loaded again
+t=45 world {"settle":"the files were loaded again"}
+t=45 calm.stand -> hunt.walk because has(prey (player)) and not told_calm (no) [calm.go[1]]
+t=46 facts gap=25
+t=54 hunt.walk -> hunt.jog because off (2) < 15 and time_here (9) > 8 [hunt.walk.go[2]]
+t=63 hunt.jog -> hunt.sprint because gap (25) > sprint_beyond (8) and off (2) < 15 and ahead (open) == 'open' and time_here (9) > 8 [hunt.jog.go[3]]
+t=70 facts gap=4.5
+t=70 hunt.sprint refused gore: gore rests 34 more
+t=72 facts gap=2.4
+t=72 hunt.sprint -> hunt.jog because gap (2.4) < 2.5 [hunt.sprint.go[3]]
+t=73 hunt.jog -> grab.reach because gap (2.4) <= grab_range (3.5) and rise (0) < 2 and off (2) < 30 [hunt.jog.go[1]]
+t=73 end
