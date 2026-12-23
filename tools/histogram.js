@@ -477,29 +477,18 @@ function jsonLines(text) {
   return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('{') && l.endsWith('}'));
 }
 
-// The meters, read the way tools/agy.js reads them: the newest reading in .claude/routing-decisions.jsonl
-// (only its tail is read: the file is over a megabyte) against the overflow line in .claude/agy-routes.json.
-function meterGate(now, routingLog) {
+// The meters, read by tools/agy.js (readingFrom), against the overflow line in .claude/agy-routes.json.
+// sources ({ log, store }) names other files to read, for the tests.
+function meterGate(now, sources) {
   try {
     const root = mainCheckout();
-    const { latestWeekly, overflowGate } = require('./agy.js');
+    const { readingFrom, overflowGate } = require('./agy.js');
     const cfg = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'agy-routes.json'), 'utf8'));
-    const file = routingLog || path.join(root, '.claude', 'routing-decisions.jsonl');
-    let tail = '';
-    if (fs.existsSync(file)) {
-      const fd = fs.openSync(file, 'r');
-      try {
-        const size = fs.fstatSync(fd).size, len = Math.min(size, 262144);
-        const buf = Buffer.alloc(len);
-        fs.readSync(fd, buf, 0, len, size - len);
-        tail = buf.toString('utf8');
-      } finally { fs.closeSync(fd); }
-    }
     // A reading of any age counts (unlike agy.js, where a stale reading means "not overflowing"):
-    // readings come only with routed prompts, so the first session after a break would otherwise
+    // readings come only with a session's turns, so the first session after a break would otherwise
     // run at 97%. A window whose reset time has passed is cleared by overflowGate itself.
     const keepOld = { overflow: Object.assign({}, cfg.overflow, { maxReadingAgeMinutes: Infinity }) };
-    return overflowGate(tail ? latestWeekly(tail) : null, keepOld, new Date(now));
+    return overflowGate(readingFrom(root, sources), keepOld, new Date(now));
   } catch (e) { return { on: false, why: 'meters unread (' + e.message + ')' }; }
 }
 
