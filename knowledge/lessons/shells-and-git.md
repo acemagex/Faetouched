@@ -41,7 +41,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 
 - Robocopy exits 1 (files copied) or 3 (copied, extra files already there) on success, and only 8 or more is a failure: the tools reported two good copies as "failed" (B-046). Read its summary table, or treat `$LASTEXITCODE -lt 8` as success. (2026-11-23)
 - Git Bash `tail` (GNU coreutils 8.32) rejects the legacy `-4` count flag with more than one file (`option used in invalid context -- 4`, exit 1): always write `tail -n 4 a.log b.log` and check each command's own exit line. (2026-12-03)
-- Windows PowerShell 5.1 prints to Node in the console's old code page, which turns a bullet, an arrow, a section sign or a music note into a raw control byte, so `JSON.parse` of its `ConvertTo-Json` fails ("Bad control character in string literal"). A queued `suite.js check` ended so while it listed the Java processes (`listJavaProcesses` in `tools/headless-test.js`): just queue it again. In a new script set `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first. (2026-12-23)
+- Windows PowerShell 5.1 prints to Node in the console's old code page, which turns a bullet, an arrow, a section sign or a music note into a raw control byte, so `JSON.parse` of its `ConvertTo-Json` fails ("Bad control character in string literal"). Three queued runs ended so: the slots list every program's command line (`listProcesses` in `tools/headless-slots.js`), so any session's command holding such a character breaks them, and queueing again failed too. Until the tool sets UTF-8 itself, run `chcp.com 65001` in the same Bash script before the queued command. In a new script set `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first. (2026-12-23)
 
 ## Git
 
