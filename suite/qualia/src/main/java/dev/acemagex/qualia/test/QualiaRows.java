@@ -6,9 +6,16 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.HeldPortion;
+import dev.acemagex.heddle.api.MergeContext;
+import dev.acemagex.heddle.api.MergeKind;
+import dev.acemagex.heddle.api.MergeResult;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.qualia.QualiaCore;
 import dev.acemagex.qualia.api.Carrier;
+import dev.acemagex.qualia.api.GasGrade;
+import dev.acemagex.qualia.api.GasGrades;
+import dev.acemagex.qualia.api.QualiaApi;
 import dev.acemagex.qualia.value.QualiaValues;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -18,8 +25,10 @@ import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +57,7 @@ public final class QualiaRows {
     private static final Logger LOG = LogUtils.getLogger();
     private static final ResourceLocation PURITY = ResourceLocation.fromNamespaceAndPath("qualia_test", "purity");
     private static final ResourceLocation VISCOSITY = ResourceLocation.fromNamespaceAndPath("qualia_test", "viscosity");
+    private static final ResourceLocation SCENT = ResourceLocation.fromNamespaceAndPath("qualia_test", "scent");
     private static final ResourceLocation TOUGHNESS = ResourceLocation.fromNamespaceAndPath("qualia_test", "toughness");
     /** What the test pack's effect file gives at 100. */
     private static final double MOST_DAMAGE = 4;
@@ -74,6 +84,7 @@ public final class QualiaRows {
     public void register(final CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("qualia").then(Commands.literal("test").requires(s -> s.hasPermission(2)).then(Commands.literal("row")
                 .then(Commands.literal("describer").executes(c -> start(c.getSource(), "describer", this::describer)))
+                .then(Commands.literal("gas").executes(c -> start(c.getSource(), "gas", this::gas)))
                 .then(Commands.literal("effect-follows").executes(c -> start(c.getSource(), "effect-follows", this::effect)))
                 .then(Commands.literal("conversion-keeps").executes(c -> start(c.getSource(), "conversion-keeps", this::conversion))))));
     }
@@ -134,6 +145,49 @@ public final class QualiaRows {
             if (!named.test(RuleContext.of(level).item(ingot).build()).passed()) return "the ingot is not pure enough for the rule";
             return null;
         }));
+    }
+
+    /** A gas's qualia go into a tank and out again with their fraction, Heddle mixes that tank, and a rule reads them off the gas. */
+    private void gas() {
+        steps.add(new Step(1, () -> {
+            final GasGrades gas = QualiaApi.gas();
+            final GasGrade pure = gas.with(null, PURITY, new JsonPrimitive(90)).getOrThrow().orElseThrow();
+            final GasGrade scented = gas.with(null, SCENT, new JsonPrimitive(40)).getOrThrow().orElseThrow();
+            final GasGrade cloud = gas.merge(pure, 3, scented, 1);
+            final FluidStack tank = new FluidStack(Fluids.WATER, 1000);
+            core.setWritten(tank, Carrier.FLUID, VISCOSITY, new JsonPrimitive(15)).getOrThrow();
+            final Tag left = gas.intoTank(cloud, tank);
+            final List<String> held = text(core.lines(RuleContext.of(level).fluid(tank).build(), Carrier.FLUID));
+            if (!held.equals(List.of("Purity: 67%"))) return "the tank's lines are " + held;
+            if (gas.fromTank(tank, left) != gas.merge(pure, 3, null, 1)) return "the tank gave back " + gas.fromTank(tank, left) + " of " + cloud;
+            final FluidStack other = new FluidStack(Fluids.WATER, 1000);
+            final Tag none = gas.intoTank(pure, other);
+            if (none != null) return "a whole value left over " + none;
+            final MergeResult both = HeddleApi.mergers().merge(DataComponentMap.EMPTY, MergeContext.of(level, MergeKind.GAS),
+                    List.of(new HeldPortion(tank.getComponentsPatch(), 1000, Map.of(values.get(), left)), new HeldPortion(other.getComponentsPatch(), 1000)));
+            if (!(both instanceof MergeResult.Joined j)) return "two tanks of gas do not mix: " + both;
+            final FluidStack mixed = new FluidStack(Fluids.WATER.builtInRegistryHolder(), 2000, j.patch());
+            if (gas.fromTank(mixed, j.remainders().get(values.get())) != gas.merge(pure, 7, null, 1)) return "67.5 and 90 make " + gas.fromTank(mixed, j.remainders().get(values.get()));
+            gas.intoTank(cloud, FluidStack.EMPTY);
+            gas.forRules(cloud, FluidStack.EMPTY);
+            if (FluidStack.EMPTY.has(values.get())) return "the empty stack that the whole game shares has values";
+            final FluidStack seen = new FluidStack(Fluids.WATER, 1000);
+            gas.forRules(cloud, seen);
+            final RuleContext ctx = RuleContext.of(level).fluid(seen).build();
+            if (!scent("\"carrier\":\"gas\",", 10).test(ctx).passed() || scent("\"carrier\":\"gas\",", 11).test(ctx).passed()) return "a rule on the gas does not read its scent of 10";
+            if (!scent("", 10).test(ctx).passed()) return "with no carrier named, a quale for gas alone is not read off the gas";
+            if (scent("\"carrier\":\"fluid\",", 1).test(ctx).passed()) return "a quale for gas alone is read off a fluid";
+            final double number = HeddleApi.rules(level.registryAccess()).quantity(JsonParser.parseString(
+                    "{\"type\":\"qualia:quale\",\"quale\":\"" + SCENT + "\",\"carrier\":\"gas\"}")).getOrThrow().value(ctx);
+            if (number != 10) return "a quantity on the gas reads its scent as " + number;
+            final int purity = QualiaApi.value(ctx, Carrier.GAS, PURITY).orElseThrow().value();
+            return purity == 67 ? null : "the gas's purity is " + purity;
+        }));
+    }
+
+    private Condition scent(final String carrier, final int least) {
+        return HeddleApi.rules(level.registryAccess()).condition(JsonParser.parseString(
+                "{\"type\":\"qualia:quale_is\",\"quale\":\"" + SCENT + "\"," + carrier + "\"at_least\":" + least + "}")).getOrThrow();
     }
 
     private Condition rule(final String carrier) {
