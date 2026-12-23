@@ -1,0 +1,93 @@
+package dev.acemagex.instinct.world;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+
+/**
+ * What a state holds, kept true in the world: laid on when it begins to hold, and taken off when it no longer does,
+ * however the state ended.
+ */
+final class Aspects {
+    private Aspects() {
+    }
+
+    /** An aspect's hand on the world. */
+    interface Aspect {
+        /** It holds with this value, which was another or none a tick ago. */
+        void hold(Life life, Object value);
+
+        void drop(Life life);
+
+        /** Each tick while it holds. */
+        default void tick(final Life life, final Object value) {
+        }
+    }
+
+    static final ResourceLocation PACE = ResourceLocation.fromNamespaceAndPath("instinct", "pace");
+
+    private static final Map<String, Aspect> KNOWN = new HashMap<>();
+
+    static {
+        KNOWN.put("pace", new Aspect() {
+            @Override
+            public void hold(final Life life, final Object value) {
+                pace(life, life.grown.tree().body.paces.get(String.valueOf(value)));
+            }
+
+            @Override
+            public void drop(final Life life) {
+                final AttributeInstance speed = life.mob.getAttribute(Attributes.MOVEMENT_SPEED);
+                if (speed != null) speed.removeModifier(PACE);
+            }
+        });
+        // the ways allowed are what the way may look for; walking is all it does so far, so nothing is laid on
+        KNOWN.put("ways", new Quiet());
+        KNOWN.put("labels", new Quiet());
+        KNOWN.put("untouchable", new Quiet()); // asked as a blow falls: Minds.onHurt
+        KNOWN.put("heals", new Quiet() {
+            @Override
+            public void tick(final Life life, final Object value) {
+                if (life.mob.getHealth() < life.mob.getMaxHealth()) life.mob.heal((float) (life.number(value, 0) * life.mob.getMaxHealth()));
+            }
+        });
+    }
+
+    /** One that is only looked up while it holds. */
+    private static class Quiet implements Aspect {
+        @Override
+        public void hold(final Life life, final Object value) {
+        }
+
+        @Override
+        public void drop(final Life life) {
+        }
+    }
+
+    static Aspect of(final String name) {
+        return KNOWN.get(name);
+    }
+
+    /** Why the game side cannot hold this yet, or null. */
+    static String cannot(final String name, final Object value) {
+        if (!KNOWN.containsKey(name)) return "\"" + name + "\" cannot be held in the game yet";
+        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!"walk".equals(way)) return "a creature cannot " + way + " in the game yet";
+        return null;
+    }
+
+    /**
+     * Sets its movement speed so that on plain ground it goes so many blocks a tick. A creature's own speed attribute s
+     * pushes it s times s each tick, 0.98 of which arrives, and the ground leaves it 0.546 of its speed: at rest between the
+     * two it goes s * s * 0.98 / 0.454. What slows or speeds a creature (soul sand, a potion) still does.
+     */
+    private static void pace(final Life life, final Double blocks) {
+        final AttributeInstance speed = life.mob.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null || blocks == null || speed.getBaseValue() <= 0) return;
+        final double want = Math.sqrt(blocks * 0.454 / 0.98);
+        speed.addOrUpdateTransientModifier(new AttributeModifier(PACE, want / speed.getBaseValue() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+}

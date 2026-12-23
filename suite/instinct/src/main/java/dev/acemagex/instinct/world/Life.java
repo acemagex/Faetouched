@@ -1,0 +1,372 @@
+package dev.acemagex.instinct.world;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.core.Mind;
+import dev.acemagex.instinct.core.Tree;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * One creature's mind at work in a level: each tick it notes how its body fares, lets the running tasks act, has the mind
+ * think, and keeps true in the world what the state holds. Made as the creature joins a level, gone as it leaves; what lasts
+ * is in {@link Kept}.
+ */
+public final class Life {
+    private static final Logger LOG = LogUtils.getLogger();
+    /** Blocks to the nearest player beyond which it thinks only every {@link #SELDOM} ticks. Placeholders. */
+    static final double FAR = 64;
+    static final int SELDOM = 10;
+    /** So many faults within so many ticks, and it stands still. */
+    private static final int FAULTS = 3;
+    private static final int FAULTS_WITHIN = 1200;
+
+    public final Mob mob;
+    final Kept kept;
+    Trees.Grown grown;
+    Mind mind;
+    final Senses senses;
+    private final Map<Mind.Task, Tasks.Running> running = new LinkedHashMap<>();
+    private Map<String, Object> held = Map.of();
+
+    int age;
+    private int thought;
+    private int looked = -SELDOM;
+    private boolean far;
+
+    // how its body fares
+    int airborne;
+    double fell;
+    double speed;
+    private double top;
+    private Vec3 last;
+    private int hurtAt = -999;
+
+    private final Deque<Integer> faults = new ArrayDeque<>();
+    /** Why it stands still, or null. */
+    @Nullable private String still;
+    @Nullable private GameLog log;
+    private final List<String> said = new ArrayList<>();
+
+    Life(final Mob mob, final Kept kept, final Trees.Grown grown) {
+        this.mob = mob;
+        this.kept = kept;
+        this.grown = grown;
+        this.senses = new Senses(this);
+        if (kept.home == null) kept.home = mob.position();
+        this.last = mob.position();
+        begin(kept.mind != null ? kept.mind : new Mind.Saved(null, Map.of(), Map.of(), Map.of(), mob.getRandom().nextInt(), 0));
+    }
+
+    /** A mind that begins where this was left. */
+    private void begin(final Mind.Saved from) {
+        mind = Mind.load(grown.tree(), from, new Hands(), said::add);
+        mind.readFrom(senses);
+        thought = age - 1;
+    }
+
+    /** What the mind starts and stops. */
+    private final class Hands implements Mind.Host {
+        @Override
+        public void start(final Mind.Task task) {
+            running.put(task, Tasks.begin(Life.this, task.spec));
+        }
+
+        @Override
+        public void stop(final Mind.Task task) {
+            final Tasks.Running r = running.remove(task);
+            if (r != null) r.stop();
+        }
+
+        @Override
+        public void pause(final Mind.Task task) {
+            final Tasks.Running r = running.get(task);
+            if (r != null) r.pause(task.paused());
+        }
+
+        /** In the game a task says itself when it is done. */
+        @Override
+        public boolean timed() {
+            return false;
+        }
+    }
+
+    // ---- a tick ----
+
+    void tick() {
+        final long from = System.nanoTime();
+        age++;
+        try {
+            feel();
+            if (still == null) live();
+        } catch (final RuntimeException | LinkageError ex) {
+            fault(ex);
+        }
+        Cost.add(System.nanoTime() - from);
+    }
+
+    private void feel() {
+        final Vec3 now = mob.position();
+        speed = now.distanceTo(last);
+        last = now;
+        if (mob.onGround() || mob.isPassenger()) {
+            if (airborne > 0) fell = Math.max(0, top - now.y);
+            airborne = 0;
+            top = now.y;
+        } else {
+            if (airborne++ == 0) fell = 0;
+            top = Math.max(top, now.y);
+        }
+    }
+
+    private void live() {
+        final Map<String, String> failed = new LinkedHashMap<>();
+        final List<String> done = new ArrayList<>();
+        for (final Map.Entry<Mind.Task, Tasks.Running> e : List.copyOf(running.entrySet())) {
+            if (e.getKey().ended() != null || e.getKey().paused()) continue;
+            final Tasks.Ended end = e.getValue().tick();
+            if (end == null) continue;
+            if (end.done()) done.add(e.getKey().type());
+            else failed.put(e.getKey().type(), end.why());
+        }
+        for (final Map.Entry<String, Object> h : held.entrySet()) Aspects.of(h.getKey()).tick(this, h.getValue());
+        final int ticks = age - thought;
+        if (failed.isEmpty() && done.isEmpty() && ticks < every()) return;
+        thought = age;
+        final Mind.Tells tells = new Mind.Tells(failed, done, Map.of(), null);
+        mind.tick(ticks, Map.of(), tells);
+        write(tells);
+        hold();
+        Cost.thought();
+    }
+
+    /** How often it thinks: each tick, but seldom while nobody is near, it is in no move and no log needs every tick. */
+    int every() {
+        if (log != null || mind.at() == null) return 1;
+        final Tree tree = grown.tree();
+        for (final String s : mind.line()) if (tree.states.get(s).commits) return 1;
+        for (final Mind.Task k : mind.tasks()) if (k.spec.ends) return 1;
+        if (age - looked >= SELDOM) {
+            looked = age;
+            far = level().players().stream().noneMatch(p -> p.distanceToSqr(mob) < FAR * FAR);
+        }
+        return far ? SELDOM : 1;
+    }
+
+    private void hold() {
+        final Map<String, Object> now = mind.holds();
+        for (final String k : held.keySet()) if (!now.containsKey(k)) Aspects.of(k).drop(this);
+        for (final Map.Entry<String, Object> e : now.entrySet()) if (!e.getValue().equals(held.get(e.getKey()))) Aspects.of(e.getKey()).hold(this, e.getValue());
+        held = now;
+    }
+
+    /** Whether something holds now, and is not "no". */
+    boolean holds(final String aspect) {
+        final Object v = held.get(aspect);
+        return v != null && !Boolean.FALSE.equals(v);
+    }
+
+    // ---- what goes wrong ----
+
+    /** One rule for every fault: it is told with the last changes, and the creature begins again; a third in a minute, and it stands. */
+    private void fault(final Throwable ex) {
+        faults.addLast(age);
+        while (age - faults.peekFirst() > FAULTS_WITHIN) faults.removeFirst();
+        LOG.error("Instinct: {} ({}) went wrong in {} at tick {}; its last changes:\n  {}", mob.getType(), mob.getStringUUID(), mind.at(), mind.t(), String.join("\n  ", mind.recent()), ex);
+        unlog("it went wrong");
+        if (faults.size() < FAULTS) {
+            try {
+                mind.settle("it went wrong: " + ex.getClass().getSimpleName());
+                said.clear();
+                hold();
+                return;
+            } catch (final RuntimeException | LinkageError again) {
+                LOG.error("Instinct: {} ({}) could not begin again", mob.getType(), mob.getStringUUID(), again);
+            }
+        }
+        stand("it went wrong " + faults.size() + " times in a minute, last: " + ex);
+    }
+
+    private void stand(final String why) {
+        still = why;
+        letGo();
+        LOG.error("Instinct: {} ({}) stands still until its files are loaded again: {}", mob.getType(), mob.getStringUUID(), why);
+    }
+
+    /** Every task ends and nothing holds. What a task or an aspect does wrong as it ends stops none of the others. */
+    private void letGo() {
+        for (final Tasks.Running r : List.copyOf(running.values())) quietly(r::stop);
+        running.clear();
+        for (final String k : held.keySet()) quietly(() -> Aspects.of(k).drop(this));
+        held = Map.of();
+        mob.getNavigation().stop();
+    }
+
+    private void quietly(final Runnable what) {
+        try {
+            what.run();
+        } catch (final RuntimeException | LinkageError ex) {
+            LOG.error("Instinct: {} ({}) could not let go of something", mob.getType(), mob.getStringUUID(), ex);
+        }
+    }
+
+    // ---- its beginning and end ----
+
+    /** Its files were loaded again and are not what they were. */
+    void reload(final Trees.Grown next) {
+        unlog("its files were loaded again");
+        final boolean stood = still != null;
+        still = null;
+        faults.clear();
+        try {
+            if (stood) {
+                final Mind.Saved from = save();
+                grown = next;
+                senses.forget();
+                begin(from);
+                return;
+            }
+            grown = next;
+            senses.forget();
+            mind.reload(next.tree(), "its files were loaded again");
+            said.clear();
+            // the same word may mean another pace or box now
+            for (final String k : held.keySet()) Aspects.of(k).drop(this);
+            held = Map.of();
+            hold();
+        } catch (final RuntimeException | LinkageError ex) {
+            fault(ex);
+        }
+    }
+
+    Mind.Saved save() {
+        return mind.save();
+    }
+
+    /** It died, or its files are gone. */
+    void end(final String why) {
+        unlog(why);
+        quietly(() -> mind.end(why));
+        letGo();
+    }
+
+    /** It leaves the level, and may be back: what lasts is kept, and its tasks let go. */
+    void leave() {
+        kept.mind = save();
+        kept.life = null;
+        unlog("it left");
+        letGo();
+    }
+
+    void hurt() {
+        hurtAt = age;
+    }
+
+    int sinceHurt() {
+        return age - hurtAt;
+    }
+
+    // ---- its log ----
+
+    /** Begins a log of its own in the game's logs folder, for {@code tools/instinct.js}. It begins anew where it is, so that the log plays again. */
+    java.nio.file.Path log() throws java.io.IOException {
+        unlog("another log begins");
+        final Mind.Saved from = save();
+        final GameLog next = new GameLog(this, from);
+        letGo();
+        begin(from);
+        said.clear();
+        log = next;
+        return next.folder;
+    }
+
+    boolean unlog(final String why) {
+        if (log == null) return false;
+        log.end(mind.t(), why);
+        log = null;
+        return true;
+    }
+
+    private void write(final Mind.Tells tells) {
+        if (log != null) log.tick(mind, tells, said);
+        said.clear();
+    }
+
+    // ---- for its senses and tasks ----
+
+    ServerLevel level() {
+        return (ServerLevel) mob.level();
+    }
+
+    /** A number setting: a number, a name or a sum; {@code otherwise} when it was left out. */
+    double number(@Nullable final Object setting, final double otherwise) {
+        return setting == null ? otherwise : mind.number(setting);
+    }
+
+    /** Someone by the name the mind keeps them under, while they live in this level. */
+    @Nullable
+    LivingEntity someone(final String name) {
+        final UUID id = Senses.uuid(name);
+        return id != null && level().getEntity(id) instanceof LivingEntity e && e.isAlive() ? e : null;
+    }
+
+    /** Whom a setting names: a fact's or a memory's creature. */
+    @Nullable
+    LivingEntity whom(@Nullable final Object setting) {
+        return setting != null && mind.get(String.valueOf(setting)) instanceof String s ? someone(s) : null;
+    }
+
+    /** Where what a setting names is: a creature or a place; null for nobody and nowhere. */
+    @Nullable
+    Vec3 where(@Nullable final Object setting) {
+        if (setting == null || !(mind.get(String.valueOf(setting)) instanceof String s)) return null;
+        if (!"place".equals(grown.tree().names.get(String.valueOf(setting)).is())) {
+            final LivingEntity e = someone(s);
+            return e == null ? null : e.position();
+        }
+        final String[] at = s.split(",");
+        return at.length == 3 ? new Vec3(Double.parseDouble(at[0]), Double.parseDouble(at[1]), Double.parseDouble(at[2])) : null;
+    }
+
+    /** A place as the mind keeps it, and its log writes it. */
+    static String place(final Vec3 at) {
+        return Math.round(at.x * 100) / 100.0 + "," + Math.round(at.y * 100) / 100.0 + "," + Math.round(at.z * 100) / 100.0;
+    }
+
+    String going() {
+        for (final Tasks.Running r : running.values()) if (r.going() != null) return r.going();
+        return "idle";
+    }
+
+    // ---- for those who look ----
+
+    /** In plain words: its state and since when, what holds, what it does, and its last changes. */
+    public List<String> info() {
+        final List<String> out = new ArrayList<>();
+        out.add(mob.getType().getDescription().getString() + " by " + grown.file());
+        if (still != null) out.add("stands still: " + still);
+        out.add("in " + mind.at() + (mind.at() == null ? "" : " for " + (mind.t() - mind.entered(mind.at())) + " ticks") + ", thinks every " + every() + " tick(s)");
+        out.add("holds " + held + ", does " + mind.tasks().stream().map(Mind.Task::type).toList() + ", going: " + going());
+        final List<String> recent = mind.recent();
+        out.addAll(recent.subList(Math.max(0, recent.size() - 5), recent.size()));
+        return out;
+    }
+
+    public Mind mind() {
+        return mind;
+    }
+
+    public boolean stands() {
+        return still != null;
+    }
+}
