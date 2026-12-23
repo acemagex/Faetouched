@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
-const { train, guardPush, GENERATED, LOCK_NAME } = require('./merge-train.js');
+const { train, guardPush, realRun, GENERATED, LOCK_NAME } = require('./merge-train.js');
 
 // Hundreds of short git processes: the tests are dealt out to a few processes, each with a temp folder of its own.
 const SHARD = process.env.MERGE_TRAIN_SHARD; // "<index>/<count>" inside such a process
@@ -441,6 +441,129 @@ test('stops when something else reached main in the same moment as the merge', a
   w.before = (cmd, args) => { if (cmd === 'gh' && args[1] === 'merge') { commit(other, { 'other.txt': 'o\n' }); git(other, 'push', '-q'); } };
   assert.strictEqual(await w.go(1, 2), 1);
   assert.match(w.text, /STOPPED.*never checked together/);
+});
+// ---------------------------------------------------------------- other sessions' git, GitHub's lag, and odd files
+
+const once = (w, when, answer) => { let n = 0; w.fail = (cmd, args) => (when(cmd, args) && ++n === 1 ? answer : null); return () => n; };
+test('an error right after the merge stops the train and is not reported as success', async () => {
+  const w = pair();
+  let merged = false;
+  w.fail = (cmd, args) => { if (cmd === 'gh' && args[1] === 'merge') merged = true; return merged && args[0] === 'ls-remote' ? { code: 128, out: '', err: 'network down' } : null; };
+  assert.strictEqual(await w.go(1, 2), 1);
+  assert.match(w.text, /Merged: 1[\s\S]*STOPPED.*1 is merged, but the main folder may not be up to date.*network down[\s\S]*Not tried: 2/);
+  const v = pair();
+  merged = false;
+  v.fail = (cmd, args) => { if (cmd === 'gh' && args[1] === 'merge') merged = true; return merged && args.includes('status') ? { code: 128, out: '', err: 'odd' } : null; };
+  assert.strictEqual(await v.go(1), 1, v.text);
+  assert.match(v.text, /STOPPED/);
+});
+test('a fetch that fails for a moment is tried again, and no shared ref is moved while the train runs', async () => {
+  const w = pair();
+  const n = once(w, (cmd, args) => args[0] === 'ls-remote', { code: 128, out: '', err: 'reset' });
+  assert.strictEqual(await w.go(1, 2), 0, w.text);
+  assert.ok(n() > 1);
+  const v = pair();
+  git(v.folder, 'clone', '-q', v.hub, path.join(v.dir, 'other'));
+  commit(path.join(v.dir, 'other'), { 'other.txt': 'o\n' });
+  git(path.join(v.dir, 'other'), 'push', '-q');
+  once(v, (cmd, args) => args[0] === 'fetch', { code: 1, out: '', err: 'cannot lock ref' });
+  assert.strictEqual(await v.go(1), 0, v.text);
+  assert.ok(v.calls.filter((c) => c[1] === 'fetch' && !c.includes('--refmap=')).length === 1, 'only the last fetch, after the merge, moves origin/main');
+  assert.strictEqual(git(v.folder, 'rev-parse', 'origin/main'), v.hubSha('main'));
+});
+test('a lock held for a moment in the main folder is waited out', async () => {
+  const w = pair();
+  once(w, (cmd, args) => args[1] === '--ff-only', { code: 128, out: '', err: "fatal: Unable to create '.git/index.lock': File exists." });
+  assert.strictEqual(await w.go(1, 2), 0, w.text);
+  assert.strictEqual(git(w.folder, 'rev-parse', 'HEAD'), w.hubSha('main'));
+});
+test('a changed .gitignore hides or shows untracked files without stopping the train', async () => {
+  const w = world();
+  write(w.folder, 'logs/latest.log', 'l\n');
+  write(w.folder, 'ignored.txt', 'i\n');
+  w.addPr(1, 'feat/one', { '.gitignore': '/.tasks/\n/logs/\n' });
+  assert.strictEqual(await w.go(1), 0, w.text);
+  assert.ok(fs.existsSync(path.join(w.folder, 'logs/latest.log')));
+});
+test('GitHub shows the merge late: waited for; a moment\'s refusal: tried again', async () => {
+  const w = pair();
+  const real = w.deps.run;
+  let hide = 0;
+  w.deps.run = (cmd, args, cwd) => {
+    const r = real(cmd, args, cwd);
+    if (cmd === 'gh' && args[1] === 'merge' && args[2] === '1') hide = 3;
+    if (cmd === 'gh' && args[1] === 'view' && args[2] === '1' && hide-- > 0) return { ...r, out: JSON.stringify({ ...JSON.parse(r.out), state: 'OPEN', mergeCommit: null }) };
+    return r;
+  };
+  assert.strictEqual(await w.go(1, 2), 0, w.text);
+  const v = pair();
+  once(v, (cmd, args) => cmd === 'gh' && args[1] === 'merge', { code: 1, out: '', err: 'Base branch was modified' });
+  assert.strictEqual(await v.go(1, 2), 0, v.text);
+  assert.match(v.text, /Base branch was modified: once more/);
+});
+test('a merge or push whose answer got lost still counts', async () => {
+  const w = pair();
+  const real = w.deps.run;
+  w.deps.run = (cmd, args, cwd) => { const r = real(cmd, args, cwd); return args[0] === 'push' || (cmd === 'gh' && args[1] === 'merge') ? { code: -1, out: '', err: 'ETIMEDOUT' } : r; };
+  assert.strictEqual(await w.go(1, 2), 0, w.text);
+  assert.deepStrictEqual(w.merges(), [1, 2]);
+});
+test('stops when GitHub took the merge but never shows it', async () => {
+  const w = pair();
+  w.fail = (cmd, args) => (cmd === 'gh' && args[1] === 'merge' ? { code: 0, out: '', err: '' } : null);
+  assert.strictEqual(await w.go(1, 2), 1);
+  assert.match(w.text, /STOPPED.*took the merge of 1 but still shows it as OPEN[\s\S]*Not tried: 2/);
+});
+test('a call to GitHub that never answers is ended', () => {
+  const t0 = Date.now();
+  const r = realRun(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], top, 500);
+  assert.strictEqual(r.code, -1);
+  assert.match(r.err, /ETIMEDOUT/);
+  assert.ok(Date.now() - t0 < 20000);
+});
+test('a worktree that lost its .git file is passed over', async () => {
+  const w = pair();
+  git(w.folder, 'worktree', 'add', '-q', '-b', 'broken', path.join(w.dir, 'broken'));
+  fs.rmSync(path.join(w.dir, 'broken', '.git'));
+  assert.strictEqual(await w.go(1), 0, w.text);
+});
+test('the temporary worktree of a killed train is removed by the next one, and no other folder is', async () => {
+  const w = pair();
+  const temp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'merge-train-')), 'wt');
+  git(w.folder, 'worktree', 'add', '-q', '--detach', temp);
+  const lock = path.join(w.folder, '.git', LOCK_NAME);
+  w.deps.alive = () => false;
+  fs.writeFileSync(lock, JSON.stringify({ pid: 4242, started: 'then', temp }));
+  assert.strictEqual(await w.go(1), 0, w.text);
+  assert.ok(!fs.existsSync(path.dirname(temp)));
+  assert.ok(!git(w.folder, 'worktree', 'list').includes('merge-train-'));
+  fs.writeFileSync(lock, JSON.stringify({ pid: 4242, started: 'then', temp: w.wt('feat/two') }));
+  assert.strictEqual(await w.go(2), 0, w.text);
+  assert.ok(fs.existsSync(w.wt('feat/two')));
+});
+test('set aside: a new folder where the main folder has an ignored file', async () => {
+  const w = world();
+  w.addPr(1, 'feat/one', { '.gitignore': '/.tasks/\n', 'ignored.txt/new.md': 'n\n' });
+  w.addPr(2, 'feat/two', { 'two.txt': '2\n' });
+  write(w.folder, 'ignored.txt', 'the author\'s\n');
+  await setAside(w, /copies in the main folder: ignored\.txt\/new\.md/);
+  assert.strictEqual(fs.readFileSync(path.join(w.folder, 'ignored.txt'), 'utf8'), 'the author\'s\n');
+});
+test('a file name that only changes case merges', async () => {
+  const w = pair();
+  const d = w.wt('feat/one');
+  git(d, 'mv', 'code.txt', 'Code.txt');
+  git(d, 'commit', '-q', '-m', 'case');
+  git(d, 'push', '-q');
+  w.checks.set(w.hubSha('feat/one'), 'success');
+  assert.strictEqual(await w.go(1), 0, w.text);
+});
+test('a worktree at the same commit under an unrelated branch name is pointed out', async () => {
+  const w = pair();
+  git(w.folder, 'worktree', 'add', '-q', '-b', 'claude/follow-up', path.join(w.dir, 'fu'), 'feat/one');
+  write(path.join(w.dir, 'fu'), 'more.txt', 'm\n');
+  assert.strictEqual(await w.go(1), 0, w.text);
+  assert.match(w.text, /note: another branch is at the same commit.*feat\/one: .*fu/);
 });
 test('guardPush refuses every forced, deleting or wide push, and any push to main', () => {
   const sha = 'a'.repeat(40);

@@ -71,9 +71,9 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 
 - **For each one** it merges `main` into the branch in a temporary worktree, rebuilds the four generated files named above, pushes normally, waits for the required checks on that exact commit, merges with the commit pinned, then fast-forwards the main folder and compares its uncommitted files before and after. Allow about 4 to 5 minutes each, so run it in the background. `--wait-minutes <n>` changes the longest wait for checks (30).
 - **Set aside, and the rest go on:** a fork, another author, a draft, a base other than `main`; failed, cancelled or missing checks; a conflict or generator change in any other file (`knowledge/generated/mod-catalog.md` included); a branch whose local worktree has uncommitted changes, an unfinished merge or rebase, or unpushed commits; a branch that contains another open pull request; a change to a file with an uncommitted, untracked or ignored copy in the main folder.
-- **Stops the train:** the main folder leaves `main`, cannot be fast-forwarded, or its uncommitted files change meanwhile; or something else reaches `main` in the same moment.
+- **Stops the train:** the main folder leaves `main`, cannot be fast-forwarded, or its uncommitted files change meanwhile; anything goes wrong between a merge and that check; or something else reaches `main` in the same moment.
 - **Refuses to start:** no list, an unknown option (there is no force or admin), a second copy running, a main folder not on `main` or ahead of GitHub.
-- It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch.
+- It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
 - Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter

@@ -37,7 +37,9 @@ const LOCK_NAME = 'merge-train.lock.json'; // in the git folder all worktrees sh
 const POLL_MS = 15000;
 const START_MS = 5 * 60000; // a required check that has not appeared by then never started
 const SETTLE_TRIES = 8; // polls for GitHub to notice a push or finish working out mergeability
-const ATTEMPTS = 3; // times one branch is brought up to date when main keeps moving
+const CALL_MS = 5 * 60000; // longest wait for one call to GitHub or one generator
+const RETRY_MS = 3000; // before trying again what another session's git got in the way of
+const ATTEMPTS = 3; // times one branch is taken round again when main moves or GitHub refuses the merge
 
 class Refused extends Error {} // the whole run does not start
 class Aside extends Error {} // this pull request only
@@ -61,8 +63,10 @@ function guardPush(args) {
   }
 }
 
-function realRun(cmd, args, cwd) {
-  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true });
+// Only local git work may take as long as it likes: ending that halfway would leave a mess.
+const isLocal = (cmd, args) => cmd === 'git' && !['fetch', 'ls-remote', 'push'].includes(args[0]);
+function realRun(cmd, args, cwd, timeout = CALL_MS) {
+  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true, timeout: isLocal(cmd, args) ? undefined : timeout });
   return { code: r.error ? -1 : r.status, out: r.stdout || '', err: r.error ? r.error.message : r.stderr || '' };
 }
 
@@ -147,15 +151,21 @@ function takeLock(file, deps) {
       throw new Refused('another merge train is starting');
     }
     fs.unlinkSync(moved);
+    if (isOwnTemp(dead.temp)) removeTemp(tools(deps), deps, deps.cwd, dead.temp);
     deps.log(`note: removed the lock of a train that ended without cleaning up (process ${dead.pid}, since ${dead.started})`);
   }
+  const mine = { pid: process.pid, started: new Date(deps.now()).toISOString(), temp: null };
+  const write = (flag) => fs.writeFileSync(file, `${JSON.stringify(mine)}\n`, { flag });
   try {
-    fs.writeFileSync(file, `${JSON.stringify({ pid: process.pid, started: new Date(deps.now()).toISOString() })}\n`, { flag: 'wx' });
+    write('wx');
   } catch (e) {
     if (e.code === 'EEXIST') throw new Refused('another merge train is starting');
     throw e;
   }
-  return () => { try { fs.unlinkSync(file); } catch { /* already gone */ } };
+  return {
+    unlock: () => { try { fs.unlinkSync(file); } catch { /* already gone */ } },
+    noteTemp: (temp) => { mine.temp = temp; write('w'); }, // so that the next train can clear up after a killed one
+  };
 }
 
 // ---------------------------------------------------------------- worktrees and the main folder
@@ -164,7 +174,8 @@ function worktrees(t, cwd) {
   const list = [];
   let cur;
   for (const line of lines(t.git(cwd, 'worktree', 'list', '--porcelain'))) {
-    if (line.startsWith('worktree ')) list.push(cur = { path: line.slice(9), ref: null });
+    if (line.startsWith('worktree ')) list.push(cur = { path: line.slice(9), ref: null, head: null });
+    else if (line.startsWith('HEAD ')) cur.head = line.slice(5);
     else if (line.startsWith('branch ')) cur.ref = line.slice(7);
   }
   return list;
@@ -190,14 +201,18 @@ function localRefs(t, cwd, branch) {
 }
 
 // Sets the pull request aside while a session still has work on its branch that is not pushed.
-// Returns the worktree folders that have the branch checked out.
-function checkSessions(t, cwd, branch, headSha) {
+// Returns the worktree folders that have the branch checked out. A worktree that is at the same commit on a branch
+// with another name, not tracking this one, may be follow-up work or the same work: `same` collects those to name.
+function checkSessions(t, cwd, branch, headSha, same = new Set()) {
   const refs = localRefs(t, cwd, branch);
   const folders = [];
   for (const w of worktrees(t, cwd)) {
-    if (!fs.existsSync(w.path)) continue;
+    if (!fs.existsSync(path.join(w.path, '.git'))) continue; // its folder is gone or emptied
     const busy = unfinished(t, w.path);
-    if (!refs.includes(w.ref) && !(busy && refs.includes(busy.ref))) continue;
+    if (!refs.includes(w.ref) && !(busy && refs.includes(busy.ref))) {
+      if (w.head === headSha && !same.has(w.path)) same.add(w.path);
+      continue;
+    }
     if (busy) throw new Aside(`its worktree is in the middle of a ${busy.what}: ${w.path}`);
     const dirty = t.git(w.path, '--no-optional-locks', 'status', '--porcelain', '-uall');
     if (dirty) throw new Aside(`its worktree has uncommitted changes (${say(lines(dirty).map((l) => l.slice(3)), 3)}): ${w.path}`);
@@ -213,7 +228,7 @@ function checkSessions(t, cwd, branch, headSha) {
 function sha1(file) {
   try { return crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex'); } catch (e) { return e.code; }
 }
-// The main folder's uncommitted files: path -> git's record (staged and committed blobs, modes) plus the content's hash.
+// The main folder's uncommitted files: path -> { record: git's line (staged and committed blobs, modes), hash: of the content }.
 function snapshot(t, folder) {
   const out = new Map();
   const recs = nul(t.git(folder, '--no-optional-locks', 'status', '--porcelain=v2', '-z', '-uall'));
@@ -222,10 +237,19 @@ function snapshot(t, folder) {
     const skip = { 1: 8, 2: 9, u: 10, '?': 1 }[kind];
     if (!skip) continue;
     const p = recs[i].split(' ').slice(skip).join(' ');
-    out.set(p, `${recs[i]} ${sha1(path.join(folder, p))}`);
-    if (kind === '2') { const from = recs[++i]; out.set(from, `renamed ${sha1(path.join(folder, from))}`); }
+    out.set(p, { record: recs[i], hash: sha1(path.join(folder, p)) });
+    if (kind === '2') { const from = recs[++i]; out.set(from, { record: 'renamed', hash: sha1(path.join(folder, from)) }); }
   }
   return out;
+}
+// The files of an earlier snapshot that are not as they were. One that git no longer lists (a changed .gitignore
+// can do that) is judged by its content alone, and files that are only listed now were not there to lose.
+function changedSince(t, folder, before) {
+  const now = snapshot(t, folder);
+  return [...before].filter(([p, was]) => {
+    const is = now.get(p);
+    return is ? is.record !== was.record || is.hash !== was.hash : sha1(path.join(folder, p)) !== was.hash;
+  }).map(([p]) => p);
 }
 
 function assertMainFolder(t, folder, mainSha, Kind) {
@@ -241,24 +265,34 @@ function assertMainFolder(t, folder, mainSha, Kind) {
 function clashes(t, folder, sha) {
   const dirty = new Set([...snapshot(t, folder).keys()].map((p) => p.toLowerCase()));
   const parts = nul(t.git(folder, 'diff', '--name-status', '--no-renames', '-z', 'HEAD', sha));
-  const hits = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    const [status, p] = [parts[i], parts[i + 1]];
-    if (dirty.has(p.toLowerCase()) || (status === 'A' && fs.existsSync(path.join(folder, p)))) hits.push(p);
-  }
-  return hits;
+  const files = [];
+  for (let i = 0; i < parts.length; i += 2) files.push({ status: parts[i], p: parts[i + 1] });
+  const goes = new Set(files.filter((f) => f.status === 'D').map((f) => f.p.toLowerCase())); // also a name that only changes case
+  const isFile = (p) => { try { return !fs.lstatSync(path.join(folder, p)).isDirectory(); } catch { return false; } };
+  const inTheWay = (p) => {
+    if (fs.existsSync(path.join(folder, p)) && !goes.has(p.toLowerCase())) return true;
+    for (let d = path.posix.dirname(p); d !== '.'; d = path.posix.dirname(d)) if (isFile(d) && !goes.has(d.toLowerCase())) return true;
+    return false;
+  };
+  return files.filter((f) => dirty.has(f.p.toLowerCase()) || (f.status === 'A' && inTheWay(f.p))).map((f) => f.p);
 }
 function assertNoClash(t, folder, sha) {
   const hits = clashes(t, folder, sha);
   if (hits.length) throw new Aside(`it changes files that have uncommitted or untracked copies in the main folder: ${say(hits)}`);
 }
 
-function forwardMainFolder(t, folder, sha) {
-  assertMainFolder(t, folder, sha, Stop);
-  const before = snapshot(t, folder);
-  const r = t.gitRaw(folder, 'merge', '--ff-only', sha);
-  const after = snapshot(t, folder);
-  const changed = [...new Set([...before.keys(), ...after.keys()])].filter((p) => before.get(p) !== after.get(p));
+async function forwardMainFolder(t, deps, folder, sha) {
+  let before;
+  let r;
+  for (let i = 0; i < 10; i++) {
+    if (i) await deps.sleep(RETRY_MS);
+    assertMainFolder(t, folder, sha, Stop);
+    before = snapshot(t, folder);
+    r = t.gitRaw(folder, 'merge', '--ff-only', sha);
+    if (r.code === 0 || !/\.lock/.test(r.err)) break; // a lock: another git is busy in the main folder
+  }
+  let changed = changedSince(t, folder, before);
+  if (changed.length) { await deps.sleep(RETRY_MS); changed = changedSince(t, folder, before); } // git status can hiccup on Windows
   if (r.code !== 0) throw new Stop(`the main folder could not be fast-forwarded: ${(r.err || r.out).trim()}`);
   if (changed.length) throw new Stop(`uncommitted files in the main folder changed during the fast-forward (or a program wrote them at that moment): ${say(changed)}`);
   return before.size;
@@ -333,14 +367,24 @@ async function assertNotStacked(t, cwd, n, headSha, mainSha) {
   }
 }
 
-// The newest main and branch on GitHub, by commit. A dry run fetches the objects without moving any ref.
-function fetchTips(t, cwd, branch, dryRun) {
+// The newest main and branch on GitHub, by commit. It fetches the objects without moving any ref (--refmap=), so a
+// session that fetches at the same moment is not in the way. What still fails is tried again.
+async function fetchTips(t, deps, cwd, branch) {
   const refs = [MAIN_REF, ...(branch ? [`refs/heads/${branch}`] : [])];
-  t.git(cwd, 'fetch', '--quiet', '--no-tags', '--no-write-fetch-head', ...(dryRun ? ['--refmap='] : []), 'origin', ...refs);
-  const tips = new Map(lines(t.git(cwd, 'ls-remote', 'origin', ...refs)).map((l) => l.split('\t').reverse()));
-  for (const r of refs) if (!tips.get(r)) throw new Aside(`${r} does not exist on GitHub`);
-  const [mainSha, headSha] = refs.map((r) => tips.get(r));
-  return { mainSha, headSha };
+  let why;
+  for (let i = 0; i < 5; i++) {
+    if (i) await deps.sleep(RETRY_MS);
+    const ls = t.gitRaw(cwd, 'ls-remote', 'origin', ...refs);
+    why = ls;
+    if (ls.code !== 0) continue;
+    const tips = new Map(lines(ls.out).map((l) => l.trim().split('\t').reverse()));
+    for (const r of refs) if (!tips.get(r)) throw new Aside(`${r} does not exist on GitHub`);
+    const shas = refs.map((r) => tips.get(r));
+    const here = () => shas.every((s) => t.gitRaw(cwd, 'cat-file', '-e', `${s}^{commit}`).code === 0);
+    if (!here()) why = t.gitRaw(cwd, 'fetch', '--quiet', '--no-tags', '--no-write-fetch-head', '--refmap=', 'origin', ...refs);
+    if (here()) return { mainSha: shas[0], headSha: shas[1] };
+  }
+  throw new Error(`could not fetch from GitHub: ${(why.err || why.out).trim()}`);
 }
 
 // ---------------------------------------------------------------- one pull request
@@ -365,6 +409,9 @@ function bringUpToDate(t, deps, cwd, branch, headSha, mainSha, temp) {
   return t.git(temp, 'rev-parse', 'HEAD');
 }
 
+// Only a folder that this tool made: the path comes from a lock file.
+const isOwnTemp = (p) => typeof p === 'string' && path.basename(p) === 'wt' && /^merge-train-\w+$/.test(path.basename(path.dirname(p)))
+  && path.resolve(path.dirname(path.dirname(p))) === path.resolve(os.tmpdir());
 function removeTemp(t, deps, cwd, temp) {
   if (!fs.existsSync(temp)) return;
   t.gitRaw(cwd, 'worktree', 'remove', '--force', temp); // this tool's own folder only
@@ -381,7 +428,7 @@ async function settle(t, deps, folder, n, list, sha) {
     assertAllowed(pr, n, list);
     if (pr.headRefOid !== sha) continue;
     // GitHub can still say BEHIND for a while after a push, so main itself decides.
-    if (pr.mergeStateStatus === 'BEHIND' && !t.contains(folder, sha, fetchTips(t, folder, null, false).mainSha)) return 'behind';
+    if (pr.mergeStateStatus === 'BEHIND' && !t.contains(folder, sha, (await fetchTips(t, deps, folder, null)).mainSha)) return 'behind';
     if (['CLEAN', 'UNSTABLE', 'HAS_HOOKS'].includes(pr.mergeStateStatus)) return 'ok';
   }
   if (pr.headRefOid !== sha) throw new Aside(`its branch changed while it was being checked (now ${short(pr.headRefOid)}, checked ${short(sha)})`);
@@ -392,17 +439,21 @@ async function mergeOne(t, deps, ctx, n) {
   const { folder, list, required } = ctx;
   const res = { number: n, title: '', pushed: null, folders: [], merged: false, why: '' };
   ctx.results.push(res);
-  let pr = await viewPr(t, n);
+  const pr = await viewPr(t, n);
   res.title = pr.title;
   assertAllowed(pr, n, list);
   const branch = pr.headRefName;
   deps.log(`== ${n} ${pr.title} (${branch})`);
 
+  const same = new Set();
+  let again = null; // why the last attempt did not end in a merge
   for (let attempt = 1; ; attempt++) {
-    if (attempt > ATTEMPTS) throw new Aside(`${MAIN} moved ${ATTEMPTS} times while its checks ran`);
-    const { mainSha, headSha } = fetchTips(t, folder, branch, false);
+    if (attempt > ATTEMPTS) throw new Aside(`${again} (tried ${ATTEMPTS} times)`);
+    if (again) deps.log(`   ${again}: once more`);
+    const { mainSha, headSha } = await fetchTips(t, deps, folder, branch);
     assertMainFolder(t, folder, mainSha, Stop);
-    res.folders = checkSessions(t, folder, branch, headSha);
+    res.folders = checkSessions(t, folder, branch, headSha, same);
+    noteSame(deps, same, branch);
     await assertNotStacked(t, folder, n, headSha, mainSha);
     let sha = headSha;
     if (!t.contains(folder, headSha, mainSha)) {
@@ -410,15 +461,18 @@ async function mergeOne(t, deps, ctx, n) {
       if (now.state === 'failed' && !now.cancelledOnly) throw new Aside(`a required check already failed on ${short(headSha)}: ${now.text}`);
       const temp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'merge-train-')), 'wt');
       ctx.temp = temp;
+      ctx.lock.noteTemp(temp);
       try {
         sha = bringUpToDate(t, deps, folder, branch, headSha, mainSha, temp);
         assertNoClash(t, folder, sha);
         checkSessions(t, folder, branch, headSha); // again: making the merge took time
         const p = t.gitRaw(temp, 'push', 'origin', `${sha}:refs/heads/${branch}`);
-        if (p.code !== 0) throw new Aside(`the push was refused (did its session push at the same time?): ${p.err.trim()}`);
+        const landed = p.code === 0 || (await fetchTips(t, deps, folder, branch)).headSha === sha; // the answer can get lost
+        if (!landed) throw new Aside(`the push was refused (did its session push at the same time?): ${p.err.trim()}`);
       } finally {
         removeTemp(t, deps, folder, temp);
         ctx.temp = null;
+        ctx.lock.noteTemp(null);
       }
       res.pushed = sha;
       deps.log(`   brought up to date with ${MAIN} ${short(mainSha)} and pushed ${short(sha)}`);
@@ -428,28 +482,60 @@ async function mergeOne(t, deps, ctx, n) {
     }
 
     await waitForChecks(t, deps, required, sha, ctx.waitMs);
-    if ((await settle(t, deps, folder, n, list, sha)) === 'behind') { deps.log(`   ${MAIN} moved: once more`); continue; }
+    if ((await settle(t, deps, folder, n, list, sha)) === 'behind') { again = `${MAIN} moved`; continue; }
 
     // The last look, straight before the merge.
-    const tips = fetchTips(t, folder, branch, false);
+    const tips = await fetchTips(t, deps, folder, branch);
     if (tips.headSha !== sha) throw new Aside(`its branch changed while it was being checked (now ${short(tips.headSha)}, checked ${short(sha)})`);
-    if (!t.contains(folder, sha, tips.mainSha)) { deps.log(`   ${MAIN} moved: once more`); continue; }
+    if (!t.contains(folder, sha, tips.mainSha)) { again = `${MAIN} moved`; continue; }
     assertMainFolder(t, folder, tips.mainSha, Stop);
     checkSessions(t, folder, branch, sha);
     assertNoClash(t, folder, sha);
 
     const m = deps.run('gh', ['pr', 'merge', String(n), '--repo', REPO, '--merge', '--match-head-commit', sha], folder);
-    pr = await viewPr(t, n); // a merge whose answer got lost still counts, and one GitHub only queued does not
-    if (pr.state !== 'MERGED') throw new Aside(`GitHub refused the merge: ${(m.err || m.out).trim() || `it is still ${pr.state}`}`);
+    let after;
+    try { after = await mergedView(t, deps, n, m.code === 0); } catch (e) { throw new Stop(`it is not known whether ${n} was merged: ${e.message}`); }
+    if (after.state !== 'MERGED') {
+      if (m.code === 0) throw new Stop(`GitHub took the merge of ${n} but still shows it as ${after.state}: look at it there`);
+      again = `GitHub refused the merge: ${(m.err || m.out).trim()}`; // it can be for a moment only
+      continue;
+    }
     res.merged = true;
-    const newMain = fetchTips(t, folder, null, false).mainSha;
-    if (!t.contains(folder, newMain, sha)) throw new Stop(`GitHub says ${n} is merged, but ${MAIN} (${short(newMain)}) does not hold ${short(sha)}`);
-    const kept = forwardMainFolder(t, folder, newMain);
-    deps.log(`   merged; the main folder is at ${short(newMain)}, its ${kept} uncommitted files unchanged`);
-    const base = pr.mergeCommit && t.git(folder, 'rev-parse', `${pr.mergeCommit.oid}^1`);
-    if (base && base !== tips.mainSha) throw new Stop(`something else reached ${MAIN} at the same moment (${short(base)}), so the two were never checked together: look at the checks on ${MAIN} before going on`);
+    try {
+      await afterMerge(t, deps, folder, n, sha, after, tips.mainSha);
+    } catch (e) {
+      throw e instanceof Stop ? e : new Stop(`${n} is merged, but the main folder may not be up to date: ${e.message}`);
+    }
     return;
   }
+}
+
+// GitHub's view after the merge command. It can lag behind, so a merge it took is waited for; after a failed
+// command one more look tells a lost answer from a refusal.
+async function mergedView(t, deps, n, took) {
+  let pr;
+  for (let i = 0; i < (took ? SETTLE_TRIES : 2); i++) {
+    if (i) await deps.sleep(POLL_MS);
+    pr = await viewPr(t, n);
+    if (pr.state === 'MERGED' && pr.mergeCommit) break;
+  }
+  return pr;
+}
+
+async function afterMerge(t, deps, folder, n, sha, pr, checkedMain) {
+  const newMain = (await fetchTips(t, deps, folder, null)).mainSha;
+  if (!t.contains(folder, newMain, sha)) throw new Stop(`GitHub says ${n} is merged, but ${MAIN} (${short(newMain)}) does not hold ${short(sha)}`);
+  const kept = await forwardMainFolder(t, deps, folder, newMain);
+  deps.log(`   merged; the main folder is at ${short(newMain)}, its ${kept} uncommitted files unchanged`);
+  t.gitRaw(folder, 'fetch', '--quiet', '--no-tags', '--no-write-fetch-head', 'origin', MAIN_REF); // origin/main follows; only for show
+  if (!pr.mergeCommit) throw new Stop(`GitHub does not name the merge commit of ${n}, so what it was merged onto is not known`);
+  const base = t.git(folder, 'rev-parse', `${pr.mergeCommit.oid}^1`);
+  if (base !== checkedMain) throw new Stop(`something else reached ${MAIN} at the same moment (${short(base)}), so the two were never checked together: look at the checks on ${MAIN} before going on`);
+}
+
+function noteSame(deps, same, branch) {
+  for (const f of same) if (!same.told) deps.log(`   note: another branch is at the same commit, so look whether its work belongs to ${branch}: ${f}`);
+  same.told = true;
 }
 
 // What a real run would meet, from GitHub's and git's present state. Writes git objects at most: no ref, no
@@ -462,8 +548,10 @@ async function previewOne(t, deps, ctx, n) {
   res.title = pr.title;
   deps.log(`== ${n} ${pr.title} (${pr.headRefName})`);
   assertAllowed(pr, n, list);
-  const { mainSha, headSha } = fetchTips(t, folder, pr.headRefName, true);
-  res.folders = checkSessions(t, folder, pr.headRefName, headSha);
+  const { mainSha, headSha } = await fetchTips(t, deps, folder, pr.headRefName);
+  const same = new Set();
+  res.folders = checkSessions(t, folder, pr.headRefName, headSha, same);
+  noteSame(deps, same, pr.headRefName);
   const base = ctx.predicted || mainSha;
   await assertNotStacked(t, folder, n, headSha, base);
   const c = await checkState(t, required, headSha);
@@ -493,16 +581,15 @@ async function train(argv, deps) {
   if (!new RegExp(`github\\.com[:/]${REPO}(?:\\.git)?/?$`, 'i').test(url)) throw new Refused(`origin is ${url}, not ${REPO}`);
   const folder = worktrees(t, deps.cwd)[0].path;
   const lockFile = path.join(t.git(folder, 'rev-parse', '--path-format=absolute', '--git-common-dir'), LOCK_NAME);
-  const ctx = { folder, list: opts.numbers, waitMs: opts.waitMs, results: [], temp: null, predicted: null };
-  let unlock = () => {};
+  const ctx = { folder, list: opts.numbers, waitMs: opts.waitMs, results: [], temp: null, predicted: null, lock: { unlock: () => {}, noteTemp: () => {} } };
   if (opts.dryRun) assertNoOther(lockFile, deps);
-  else unlock = takeLock(lockFile, deps);
-  const cleanUp = () => { if (ctx.temp) removeTemp(t, deps, folder, ctx.temp); unlock(); };
+  else ctx.lock = takeLock(lockFile, deps);
+  const cleanUp = () => { if (ctx.temp) removeTemp(t, deps, folder, ctx.temp); ctx.lock.unlock(); };
   process.once('exit', cleanUp); // Ctrl+C included, through the handlers in the command below
   let stopped = null;
   try {
     ctx.required = await requiredChecks(t);
-    assertMainFolder(t, folder, fetchTips(t, folder, null, opts.dryRun).mainSha, Refused);
+    assertMainFolder(t, folder, (await fetchTips(t, deps, folder, null)).mainSha, Refused);
     for (const n of opts.numbers) {
       try {
         await (opts.dryRun ? previewOne : mergeOne)(t, deps, ctx, n);
@@ -518,7 +605,7 @@ async function train(argv, deps) {
     cleanUp();
   }
   report(deps, opts, ctx, stopped);
-  return !stopped && ctx.results.every((r) => r.merged) ? 0 : 1;
+  return !stopped && ctx.results.every((r) => r.merged && !r.why) ? 0 : 1;
 }
 
 function report(deps, opts, ctx, stopped) {
@@ -527,6 +614,7 @@ function report(deps, opts, ctx, stopped) {
   const left = opts.numbers.filter((n) => !ctx.results.some((r) => r.number === n));
   deps.log(`\n${opts.dryRun ? 'Dry run, nothing changed. Would merge' : 'Merged'}: ${done.map((r) => r.number).join(', ') || 'none'}`);
   for (const r of aside) deps.log(`Set aside: ${r.number} ${r.title}: ${r.why}`);
+  for (const r of done.filter((x) => x.why && x.why !== stopped)) deps.log(`Problem after merging ${r.number}: ${r.why}`);
   if (stopped) deps.log(`STOPPED, a person must look: ${stopped}`);
   if (left.length) deps.log(`Not tried: ${left.join(', ')}`);
   for (const r of ctx.results.filter((x) => x.pushed && (x.folders.length || !x.merged))) {
@@ -541,7 +629,7 @@ if (require.main === module) {
     console.log('usage: node tools/merge-train.js [--dry-run] [--wait-minutes <n>] <pull request number> ...');
     process.exit(argv.length ? 0 : 2);
   }
-  for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(s, () => process.exit(130));
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) process.on(s, () => process.exit(130));
   train(argv, realDeps()).then((code) => { process.exitCode = code; }, (e) => {
     console.error(`merge-train: ${e instanceof Refused ? 'refused: ' : ''}${e.message}`);
     process.exitCode = 2;
