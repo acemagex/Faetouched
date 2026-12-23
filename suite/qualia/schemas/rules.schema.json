@@ -82,10 +82,15 @@
     }
   ],
   "$defs": {
+    "readCarrier": {
+      "type": "string",
+      "enum": ["item", "fluid", "gas", "entity"],
+      "description": "Optional carrier to read: \"item\", \"fluid\", \"gas\" (the context's fluid stack, as a gas engine fills it) or \"entity\"."
+    },
     "ruleCarrier": {
       "type": "string",
       "enum": ["item", "fluid", "entity"],
-      "description": "Optional carrier to read or write: \"item\", \"fluid\" or \"entity\" (\"gas\" is not accepted here)."
+      "description": "Optional carrier to write: \"item\", \"fluid\" or \"entity\" (no rule writes \"gas\")."
     },
     "outputsList": {
       "type": "array",
@@ -106,7 +111,7 @@
           "description": "The ID of the quale to read (namespace:path)."
         },
         "carrier": {
-          "$ref": "#/$defs/ruleCarrier"
+          "$ref": "#/$defs/readCarrier"
         }
       }
     },
@@ -120,7 +125,7 @@
           "description": "The ID of the quale to test (namespace:path)."
         },
         "carrier": {
-          "$ref": "#/$defs/ruleCarrier"
+          "$ref": "#/$defs/readCarrier"
         },
         "reason": {
           "$ref": "../../heddle/schemas/rule.schema.json#/$defs/reason",
