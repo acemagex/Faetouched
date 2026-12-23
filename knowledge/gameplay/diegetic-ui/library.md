@@ -15,7 +15,7 @@ relates_to:
 
 # The Diegetic UI Library
 
-The smallest set of parts that lets a system be worked by hand. The mod has no name yet.
+The smallest set of parts that lets a system be worked by hand. It is a mod of its own; the author has yet to pick its name.
 
 ## The Six Parts
 
@@ -59,9 +59,9 @@ Left out on purpose: free cursors, camera flights, typing, scrolling lists and l
 
 ## Where It Lives
 
-**Recommended: a mod of its own that requires Heddle.** Heddle draws and picks; this mod decides what is shown and when.
+**A mod of its own that requires Heddle** (the author's choice, 2026-12-22, over putting it inside Heddle). Heddle draws and picks; this mod decides what is shown and when.
 
-| | Own mod | Inside Heddle |
+| | Own mod (chosen) | Inside Heddle |
 |---|---|---|
 | The author's question: "a mod specifically to solve this problem that others could use" | Yes | Only by taking all of Heddle's rules engine as the thing they came for |
 | Other modders install | Two jars | One |
@@ -69,6 +69,16 @@ Left out on purpose: free cursors, camera flights, typing, scrolling lists and l
 | Suite rules | A third shared library, so the tier rule and `tools/suite.js` change | No change |
 
 Only text in a scene and the stricter hold go into Heddle, because every scene can use them.
+
+**Names to choose from,** none taken on Modrinth or found by web search on 2026-12-22:
+
+| Name | Meaning |
+|---|---|
+| **Helve** (recommended) | The handle of an axe or hammer: the part the hand holds |
+| Treadle | The foot lever that works a loom or a grindstone |
+| Pawl | The catch that lets a wheel turn one step at a time |
+| Snath | The handle of a scythe |
+| Thole | The pin that holds an oar while you row |
 
 ## How Another Mod Uses It
 

@@ -21,6 +21,7 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-18: "God it just looks so much more engaging and tactile. Not necessary for pre-existing systems, but for all of OUR stuff... How hard? Could we build a mod specifically to solve this problem that others could use as a library? Are there other solutions already?"
 
 - 2026-12-22, on the staff station: the author chose "A workshop", one block for each job.
+- 2026-12-22, on the shared parts: the author chose a mod of their own, which needs Heddle.
 
 Nothing is built until the author has answered the [open decisions](plain-words.md).
 

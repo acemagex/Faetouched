@@ -180,5 +180,5 @@ Each block starts as a plain cube with one flat texture, as the test workstation
 
 ## Not Decided Here
 
-- **Waiting for the author,** in [plain words](plain-words.md): whether blocks read each other, where a staff recharges, when the reading stand is built, whether the library is a mod of its own, and the trial.
+- **Waiting for the author,** in [plain words](plain-words.md): whether blocks read each other, where a staff recharges, when the reading stand is built, the name of the shared mod, and the trial.
 - **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint; the tracing station's own design.

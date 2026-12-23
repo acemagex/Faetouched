@@ -45,7 +45,7 @@ Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, a
 ## 3. Independent Proposals
 
 - **Instinct (In build — [#45](https://github.com/acemagex/Faetouched/issues/45)):** Hierarchical State Tree mob AI + terrain way-finding (slopes, 2–3 block ledges, leaps, boss area guardians, grab/gore moves) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). Full design archived in [archive/proposals/state-tree.md](../../archive/proposals/state-tree.md) (released by the author on 2026-12-22; its first step is carried across from `task/B-228` in `acemagex/Faetouched-archive`).
-- **Diegetic UI Library (Draft — [design](../diegetic-ui/index.md)):** In-world captions, sockets, controls, pages, and choice fans over Heddle `Scenes`/picking, proposed as a standalone library mod; waits for the author's decisions.
+- **Diegetic UI Library (Draft — [design](../diegetic-ui/index.md)):** In-world captions, sockets, controls, pages, and choice fans over Heddle `Scenes`/picking, in a library mod of their own (the author, 2026-12-22), not yet named; the first use is the staff workshop.
 
 ## 4. Explicitly Retired / Shelved Concepts (Not Planned)
 

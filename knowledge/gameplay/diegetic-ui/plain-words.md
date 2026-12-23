@@ -38,6 +38,8 @@ One rule covers most of it: **a block answers about whatever you are holding,** 
 
 Several people can work at once, each at their own block.
 
+The sockets, short lines and hold-to-confirm will also serve the garden, smithing and hearth. You chose on 2026-12-22 to make them **a mod of their own**, which needs Heddle, so that others can use it.
+
 ## What You Lose
 
 - **Your inventory is not on show.** Gems must be in your hotbar.
@@ -60,7 +62,7 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 | 1 | Do blocks near each other work together? | **They only look:** two stands compare their staves, and the cutting block knows your staff. / Not at all, so you compare only with the staff in your hand. / They also move things, so a cut gem goes straight into the staff |
 | 2 | Where do you recharge a staff? | **At the attuning stone.** / At every block in the workshop. / At a separate block of its own |
 | 3 | When is the reading stand built? | **Last.** Until then the spellbook keeps its present screen, with a page added for what you wear. / With the first blocks, which delays them. / Never: the spellbook is enough |
-| 4 | The sockets, short lines and hold-to-confirm will also serve the garden, smithing and hearth. Are they a mod of their own? | **Yes,** so others can use it, as you asked. They would install two mods, it and Heddle. / No, it goes inside Heddle: one mod fewer, but harder for others to pick up |
+| 4 | What is the shared mod called? | **Helve,** the handle of an axe or hammer. / Treadle, a foot lever that works a loom. / Pawl, a catch that lets a wheel turn one step at a time. / Snath, the handle of a scythe. / Thole, the pin that holds an oar |
 | 5 | May a small throwaway test be built? | **Yes, once the computer is free.** / Not yet |
 
 ## What Comes First
