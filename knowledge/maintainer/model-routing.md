@@ -55,7 +55,7 @@ GitHub Actions CI is the merge gate on `main` ([Git, Branches & PRs](../guides/g
 
 ## Gas Stub Control
 
-`prototypes/gases/tests/control-par.js` takes about 45 minutes in full. While iterating, run only the mutants of the area touched (`ONLY=<name prefixes>`, a few minutes, no prompt up to 40 mutants). Run it in full once, on the final text, before the commit. A full run opens a start window and waits for the author's click: launch it in the background, say it is waiting, and never get around the window. Brief agents the same way.
+`prototypes/gases/tests/control-par.js` takes about 45 minutes in full. While iterating, run only the mutants of the area touched (`ONLY=<name prefixes>`, a few minutes, up to 40 mutants run at once, outside the queue). Run it in full once, on the final text, before the commit. A full run waits its turn for the whole computer (`--wait <min>`, default 480), uses all workers, never starts while the game runs, and gives the computer back when it ends. Start it in the background; nobody has to approve it (the author, 2026-12-23: "Like all other runs that demand the PC, you are allowed to enforce when they run. I don't want to have to approve. Of course they can run on full, it's all the same to me."). Exit 3 means nothing ran and 4 that it ended without a verdict: neither is a pass. Brief agents the same way.
 
 ## Overflow to Antigravity
 

@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 324 canonical v2 docs (2020.1 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 324 canonical v2 docs (2021.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -31,7 +31,7 @@
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3.5 KB): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3.4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4.1 KB): Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md] [used_by: 1]
-- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 3.8 KB): Faetouched pack integration notes for Stint (0.13.1): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**] [used_by: 2]
+- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 4.4 KB): Faetouched pack integration notes for Stint (0.13.1): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 2.7 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
 - `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 3 KB): Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
