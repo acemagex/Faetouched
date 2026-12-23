@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 322,
-  "total_kb": 2000.4,
+  "doc_count": 326,
+  "total_kb": 2039.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -114,8 +114,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 13107,
-      "kb": 12.8,
+      "bytes": 13176,
+      "kb": 12.9,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
@@ -607,6 +607,48 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/fan.md": {
+      "id": "knowledge/gameplay/diegetic-ui/fan.md",
+      "title": "Helve's Fan and One-Player Surfaces",
+      "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 6995,
+      "kb": 6.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/helve/docs/surfaces.md"
+      ],
+      "relates_to": [
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/diegetic-ui/garden-fan.md"
+      ],
+      "related_by": []
+    },
+    "knowledge/gameplay/diegetic-ui/garden-fan.md": {
+      "id": "knowledge/gameplay/diegetic-ui/garden-fan.md",
+      "title": "The Garden's Fans and Seed Sockets",
+      "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 7051,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/diegetic-ui/index.md": {
       "id": "knowledge/gameplay/diegetic-ui/index.md",
       "title": "Diegetic UI (Hands Instead of Menus)",
@@ -614,8 +656,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2290,
-      "kb": 2.2,
+      "bytes": 2555,
+      "kb": 2.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -633,8 +675,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11217,
-      "kb": 11,
+      "bytes": 11094,
+      "kb": 10.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -646,6 +688,7 @@
         "suite/trellis/docs/gameplay.md"
       ],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
         "knowledge/gameplay/diegetic-ui/plain-words.md",
         "knowledge/gameplay/diegetic-ui/staff-station.md"
       ],
@@ -726,7 +769,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6284,
+      "bytes": 6289,
       "kb": 6.1,
       "depth": 1,
       "covers": [],
@@ -814,9 +857,9 @@
       "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10395,
-      "kb": 10.2,
+      "updated": "2026-12-23",
+      "bytes": 12102,
+      "kb": 11.8,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -926,8 +969,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 7491,
-      "kb": 7.3,
+      "bytes": 7572,
+      "kb": 7.4,
       "depth": 2,
       "covers": [
         "prototypes/gases/tests/control-par.js",
@@ -984,8 +1027,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 8537,
-      "kb": 8.3,
+      "bytes": 8560,
+      "kb": 8.4,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1056,8 +1099,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8431,
-      "kb": 8.2,
+      "bytes": 8462,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
@@ -1292,19 +1335,21 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 7744,
-      "kb": 7.6,
+      "updated": "2026-12-23",
+      "bytes": 8568,
+      "kb": 8.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
-        "suite/stint/docs/architecture.md"
+        "suite/stint/docs/architecture.md",
+        "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1314,12 +1359,12 @@
     "knowledge/gameplay/professions/vein-by-ear.md": {
       "id": "knowledge/gameplay/professions/vein-by-ear.md",
       "title": "Vein by Ear (Sounding, Plug and Feather)",
-      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.",
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6740,
-      "kb": 6.6,
+      "updated": "2026-12-23",
+      "bytes": 6813,
+      "kb": 6.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1546,8 +1591,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7099,
-      "kb": 6.9,
+      "bytes": 6967,
+      "kb": 6.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1602,9 +1647,9 @@
       "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 5432,
-      "kb": 5.3,
+      "updated": "2026-12-23",
+      "bytes": 5526,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1666,7 +1711,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6141,
+      "bytes": 6144,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1705,7 +1750,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
     },
     "knowledge/gameplay/textiles.md": {
       "id": "knowledge/gameplay/textiles.md",
@@ -1762,8 +1809,8 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 20415,
-      "kb": 19.9,
+      "bytes": 20497,
+      "kb": 20,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2073,8 +2120,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 10453,
-      "kb": 10.2,
+      "bytes": 10879,
+      "kb": 10.6,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2276,9 +2323,9 @@
       "summary": "Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5944,
-      "kb": 5.8,
+      "updated": "2026-12-23",
+      "bytes": 6775,
+      "kb": 6.6,
       "depth": 1,
       "covers": [
         "tools/testpack.js",
@@ -2329,8 +2376,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11184,
-      "kb": 10.9,
+      "bytes": 12308,
+      "kb": 12,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2537,9 +2584,9 @@
       "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10433,
-      "kb": 10.2,
+      "updated": "2026-12-23",
+      "bytes": 11322,
+      "kb": 11.1,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2562,8 +2609,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5522,
-      "kb": 5.4,
+      "bytes": 6522,
+      "kb": 6.4,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2644,8 +2691,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11185,
-      "kb": 10.9,
+      "bytes": 14282,
+      "kb": 13.9,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2894,8 +2941,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5695,
-      "kb": 5.6,
+      "bytes": 6080,
+      "kb": 5.9,
       "depth": 1,
       "covers": [
         ".claude/agents/analyst.md",
@@ -2968,9 +3015,9 @@
       "summary": "Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1890,
-      "kb": 1.8,
+      "updated": "2026-12-23",
+      "bytes": 2037,
+      "kb": 2,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2984,11 +3031,11 @@
     "knowledge/technical/mbd2/mbd2-file-format.md": {
       "id": "knowledge/technical/mbd2/mbd2-file-format.md",
       "title": "MBD2 File Format & Generator",
-      "summary": "Plain-NBT container rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 persistence traps, tools/mbd2-gen.js checks, minimal .cm template.",
+      "summary": "Plain-NBT rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 traps and generator checks. To write a machine spec, start at mbd2/README.md.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11332,
+      "bytes": 11333,
       "kb": 11.1,
       "depth": 2,
       "covers": [
@@ -3018,8 +3065,8 @@
       "summary": "Create kinetic .cm machines in Multiblocked2: kineticMachineSettings, shaft faces, wrenching, stress/RPM, Flywheel rotating models, and KubeJS ticking.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7106,
+      "updated": "2026-12-23",
+      "bytes": 7114,
       "kb": 6.9,
       "depth": 2,
       "covers": [
@@ -3045,9 +3092,9 @@
       "summary": "Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7437,
-      "kb": 7.3,
+      "updated": "2026-12-23",
+      "bytes": 7680,
+      "kb": 7.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4390,12 +4437,12 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.23.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.24.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4709,
-      "kb": 4.6,
+      "bytes": 4770,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4465,11 +4512,11 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.10.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4159,
+      "updated": "2026-12-23",
+      "bytes": 4208,
       "kb": 4.1,
       "depth": 2,
       "covers": [
@@ -4494,8 +4541,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3903,
-      "kb": 3.8,
+      "bytes": 4458,
+      "kb": 4.4,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -4540,11 +4587,11 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.4.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3065,
+      "bytes": 3063,
       "kb": 3,
       "depth": 2,
       "covers": [
@@ -4811,8 +4858,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4723,
-      "kb": 4.6,
+      "bytes": 4922,
+      "kb": 4.8,
       "depth": 2,
       "covers": [
         "minecraft/config/incontrol/**"
@@ -5113,9 +5160,9 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6477,
-      "kb": 6.3,
+      "updated": "2026-12-23",
+      "bytes": 6638,
+      "kb": 6.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**",
@@ -5148,8 +5195,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 6763,
-      "kb": 6.6,
+      "bytes": 6817,
+      "kb": 6.7,
       "depth": 2,
       "covers": [
         "minecraft/config/betterend/**",
@@ -5517,12 +5564,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.23.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.24.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 11934,
-      "kb": 11.7,
+      "bytes": 12127,
+      "kb": 11.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5546,6 +5593,7 @@
         "suite/heddle/docs/rules-context.md",
         "suite/heddle/docs/scenes-props-and-drawings.md",
         "suite/heddle/docs/schemas.md",
+        "suite/heddle/docs/stack-parts.md",
         "suite/heddle/docs/sync.md",
         "suite/heddle/docs/targets.md",
         "suite/heddle/docs/testing.md",
@@ -5723,12 +5771,12 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.23.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.24.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4701,
-      "kb": 4.6,
+      "bytes": 4819,
+      "kb": 4.7,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -5788,7 +5836,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7796,
+      "bytes": 7778,
       "kb": 7.6,
       "depth": 3,
       "covers": [
@@ -5936,8 +5984,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 12409,
-      "kb": 12.1,
+      "bytes": 12498,
+      "kb": 12.2,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**",
@@ -6017,6 +6065,26 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/heddle/docs/stack-parts.md": {
+      "id": "suite/heddle/docs/stack-parts.md",
+      "title": "Heddle Stack Parts",
+      "summary": "Reading what a stack is put together from: named stacks in a stack, answered by the item's own mod, read only.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 3233,
+      "kb": 3.2,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/parts/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/heddle/docs/sync.md": {
       "id": "suite/heddle/docs/sync.md",
       "title": "Heddle Sync Channels",
@@ -6066,8 +6134,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5043,
-      "kb": 4.9,
+      "bytes": 5072,
+      "kb": 5,
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
@@ -6463,9 +6531,9 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 9635,
-      "kb": 9.4,
+      "updated": "2026-12-23",
+      "bytes": 9720,
+      "kb": 9.5,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6478,6 +6546,7 @@
         "suite/qualia/docs/display.md",
         "suite/qualia/docs/effects-attributes.md",
         "suite/qualia/docs/entities.md",
+        "suite/qualia/docs/gases.md",
         "suite/qualia/docs/look-tints.md",
         "suite/qualia/docs/qualia-files.md",
         "suite/qualia/docs/recipes.md",
@@ -6579,7 +6648,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6261,
+      "bytes": 6290,
       "kb": 6.1,
       "depth": 3,
       "covers": [
@@ -6658,15 +6727,37 @@
       ],
       "related_by": []
     },
+    "suite/qualia/docs/gases.md": {
+      "id": "suite/qualia/docs/gases.md",
+      "title": "Qualia on Gases",
+      "summary": "GasGrade and QualiaApi.gas(): how a gas engine keeps, mixes, saves and shows the qualia of gas cell by cell, and how rules read them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 6010,
+      "kb": 5.9,
+      "depth": 3,
+      "covers": [
+        "suite/qualia/src/main/java/dev/acemagex/qualia/api/GasGrade.java",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/api/GasGrades.java",
+        "suite/qualia/src/main/java/dev/acemagex/qualia/gas/**"
+      ],
+      "depends_on": [
+        "suite/qualia/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.10.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3573,
-      "kb": 3.5,
+      "updated": "2026-12-23",
+      "bytes": 3686,
+      "kb": 3.6,
       "depth": 3,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -6730,8 +6821,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13174,
-      "kb": 12.9,
+      "bytes": 13365,
+      "kb": 13.1,
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
@@ -6770,9 +6861,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Qualia for reading, testing, and setting qualia.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 13937,
-      "kb": 13.6,
+      "updated": "2026-12-23",
+      "bytes": 14141,
+      "kb": 13.8,
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/rules.schema.json"
@@ -6872,9 +6963,9 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3329,
-      "kb": 3.3,
+      "updated": "2026-12-23",
+      "bytes": 3531,
+      "kb": 3.4,
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -7251,8 +7342,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8601,
-      "kb": 8.4,
+      "bytes": 8971,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7270,12 +7361,12 @@
     "suite/trellis/docs/art-and-sound.md": {
       "id": "suite/trellis/docs/art-and-sound.md",
       "title": "Trellis Art & Sound Files",
-      "summary": "The model files a garden is drawn with, by exact path, what is shown while one is missing, where textures go, and what is not asked for yet.",
+      "summary": "Every model, texture and sound file of a garden by exact path, what stands in while one is missing, and what is not asked for yet.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3206,
-      "kb": 3.1,
+      "bytes": 4545,
+      "kb": 4.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/assets/trellis/**",
@@ -7315,8 +7406,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 10726,
-      "kb": 10.5,
+      "bytes": 12162,
+      "kb": 11.9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -7326,21 +7417,23 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/garden-fan.md",
         "suite/trellis/docs/tiers-and-balance.md"
       ],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
         "knowledge/gameplay/diegetic-ui/library.md"
       ]
     },
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.4.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 1580,
-      "kb": 1.5,
+      "bytes": 1600,
+      "kb": 1.6,
       "depth": 3,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -7360,8 +7453,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 3203,
-      "kb": 3.1,
+      "bytes": 3337,
+      "kb": 3.3,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "order": 20,
+  "gas": "effluvia_test:rising",
+  "with": [
+    {
+      "block": "effluvia_test:none"
+    }
+  ],
+  "consume": 1,
+  "burst": {
+    "particle": "effluvia_test:none"
+  },
+  "vibration": "effluvia_test:none"
+}

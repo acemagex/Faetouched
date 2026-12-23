@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "name": "Head",
+  "states": [
+    {
+      "id": "tight",
+      "name": "tight",
+      "from": 0
+    },
+    {
+      "id": "loose",
+      "name": "loose",
+      "from": 2,
+      "fault": true,
+      "symptoms": {
+        "rattle": "minecraft:block.chain.step",
+        "sound": "minecraft:block.chain.place",
+        "slips": {
+          "chance": 1,
+          "to": "off"
+        }
+      }
+    },
+    {
+      "id": "off",
+      "name": "off",
+      "from": 10,
+      "fault": true,
+      "symptoms": {
+        "works": false,
+        "flies": {
+          "shows": "minecraft:iron_ingot",
+          "back_to": "loose"
+        }
+      }
+    }
+  ],
+  "most": 12
+}

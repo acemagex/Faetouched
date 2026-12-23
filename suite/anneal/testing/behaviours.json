@@ -1,0 +1,89 @@
+{
+  "behaviours": [
+    {
+      "name": "heat-while-unloaded",
+      "says": "a station in an unloaded chunk keeps its piece and its fire as they stood, and works out what the time away did",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "one-press-one-blow",
+      "says": "two presses inside the interval are one blow",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
+      "name": "lifting-ends-the-visit",
+      "says": "lifting the piece off ends the smith's visit, so the anvil is free and can be broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/SmithsAnvilBlock.java"
+    },
+    {
+      "name": "leaving-ends-the-visit",
+      "says": "a smith who walks off ends the visit, and the piece stays as it was worked",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java"
+    },
+    {
+      "name": "nothing-lost-by-leaving",
+      "says": "a logout in the middle of a heat takes nothing from the piece",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java"
+    },
+    {
+      "name": "one-smith-an-anvil",
+      "says": "while one smith works an anvil, another can neither strike nor take the piece",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
+      "name": "falls-once",
+      "says": "whatever takes a station away, what lay on it falls once, as it was",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
+      "name": "stays-without-room",
+      "says": "with no room to carry it the piece stays where it is, in creative too",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
+      "name": "creative-leaves-no-visit",
+      "says": "a visit whose smith turned creative is ended by the next one who strikes",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/Visits.java"
+    },
+    {
+      "name": "told-before-it-burns-away",
+      "says": "a pull or a blow takes a burning piece only once its smith has had, since the first word, the time from the warning to the limit; lifting it out is such a word",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java"
+    },
+    {
+      "name": "the-word-goes-with-the-piece",
+      "says": "a smith told at the hearth loses a piece they strike while it still burns, once they have had their time",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java"
+    },
+    {
+      "name": "clients-see-it-go",
+      "says": "a client is told that a station is empty",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
+    },
+    {
+      "name": "one-press-one-thing",
+      "says": "a use key held down lays a piece or lifts it off, never both in turn, and holds up nobody else",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java"
+    },
+    {
+      "name": "sneaking-lifts-it",
+      "says": "sneaking with an empty main hand lifts the piece from any side of a station, whatever the off hand holds, and that press does nothing more",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
+      "name": "a-blank-comes-back",
+      "says": "a blank lifted off cold and untouched is as it was laid down, its name and all",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java"
+    },
+    {
+      "name": "a-piece-nobody-can-read",
+      "says": "a pull does nothing to the fire under a piece whose work is not loaded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "creative-leaves-the-anvil",
+      "says": "a hammer in creative does not break the anvil",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/Anneal.java"
+    }
+  ]
+}

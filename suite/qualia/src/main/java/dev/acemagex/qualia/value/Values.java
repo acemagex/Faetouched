@@ -30,6 +30,7 @@ import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -145,9 +146,9 @@ public final class Values {
 
     /**
      * Heddle's merger for {@code qualia:values} (B-114, H1): overrides the many-portion form so it rounds once over
-     * every portion, reads the definitions of {@link MergeContext#side()} (never the calling thread's), treats
-     * {@link MergeKind#GAS} as {@link MergeKind#FLUID} for now, and reads and returns a holder's remainder tag for
-     * {@code weighted} quales on Qualia's built-in shapes.
+     * every portion, reads the definitions of {@link MergeContext#side()} (never the calling thread's), and reads and
+     * returns a holder's remainder tag for {@code weighted} quales on Qualia's built-in shapes. The kind changes nothing:
+     * a gas in a tank mixes as a fluid does. Gas in the world mixes through {@link dev.acemagex.qualia.api.GasGrades}.
      */
     public static Merger<QualiaValues> merger(final Definitions definitions, final BooleanSupplier threadIsClient) {
         Objects.requireNonNull(definitions, "definitions");
@@ -190,17 +191,13 @@ public final class Values {
     /**
      * Puts any number of portions (at least two) together in one call, rounding once and reading and writing each
      * holder's remainder tag for {@code weighted} quales on Qualia's built-in shapes ({@code levels},
-     * {@code percentage}, {@code number}). {@link MergeKind#GAS} is treated as {@link MergeKind#FLUID} until Effluvia's
-     * gas mark exists.
+     * {@code percentage}, {@code number}). The kind changes nothing here ({@link #merger}).
      */
     public static Merge merge(final List<MergePortion<QualiaValues>> portions, final MergeKind kind,
             final Function<ResourceLocation, Optional<Quale>> qualia, final int generation) {
         validatePortions(portions);
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(qualia, "qualia");
-        // GAS is treated as FLUID until Effluvia's mark arrives (A3); the gas check at load is unchanged.
-        @SuppressWarnings("unused")
-        final MergeKind effectiveKind = kind == MergeKind.GAS ? MergeKind.FLUID : kind;
 
         final int n = portions.size();
         final List<Map<ResourceLocation, RemainderEntry>> parsedRemainders = new ArrayList<>(n);
@@ -252,29 +249,12 @@ public final class Values {
                 if (i > 0 && values[i] != values[0]) allEqual = false;
             }
 
-            final boolean canHoldRemainder = supportsRemainder(q);
+            final boolean canHoldRemainder = keepsFraction(q);
             final RemainderEntry[] usable = new RemainderEntry[n];
             boolean anyUsableRemainder = false;
             for (int i = 0; i < n; i++) {
-                final RemainderEntry entry = parsedRemainders.get(i).get(id);
-                if (entry == null) continue;
-                if (!canHoldRemainder) {
-                    warnOnce(generation, "remainder-unsupported-" + id,
-                            "Qualia: ignoring a remainder for " + id + " (only Qualia's built-in shapes with combine \"weighted\" keep a remainder)");
-                    continue;
-                }
-                if (entry.shown() != values[i]) {
-                    warnOnce(generation, "remainder-stale-" + id,
-                            "Qualia: ignoring a stale remainder for " + id + " (shown " + entry.shown() + " differs from stored " + values[i] + ")");
-                    continue;
-                }
-                if (!isConsistentWithShown(entry, q.shape())) {
-                    warnOnce(generation, "remainder-inconsistent-" + id,
-                            "Qualia: ignoring a malformed remainder for " + id + " (total " + entry.total() + " over " + entry.over() + " does not match shown " + entry.shown() + ")");
-                    continue;
-                }
-                usable[i] = entry;
-                anyUsableRemainder = true;
+                usable[i] = usable(parsedRemainders.get(i).get(id), q, values[i], generation);
+                if (usable[i] != null) anyUsableRemainder = true;
             }
 
             // No equal-values shortcut for a weighted quale when any portion carries a usable remainder.
@@ -321,11 +301,7 @@ public final class Values {
                 out.put(id, stored);
                 // Omit a remainder equal to its shown value exactly (or if totalAmount does not fit in a long).
                 if (!newTotal.equals(BigInteger.valueOf(stored).multiply(totalAmount)) && totalAmount.compareTo(MAX_LONG) <= 0) {
-                    final CompoundTag entryTag = new CompoundTag();
-                    entryTag.putString("total", newTotal.toString());
-                    entryTag.putLong("over", totalAmount.longValueExact());
-                    entryTag.putInt("shown", stored);
-                    outQualia.put(id.toString(), entryTag);
+                    outQualia.put(id.toString(), entryTag(newTotal, totalAmount.longValueExact(), stored));
                 }
             } else {
                 // Non-weighted rules (lowest, highest, union, shared) and a mod's own shape: one combine call, no remainder.
@@ -338,15 +314,82 @@ public final class Values {
         }
 
         final QualiaValues joined = land(out, qualia);
-        final CompoundTag remainderTag;
-        if (outQualia.isEmpty()) {
-            remainderTag = null;
-        } else {
-            remainderTag = new CompoundTag();
-            remainderTag.putInt("format", REMAINDER_FORMAT);
-            remainderTag.put("qualia", outQualia);
+        return new Merge.Joined(joined, remainderTag(outQualia));
+    }
+
+    private static CompoundTag entryTag(final BigInteger total, final long over, final int shown) {
+        final CompoundTag t = new CompoundTag();
+        t.putString("total", total.toString());
+        t.putLong("over", over);
+        t.putInt("shown", shown);
+        return t;
+    }
+
+    @Nullable
+    private static CompoundTag remainderTag(final CompoundTag entries) {
+        if (entries.isEmpty()) return null;
+        final CompoundTag t = new CompoundTag();
+        t.putInt("format", REMAINDER_FORMAT);
+        t.put("qualia", entries);
+        return t;
+    }
+
+    /** A remainder entry as far as it can be believed: null for none, for a quale that keeps none, and for one that does not fit what is stored. */
+    @Nullable
+    private static RemainderEntry usable(@Nullable final RemainderEntry entry, final Quale q, final int stored, final int generation) {
+        if (entry == null) return null;
+        if (!keepsFraction(q)) {
+            warnOnce(generation, "remainder-unsupported-" + q.id(),
+                    "Qualia: ignoring a remainder for " + q.id() + " (only Qualia's built-in shapes with combine \"weighted\" keep a remainder)");
+            return null;
         }
-        return new Merge.Joined(joined, remainderTag);
+        if (entry.shown() != stored) {
+            warnOnce(generation, "remainder-stale-" + q.id(),
+                    "Qualia: ignoring a stale remainder for " + q.id() + " (shown " + entry.shown() + " differs from stored " + stored + ")");
+            return null;
+        }
+        if (!isConsistentWithShown(entry, q.shape())) {
+            warnOnce(generation, "remainder-inconsistent-" + q.id(),
+                    "Qualia: ignoring a malformed remainder for " + q.id() + " (total " + entry.total() + " over " + entry.over() + " does not match shown " + entry.shown() + ")");
+            return null;
+        }
+        return entry;
+    }
+
+    /**
+     * What a holder stores of the wanted qualia, its remainder tag counted in, in {@code steps} to one stored value (0.11.0,
+     * for gas). An undeclared quale is left out. The map is the caller's own.
+     */
+    public static TreeMap<ResourceLocation, Long> figures(@Nullable final QualiaValues values, @Nullable final Tag remainder, final int steps,
+            final Predicate<Quale> wanted, final QualeSet set, final int generation) {
+        final Map<ResourceLocation, RemainderEntry> left = parseRemainder(remainder, generation);
+        final Set<ResourceLocation> ids = new TreeSet<>(QualeSet.ORDER);
+        if (values != null) ids.addAll(values.map().keySet());
+        ids.addAll(left.keySet());
+        final TreeMap<ResourceLocation, Long> out = new TreeMap<>(QualeSet.ORDER);
+        for (final ResourceLocation id : ids) {
+            final Optional<Quale> q = set.get(id).filter(wanted);
+            if (q.isEmpty()) continue;
+            final int stored = read(values, q.get());
+            final RemainderEntry entry = usable(left.get(id), q.get(), stored, generation);
+            out.put(id, entry == null ? (long) stored * steps
+                    : roundNearest(entry.total().multiply(BigInteger.valueOf(steps)), BigInteger.valueOf(entry.over())).longValueExact());
+        }
+        return out;
+    }
+
+    /**
+     * The remainder tag for a holder that stores these values, of figures in {@code steps} to one stored value (0.11.0, for
+     * gas): what {@link #figures} reads back exactly, for a holder of any amount, since a remainder is a fraction. Null when
+     * nothing is left over. A figure just under its stored value leaves nothing over: the holder then has the whole value.
+     */
+    @Nullable
+    public static Tag leftOver(final Map<ResourceLocation, Integer> stored, final Map<ResourceLocation, Long> figures, final int steps) {
+        final CompoundTag out = new CompoundTag();
+        figures.forEach((id, figure) -> {
+            if (figure > (long) stored.get(id) * steps) out.put(id.toString(), entryTag(BigInteger.valueOf(figure), steps, stored.get(id)));
+        });
+        return remainderTag(out);
     }
 
     private static Merged<QualiaValues> toMerged(final Merge m, final boolean withRemainder) {
@@ -375,7 +418,7 @@ public final class Values {
     }
 
     /** Qualia keeps a remainder only for {@code weighted} on its own built-in ordered shapes; a mod's shape keeps its own {@code weighted}. */
-    private static boolean supportsRemainder(final Quale quale) {
+    public static boolean keepsFraction(final Quale quale) {
         final Optional<Combining> combine = quale.combine();
         if (combine.isEmpty() || !Combines.WEIGHTED.equals(combine.get().rule()) || combine.get().hasShare()) return false;
         final Shape shape = quale.shape();

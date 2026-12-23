@@ -1,0 +1,73 @@
+package dev.acemagex.anneal.piece;
+
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.WorkFile;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+/**
+ * A piece being worked. Its look, colour and glow are drawn from its work and its heat (the client package); its tooltip says
+ * the colour in words, what has been done and what threatens it.
+ */
+public final class PieceItem extends Item {
+
+    public PieceItem(final Properties properties) {
+        super(properties);
+    }
+
+    /** Named after what it is drawn as, once the data is there. */
+    @Override
+    public Component getName(final ItemStack stack) {
+        final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
+        if (state == null) return super.getName(stack);
+        final WorkFile<Item> client = AnnealData.client().works().get(state.work());
+        final WorkFile<Item> work = client != null ? client : AnnealData.server().works().get(state.work());
+        return work == null ? super.getName(stack) : Component.translatable("item.anneal.piece.of", work.look().getDescription());
+    }
+
+    @Override
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
+        final Level level = context.level();
+        final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
+        if (level == null || state == null) return;
+        final Optional<Reading> read = Reading.inAir(AnnealData.of(level), stack, level.getGameTime());
+        if (read.isEmpty()) {
+            lines.add(Component.translatable("anneal.piece.unknown", state.work().toString()).withStyle(ChatFormatting.RED));
+            return;
+        }
+        final Reading r = read.get();
+        lines.add(r.colourLine());
+        lines.add(Component.translatable("anneal.piece.blows", r.now().blows(), r.work().shaping().blows()).withStyle(ChatFormatting.GRAY));
+        if (r.now().heats() > 0) lines.add(Component.translatable("anneal.piece.heats", r.now().heats()).withStyle(ChatFormatting.GRAY));
+        if (r.now().cracks() > 0) lines.add(Component.translatable("anneal.piece.cracks", r.now().cracks(), r.work().shaping().crack().most()).withStyle(ChatFormatting.GRAY));
+        if (r.now().burnt() > 0) lines.add(Component.translatable("anneal.piece.burnt", r.burntShare()).withStyle(ChatFormatting.GRAY));
+        r.danger().ifPresent(lines::add);
+        if (flag.isAdvanced()) lines.add(Component.translatable("anneal.piece.degrees", Math.round(r.now().degrees())).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    // the bar under the stack fills with the blows it has taken: a count to see without the tooltip
+
+    @Override
+    public boolean isBarVisible(final ItemStack stack) {
+        final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
+        return state != null && state.piece().blows() > 0 && AnnealData.client().works().containsKey(state.work());
+    }
+
+    @Override
+    public int getBarWidth(final ItemStack stack) {
+        final PieceState state = stack.get(AnnealItems.PIECE_STATE.get());
+        final WorkFile<Item> work = state == null ? null : AnnealData.client().works().get(state.work());
+        return work == null ? 0 : Math.clamp(Math.round(13f * state.piece().blows() / work.shaping().blows()), 1, 13);
+    }
+
+    @Override
+    public int getBarColor(final ItemStack stack) {
+        return 0xC8C8D0;
+    }
+}

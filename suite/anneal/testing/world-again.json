@@ -1,0 +1,3 @@
+[
+  { "id": "anneal-restart-after", "cmd": "anneal test row restart-after", "waitFor": "\\[anneal-test\\] restart-after ok", "failOn": "\\[anneal-test\\] restart-after FAIL", "timeoutMin": 2 }
+]

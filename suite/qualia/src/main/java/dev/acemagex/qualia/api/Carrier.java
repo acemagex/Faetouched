@@ -9,7 +9,7 @@ public enum Carrier {
     ITEM,
     /** A fluid stack. */
     FLUID,
-    /** Gas in a cell. Accepted and checked in a definition; nothing stores gas values in this version. */
+    /** Gas in a cell of the world ({@link GasGrades}). In a tank it is a {@link #FLUID}: a quale that a tank keeps lists both. */
     GAS,
     /**
      * An entity: a mob, an animal, a player, any entity. Its values sit in Qualia's data attachment on the entity, saved

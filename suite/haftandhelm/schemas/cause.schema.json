@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haft and Helm cause file",
+  "description": "Something that wears a tool: data/<namespace>/haftandhelm/cause/<path>.json, read at each data load, on the server only (suite/haftandhelm/docs/data-files.md). Every cause that fits an event counts, and their wear adds up.",
+  "type": "object",
+  "required": ["format", "on", "wear"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The version of this kind of file." },
+    "on": {
+      "description": "What happened: it broke a block, hit a living thing, changed a block it was used on, or anything else took durability (the wear is for each point).",
+      "enum": ["break_block", "hit", "use_on_block", "damage"]
+    },
+    "tools": {
+      "description": "The tool files it is about, one ID or a list; left out: every tool.",
+      "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }]
+    },
+    "when": {
+      "description": "A Heddle condition that must hold.",
+      "allOf": [{ "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" }, { "$ref": "#/$defs/ownConditions" }]
+    },
+    "wear": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "How much each place on the tool wears: a number, or a Heddle quantity. Below 0 mends.",
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,32}$" },
+      "additionalProperties": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "ownConditions": {
+      "description": "The settings of this mod's own condition types, where one is the whole condition.",
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "haftandhelm:block_is" } } },
+          "then": {
+            "required": ["block"],
+            "properties": { "block": { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "A block's ID, or a #tag of blocks." } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "haftandhelm:part_state" } } },
+          "then": {
+            "required": ["part", "at_least"],
+            "properties": {
+              "part": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$", "description": "The part's place on the tool." },
+              "at_least": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$", "description": "The state it is in, or past." }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

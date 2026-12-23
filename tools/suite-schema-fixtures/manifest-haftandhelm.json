@@ -1,0 +1,22 @@
+{
+  "fixtures": [
+    {"file":"haft_part/bad-no-states.json","kind":"haft_part","path":"$.states","keyword":"minItems","expect":"a part with no states"},
+    {"file":"haft_part/bad-state-id.json","kind":"haft_part","path":"$.states[1].id","keyword":"pattern","expect":"a state ID with a capital letter"},
+    {"file":"haft_part/bad-most-nothing.json","kind":"haft_part","path":"$.most","keyword":"exclusiveMinimum","expect":"a part that never wears"},
+    {"file":"haft_part/bad-unknown-key.json","kind":"haft_part","path":"$.durability","keyword":"additionalProperties","expect":"a key no part file has"},
+    {"file":"haft_tool/bad-no-items.json","kind":"haft_tool","path":"$.items","keyword":"anyOf","expect":"a tool file about no item"},
+    {"file":"haft_tool/bad-no-parts.json","kind":"haft_tool","path":"$.parts","keyword":"minProperties","expect":"a tool with no parts"},
+    {"file":"haft_tool/bad-part-no-namespace.json","kind":"haft_tool","path":"$.parts.edge","keyword":"pattern","expect":"a part file named without its namespace"},
+    {"file":"haft_cause/bad-event.json","kind":"haft_cause","path":"$.on","keyword":"enum","expect":"an event there is not"},
+    {"file":"haft_cause/bad-wears-nothing.json","kind":"haft_cause","path":"$.wear","keyword":"minProperties","expect":"a cause that wears nothing"},
+    {"file":"haft_cause/bad-part-state-half.json","kind":"haft_cause","path":"$.when","keyword":"required","expect":"a part_state that names no state"},
+    {"file":"haft_cause/bad-no-format.json","kind":"haft_cause","path":"$","keyword":"required","expect":"a file that does not say its format"},
+    {"file":"haft_part/bad-symptom.json","kind":"haft_part","path":"$.states[1].symptoms.speed","keyword":"additionalProperties","expect":"a symptom there is not"},
+    {"file":"haft_part/bad-slip-chance.json","kind":"haft_part","path":"$.states[1].symptoms.slips.chance","keyword":"maximum","expect":"a chance above 1"},
+    {"file":"haft_part/bad-can-lose.json","kind":"haft_part","path":"$.can_lose","keyword":"maximum","expect":"a part that may be ground away whole"},
+    {"file":"haft_mend/bad-where.json","kind":"haft_mend","path":"$.where","keyword":"enum","expect":"a place mending is not done at"},
+    {"file":"haft_mend/bad-bench-bare.json","kind":"haft_mend","path":"$","keyword":"required","expect":"a mend at a bench with nothing to do it with"},
+    {"file":"haft_mend/bad-takes-nothing.json","kind":"haft_mend","path":"$.takes","keyword":"minimum","expect":"a mend that takes no time"},
+    {"file":"haft_mend/bad-mark.json","kind":"haft_mend","path":"$.mark","keyword":"required","expect":"a mark with no words"}
+  ]
+}

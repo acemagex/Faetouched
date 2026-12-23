@@ -18,7 +18,9 @@
 // ("unreachable"), since the graph cannot see trades, structure blocks or drops decided in code.
 //
 // Config and exceptions: tools/pillar-check.json (the format is described in its "//" key).
-// Exit code: 0 when nothing fails, 1 when a check fails, 2 on a usage or config error.
+// Exit code: 0 when nothing fails, 1 when a check fails, 2 on a usage or config error, or when there
+// is no verdict: too few recipes can run (what cannot be made cannot fail), or the export lacks a
+// machine. The counts are still printed, and mean little.
 //
 //   --data <folder>   the project folder whose minecraft/local/ holds the game's export
 //                     (default: this repository; a worktree has no export, so name the main folder)
@@ -50,6 +52,9 @@ function readConfig(raw) {
     ids: { namespace: raw.ids?.namespace ?? 'faetouched', generatedPath: raw.ids?.generated_path ?? 'kjs/', serializers: list(raw.ids?.script_serializers ?? ['kubejs'], 'ids.script_serializers') },
     exceptions: [],
   }
+  // Below this share of runnable recipes the graph is blind. A sound export runs about 99%.
+  cfg.minRunnable = raw.min_runnable ?? 0.9
+  if (!(cfg.minRunnable >= 0 && cfg.minRunnable <= 1)) problems.push('min_runnable must be a number from 0 to 1')
   if (!cfg.handTypes.length) problems.push('hand_types is empty: every item would need a machine')
   if (raw.exceptions !== undefined && !Array.isArray(raw.exceptions)) problems.push('exceptions must be a list')
   for (const [i, e] of (Array.isArray(raw.exceptions) ? raw.exceptions : []).entries()) {
@@ -79,7 +84,11 @@ function check(pack, cfg) {
     if (e) e.used++
     return e
   }
-  const warnings = []
+  const warnings = [...(pack.warnings ?? [])]
+  const real = g.recipes.map((r, i) => [r, i]).filter(([r]) => realRecipe(r))
+  const running = real.filter(([, i]) => base.fired[i] >= 0).length
+  const unsound = (pack.missingMachines ?? []).map((m) => `${m.machine} is not registered in this export, so nothing runs ${m.type} (${m.recipes} recipes)`)
+  if (running < real.length * cfg.minRunnable) unsound.unshift(`only ${running} of ${real.length} recipes can run, so most items cannot be judged`)
 
   /** Why an item has no hand route: its recipes' machine types, and what its hand recipes lack. */
   const why = (n) => {
@@ -180,7 +189,7 @@ function check(pack, cfg) {
 
   const unusedExceptions = cfg.exceptions.filter((e) => !e.used).map((e) => ({ match: e.match, check: e.check }))
   const failures = tools.failures.length + building.failures.length + ids.failures.length
-  return { tools, building, ids, machineTypes, handTypes: cfg.handTypes, unusedHandTypes, blockers: [...blockers.values()].sort((a, b) => b.items - a.items), failedItems: failed.size, unusedExceptions, warnings, failures, ok: failures === 0 }
+  return { tools, building, ids, machineTypes, handTypes: cfg.handTypes, unusedHandTypes, blockers: [...blockers.values()].sort((a, b) => b.items - a.items), failedItems: failed.size, unusedExceptions, warnings, unsound, failures, ok: failures === 0 && !unsound.length }
 }
 
 // --- Output ----------------------------------------------------------------------------------------
@@ -191,6 +200,7 @@ const label = (l) => l.replace(/^tag:missing:/, 'unregistered ').replace(/^item:
 
 function render(res, top = 25) {
   const L = []
+  if (res.unsound.length) L.push(`**No verdict.** ${res.unsound.join('; ')}. Export again from a sound launch before reading the counts below.`, '')
   const verdict = (n) => (n ? `**FAIL** (${n})` : 'pass')
   L.push(table(['Check', 'Verdict', 'Checked', 'Pass', 'Fail', 'Excepted', 'Unreachable today'], [
     ['Survival tools and armour need no machine', verdict(res.tools.failures.length), res.tools.checked, res.tools.pass, res.tools.failures.length, res.tools.excepted.length, res.tools.unreachable.length],
@@ -232,7 +242,7 @@ function render(res, top = 25) {
 
 function summary(res) {
   const line = (name, r, pass) => `${r.failures.length ? 'FAIL' : 'ok  '} ${name}: ${r.failures.length} fail, ${pass} pass, ${r.excepted.length} excepted${r.unreachable ? `, ${r.unreachable.length} unreachable today` : ''}`
-  return [line('tools   ', res.tools, res.tools.pass), line('building', res.building, res.building.pass), line('ids     ', res.ids, res.ids.pack), ...res.unusedExceptions.map((e) => `note: exception ${e.match} (${e.check}) matched nothing`), ...res.warnings.map((w) => 'warning: ' + w)].join('\n')
+  return [...res.unsound.map((u) => 'NO VERDICT: ' + u), line('tools   ', res.tools, res.tools.pass), line('building', res.building, res.building.pass), line('ids     ', res.ids, res.ids.pack), ...res.unusedExceptions.map((e) => `note: exception ${e.match} (${e.check}) matched nothing`), ...res.warnings.filter((w) => !res.unsound.includes(w)).map((w) => 'warning: ' + w)].join('\n')
 }
 
 // --- Command line ------------------------------------------------------------------------------------
@@ -261,7 +271,7 @@ async function main() {
   if (args.json) fs.writeFileSync(args.json, JSON.stringify({ exportedAt: pack.exportedAt, ...res }, null, 1))
   console.log(summary(res))
   if (args.out || args.json) console.log(`wrote ${[args.out, args.json].filter(Boolean).join(', ')}`)
-  process.exitCode = res.ok ? 0 : 1
+  process.exitCode = res.unsound.length ? 2 : res.ok ? 0 : 1
 }
 
 module.exports = { readConfig, check, render, summary }

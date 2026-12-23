@@ -33,6 +33,8 @@ The author allowed a throwaway test on 2026-12-22. The real workshop is not buil
 | [Plain words and decisions](plain-words.md) | The whole proposal on one page, with what the author has decided |
 | [The staff workshop](staff-station.md) | The four blocks, every action of the present screen and where it goes, and what code stays |
 | [Helve, the shared library](library.md) | The parts other systems need, where they live, build pieces, and trials |
+| [The fan](fan.md) | A ring of choices in the air, and surfaces that only one player sees, as the garden needs them |
+| [The garden's fans and sockets](garden-fan.md) | What the garden puts into them: each choice's act, when it is grey, and what asks for a hold |
 | [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
 
 The lobby world is separate research, kept in [ideas](../../ideas.md). The library page says only which parts it could share.

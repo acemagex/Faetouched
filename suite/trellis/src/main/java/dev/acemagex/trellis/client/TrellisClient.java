@@ -1,15 +1,12 @@
 package dev.acemagex.trellis.client;
 
+import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.trellis.Trellis;
-import dev.acemagex.trellis.core.world.PestEntity;
 import dev.acemagex.trellis.core.world.TrellisRegistry;
 import dev.acemagex.trellis.wiring.client.GardenViews;
 import net.minecraft.client.model.EndermiteModel;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.SilverfishModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -18,8 +15,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * Trellis's client half, a {@code @Mod} of its own for the client dist (the suite's rule 4). The tiles are block models,
- * plants and weeds by their kind ({@link TileModels}). The pests are placeholders, vanilla's models with the textures made
- * for them: walking and burrowing pests as a silverfish, flying pests as an endermite.
+ * plants and weeds by their kind ({@link TileModels}); the pests vanilla's models, by their type ({@link PestLook}): walking
+ * and burrowing pests a silverfish, flying pests an endermite.
  */
 @Mod(value = Trellis.MOD_ID, dist = Dist.CLIENT)
 public final class TrellisClient {
@@ -30,28 +27,15 @@ public final class TrellisClient {
     public TrellisClient(final IEventBus modBus) {
         GardenViews.register(modBus);
         TileModels.register(modBus);
+        PickOutline.register();
+        modBus.addListener(RegisterHeddleClientEvent.class, e -> e.hudPiece(GardenHud.ID, new GardenHud()));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(TrellisRegistry.WALKING_PEST.get(),
-                    c -> new PestRenderer<>(c, new SilverfishModel<>(c.bakeLayer(ModelLayers.SILVERFISH)), SILVERFISH));
+                    c -> new PestLook<>(c, new SilverfishModel<>(c.bakeLayer(ModelLayers.SILVERFISH)), SILVERFISH));
             e.registerEntityRenderer(TrellisRegistry.FLYING_PEST.get(),
-                    c -> new PestRenderer<>(c, new EndermiteModel<>(c.bakeLayer(ModelLayers.ENDERMITE)), ENDERMITE));
+                    c -> new PestLook<>(c, new EndermiteModel<>(c.bakeLayer(ModelLayers.ENDERMITE)), ENDERMITE));
             e.registerEntityRenderer(TrellisRegistry.BURROWING_PEST.get(),
-                    c -> new PestRenderer<>(c, new SilverfishModel<>(c.bakeLayer(ModelLayers.SILVERFISH)), SILVERFISH));
+                    c -> new PestLook<>(c, new SilverfishModel<>(c.bakeLayer(ModelLayers.SILVERFISH)), SILVERFISH));
         });
-    }
-
-    /** A placeholder: a vanilla model with the texture made for it. */
-    static final class PestRenderer<T extends PestEntity, M extends EntityModel<T>> extends MobRenderer<T, M> {
-        private final ResourceLocation texture;
-
-        PestRenderer(final EntityRendererProvider.Context c, final M model, final ResourceLocation texture) {
-            super(c, model, 0.3f);
-            this.texture = texture;
-        }
-
-        @Override
-        public ResourceLocation getTextureLocation(final T entity) {
-            return texture;
-        }
     }
 }
