@@ -1,0 +1,32 @@
+name: issue links and labels
+
+# Separate from `checks`: an outsider's issue must never fail somebody's pull request.
+on:
+  push:
+    branches: [main]
+    paths: ["knowledge/**", "suite/**/*.md", "fixes/**/*.md", "tools/check-issues.js"]
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: issue-links
+  cancel-in-progress: true
+
+jobs:
+  issues:
+    name: Check open issues
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node tools/test-check-issues.js
+      - run: node tools/check-issues.js
+        env:
+          GH_TOKEN: ${{ github.token }}
