@@ -13,7 +13,7 @@ depends_on:
 
 # Helve Surfaces: Parts and Presses
 
-A **surface** is one thing to work: a bench, a plot's edge, a point in the air. It has up to 48 **parts**, each with a box to look at. Its **owner** is your code. The client's half isn't built, so no player can work a part yet.
+A **surface** is one thing to work: a bench, a plot's edge, a point in the air. It has up to 48 **parts**, each with a box to look at. Its **owner** is your code.
 
 ```java
 SurfaceId id = new SurfaceId(ResourceLocation.fromNamespaceAndPath("mymod", "bench"), pos);
@@ -37,8 +37,10 @@ SurfaceOwner owner = new SurfaceOwner() {
 
 - **Surfaces are kept in memory only.** A block entity puts its own as it loads and removes it when it is removed or unloaded. A surface without a block is put and removed whenever your code likes.
 - **One surface for each kind and place.** Putting a second there replaces the first and ends the presses on it.
+- **A surface for one player:** `put(player, id, …)` instead of `put(level, id, …)`. Nobody else is told of it, sees it or can work it, and an arrow sends nothing to it for them. Helve removes it when that player leaves the level or the server; `live()` then says no. It shares the IDs of all other surfaces, so two players need two places.
 - **Boxes and poses are measured from the origin,** along the world's axes, and reach at most 16 blocks from it. The origin is at most 8 blocks from the ID's position. Anything farther is refused as you put it.
-- **You may draw a part yourself:** leave its model empty (`Part.bare`). Helve then gives the box, and later the outline and the words.
+- **You may draw a part yourself:** leave its model empty (`Part.bare`). Helve then gives the box, the outline and the words.
+- **With a mod that shows two dimensions at once** (Immersive Portals), a surface is drawn in its own level only, and can be seen through the portal. It is worked only by a player who is in that level.
 - Players who have the surface's chunk are told of changes at the end of the tick, all of one surface's changes at once.
 
 ## When a Click Is Out of Date

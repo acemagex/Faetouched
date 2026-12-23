@@ -40,7 +40,22 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      # Minecraft's own files (client and server jar, the decompiled game, assets) may not be given out, and anyone's
+      # pull request can read this public repository's cache. So setup-gradle's cache, which holds the whole Gradle
+      # home, is off: each run fetches the game from Mojang, and only Gradle itself and the libraries are cached.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+      - name: Restore Gradle and the libraries
+        id: libraries
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+          # Not the mods' gradle.properties: their versions change daily, the libraries don't.
+          key: gradle-libraries-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties', 'suite/gradle.properties', 'fixes/gradle.properties') }}
+          restore-keys: gradle-libraries-${{ runner.os }}-
       - name: Build & test systems suite
         working-directory: suite
         run: |
@@ -54,3 +69,21 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew build --no-daemon
+      - name: None of Minecraft's own files among the libraries
+        run: |
+          # A jar's list of names is not compressed, so grep finds them: the game's classes or source, its textures,
+          # the server inside its bundle. grep answers 1 for "nothing found"; anything else, an error too, stops here.
+          found=0
+          grep -rlaE 'net/minecraft/server/MinecraftServer\.(class|java)([^.]|$)|assets/minecraft/textures/block/stone\.png|META-INF/versions/[0-9.]+/server-' ~/.gradle/wrapper ~/.gradle/caches/modules-2 || found=$?
+          if [ "$found" != 1 ]; then
+            echo "::error::Files with parts of Minecraft must not go into the cache (listed above), or the search failed."
+            exit 1
+          fi
+      - name: Save Gradle and the libraries (main only, once per set of build files)
+        if: github.ref == 'refs/heads/main' && steps.libraries.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+          key: ${{ steps.libraries.outputs.cache-primary-key }}
