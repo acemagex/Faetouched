@@ -228,6 +228,15 @@ public final class Fixes {
             "Unium's far land shows beside Immersive Portals, in the dimension the player stands in: Unium's hooks "
                     + "are given to the chunk store and the chunk packets Immersive Portals replaces");
 
+    /** Both sides: a single-player game has a server of its own. */
+    public static final Fix IMMERSIVE_PORTALS_CROSSING_EVENTS = new Fix(
+            "immersive_portals_crossing_events",
+            Fix.Side.BOTH,
+            Map.of("immersive_portals_core", List.of("6.0.7")),
+            List.of("immersiveportals.CrossingEventsMixin"),
+            "a crossing through a portal posts NeoForge's events for a change of dimension: the one mods can refuse "
+                    + "before it, and the one they act on after it");
+
     /** Immersive Portals' config and its entries that {@link #IMMERSIVE_PORTALS_SODIUM} replaces. */
     public static final String IMMERSIVE_PORTALS_CONFIG = "imm_ptl_compat.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_REPLACED =
@@ -242,7 +251,7 @@ public final class Fixes {
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
-            IMMERSIVE_PORTALS_FAR_LAND);
+            IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS);
 
     private Fixes() {
     }
