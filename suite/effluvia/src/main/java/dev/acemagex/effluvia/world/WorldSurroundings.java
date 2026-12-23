@@ -130,8 +130,13 @@ public final class WorldSurroundings implements Surroundings {
     }
 
     private boolean isGrowing(final BlockPos pos, final BlockState state) {
-        return state.getBlock() instanceof final BonemealableBlock crop && level.getRawBrightness(pos, 0) >= LIGHT_TO_GROW
-                && crop.isValidBonemealTarget(level, pos, state);
+        try {
+            return state.getBlock() instanceof final BonemealableBlock crop && level.getRawBrightness(pos, 0) >= LIGHT_TO_GROW
+                    && crop.isValidBonemealTarget(level, pos, state);
+        } catch (final RuntimeException e) {
+            warnOnce("asking whether a crop can grow", pos, e);
+            return false;
+        }
     }
 
     // --- Conditions ---
@@ -223,11 +228,16 @@ public final class WorldSurroundings implements Surroundings {
             }
             return true;
         } catch (final RuntimeException e) {
-            final String block = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
-            if (warned.add(block)) {
-                LOG.warn("a random tick given by a reaction failed on {} at {}", block, pos.toShortString(), e);
-            }
+            warnOnce("a random tick given by a reaction", pos, e);
             return false;
+        }
+    }
+
+    /** Another mod's block threw: said once for each block, and the reaction goes without it. */
+    private void warnOnce(final String what, final BlockPos pos, final RuntimeException e) {
+        final String block = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
+        if (warned.add(what + block)) {
+            LOG.warn("{} failed on {} at {}", what, block, pos.toShortString(), e);
         }
     }
 
@@ -264,7 +274,7 @@ public final class WorldSurroundings implements Surroundings {
             }
             final BlockState to = bleached.computeIfAbsent(state, this::bleach);
             if (to != state) {
-                level.setBlock(pos.immutable(), to, Block.UPDATE_ALL);
+                set(pos.immutable(), to);
             }
         }
     }

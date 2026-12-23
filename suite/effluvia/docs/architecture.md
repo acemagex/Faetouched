@@ -34,7 +34,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 A cell is one number: gas index times 16 plus layers, or `AIR` (-1), `BLOCKED` (-2), `PERMEABLE` (-3). A chunk that is not ticking reads as `BLOCKED`, so gas never leaves for a place where it would not move.
 
-**Nothing waits for a chunk.** `shouldTickBlocksAt`, `isLoaded` and `hasChunkAt` say yes for a chunk that is still being made, and `getBlockState` then holds the server until it is done, for seconds at a time while many chunks are made. `ReadyBlocks.at` asks `getChunkNow` instead, and such a chunk is blocked. Read a block that may lie in another chunk only through it.
+**Nothing waits for a chunk.** `shouldTickBlocksAt`, `isLoaded` and `hasChunkAt` say yes for a chunk that is still being made, and `getBlockState` then holds the server until it is done, for seconds at a time while many chunks are made. `ReadyBlocks.at` asks `isPositionTicking` instead: yes only once the chunk and the eight around it are made. Until then the chunk is blocked, also during its own load event. The eight count because a write makes the game read the blocks beside it. Look at a cell through `ReadyBlocks` before reading or writing there, and keep anything that reaches further (an explosion, a bleaching radius) under 16 blocks.
 
 Writes use block update flags 3 when a cloud appears or goes, and 18 (clients only, no neighbour updates) when only its layers change.
 

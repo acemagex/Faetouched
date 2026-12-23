@@ -2,6 +2,8 @@ package dev.acemagex.effluvia.test;
 
 import static dev.acemagex.effluvia.test.TestCommand.require;
 
+import dev.acemagex.effluvia.cloud.WakeSink;
+import dev.acemagex.effluvia.cloud.Wakes;
 import dev.acemagex.effluvia.data.Condition;
 import dev.acemagex.effluvia.data.Definitions;
 import dev.acemagex.effluvia.data.GasFile;
@@ -126,7 +128,7 @@ final class ReactionRows {
         react(level, rule(null, Reaction.ALL, new Reaction.PutBlock("minecraft:snow_block", false), null, 0), Blocks.STONE.defaultBlockState());
         expect(level, SPOT, Blocks.SNOW_BLOCK.defaultBlockState(), "a whole cell turned into a block");
         CloudRows.clear(level);
-        return "water freezes, a waterlogged block does not, a campfire keeps its facing when it goes out, a cell becomes water or snow, and it is heard once";
+        return "water freezes, a waterlogged block does not, a campfire keeps its facing when it goes out, a cell becomes water or snow, and freezing is heard once";
     }
 
     static String ticks(final MinecraftServer server) {
@@ -158,14 +160,23 @@ final class ReactionRows {
         level.setBlock(SPOT.offset(2, 1, 0), red, Block.UPDATE_ALL);
         level.setBlock(SPOT.south(), black, Block.UPDATE_ALL);
         level.setBlock(SPOT.west(), chest, Block.UPDATE_ALL);
-        react(level, rule(null, 1, null, null, 2), Blocks.STONE.defaultBlockState());
+        final BlockPos cloud = SPOT.north(2).above();
+        level.setBlock(cloud, TestClouds.SINKING.get().defaultBlockState(), Block.UPDATE_ALL);
+        final List<BlockPos> woken = new ArrayList<>();
+        Wakes.sink((l, p) -> woken.add(p));
+        try {
+            react(level, rule(null, 1, null, null, 2), Blocks.STONE.defaultBlockState());
+        } finally {
+            Wakes.sink(WakeSink.NONE);
+        }
+        require(!woken.contains(cloud), "bleaching a block woke the cloud beside it");
         expect(level, SPOT.north(2), Blocks.WHITE_WOOL.defaultBlockState(), "wool two blocks away");
         expect(level, SPOT.north(3), red, "wool past the radius");
         expect(level, SPOT.offset(2, 1, 0), red, "wool in the corner of the cube, outside the sphere");
         expect(level, SPOT.south(), black, "wool on the list of exceptions");
         expect(level, SPOT.west(), chest, "a chest");
         CloudRows.clear(level);
-        return "wool in the sphere turns white; an exception and a chest do not";
+        return "wool in the sphere turns white and wakes no cloud; an exception and a chest stay";
     }
 
     static String bursts(final MinecraftServer server) {
@@ -205,47 +216,88 @@ final class ReactionRows {
     }
 
     /**
-     * A chunk that is still being made must read as blocked, at once. A ticket is laid on far chunks until one is caught
-     * in that state: its blocks count as ticking, and it is not there yet.
+     * A chunk that is still being made, or has such a chunk beside it, must read as blocked, at once. A ticket is laid on
+     * far chunks until both have been caught, each while its blocks already count as ticking.
      */
     static final class Making implements Predicate<MinecraftServer> {
         private static final TicketType<ChunkPos> TICKET = TicketType.create("effluvia_test", (a, b) -> Long.compare(a.toLong(), b.toLong()));
-        private static final int TRIES = 10;
+        private static final int TRIES = 20;
         private int tried;
-        private ChunkPos chunk;
+        private ChunkPos middle;
+        private boolean unmade;
+        private boolean besideUnmade;
 
         @Override
         public boolean test(final MinecraftServer server) {
             final ServerLevel level = server.overworld();
-            if (chunk != null && level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null) {
-                final BlockPos pos = chunk.getMiddleBlockPosition(100);
-                if (!level.shouldTickBlocksAt(pos)) {
-                    return false;
+            boolean waiting = false;
+            if (middle != null) {
+                try {
+                    waiting = look(level);
+                } catch (final RuntimeException e) {
+                    return end(server, s -> {
+                        throw e;
+                    });
                 }
-                TestCommand.say("making", s -> check(level, pos), server);
-                level.getChunkSource().removeRegionTicket(TICKET, chunk, 2, chunk);
-                return true;
             }
-            if (chunk != null) {
-                level.getChunkSource().removeRegionTicket(TICKET, chunk, 2, chunk);
+            if (unmade && besideUnmade) {
+                return end(server, s -> "a chunk still being made and one beside it are blocked, and nothing waits for them");
+            }
+            if (waiting) {
+                return false;
             }
             if (tried++ == TRIES) {
-                TestCommand.say("making", s -> {
-                    throw new IllegalStateException("no chunk was caught while it was being made");
-                }, server);
-                return true;
+                return end(server, s -> {
+                    throw new IllegalStateException("not caught in " + TRIES + " tries: a chunk being made " + unmade + ", a chunk beside one " + besideUnmade);
+                });
             }
-            chunk = new ChunkPos(CloudRows.CHUNK + 40 * tried, CloudRows.CHUNK);
-            level.getChunkSource().addRegionTicket(TICKET, chunk, 2, chunk);
+            drop(level);
+            middle = new ChunkPos(CloudRows.CHUNK + 40 * tried, CloudRows.CHUNK);
+            level.getChunkSource().addRegionTicket(TICKET, middle, 2, middle);
             return false;
         }
 
-        private String check(final ServerLevel level, final BlockPos pos) {
-            final int cell = CloudRows.cellsOf(level).read(pos.getX(), pos.getY(), pos.getZ());
-            final boolean matched = around(level).matches(pos.getX(), pos.getY(), pos.getZ(), block("minecraft:air", Map.of(), false));
-            require(level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null, "reading a cell waited until its chunk was made");
-            require(cell == CellAccess.BLOCKED && !matched, "a chunk still being made reads as " + cell);
-            return "a chunk still being made is blocked, and nothing waits for it";
+        private boolean end(final MinecraftServer server, final TestCommand.Check result) {
+            drop(server.overworld());
+            TestCommand.say("making", result, server);
+            return true;
+        }
+
+        private void drop(final ServerLevel level) {
+            if (middle != null) {
+                level.getChunkSource().removeRegionTicket(TICKET, middle, 2, middle);
+            }
+        }
+
+        /** Checks the nine chunks the ticket makes tick. True while one of them is not ready. */
+        private boolean look(final ServerLevel level) {
+            boolean waiting = false;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    final ChunkPos c = new ChunkPos(middle.x + dx, middle.z + dz);
+                    final boolean made = isMade(level, c.x, c.z);
+                    boolean allMade = made;
+                    for (int s = 0; s < 9; s++) {
+                        allMade &= isMade(level, c.x + s % 3 - 1, c.z + s / 3 - 1);
+                    }
+                    waiting |= !allMade;
+                    final BlockPos pos = c.getMiddleBlockPosition(100);
+                    if (allMade || !level.shouldTickBlocksAt(pos)) {
+                        continue;
+                    }
+                    final int cell = CloudRows.cellsOf(level).read(pos.getX(), pos.getY(), pos.getZ());
+                    require(isMade(level, c.x, c.z) == made, "reading a cell waited until its chunk was made");
+                    require(cell == CellAccess.BLOCKED, "a chunk " + (made ? "beside one" : "") + " still being made reads as " + cell);
+                    require(!around(level).matches(pos.getX(), pos.getY(), pos.getZ(), block("minecraft:air", Map.of(), false)), "a reaction found a partner there");
+                    unmade |= !made;
+                    besideUnmade |= made;
+                }
+            }
+            return waiting;
+        }
+
+        private static boolean isMade(final ServerLevel level, final int x, final int z) {
+            return level.getChunkSource().getChunkNow(x, z) != null;
         }
     }
 }

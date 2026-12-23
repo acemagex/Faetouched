@@ -73,6 +73,8 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - Pipe ends that fill a layer in the same tick take their turns in the order they were first poured into. The script uses hash order.
 - Gas written into the current of an idle fan does not wake the fan: there are no fans here yet.
 - What a blocked pipe end has saved up stops at the largest `int`.
+- A chunk that is still being made, or has such a chunk beside it, is blocked. The script waits for it ([Architecture](architecture.md)).
+- Another mod can hear and cancel a vibration through NeoForge's `VanillaGameEvent`. The script goes past that event.
 - A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 
 `node tools/effluvia-mutants.js` breaks the code one line at a time and expects the tests to notice.

@@ -30,12 +30,12 @@ depends_on:
 | `liquid` | Water flows past a cloud, not into it |
 | `blast` | An explosion clears a cloud |
 | `cells` | Every cell code reads back as written |
-| `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; each is heard once |
+| `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
 | `ticks` | Wheat grows by a reaction; full-grown wheat and lava are left alone |
-| `bleach` | Wool in the sphere turns white, but no exception and no chest |
+| `bleach` | Wool in the sphere turns white and wakes no cloud; an exception and a chest stay |
 | `bursts` | One explosion breaks glass, the other does not |
 | `conditions` | Sky, stained glass and the Nether are told apart, and water dries up there |
-| `making` | A chunk still being made is blocked, and nothing waits for it |
+| `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
 | `save`, `reload` | A table changed after the last save comes back from an unloaded chunk, and through a restart |
