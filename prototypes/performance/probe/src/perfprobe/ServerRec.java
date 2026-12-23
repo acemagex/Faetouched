@@ -60,11 +60,13 @@ public final class ServerRec {
         if (ns > 1_000_000) Rec.sum("wait " + asker(), ns);
     }
 
-    /** The first four callers that are not the chunk store itself. */
+    /** The first five callers that are not the chunk store itself, nor the ways into it, nor this recorder. */
     private static String asker() {
         return StackWalker.getInstance().walk(s -> s
                 .filter(f -> !f.getClassName().startsWith("perfprobe.") && !f.getClassName().startsWith("java.") && !f.getClassName().startsWith("com.ishland.")
                         && !f.getMethodName().contains("managedBlock") && !f.getMethodName().contains("mixinextras$") && !f.getMethodName().startsWith("wrapMethod$")
+                        && !f.getMethodName().contains("perfprobe$")
+                        && !(f.getClassName().endsWith("Level") && f.getMethodName().startsWith("getChunk"))
                         && !(f.getClassName().endsWith(".ServerChunkCache") && !f.getMethodName().contains("tick")))
                 .limit(5).map(f -> f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName()).reduce((x, y) -> x + " < " + y).orElse("?"));
     }

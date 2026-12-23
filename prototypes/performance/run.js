@@ -18,6 +18,7 @@
 //
 // Every timed run belongs in a turn of the whole computer:
 //   node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js ...
+// With FAETOUCHED_PERF_END (milliseconds since 1970) it starts no run that cannot be over by then, and ends one that is not.
 // It never writes into the author's game, starts nothing while another game client runs, and closes its own client at once when
 // the author starts theirs (Prism runs it as javaw.exe; ours is java.exe with -Dfaetouched.perf=<label>).
 'use strict';
@@ -145,7 +146,7 @@ function commandLine(o) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return [`-Xms${o.xms || env.heapMin}m`, `-Xmx${o.xmx || env.heapMax}m`, ...env.jvmArgs, '-Dfaetouched.perf=' + o.label, '-Xlog:gc*,safepoint:file=perf-gc.log:uptimenanos,level,tags:filecount=0',
+  return [`-Xms${o.xms || env.heapMin}m`, `-Xmx${o.xmx || env.heapMax}m`, ...env.jvmArgs, '-Dfaetouched.perf=' + o.label, '-Dfaetouched.perf.parent=' + process.pid, '-Xlog:gc*,safepoint:file=perf-gc.log:uptimenanos,level,tags:filecount=0',
     '-XX:FlightRecorderOptions=stackdepth=160', '-Xlog:jfr*=off', ...o.jvm, ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'PerfTest', '--version', '1.21.1', '--gameDir', client, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1920', '--height', '1080'];
@@ -180,7 +181,13 @@ function machine(file) {
     { stdio: ['ignore', fs.openSync(file, 'w'), 'ignore'] });
 }
 
+/** When the turn ends (milliseconds since 1970), if whoever holds it said so: no run starts that cannot be over by then. */
+const turnEnd = Number(process.env.FAETOUCHED_PERF_END) || Infinity;
+const took = new Map(); // seconds the last run of a scene took, with everything around it
+
 async function one(o) {
+  const begun = Date.now(), needs = took.get(o.scene) || Number(o.minutes) * 60 * 0.8;
+  if (begun + needs * 1000 > turnEnd) { console.log(`${clock()} ${o.label}: LEFT OUT, it needs about ${Math.round(needs)} s and the turn has ${Math.round((turnEnd - begun) / 1000)} s left`); return true; }
   if (authorPlays() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running`); process.exitCode = 6; return false; }
   const changed = prepare(o);
   const out = path.join(work, 'runs', o.label);
@@ -199,10 +206,12 @@ async function one(o) {
     spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', fs.openSync(path.join(out, 'jstack.txt'), 'w'), 'ignore'] });
     stop(`over ${o.minutes} minutes`);
   }, Number(o.minutes) * 60000);
+  const last = turnEnd === Infinity ? null : setTimeout(() => stop('the turn is nearly over'), Math.max(0, turnEnd - Date.now()));
   process.on('exit', () => { java.kill(); who.kill(); queue.kill(); });
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(guard);
   clearTimeout(timer);
+  clearTimeout(last);
   who.kill();
   queue.kill();
   const take = (from, to) => { if (fs.existsSync(path.join(client, from))) fs.cpSync(path.join(client, from), path.join(out, to || path.basename(from)), { recursive: true }); };
@@ -221,6 +230,7 @@ async function one(o) {
     exit: code, stopped: why, quiet: q.quiet, before: q.seen, failed: failed.length, stamp: fs.readFileSync(path.join(work, 'mods.txt'), 'utf8').split('\n').length - 1 }, null, 1));
   console.log(`${clock()} ${o.label}: exit ${code} after ${Math.round((Date.now() - t0) / 1000)} s${why ? ', STOPPED: ' + why : ''}, ${failed.length} failed steps${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
   failed.slice(0, 8).forEach((l) => console.log('   ' + l.slice(0, 260)));
+  if (!why) took.set(o.scene, (Date.now() - begun) / 1000);
   return !/author/.test(why);
 }
 

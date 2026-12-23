@@ -68,8 +68,28 @@ public class PerfDrive {
         Path f = Path.of("probe.txt");
         lines = loops(Files.exists(f) ? Files.readAllLines(f) : List.of());
         LOG.info("driver loaded, {} lines", lines.size());
+        endWithLauncher();
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> turn());
+    }
+
+    /** A launcher that was ended from outside cannot close its game: on 2026-12-23 one stayed behind with 7.7 GB. */
+    private static void endWithLauncher() {
+        Long parent = Long.getLong("faetouched.perf.parent");
+        if (parent == null) return;
+        Thread t = new Thread(() -> {
+            while (ProcessHandle.of(parent).map(ProcessHandle::isAlive).orElse(false)) {
+                try {
+                    Thread.sleep(3000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+            LOG.error("the launcher is gone, so this game ends");
+            Runtime.getRuntime().halt(7);
+        }, "perfdrive launcher watch");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** repeat <n> ... end: the lines between, n times over. Not nested. */
