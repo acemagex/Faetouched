@@ -162,6 +162,14 @@ const SUITE_MODS = [
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'anneal', name: 'Anneal', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):

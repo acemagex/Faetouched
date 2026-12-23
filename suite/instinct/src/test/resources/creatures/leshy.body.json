@@ -1,0 +1,15 @@
+{
+  "note": "Stands in for what tools/mob-export.js would write from the clips: each clip's length in ticks and its marked moments. jump, jump_stand, land and land_feet are B-224's, rounded up; the rest are B-224's plans or invented (climb, recover, staggered).",
+  "paces": { "still": 0, "walk": 0.0453, "jog": 0.1576, "sprint": 0.3502 },
+  "boxes": { "upright": [1.9, 4.95], "all_fours": [1.9, 3.3] },
+  "clips": {
+    "jump": { "ticks": 18, "marks": {} },
+    "jump_stand": { "ticks": 22, "marks": {} },
+    "land": { "ticks": 17, "marks": {} },
+    "land_feet": { "ticks": 32, "marks": {} },
+    "gore": { "ticks": 24, "marks": { "hook": 9, "hook_end": 13 } },
+    "grab": { "ticks": 20, "marks": { "closed": 10 } },
+    "throw": { "ticks": 24, "marks": { "let_go": 13 } },
+    "recover": { "ticks": 24, "marks": {} }
+  }
+}

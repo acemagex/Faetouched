@@ -1,9 +1,9 @@
 ---
 title: Performance & Rendering Mods
-summary: Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).
+summary: Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 # Performance & Rendering Mods
@@ -15,6 +15,7 @@ Worldgen acceleration, client rendering/shaders, threading diagnostics, and core
 | [Azimuth API](azimuth.md) | Create addon API library that extends the capability and accessibility of Create's systems. |
 | [Concurrent Chunk Management Engine](c2me.md) | A NeoForge mod that improves chunk loading and world generation performance (C2ME). |
 | [Common Network](commonnetworking.md) | Library that unifies networking code across Forge and Fabric for other mods. |
+| [Immersive Portals](immersive_portals.md) | See-through portals between dimensions (6.0.7); not in the pack's mod list, needs Faetouched Fixes 1.18.0. |
 | [Iris](iris.md) | A shader pack loader compatible with most OptiFine shader packs. |
 | [Lithium](lithium.md) | Free and open-source game-logic optimisation mod with many performance improvements. |
 | [ModernFix](modernfix.md) | All-in-one mod that improves performance, reduces memory use and fixes many bugs. |

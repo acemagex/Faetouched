@@ -1,0 +1,35 @@
+{
+ "runs": 20,
+ "ticks": 2000,
+ "changes": 2164,
+ "flickers": 1,
+ "trouble": {},
+ "unseen": [
+  "leave_be",
+  "search",
+  "gore",
+  "turn",
+  "grab.miss"
+ ],
+ "untaken": [
+  "calm.stroll.go[1]",
+  "called.climb.then[1]",
+  "leave_be.go[1]",
+  "leave_be.go[2]",
+  "hunt.sprint.go[1]",
+  "hunt.baffled.go[2]",
+  "hunt.baffled.go[3]",
+  "search.then[1]",
+  "search.then[2]",
+  "gore.go[1]",
+  "gore.then[1]",
+  "gore.then[2]",
+  "gore.then[3]",
+  "turn.go[1]",
+  "turn.go[2]",
+  "grab.go[1]",
+  "grab.miss.then[1]",
+  "grab.carry.go[1]",
+  "grab.throw.then[1]"
+ ]
+}
