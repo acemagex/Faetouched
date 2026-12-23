@@ -31,6 +31,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -52,7 +55,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 final class StrokeRows {
 
     private static final List<String> ROWS = List.of("stroke-old", "stroke-held", "stroke-release", "stroke-away", "stroke-time", "stroke-screen", "stroke-logout", "stroke-waits", "trace-optional",
-            "stroke-gone", "stroke-restart", "stroke-ended", "stroke-unreadable");
+            "stroke-gone", "stroke-restart", "stroke-ended", "stroke-unreadable", "stroke-sneaks");
     private static final TracePicks PICKS = new TracePicks();
     private static final int WITHIN = 20;
     /** The line, in blocks above the block's foot. */
@@ -96,6 +99,7 @@ final class StrokeRows {
             case "stroke-restart" -> restart(s);
             case "stroke-ended" -> endedByTheNext(s);
             case "stroke-unreadable" -> unreadable(s);
+            case "stroke-sneaks" -> sneaks(s);
             default -> waits(s);
         };
         if (CarveRows.GOING_ON.equals(why)) return true;
@@ -238,6 +242,22 @@ final class StrokeRows {
         if (!s.open("second") || s.begun("second")) return "letting go of an older stroke counted for this one: " + s.step("second");
         s.press(2);
         if (!s.begun("second")) return "a fresh press did not begin it: " + s.step("second");
+        s.draw(2, TOP, FOOT);
+        return s.ended(StrokeEnd.COVERED, StepReason.PASSED, 0.95, 1);
+    }
+
+    /** The click that lifts a piece, sneaking with an empty main hand, begins no stroke, whatever the off hand holds; standing up, the next press does. */
+    private static String sneaks(final Smith s) {
+        if (!s.open("line")) return "its trace is not open: " + CarveRows.lastStart;
+        s.p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        s.p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+        s.p.setShiftKeyDown(true);
+        s.press(1);
+        s.draw(1, TOP, FOOT);
+        s.release(1);
+        if (!s.open("line") || s.begun("line")) return "the click that lifts began the stroke: " + RESOLVED;
+        s.p.setShiftKeyDown(false);
+        s.press(2);
         s.draw(2, TOP, FOOT);
         return s.ended(StrokeEnd.COVERED, StepReason.PASSED, 0.95, 1);
     }

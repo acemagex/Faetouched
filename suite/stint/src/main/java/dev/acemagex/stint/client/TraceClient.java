@@ -94,6 +94,8 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
         int stroke;
         float width;
         boolean mine;
+        /** 0.16.0: whether its first stroke is the only one. */
+        boolean one;
         Vec3 builtAt;
         /** 0.14.0: whether the player's click would have lifted a piece when this was put, so its picks were left out. */
         boolean lifting;
@@ -139,6 +141,7 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
         o.faces = faces;
         o.covered = t.getLongArray("covered");
         o.tolerance = t.getDouble("tolerance");
+        o.one = t.getBoolean("one");
         final CompoundTag look = t.getCompound("look");
         o.guide = look.getInt("guide");
         o.stroke = look.getInt("stroke");
@@ -183,7 +186,7 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
             final List<RibbonPoint> pts = points(o.paths.get(p), o.faces.get(p));
             drawings.add(new Drawing.Ribbon("path." + p, pts, o.width, o.guide, marks(layout, covered, p, o.stroke), Layer.RIBBON));
         }
-        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = volumes(o.record, o.paths, HOLD_USE);
+        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = o.one && HalfWorked.lifting(mc.player) ? List.of() : volumes(o.record, o.paths, HOLD_USE);
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
         o.lifting = HalfWorked.lifting(mc.player);
