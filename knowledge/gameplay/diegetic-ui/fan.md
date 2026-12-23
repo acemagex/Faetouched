@@ -83,6 +83,8 @@ The four seed sockets use it. A click only marks a seed, which stays in the play
 
 ## For the Garden to Decide
 
+What the garden puts into the fan and the sockets is on [its own page](garden-fan.md).
+
 | Question | Default until the author says otherwise |
 |---|---|
 | Does a click on an empty tile always open the fan, or plant the last kind at once, with a hold for the fan? | Always open it, as the author described, with the last kind in the middle: two clicks in one place plant it |
