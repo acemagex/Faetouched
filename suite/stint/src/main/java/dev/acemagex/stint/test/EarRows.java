@@ -85,14 +85,17 @@ final class EarRows {
     /** What a watching client may be sent of each step: a flaw, a distance, a score or a grip under any name is one key too many. */
     private static final String SPIKES = " keys:spikes=count,grid,lenient,max_gap,min_spacing,pose,prop,set,sounding,take_back";
     private static final String HAMMER = " keys:hammer=props,strained,wedge";
+    private static int watchers;
 
     /** Null when a client who comes to look now is sent the open step with the allowed keys and no others, else what it was sent. */
     private static String told(final ServerLevel level, final BlockPos at, final String allowed) {
-        final FakePlayer w = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ear_w".getBytes()), "ear_w"));
+        // a new one each time: a watcher who has the chunk is not sent it again
+        final String name = "ear_w" + ++watchers;
+        final FakePlayer w = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
         w.moveTo(at.getX(), at.getY(), at.getZ() - 4.0);
-        Sender.clearForTest("ear_w");
+        Sender.clearForTest(name);
         Stint.senderForTest().watchForTest(w, level, new ChunkPos(at));
-        final List<String> sent = Sender.sentForTest("ear_w").stream().filter(s -> s.startsWith("summary")).toList();
+        final List<String> sent = Sender.sentForTest(name).stream().filter(s -> s.startsWith("summary")).toList();
         final String step = allowed.substring(0, allowed.indexOf('=') + 1);
         final List<String> of = sent.stream().flatMap(s -> java.util.Arrays.stream(s.split("(?= keys:)"))).map(s -> s.split(" (?!keys:)")[0]).filter(s -> s.startsWith(step)).toList();
         return !of.isEmpty() && of.stream().allMatch(allowed::equals) ? null : "a watching client is sent " + of + ", not" + allowed + ": " + sent;
