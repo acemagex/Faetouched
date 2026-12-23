@@ -1,0 +1,160 @@
+[
+{
+  "id": "frost_condensation/rime",
+  "about": "steam (8) beside rime",
+  "seed": 100,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:8","3 2 2 rime:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"frost_condensation":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 rime:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":7,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":6,"gas":{"condensate":4,"rime":6},"cells":["2 2 2 condensate:4","3 2 2 rime:6"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/rime-woken-by-partner",
+  "about": "only the partner gas is woken, so the rule is reached from its side",
+  "seed": 101,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:8","3 2 2 rime:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 3 2 2"],
+  "rules": {"frost_condensation":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 rime:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":7,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":6,"gas":{"condensate":4,"rime":6},"cells":["2 2 2 condensate:4","3 2 2 rime:6"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/rime-1-layer",
+  "about": "a partner of one layer, less than some rules take",
+  "seed": 102,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:8","3 2 2 rime:1"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {"frost_condensation":1},
+  "record": [
+    {"n":1,"updates":2,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:4","3 2 2 minecraft:air"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":7,"updates":1,"draws":3,"set":["2 2 2 condensate:3","3 2 2 condensate:1"]},
+    {"n":10,"updates":2,"draws":6,"set":["2 2 2 condensate:2","3 2 2 condensate:2"]},
+    {"n":13,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":13,"queued":0,"draws":12,"gas":{"condensate":4},"cells":["2 2 2 condensate:2","3 2 2 condensate:2"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/rime-from-3",
+  "about": "an odd number of layers",
+  "seed": 103,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:3","3 2 2 rime:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"frost_condensation":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:1","3 2 2 rime:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":7,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":6,"gas":{"condensate":1,"rime":6},"cells":["2 2 2 condensate:1","3 2 2 rime:6"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/rime-from-5",
+  "about": "an odd number of layers",
+  "seed": 104,
+  "reactions": true,
+  "ticks": 600,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:5","3 2 2 rime:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {"frost_condensation":1},
+  "record": [
+    {"n":1,"updates":1,"fired":["frost_condensation 2 2 2"],"set":["2 2 2 condensate:2","3 2 2 rime:6"],"events":["2 2 2 minecraft:block_change"]},
+    {"n":7,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":7,"queued":0,"draws":6,"gas":{"condensate":2,"rime":6},"cells":["2 2 2 condensate:2","3 2 2 rime:6"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/below-minimum",
+  "about": "one layer too few",
+  "seed": 105,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:1","3 2 2 rime:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2","1 0 wake 3 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"draws":6}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":6,"gas":{"steam":1,"rime":8},"cells":["2 2 2 steam:1","3 2 2 rime:8"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/not-ultrawarm",
+  "about": "an ultrawarm dimension",
+  "seed": 106,
+  "reactions": true,
+  "ticks": 200,
+  "levels": [{"size":[6,5,5],"dimension":"minecraft:the_nether","ultraWarm":true,"blocks":["2 3 2 2 3 2 minecraft:stone","2 1 2 2 1 2 minecraft:stone","2 2 1 2 2 1 minecraft:stone","2 2 3 2 2 3 minecraft:stone","1 2 2 1 2 2 minecraft:stone","3 3 2 3 3 2 minecraft:stone","3 1 2 3 1 2 minecraft:stone","3 2 1 3 2 1 minecraft:stone","4 2 2 4 2 2 minecraft:stone","3 2 3 3 2 3 minecraft:stone"],"gas":["2 2 2 steam:8","3 2 2 rime:8"]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 wake 2 2 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":1,"draws":3}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":3,"gas":{"steam":8,"rime":8},"cells":["2 2 2 steam:8","3 2 2 rime:8"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/room-1",
+  "about": "a sealed 5x4x5 room with 20 layers of steam and 20 of rime",
+  "seed": 7001,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 steam 20","1 0 add 4 3 4 rime 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":22,"set":["4 1 4 rime:4","4 1 5 rime:4","4 2 3 rime:4","4 2 5 rime:8","2 3 1 steam:4","3 3 2 steam:8","2 4 2 steam:8"]},
+    {"n":7,"updates":7,"draws":37,"set":["4 1 3 rime:5","3 1 4 rime:1","4 1 4 rime:2","5 1 4 rime:1","3 1 5 rime:1","4 1 5 rime:5","5 1 5 rime:1","4 2 3 minecraft:air","4 2 5 rime:4","2 3 1 minecraft:air","3 3 2 minecraft:air","1 4 1 steam:2","2 4 1 steam:3","1 4 2 steam:1","2 4 2 steam:5","3 4 2 steam:4","2 4 3 steam:1","3 4 3 steam:4"]},
+    {"n":13,"updates":15,"draws":102,"set":["4 1 2 rime:1","3 1 3 rime:1","4 1 3 rime:2","5 1 3 rime:1","2 1 4 rime:1","2 1 5 rime:1","5 1 5 rime:2","4 2 5 rime:1","2 4 1 steam:2","3 4 1 steam:2","2 4 2 steam:2","3 4 2 steam:2","4 4 2 steam:1","1 4 3 steam:2","3 4 3 steam:2","4 4 3 steam:1","2 4 4 steam:1","3 4 4 steam:1"]},
+    {"n":19,"updates":25,"draws":185,"set":["3 1 4 rime:2","5 1 4 rime:2","3 1 5 rime:2","4 1 5 rime:3","4 2 5 minecraft:air","3 4 1 steam:1","4 4 1 steam:1","1 4 3 steam:1","1 4 4 steam:1"]},
+    {"n":20,"updates":12,"draws":93},
+    {"n":21,"updates":5,"draws":42},
+    {"n":25,"updates":15,"draws":107},
+    {"n":26,"updates":8,"draws":55},
+    {"n":27,"updates":1,"draws":4}
+  ],
+  "end": {"ticks":27,"queued":0,"draws":647,"gas":{"steam":20,"rime":20},"cells":["4 1 2 rime:1","3 1 3 rime:1","4 1 3 rime:2","5 1 3 rime:1","2 1 4 rime:1","3 1 4 rime:2","4 1 4 rime:2","5 1 4 rime:2","2 1 5 rime:1","3 1 5 rime:2","4 1 5 rime:3","5 1 5 rime:2","1 4 1 steam:2","2 4 1 steam:2","3 4 1 steam:1","4 4 1 steam:1","1 4 2 steam:1","2 4 2 steam:2","3 4 2 steam:2","4 4 2 steam:1","1 4 3 steam:1","2 4 3 steam:1","3 4 3 steam:2","4 4 3 steam:1","1 4 4 steam:1","2 4 4 steam:1","3 4 4 steam:1"],"blocks":[]}
+},
+{
+  "id": "frost_condensation/room-2",
+  "about": "a sealed 5x4x5 room with 20 layers of steam and 20 of rime",
+  "seed": 7002,
+  "reactions": true,
+  "ticks": 400,
+  "levels": [{"size":[7,6,7],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":["0 0 0 6 0 6 minecraft:stone","0 5 0 6 5 6 minecraft:stone","0 1 0 0 4 6 minecraft:stone","6 1 0 6 4 6 minecraft:stone","1 1 0 5 4 0 minecraft:stone","1 1 6 5 4 6 minecraft:stone"],"gas":[]}],
+  "palette": {"minecraft:stone":{"dimsLight":15,"blocksMotion":true}},
+  "actions": ["1 0 add 2 2 2 steam 20","1 0 add 4 3 4 rime 20"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":6,"draws":16,"set":["4 1 4 rime:8","4 2 3 rime:4","5 2 4 rime:8","2 3 1 steam:4","3 3 2 steam:8","2 4 2 steam:8"]},
+    {"n":7,"updates":6,"draws":25,"set":["4 1 3 rime:5","3 1 4 rime:1","4 1 4 rime:5","5 1 4 rime:8","4 1 5 rime:1","4 2 3 minecraft:air","5 2 4 minecraft:air","2 3 1 minecraft:air","3 3 2 minecraft:air","2 4 1 steam:3","3 4 1 steam:2","1 4 2 steam:1","2 4 2 steam:5","3 4 2 steam:8","2 4 3 steam:1"]},
+    {"n":13,"updates":11,"draws":84,"set":["4 1 2 rime:1","3 1 3 rime:1","4 1 3 rime:2","5 1 3 rime:2","2 1 4 rime:1","4 1 4 rime:3","5 1 4 rime:6","3 1 5 rime:1","5 1 5 rime:1","1 4 1 steam:1","4 4 1 steam:1","2 4 2 steam:2","3 4 2 steam:5","4 4 2 steam:1","1 4 3 steam:1","3 4 3 steam:1","2 4 4 steam:1"]},
+    {"n":19,"updates":23,"draws":170,"set":["3 1 2 rime:1","5 1 2 rime:1","3 1 4 rime:2","4 1 4 rime:2","5 1 4 rime:3","5 1 5 rime:2","1 4 1 steam:2","2 4 1 steam:2","3 4 2 steam:3","5 4 2 steam:1","4 4 3 steam:1"]},
+    {"n":20,"updates":7,"draws":49},
+    {"n":25,"updates":14,"draws":111,"set":["3 4 2 steam:2","3 4 4 steam:1"]},
+    {"n":26,"updates":5,"draws":42},
+    {"n":31,"updates":11,"draws":87},
+    {"n":32,"updates":4,"draws":33}
+  ],
+  "end": {"ticks":32,"queued":0,"draws":617,"gas":{"steam":20,"rime":20},"cells":["3 1 2 rime:1","4 1 2 rime:1","5 1 2 rime:1","3 1 3 rime:1","4 1 3 rime:2","5 1 3 rime:2","2 1 4 rime:1","3 1 4 rime:2","4 1 4 rime:2","5 1 4 rime:3","3 1 5 rime:1","4 1 5 rime:1","5 1 5 rime:2","1 4 1 steam:2","2 4 1 steam:2","3 4 1 steam:2","4 4 1 steam:1","1 4 2 steam:1","2 4 2 steam:2","3 4 2 steam:2","4 4 2 steam:1","5 4 2 steam:1","1 4 3 steam:1","2 4 3 steam:1","3 4 3 steam:1","4 4 3 steam:1","2 4 4 steam:1","3 4 4 steam:1"],"blocks":[]}
+}
+]

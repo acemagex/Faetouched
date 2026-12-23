@@ -40,6 +40,18 @@
       "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines."
     },
     {
+      "id": "testing-and-open-items",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Gases — Testing & Open Items",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/testing-and-open-items.md",
+      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
+    },
+    {
       "id": "0002-okf-knowledge-base",
       "category": "decision-archived",
       "date": "2026-12-20",
@@ -314,18 +326,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/reactions.md",
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
-    },
-    {
-      "id": "testing-and-open-items",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Gases — Testing & Open Items",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/testing-and-open-items.md",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
     },
     {
       "id": "magic",
