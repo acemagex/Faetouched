@@ -64,7 +64,7 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 ## What Stays Broken
 
 - **A portal cannot show another save or another server.** Both sides must be dimensions of the world the player is in.
-- **`Chunk loading failure` in the log** comes from Immersive Portals while new chunks generate. Seen 9 to 577 times a run with C2ME, more at a longer view distance (354 with far land, 231 without, in one matched pair), not at all in the one run without C2ME. Once generation ended, all 1,089 chunks in view were there. The code path is not traced.
+- **`Chunk loading failure` in the log** is a false alarm. Immersive Portals asks a chunk whether it is ticking, and C2ME answers "not loaded" until it starts that last step, though the chunk itself is there (a real load error is thrown elsewhere). In three flights over new land it came 437, 571 and 746 times: every chunk named had already loaded, and at the end of the last two runs all of those in view were loaded and all near the player ticking. None appear without C2ME.
 - **Shader packs draw a whole extra view per portal.** Immersive Portals warns that Complementary may break; the views tested draw correctly.
 - **A contraption or minecart halfway through a portal** may be drawn whole on both sides: Flywheel does not cut at the portal's plane. From source, not observed. Immersive Portals CE falls back to ordinary renderers there.
 
@@ -98,7 +98,7 @@ Far land costs frame time while land is still generating, because more land is d
 
 Four earlier runs are left out because their flight differed (the player fell to the ground, or the server used a shorter view distance). They were slower and spread wider than the differences above: 7.7 to 155 ms with far land, 7.2 to 24 ms without it, 4.3 to 27 ms without Immersive Portals. Memory was not compared: with far land on, the game held 2.8 GB after a garbage collection with 690 previews loaded and 3.0 GB later with none, but no run with it off was measured.
 
-**Server stalls:** while much new land generates, the single-player server can stop for a long time. Longest stall per run: 4 to 120 s with this fix (six runs, the first included), 4 to 34 s with it off (three), 5 and 23 s without Immersive Portals (two). Stack samples of one 50 s stall show the server thread ready to run but given almost no processor time, and never inside this fix. Far land adds generation work, so it may lengthen a stall; the number of previews is about the same as with Unium alone. During a stall far land left behind stays, and a portal does not let the player through.
+**Server stalls:** the single-player server can stop for seconds while new land generates. Immersive Portals does not cause it: over the same seed and flight, far land off and shaders off, three runs with it had 6 to 9 stalls of a second or more (longest 2.9 to 3.8 s, 13 to 17 s in all) and three without it 9 to 23 (longest 3.7 to 8.2 s, 18 to 53 s in all). Most of the sampled waiting was the pack's own gas script asking for a chunk that was still generating ([Machines & Gear](../../knowledge/gameplay/gases/machines-and-gear.md)). Earlier runs with far land on had single stalls of up to 120 s with this fix and 23 s without Immersive Portals. During a stall far land left behind stays, and a portal does not let the player through.
 
 ## Remove When
 
