@@ -3,7 +3,7 @@ title: MBD2 KubeJS & Testing
 summary: Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 relates_to:
   - knowledge/technical/mbd2/mbd2-machine-design.md
   - knowledge/technical/mbd2/mbd2-file-format.md
@@ -16,7 +16,7 @@ Scripting bindings, reload rules, EMI registration, and world-save constraints f
 
 ## Machine Definition Sources
 
-- **Generated NBT files (pack default):** `.sm`, `.mb`, `.cm`, and `.rt` files under `minecraft/ldlib2/assets/mbd2/` generated from git-tracked JSON specs via `tools/mbd2-gen.js` ([MBD2 File Format & Generator](mbd2-file-format.md)). Kinetic machines live in `minecraft/ldlib2/assets/mbd2/create_machine/` (tracked via `.gitignore` allow-list; e.g., `gas_vent.cm`).
+- **Generated NBT files (pack default):** `.sm`, `.mb` and `.cm` files under `minecraft/ldlib2/assets/mbd2/` generated from git-tracked JSON specs via `tools/mbd2-gen.js` ([how to write a spec](../../../mbd2/README.md), [MBD2 File Format & Generator](mbd2-file-format.md)). The generator has no recipe-type (`.rt`) kind: define recipe types with the startup builder below. Kinetic machines live in `minecraft/ldlib2/assets/mbd2/create_machine/` (tracked via `.gitignore` allow-list; e.g., `gas_vent.cm`).
 - **KubeJS startup builders:** `MBDRegistryEvents.machine(e => e.create(type, id) ...)` supports `single` and `multiblock`, and `MBDRegistryEvents.recipeType(...)` defines recipe types. **The `kinetic` builder is commented out in MBD2 `21.1.3` (`CommonProxy.java:151-153`)**, so Create kinetic machines must come from `.cm` files. Script-registered machines are skipped by `/mbd2 reload_machine_projects`.
 
 ## KubeJS Machine Events (`MBDMachineEvents`)
@@ -61,7 +61,7 @@ Supported chain methods include `.duration`, `.priority`, `.inputItems`, `.outpu
 | New, removed, or renamed machine file, or changed `id` | **Full game restart** (registries freeze after mod construction) |
 | `blockProperties` (incl. `rotationState`), `maxStackSize`, `rarity` | **Full game restart** (baked into block/item instances) |
 | States, renderers, traits, recipe logic, `kineticMachineSettings`, tooltips | `/mbd2 reload_machine_projects` (**singleplayer only**, perm level 2; skips KubeJS-registered machines; placed machines refresh live values like tank capacity/filters) |
-| New model ID or edited block model JSON | `F3+T` (resource reload) |
+| New model ID or edited block model JSON | **Full game restart** (`F3+T` hangs this pack with a world open: [dev loop](../../guides/testing/dev-loop-and-author-checks.md)) |
 
 ### World-Save Hazards
 Block entities save under `managed` using `<field>` (`customName`, `customData`, `machineState`, `runtimeValues`, `recipeLogic`) and `trait.<name>.<field>` (e.g., `trait.gas.storages`):

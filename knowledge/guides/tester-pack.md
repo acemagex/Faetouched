@@ -3,7 +3,7 @@ title: Tester Pack Releases
 summary: Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - tools/testpack.js
   - tools/testpack.json
@@ -17,7 +17,7 @@ relates_to:
 
 # Tester Pack Releases
 
-Playtesters run a Prism Launcher instance that syncs a packwiz release before every launch ([ADR 0014](../decisions/0014-tester-pack-on-packwiz.md)). Releases publish to the public [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) repository, configured locally as `releaseDir` (`<releaseDir>`) in `tools/testpack.json`. That repository's `README.md` holds player install instructions.
+Playtesters run a Prism Launcher instance that syncs a packwiz release before every launch ([ADR 0014](../decisions/0014-tester-pack-on-packwiz.md)). Releases publish to the public [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) repository, configured locally as `releaseDir` (`<releaseDir>`) in `tools/testpack.json`. That repository's `README.md` holds player install instructions: in Prism, Add Instance → Import, with the zip link in the [pack README](../../README.md).
 
 > **Contributors setting up an editable dev instance:** Do not edit files inside a `faetouched-testpack` Prism instance (packwiz overwrites `kubejs/` and `config/` on launch). Instead, clone `acemagex/Faetouched` directly into Prism's `instances/` folder and run `node tools/dev-setup.js` — it syncs third-party mods in **mods-only** mode, builds and installs `Faetouched Fixes` and all 8 `suite/` jars, and creates a starter `instance.cfg` without an auto-updater pre-launch command.
 
@@ -64,6 +64,9 @@ Sync a scratch Prism-shaped folder (`mmc-pack.json` beside `minecraft/packwiz-in
 ## Configuration & Tests
 
 - `tools/testpack.json` controls `include`, `exclude`, `preserve` (player-owned configs that never receive later overwrites), pack URL, `releaseDir`, instance name, and memory allocation.
+- **What ships:** every mod enabled in `reference/modlist.csv`, and the tracked files of the `include` list: `config/`, `defaultconfigs/`, `kubejs/`, `datapacks/`, `resourcepacks/`, `moonlight-global-datapacks/`, `patchouli_books/`, `schematics/`, `trees/`, `ldlib2/` and `icon.png` under `minecraft/`. Dev scripts and dev mods ship too.
+- **What stays out:** disabled mods, git-ignored and uncommitted files, anything outside that list (shader packs, for one), and the two files in `exclude`, which can hold credentials: `kubejs/config/web_server.json` and `config/resourceful-config-web.json`.
+- **What a player keeps (`preserve`):** their Iris, Sodium, BetterF3, FTB Library client, Indigo, JEI client, Jade and World Preview settings.
 - Verify the release generator with `node tools/test-testpack.js`.
 
 ## Troubleshooting Playtester Sync Failures

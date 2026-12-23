@@ -13,15 +13,19 @@ public interface GardenHost {
     /** Holders online now. Acts from anyone else are refused. */
     Set<UUID> holders();
 
-    /** A tile's coarse state changed (every tile at begin, then each change). */
-    void place(Tile at, TileState state);
+    /**
+     * A tile's coarse state changed (every tile at begin, then each change). {@code shown}: a change a player should
+     * notice; not the board being laid, nor what is cleared away as the garden ends.
+     */
+    void place(Tile at, TileState state, boolean shown);
 
     /** A new pest at an edge tile. The world side makes its entity (and again from {@link GardenSession#pests()} after a load). */
     void spawnPest(PestState pest);
 
-    void removePest(java.util.UUID pest);
+    /** {@code shown} as for a tile. */
+    void removePest(java.util.UUID pest, boolean shown);
 
-    /** The view changed; at most every 5 ticks. */
+    /** The view changed, or a charge is on its way back and its wait has not been told for a second; at most every 5 ticks. */
     void send(GardenView view);
 
     /** Won: the species unlocked (every species bred and defended here). The host gives them to its holders. */
