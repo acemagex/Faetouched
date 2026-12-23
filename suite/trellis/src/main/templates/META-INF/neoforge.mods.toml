@@ -32,7 +32,7 @@ versionRange="[0.18.1,)"
 ordering="AFTER"
 side="BOTH"
 
-# Stint, which runs the garden as a live session (knowledge/apis/suite-garden.md); live sessions are 0.9.0's.
+# Stint, which runs the garden as a live session (suite/trellis/docs/architecture.md); live sessions are 0.9.0's.
 [[dependencies.${mod_id}]]
 modId="stint"
 type="required"

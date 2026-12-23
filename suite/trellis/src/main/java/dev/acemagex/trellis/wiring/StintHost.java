@@ -8,6 +8,7 @@ import dev.acemagex.trellis.core.rules.PestState;
 import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.rules.TileState;
 import dev.acemagex.trellis.core.world.BoardWorld;
+import dev.acemagex.trellis.core.world.Names;
 import dev.acemagex.trellis.core.world.Unlocks;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -88,7 +89,7 @@ final class StintHost implements GardenHost {
     public void win(final Set<String> unlocked) {
         for (final ServerPlayer p : ctx().holders()) {
             Unlocks.add(p, unlocked);
-            p.sendSystemMessage(Component.translatable("trellis.end.won", String.join(", ", unlocked)));
+            p.sendSystemMessage(Component.translatable("trellis.end.won", Names.allSpecies(unlocked)));
         }
         ctx().pass(1);
     }

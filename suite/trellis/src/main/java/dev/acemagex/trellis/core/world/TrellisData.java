@@ -9,6 +9,7 @@ import dev.acemagex.trellis.core.rules.GardenData;
 import java.io.Reader;
 import java.util.Map;
 import java.util.TreeMap;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -75,9 +76,14 @@ public final class TrellisData extends SimplePreparableReloadListener<TrellisRea
         return f;
     }
 
+    private static boolean isItem(final String id) {
+        final ResourceLocation item = ResourceLocation.tryParse(id);
+        return item != null && BuiltInRegistries.ITEM.containsKey(item);
+    }
+
     @Override
     protected void apply(final TrellisReaders.Files files, final ResourceManager rm, final ProfilerFiller profiler) {
-        final TrellisReaders.Loaded l = TrellisReaders.read(files);
+        final TrellisReaders.Loaded l = TrellisReaders.read(files, TrellisData::isItem);
         for (final String r : l.refused()) LOG.error("Trellis: refused {}", r);
         for (final String w : l.warnings()) LOG.warn("Trellis: {}", w);
         data = l.data();
