@@ -63,6 +63,7 @@ public final class StintLoader extends SimplePreparableReloadListener<StintLoade
     @Override
     protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
         final StintData data = StintData.readAll(files.targets(), files.sequences(), env.get(), LOG::error);
+        data.deprecated().forEach(m -> LOG.warn("Stint: {}", m));
         sink.accept(data);
         LOG.info("Stint: {} target file(s) and {} sequence(s) loaded, {} file(s) refused", data.targets().size(), data.sequences().size(), data.refused().size());
     }

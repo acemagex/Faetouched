@@ -211,7 +211,7 @@
       }
     },
     "recall": {
-      "description": "stint:recall (Stint 0.3.0; suite/stint/docs/data-formats.md): a sequence of flashes on the target, repeated in one attempt. Never optional.",
+      "description": "Deprecated since 0.14.0, gone in a later version. stint:recall (Stint 0.3.0; suite/stint/docs/data-formats.md): a sequence of flashes on the target, repeated in one attempt. Never optional.",
       "type": "object",
       "required": ["length"],
       "additionalProperties": false,
