@@ -555,7 +555,9 @@ public final class GardenSession {
         }
     }
 
+    /** Every plant grown under defence this tick is counted before a win is told, so a win unlocks them all. */
     private void defences() {
+        boolean won = false;
         for (int i = 0; i < cells.length; i++) {
             final Plant pl = cells[i].plant;
             if (pl == null || !pl.defended || pl.prog < ripe(pl.species)) continue;
@@ -564,11 +566,12 @@ public final class GardenSession {
             bestRound = Math.max(bestRound, pl.round);
             sync(i);
             if (pl.round >= tierDef.rounds() && !over) {
-                host.win(Collections.unmodifiableSet(new TreeSet<>(grown)));
-                end(EndKind.WON);
-                return;
+                won = true;
             }
         }
+        if (!won) return;
+        host.win(Collections.unmodifiableSet(new TreeSet<>(grown)));
+        end(EndKind.WON);
     }
 
     // ---- acts ---------------------------------------------------------------------------------------------------

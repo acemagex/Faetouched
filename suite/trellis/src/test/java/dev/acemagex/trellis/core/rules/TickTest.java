@@ -140,6 +140,24 @@ class TickTest {
     }
 
     @Test
+    void twoDefendedPlantsGrownOnOneTickAreBothUnlocked() {
+        // Fernwhistle and Sunthistle grow equally fast: two friends plant one each on the same tick, on either tile
+        for (final boolean swapped : new boolean[] { false, true }) {
+            final Boards b = Boards.tier1().tilled(3, 3).tilled(5, 5).seeds("fernwhistle", true, 1, 1).seeds("sunthistle", true, 1, 1);
+            b.host.holders.add(FakeHost.SAM);
+            assertTrue(b.act(new Plant(swapped ? t(5, 5) : t(3, 3), TestData.id("fernwhistle"), true)).applied());
+            assertTrue(b.s.act(FakeHost.SAM, new Plant(swapped ? t(3, 3) : t(5, 5), TestData.id("sunthistle"), true)).applied());
+            for (long k = b.s.ripe(TestData.id("fernwhistle")); k > 0; k--) {
+                assertNull(b.host.won, k + " ticks early");
+                b.plantAt(3, 3).water = b.plantAt(5, 5).water = 40;
+                b.s.tick();
+            }
+            assertEquals(Set.of(TestData.id("fernwhistle"), TestData.id("sunthistle")), b.host.won, "swapped: " + swapped);
+            for (final Tile at : List.of(t(3, 3), t(5, 5))) assertFalse(((Top.Plant) b.host.board.get(at).top()).defended(), "no plant is left marked as defended");
+        }
+    }
+
+    @Test
     void aDefendedPlantEatenEndsItsDefenceWithNoLoss() {
         final Boards b = Boards.tier1().tilled(5, 5).seeds("moonbell", true, 1, 1);
         b.act(new Plant(t(5, 5), TestData.id("moonbell"), true));
