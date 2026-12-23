@@ -107,13 +107,13 @@
       "description": "Heddle outcomes that show the status, at its start, at a change of stack count and at its end.",
       "properties": {
         "on_start": {
-          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+          "$ref": "rules.schema.json#/$defs/outcome"
         },
         "on_change": {
-          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+          "$ref": "rules.schema.json#/$defs/outcome"
         },
         "on_end": {
-          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+          "$ref": "rules.schema.json#/$defs/outcome"
         }
       }
     }

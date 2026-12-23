@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.5.1`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.6.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -65,7 +65,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 - **Public surface (`dev.acemagex.cantrip.api`):**
   - `RegisterCantripEvent`: lets addon mods register custom `EffectPiece` implementations (each taking a single context object, declaring `openSettings` and `openChildren`).
   - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem` and `api.block.WorkstationBlock`: classes registered by packs under their own item/block IDs.
-  - Heddle rule hooks registered by Cantrip: outcome `cantrip:restore_charges`, quantity `cantrip:break_step` / `cantrip:resistance`, and `cantrip:staff` item describer.
+  - Heddle rule hooks registered by Cantrip: outcomes `cantrip:restore_charges` and `cantrip:give_status`, condition `cantrip:broken`, quantity `cantrip:break_step` / `cantrip:resistance`, and `cantrip:staff` item describer.
 - **Dependencies:** Requires **Heddle** (`>= 0.21.0`, `dev.acemagex.heddle.api` only) and **LDLib2** (`>= 2.2.49`, required from `0.5.0` for workstation/codex screens; LDLib2 client classes remain strictly in client packages).
 - **Suite isolation:** Cantrip **never names** Qualia, Stint, or Curios in code. It queries worn equipment through `HeddleApi.worn()`, respects stint input claims through Heddle `InputClaims`, and delegates status/resistance/break visuals to pack-configured Heddle outcomes.
 - **Future non-staff weapon room:** Hit records identify an abstract **effect source** (item + enchantment) rather than assuming a staff, weapon hits accept a multi-element list, and bearer triggers key on source IDs—keeping future smithing/engraving weapon effects additive.

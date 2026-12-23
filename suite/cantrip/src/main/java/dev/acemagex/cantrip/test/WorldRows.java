@@ -4,6 +4,7 @@ import static dev.acemagex.cantrip.test.StaffRows.data;
 import static dev.acemagex.cantrip.test.StaffRows.give;
 import static dev.acemagex.cantrip.test.StaffRows.slice;
 
+import com.google.gson.JsonParser;
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.Event;
@@ -11,6 +12,12 @@ import dev.acemagex.cantrip.engine.Model;
 import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.world.World;
+import dev.acemagex.heddle.api.Condition;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.RuleReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +61,7 @@ final class WorldRows {
         rows.put("death-game", WorldRows::deathGame);
         rows.put("chill", WorldRows::chill);
         rows.put("root", WorldRows::root);
+        rows.put("rule-words", WorldRows::ruleWords);
         rows.put("two-levels", WorldRows::twoLevels);
         rows.put("recharge", WorldRows::recharge);
         rows.put("rest", WorldRows::rest);
@@ -396,6 +404,43 @@ final class WorldRows {
             world(r).battle().lay(world(r).combatant(m[0]), slice("rooted"));
             r.check(world(r).battle().statuses().get(m[0].getUUID(), slice("rooted")).isPresent(), "not held though the clarity is over");
         });
+    }
+
+    /** The words a pack's rules have for the break and for a status: read from text, asked and run on a creature and a player. */
+    private static void ruleWords(final Row r) {
+        final ServerPlayer p = r.player("rulewords").player;
+        final Mob[] m = new Mob[1];
+        final RuleReader rules = HeddleApi.rules(r.level.registryAccess());
+        final Condition broken = rules.condition(JsonParser.parseString("{\"type\":\"cantrip:broken\"}")).getOrThrow();
+        final Outcome hold = rules.outcome(JsonParser.parseString("{\"type\":\"cantrip:give_status\",\"status\":\"" + slice("rooted") + "\"}")).getOrThrow();
+        r.check(rules.outcome(JsonParser.parseString("{\"type\":\"cantrip:give_status\"}")).isError(), "a status with no name is read");
+        r.check(rules.condition(JsonParser.parseString("{\"type\":\"cantrip:broken\",\"by\":1}")).isError(), "a setting it has not is read");
+        r.then(5, () -> {
+            m[0] = mob(r, EntityType.IRON_GOLEM, 0, 3);
+            m[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(60);
+            m[0].setHealth(60);
+        }).then(2, () -> {
+            r.check(!broken.test(RuleContext.of(r.level).build()).passed(), "nobody is broken");
+            r.check(!broken.test(on(r, m[0])).passed(), "it is broken before a hit");
+            for (int i = 0; i < 5; i++) {
+                m[0].invulnerableTime = 0;
+                m[0].hurt(r.level.damageSources().playerAttack(p), 6);
+            }
+            r.check(broken.test(on(r, m[0])).passed(), "it is not broken by the fifth hit");
+            r.check(!broken.test(on(r, p)).passed(), "a player is broken");
+            hold.apply(on(r, m[0]), Outputs.builder().build());
+            hold.apply(on(r, p), Outputs.builder().build());
+            r.check(m[0].getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "the creature is not held");
+            r.check(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "the player is not held");
+        }).then(45, () -> {
+            r.check(p.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0, "the hold does not end by its own time");
+            hold.apply(on(r, p), Outputs.builder().build());
+            r.check(p.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0, "held again while clear of holds");
+        }).then(60, () -> r.check(!broken.test(on(r, m[0])).passed(), "it is broken past its window"));
+    }
+
+    private static RuleContext on(final Row r, final LivingEntity e) {
+        return RuleContext.of(r.level).position(e.blockPosition()).entity(e).build();
     }
 
     /** Two fights at the same coordinates: a death in one is not near anyone in the other. */
