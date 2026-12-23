@@ -1,0 +1,40 @@
+{
+  "commands": "world.json",
+  "jvmProps": [
+    "qualia.test=true"
+  ],
+  "faults": [
+    {
+      "name": "Heddle is given no describer",
+      "key": "qualia/describer",
+      "row": "describer",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/Qualia.java",
+      "from": "e.describer(VALUES.get(), new QualiaDescriber(core));",
+      "to": ""
+    },
+    {
+      "name": "an item is taken for a bare component map",
+      "key": "qualia/describer",
+      "row": "describer",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/display/QualiaDescriber.java",
+      "from": "here(d.stack().isPresent())",
+      "to": "here(d.stack().isEmpty())"
+    },
+    {
+      "name": "a changed quale moves no attribute",
+      "key": "qualia/effect-follows",
+      "row": "effect-follows",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/effect/Effects.java",
+      "from": "if (!EffectPlan.changeReconciles(server.forEntity(le.getType()), e.quale())) return;",
+      "to": "if (true) return;"
+    },
+    {
+      "name": "a conversion keeps nothing",
+      "key": "qualia/conversion-keeps",
+      "row": "conversion-keeps",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/life/Life.java",
+      "from": "entities.put(outcome, Values.land(merged, set.lookup()), set.lookup());",
+      "to": ""
+    }
+  ]
+}

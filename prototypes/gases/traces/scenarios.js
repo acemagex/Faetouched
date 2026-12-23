@@ -327,6 +327,9 @@ function movementScenarios() {
   const wide = new Level([70, 4, 3]).shell(0, 0, 0, 69, 2, 2).fill(LEAVES, 2, 1, 1, 66, 1, 1).put('steam', 1, 1, 1, 8)
   add('permeable/sideways-too-long', '65 leaves along a corridor stop a spread', 446, wide, wakes([[1, 1, 1]]), 100, { drained: true })
 
+  const last = new Level([5, 6, 3]).fill(STONE, 0, 0, 0, 4, 5, 2).put('steam', 1, 1, 1, 1).fill(LEAVES, 2, 1, 1).fill('minecraft:air', 3, 1, 1, 3, 3, 1)
+  add('permeable/last-layer', 'one layer under a roof goes sideways through a leaf, since it can rise beyond it', 447, last, wakes([[1, 1, 1]]), 100, { drained: true })
+
   // Ceilings, the void and the Nether's own height.
   add('ceiling/world-top', 'rising gas already at the top of a 20-high world', 450, new Level([5, 20, 5]).put('glimmermist', 2, 19, 2, 8).put('steam', 2, 18, 2, 5), wakes([[2, 19, 2], [2, 18, 2]]), 600)
   add('ceiling/nether', 'the Nether thins rising gas from Y 120, below its top', 451, new Level([5, 130, 5], NETHER).put('steam', 2, 112, 2, 8).put('hydrogen', 2, 125, 2, 8), wakes([[2, 112, 2], [2, 125, 2]]), 600)
@@ -349,6 +352,7 @@ function movementScenarios() {
   add('wake/place', 'a block placed into settled gas replaces it and wakes the rest', 471, lid(), ['1 0 add 3 2 3 steam 60', '300 0 place 3 3 3 minecraft:stone'], 1500, { drained: true })
   add('wake/silent', 'a block removed with no event (setblock) wakes nothing; a random tick later does', 472, lid(), ['1 0 add 3 2 3 steam 60', '300 0 set 2 4 2 minecraft:air', '340 0 random 2 3 2'], 1500, { drained: true })
   add('wake/through-leaves', 'a block broken past a run of leaves wakes the gas behind it', 473, new Level([3, 14, 3]).shell(0, 0, 0, 2, 13, 2).fill(LEAVES, 1, 4, 1, 1, 8, 1).fill(STONE, 1, 9, 1).put('steam', 1, 3, 1, 8), ['1 0 wake 1 3 1', '50 0 break 1 9 1'], 300, { drained: true })
+  add('wake/taken', 'a collector takes two layers from a full cell over a stuck one: the one below follows', 479, new Level([5, 6, 5]).put('steam', 2, 3, 2, 8).put('steam', 2, 2, 2, 3).seal([[2, 2, 2], [2, 3, 2]]), ['1 0 wake 2 2 2', '1 0 wake 2 3 2', '50 0 take 2 3 2 2'], 200, { drained: true })
   add('pipe/leak', 'a pipe end gives 60 mB a tick: a layer at each full 125 mB, the rest waits', 474, new Level([9, 9, 9]).shell(0, 0, 0, 8, 8, 8), Array.from({ length: 30 }, (_, i) => (i + 1) + ' 0 pipe 4 3 4 bog_miasma 60'), 600)
   add('pipe/blocked', 'a pipe end into a sealed full cell keeps what it cannot place', 475, new Level([5, 5, 5]).put('steam', 2, 2, 2, 6).seal([[2, 2, 2]]), ['1 0 pipe 2 2 2 steam 1000', '50 0 break 2 3 2'], 200)
   add('held/current', 'cells held (by a fan, in game) do not move until the hold ends; settling still counts', 476, new Level([7, 9, 7]).shell(0, 0, 0, 6, 8, 6).put('steam', 3, 3, 3, 8).put('condensate', 2, 4, 2, 8), ['1 0 hold 3 3 3 140', '1 0 hold 2 4 2 160', '1 0 wake 3 3 3', '1 0 wake 2 4 2', '20 0 wake 3 3 3', '39 0 wake 3 3 3', '45 0 wake 3 3 3'], 300, {})

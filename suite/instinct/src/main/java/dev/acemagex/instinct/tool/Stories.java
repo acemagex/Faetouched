@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
  */
 public final class Stories {
     private static final Pattern HEAD = Pattern.compile("^tree (\\S+) seed (-?\\d+)");
+    /** The second line of a log that began in the middle of a creature's life: what was kept of it. */
+    private static final String FROM = "from ";
     private static final Pattern ROW = Pattern.compile("^t=(\\d+) (.*)$");
     private static final Pattern NUMBER = Pattern.compile("^-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?$");
 
@@ -77,6 +79,24 @@ public final class Stories {
         public Recorder(final Tree tree, final String treePath, final long seed) {
             this.tree = tree;
             lines.add("tree " + treePath + " seed " + seed);
+        }
+
+        /** Of a creature that lives already: its log begins as a load of what is kept of it does. */
+        public Recorder(final Tree tree, final String treePath, final Mind.Saved from) {
+            this(tree, treePath, from.seed());
+            final Json.Obj o = new Json.Obj();
+            o.put("at", from.at());
+            o.put("memory", new LinkedHashMap<>(from.memory()));
+            o.put("rests", numbers(from.rests()));
+            o.put("left", numbers(from.left()));
+            o.put("draws", (double) from.draws());
+            lines.add(FROM + Json.write(o));
+        }
+
+        private static Map<String, Object> numbers(final Map<String, Integer> of) {
+            final Map<String, Object> out = new LinkedHashMap<>();
+            of.forEach((k, v) -> out.put(k, (double) v));
+            return out;
         }
 
         public void tick(final int t, final Map<String, Object> facts, final Map<String, Object> tells) {
@@ -230,13 +250,25 @@ public final class Stories {
             } else told.add(r);
         }
         final List<String> got = new ArrayList<>();
-        final Mind e = new Mind(tree, Long.parseLong(head.group(2)), null, got::add);
+        final long seed = Long.parseLong(head.group(2));
+        final Mind e = rows.size() > 1 && rows.get(1).startsWith(FROM) ? Mind.load(tree, saved(rows.get(1).substring(FROM.length()), seed), null, got::add) : new Mind(tree, seed, null, got::add);
         for (int t = 1; t <= Math.min(last, upto); t++) {
             final Row row = at.getOrDefault(t, new Row(Map.of(), Map.of()));
             if (row.tells().get("settle") instanceof String why) e.settle(why);
             e.tick(row.facts(), tells(row.tells()));
         }
         return new Again(e, told, got, tree);
+    }
+
+    private static Mind.Saved saved(final String text, final long seed) {
+        final Json.Obj o = (Json.Obj) Json.parse(text);
+        return new Mind.Saved((String) o.get("at"), (Json.Obj) o.get("memory"), ticks(o.get("rests")), ticks(o.get("left")), seed, (int) Expr.num(o.get("draws")));
+    }
+
+    private static Map<String, Integer> ticks(final Object of) {
+        final Map<String, Integer> out = new LinkedHashMap<>();
+        ((Json.Obj) of).forEach((k, v) -> out.put(k, (int) Expr.num(v)));
+        return out;
     }
 
     /** Every fact as it stood at a tick, from a log's fact lines. */
@@ -258,6 +290,10 @@ public final class Stories {
     public static String why(final Path log, final String want, final int t, final List<Path> declares) {
         final Again a = again(log, t - 1, declares);
         if (!a.tree().states.containsKey(want)) return "there is no state \"" + want + "\" in " + a.tree().file;
-        return a.mind().why(t, factsAt(a.tree(), log, t), want);
+        final Map<String, Object> known = factsAt(a.tree(), log, t);
+        final String told = a.mind().why(t, known, want);
+        // a fact is read only when a door asks: what the log never names is shown as with nobody about
+        final List<String> unread = Mind.nothing(a.tree()).keySet().stream().filter(n -> !known.containsKey(n) && Pattern.compile("\\b" + n + "\\b").matcher(told).find()).toList();
+        return unread.isEmpty() ? told : told + "\n  not in the log by then, so shown as with nobody about: " + String.join(", ", unread);
     }
 }

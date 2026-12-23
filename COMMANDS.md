@@ -10,9 +10,12 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 |---|---|---|
 | Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
+| Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
+| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
+| Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
 ## Everyday, while playing
@@ -53,6 +56,7 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle merge <item a> <item b>` | Joins two stacks' components through Heddle's mergers: joined or refused. | op 2 |
 | `/heddle made <process> with <item>` | Posts a made notice with the item as its one output, and shows the outputs after the listeners. | op 2 |
 | `/heddle sync` | The sync channels and the last round sent. | op 2 |
+| `/heddle holds` | The places kept loaded with nobody near, the first 40 in line order: held or frozen, by which cap, and how many chunks tick for all of them. | op 2 |
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
@@ -115,6 +119,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
+| `/qualia test row describer\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -168,6 +173,19 @@ The pattern editor: a block you shape a stave in. Save, load and remove work on 
 | `/stint pattern list` | The patterns there are. | op 4 |
 | `/stint pattern remove [discard]` | Takes the editor away; `discard` throws away unsaved changes. | op 4 |
 
+## Check Instinct
+
+What a creature with a mind thinks, and what the minds cost. Full page: suite/instinct/docs/in-the-game.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/instinct info <creature>` | Its state and since when, what holds, what it does, and its last changes in words. Example: `/instinct info @n[type=minecraft:husk]` | op 2 |
+| `/instinct log <creature>` | Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it. | op 2 |
+| `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
+| `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
+| `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+
 ## Check Stint and Lode
 
 Stint's records and Lode's veins. The `test` branches need their test switch.
@@ -187,6 +205,15 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/lode rod [<file>]` | Lode's rod report for a vein file. | op 2 |
 | `/lode here` | The veins in the chunk you stand in. | op 2 |
 | `/lode test run\|check <key>\|rod <key>` | Runs Lode's server test rows on its test ores. | test switch: lode, op 2 |
+
+## Check Effluvia
+
+The Java gas engine being built beside the live one. Its commands need its test switch.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 
 ## Anneal: smithing by colour
 
@@ -259,6 +286,9 @@ The author never types these; the test scripts do.
 | Command | What it does | Needs |
 |---|---|---|
 | `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
+| `/heddle test row hold-ticks\|hold-cap\|hold-new-land` | Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin. | test switch: heddle, op 2 |
+| `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
+| `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
@@ -266,6 +296,15 @@ The author never types these; the test scripts do.
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
+
+## In a terminal: sharing the computer
+
+Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).
+
+| Command | What it does |
+|---|---|
+| `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
+| `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
 
 ## Old names
 

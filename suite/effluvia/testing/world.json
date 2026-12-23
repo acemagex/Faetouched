@@ -1,0 +1,11 @@
+[
+  { "id": "effluvia-cloud", "watches": ["effluvia/cloud-open"], "cmd": "effluvia test cloud", "waitFor": "\\[effluvia-test\\] cloud ok", "failOn": "\\[effluvia-test\\] cloud FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-wakes", "watches": ["effluvia/cloud-wakes", "effluvia/cloud-random-tick", "effluvia/engine-writes-quiet"], "cmd": "effluvia test wakes", "waitFor": "\\[effluvia-test\\] wakes ok", "failOn": "\\[effluvia-test\\] wakes FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-liquid", "watches": ["effluvia/cloud-liquid"], "cmd": "effluvia test liquid", "waitFor": "\\[effluvia-test\\] liquid ok", "failOn": "\\[effluvia-test\\] liquid FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-blast", "watches": ["effluvia/cloud-blast"], "cmd": "effluvia test blast", "waitFor": "\\[effluvia-test\\] blast ok", "failOn": "\\[effluvia-test\\] blast FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-cells", "watches": ["effluvia/cells-read"], "cmd": "effluvia test cells", "waitFor": "\\[effluvia-test\\] cells ok", "failOn": "\\[effluvia-test\\] cells FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-cost", "cmd": "effluvia test cost effluvia:test_sinking", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-cost-light", "cmd": "effluvia test cost effluvia:test_rising", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-tablecost", "cmd": "effluvia test tablecost", "waitFor": "\\[effluvia-test\\] tablecost ok", "failOn": "\\[effluvia-test\\] tablecost FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-save", "watches": ["effluvia/table-saved"], "cmd": "effluvia test save", "waitFor": "\\[effluvia-test\\] save ok", "failOn": "\\[effluvia-test\\] save FAIL", "timeoutMin": 4 }
+]

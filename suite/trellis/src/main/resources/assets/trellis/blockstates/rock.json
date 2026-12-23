@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "trellis:block/rock"
+    "size=1": {
+      "model": "trellis:block/rock_1"
+    },
+    "size=2": {
+      "model": "trellis:block/rock_2"
+    },
+    "size=3": {
+      "model": "trellis:block/rock_3"
     }
   }
 }

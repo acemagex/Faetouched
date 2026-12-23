@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Qualia's test qualia (test data, loaded only with -Dqualia.test=true)"
+  }
+}

@@ -64,6 +64,23 @@ class RuleReadTest {
         assertTrue(!refusedCondition("{\"type\":\"qualia:quale_is\",\"quale\":\"mypack:later\",\"at_least\":\"fair\"}"), "an undeclared quale reads: it is resolved late");
     }
 
+    /** 0.10.0: only a rule that names the item reads nothing but the stack; with no carrier named the quale chooses. */
+    @Test
+    void onlyARuleThatNamesTheItemReadsTheStackAlone() {
+        final TypeLookup lookup = new TypeLookup();
+        lookup.registerJava(RuleKind.QUANTITY, QualeQuantity.ID, QualeQuantity.type(core()));
+        lookup.registerJava(RuleKind.CONDITION, QualeIs.ID, QualeIs.type(core()));
+        lookup.fixJava();
+        final Reader reader = new Reader(lookup, null);
+        for (final String carrier : List.of("", "item", "fluid", "entity")) {
+            final String named = carrier.isEmpty() ? "" : ",\"carrier\":\"" + carrier + "\"";
+            final Quantity q = reader.quantity(TestQualia.json("{\"type\":\"qualia:quale\",\"quale\":\"mypack:cut\"" + named + "}")).getOrThrow();
+            final Condition c = reader.condition(TestQualia.json("{\"type\":\"qualia:quale_is\",\"quale\":\"mypack:cut\",\"at_least\":\"fair\"" + named + "}")).getOrThrow();
+            assertEquals(carrier.equals("item"), q.readsStackAlone(), carrier);
+            assertEquals(carrier.equals("item"), c.readsStackAlone(), carrier);
+        }
+    }
+
     @Test
     void positionsNeedACarrierForAQualeOfBothKinds() {
         assertTrue(refusedOutcome("{\"type\":\"qualia:set_quale\",\"quale\":\"mypack:purity\",\"value\":70,\"outputs\":[0]}"));

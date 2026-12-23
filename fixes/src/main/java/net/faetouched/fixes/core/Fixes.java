@@ -27,6 +27,16 @@ public final class Fixes {
             "Registrate (in Create) drops a mod listener it is asked to add twice, as Azimuth's per-registrate flush "
                     + "can do (the intermittent duplicate client extensions launch crash on create:cardboard_helmet)");
 
+    /** The cause of the crash is still open, so every rescue leaves a full record. Retire it once the cause is fixed. */
+    public static final Fix CREATE_ITEM_RESCUE = new Fix(
+            "create_item_rescue",
+            Fix.Side.BOTH,
+            Map.of("create", List.of("6.0.10"), "neoforge", List.of("21.1.265")),
+            List.of("create.CreateItemsMixin", "create.DeferredHolderMixin"),
+            "Just before Create builds its advancements, any Create item the item registry cannot find is logged and, in "
+                    + "the states this knows, repaired; so is a Create entry whose own holder misses what the registry "
+                    + "has (the rare unbound-item launch crash). A healthy start is untouched");
+
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
             Fix.Side.CLIENT,
@@ -206,6 +216,18 @@ public final class Fixes {
             List.of("immersiveportals.SharedColorCacheMixin"),
             "each view through a portal gets its own light and sky colour: BadOptimizations' cache serves one view");
 
+    /** Armed only when Immersive Portals is loaded: without it Unium is left exactly as it is. */
+    public static final Fix IMMERSIVE_PORTALS_FAR_LAND = new Fix(
+            "immersive_portals_far_land",
+            Fix.Side.BOTH,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "unium", List.of("2.1")),
+            List.of("immersiveportals.FarLandChunkStoreMixin", "immersiveportals.UniumPreviewChunksAccess",
+                    "immersiveportals.UniumClientSideMixin", "immersiveportals.UniumClientSideAccess",
+                    "immersiveportals.UniumPreviewChannelsMixin", "immersiveportals.UniumPreviewChannelsAccess",
+                    "immersiveportals.UniumPreviewsMixin", "immersiveportals.UniumPreviewsSeenMixin"),
+            "Unium's far land shows beside Immersive Portals, in the dimension the player stands in: Unium's hooks "
+                    + "are given to the chunk store and the chunk packets Immersive Portals replaces");
+
     /** Immersive Portals' config and its entries that {@link #IMMERSIVE_PORTALS_SODIUM} replaces. */
     public static final String IMMERSIVE_PORTALS_CONFIG = "imm_ptl_compat.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_REPLACED =
@@ -215,11 +237,12 @@ public final class Fixes {
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
-            EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
-            IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP);
+            IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
+            IMMERSIVE_PORTALS_FAR_LAND);
 
     private Fixes() {
     }

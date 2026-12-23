@@ -4,21 +4,34 @@
   "switches": [
     { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches" },
     { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
+    { "id": "qualia", "name": "Qualia test switch", "how": "`-Dqualia.test=true` (Java argument only).", "gates": "`/qualia test row` and the test qualia" },
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
+    { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...` and two test clouds, used by the headless tests" },
+    { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
+  "terminal": {
+    "title": "In a terminal: sharing the computer",
+    "blurb": "Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).",
+    "commands": [
+      { "cmd": "node tools/headless-test.js slots", "does": "Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory." },
+      { "cmd": "node tools/headless-test.js whole --what \"<why>\" --minutes <n> [-- <command>]", "does": "Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears." }
+    ]
+  },
   "roots": {
-    "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/target/TargetRows.java"] },
-    "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
+    "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/hold/HoldRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/clock/ClockRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/target/TargetRows.java"] },
+    "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/test/QualiaRows.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
     "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
+    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
+    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
@@ -76,6 +89,7 @@
         { "cmd": "/heddle merge <item a> <item b>", "does": "Joins two stacks' components through Heddle's mergers: joined or refused.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle made <process> with <item>", "does": "Posts a made notice with the item as its one output, and shows the outputs after the listeners.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle sync", "does": "The sync channels and the last round sent.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/heddle holds", "does": "The places kept loaded with nobody near, the first 40 in line order: held or frozen, by which cap, and how many chunks tick for all of them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle medium emit <fluid> <amount> [simulate]", "does": "Offers a fluid to the medium at the command's position.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle medium read|simulating|engine", "does": "The stacks at the position, whether it simulates, and which engine answers.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/heddle describe", "does": "Prints the described lines of the item in your main hand.", "side": "client", "op": 0, "use": "check" },
@@ -138,6 +152,7 @@
         { "cmd": "/qualia ingredient check <item> <json>", "does": "Tests a `qualia:quale` ingredient given as text on an item.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe index [network]", "does": "Builds the recipe viewer's index and gives its summary.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia recipe demands <recipe> [network]", "does": "One recipe's demands as the index finds them.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/qualia test row describer|effect-follows|conversion-keeps", "does": "Runs one of Qualia's rows on a bare server: its lines through Heddle, a mob's attack following a quale, or a drowned as tough as the zombie was.", "side": "server", "op": 2, "use": "harness", "switch": "qualia" },
         { "cmd": "/qualia lines <carrier>", "does": "The lines Qualia draws for a carrier, as text.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/qualia lines item|fluid|entity|block ...", "does": "The same for an item, fluid, entity or a block's tanks.", "side": "server", "op": 2, "use": "check", "also": ["item", "fluid", "entity", "block"] },
         { "cmd": "/qualia sync [client]", "does": "The definitions sent to clients; `client`: how many this game received.", "side": "server", "op": 2, "use": "check" },
@@ -193,6 +208,19 @@
       ]
     },
     {
+      "id": "instinct",
+      "title": "Check Instinct",
+      "blurb": "What a creature with a mind thinks, and what the minds cost. Full page: suite/instinct/docs/in-the-game.md.",
+      "commands": [
+        { "cmd": "/instinct info <creature>", "does": "Its state and since when, what holds, what it does, and its last changes in words.", "side": "server", "op": 2, "use": "check", "example": "/instinct info @n[type=minecraft:husk]" },
+        { "cmd": "/instinct log <creature>", "does": "Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct tell <creature> <word> [true|false]", "does": "Tells a creature a word its file listens for, or takes it back.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct call <creature> [true|false]", "does": "You are its caller, for a file that comes when called; or nobody is.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct cost", "does": "What all minds took of the server's time in the last ten seconds.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|cost", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
+      ]
+    },
+    {
       "id": "stint",
       "title": "Check Stint and Lode",
       "blurb": "Stint's records and Lode's veins. The `test` branches need their test switch.",
@@ -210,6 +238,15 @@
         { "cmd": "/lode rod [<file>]", "does": "Lode's rod report for a vein file.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/lode here", "does": "The veins in the chunk you stand in.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/lode test run|check <key>|rod <key>", "does": "Runs Lode's server test rows on its test ores.", "side": "server", "op": 2, "use": "check", "switch": "lode" }
+      ]
+    },
+    {
+      "id": "effluvia",
+      "title": "Check Effluvia",
+      "blurb": "The Java gas engine being built beside the live one. Its commands need its test switch.",
+      "commands": [
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },
     {
@@ -282,6 +319,9 @@
       "blurb": "The author never types these; the test scripts do.",
       "commands": [
         { "cmd": "/heddle test row single-block|item-is", "does": "Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/heddle test row hold-ticks|hold-cap|hold-new-land", "does": "Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/heddle test row clocks", "does": "Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/heddle test row hold-restart-before|hold-restart-after", "does": "The chunk holds' restart row, one half before the server stops and one after it starts again on the same world.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
         { "cmd": "/anneal test row <name>", "does": "Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
