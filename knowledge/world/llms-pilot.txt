@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 311 canonical v2 docs (1893.2 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 312 canonical v2 docs (1902.7 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -42,7 +42,7 @@
 - `knowledge/gameplay/professions/index.md` (router, 4.5 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
 - `knowledge/gameplay/processing/index.md` (router, 4.6 KB): Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques. [used_by: 2]
 - `knowledge/gameplay/materials/index.md` (router, 2.4 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
-- `knowledge/gameplay/index.md` (router, 3 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
+- `knowledge/gameplay/index.md` (router, 3.2 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 - `knowledge/gameplay/gases/index.md` (router, 4.6 KB): Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...] [used_by: 5]
 
 ## Generated Reference Router
