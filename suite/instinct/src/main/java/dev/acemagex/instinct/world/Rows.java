@@ -57,6 +57,7 @@ final class Rows {
     private static final int Y = 200;
     private static final int LONG = 40;
     private static final int WIDE = 9;
+    private static final int SPARED = 65; // ticks: the game lets nothing hurt a player for the first 60 after they join
     /** Ticks between a row letting its ground go and its verdict: a server stopping with chunks still being made may hang. */
     private static final int SETTLE = 60;
 
@@ -1013,7 +1014,7 @@ final class Rows {
             STRUCK.clear();
             golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
             p[0] = plot.join("struck", 10);
-        }).after(5, () -> {
+        }).after(SPARED, () -> {
             minds.tell(golem[0], "charge", true);
             minds.call(golem[0], p[0].player);
         }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> was[0] = golem[0].getX())
@@ -1047,7 +1048,7 @@ final class Rows {
             plot.fill(10, 10, 1, 4, Blocks.STONE);
             golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
             p[0] = plot.join("behind a wall", 11.4);
-        }).after(5, () -> {
+        }).after(SPARED, () -> {
             minds.tell(golem[0], "charge", true);
             minds.call(golem[0], p[0].player);
         }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> { }).when("it to be done at the wall", 40, () -> state(golem[0]).equals("spent"), () -> {

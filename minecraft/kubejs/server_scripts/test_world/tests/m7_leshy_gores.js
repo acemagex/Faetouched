@@ -91,7 +91,8 @@ TEST_WORLD_TESTS['M7'] = {
         try { me.tick() } catch (err) { t.log('a tick of the stand-in: ' + err) }
         return false
       })
-      gores()
+      // the game lets nothing hurt a player for the first 60 ticks after they join
+      watch(70, function () {}, function () { return false }, gores)
     })
 
     function gores() {
