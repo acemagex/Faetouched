@@ -13,6 +13,8 @@
 // overwrites it; when the files are newer than this process but name another session, the
 // process decides: spare-born (--await-claim) means missing, anything else means loaded. The
 // answer is kept per process, since /clear changes the session id and writes no new file.
+// Known gap: a plain process whose plugins failed passes as loaded when another session in the
+// same folder wrote the files after it started. Only a sign of its own per process would tell.
 // CLAUDE_COMMIT_GATE, which model-router sets while it routes, still counts as loaded.
 // A folder without .claude/knowledge.json is no project for the mods: the guard says nothing.
 //
@@ -47,7 +49,7 @@ const { isMaintainer } = require('./maintainer.js');
 
 const PLAYBOOK = 'knowledge/maintainer/knowledge-tools.md';
 const STATUS_FILES = ['okf-knowledge', 'model-router', 'companion', 'game-watch'].map((n) => n + '.status.json');
-const STATUS_WAIT_MS = 1500; // how long the first prompt waits for a status file (the hook has 10 s)
+const STATUS_WAIT_MS = 1000; // how long the first prompt waits for a status file (the hook has 10 s)
 const WAIT_PENDING_MS = 150000; // a restart still "pending" this long is treated as dead
 const PROMPT_ECHO_MAX = 4000;
 
@@ -168,7 +170,19 @@ function writeMarker(p) {
 function gather(dir, sessionId) {
   const session = findSession(sessionId);
   const marker = processMarker(session);
-  return { env: process.env, sessionId, startedAt: (session && session.startedAt) || null, marker, marked: !!marker && fs.existsSync(marker), files: readStatusFiles(dir), spare: null };
+  return { env: process.env, sessionId, session, startedAt: (session && session.startedAt) || null, marker, marked: !!marker && fs.existsSync(marker), files: readStatusFiles(dir), spare: null };
+}
+// Looks this session's process up, under the id the registry has: just after /clear that can
+// still be the old one, and then nothing is ended. { ok, pid, reason, spare }, spare as in modsLoaded.
+function lookUp(facts, sessionId) {
+  try {
+    const known = (facts.session && facts.session.sessionId) || sessionId;
+    const t = restart.findTarget({ sessions: restart.readSessions(), procs: restart.listProcs(), sessionId: known, selfPid: process.pid });
+    const spare = t.ok ? true : t.spare === false ? false : null;
+    return t.ok && known !== sessionId ? { ok: false, spare, reason: 'the registry still has the id ' + known } : { ...t, spare };
+  } catch (e) {
+    return { ok: false, spare: null, reason: 'lookup failed: ' + (e && e.message) };
+  }
 }
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -214,18 +228,15 @@ function runHook() {
 
   // B-074: hold the first prompt of a spare-born session and restart it.
   let target = null;
-  if (!seen && sessionId) {
-    try {
-      target = restart.findTarget({ sessions: restart.readSessions(), procs: restart.listProcs(), sessionId, selfPid: process.pid });
-    } catch (e) {
-      target = { ok: false, reason: 'lookup failed: ' + (e && e.message) };
-    }
-    if (modsLoaded({ ...facts, spare: target.ok ? true : target.spare === false ? false : null })) {
+  // After a warning it looks again only when the answer could change it (a newer status file).
+  if (sessionId && (!seen || modsLoaded({ ...facts, spare: false }))) {
+    target = lookUp(facts, sessionId);
+    if (modsLoaded({ ...facts, spare: target.spare })) {
       restart.log('[' + restart.safeId(sessionId).slice(0, 8) + '] hook: loaded, by its process (another session wrote the status files since)');
       writeMarker(facts.marker);
       return 0;
     }
-    restart.log('[' + restart.safeId(sessionId).slice(0, 8) + '] hook: mods missing on the first prompt; ' + (target.ok ? 'spare-born CLI pid ' + target.pid : 'no restart: ' + target.reason));
+    if (!seen) restart.log('[' + restart.safeId(sessionId).slice(0, 8) + '] hook: mods missing on the first prompt; ' + (target.ok ? 'spare-born CLI pid ' + target.pid : 'no restart: ' + target.reason));
   }
   const hold = decideHold({ missing: true, seen, state, now: Date.now(), target });
   if (hold === 'wait') return block(WAIT(input.prompt));
@@ -258,7 +269,7 @@ function runCheck() {
   const sessionId = process.env.CLAUDE_CODE_SESSION_ID;
   const facts = gather(dir, sessionId);
   if (process.env.CLAUDECODE === '1' && expected && !modsLoaded(facts)) {
-    try { facts.spare = restart.findTarget({ sessions: restart.readSessions(), procs: restart.listProcs(), sessionId }).spare === false ? false : null; } catch { /* stays unknown */ }
+    facts.spare = lookUp(facts, sessionId).spare;
   }
   const text = assess({ env: process.env, expected, loaded: modsLoaded(facts), relocated: null, seen: false });
   console.log(text || (process.env.CLAUDECODE === '1' ? 'mods loaded (or no .claude/knowledge.json here)' : 'not a Claude Code shell (CLAUDECODE is not 1)'));

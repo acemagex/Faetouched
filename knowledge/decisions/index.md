@@ -36,5 +36,5 @@ Active records of what was chosen, why, alternatives rejected, and when to revis
 - [0002 Knowledge Base Uses OKF 0.2](../archive/decisions/0002-okf-knowledge-base.md) — superseded 2026-12-19 by [ADR 0018](0018-knowledge-v2-fractal-architecture.md)
 - [0003 Factories Use Modular Machinery Reborn](../archive/decisions/0003-factories-use-mmr.md) — superseded 2026-11-20 by [ADR 0013](0013-factories-use-mbd2.md)
 - [0005 Model Routing Through a Reusable Plugin](../archive/decisions/0005-model-routing-mod.md) — superseded 2026-12-22 by [ADR 0021](0021-agent-files-instead-of-routing.md)
-- [0008 Commit Gate and Session Meter](../archive/decisions/0008-commit-gate-and-session-meter.md) — superseded 2026-12-19 by [ADR 0019](0019-equal-agent-parity.md), gate removed 2026-12-22; its session meter stays in use ([Model Routing](../maintainer/model-routing.md))
+- [0008 Commit Gate and Session Meter](../archive/decisions/0008-commit-gate-and-session-meter.md) — superseded 2026-12-19 by [ADR 0019](0019-equal-agent-parity.md), gate removed 2026-12-22; its session meter stays in use ([Agents, Models & Usage Meter](../maintainer/model-routing.md))
 - [0015 Creative Work on Gemini Neon XHigh](../archive/decisions/0015-creative-work-on-gemini.md) — retired 2026-12-19 by [ADR 0019](0019-equal-agent-parity.md)

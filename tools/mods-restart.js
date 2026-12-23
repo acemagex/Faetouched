@@ -82,7 +82,7 @@ function listProcs() {
   }
   if (process.platform !== 'win32') return [];
   const ps = 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine | ConvertTo-Json -Compress';
-  const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout: 8000, maxBuffer: 64 * 1024 * 1024 });
+  const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout: 6000, maxBuffer: 64 * 1024 * 1024 });
   let list = JSON.parse(raw || '[]');
   if (!Array.isArray(list)) list = [list];
   return list.map(p => ({ pid: p.ProcessId, ppid: p.ParentProcessId, name: p.Name || '', exe: p.ExecutablePath || '', cmd: p.CommandLine || '' }));
@@ -110,7 +110,7 @@ function findTarget({ sessions, procs, sessionId, pid, selfPid }) {
   const session = mine[0];
   if (pid != null && session.pid !== pid) return { ok: false, reason: 'session file names pid ' + session.pid + ', not ' + pid };
   const proc = byPid.get(session.pid);
-  if (!isDesktopCli(proc.exe)) return { ok: false, reason: 'pid ' + session.pid + ' is not the desktop app\'s CLI (' + (proc.exe || proc.name || 'unknown') + ')' };
+  if (!isDesktopCli(proc.exe)) return { ok: false, ...(proc.cmd && !isSpare(proc.cmd) ? { spare: false } : {}), reason: 'pid ' + session.pid + ' is not the desktop app\'s CLI (' + (proc.exe || proc.name || 'unknown') + ')' };
   if (!isSpare(proc.cmd)) return { ok: false, spare: false, reason: 'pid ' + session.pid + ' has no --await-claim: not a spare-born process' };
   if (selfPid != null) {
     let cur = byPid.get(selfPid);

@@ -525,7 +525,14 @@ test('the newest reading wins, whether in the plugin store or an old decision lo
     fs.appendFileSync(log, line('2026-11-23T22:00:00Z', 80) + '\n');
     assert.strictEqual(readingFrom(base, { log, store }).percent, 80, 'a newer log line wins');
     fs.writeFileSync(log, 'x'.repeat(300000) + '\n' + line('2026-11-23T22:10:00Z', 81) + '\n');
-    assert.strictEqual(readingFrom(base, { log, store }).percent, 81, 'only the end of a long log is read');
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 81, 'the end of a long log is read');
+    fs.writeFileSync(log, line('2026-11-23T22:20:00Z', 82) + '\n' + 'x'.repeat(300000) + '\n');
+    assert.strictEqual(readingFrom(base, { log, store }).percent, 70, 'its start is not');
+    const kept = process.env.FAETOUCHED_PLUGIN_STORE;
+    process.env.FAETOUCHED_PLUGIN_STORE = store;
+    try { assert.strictEqual(readingFrom(base, { log }).percent, 70, 'the store named by the environment'); } finally {
+      if (kept === undefined) delete process.env.FAETOUCHED_PLUGIN_STORE; else process.env.FAETOUCHED_PLUGIN_STORE = kept;
+    }
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 test('the 5-hour window at 95% turns overflow on too; each window\'s own reset counts', () => {

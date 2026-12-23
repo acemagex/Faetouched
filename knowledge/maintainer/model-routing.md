@@ -59,11 +59,11 @@ GitHub Actions CI is the merge gate on `main` ([Git, Branches & PRs](../guides/g
 
 ## Overflow to Antigravity
 
-When the weekly or the 5-hour meter is at 95% or more (`node tools/agy.js status`), `builder`, `researcher`, `scout` and `analyst` jobs go to `node tools/agy.js run <role> <brief.md>` with the same full brief; a builder job needs `--worktree`. Reviews stay on Claude. Below 95% use the Agent tool, and never pass `--force` unless the author asked for that run. Starting a Gemini run is the author's choice. Details: [Antigravity Delegation & Guard](antigravity-delegation.md).
+When the weekly or the 5-hour meter is at 95% or more (`node tools/agy.js status`), `builder`, `researcher`, `scout` and `analyst` jobs go to `node tools/agy.js run <role> <brief.md>` with the same full brief; a builder job needs `--worktree`, and its commits are reviewed on the task branch like any other. Reviews stay on Claude. Below 95% use the Agent tool, and never pass `--force` unless the author asked for that run. Starting a Gemini run is the author's choice. Details: [Antigravity Delegation & Guard](antigravity-delegation.md).
 
 ## Usage Meter & Companion
 
-- **Meter:** the `model-router` plugin runs in meter-only mode, since there is no `.claude/routing.json`. `/route chart [session|day|week|window]` plots account usage and each agent's estimated share; no other `/route` command works. Its records live in the plugin's store under `~/.claude/plugins/store/`, one list per folder, and `tools/agy.js`, `tools/ask-claude.js` and `tools/histogram.js` read the newest one.
+- **Meter:** the `model-router` plugin runs in meter-only mode, since there is no `.claude/routing.json`. `/route chart [session|day|week|window]` plots account usage and each agent's estimated share; no other `/route` command works. Its records live in the plugin's store under `~/.claude/plugins/store/`, one list per folder: the last 600 records, for the four folders written last, so older worktrees drop off the chart. It draws no live Antigravity runs (use `node tools/agy-watch.js`). The scripts `tools/agy.js`, `tools/ask-claude.js` and `tools/histogram.js` read the newest reading.
 - **Companion avatar:** `/companion` toggles the mood avatar (`/companion band` hides only the band above the prompt).
 - **Plugin code** lives in `<claude-mods>`: [Knowledge & Session Tools](knowledge-tools.md), "Updating plugins".
 

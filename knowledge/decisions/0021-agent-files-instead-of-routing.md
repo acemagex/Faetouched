@@ -30,15 +30,16 @@ Settled by the author (2026-12-22):
 
 - **Agents are files in `.claude/agents/`:** `scout`, `researcher`, `builder`, `reviewer`, `reviewer-deep` and `analyst`, each naming an exact model id and an effort. Read-only agents get no Edit or Write tool.
 - **No routing:** `.claude/routing.json`, `routing-policy.md` and `commit-gate.json` do not exist. A session runs at the model and effort it is given.
-- **The meter stays:** without `routing.json`, `model-router` runs in its meter-only mode, which records usage and draws `/route chart`.
+- **The meter stays:** without `routing.json`, `model-router` runs in its meter-only mode, which records recent usage and draws `/route chart`.
 - **No Fable agent:** Fable runs only when the author names it.
 
 ## Consequences
 
 - Contributors get the same agents, with no plugin to install.
 - Nothing raises effort after a complaint or a failed fix, sizes a review to the change, or explains a route. Whoever starts the work picks the agent and the effort.
+- The meter keeps less history: 600 records per folder, for the four folders written last.
 - A new model generation means editing the `model:` line in each agent file.
-- `tools/agy.js` takes role instructions from the agent files and usage readings from the plugin's store. `tools/mods-guard.js` tells whether plugins loaded from their status files.
+- `tools/agy.js` takes role instructions from the agent files and usage readings from the plugin's store. `tools/mods-guard.js` tells whether plugins loaded from their status files. It catches the desktop app's spare processes, but not a normal session whose plugins failed while another session in the same folder loaded them later.
 
 ## Revisit If
 

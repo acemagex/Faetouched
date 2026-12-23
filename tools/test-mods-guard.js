@@ -6,6 +6,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
+// Markers go to the system temp folder: a private one, so no run sees an earlier run's.
+const privateTemp = fs.mkdtempSync(path.join(os.tmpdir(), 'mods-guard-temp-'));
+for (const k of ['TEMP', 'TMP', 'TMPDIR']) process.env[k] = privateTemp;
+process.on('exit', () => fs.rmSync(privateTemp, { recursive: true, force: true }));
 const { assess, modsLoaded, decideHold, markerPath, SHORT, WAIT_PENDING_MS } = require('./mods-guard.js');
 
 // Every hook run below inherits these: never start a real restart helper or spare watcher, and
@@ -145,7 +149,7 @@ try {
     assert.strictEqual(second.hookSpecificOutput.additionalContext, SHORT);
   });
   test('hook: bad stdin still exits 0', () => {
-    const r = spawnSync(process.execPath, [path.join(__dirname, 'mods-guard.js'), '--hook'], { input: 'not json', encoding: 'utf8', env: { ...process.env, FAETOUCHED_MAINTAINER: '1', CLAUDE_PROJECT_DIR: tmp } });
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'mods-guard.js'), '--hook'], { input: 'not json', encoding: 'utf8', env: { ...process.env, FAETOUCHED_MODS_GUARD_SESSIONS: sessionsDir, FAETOUCHED_MODS_GUARD_FAKE_PROCS: noProcs, FAETOUCHED_MAINTAINER: '1', CLAUDE_PROJECT_DIR: tmp } });
     assert.strictEqual(r.status, 0);
   });
   const m = markerPath(sessionId);
@@ -231,6 +235,28 @@ try {
     session(112, sessionId + '-three');
     assert.strictEqual(JSON.parse(ask(112, sessionId + '-three', ' --verbose --await-claim')).decision, 'block');
   });
+  test('hook: a wrong warning corrects itself once the process can be looked up', () => {
+    const sid = sessionId + '-heal';
+    session(115, sid);
+    fs.writeFileSync(statusFile, JSON.stringify({ session: 'someone-else' }));
+    assert.match(ask(115, sid, ' --verbose', { FAETOUCHED_MODS_GUARD_FAKE_PROCS: path.join(tmp, 'no-such-list.json') }), /did not load/);
+    assert.strictEqual(ask(115, sid, ' --verbose'), '');
+  });
+  test('hook: a claude.exe outside the desktop app is a plain process', () => {
+    const sid = sessionId + '-cli';
+    session(116, sid);
+    const f = path.join(tmp, 'procs-cli.json');
+    fs.writeFileSync(f, JSON.stringify([{ pid: 116, ppid: 1, name: 'claude.exe', exe: 'D:/tools/claude.exe', cmd: 'claude' }, { pid: 'SELF', ppid: 116, name: 'node.exe', exe: 'node.exe', cmd: 'node' }]));
+    assert.strictEqual(ask(116, sid, '', { FAETOUCHED_MODS_GUARD_FAKE_PROCS: f }), '');
+  });
+  test('hook: /clear before the first prompt, the registry still on the old id', () => {
+    session(117, sessionId + '-before');
+    assert.strictEqual(ask(117, sessionId + '-after', ' --verbose'), '', 'plain: loaded');
+    session(118, sessionId + '-before2');
+    const out = JSON.parse(ask(118, sessionId + '-after2', ' --verbose --await-claim'));
+    assert.strictEqual(out.decision, undefined, 'spare: warned, since the restart needs the current id');
+    assert.match(out.hookSpecificOutput.additionalContext, /did not load/);
+  });
   test('hook: files older than the process prove nothing', () => {
     session(113, sessionId + '-old');
     fs.writeFileSync(statusFile, JSON.stringify({ session: sessionId + '-old' }));
@@ -245,7 +271,6 @@ try {
     assert.strictEqual(ask(114, sid, ' --verbose --await-claim', { FAETOUCHED_MODS_GUARD_WAIT_MS: '8000' }), '');
     late.unref();
   });
-  for (const n of fs.readdirSync(path.dirname(markerPath('x')))) if (n.includes(sessionId)) fs.unlinkSync(path.join(path.dirname(markerPath('x')), n));
   const sm = markerPath(spareSid);
   if (sm && fs.existsSync(sm)) fs.unlinkSync(sm);
 } finally {
