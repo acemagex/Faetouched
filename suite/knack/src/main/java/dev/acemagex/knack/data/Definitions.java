@@ -55,12 +55,12 @@ public final class Definitions {
     public static KnackSet readAll(final Map<ResourceLocation, JsonElement> knackFiles, final Map<ResourceLocation, JsonElement> toolTypeFiles,
             final ReadEnv env, final Consumer<String> log) {
         final Map<ResourceLocation, KnackDefinition<?>> knacks = new TreeMap<>();
-        final Map<ResourceLocation, String> refused = new TreeMap<>();
+        final Map<String, String> refused = new TreeMap<>();
         final List<String> warnings = new ArrayList<>();
         for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(knackFiles).entrySet()) {
             final DataResult<KnackDefinition<?>> r = KnackReader.read(e.getKey(), e.getValue(), env);
             if (r.error().isPresent()) {
-                refused.put(e.getKey(), r.error().get().message());
+                refused.put("knack " + e.getKey(), r.error().get().message());
                 log.accept("refused " + r.error().get().message());
             } else {
                 knacks.put(e.getKey(), r.getOrThrow());
@@ -73,7 +73,7 @@ public final class Definitions {
                 log.accept(w);
             });
             if (r.error().isPresent()) {
-                refused.put(e.getKey(), r.error().get().message());
+                refused.put("tool type " + e.getKey(), r.error().get().message());
                 log.accept("refused " + r.error().get().message());
             } else {
                 toolTypes.add(r.getOrThrow());

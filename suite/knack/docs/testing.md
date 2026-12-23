@@ -17,9 +17,9 @@ Knack is verified through plain JUnit tests, targeted behaviour mutants, schema/
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :knack:test` or `node tools/suite.js check`. Seventeen test classes cover:
+Run with `./suite/gradlew -p suite :knack:test` or `node tools/suite.js check`. Eighteen test classes cover:
 
-- **Files, slots & rules:** `KnackReaderTest`, `ResolutionTest` (tool-type ordering, single active slot enforcement, refusing `knack:` pack overrides), `RulesTest`, `OutcomesTest`.
+- **Files, slots & rules:** `KnackReaderTest`, `DefinitionsLoaderTest` (one data load from the files in a pack, every refused one named), `ResolutionTest` (tool-type ordering, single active slot enforcement, refusing `knack:` pack overrides), `RulesTest`, `OutcomesTest`.
 - **Activation & lifecycle:** `ActivationNoteTest` (1-`long` Heddle unused-right-click hash agreement), `ModeToEndTest` (all 8 end reasons, death keeping cooldowns, switching tools without ending runs), `RunningElsewhereTest`, `CacheAndSidesTest`.
 - **Built-in behaviours:** `RampTest` (active-mining buildup, stall/grace window, `block_bonus_ticks`, worn cap, server-sent HUD pixels), `BurstTest` (activation-only cost refusal of per-block cost, duration, cooldown), `CostAndSpeedTest` (non-breaking tool cost guard and client-first drop guard), `HeldPieceTest`.
 
