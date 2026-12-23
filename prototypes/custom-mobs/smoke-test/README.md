@@ -2,19 +2,20 @@
 
 Tests the claims in the [custom mobs proposal](../../../knowledge/archive/pilot-v1-world/custom-mobs.md) ("A smoke test", "Borrowing without a Java mod"). It passed in game on 2026-11-23.
 
-**In the pack since B-073 (the author's go-ahead, 2026-11-26).** EntityJS 1.5.2 is a pack mod ([EntityJS](../../../knowledge/technical/mods/core-and-tooling/entityjs.md)), and the scripts and placeholders below moved from this folder into `minecraft/kubejs/` (paths in the table are relative to it). Both mobs are summon-only (no natural spawns) and register only when Alex's Mobs is loaded. This folder keeps the checklist and `make-placeholders.js`, which now writes into `minecraft/kubejs/assets/kubejs/` and never overwrites an existing file unless given `--force`. Edit the scripts in place; `/kubejs reload server_scripts` reloads the goals, and the startup script needs a restart.
+**Not in the pack.** The pack held these mobs from B-073 (2026-11-26) to 2026-12-22. Both build on Alex's Mobs and register nothing without it, and that mod is disabled, so the pack only carried names that never resolved. To use them again, enable Alex's Mobs and copy `startup_scripts/`, `server_scripts/` and `assets/` from this folder into `minecraft/kubejs/`. `make-placeholders.js` writes into this folder's `assets/kubejs/` and never overwrites an existing file unless given `--force`.
 
 ## The test instance (recycled 2026-11-26)
 
-`Faetouched EntityJS Test`, next to Faetouched in Prism's instances folder (outside git), was a copy made 2026-11-23 of the instance's `minecraft/` without worlds, logs, caches and maps, all 266 enabled mods, plus `entityjs-1.5.2.jar` from Modrinth (SHA-1 `a074823b0e207fd0aeff04d2b90055a023e22f94`, the hash Modrinth lists). Since B-073 the main pack holds everything it had, so the author had it moved to the Recycle Bin (2026-11-26); restore it from there if its logs or world are wanted. The log lines below were read from its logs; in the main instance they appear in its own `logs/`.
+`Faetouched EntityJS Test`, next to Faetouched in Prism's instances folder (outside git), was a copy made 2026-11-23 of the instance's `minecraft/` without worlds, logs, caches and maps, all 266 enabled mods, plus `entityjs-1.5.2.jar` from Modrinth (SHA-1 `a074823b0e207fd0aeff04d2b90055a023e22f94`, the hash Modrinth lists). The author had it moved to the Recycle Bin (2026-11-26); restore it from there if its logs or world are wanted. The log lines below were read from its logs.
 
 ## What's in it
 
-| File (under `minecraft/kubejs/`) | What it does |
+| File | What it does |
 |---|---|
 | `startup_scripts/smoke_entities.js` | Registers `kubejs:smoke_flyer` (an `entityjs:mob` with Alex's Mobs' `FlightMoveController` and `DirectPathNavigator`, a tail hitbox, an idle loop and a triggerable `telegraph` clip) and `kubejs:raccoon_copy` (a `createCustom` copy of Alex's raccoon, drawn with the raccoon's renderer, breeding overridden). |
 | `server_scripts/smoke_goals.js` | The flyer's goals: `telegraph` (script-built `CustomGoal` with MOVE and LOOK flags, fires Alex's mosquito spit), Alex's `AnimalAIFleeLight`, and `wander` (script-built, MOVE). |
 | `assets/kubejs/...` | **Placeholders** for the flyer, made by `make-placeholders.js`: `geo/entity/smoke_flyer.geo.json`, `animations/entity/smoke_flyer.animation.json`, `textures/entity/smoke_flyer.png`. Flat colours and boxes; no final art. |
+| `assets/faetouched/qualia/look/h11_vigour_flyer.json` | The vigour look H11 drew on the flyer (its rows 9 and 15). |
 
 Every log line starts with `[smoke]`: search `minecraft/logs/latest.log` and `minecraft/logs/kubejs/*.log` for it (in the test instance's logs for the 2026-11-23 run).
 

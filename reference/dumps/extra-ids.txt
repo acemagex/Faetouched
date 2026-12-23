@@ -1,6 +1,8 @@
 # IDs confirmed by hand that the dumps don't contain (e.g. recipe types registered late).
 # One per line, with a comment naming where it was confirmed:
 # examplemod:widget  # from examplemod jar, data/examplemod/recipe/widget.json
+# New IDs of a suite mod or a pack system go in a file of their own beside this one, extra-ids-<mod or system>.txt
+# (every tool reads all of them), so parallel branches never edit the same list.
 
 # B-017: worldgen features, textures and models defined in minecraft/kubejs/data/faetouched/ and assets/faetouched/
 faetouched:block/bog_ore_overlay
@@ -643,9 +645,6 @@ minecraft:is_forest
 minecraft:empty
 # StructBlend concept: vanilla 1.21.1 client jar, data/minecraft/tags/worldgen/structure/village.json (StructBlend's VillageUnderpinning.isVillage reads StructureTags.VILLAGE)
 minecraft:village
-# B-073: entity types (and their spawn eggs, same IDs in the item registry) registered by minecraft/kubejs/startup_scripts/smoke_entities.js; seen in the in-game registry dumps of the Faetouched EntityJS Test instance (minecraft/local/dumps/entity_type.json and item.json, 2026-11-23). Redundant after the next import-dumps.ps1 from a client world.
-kubejs:smoke_flyer
-kubejs:raccoon_copy
 # B-025 (2026-11-28): structures, structure sets, placed features and tags named by the structure keep list (decision 0016), each found in its jar
 minecraft:bastion_remnant  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/bastion_remnant.json
 minecraft:buried_treasure  # vanilla 1.21.1 client extra jar: data/minecraft/worldgen/structure/buried_treasure.json
@@ -959,27 +958,22 @@ faetouched:textures/entity/h11_cow_moonlit.png
 faetouched:textures/entity/h11_bison_moonlit.png
 # Model and texture IDs H11 names (B-102): vanilla's iron ingot item model and its texture, which H11's override copy of
 # models/item/iron_ingot.json keeps (assets/minecraft/models/item/iron_ingot.json and textures/item/iron_ingot.png in
-# minecraft-1.21.1-client.jar, read with unzip); vanilla's iron block texture (textures/block/iron_block.png, same jar) and
-# the smoke flyer's own placeholder (minecraft/kubejs/assets/kubejs/textures/entity/smoke_flyer.png), the two textures
-# H11's textureResource call in startup_scripts/smoke_entities.js chooses between. No dump lists models or textures
+# minecraft-1.21.1-client.jar, read with unzip). No dump lists models or textures
 minecraft:item/iron_ingot
-minecraft:textures/block/iron_block.png
-kubejs:textures/entity/smoke_flyer.png
 # H11's look file for its GeckoLib row (B-102): faetouched:h11_bluff (assets/faetouched/qualia/look/h11_bluff.json), for
 # mowziesmobs:bluff, which Mowzie's Mobs 1.8.2 draws with RenderBluff, a MowzieGeoEntityRenderer (GeckoLib's
 # GeoEntityRenderer), read with node tools/jar.js class. It replaces the sketch's faetouched:h11_lantern above: the lantern is
 # drawn by RenderLantern, a vanilla MobRenderer, so the tint reaches it and it cannot show the unreached case
 faetouched:h11_bluff
 # H11's look files after its review (B-102), IDs by file name in assets/faetouched/qualia/look/: h11_sculptor.json (coat
-# on mowziesmobs:sculptor), h11_vigour_sculptor.json and h11_vigour_flyer.json (vigour on the sculptor and on
-# kubejs:smoke_flyer, each in its own file so a missing mod leaves the cows' h11_vigour.json whole). The sculptor replaces
+# on mowziesmobs:sculptor), h11_vigour_sculptor.json (vigour on the sculptor,
+# in its own file so a missing mod leaves the cows' h11_vigour.json whole). The sculptor replaces
 # faetouched:h11_bluff above: EntityBluff.tick() discards the bluff in Peaceful, the test world's difficulty, while
 # EntitySculptor (a MowzieGeckoEntity, drawn by RenderSculptor, a MowzieGeoEntityRenderer) has no Peaceful check and no
 # discard (mowziesmobs-1.21.1-1.8.2.jar, read with node tools/jar.js class). faetouched:h11_lantern and h11_bluff stay
 # above as history; no file uses them
 faetouched:h11_sculptor
 faetouched:h11_vigour_sculptor
-faetouched:h11_vigour_flyer
 # H11's tint-mode rows (B-102, Qualia 0.6.0's texture modes, api-sketch-0.6.md section 18 g), IDs by file name: the
 # test quale faetouched:h11_mode (minecraft/kubejs/data/faetouched/qualia/quale/h11_mode.json; labels multiply,
 # colourise, hue_shift) and the look files faetouched:h11_modes (cows) and faetouched:h11_modes_am (Alex's Mobs'
@@ -1209,6 +1203,9 @@ create:non_breakable
 heddle:block_blob
 heddle:zone
 heddle:entity
+# Heddle 0.21.0: a fourth kind of target, heddle:block (target/Kinds.java), and the condition type heddle:item_is (rule/WorldRules.java). Neither is a registry ID.
+heddle:block
+heddle:item_is
 # B-142: Stint 0.1.0's own IDs: step types stint:mark (step/Mark.java) and stint:live_session (step/LiveSession.java); under -Dstint.test=true stint:test_open (test/TestOpen.java) and stint:test_mechanic (test/TestMechanic.java); the session activity kind stint:session and touch guard stint:records (run/Sessions.java); the harvest cause stint:harvest (run/Engine.java); the zone watch owner stint:held_zone (run/Zones.java); the note stint:mark (Stint.java NOTE); the test bulk records' kind and file stint:test_bulk (command/StintCommands.java). None is a registry ID.
 stint:mark
 stint:live_session
@@ -1425,7 +1422,7 @@ minecraft:block.deepslate.hit
 # B-213 (the Leshy): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_leshy.js, with no spawn egg; its drawn glow, written by tools/mob-export.js (minecraft/kubejs/assets/faetouched/textures/entity/leshy_glow.png; no dump lists textures); and two attributes, string constants of net/minecraft/world/entity/ai/attributes/Attributes.class in client-1.21.1-20240808.144430-srg.jar, read 2026-12-16
 faetouched:leshy
 faetouched:textures/entity/leshy_glow.png
-# EntityJS 1.5.2's builder type for a script mob (B-213): EntityJSPlugin.java registers it ("entityjs:mob", MobEntityJSBuilder), and smoke_entities.js uses it
+# EntityJS 1.5.2's builder type for a script mob (B-213): EntityJSPlugin.java registers it ("entityjs:mob", MobEntityJSBuilder), and faetouched_leshy.js uses it
 entityjs:mob
 
 # B-220 (Cantrip 0.5.0, the workstation): the block and items minecraft/kubejs/startup_scripts/faetouched_cantrip.js registers itself: the workstation, a raw gem of each of the five types, the spellbook, and the seven test curios (three that start an effect, four that add to one). In no dump until the plan session installs Cantrip 0.5.0 and regenerates them.

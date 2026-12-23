@@ -118,4 +118,4 @@ A client command, so a person can see how a cue looks under the pack's renderers
 | `/heddle cue miss` | Flashes the test cue red, as a missed strike does |
 | `/heddle cue clear` | Removes the test cue |
 
-Until 0.18.0 its root was `heddlecue`, not `heddle`, so it never met the server's `/heddle` command; since 0.18.0 it is a client branch of `/heddle`, and NeoForge runs the client's tree first and merges both for tab completion.
+It is a client branch of `/heddle`, and NeoForge runs the client's tree first and merges both for tab completion.

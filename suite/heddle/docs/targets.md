@@ -1,6 +1,6 @@
 ---
 title: "Heddle Target Kinds & Anchors"
-summary: "Pluggable target kinds (block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities."
+summary: "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities."
 kind: spec
 status: active
 updated: 2026-12-20
@@ -43,11 +43,12 @@ DataResult<TargetSpec> spec = HeddleApi.targets().read(json, Set.of("format", "n
 
 **Drawn numbers** (a vein's Richness, drawn once) are not the kind's: the calling mod evaluates its own quantities with the context's `target` set (`RuleContext.Builder.target`), so a drawn number may read `{ "type": "target_number", "name": "size" }` ([rules](rules-writing.md)).
 
-## Heddle's three kinds
+## Heddle's kinds
 
 | Kind | Settings | Finds | Identity | Numbers | Harvest |
 |---|---|---|---|---|---|
 | `heddle:block_blob` | `blocks` (an ID, `#tag` or list), `max_size` (1 to 4,096, default 64), `reach` (`faces`, `edges`, `corners`; default `faces`), `unbreakable` (default false) | the blob a touched block belongs to, by a flood fill that never loads a chunk; refused when larger than `max_size` or when part of it is not loaded | its lowest member (by y, then x, then z) | `size` | breaks every block that is still a member, with no tool, at any distance, drops collected; a member of destroy speed -1 only with `unbreakable: true`. Blocks harvested so must not set `requiresCorrectToolForDrops`, or they drop nothing ([acting as a player](actions-and-guards.md)) |
+| `heddle:block` (0.21.0) | `blocks`, `unbreakable`, as above | the touched block alone, whatever stands beside it: two anvils side by side are two targets, where a `block_blob` with `max_size` 1 refuses both. For a station or a lone workpiece | its position | `size` (1) | as `block_blob` |
 | `heddle:zone` | `max_size` (`[x, y, z]`, each 1 to 64, default `[16, 8, 16]`), `ground` (an optional condition, asked at every position of the bottom layer) | a staked box within the size whose ground holds | its corner and size | `area`, `volume` | nothing (giving items and lifting a guard are the calling mod's) |
 | `heddle:entity` | `entities` (an ID, `#tag` or list of entity types) | a touched entity of those types, never a player | its UUID, with no dimension | none | nothing |
 

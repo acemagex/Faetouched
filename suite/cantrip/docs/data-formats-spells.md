@@ -15,7 +15,9 @@ depends_on:
 ---
 # Cantrip's data files
 
-For pack makers, at Cantrip 0.5.0. Every Cantrip file lives under `data/<namespace>/cantrip/<kind>/<path>.json`, carries `"format": 1`, and has a JSON Schema in `suite/cantrip/schemas/`, which also travels in the jar at `META-INF/cantrip/schemas/` (`suite/README.md`, rule 7). A file that fails to read is refused whole, with one line in the log naming it and why; every file that names a refused file is refused in turn and says so, round after round, until nothing more changes. See [architecture.md](architecture.md) and [rules-engine.md](rules-engine.md) for engine invariants.
+For pack makers, at Cantrip 0.5.1. Every Cantrip file lives under `data/<namespace>/cantrip/<kind>/<path>.json`, carries `"format": 1`, and has a JSON Schema in `suite/cantrip/schemas/`, which also travels in the jar at `META-INF/cantrip/schemas/` (`suite/README.md`, rule 7). A file that fails to read is refused whole, with one line in the log naming it and why; every file that names a refused file is refused in turn and says so, round after round, until nothing more changes. See [architecture.md](architecture.md) and [rules-engine.md](rules-engine.md) for engine invariants.
+
+**Spelling.** `color`, `behavior` and `behaviors` are read as `colour`, `behaviour` and `behaviours` (since 0.5.1); a file that gives both spellings of one key is refused.
 
 **A staff's parts and their files.** The frame (`frame/`) buffs a playstyle and the wood (`wood/`) elements and the like. Each of the four faces holds a gem, which is a spell (`gem/` for the gem type, `spell/` for its cuts), and a glyph (`glyph/`), which changes that spell (`pair/`). The enchantment (`enchantment/`) is the break effect. Curios worn are sources (`curio_source/`) and results (`curio_result/`) that meet through a named effect (`named_effect/`).
 

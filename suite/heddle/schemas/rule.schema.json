@@ -48,7 +48,8 @@
                   "chance", "heddle:chance",
                   "predicate", "heddle:predicate",
                   "fluid_is", "heddle:fluid_is",
-                  "tool_can", "heddle:tool_can"
+                  "tool_can", "heddle:tool_can",
+                  "item_is", "heddle:item_is"
                 ]
               }
             },
@@ -208,13 +209,13 @@
       "required": ["type"],
       "properties": {
         "type": {
-          "description": "The condition type's ID. Built-in Heddle types (all, any, not, compare, chance, predicate, fluid_is, tool_can) need no namespace; mod and script types use namespace:name.",
+          "description": "The condition type's ID. Built-in Heddle types (all, any, not, compare, chance, predicate, fluid_is, item_is, tool_can) need no namespace; mod and script types use namespace:name.",
           "anyOf": [
             {
               "enum": [
-                "all", "any", "not", "compare", "chance", "predicate", "fluid_is", "tool_can",
+                "all", "any", "not", "compare", "chance", "predicate", "fluid_is", "item_is", "tool_can",
                 "heddle:all", "heddle:any", "heddle:not", "heddle:compare",
-                "heddle:chance", "heddle:predicate", "heddle:fluid_is", "heddle:tool_can"
+                "heddle:chance", "heddle:predicate", "heddle:fluid_is", "heddle:item_is", "heddle:tool_can"
               ]
             },
             { "$ref": "#/$defs/typeId" }
@@ -348,6 +349,22 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "An item ability's name, as NeoForge names it (pickaxe_dig, axe_strip, shears_dig...). A name no loaded mod has made answers no."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["item_is", "heddle:item_is"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["item"],
+            "properties": {
+              "item": {
+                "type": "string",
+                "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+                "description": "An item's ID, or #a tag of items. Reads the context's stack alone."
               }
             }
           }

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:cow"
+  ],
+  "kind": "mypack:beast",
+  "behaviours": [
+    {
+      "behaviour": "mypack:hop"
+    }
+  ],
+  "behaviors": [
+    {
+      "behavior": "mypack:hop"
+    }
+  ]
+}

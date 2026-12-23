@@ -1,0 +1,129 @@
+---
+title: The Lobby World
+summary: "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+kind: proposal
+status: draft
+date: 2026-12-22
+updated: 2026-12-22
+relates_to:
+  - knowledge/ideas.md
+---
+
+# The Lobby World
+
+**It can be done, but not with Immersive Portals, and not as a real world.** The castle is best drawn as scenery, with a doorway that shows the real world once it has loaded. The key trick is untested, so a small trial comes first. Nothing is built.
+
+The author, 2026-12-22: "Instead of to a regular menu, the player launches straight into a 'lobby' world that is a custom built fae castle interior area or similar"; every necessary menu item gets an in-world replacement worked by hand; and "Add immersive portals. The player will select their chosen world or server, confirm, and it will load into an immersive portal entryway that lets them walk STRAIGHT IN to the world, which then loads their inventory."
+
+## How It Would Feel
+
+![The doorway in three steps](lobby-doorway.svg)
+
+1. The game starts in the castle. The player walks about and picks a world or server.
+2. The door shows a picture from the last visit, behind mist. The castle stays on screen while the world loads.
+3. **The mist clears and the doorway shows the real world, live.** The player walks through and is there, with their inventory.
+
+There is no loading screen and no cut. A save still takes its normal loading time, and for some seconds of it the picture stands still.
+
+## Why a Portal Mod Can't Do It
+
+The game holds one world at a time. Opening a save first leaves the current one, waits for its server to stop, and only then starts the next (`Minecraft.doWorldLoad` calls `disconnect`, which sets the level to null).
+
+Immersive Portals 6.0.7 shows other dimensions of the world the player is already connected to. It builds every one from that connection, so it can't look into another save or server, or run with no server at all (read in its source by the Immersive Portals session).
+
+## Three Ways to Build It
+
+| | A. Scenery (recommended) | B. A real save | C. A dimension in every world |
+|---|---|---|---|
+| What the castle is | Block models drawn by a screen, with simple walking | A bundled world opened at launch | A place inside each save or server |
+| Extra start-up time | Loading the castle's models; not measured | One more world load on every launch | None, but the world must be chosen first |
+| During loading | The castle stays | The castle is gone; only a picture is left | Nothing left to load |
+| Doorway | Live view once loaded | A picture, then a cut | A true portal |
+| Back from a world | At once | Another world load | Walk back |
+| Weak point | The door trick is unproven; it can't use other mods' machines | Slow, and every mod treats it as a real world | **It isn't a title menu** |
+
+**World loading here takes 15 to 18 seconds**, measured from the title screen to being in the world in the three quickest starts in the logs of 17 and 18 December. That includes the player's clicking. The title screen itself arrives after 45 to 62 seconds in most launches. So B would make every start about a third longer.
+
+## How the Doorway Works in A
+
+The game draws the world first and any open screen over it (`GameRenderer.render`). The castle is a screen, so it can leave a hole the shape of the doorway.
+
+| Step | The game | The player sees |
+|---|---|---|
+| World chosen | Reads the save's data packs **on the drawing thread** | The castle, standing still for some seconds |
+| Server starts | Draws frames while it waits | The castle moving again, mist in the door |
+| World received | The world is drawn behind the screen | Mist until the ground around the arrival point is there |
+| Ready | Nothing more to load | The mist clears: the live world |
+| Walked through | The screen closes | The world, from where the player last stood |
+
+- **Joining a server should have no long still picture**, because it connects on a thread of its own. This is untested.
+- **Inventory needs no work.** The server sends it on joining, as always. The castle has no items, so nothing is carried between.
+- **The player is already in the world while the mist clears**, so something could attack them. On their own save the world can be held until they step through. On a server it can't, so the door should clear as soon as it is safe to, and pull the player in after a few seconds.
+- **Refusals** (a full server, a ban, the wrong mods) come back as words at the door.
+
+## If the See-Through Doorway Can't Work
+
+The picture stays on the door until the world is ready. Then the view moves into the picture and fades to the real world. It is a disguise with a fade in place of a true opening, but everything else stays the same. Seamless Loading Screen (MIT, NeoForge 1.21.1) already keeps a picture from the last visit.
+
+## What Every Menu Item Becomes
+
+Objects are examples; the castle is the author's to design.
+
+| Menu item | In the castle |
+|---|---|
+| Continue the last world | A door already showing it, nearest the start |
+| Singleplayer | A gallery of doors, one per world, with paging |
+| Create a world | An empty frame. Name, seed and other choices use the normal screen |
+| Delete, rename, back up | Look closer at a door; deleting is a long hold |
+| Multiplayer | A second gallery; the door says who is online |
+| Add a server | An address must be typed: one plain text box |
+| Options, mods, language | A desk or book that opens the normal screens |
+| Accessibility | On a key, and by an object at the start |
+| Quit | The castle's outer door, held |
+
+**A key always opens the plain menu.** It is needed if the castle fails to draw, for accessibility, and on slow computers.
+
+## What It Shares With the Interface Library
+
+The diegetic UI library is a separate draft. The castle could use five of its parts: **captions, controls, look closer, pages and fans**. It has no use for sockets.
+
+**One thing must be right from the start:** those parts are planned on Heddle, which needs a world and a server to answer clicks. The castle has neither. So the library must keep *what a part is* apart from *where it is drawn and who answers*, or the castle needs its own copies.
+
+## What Exists
+
+| Mod | What it does | How known |
+|---|---|---|
+| Live Main Menu (MIT, NeoForge 1.21.1 beta) | Way B: opens a save named "LiveMainMenu" behind the menu, and leaves it before opening another | Source read in part |
+| Dreams Menu (all rights reserved, NeoForge 1.21.1) | A 3D menu scene, worlds as planets, and joining as a cutscene. No walking mentioned | Its page only |
+| Emberbound Menu (NeoForge 1.21.1) | A 3D space menu | Search summary only |
+
+None found is a castle to walk through with a live doorway. Dreams Menu's page says it works with Sodium and Iris, which is a good sign for way A.
+
+## Other Points
+
+- **Shaders** would not light the castle; they apply to the world behind it. It would have the game's plain look.
+- **The castle can be built in the game** in creative and saved as a structure, which the mod then draws. Moving machines and other mods' animated blocks may not show.
+- **FancyMenu and Drippy Loading Screen**, both installed, also change these screens. They must stand aside.
+- It is client-only, so servers need nothing.
+
+## Trials and Size
+
+| Trial | Question |
+|---|---|
+| 1. The hole | Does the live world show through the doorway, lined up with the view, with shaders on and off? |
+| 2. The castle | How long does a large structure take to load, and how much memory does it use? |
+| 3. The still seconds | How long is the picture frozen for a save, and does mist hide it well enough? |
+
+The trials are one throwaway jar of medium size. The real thing is a **large** mod of its own: walking, drawing, doors, loading, and every menu item.
+
+## Decisions for the Author
+
+1. **Is a castle drawn as scenery right, even though it isn't a real world?** Recommended: yes. It looks and walks like one, starts fast, and is the only way found to a live doorway. The other mods' machines and creatures would not work inside it.
+2. **May options, mods and world creation open their normal screens from an object in the castle?** Recommended: yes. They hold hundreds of settings, many from other mods.
+3. **When?** Recommended: run the trial after the staff stand works, since the castle reuses its parts.
+
+## Sources
+
+- Minecraft 1.21.1 with NeoForge 21.1.265: `Minecraft`, `WorldOpenFlows`, `ConnectScreen`, `GameRenderer`
+- The Immersive Portals session's findings, 2026-12-22, from the v6.0.7 source
+- [Live Main Menu](https://github.com/ZLT9/live-main-menu), [Dreams Menu](https://modrinth.com/mod/dreams-menu), [Seamless Loading Screen](https://modrinth.com/mod/seamless-loading-screen), [Emberbound Menu](https://www.curseforge.com/minecraft/mc-mods/ember-menu)

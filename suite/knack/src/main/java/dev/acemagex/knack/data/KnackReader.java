@@ -9,6 +9,7 @@ import dev.acemagex.heddle.api.DataFormat;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.Spelling;
 import dev.acemagex.knack.api.ActivationKind;
 import dev.acemagex.knack.api.BehaviourSpec;
 import dev.acemagex.knack.api.CostSpec;
@@ -69,7 +70,9 @@ public final class KnackReader {
 
     private static DataResult<KnackDefinition<?>> readInner(final ResourceLocation id, final JsonElement element, final ReadEnv env) {
         if (element == null || !element.isJsonObject()) return DataResult.error(() -> "a knack file holds one JSON object");
-        final JsonObject json = element.getAsJsonObject();
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), KEYS);
+        if (settled.error().isPresent()) return DataResult.error(() -> settled.error().get().message());
+        final JsonObject json = settled.getOrThrow();
         final DataResult<Integer> format = FORMAT.check(json, id);
         if (format.error().isPresent()) return DataResult.error(() -> withoutFile(format.error().get().message(), id));
         final Optional<String> ns = namespaceRefusal(id);

@@ -277,7 +277,7 @@ type QualiaRequirement = {
 };
 
 /** Texture recolour modes for `Qualia.recoloured` (startup and client scripts). */
-type QualiaRecolourMode = 'multiply' | 'colourise' | 'hue_shift';
+type QualiaRecolourMode = 'multiply' | 'colourise' | 'colorize' | 'hue_shift';
 
 // ---------------------------------------------------------------------------
 // Qualia script bindings, events and API objects
@@ -480,10 +480,10 @@ interface QualiaReadBinding {
   /**
    * Returns a recoloured copy of `texture` as its location, or `texture` unchanged when it cannot be made
    * (off the client render thread, look/tint/recolour disabled, unreadable texture, or bad argument). Never throws.
-   * `mode` is `'multiply'` (since 0.7.0) or `'colourise'` with `'#RRGGBB'`, or `'hue_shift'` with whole degrees `-360..360`.
+   * `mode` is `'multiply'` (since 0.7.0) or `'colourise'` (since 0.9.2 also `'colorize'`) with `'#RRGGBB'`, or `'hue_shift'` with whole degrees `-360..360`.
    * **Startup and client scripts only (not present in server scripts).** Since 0.6.0.
    */
-  recoloured(texture: string, mode: 'multiply' | 'colourise', colour: string): string;
+  recoloured(texture: string, mode: 'multiply' | 'colourise' | 'colorize', colour: string): string;
   recoloured(texture: string, mode: 'hue_shift', degrees: number): string;
   recoloured(texture: string, mode: QualiaRecolourMode, colourOrDegrees: string | number): string;
 }

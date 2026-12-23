@@ -4,6 +4,16 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-22
 
+- **Staff building becomes a workshop (the author's call):** of three ways to replace the staff menu, they chose direction C, one block for each job ([design](https://github.com/acemagex/Faetouched/pull/105)). The design is being reworked for it; nothing is built.
+- **How to ask the author (their rule):** a selector menu with "other" last, one question after the other; otherwise numbered questions with lettered options. In `CLAUDE.md` and `.agents/rules/antigravity.md`.
+- **Craft designs:** pages for the vein by ear, smithing by colour and bows by the bend, and an assessment of golems, opened as pull requests 92, 93, 95 and 97 (parts of issues 51, 53, 55 and 54). Nothing built.
+- **Gas recordings (EFF-T):** 430 exact traces of the live gas engine, covering all 40 rules, for the Java port to match ([pull request 98](https://github.com/acemagex/Faetouched/pull/98)).
+- **Four new mod shells:** Effluvia, Instinct, Hand and Hearth, and Haft and Helm are registered and build, held out of the game until they have content (pull request 94).
+- **Full-pack test servers start again:** a leftover variable name in `tools/headless-test.js` had stopped them, and they now load `minecraft/trees` (pull request 101, issue 85).
+- **Merge queue:** `tools/merge-train.js` merges a list of pull requests one after another (pull request 104).
+- **Paused suite work released (the author's call):** "Yes, all paused work is a go." Instinct (#45) and the five hand crafts (#51–#55) are open for design and building again; frozen or shelved work that has its own ruling (the economy, dungeons, solo towers) is unchanged.
+- **Hand and Hearth beside Effluvia (the author's call):** the parts that use no gas may be built beside the gas engine. This narrows the 2026-11-30 order ("Effluvia port prior to Hand and Hearth"), which still holds for the gas modes and for the switch to the Java engine.
+- **Merging (the author's call):** the delegating session may merge a pull request without asking when its GitHub checks and its own tests pass. Gameplay changes and switches of live systems are still asked first.
 - **Old review gate retired ([ADR 0019](decisions/0019-equal-agent-parity.md)):** The review queue, the local merge gate, `commit-gate.ps1`, `commit-lines.js` and `task.js merge` are gone, and ADR 0008 is archived. `.githooks/prepare-commit-msg` refuses a Claude session's commit on `main` (`tools/test-main-guard.js`). Links to removed knowledge folders in live pages, tools and script comments point at the current or archived page; dated research and prototype records keep their old links.
 - **Outsider-safe clone ([ADR 0020](decisions/0020-public-project-for-contributors.md)):** Recorded why the project is public in the author's words. The maintainer-only hooks (`mods-guard.js`, the timeline run) now need `git config faetouched.maintainer true`; the private `game-watch` plugin left the shared settings; `LICENSE-ASSETS` names the current story folders.
 - **Issue board repaired:** 53 of 55 open issues had dead links or wrong labels after the migration (GitHub resolves relative links in an issue against its own site). Links and labels are fixed on GitHub, no wording changed; `tools/check-issues.js` and `.github/workflows/issues.yml` keep them that way.

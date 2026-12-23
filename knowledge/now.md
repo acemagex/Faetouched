@@ -3,7 +3,7 @@ type: Status
 title: Now
 summary: Executive snapshot of Faetouched's current focus; live task tracking lives on GitHub Issues and the Project board.
 status: active
-generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T04:00:00Z }
 ---
 
 # Current Focus
@@ -13,7 +13,7 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 
 ## Active Pillars
 
-- **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. Next gameplay areas: Cantrip enemies/survival (`Segments 5–7`), Stint woodcutting/felling/blacksmithing/bow-making (`B-237`–`B-240`), Tendon stages 2+, and Trellis client visuals.
+- **Systems Suite (`suite/`):** Eight NeoForge 1.21.1 mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`) compiling cleanly via Modrinth Maven, with modular canonical docs living beside each mod under `suite/*/docs/`. In parallel build since 2026-12-22, on the author's go for all paused suite work: shared Heddle and Qualia services, Effluvia's Java gas engine (beside the live KubeJS one, not switched on), Instinct ([#45](https://github.com/acemagex/Faetouched/issues/45)), and the five hand crafts ([#51](https://github.com/acemagex/Faetouched/issues/51)–[#55](https://github.com/acemagex/Faetouched/issues/55)). Next: Cantrip segments 5–7, Trellis client visuals, Haft and Helm's wear slice, and Hand and Hearth's gas-free parts.
 - **Pack Content (`minecraft/`):** Gases ([gameplay/gases/index.md](/gameplay/gases/index.md)), biomes & structure remapping ([0012](/decisions/0012-disabling-biomes.md), [0016](/decisions/0016-structure-keep-list.md)), custom mobs (Leshy walk + Tendon IK), and ward block (`task/B-064` archived for fresh PR).
 - **Project Infrastructure & Knowledge v2 Rollout (Complete):** Cross-platform `tools/verify.js` (`11/11` checks including `check-knowledge-v2.js` and `check-mods.js`), Linux GitHub Actions CI, public GitHub Pages Docs Portal, and Knowledge v2 Waves 1–6 complete across every live domain (`36 → 0` grandfathered, `0` strict check-docs warnings).
 - **Visualizer Rework (Upcoming):** Local React/Vite pack explorer (`visualizer/`) scheduled for rework separately from the public Docs Portal.
@@ -22,9 +22,9 @@ generated: { by: antigravity/gemini-neon-xhigh, at: 2026-12-20T04:06:43Z }
 
 - The maintainer's Prism instance is the live workspace on public `acemagex/Faetouched`. `main` is protected: changes enter by PR passing both required CI checks (`Verify` + `Gradle`, `required_approving_review_count: 0` for solo-maintainer parity; external fork PRs require maintainer merge).
 - The public [GitHub Project #1](https://github.com/users/acemagex/projects/1) (*Faetouched Roadmap & Work Board*) tracks all open issues across 5 views (`Roadmap`, `In Progress`, `Ready for Contributors`, `Agent-Ready`, `Needs Playtest`), and the Docs Portal + Decision Timeline deploy automatically on [GitHub Pages](https://acemagex.github.io/Faetouched/).
-- Pre-refactor history and parked work (`B-064`, `B-228`, `B-065`) live in private `acemagex/Faetouched-archive` to port across as fresh PRs when ready.
+- Pre-refactor history and parked work (`B-064`, `B-065`) live in private `acemagex/Faetouched-archive` to port across as fresh PRs when ready.
 - Both Claude Code and Antigravity use the unified PR workflow (`node tools/task.js gh-new <issue#>` / `gh-pr <issue#>` / `gh-remove <issue#> --yes`), with `okf-knowledge` reading live GitHub Issues via `.claude/knowledge.json`.
 
 ## Open Maintenance Follow-Ups
 
-- Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR), `#45` (`task/B-228` Instinct 0.1.0 WIP paused mid-Step-1 with open NPE), and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).
+- Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR) and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).

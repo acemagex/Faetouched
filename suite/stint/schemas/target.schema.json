@@ -25,10 +25,11 @@
     "reveal": {
       "type": "object",
       "description": "0.5.0, blobs only (heddle:block_blob): every open face of every member on the outer shell, shown on every watching client while the stint is in play: tinted, or since 0.8.0 outlined.",
-      "required": ["colour"],
+      "oneOf": [ { "required": ["colour"] }, { "required": ["color"] } ],
       "additionalProperties": false,
       "properties": {
         "colour": { "type": "integer", "minimum": -2147483648, "maximum": 4294967295, "description": "The ARGB colour, signed or unsigned; an outline is drawn in it opaque." },
+        "color": { "$ref": "#/properties/reveal/properties/colour", "description": "The American spelling." },
         "style": { "enum": ["tint", "outline"], "description": "0.8.0: a colour on each open face (default), or lines round them, seen through blocks." },
         "edges": { "enum": ["near", "facing", "all"], "description": "0.8.0, an outline's: its frontmost edges only (default), every edge of a face turned to the camera, or every edge." },
         "flat_joins": { "type": "boolean", "description": "0.8.0, an outline's: also the edges between two faces lying flat in one plane, so a grid of blocks (default false: the shape with its corners)." },

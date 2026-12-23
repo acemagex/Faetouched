@@ -1,4 +1,4 @@
-// EntityJS smoke test (B-046), goals for kubejs:smoke_flyer. In the pack since B-073 (2026-11-26); does nothing
+// EntityJS smoke test (B-046), goals for kubejs:smoke_flyer. Out of the pack (README.md); does nothing
 // without Alex's Mobs, like startup_scripts/smoke_entities.js.
 //
 // The key check: a goal built in script with MOVE and LOOK flags must stop the wander goal while it runs.

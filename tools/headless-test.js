@@ -127,7 +127,8 @@
 // pool element's `location` is not a registry ID but a structure file: it is looked up as
 // data/<namespace>/structure/<path>.nbt in the pack, the kept jars and vanilla's data jar, and a missing one fails
 // the check as a missing structure file (B-062). Strings that are not IDs, or exist only behind a gate a plain run
-// never opens, go on tools/headless-test.json's ignoreIds with the reason. The names a mod of the suite
+// never opens, go on ignoreIds with the reason: in tools/headless-test.d/<mod or system>.json, which is read
+// with tools/headless-test.json (readOverrides). The names a mod of the suite
 // defines for its own data files (Cantrip's effect pieces, stats and events) go under modNames: see isModName.
 //
 // Exit 0: every check passed. 1: a check failed. 2: the run could not be made.
@@ -146,14 +147,14 @@ const BARE_MEMORY_GB = 2; // a bare run's heap unless --memory says otherwise (B
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
 // Copied from the pack into the server folder before each run.
-const PACK_FOLDERS = ['config', 'defaultconfigs', 'kubejs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks'];
+const PACK_FOLDERS = ['config', 'defaultconfigs', 'kubejs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees'];
 // Never copied: these two hold credentials for local web editors (CLAUDE.md).
 const SECRET_FILES = ['kubejs/config/web_server.json', 'config/resourceful-config-web.json'];
 // Made new for each run.
 // ldlib2: Multiblocked2's machine files (B-062: earlier runs' and overlays' test machines lingered there).
 // ops.json: the game guards 16 blocks round the spawn as soon as anyone is an operator, and one run's operators made
 // later runs' rows near the spawn fail in the same slot (B-182). Protection itself stays on: module H's H14 tests it.
-const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'ldlib2'];
+const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees', 'ldlib2'];
 const PROBE_NAME = 'zzz_headless_probe.js';
 const ID_STRING = /(['"`])(#?[a-z0-9_.-]+:[a-z0-9_.\/-]+)\1/g;
 // A structure template the game can load, in a jar or a data pack: 1.21.1's StructureTemplateManager lists only
@@ -569,6 +570,27 @@ function withDropMods(metas, overrides, dropMods, modsDir) {
   return { drop, keep };
 }
 
+// tools/headless-test.json, with the lists each mod or pack system keeps in a file of its own (INF-3): every
+// headless-test.d/<mod>.json holds "ignoreIds" and "modNames" alone, so branches of different mods never edit the
+// same list. An entry named in two files, or any other key, stops the run.
+function readOverrides(dir = __dirname) {
+  const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+  const main = path.join(dir, 'headless-test.json');
+  const out = fs.existsSync(main) ? read(main) : {};
+  const more = path.join(dir, 'headless-test.d');
+  for (const name of fs.existsSync(more) ? fs.readdirSync(more).filter((f) => f.endsWith('.json')).sort() : []) {
+    for (const [key, entries] of Object.entries(read(path.join(more, name)))) {
+      if (key !== 'ignoreIds' && key !== 'modNames') throw new Error(`tools/headless-test.d/${name}: unknown key "${key}" (ignoreIds and modNames only)`);
+      out[key] = Object.assign({}, out[key]);
+      for (const [id, value] of Object.entries(entries)) {
+        if (Object.prototype.hasOwnProperty.call(out[key], id)) throw new Error(`tools/headless-test.d/${name}: ${key} "${id}" is already listed in another file`);
+        out[key][id] = value;
+      }
+    }
+  }
+  return out;
+}
+
 function loadSelection(opts) {
   if (!fs.existsSync(opts.mods)) throw new Error(`no mods folder at ${opts.mods}; pass --mods <dir>`);
   const files = fs.readdirSync(opts.mods).filter((f) => /\.jar$/i.test(f));
@@ -579,8 +601,7 @@ function loadSelection(opts) {
     path.join(opts.pack, 'knowledge', 'playbooks', 'test-pack.md'),
   ].find((p) => fs.existsSync(p));
   const dropLists = dropListsFile ? readDropLists(fs.readFileSync(dropListsFile, 'utf8')) : { test: [], light: [] };
-  const overridesFile = path.join(__dirname, 'headless-test.json');
-  const overrides = fs.existsSync(overridesFile) ? JSON.parse(fs.readFileSync(overridesFile, 'utf8')) : {};
+  const overrides = readOverrides();
   if (opts.dropMods && opts.dropMods.length) Object.assign(overrides, withDropMods(metas, overrides, opts.dropMods, opts.mods));
   // A held server (B-121) puts back the jars on holdKeep, by the same mechanism as the overrides file's keep.
   if (opts.keepMods && Object.keys(opts.keepMods).length) {
@@ -595,7 +616,7 @@ function loadSelection(opts) {
   const ids = new Set(metas.flatMap((m) => m.ids));
   selection.staleListEntries = opts.tier === 'full' ? [] : dropLists[opts.tier].filter((l) => !present.has(l.file) && !ids.has(l.slug));
   selection.overrides = overrides;
-  selection.playbookFound = fs.existsSync(playbook);
+  selection.playbookFound = Boolean(dropListsFile);
   return selection;
 }
 
@@ -984,6 +1005,9 @@ function findClientProcesses(processes, instancePaths) {
     if (CLIENT_MARKERS.test(cmd)) return true;
     // Positively Gradle, and no client marker: never the game, whatever folder it names.
     if (GRADLE_MARKERS.test(cmd)) return false;
+    // Nor is a program started from a task worktree under the instance (another session's plain test runner, 2026-12-22):
+    // the game's own command line never names one.
+    if (/\/\.(claude\/worktrees|tasks)\//.test(cmd)) return false;
     return folders.some((f) => cmd.includes(f));
   });
 }
@@ -1858,7 +1882,7 @@ function buildReport(opts, ctx) {
   if (selection.restored.length) L.push(`Put back because a kept mod needs them: ${selection.restored.map((d) => `\`${d.meta.ids[0]}\` (for ${d.restoredFor})`).join(', ')}.`, '');
   if (selection.broken.length) L.push(`Needed but left out by the overrides file: ${selection.broken.map((b) => `${b.needs} (by ${b.mod})`).join(', ')}.`, '');
   if (selection.staleListEntries.length) L.push(`${selection.staleListEntries.length} entries of the playbook's list match no jar now: ${selection.staleListEntries.map((l) => `\`${l.file}\``).join(', ')}.`, '');
-  if (!selection.playbookFound) L.push('The test-pack playbook was not found, so no list was applied.', '');
+  if (!selection.playbookFound) L.push('The test-pack drop lists (knowledge/generated/testpack-drop-lists.md) were not found, so no list was applied.', '');
 
   if (a.log.modLoading.length) L.push('## Mod loading errors', '', listOf(a.log.modLoading, 20, (m) => `- ${m}`), '');
   const cc = Object.entries(a.log.clientClasses);
@@ -1903,8 +1927,8 @@ function buildReport(opts, ctx) {
     L.push(`Resolved: ${i.resolved}. Not resolved: ${i.unresolved.length}.`, '', listOf(i.unresolved, 60, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
     if (i.dropped.length) L.push(`From mods left out of this run (not checked): ${i.dropped.length}.`, '', listOf(i.dropped, 30, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
     if (i.notIds.length) L.push(`Strings with a namespace the server does not know, taken as not being IDs: ${i.notIds.length}.`, '', listOf(i.notIds, 30, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
-    if (i.byMod.length) L.push(`Names a mod defines for its own data files (\`modNames\` in \`tools/headless-test.json\`): ${i.byMod.map((u) => `\`${u.id}\``).join(', ')}.`, '');
-    if (i.ignored.length) L.push(`On the ignore list in \`tools/headless-test.json\`: ${i.ignored.map((u) => `\`${u.id}\``).join(', ')}.`, '');
+    if (i.byMod.length) L.push(`Names a mod defines for its own data files (\`modNames\` in \`tools/headless-test.d/\`): ${i.byMod.map((u) => `\`${u.id}\``).join(', ')}.`, '');
+    if (i.ignored.length) L.push(`On the ignore list in \`tools/headless-test.json\` or \`tools/headless-test.d/\`: ${i.ignored.map((u) => `\`${u.id}\``).join(', ')}.`, '');
     if (i.templates) {
       const t = i.templates;
       L.push(`A template pool element's \`location\` names a structure file, not a registry ID: each was looked up as \`data/<namespace>/structure/<path>.nbt\` in the pack's \`kubejs/data/\` and \`datapacks/\` and in the kept jars, then, for any not found there, in vanilla's data (${a.vanillaDataJar === undefined ? 'not needed this run' : a.vanillaDataJar ? `\`${path.basename(a.vanillaDataJar)}\`` : 'its data jar was not found in the server\'s libraries'}). Found: ${t.resolved}. Missing structure file: ${t.missing.length}.`, '', listOf(t.missing, 60, (u) => `- \`${u.id}\`: missing structure file \`${u.file}\` (${u.files.join(', ')})`), '');
@@ -2459,7 +2483,7 @@ async function holdCommand(opts) {
   const ps = await portState(port);
   if (ps !== 'free') throw new Error(`port ${port} is taken (${ps}): close what holds it, or pass --port <another>`);
   const java = findJava(opts);
-  const overrides = fs.existsSync(path.join(__dirname, 'headless-test.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'headless-test.json'), 'utf8')) : {};
+  const overrides = readOverrides();
   opts.keepMods = overrides.holdKeep || {};
 
   // A hold keeps its own memory rule (its heap plus HOLD_SPARE_GB free, checked above, since it runs beside the game):
@@ -2761,4 +2785,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
+module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };

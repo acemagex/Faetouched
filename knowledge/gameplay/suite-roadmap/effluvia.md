@@ -17,13 +17,13 @@ relates_to:
 
 # Effluvia (Planned Phase 3a Gas Mod)
 
-**Mod ID:** `effluvia` (tracked in `PLANNED_IDS` in `tools/suite.js`; **unbuilt**).
+**Mod ID:** `effluvia` (an empty shell in `suite/effluvia/`; **no content yet**).
 
 ## Mandate & Sequencing (Phase 3a)
 
 Although an earlier gas-mod proposal ([archived gas-mod.md](../../archive/proposals/gas-mod.md)) was parked on 2026-11-27 for AgriCraft crops alone, the author reopened and scheduled **Effluvia** on 2026-11-30 specifically to integrate gases cleanly across the Systems Suite:
 
-- **Scheduled strictly before `Hand and Hearth` (Phase 3a):** Author call (2026-11-30): *"Effluvia port prior to Hand and Hearth. Rip the bandaid off."* Building Effluvia first ensures `Hand and Hearth` and the Tailor chain target the real Java gas engine rather than porting twice.
+- **Scheduled before the gas parts of `Hand and Hearth` (Phase 3a):** Author call (2026-11-30): *"Effluvia port prior to Hand and Hearth. Rip the bandaid off."* Building Effluvia first ensures `Hand and Hearth` and the Tailor chain target the real Java gas engine rather than porting twice. Narrowed by the author on 2026-12-22: the parts of `Hand and Hearth` that use no gas may be built beside it.
 - **Seamless handoff:** Until Phase 3a ships, the live KubeJS engine ([Gases](../gases/index.md): 17 gases, 40 rules) answers Heddle's `Medium` contract (`faetouched:gases`), then swaps cleanly to Effluvia in one switch commit.
 
 ## Core Scope & New Capabilities Beyond KubeJS
