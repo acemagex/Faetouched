@@ -1,5 +1,5 @@
 ---
-title: The Diegetic UI Library
+title: "Helve: The Diegetic UI Library"
 summary: Six small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
 kind: proposal
 status: draft
@@ -13,9 +13,9 @@ relates_to:
   - suite/trellis/docs/gameplay.md
 ---
 
-# The Diegetic UI Library
+# Helve: The Diegetic UI Library
 
-The smallest set of parts that lets a system be worked by hand. It is a mod of its own; the author has yet to pick its name.
+The smallest set of parts that lets a system be worked by hand. The mod is **Helve** (`helve`), after the handle of an axe or hammer (the author's choice of name, 2026-12-22).
 
 ## The Six Parts
 
@@ -70,16 +70,6 @@ Left out on purpose: free cursors, camera flights, typing, scrolling lists and l
 
 Only text in a scene and the stricter hold go into Heddle, because every scene can use them.
 
-**Names to choose from,** none taken on Modrinth or found by web search on 2026-12-22:
-
-| Name | Meaning |
-|---|---|
-| **Helve** (recommended) | The handle of an axe or hammer: the part the hand holds |
-| Treadle | The foot lever that works a loom or a grindstone |
-| Pawl | The catch that lets a wheel turn one step at a time |
-| Snath | The handle of a scythe |
-| Thole | The pin that holds an oar while you row |
-
 ## How Another Mod Uses It
 
 A mod describes its parts for a block or a point, and answers two questions. Names are not settled.
@@ -108,7 +98,7 @@ void used(ServerPlayer player, String part, ItemStack held, ItemStack seen);
 
 ## Try in the Game First
 
-One throwaway jar with two stands, a cutting block and an attuning stone, real staves and no saved data. It is not kept.
+The author allowed this trial on 2026-12-22, once the computer is free. One throwaway jar with two stands, a cutting block and an attuning stone, real staves and no saved data. It is not kept.
 
 | Trial | Question | If it fails |
 |---|---|---|
@@ -126,17 +116,17 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 
 | Piece | Where | Size | After |
 |---|---|---|---|
-| 0. Trial jar | throwaway | M | the author's go-ahead |
-| 1. Caption, narrator, settings | library | M | 0 |
-| 2. Sockets, sending a block's contents to players, and telling the server who looks and what they saw | library | M | 0 |
-| 3. Controls, with the stricter hold in Heddle | library, Heddle | M | 0 |
+| 0. Trial jar | throwaway | M | a free computer |
+| 1. Caption, narrator, settings | Helve | M | 0 |
+| 2. Sockets, sending a block's contents to players, and telling the server who looks and what they saw | Helve | M | 0 |
+| 3. Controls, with the stricter hold in Heddle | Helve, Heddle | M | 0 |
 | 4. **Attuning stone:** recharge, make a staff yours | Cantrip | S | 1, 3 |
 | 5. **Staff stand:** set, take, turn, swap, gems | Cantrip | L | 1, 2, 3 |
 | 6. Stands read the nearest staff: comparing | Cantrip | S | 5 |
-| 7. Fan | library | M | 1 |
+| 7. Fan | Helve | M | 1 |
 | 8. **Cutting block** | Cantrip | M | 2, 3, 6, 7 |
 | 9. Text in a scene | Heddle | M | 0 |
-| 10. Look closer and page | library | M | 1, 9 |
+| 10. Look closer and page | Helve | M | 1, 9 |
 | 11. The stand's page, with comparison columns | Cantrip | M | 5, 6, 10 |
 | 12. "What you wear" in the spellbook; the old station becomes a stand; the old screen removed | Cantrip | M | 4, 8, 11 |
 | 13. **Reading stand** | Cantrip | L | 7, 10, 12 |

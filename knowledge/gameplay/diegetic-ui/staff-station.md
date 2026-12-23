@@ -14,11 +14,11 @@ relates_to:
 
 # The Staff Workshop, Worked by Hand
 
-The station today is one LDLib2 screen in Cantrip 0.5.0. This design replaces it with **four blocks**. Every figure and name here is a placeholder. Where a question is still open, the page describes the recommended answer ([open decisions](plain-words.md)).
+The station today is one LDLib2 screen in Cantrip 0.5.0. This design replaces it with **four blocks**. Every figure and name here is a placeholder. Whether blocks read each other is still open; the page describes the recommended answer ([plain words](plain-words.md)).
 
 ## Rulings
 
-**The direction, 2026-12-22:** the author chose "A workshop", described to them as "Every job has its own block", over one stand for everything and over a camera that flies to a bench. Gem cutting therefore has its own block.
+**The direction, 2026-12-22:** the author chose "A workshop", described to them as "Every job has its own block", over one stand for everything and over a camera that flies to a bench. Gem cutting therefore has its own block. The same day they chose to **recharge at the attuning stone**, and to build the **reading stand last**.
 
 **Replaced:** Q170 = A, "everything on one screen" (2026-12-16).
 
@@ -128,7 +128,7 @@ Each player sees their own arc, since each knows different cuts. If two players 
 
 ## The Reading Stand
 
-The spellbook lies open on it, and its pages are turned by hand: cuts by gem type, glyphs with their pairs, and what you wear. Each player sees their own pages. It needs text drawn in the world, so building it last is recommended. **Until then the spellbook keeps its present screen,** with a page added for what you wear. That screen lists cuts and their glyphs, but has no list by glyph; a carved glyph's list is on the stand's page.
+The spellbook lies open on it, and its pages are turned by hand: cuts by gem type, glyphs with their pairs, and what you wear. Each player sees their own pages. It is built last, because it needs text drawn in the world. **Until then the spellbook keeps its present screen,** with a page added for what you wear. That screen lists cuts and their glyphs, but has no list by glyph; a carved glyph's list is on the stand's page.
 
 ## Later Work and Where It Belongs
 
@@ -180,5 +180,5 @@ Each block starts as a plain cube with one flat texture, as the test workstation
 
 ## Not Decided Here
 
-- **Waiting for the author,** in [plain words](plain-words.md): whether blocks read each other, where a staff recharges, when the reading stand is built, the name of the shared mod, and the trial.
+- **Waiting for the author,** in [plain words](plain-words.md): whether blocks read each other.
 - **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint; the tracing station's own design.

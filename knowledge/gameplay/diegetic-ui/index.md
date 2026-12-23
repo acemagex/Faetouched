@@ -21,9 +21,9 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-18: "God it just looks so much more engaging and tactile. Not necessary for pre-existing systems, but for all of OUR stuff... How hard? Could we build a mod specifically to solve this problem that others could use as a library? Are there other solutions already?"
 
 - 2026-12-22, on the staff station: the author chose "A workshop", one block for each job.
-- 2026-12-22, on the shared parts: the author chose a mod of their own, which needs Heddle.
+- 2026-12-22, on the shared parts: the author chose a mod of their own, which needs Heddle, and named it Helve.
 
-Nothing is built until the author has answered the [open decisions](plain-words.md).
+The author allowed a throwaway test on 2026-12-22. The real workshop is not built until they have read the design; [one question](plain-words.md) is open.
 
 ## Pages
 
@@ -31,7 +31,7 @@ Nothing is built until the author has answered the [open decisions](plain-words.
 |---|---|
 | [Plain words and decisions](plain-words.md) | The whole proposal on one page, with the choices only the author can make |
 | [The staff workshop](staff-station.md) | The four blocks, every action of the present screen and where it goes, and what code stays |
-| [The shared library](library.md) | The parts other systems need, where they live, build pieces, and trials |
+| [Helve, the shared library](library.md) | The parts other systems need, where they live, build pieces, and trials |
 | [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
 
 The lobby world is separate research, kept in [ideas](../../ideas.md). The library page says only which parts it could share.
