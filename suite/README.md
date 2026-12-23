@@ -34,6 +34,7 @@ Run from the repository root (JDK 21 + Node.js 24+):
 ./suite/gradlew -p suite build        # Compile every mod + run all JUnit tests (clean clone / CI)
 node tools/suite.js build             # Same via tools/suite.js, finding JDK 21 and stamping Suite-Source-Tree
 node tools/suite.js check             # Build + enforce all 8 bytecode/architecture/schema rules below
+node tools/suite.js check --no-build  # The same rules on the jars already built; refuses missing or stale ones (GitHub runs this)
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
