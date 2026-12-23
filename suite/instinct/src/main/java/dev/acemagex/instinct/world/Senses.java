@@ -1,0 +1,154 @@
+package dev.acemagex.instinct.world;
+
+import com.google.gson.JsonParser;
+import dev.acemagex.heddle.api.Condition;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.Quantity;
+import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.instinct.core.Mind;
+import dev.acemagex.instinct.core.json.Json;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * How each fact of the shelf is read from the world. A fact is read when a door asks for it and at most every so many
+ * ticks (its rate); between two readings the last one stands. One creature's own: it remembers what it read.
+ */
+final class Senses implements Mind.Source {
+    /** What nobody is far as; the shelf's own number. */
+    private static final double NOBODY = 999;
+
+    private interface Reader {
+        /** @param before what it was at the last reading; null before the first */
+        Object read(Life life, Json.Obj fact, Object before);
+    }
+
+    private record Sense(int every, Reader reader) {
+    }
+
+    private static final Map<String, Sense> KNOWN = new HashMap<>();
+
+    static {
+        KNOWN.put("player_near", new Sense(4, Senses::player));
+        KNOWN.put("distance", new Sense(1, (l, f, was) -> {
+            final Vec3 to = l.where(f.get("to"));
+            final Vec3 from = f.get("from") == null ? l.mob.position() : l.where(f.get("from"));
+            return to == null || from == null ? NOBODY : Math.min(NOBODY, to.distanceTo(from));
+        }));
+        KNOWN.put("rise", new Sense(1, (l, f, was) -> {
+            final Vec3 to = l.where(f.get("to"));
+            return to == null ? 0.0 : to.y - l.mob.getY();
+        }));
+        KNOWN.put("facing_off", new Sense(1, (l, f, was) -> {
+            final Vec3 to = l.where(f.get("to"));
+            return to == null ? 180.0 : off(l.mob, to);
+        }));
+        KNOWN.put("told", new Sense(1, (l, f, was) -> l.kept.told.contains(String.valueOf(f.get("word")))));
+        KNOWN.put("caller", new Sense(1, (l, f, was) -> l.kept.caller != null && l.someone(l.kept.caller.toString()) != null ? l.kept.caller.toString() : null));
+        KNOWN.put("airborne", new Sense(1, (l, f, was) -> (double) Math.min(200, l.airborne)));
+        KNOWN.put("fell", new Sense(1, (l, f, was) -> Math.min(30, l.fell)));
+        KNOWN.put("own_speed", new Sense(1, (l, f, was) -> l.speed));
+        KNOWN.put("health_share", new Sense(1, (l, f, was) -> l.mob.getMaxHealth() <= 0 ? 0.0 : (double) (l.mob.getHealth() / l.mob.getMaxHealth())));
+        KNOWN.put("since_hurt", new Sense(1, (l, f, was) -> (double) Math.min(999, l.sinceHurt())));
+        KNOWN.put("light", new Sense(10, (l, f, was) -> (double) l.mob.level().getMaxLocalRawBrightness(l.mob.blockPosition())));
+        KNOWN.put("depth", new Sense(2, (l, f, was) -> Math.min(8.0, Math.max(l.mob.getFluidHeight(FluidTags.WATER), l.mob.getFluidHeight(FluidTags.LAVA)))));
+        KNOWN.put("home", new Sense(20, (l, f, was) -> l.kept.home == null ? null : Life.place(l.kept.home)));
+        KNOWN.put("going", new Sense(1, (l, f, was) -> l.going()));
+        KNOWN.put("rule", new Sense(2, (l, f, was) -> l.senses.rule(l, f)));
+    }
+
+    static boolean known(final String type) {
+        return KNOWN.containsKey(type);
+    }
+
+    private record Was(Object value, int at) {
+    }
+
+    private final Life life;
+    private final Map<String, Was> was = new HashMap<>();
+    private final Map<Json.Obj, Object> rules = new HashMap<>();
+    /** Every reading of the world it made, for the count a test asks for. */
+    int readings;
+
+    Senses(final Life life) {
+        this.life = life;
+    }
+
+    /** Another tree: what was read was the old one's. */
+    void forget() {
+        was.clear();
+        rules.clear();
+    }
+
+    @Override
+    public Object read(final String name) {
+        final Json.Obj fact = life.grown.tree().facts.get(name);
+        final Sense s = KNOWN.get(String.valueOf(fact.get("type")));
+        final Was last = was.get(name);
+        if (last != null && life.age - last.at() < s.every()) return last.value();
+        readings++;
+        final Object v = s.reader().read(life, fact, last == null ? null : last.value());
+        was.put(name, new Was(v, life.age));
+        return v;
+    }
+
+    /** Degrees between a creature's heading and a point, 0 to 180. */
+    static double off(final Entity e, final Vec3 to) {
+        final double want = Math.toDegrees(Mth.atan2(to.z - e.getZ(), to.x - e.getX())) - 90;
+        return Math.abs(Mth.wrapDegrees(want - e.getYRot()));
+    }
+
+    /** Someone it may hunt: alive, and not one who cannot be hurt. */
+    private static boolean fair(final ServerPlayer p) {
+        return p.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && !p.isInvulnerable();
+    }
+
+    private static Object player(final Life l, final Json.Obj f, final Object before) {
+        final double stands = l.number(f.get("stands"), 0);
+        final double crouches = l.number(f.get("crouches"), 0);
+        final double behind = l.number(f.get("behind"), crouches);
+        final double keeps = l.number(f.get("keeps_within"), 0);
+        if (before != null && l.someone(String.valueOf(before)) instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= keeps) return before;
+        ServerPlayer best = null;
+        double least = Double.MAX_VALUE;
+        for (final ServerPlayer p : l.level().players()) {
+            final double d = p.distanceTo(l.mob);
+            if (d >= least || d > Math.max(stands, crouches) || !fair(p)) continue;
+            if (d > (!p.isCrouching() ? stands : off(l.mob, p.position()) > 90 ? behind : crouches)) continue;
+            best = p;
+            least = d;
+        }
+        return best == null ? null : best.getStringUUID();
+    }
+
+    /** A Heddle rule asked about the creature, or about someone. Read once for each tree; Heddle binds it to its type late. */
+    private Object rule(final Life l, final Json.Obj f) {
+        final boolean yes = f.get("condition") != null;
+        final Object rule = rules.computeIfAbsent(f, k -> {
+            final var json = JsonParser.parseString(Json.write(yes ? k.get("condition") : k.get("quantity")));
+            return yes ? HeddleApi.rules().condition(json).getOrThrow() : HeddleApi.rules().quantity(json).getOrThrow();
+        });
+        final LivingEntity about = f.get("about") == null ? l.mob : l.whom(f.get("about"));
+        if (about == null) return yes ? (Object) Boolean.FALSE : (Object) 0.0;
+        final RuleContext ctx = RuleContext.of(l.mob.level()).entity(about).position(BlockPos.containing(about.position())).build();
+        return rule instanceof Condition c ? (Object) c.test(ctx).passed() : (Object) ((Quantity) rule).value(ctx);
+    }
+
+    /** A name of a creature as the mind keeps it, read back: null for a text that is none. */
+    static UUID uuid(final String s) {
+        try {
+            return UUID.fromString(s);
+        } catch (final IllegalArgumentException ex) {
+            return null;
+        }
+    }
+}
