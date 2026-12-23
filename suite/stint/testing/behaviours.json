@@ -382,7 +382,7 @@
     },
     {
       "name": "stroke-restart",
-      "says": "a stroke that a restart cut off ends as left, as the stint is taken up or its time runs out",
+      "says": "a stroke that a restart cut off ends as left, as the stint is taken up or its time runs out, and only the one who drew it is told",
       "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
     },
     {
@@ -392,7 +392,7 @@
     },
     {
       "name": "stroke-ended",
-      "says": "the next step ends a stroke under way as interrupted, and the time to begin it ends with the press",
+      "says": "the next step, or the clock, ends a stroke under way as interrupted, and the time to begin it ends with the press",
       "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
     },
     {

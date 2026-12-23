@@ -56,9 +56,13 @@ public final class TracePicks implements PickHandler {
             return;
         }
         if (one && r.phase() == PickPhase.PRESS && !act(player, rec.get(), step.get(), new TraceStep.Pressed(r.stroke()))) return;
-        for (final PickSample s : r.samples()) {
+        int seen = r.samples().size() - 1;
+        while (seen >= 0 && !r.samples().get(seen).on()) seen--;
+        for (int i = 0; i < r.samples().size(); i++) {
+            final PickSample s = r.samples().get(i);
             final Optional<Vec3> at = point(player, rec.get(), r.volume(), s);
-            if (at.isEmpty() && (!one || s.on())) continue;
+            // a miss is told only when the line is not seen again in the same report: the server knows when a report came, not when each sample was taken
+            if (at.isEmpty() && (!one || s.on() || i < seen)) continue;
             if (!act(player, rec.get(), step.get(), at.isPresent() ? new TraceStep.Sample(r.stroke(), at.get()) : new TraceStep.Missed(r.stroke()))) return;
         }
     }
