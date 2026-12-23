@@ -1,9 +1,9 @@
 ---
 title: "Stint Woodcutting Design, Companion Systems & Open Items"
-summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions."
+summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 depends_on:
@@ -45,9 +45,9 @@ When a tree falls along horizontal direction `d` (one of four cardinal fall dire
 | **Woodcutting** | Planned compat mod + Stint system mod | Above |
 | **Future professions** (alchemy, textiles, blacksmithing) | Data-only unless custom Java simulation/mechanics are needed | Decided per system |
 
-## Current Build Status (`0.13.1`)
+## Current Build Status (`0.14.0`)
 
-- **Shipped & tested:** Core library, world record, multiplayer sync, world clock, sessions, zone watches, KubeJS plugin (`0.1.0`); vein mechanics `set_props`, `beat`, `drive`, `recall`, wireframe reveal outline, outer-shell sphere spikes, `stint:web`, `hammer`, `clock`, `ended_by`, `stint:chisel` with rock-darkening spread & grain, and block-by-block `finish` (`0.2.0`–`0.8.0`, `0.11.0`–`0.13.0`); `stint:carve`, `stint:trace`, `stint:workpiece` (1- and 2-block tall), `remains`, and `stint:pattern_editor` (`0.7.0`–`0.7.3`, `0.10.0`, `0.12.0`, `0.12.2`); full `stint:live_session` with party holders and world acts (`0.9.0`).
+- **Shipped & tested:** Core library, world record, multiplayer sync, world clock, sessions, zone watches, KubeJS plugin (`0.1.0`); vein mechanics `set_props`, `beat`, `drive`, `recall`, wireframe reveal outline, outer-shell sphere spikes, `stint:web`, `hammer`, `clock`, `ended_by`, `stint:chisel` with rock-darkening spread & grain, and block-by-block `finish` (`0.2.0`–`0.8.0`, `0.11.0`–`0.13.0`); `stint:carve`, `stint:trace`, `stint:workpiece` (1- and 2-block tall; placed from an item and taken back), `remains`, and `stint:pattern_editor` (`0.7.0`–`0.7.3`, `0.10.0`, `0.12.0`, `0.12.2`, `0.14.0`); full `stint:live_session` with party holders and world acts (`0.9.0`).
 - **Not yet built:** Entity-mounted carving (felled logs), dedicated tracing station block & `TraceView` zoomed camera/rotation layer, and woodcutting modules.
 
 ## Open Technical Questions

@@ -10,7 +10,7 @@ covers:
 depends_on:
   - suite/stint/docs/architecture.md
 ---
-# Stint's data files (0.13.1)
+# Stint's data files (0.14.0)
 
 For pack makers. A stint is played on a **target** a target file finds, through the **sequence** that file names. Both are data, reloaded by `/reload`; both carry a whole-number `"format"` (1; a higher one is refused); both have a JSON Schema in [`schemas/`](../schemas/). A pack writes them in its own namespace: files under `stint:` are refused. A file that fails a check is refused with one log line naming it (and the reason); the rest load. Keys may be spelt the American way (`color`, `hit_color`, and `"center"` for `"centre"`; since 0.13.1), but not both ways in one place.
 
@@ -26,13 +26,14 @@ For pack makers. A stint is played on a **target** a target file finds, through 
 | Key | Meaning |
 |---|---|
 | `format` | 1 |
-| `kind` | A kind of target, Heddle's or another mod's; the kind's own settings sit beside it (Heddle's three: `suite/heddle/docs/targets.md`). A kind must not use Stint's key names |
+| `kind` | A kind of target, Heddle's or another mod's; the kind's own settings sit beside it (Heddle's four: `suite/heddle/docs/targets.md`). A kind must not use Stint's key names |
 | `sequence` | Required: the sequence a new stint on this target plays |
 | `floor` | **Required:** `"ore"`, the builder's floor, or `"none"`. On ore the sequence may not fail the stint (no `on_fail: fail_stint`, no `stint:live_session`), a required step's `needs` is only `heddle:tool_can`, and the target is harvested. A zone is never ore |
 | `numbers` | Named Heddle quantities drawn once when the record is first written, with the target in the context (`{ "type": "target_number", "name": "size" }` reads the kind's own numbers); kept through an operator's reset |
 | `shown` | At most 8 of those numbers, sent to clients (`stint.number.<name>` is the translation key a client shows them under) |
 | `watch` | Zones only: `{ "above": <0 to 8> }`, layers above the zone's box that are watched too. The box and those layers must stay within a watch's 65,536 positions |
-| `reveal` (0.5.0) | Blobs only (`heddle:block_blob`; refused on Heddle's zone and entity kinds; another mod's kind is not known at load, so it is taken there): `{ "colour": <ARGB> }`. While the stint is in play (marked, until released or ended), every client watching tints every open face of every member in this colour, worked out again each client tick so a face opened by digging shows at once (Heddle's block cues: depth tested, under every decal). While this record's beat runs on a player's client (the holder's), the face they look at is left clear for the beat's own cue. Sent in the record's summary. Since 0.8.0 only faces on the target's **outer shell** (a face looking into a pocket the members close round is left out), and `"style": "outline"` draws lines round the open faces in place of the tint: in the colour made opaque, seen through blocks, with `"edges"` (`"near"`, the default, only the frontmost; `"facing"`, every edge of a face turned to the camera; `"all"`), `"flat_joins"` (default false: the shape with its corners; true: a grid of blocks) and `"width"` (`"thin"`, the default, `"medium"`, `"thick"`). Those three are refused on a tint (`"style": "tint"`, the default) |
+| `session` (0.14.0) | This target's own idle time and distance: [crafts](data-formats-crafts.md#one-station-one-target) |
+| `reveal` (0.5.0) | Targets made of blocks only (refused on Heddle's zone and entity kinds; another mod's kind is not known at load, so it is taken there): `{ "colour": <ARGB> }`. While the stint is in play (marked, until released or ended), every client watching tints every open face of every member in this colour, worked out again each client tick so a face opened by digging shows at once (Heddle's block cues: depth tested, under every decal). While this record's beat runs on a player's client (the holder's), the face they look at is left clear for the beat's own cue. Sent in the record's summary. Since 0.8.0 only faces on the target's **outer shell** (a face looking into a pocket the members close round is left out), and `"style": "outline"` draws lines round the open faces in place of the tint: in the colour made opaque, seen through blocks, with `"edges"` (`"near"`, the default, only the frontmost; `"facing"`, every edge of a face turned to the camera; `"all"`), `"flat_joins"` (default false: the shape with its corners; true: a grid of blocks) and `"width"` (`"thin"`, the default, `"medium"`, `"thick"`). Those three are refused on a tint (`"style": "tint"`, the default) |
 
 The pack's vein blocks must not set `requiresCorrectToolForDrops`: a stint's harvest breaks them with no tool, and such a block then drops nothing. A zone too large to watch, not wholly loaded, or overlapping another record, is refused when a stint would begin.
 
@@ -93,15 +94,9 @@ What happens when (from Heddle 0.10.0's zone watch and the installed Create, rea
 
 Stint would then count that cause as named.
 
-## Limits that are constants in 0.1.0
+## When a session ends
 
-A **session** (one player working one record, `stint:session`) ends when its player has been idle for **1,200 ticks** (one minute) or is more than **8 blocks** from the target (`Sessions.IDLE_TICKS`, `MAX_DISTANCE`). A live session's holder (`stint:live`, 0.9.0) has the distance limit only: doing nothing never ends it. Ending a session never ends the stint: the record waits and the next player resumes it. These are code constants, not data, because 0.1.0's only targets are veins and small zones, where one minute and arm's reach plus a few steps fit. Making them data would take:
-- two optional keys on the sequence file, read by `Readers.sequence` with bounds and a default (the present constants);
-- `Sessions` reading them from the record's sequence instead of the constants;
-- a schema and docs entry;
-- a test of a sequence that sets them.
-
-Changing the constants changes nothing saved, since sessions are never saved.
+A **session** (one player working one record, `stint:session`) ends when its player has been idle for **1,200 ticks** (one minute) or is more than **8 blocks** from the target. A target file sets its own with `session` ([crafts](data-formats-crafts.md#one-station-one-target)). A live session's holder (`stint:live`, 0.9.0) has the distance limit only: doing nothing never ends it. Ending a session never ends the stint: the record waits and the next player resumes it.
 
 ## A sequence file: `data/<namespace>/stint/sequence/<path>.json`
 
@@ -123,11 +118,11 @@ Changing the constants changes nothing saved, since sessions are never saved.
 | `length` | A Heddle quantity of ticks, worked out when the step opens (at least 1): the step is **time-gated**, its deadline that many ticks of the world's game time after it opens (sleeping and `/time set` do not move it; a server stopped or a single-player world paused stops it) |
 | `on_fail` | What a failure of the step leads to, one the step type offers: `count_as_missed` (default: the step ends failed with the share it scored, and the sequence goes on), `end_with_score` (ends passed with that share), `fail_stint` (the stint ends failed, its inputs lost) |
 | `needs` | A Heddle condition asked when the step begins, with the acting player's main-hand stack as the item; its reason is shown |
-| `input` | `{ "item": <ID or #tag>, "count": <quantity>, "returns": "never" or "on_complete" }`: drawn from the player's inventory when the step begins; a required step lacking them does not begin (it never fails for it); a failed stint loses them; a completed one gives back those marked `on_complete`; a reset or a gone target drops them at the target |
+| `input` | `{ "item": <ID or #tag>, "count": <quantity>, "returns": "never" or "on_complete" }`: drawn from the player's inventory when the step begins; a required step lacking them does not begin (it never fails for it); a failed stint loses them; a completed one gives back those marked `on_complete`; a reset or a gone target drops them at the target. Since 0.14.0 also a list of inputs, each with an optional `name`: [crafts](data-formats-crafts.md#inputs) |
 | `ended_by` (0.8.0) | The ID of the next required step: an act on that step while this one is open ends this one with what it has, and goes on to that step. The first such act only warns; a second within 60 ticks means it (0.13.0: one is enough when this step has all it asks for and only waits, as a chisel's line cut whole and still spreading). Nothing ends if that step would not begin or would refuse the act. A step ended this way that does not pass counts as missed, whatever its `on_fail` |
 | `settings` | The step type's own settings: what they may hold is on the step type's page |
 
-The sequence's own keys: `steps` (1 to 32, the last required), `harvest` (default true: the kind's harvest takes the target when the stint completes; a zone's sequence usually says false), `yield` (Heddle outcomes run on the harvest's drops, each with an optional `score`, step IDs to weights, whose weighted mean is the outcome's context score; a step with no score counts 0), `hand_off` (the target file every target the harvest hands off is recorded under) and, since 0.7.0, `remains` (what a stint that ends failed leaves: [below](#remains-what-a-failed-stint-leaves-070)), and, since 0.8.0, `clock` ([below](#clock-a-clock-over-several-steps-080)), and, since 0.11.0, `finish` ([below](#finish-how-the-harvest-goes-0110)). A 0.6.0 Stint refuses a file that uses `remains` or the two new step types, as an older reader refuses newer data; every older file loads unchanged.
+The sequence's own keys: `steps` (1 to 32, the last required), `harvest` (default true: the kind's harvest takes the target when the stint completes; a zone's sequence usually says false), `yield` (Heddle outcomes run on the harvest's drops, each with an optional `score`, step IDs to weights, whose weighted mean is the outcome's context score; a step with no score counts 0), `hand_off` (the target file every target the harvest hands off is recorded under) and, since 0.7.0, `remains` (what a stint that ends failed leaves: [below](#remains-what-a-failed-stint-leaves-070)), and, since 0.8.0, `clock` ([below](#clock-a-clock-over-several-steps-080)), and, since 0.11.0, `finish` ([below](#finish-how-the-harvest-goes-0110)), and, since 0.14.0, `results` ([what a craft gives](data-formats-crafts.md#results)). A 0.6.0 Stint refuses a file that uses `remains` or the two new step types, as an older reader refuses newer data; every older file loads unchanged.
 
 A live stint is a sequence whose last step is a live session (made real in 0.9.0; before it a stub that only failed its stint at its deadline). What it plays is a **live mechanic**, Java a system mod registers (`LiveMechanic`, in Stint's api); the data names it and tunes it:
 

@@ -61,6 +61,21 @@ public final class StintData {
         return Optional.ofNullable(sequences.get(id));
     }
 
+    /**
+     * 0.14.0: a message for each target file whose sequence has a step on its way out ({@code stint:recall}). A sequence no
+     * target names is left alone: a pack keeps one for the stints already begun on it.
+     */
+    public List<String> deprecated() {
+        final List<String> out = new ArrayList<>();
+        for (final TargetFile t : targets.values()) {
+            final SequenceFile s = sequences.get(t.sequence());
+            if (s != null && s.steps().stream().anyMatch(d -> d.typeId().equals(dev.acemagex.stint.step.RecallStep.ID))) {
+                out.add("target " + t.id() + ": its sequence " + s.id() + " has a stint:recall step, which is deprecated since 0.14.0 and goes in a later version");
+            }
+        }
+        return out;
+    }
+
     /** The messages of every file refused in this load. */
     public List<String> refused() {
         return refused;
@@ -96,6 +111,11 @@ public final class StintData {
             // 0.9.0: a live session is played on a zone, whose watch says when the whole of it is loaded
             if (s.steps().stream().anyMatch(d -> d.typeId().equals(LIVE_SESSION)) && !t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone")) && !t.ore()) {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a live session, which is played on a heddle:zone, not on " + t.spec().kind());
+                continue;
+            }
+            // 0.14.0: doing nothing never ends a live session
+            if (t.session().idleTicks().isPresent() && s.steps().stream().anyMatch(d -> d.typeId().equals(LIVE_SESSION))) {
+                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a live session, which has no idle time (\"session\".\"idle_ticks\")");
                 continue;
             }
             // 0.11.0: a finish takes the target's blocks one by one: a zone's are never taken, and an entity has none

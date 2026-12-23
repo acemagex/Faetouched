@@ -11,6 +11,7 @@ import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.Spelling;
+import dev.acemagex.heddle.api.Subject;
 import dev.acemagex.heddle.api.TargetSpec;
 import dev.acemagex.stint.api.InputReturn;
 import dev.acemagex.stint.api.OnFail;
@@ -21,7 +22,9 @@ import dev.acemagex.stint.data.Defs.FinishDef;
 import dev.acemagex.stint.data.Defs.InputDef;
 import dev.acemagex.stint.data.Defs.RemainsDef;
 import dev.acemagex.stint.data.Defs.RemainsItem;
+import dev.acemagex.stint.data.Defs.ResultDef;
 import dev.acemagex.stint.data.Defs.SequenceFile;
+import dev.acemagex.stint.data.Defs.SessionDef;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.data.Defs.TargetFile;
 import dev.acemagex.stint.data.Defs.YieldDef;
@@ -33,8 +36,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import net.minecraft.resources.ResourceLocation;
 
@@ -54,7 +60,7 @@ public final class Readers {
     /** A step's ID: lower-case letters, digits and underscores, 1 to 32 characters. */
     public static final Pattern STEP_ID = Pattern.compile("[a-z0-9_]{1,32}");
     /** The keys of a target file that are Stint's; every other key is the kind's (Heddle reads them). A kind must not use these names (to be listed in Heddle's targets.md). */
-    public static final Set<String> TARGET_KEYS = Set.of("format", "sequence", "numbers", "shown", "floor", "watch", "reveal");
+    public static final Set<String> TARGET_KEYS = Set.of("format", "sequence", "numbers", "shown", "floor", "watch", "reveal", "session");
     /** A step's keys, all Stint's: the step type's own settings sit under {@code "settings"} (as Knack's behaviours' do), so a key Stint adds later never meets one of a type's. */
     public static final Set<String> STEP_KEYS = Set.of("id", "type", "optional", "length", "on_fail", "needs", "input", "settings", "ended_by");
     /** The step type that marks: only first in a sequence. */
@@ -77,11 +83,19 @@ public final class Readers {
         return Optional.empty();
     }
 
-    private static final Set<String> SEQUENCE_KEYS = Set.of("format", "steps", "harvest", "yield", "hand_off", "remains", "clock", "finish");
+    private static final Set<String> SEQUENCE_KEYS = Set.of("format", "steps", "harvest", "yield", "hand_off", "remains", "clock", "finish", "results");
     private static final Set<String> FINISH_KEYS = Set.of("along", "light_ticks", "pop_ticks", "light_colour", "pop_sound", "effect");
     private static final Set<String> CLOCK_KEYS = Set.of("from", "through", "length", "zero");
     private static final Set<String> REVEAL_KEYS = Set.of("colour", "style", "edges", "flat_joins", "width");
-    private static final Set<String> INPUT_KEYS = Set.of("item", "count", "returns");
+    private static final Set<String> INPUT_KEYS = Set.of("item", "count", "returns", "name");
+    private static final Set<String> RESULT_KEYS = Set.of("id", "count", "name");
+    private static final Set<String> SESSION_KEYS = Set.of("idle_ticks", "max_distance");
+    /** A step draws at most this many inputs, and a stint gives at most this many results (0.14.0). */
+    public static final int MAX_INPUTS = 8;
+    public static final int MAX_RESULTS = 8;
+    /** A target's own idle time is at most an hour, and its distance at most this many blocks (0.14.0). */
+    public static final int MAX_IDLE_TICKS = 72000;
+    public static final int MAX_SESSION_DISTANCE = 64;
     private static final Set<String> YIELD_KEYS = Set.of("score", "run");
     /** A step type's ID, a sequence's and a target file's are at most this long: they travel in every summary. */
     public static final int MAX_ID = 64;
@@ -96,8 +110,13 @@ public final class Readers {
         DataResult<TargetSpec> read(JsonObject json, Set<String> callerKeys, RuleReader rules);
     }
 
-    /** What reading needs: Heddle's rule reader for this load, the step types, and the target kinds' reader. */
-    public record Env(RuleReader rules, Function<ResourceLocation, Optional<StepType<?, ?, ?>>> types, TargetRead targets) { }
+    /** What reading needs: Heddle's rule reader for this load, the step types, the target kinds' reader, and which items there are. */
+    public record Env(RuleReader rules, Function<ResourceLocation, Optional<StepType<?, ?, ?>>> types, TargetRead targets, Predicate<ResourceLocation> items) {
+        /** With every item taken as known (tests with no game). */
+        public Env(final RuleReader rules, final Function<ResourceLocation, Optional<StepType<?, ?, ?>>> types, final TargetRead targets) {
+            this(rules, types, targets, id -> true);
+        }
+    }
 
     private Readers() {
     }
@@ -169,6 +188,12 @@ public final class Readers {
             if (look.error().isPresent()) return DataResult.error(() -> look.error().get().message());
             reveal = look.result();
         }
+        SessionDef session = SessionDef.DEFAULT;
+        if (json.has("session")) {
+            final DataResult<SessionDef> s = session(id, json.get("session"));
+            if (s.error().isPresent()) return DataResult.error(() -> s.error().get().message());
+            session = s.result().orElseThrow();
+        }
         final DataResult<TargetSpec> spec = env.targets().read(json, TARGET_KEYS, env.rules());
         if (spec.error().isPresent()) return err(id, spec.error().get().message());
         final TargetSpec s = spec.result().orElseThrow();
@@ -197,7 +222,29 @@ public final class Readers {
                 return err(id, "a blob's max_size is at most " + MAX_BLOB + " for a stint (every client is sent every member), not " + max);
             }
         }
-        return DataResult.success(new TargetFile(id, s, sequence, numbers, shown, ore, above, reveal));
+        return DataResult.success(new TargetFile(id, s, sequence, numbers, shown, ore, above, reveal, session));
+    }
+
+    /** 0.14.0: a target file's {@code session}, its own idle time and distance in place of Stint's. */
+    private static DataResult<SessionDef> session(final ResourceLocation id, final JsonElement element) {
+        if (!element.isJsonObject() || element.getAsJsonObject().isEmpty()) return err(id, "\"session\" is an object: { \"idle_ticks\"?, \"max_distance\"? }, with at least one of them");
+        final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), SESSION_KEYS);
+        if (settled.error().isPresent()) return err(id, "\"session\": " + settled.error().get().message());
+        final JsonObject json = settled.getOrThrow();
+        for (final String k : json.keySet()) if (!SESSION_KEYS.contains(k)) return err(id, "\"session\" has no key \"" + k + "\"");
+        OptionalInt idle = OptionalInt.empty();
+        if (json.has("idle_ticks")) {
+            final Integer t = whole(json.get("idle_ticks"));
+            if (t == null || t < 1 || t > MAX_IDLE_TICKS) return err(id, "\"session\".\"idle_ticks\" is a whole number from 1 to " + MAX_IDLE_TICKS + ", not " + json.get("idle_ticks"));
+            idle = OptionalInt.of(t);
+        }
+        OptionalDouble distance = OptionalDouble.empty();
+        if (json.has("max_distance")) {
+            final Double b = number(json.get("max_distance"));
+            if (b == null || !(b >= 0 && b <= MAX_SESSION_DISTANCE)) return err(id, "\"session\".\"max_distance\" is a number of blocks from 0 to " + MAX_SESSION_DISTANCE + ", not " + json.get("max_distance"));
+            distance = OptionalDouble.of(b);
+        }
+        return DataResult.success(new SessionDef(idle, distance));
     }
 
     /** A target file's {@code reveal}: its colour, its style, and what only an outline takes (0.8.0). */
@@ -264,6 +311,33 @@ public final class Readers {
         return DataResult.success(new ClockDef(ids.get(from), ids.get(through), length.result().orElseThrow(), zero));
     }
 
+    /** Stint's own steps that take the player's clicks on the target, so a trace open beside one would share them (0.16.0). */
+    private static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.Drive.ID, dev.acemagex.stint.step.CarveStep.ID,
+            dev.acemagex.stint.step.TraceStep.ID, dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.LiveSession.ID);
+
+    /**
+     * 0.16.0: what is wrong with an optional trace, or null. The steps between one required step and the next are open together, that
+     * next one too ({@link dev.acemagex.stint.seq.Progress#open}), so none of them may take the same clicks: another trace would even
+     * share its scene. Two traces with a required step between them never meet, for the first is skipped as that step resolves.
+     */
+    private static String traceProblem(final List<StepDef> steps) {
+        for (int i = 0; i < steps.size(); i++) {
+            final StepDef d = steps.get(i);
+            if (!d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID) || !d.optional()) continue;
+            int from = i;
+            while (from > 0 && steps.get(from - 1).optional()) from--;
+            for (int k = from; k < steps.size(); k++) {
+                final StepDef o = steps.get(k);
+                if (k != i && CLICKED.contains(o.typeId())) {
+                    return "steps " + steps.get(Math.min(i, k)).id() + " and " + steps.get(Math.max(i, k)).id() + " could be open at once and take the same clicks: "
+                            + d.id() + ", an optional stint:trace, stays open until the next required step is done, and " + o.id() + " is a " + o.typeId();
+                }
+                if (!o.optional()) break;
+            }
+        }
+        return null;
+    }
+
     public static DataResult<SequenceFile> sequence(final ResourceLocation id, final JsonElement element, final Env env) {
         final String ns = namespaceProblem(id);
         if (ns != null) return err(id, ns);
@@ -310,15 +384,16 @@ public final class Readers {
         for (final StepDef d : steps) if (d.typeId().equals(BEAT) && d.optional()) return err(id, "step " + d.id() + ": a stint:beat step is required, never optional");
         // 0.3.0: and a recall: two open at once would share one scene and its picks
         for (final StepDef d : steps) if (d.typeId().equals(RECALL) && d.optional()) return err(id, "step " + d.id() + ": a stint:recall step is required, never optional");
-        // 0.7.0: and a carve or a trace, 0.11.0 a chisel: two open at once would share one scene and its picks
+        // 0.7.0: and a carve, 0.11.0 a chisel: two open at once would share one scene and its picks
         for (final StepDef d : steps) {
-            if ((d.typeId().equals(dev.acemagex.stint.step.CarveStep.ID) || d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID)
-                    || d.typeId().equals(dev.acemagex.stint.step.ChiselStep.ID)) && d.optional()) {
+            if ((d.typeId().equals(dev.acemagex.stint.step.CarveStep.ID) || d.typeId().equals(dev.acemagex.stint.step.ChiselStep.ID)) && d.optional()) {
                 return err(id, "step " + d.id() + ": a " + d.typeId() + " step is required, never optional");
             }
         }
         final String live = liveProblem(steps);
         if (live != null) return err(id, live);
+        final String shared = traceProblem(steps);
+        if (shared != null) return err(id, shared);
         // 0.8.0: a hammer too, and "ended_by" names the next required step (an act on it ends this one), between required steps
         for (int i = 0; i < steps.size(); i++) {
             final StepDef d = steps.get(i);
@@ -381,7 +456,50 @@ public final class Readers {
             if (f.error().isPresent()) return DataResult.error(() -> f.error().get().message());
             finish = f.result();
         }
-        return DataResult.success(new SequenceFile(id, steps, harvest, yields, handOff, remains, clock, finish));
+        final List<ResultDef> results = new ArrayList<>();
+        if (json.has("results")) {
+            // a finish pays block by block, with no one moment to give a result at
+            if (finish.isPresent()) return err(id, "\"results\" and \"finish\" do not go together: a finish takes the target block by block");
+            final DataResult<List<ResultDef>> r = results(id, json.get("results"), env);
+            if (r.error().isPresent()) return DataResult.error(() -> r.error().get().message());
+            results.addAll(r.result().orElseThrow());
+        }
+        // 0.14.0: rules read inputs and results by one set of names
+        final Set<String> names = new HashSet<>();
+        for (final StepDef d : steps) for (final InputDef in : d.inputs()) if (in.name().isPresent() && !names.add(in.name().get())) return err(id, "two inputs are named " + in.name().get());
+        for (final ResultDef r : results) if (r.name().isPresent() && !names.add(r.name().get())) return err(id, "a result has the name of another result or of an input: " + r.name().get());
+        return DataResult.success(new SequenceFile(id, steps, harvest, yields, handOff, remains, clock, finish, results));
+    }
+
+    /** 0.14.0: {@code results}, what a completed stint gives. An item that is not there is refused here: found out at the end, it would cost the player their inputs. */
+    private static DataResult<List<ResultDef>> results(final ResourceLocation id, final JsonElement element, final Env env) {
+        if (!element.isJsonArray() || element.getAsJsonArray().isEmpty() || element.getAsJsonArray().size() > MAX_RESULTS) {
+            return err(id, "\"results\" is a list of 1 to " + MAX_RESULTS + " stacks: { \"id\", \"count\"?, \"name\"? }");
+        }
+        final List<ResultDef> out = new ArrayList<>();
+        for (final JsonElement e : element.getAsJsonArray()) {
+            if (!e.isJsonObject()) return err(id, "a result is { \"id\", \"count\"?, \"name\"? }");
+            final DataResult<JsonObject> settled = Spelling.settle(e.getAsJsonObject(), RESULT_KEYS);
+            if (settled.error().isPresent()) return err(id, "a result: " + settled.error().get().message());
+            final JsonObject s = settled.getOrThrow();
+            for (final String k : s.keySet()) if (!RESULT_KEYS.contains(k)) return err(id, "a result has no key \"" + k + "\"");
+            final ResourceLocation item = location(s.get("id"));
+            if (item == null || !env.items().test(item)) return err(id, "a result's \"id\" names an item, and there is no item " + s.get("id"));
+            final Integer count = s.has("count") ? whole(s.get("count")) : Integer.valueOf(1);
+            if (count == null || count < 1 || count > 64) return err(id, "a result's \"count\" is a whole number from 1 to 64, not " + s.get("count"));
+            final DataResult<Optional<String>> name = name(s);
+            if (name.error().isPresent()) return err(id, "a result's " + name.error().get().message());
+            out.add(new ResultDef(item, count, name.result().orElseThrow()));
+        }
+        return DataResult.success(out);
+    }
+
+    /** An input's or a result's {@code name}: what a rule's {@code "subject"} says, so Heddle's own form of one. */
+    private static DataResult<Optional<String>> name(final JsonObject json) {
+        if (!json.has("name")) return DataResult.success(Optional.empty());
+        final String s = string(json.get("name"));
+        if (s == null || !Subject.isValidName(s)) return DataResult.error(() -> "\"name\" is 1 to 64 lower-case letters, digits and underscores, not " + json.get("name"));
+        return DataResult.success(Optional.of(s));
     }
 
     /** A finish's light runs at most this many ticks, and so does its pop. */
@@ -397,10 +515,10 @@ public final class Readers {
         final JsonObject json = settled.getOrThrow();
         for (final String k : json.keySet()) if (!FINISH_KEYS.contains(k)) return err(id, "\"finish\" has no key \"" + k + "\"");
         final String along = string(json.get("along"));
-        // only these two keep a line in their state
-        final boolean line = steps.stream().anyMatch(d -> d.id().equals(along)
+        // only these two keep a line in their state; one that may be skipped may never have had it (0.16.0)
+        final boolean line = steps.stream().anyMatch(d -> d.id().equals(along) && !d.optional()
                 && (d.typeId().equals(dev.acemagex.stint.step.ChiselStep.ID) || d.typeId().equals(dev.acemagex.stint.step.TraceStep.ID)));
-        if (!line) return err(id, "\"finish\".\"along\" names a stint:chisel or stint:trace step of this sequence, not " + json.get("along"));
+        if (!line) return err(id, "\"finish\".\"along\" names a required stint:chisel or stint:trace step of this sequence, not " + json.get("along"));
         final int[] ticks = {40, 40};
         final String[] keys = {"light_ticks", "pop_ticks"};
         for (int i = 0; i < keys.length; i++) {
@@ -549,11 +667,16 @@ public final class Readers {
             if (c.error().isPresent()) return err(file, "step " + id + ": needs: " + c.error().get().message());
             needs = c.result();
         }
-        Optional<InputDef> input = Optional.empty();
+        final List<InputDef> inputs = new ArrayList<>();
         if (json.has("input")) {
-            final DataResult<InputDef> in = input(file, id, json.get("input"), env.rules());
-            if (in.error().isPresent()) return DataResult.error(() -> in.error().get().message());
-            input = in.result();
+            // 0.14.0: one input, or a list of them
+            final JsonElement given = json.get("input");
+            if (given.isJsonArray() && (given.getAsJsonArray().isEmpty() || given.getAsJsonArray().size() > MAX_INPUTS)) return err(file, "step " + id + ": a list of inputs holds 1 to " + MAX_INPUTS);
+            for (final JsonElement e : given.isJsonArray() ? given.getAsJsonArray().asList() : List.of(given)) {
+                final DataResult<InputDef> in = input(file, id, e, env.rules());
+                if (in.error().isPresent()) return DataResult.error(() -> in.error().get().message());
+                inputs.add(in.result().orElseThrow());
+            }
         }
         Optional<String> endedBy = Optional.empty();
         if (json.has("ended_by")) {
@@ -570,11 +693,20 @@ public final class Readers {
             return err(file, "step " + id + ": " + typeId + " failed reading its settings: " + ex);
         }
         if (settings.error().isPresent()) return err(file, "step " + id + ": " + settings.error().get().message());
-        return DataResult.success(new StepDef(id, typeId, type.get(), settings.result().orElseThrow(), optional, length, onFail, needs, input, endedBy));
+        final StepDef d = new StepDef(id, typeId, type.get(), settings.result().orElseThrow(), optional, length, onFail, needs, inputs, endedBy);
+        // set_props counts its props by its input, and a step that draws for itself draws one thing
+        if (inputs.size() > 1 && (typeId.equals(SET_PROPS) || drawsItself(d))) return err(file, "step " + id + ": a " + typeId + " step takes one input, not " + inputs.size());
+        return DataResult.success(d);
+    }
+
+    /** 0.3.0: whether a step draws its own inputs, by its settings ({@code StepType.drawsInputsItself(S)}). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static boolean drawsItself(final StepDef d) {
+        return ((StepType) d.type()).drawsInputsItself(d.settings());
     }
 
     private static DataResult<InputDef> input(final ResourceLocation file, final String step, final JsonElement element, final RuleReader rules) {
-        if (!element.isJsonObject()) return err(file, "step " + step + ": \"input\" is { \"item\", \"count\", \"returns\"? }");
+        if (!element.isJsonObject()) return err(file, "step " + step + ": \"input\" is { \"item\", \"count\", \"returns\"?, \"name\"? }, or a list of them");
         final JsonObject json = element.getAsJsonObject();
         for (final String k : json.keySet()) if (!INPUT_KEYS.contains(k)) return err(file, "step " + step + ": \"input\" has no key \"" + k + "\"");
         final String item = string(json.get("item"));
@@ -591,8 +723,10 @@ public final class Readers {
             if ("on_complete".equals(r)) returns = InputReturn.ON_COMPLETE;
             else if (!"never".equals(r)) return err(file, "step " + step + ": an input's \"returns\" is never or on_complete");
         }
-        return DataResult.success(tag ? InputDef.ofTag(rl, count.result().orElseThrow(), returns)
-                : new InputDef(Optional.of(rl), Optional.empty(), count.result().orElseThrow(), returns));
+        final DataResult<Optional<String>> name = name(json);
+        if (name.error().isPresent()) return err(file, "step " + step + ": an input's " + name.error().get().message());
+        return DataResult.success(tag ? InputDef.ofTag(rl, count.result().orElseThrow(), returns, name.result().orElseThrow())
+                : new InputDef(Optional.of(rl), Optional.empty(), count.result().orElseThrow(), returns, name.result().orElseThrow()));
     }
 
     /** Stint's hard ceiling on a blob's {@code max_size}: the summary's member list ({@code Summary.MAX_MEMBERS}). */

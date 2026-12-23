@@ -26,4 +26,9 @@ public interface StepView {
 
     /** Why it resolved; empty while pending. */
     Optional<StepReason> reason();
+
+    /** The one stroke of a {@code stint:trace} that has a {@code "stroke"}; empty for every other step (Stint 0.16.0). */
+    default Optional<StrokeView> stroke() {
+        return Optional.empty();
+    }
 }

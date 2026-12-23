@@ -1,0 +1,128 @@
+package dev.acemagex.stint.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.acemagex.stint.TestEnv;
+import dev.acemagex.stint.data.Defs.SequenceFile;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+/** 0.16.0: where a {@code stint:trace} may be optional: alone among Stint's steps between two required ones, told from the file. */
+class OptionalTraceTest {
+
+    private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");
+    private static final String MARK = "{ \"id\": \"mark\", \"type\": \"stint:mark\" }";
+    private static final String SPIKES = "{ \"id\": \"spikes\", \"type\": \"stint:set_props\", \"settings\": { \"prop\": { \"model\": \"mypack:heddle_prop/spike\" }, \"count\": 3 } }";
+
+    private static String line(final String id, final String type, final boolean optional) {
+        return "{ \"id\": \"" + id + "\", \"type\": \"" + type + "\", \"optional\": " + optional + ", \"settings\": { \"path\": { \"type\": \"stint:web\", \"along\": \"spikes\" } } }";
+    }
+
+    private static String trace(final String id) {
+        return line(id, "stint:trace", true);
+    }
+
+    private static String plain(final String id, final boolean optional) {
+        return "{ \"id\": \"" + id + "\", \"type\": \"test:plain\", \"optional\": " + optional + " }";
+    }
+
+    private static String hammer(final String id) {
+        return "{ \"id\": \"" + id + "\", \"type\": \"stint:hammer\", \"settings\": { \"props\": \"spikes\" } }";
+    }
+
+    private static Optional<SequenceFile> read(final List<String> log, final String more, final String... steps) {
+        final JsonElement json = TestEnv.json("{ \"format\": 1, \"steps\": [ " + MARK + ", " + SPIKES + ", " + String.join(", ", steps) + " ]" + more + " }");
+        return StintData.readAll(Map.of(), Map.of(S, json), TestEnv.ENV, log::add).sequence(S);
+    }
+
+    private static SequenceFile loads(final String... steps) {
+        final List<String> log = new ArrayList<>();
+        return read(log, "", steps).orElseThrow(() -> new AssertionError(log.toString()));
+    }
+
+    /** Refused with a line that names both. */
+    private static void refused(final String one, final String other, final String... steps) {
+        final List<String> log = new ArrayList<>();
+        assertTrue(read(log, "", steps).isEmpty(), one + " and " + other + " can be open at once, and loaded");
+        assertTrue(log.toString().contains("steps " + one + " and " + other + " could be open at once"), "not named: " + log);
+    }
+
+    @Test
+    void anOptionalTraceMayBeAloneBesideAnotherModsSteps() {
+        assertEquals(List.of(false, false, true, false), loads(trace("line"), plain("go", false)).optionals());
+        loads(plain("look", true), trace("line"), plain("listen", true), plain("go", false));
+    }
+
+    @Test
+    void tracesWithARequiredStepBetweenThemNeverMeet() {
+        loads(trace("line"), plain("go", false), trace("other"), plain("end", false));
+        loads(line("first", "stint:trace", false), trace("line"), plain("go", false), line("last", "stint:trace", false));
+    }
+
+    @Test
+    void tracesThatCouldBeOpenTogetherAreRefusedByName() {
+        refused("line", "other", trace("line"), trace("other"), plain("go", false));
+        refused("line", "other", trace("line"), plain("look", true), trace("other"), plain("go", false));
+        refused("line", "last", trace("line"), line("last", "stint:trace", false));
+        refused("line", "last", trace("line"), plain("look", true), line("last", "stint:trace", false));
+        // after a stretch that is as it should be
+        refused("two", "three", trace("one"), plain("go", false), trace("two"), trace("three"), plain("end", false));
+    }
+
+    @Test
+    void norMayAnotherStepOfStintsThatTakesClicksBeOpenBesideIt() {
+        refused("line", "hammer", trace("line"), hammer("hammer"));
+        refused("line", "cut", trace("line"), line("cut", "stint:chisel", false));
+        loads(trace("line"), plain("go", false), hammer("hammer"));
+    }
+
+    @Test
+    void aFinishRunsAlongNoLineThatMayBeSkipped() {
+        final List<String> log = new ArrayList<>();
+        assertTrue(read(log, ", \"finish\": { \"along\": \"line\" }", trace("line"), plain("go", false)).isEmpty());
+        assertTrue(log.toString().contains("names a required stint:chisel or stint:trace step"), log.toString());
+    }
+
+    @Test
+    void aChiselIsStillNeverOptional() {
+        final List<String> log = new ArrayList<>();
+        assertTrue(read(log, "", line("cut", "stint:chisel", true), plain("go", false)).isEmpty());
+        assertTrue(log.toString().contains("never optional"), log.toString());
+    }
+
+    /**
+     * Every sequence of the pack around this suite loads. Left out are its yields, which are Qualia's, and its tools, which name blocks
+     * of a running game. A copy of the suite alone has none.
+     */
+    @Test
+    void thePacksOwnSequencesLoad() throws Exception {
+        final Path data = Path.of(System.getProperty("stint.sources")).resolve("../../../../../minecraft/kubejs/data").normalize();
+        assumeTrue(Files.isDirectory(data), "no pack around this copy: " + data);
+        int read = 0;
+        try (Stream<Path> files = Files.walk(data)) {
+            for (final Path f : files.filter(p -> p.toString().endsWith(".json") && p.toString().replace('\\', '/').contains("/stint/sequence/")).toList()) {
+                final JsonObject json = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+                json.remove("yield");
+                for (final JsonElement step : json.getAsJsonArray("steps")) {
+                    if (step.getAsJsonObject().has("settings")) step.getAsJsonObject().getAsJsonObject("settings").remove("tool");
+                }
+                final List<String> log = new ArrayList<>();
+                assertTrue(StintData.readAll(Map.of(), Map.of(S, json), TestEnv.ENV, log::add).sequence(S).isPresent(), f + ": " + log);
+                read++;
+            }
+        }
+        assertTrue(read > 0, "the pack has no sequence: is it kept elsewhere?");
+    }
+}
