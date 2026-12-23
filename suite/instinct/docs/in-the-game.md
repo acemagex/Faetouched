@@ -18,13 +18,13 @@ depends_on:
 A data pack holds trees at `data/<namespace>/instinct/**.tree.json`, each with its body and declarations beside it, as the command line reads them. `creature` names the entity type the tree drives; a type has one tree. They load with the data and again on `/reload`.
 
 - A file with a fault is refused whole, with every fault in the log. The tree it gave before goes on.
-- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`; the aspects `pace`, `ways` (`walk` alone), `labels`, `untouchable`, `heals`. An `area` is not.
+- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`; the aspects `pace`, `box`, `ways` (`walk` alone), `labels`, `untouchable`, `heals`, `own_goals`.
 - A warning refuses nothing and is logged with its file. One is a rule whose name no mod has: Heddle takes it, and answers no.
 - Living creatures take up changed files where they are, as [the engine's page](engine.md) says of a reload. Creatures whose files are unchanged notice nothing. A tree that is gone gives its creatures back to the game, and what they remember is kept in case it returns.
 
 ## What a tree takes over
 
-- One goal, first in rank and never interrupted, holds every flag of the creature's goals, so none of its own runs beside the mind. **A goal that takes no flag still runs**: the game asks nothing of it. The log names those once for each type.
+- One goal, first in rank and never interrupted, holds every flag of the creature's goals, so none of its own runs beside the mind, but while a state says `own_goals`: then they run as if no tree drove it, which is how a script moves it for a while. As that state ends they are stopped. **A goal that takes no flag still runs**: the game asks nothing of it. The log names those once for each type.
 - **A creature that thinks with the game's Brain** (villagers, piglins, axolotls, wardens and others) is left alone, and so is the ender dragon. The log says so once.
 - No mob may ride a creature with a mind, and it boards no boat: the game would stop its goals. Who rode it before it had one (the game's jockeys) is set down a tick later. Players may ride it.
 
@@ -40,12 +40,22 @@ Read when a door asks, and at most every so many ticks; between readings the las
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
 | `distance`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `going` | 1 | |
 
+`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads.
+
+**An area** is a circle round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already, and it strolls to no place outside. A `go_to` whose goal is outside does lead out.
+
 ## Tasks and aspects
 
-- `go_to` uses the game's way-finding, looks again every 10 ticks, and every 20 where no way leads all the way. There it goes to the nearest place it can get to, and then says `no_way`. `going` is `arrived` within the distance asked and less than 2 blocks above or below, or at the nearest point below or above. Once there, it stays so until they are a block further off.
-- `face` turns the whole body, slower the wider it is: 4 degrees a tick at two blocks wide.
+- `go_to` goes in one straight line where the creature's whole body can: no step higher than it takes, no gap, no water, nothing its kind is harmed by. Else it uses the game's way-finding, which slows it at every corner. It looks again every 10 ticks, and every 20 where no way leads all the way. There it goes to the nearest place it can get to, and then says `no_way`. `going` is `arrived` within the distance asked and less than 2 blocks above or below, or at the nearest point below or above. Once there, it stays so until they are a block further off.
+- `face` turns the whole body, slower the wider it is: 4 degrees a tick at two blocks wide. While it runs nothing else turns it.
 - `pace` is in blocks a tick over plain ground. Soul sand, potions and the like still slow or speed it; what quickens the game's children does not.
+- `play` tells everyone who sees the creature the clip's name and when it began (the synced attachment `instinct:look`); what draws the creature plays it. It moves nothing.
+- `box` is laid after the creature's own tick on both sides, and is never grown into a block. Way-finding goes by the size the creature was registered with. Under a roof that the low box fits, it does not suffocate.
 - `untouchable` stops every damage but what the game lets through to the invulnerable (the void, `/kill`).
+
+## For scripts and other mods
+
+`dev.acemagex.instinct.api.InstinctApi`: `drives` and `state` of a creature, `tell`, `told` and `call` as the commands do, and on both sides `clip` (`<number> <world time> <name>`, empty for none) and `boxed`.
 
 ## How often it thinks
 

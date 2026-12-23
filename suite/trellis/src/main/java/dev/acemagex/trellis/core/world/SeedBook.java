@@ -3,9 +3,11 @@ package dev.acemagex.trellis.core.world;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.SyncChannel;
 import dev.acemagex.trellis.Trellis;
+import dev.acemagex.trellis.core.rules.Defs.PestType;
 import dev.acemagex.trellis.core.rules.Defs.Species;
 import dev.acemagex.trellis.core.rules.Defs.WeedType;
 import dev.acemagex.trellis.core.rules.GardenData;
+import dev.acemagex.trellis.core.rules.Kinds.Grade;
 import io.netty.buffer.ByteBuf;
 import java.util.Collection;
 import java.util.Collections;
@@ -20,19 +22,26 @@ import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
  * What clients are told of the garden's data, which only the server reads: every species, and whether it is a crossbreed;
- * and each weed type's model, by its ID. Never which two parents make a species: that is the players' to find out. Sent by
+ * each weed type's model and each pest type's model and grade, by their IDs. Never which two parents make a species: that is the players' to find out. Sent by
  * Heddle as a player joins and after each reload.
  */
-public record SeedBook(Map<String, Entry> entries, Map<String, String> weeds) {
+public record SeedBook(Map<String, Entry> entries, Map<String, String> weeds, Map<String, Pest> pests) {
 
-    public static final SeedBook EMPTY = new SeedBook(Map.of(), Map.of());
+    public static final SeedBook EMPTY = new SeedBook(Map.of(), Map.of(), Map.of());
 
     public SeedBook {
         entries = Collections.unmodifiableMap(new TreeMap<>(entries));
         weeds = Collections.unmodifiableMap(new TreeMap<>(weeds));
+        pests = Collections.unmodifiableMap(new TreeMap<>(pests));
     }
 
     public record Entry(Species species, boolean crossbreed) {
+    }
+
+    /** What a pest type is drawn by. */
+    public record Pest(String model, Grade grade) {
+        private static final StreamCodec<ByteBuf, Pest> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Pest::model,
+                ByteBufCodecs.VAR_INT.map(i -> Grade.values()[Math.floorMod(i, Grade.values().length)], Grade::ordinal), Pest::grade, Pest::new);
     }
 
     private static final StreamCodec<ByteBuf, Entry> ENTRY = StreamCodec.of((b, e) -> {
@@ -57,20 +66,23 @@ public record SeedBook(Map<String, Entry> entries, Map<String, String> weeds) {
     static final StreamCodec<ByteBuf, SeedBook> STREAM_CODEC = StreamCodec.composite(
             ENTRY.apply(ByteBufCodecs.list()), book -> List.copyOf(book.entries().values()),
             ByteBufCodecs.map(n -> new TreeMap<>(), ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8), book -> new TreeMap<>(book.weeds()),
+            ByteBufCodecs.map(n -> new TreeMap<>(), ByteBufCodecs.STRING_UTF8, Pest.STREAM_CODEC), book -> new TreeMap<>(book.pests()),
             SeedBook::of);
 
     private static SyncChannel<SeedBook> channel;
 
-    private static SeedBook of(final Collection<Entry> entries, final Map<String, String> weeds) {
+    private static SeedBook of(final Collection<Entry> entries, final Map<String, String> weeds, final Map<String, Pest> pests) {
         final Map<String, Entry> out = new TreeMap<>();
         for (final Entry e : entries) out.put(e.species().id(), e);
-        return new SeedBook(out, weeds);
+        return new SeedBook(out, weeds, pests);
     }
 
     static SeedBook of(final GardenData data) {
         final Map<String, String> weeds = new TreeMap<>();
         for (final WeedType w : data.weeds().values()) weeds.put(w.id(), w.model());
-        return of(data.species().values().stream().map(s -> new Entry(s, data.pairs().isCrossbreed(s.id()))).toList(), weeds);
+        final Map<String, Pest> pests = new TreeMap<>();
+        for (final PestType p : data.pests().values()) pests.put(p.id(), new Pest(p.model(), p.grade()));
+        return of(data.species().values().stream().map(s -> new Entry(s, data.pairs().isCrossbreed(s.id()))).toList(), weeds, pests);
     }
 
     static void register(final RegisterHeddleEvent e) {

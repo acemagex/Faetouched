@@ -7,6 +7,7 @@ import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.way.Line;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -61,8 +62,14 @@ final class Senses implements Mind.Source {
         KNOWN.put("since_hurt", new Sense(1, (l, f, was) -> (double) Math.min(999, l.sinceHurt())));
         KNOWN.put("light", new Sense(10, (l, f, was) -> (double) l.mob.level().getMaxLocalRawBrightness(l.mob.blockPosition())));
         KNOWN.put("depth", new Sense(2, (l, f, was) -> Math.min(8.0, Math.max(l.mob.getFluidHeight(FluidTags.WATER), l.mob.getFluidHeight(FluidTags.LAVA)))));
+        KNOWN.put("area_empty", new Sense(1, (l, f, was) -> (double) Math.min(999, l.empty())));
         KNOWN.put("home", new Sense(20, (l, f, was) -> l.kept.home == null ? null : Life.place(l.kept.home)));
         KNOWN.put("going", new Sense(1, (l, f, was) -> l.going()));
+        KNOWN.put("ahead", new Sense(1, (l, f, was) -> l.ahead()));
+        KNOWN.put("clear_ahead", new Sense(2, (l, f, was) -> {
+            final double turn = Math.toRadians(l.mob.getYRot());
+            return new Ground(l.mob).look(-Math.sin(turn), Math.cos(turn), 32, Line.Steep.NEVER).far();
+        }));
         KNOWN.put("rule", new Sense(2, (l, f, was) -> l.senses.rule(l, f)));
     }
 
@@ -108,7 +115,7 @@ final class Senses implements Mind.Source {
     }
 
     /** Someone it may hunt: alive, and not one who cannot be hurt. */
-    private static boolean fair(final ServerPlayer p) {
+    static boolean fair(final ServerPlayer p) {
         return p.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && !p.isInvulnerable();
     }
 
@@ -117,13 +124,13 @@ final class Senses implements Mind.Source {
         final double crouches = l.number(f.get("crouches"), 0);
         final double behind = l.number(f.get("behind"), crouches);
         final double keeps = l.number(f.get("keeps_within"), 0);
-        if (before != null && l.someone(String.valueOf(before)) instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= keeps) return before;
+        if (before != null && l.someone(String.valueOf(before)) instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= keeps && l.inArea(p.position())) return before;
         ServerPlayer best = null;
         double least = Double.MAX_VALUE;
         for (final ServerPlayer p : l.level().players()) {
             final double d = p.distanceTo(l.mob);
             if (d >= least || d > Math.max(stands, crouches) || !fair(p)) continue;
-            if (d > (!p.isCrouching() ? stands : off(l.mob, p.position()) > 90 ? behind : crouches)) continue;
+            if (d > (!p.isCrouching() ? stands : off(l.mob, p.position()) > 90 ? behind : crouches) || !l.inArea(p.position())) continue;
             best = p;
             least = d;
         }

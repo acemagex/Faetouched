@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
  */
 class ArchitectureTest {
     static final String OWN = "dev/acemagex/instinct/";
-    static final List<String> PLAIN = List.of(OWN + "core/", OWN + "tool/");
+    static final List<String> PLAIN = List.of(OWN + "core/", OWN + "tool/", OWN + "way/");
 
     static Path classes() throws URISyntaxException {
         Path p = Path.of(dev.acemagex.instinct.core.Mind.class.getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -92,7 +92,7 @@ class ArchitectureTest {
                 }
                 if (PLAIN.stream().noneMatch(cls::startsWith)) continue;
                 for (final String name : mentioned(texts)) {
-                    if (name.startsWith("java/") || name.startsWith(OWN + "core/") || name.startsWith(OWN + "tool/")) continue;
+                    if (name.startsWith("java/") || name.startsWith(OWN + "core/") || name.startsWith(OWN + "tool/") || name.startsWith(OWN + "way/")) continue;
                     if (!name.contains("/") || name.startsWith(OWN + "api/")) continue;
                     if (name.startsWith("dev/acemagex/instinct/") && !name.startsWith(OWN + "core") && !name.startsWith(OWN + "tool")) {
                         out.add(cls + " names " + name + ", outside the mind's own packages");

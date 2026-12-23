@@ -72,7 +72,7 @@ class RuleReadTest {
         lookup.registerJava(RuleKind.CONDITION, QualeIs.ID, QualeIs.type(core()));
         lookup.fixJava();
         final Reader reader = new Reader(lookup, null);
-        for (final String carrier : List.of("", "item", "fluid", "entity")) {
+        for (final String carrier : List.of("", "item", "fluid", "gas", "entity")) {
             final String named = carrier.isEmpty() ? "" : ",\"carrier\":\"" + carrier + "\"";
             final Quantity q = reader.quantity(TestQualia.json("{\"type\":\"qualia:quale\",\"quale\":\"mypack:cut\"" + named + "}")).getOrThrow();
             final Condition c = reader.condition(TestQualia.json("{\"type\":\"qualia:quale_is\",\"quale\":\"mypack:cut\",\"at_least\":\"fair\"" + named + "}")).getOrThrow();
@@ -88,7 +88,7 @@ class RuleReadTest {
         assertTrue(!refusedOutcome("{\"type\":\"qualia:set_quale\",\"quale\":\"mypack:cut\",\"value\":\"fair\",\"outputs\":[0]}"), "a quale on one kind needs none");
         assertTrue(refusedOutcome("{\"type\":\"qualia:set_quale\",\"quale\":\"mypack:cut\",\"value\":\"fine\"}"), "a value the shape cannot read");
         assertTrue(refusedOutcome("{\"type\":\"qualia:set_quale\",\"quale\":\"mypack:cut\"}"), "no value");
-        assertTrue(refusedOutcome("{\"type\":\"qualia:set_quale\",\"quale\":\"mypack:cut\",\"value\":\"fair\",\"carrier\":\"gas\"}"), "no gas carrier in a rule");
+        assertTrue(refusedOutcome("{\"type\":\"qualia:set_quale\",\"quale\":\"mypack:cut\",\"value\":\"fair\",\"carrier\":\"gas\"}"), "no rule writes gas");
     }
 
     @Test

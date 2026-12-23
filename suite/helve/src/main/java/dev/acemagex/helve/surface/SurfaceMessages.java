@@ -6,6 +6,7 @@ import dev.acemagex.helve.api.Part;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Surfaces;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -75,7 +76,7 @@ public final class SurfaceMessages {
 
     public record Looks(SurfaceId id, String part, Look look) implements CustomPacketPayload {
         public static final Type<Looks> TYPE = SurfaceMessages.type("looks");
-        private static final StreamCodec<RegistryFriendlyByteBuf, Look> LOOK = StreamCodec.composite(
+        static final StreamCodec<RegistryFriendlyByteBuf, Look> LOOK = StreamCodec.composite(
                 ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(Look.MAX_WORDS)), Look::words, ItemStack.OPTIONAL_STREAM_CODEC, Look::ghost, Look::new);
         static final StreamCodec<RegistryFriendlyByteBuf, Looks> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Looks::id, KEY, Looks::part, LOOK, Looks::look, Looks::new);
 
@@ -119,11 +120,82 @@ public final class SurfaceMessages {
         }
     }
 
+    /** A place the player stepped to, and whether it was full then. */
+    public record Choice(SurfaceId to, String part, boolean full) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Choice> CODEC = StreamCodec.composite(
+                SurfaceId.STREAM_CODEC, Choice::to, KEY, Choice::part, ByteBufCodecs.BOOL, Choice::full, Choice::new);
+    }
+
+    /**
+     * "Where does this arrow point?"
+     *
+     * @param next the player asks for the place after the chosen one
+     * @param turn given back with the answer, so that one from before the last click is told apart
+     */
+    public record AskSend(SurfaceId id, String part, Optional<Choice> chosen, boolean next, int turn) implements CustomPacketPayload {
+        public static final Type<AskSend> TYPE = SurfaceMessages.type("ask_send");
+        static final StreamCodec<RegistryFriendlyByteBuf, AskSend> CODEC = StreamCodec.composite(
+                SurfaceId.STREAM_CODEC, AskSend::id, KEY, AskSend::part, ByteBufCodecs.optional(Choice.CODEC), AskSend::chosen, ByteBufCodecs.BOOL, AskSend::next, ByteBufCodecs.VAR_INT, AskSend::turn, AskSend::new);
+
+        @Override
+        public Type<AskSend> type() {
+            return TYPE;
+        }
+    }
+
+    /** Where an arrow points: the place, the revisions at both ends, and what would go. */
+    public record Aim(SurfaceId to, String part, int here, int there, boolean full, ItemStack thing) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Aim> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Aim::to, KEY, Aim::part,
+                ByteBufCodecs.VAR_INT, Aim::here, ByteBufCodecs.VAR_INT, Aim::there, ByteBufCodecs.BOOL, Aim::full, ItemStack.OPTIONAL_STREAM_CODEC, Aim::thing, Aim::new);
+    }
+
+    /** What an arrow says, and where it points, if anywhere. */
+    public record Aims(SurfaceId id, String part, Look look, Optional<Aim> aim, int turn) implements CustomPacketPayload {
+        public static final Type<Aims> TYPE = SurfaceMessages.type("aims");
+        static final StreamCodec<RegistryFriendlyByteBuf, Aims> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Aims::id, KEY, Aims::part,
+                Looks.LOOK, Aims::look, ByteBufCodecs.optional(Aim.CODEC), Aims::aim, ByteBufCodecs.VAR_INT, Aims::turn, Aims::new);
+
+        @Override
+        public Type<Aims> type() {
+            return TYPE;
+        }
+    }
+
+    /** The player sends: from which arrow to which place, and what they saw at both ends. */
+    public record Send(SurfaceId id, String part, int seen, SurfaceId to, String toPart, int seenThere) implements CustomPacketPayload {
+        public static final Type<Send> TYPE = SurfaceMessages.type("send");
+        static final StreamCodec<RegistryFriendlyByteBuf, Send> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Send::id, KEY, Send::part,
+                ByteBufCodecs.VAR_INT, Send::seen, SurfaceId.STREAM_CODEC, Send::to, KEY, Send::toPart, ByteBufCodecs.VAR_INT, Send::seenThere, Send::new);
+
+        @Override
+        public Type<Send> type() {
+            return TYPE;
+        }
+    }
+
+    /** Something came to this part from there, at that game tick. Only for the eye: it has arrived already. */
+    public record Flew(Vec3 from, SurfaceId to, String part, long tick) implements CustomPacketPayload {
+        public static final Type<Flew> TYPE = SurfaceMessages.type("flew");
+        static final StreamCodec<RegistryFriendlyByteBuf, Flew> CODEC = StreamCodec.of((b, m) -> {
+            b.writeVec3(m.from());
+            SurfaceId.STREAM_CODEC.encode(b, m.to());
+            KEY.encode(b, m.part());
+            b.writeVarLong(m.tick());
+        }, b -> new Flew(b.readVec3(), SurfaceId.STREAM_CODEC.decode(b), KEY.decode(b), b.readVarLong()));
+
+        @Override
+        public Type<Flew> type() {
+            return TYPE;
+        }
+    }
+
     /** The client's half sets these as it loads. */
     public static volatile Consumer<Show> onShow = m -> { };
     public static volatile Consumer<Gone> onGone = m -> { };
     public static volatile Consumer<Looks> onLooks = m -> { };
     public static volatile Consumer<Holding> onHolding = m -> { };
+    public static volatile Consumer<Aims> onAims = m -> { };
+    public static volatile Consumer<Flew> onFlew = m -> { };
 
     public static void register(final RegisterPayloadHandlersEvent e) {
         final PayloadRegistrar r = e.registrar("1");
@@ -137,6 +209,14 @@ public final class SurfaceMessages {
         r.playToServer(EndPress.TYPE, EndPress.CODEC, (m, c) -> {
             if (c.player() instanceof ServerPlayer p) s.end(p);
         });
+        r.playToServer(AskSend.TYPE, AskSend.CODEC, (m, c) -> {
+            if (c.player() instanceof ServerPlayer p) s.askedSend(p, m);
+        });
+        r.playToServer(Send.TYPE, Send.CODEC, (m, c) -> {
+            if (c.player() instanceof ServerPlayer p) s.send(p, m);
+        });
+        r.playToClient(Aims.TYPE, Aims.CODEC, (m, c) -> onAims.accept(m));
+        r.playToClient(Flew.TYPE, Flew.CODEC, (m, c) -> onFlew.accept(m));
         r.playToClient(Show.TYPE, Show.CODEC, (m, c) -> onShow.accept(m));
         r.playToClient(Gone.TYPE, Gone.CODEC, (m, c) -> onGone.accept(m));
         r.playToClient(Looks.TYPE, Looks.CODEC, (m, c) -> onLooks.accept(m));

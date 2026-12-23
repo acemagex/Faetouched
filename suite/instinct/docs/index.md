@@ -19,7 +19,7 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 - **A file with a fault is never run.** Each fault is named with its place and its cure.
 - **One change a tick, each with a reason in words.**
 - **Only creatures given a file use it.** Nothing else in the game changes.
-- **A creature with a mind runs none of its own goals beside it**, but for those that take no flag ([which](in-the-game.md)). One that thinks with the game's Brain is left alone.
+- **A creature with a mind runs none of its own goals beside it**, but for those that take no flag, and while its state lets them ([both](in-the-game.md)). One that thinks with the game's Brain is left alone.
 
 ## Docs
 
