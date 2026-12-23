@@ -7,15 +7,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -47,6 +50,8 @@ public final class Minds {
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
     private boolean again;
+    /** Those that got a mind since the last tick. */
+    private final List<Mob> arrived = new ArrayList<>();
 
     public Minds(final Supplier<AttachmentType<Kept>> kept) {
         this.kept = kept;
@@ -78,10 +83,19 @@ public final class Minds {
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
         bus.addListener(ServerTickEvent.Pre.class, e -> {
             if (again) bind(e.getServer());
+            if (!arrived.isEmpty()) {
+                final List<Mob> now = List.copyOf(arrived);
+                arrived.clear();
+                now.forEach(this::settleIn);
+            }
         });
         bus.addListener(ServerTickEvent.Post.class, e -> Cost.turn());
         bus.addListener(ServerAboutToStartEvent.class, e -> Cost.reset());
-        bus.addListener(ServerStoppedEvent.class, e -> again = false);
+        bus.addListener(ServerStoppedEvent.class, e -> {
+            again = false;
+            arrived.clear();
+            trees.clear();
+        });
     }
 
     /** The life of a creature that has one, or null. */
@@ -94,6 +108,12 @@ public final class Minds {
     @Nullable
     Kept kept(final Entity e) {
         return of(e) == null ? null : e.getData(kept.get());
+    }
+
+    /** Someone calls it, or nobody any more. */
+    public void call(final Entity e, @Nullable final LivingEntity who) {
+        final Kept k = kept(e);
+        if (k != null) k.caller = who == null ? null : who.getUUID();
     }
 
     public void tell(final Entity e, final String word, final boolean on) {
@@ -117,13 +137,14 @@ public final class Minds {
     }
 
     private void begin(final Mob mob, final Trees.Grown grown) {
-        if (brained(mob)) {
-            if (told.add(mob.getType())) LOG.warn("Instinct: {} thinks with the game's Brain, which no tree can hold still: {} does not drive it", mob.getType(), grown.file());
+        if (brained(mob) || mob instanceof EnderDragon) {
+            if (told.add(mob.getType())) LOG.warn("Instinct: {} thinks with {}, which no tree can hold still: {} does not drive it", mob.getType(), mob instanceof EnderDragon ? "phases of its own" : "the game's Brain", grown.file());
             return;
         }
         release(mob); // one that left a level and joined again still has the goals of its last life
         final Kept k = mob.getData(kept.get());
         k.life = new Life(mob, k, grown);
+        arrived.add(mob);
         first(mob.goalSelector, new MindGoal(k.life));
         first(mob.targetSelector, new Hush());
         final List<String> free = new ArrayList<>();
@@ -131,6 +152,23 @@ public final class Minds {
             for (final WrappedGoal g : goals.getAvailableGoals()) if (g.getFlags().isEmpty()) free.add(g.getGoal().getClass().getSimpleName());
         }
         if (!free.isEmpty() && told.add(mob.getType())) LOG.info("Instinct: {} has goals that take no flag and run beside its mind: {}", mob.getType(), free);
+    }
+
+    /**
+     * What waits until it is wholly there: who mounted before it had a mind is set down, and one that comes back fresh is
+     * healed and put where it last stood.
+     */
+    private void settleIn(final Mob mob) {
+        final Life life = of(mob);
+        if (life == null || mob.isRemoved()) return;
+        for (final Entity rider : List.copyOf(mob.getPassengers())) if (rider instanceof Mob) rider.stopRiding();
+        if (mob.getVehicle() instanceof Boat) mob.stopRiding();
+        final Kept k = life.kept;
+        if (k.loaded && life.grown.tree().fresh) {
+            mob.setHealth(mob.getMaxHealth());
+            if (k.stood != null && k.stood.distanceTo(mob.position()) > 0.5 && mob.level().isLoaded(BlockPos.containing(k.stood))) mob.teleportTo(k.stood.x, k.stood.y, k.stood.z);
+        }
+        k.loaded = false;
     }
 
     /** Takes the mind's goals out, each stopped first: the game's removeAllGoals leaves their flags locked by a goal that is gone. */
@@ -209,7 +247,7 @@ public final class Minds {
         }
     }
 
-    private static final class MindGoal extends Hush {
+    private final class MindGoal extends Hush {
         private final Life life;
 
         MindGoal(final Life life) {
@@ -223,6 +261,10 @@ public final class Minds {
 
         @Override
         public void tick() {
+            if (life.kept.life == null) {
+                life.back();
+                again = true; // its files may have changed meanwhile
+            }
             life.tick();
         }
     }

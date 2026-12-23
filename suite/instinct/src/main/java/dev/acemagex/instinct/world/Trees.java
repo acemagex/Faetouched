@@ -65,6 +65,13 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         this.after = after;
     }
 
+    /** The world is closed: what another world's files say is not what these said before. */
+    void clear() {
+        byFile = Map.of();
+        byCreature = Map.of();
+        files = Map.of();
+    }
+
     /** The tree that drives creatures of this type, or null. */
     public Grown of(final EntityType<?> type) {
         final Map<ResourceLocation, Grown> now = byCreature;
@@ -161,6 +168,8 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
             return found;
         });
         faults.addAll(r.errors());
+        // such as a rule whose name no mod has: Heddle takes it, and answers no
+        if (!r.warnings().isEmpty()) LOG.warn("Instinct: {} runs, but:\n  {}", file, String.join("\n  ", r.warnings()));
         if (!faults.isEmpty()) return null;
         final ResourceLocation creature = ResourceLocation.tryParse(String.valueOf(r.tree().creature));
         if (creature == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(creature)) faults.add("creature: there is no creature " + r.tree().creature + " in this game");

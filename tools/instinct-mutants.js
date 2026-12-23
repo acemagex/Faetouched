@@ -95,6 +95,8 @@ const MUTANTS = [
     from: '        t += ticks;\n', to: '        t++;\n', expect: 'SourceTest' },
   { name: 'a log begun mid-life plays as a new life', file: T + 'Stories.java',
     from: 'rows.size() > 1 && rows.get(1).startsWith(FROM) ?', to: 'rows.isEmpty() ?', expect: 'SourceTest' },
+  { name: 'ask shows a fact never read as known', file: T + 'Stories.java',
+    from: 'filter(n -> !known.containsKey(n) && ', to: 'filter(n -> known.isEmpty() && ', expect: 'SourceTest' },
   // ---- the checker ----
   { name: 'a memory may begin as another kind', file: CHECK,
     from: 'if (kinds.contains(is) && !fits)', to: 'if (false)', expect: 'TroubleTest' },

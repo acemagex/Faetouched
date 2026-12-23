@@ -290,6 +290,10 @@ public final class Stories {
     public static String why(final Path log, final String want, final int t, final List<Path> declares) {
         final Again a = again(log, t - 1, declares);
         if (!a.tree().states.containsKey(want)) return "there is no state \"" + want + "\" in " + a.tree().file;
-        return a.mind().why(t, factsAt(a.tree(), log, t), want);
+        final Map<String, Object> known = factsAt(a.tree(), log, t);
+        final String told = a.mind().why(t, known, want);
+        // a fact is read only when a door asks: what the log never names is shown as with nobody about
+        final List<String> unread = Mind.nothing(a.tree()).keySet().stream().filter(n -> !known.containsKey(n) && Pattern.compile("\\b" + n + "\\b").matcher(told).find()).toList();
+        return unread.isEmpty() ? told : told + "\n  not in the log by then, so shown as with nobody about: " + String.join(", ", unread);
     }
 }

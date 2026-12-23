@@ -42,6 +42,8 @@ public final class Life {
     int age;
     /** How often it has thought, for a test to count. */
     int thoughts;
+    /** How often it looked for a way, for a test to count. */
+    int looks;
     private int thought;
     private int looked = -SELDOM;
     private boolean far;
@@ -65,9 +67,25 @@ public final class Life {
         this.kept = kept;
         this.grown = grown;
         this.senses = new Senses(this);
+        final String here = mob.level().dimension().location().toString();
+        if (kept.world != null && !kept.world.equals(here)) elsewhere();
+        kept.world = here;
         if (kept.home == null) kept.home = mob.position();
         this.last = mob.position();
+        this.top = last.y;
         begin(kept.mind != null ? kept.mind : new Mind.Saved(null, Map.of(), Map.of(), Map.of(), mob.getRandom().nextInt(), 0));
+    }
+
+    /** It came from another world: a place there is none here. */
+    private void elsewhere() {
+        kept.home = null;
+        kept.stood = null;
+        kept.loaded = false;
+        final Mind.Saved was = kept.mind;
+        if (was == null) return;
+        final Map<String, Object> memory = new LinkedHashMap<>(was.memory());
+        memory.replaceAll((k, v) -> grown.tree().names.get(k) != null && "place".equals(grown.tree().names.get(k).is()) ? null : v);
+        kept.mind = new Mind.Saved(was.at(), memory, was.rests(), was.left(), was.seed(), was.draws());
     }
 
     /** A mind that begins where this was left. */
@@ -125,6 +143,7 @@ public final class Life {
             if (airborne > 0) fell = Math.max(0, top - now.y);
             airborne = 0;
             top = now.y;
+            if (grown.tree().fresh && mob.onGround() && !mob.isInLiquid()) kept.stood = now;
         } else {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
@@ -271,6 +290,18 @@ public final class Life {
         letGo();
     }
 
+    /**
+     * It left without going: moved onto land that was not loaded, a creature leaves the level for the game, which says nothing
+     * when that land loads and it goes on.
+     */
+    void back() {
+        kept.life = this;
+        last = mob.position();
+        top = last.y;
+        begin(kept.mind);
+        said.clear();
+    }
+
     void hurt() {
         hurtAt = age;
     }
@@ -281,7 +312,7 @@ public final class Life {
 
     // ---- its log ----
 
-    /** Begins a log of its own in the game's logs folder, for {@code tools/instinct.js}. It begins anew where it is, so that the log plays again. */
+    /** Begins a log of its own in the game's logs folder, for {@code tools/instinct.js}. Its mind is put away and begun again, as over an unloading, so that the log plays again. */
     java.nio.file.Path log() throws java.io.IOException {
         unlog("another log begins");
         final Mind.Saved from = save();

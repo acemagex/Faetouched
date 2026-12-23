@@ -94,9 +94,15 @@ final class Tasks {
     private static final class GoTo extends Running {
         private static final int AGAIN = 10;
         private static final int NO_WAY_AGAIN = 20;
+        /** Blocks further than asked that still count as there, for one that is there or can come no nearer. */
+        private static final double NEAR = 1;
         private String going = "looking";
         private int looked = -NO_WAY_AGAIN;
-        private boolean reaches;
+        /** The way leads only to the nearest place it can get to. */
+        private boolean partly;
+        /** Where it stood, and where its goal was, when it last looked. */
+        private Vec3 stood = Vec3.ZERO;
+        private Vec3 aim = Vec3.ZERO;
         private boolean waits;
 
         GoTo(final Life life, final Tree.TaskSpec spec) {
@@ -135,20 +141,34 @@ final class Tasks {
             // near enough on the level: there. Over or under it, only once no way leads nearer
             final double off = flat(mob, to);
             final boolean level = Math.abs(to.y - mob.getY()) < 2;
-            if (off <= within + (going.equals("arrived") ? 0.5 : 0) && (level || (way.isDone() && !going.equals("looking")))) {
+            if (off <= within + (going.equals("arrived") ? NEAR : 0) && (level || (way.isDone() && !going.equals("looking")))) {
                 way.stop();
                 going = "arrived";
                 return null;
             }
             if (going.equals("arrived")) going = "looking";
             final int since = life.age - looked;
-            if (since < (going.equals("no_way") ? NO_WAY_AGAIN : way.isDone() ? 2 : AGAIN)) return null;
+            // its way is at an end and it is not there: it came as near as it can, or something holds it where it stands
+            if (since >= 2 && way.isDone() && going.equals("under_way") && to.distanceTo(aim) < 0.5 && (partly || mob.position().distanceTo(stood) < 0.5)) {
+                going = !partly && level && off <= within + NEAR ? "arrived" : "no_way";
+                looked = life.age - 1;
+                return null;
+            }
+            if (since < (going.equals("no_way") || partly && !way.isDone() ? NO_WAY_AGAIN : way.isDone() ? 2 : AGAIN)) return null;
             if (!mob.onGround() && !mob.isInLiquid()) return null; // the game finds no way from the air
             looked = life.age;
+            life.looks++;
+            stood = mob.position();
+            aim = to;
+            // where nothing leads there, the game gives a way to the nearest place instead
             final Path path = way.createPath(BlockPos.containing(to), Math.max(0, (int) within - 1));
-            final boolean goes = path != null && way.moveTo(path, 1.0);
-            reaches = path != null && path.canReach();
-            going = goes ? "under_way" : reaches ? "arrived" : "no_way";
+            partly = path != null && !path.canReach();
+            if (path == null || partly && (path.getEndNode() == null || Vec3.atBottomCenterOf(path.getEndNode().asBlockPos()).distanceTo(to) > stood.distanceTo(to) - 1)) {
+                way.stop();
+                going = "no_way";
+                return null;
+            }
+            going = way.moveTo(path, 1.0) ? "under_way" : partly ? "no_way" : "arrived";
             return null;
         }
     }

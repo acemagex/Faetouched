@@ -19,6 +19,15 @@
     {"name":"boats boarded","key":"instinct/rides-nothing","row":"mind-ride","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"        if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);\n","to":""},
     {"name":"the ticks left out forgotten","key":"instinct/seldom-far","row":"mind-far","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"mind.tick(ticks, Map.of(), tells);","to":"mind.tick(1, Map.of(), tells);"},
     {"name":"a log without its facts","key":"instinct/log-replays","row":"mind-log","file":"instinct/src/main/java/dev/acemagex/instinct/world/GameLog.java","from":"record.tick(mind.t(), mind.read(), told);","to":"record.tick(mind.t(), Map.of(), told);"},
-    {"name":"the dead go on","key":"instinct/ends-at-death","row":"mind-death","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            if (life != null) life.end(\"it died\");\n","to":""}
+    {"name":"the dead go on","key":"instinct/ends-at-death","row":"mind-death","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            if (life != null) life.end(\"it died\");\n","to":""},
+    {"name":"a way to the nearest place taken for the whole one","key":"instinct/no-way","row":"mind-no-way","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"partly = path != null && !path.canReach();","to":"partly = false;"},
+    {"name":"one that was put away left so","key":"instinct/wakes-up","row":"mind-back","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"if (life.kept.life == null) {","to":"if (life.kept == null) {"},
+    {"name":"jockeys left where they sit","key":"instinct/sets-down","row":"mind-ride","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"if (rider instanceof Mob) rider.stopRiding();","to":"if (rider == null) rider.stopRiding();"},
+    {"name":"a fall reckoned from nought","key":"instinct/fell","row":"mind-fell","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"        this.top = last.y;\n","to":""},
+    {"name":"what quickens it left in","key":"instinct/baby-pace","row":"mind-baby","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"others += m.amount();","to":"others += 0;"},
+    {"name":"not healed","key":"instinct/comes-back-fresh","row":"mind-fresh","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            mob.setHealth(mob.getMaxHealth());\n","to":""},
+    {"name":"a home in another world","key":"instinct/other-world","row":"mind-world","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"if (kept.world != null && !kept.world.equals(here)) elsewhere();","to":""},
+    {"name":"an end that is not told","key":"instinct/task-done","row":"mind-stroll","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"if (end.done()) done.add(e.getKey().type());","to":"if (end.done()) continue;"},
+    {"name":"a caller not kept","key":"instinct/called","row":"mind-called","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"k.caller = who == null ? null : who.getUUID();","to":"k.caller = null;"}
   ]
 }

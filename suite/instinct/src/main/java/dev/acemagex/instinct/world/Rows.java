@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,10 +25,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -66,6 +70,14 @@ final class Rows {
         rows.put("far", this::far);
         rows.put("log", this::log);
         rows.put("death", this::death);
+        rows.put("no-way", this::noWay);
+        rows.put("back", this::back);
+        rows.put("fell", this::fell);
+        rows.put("baby", this::baby);
+        rows.put("fresh", this::fresh);
+        rows.put("world", this::world);
+        rows.put("stroll", this::stroll);
+        rows.put("called", this::called);
         rows.put("cost", this::cost);
     }
 
@@ -205,8 +217,16 @@ final class Rows {
         }
 
         <T extends Mob> T put(final EntityType<T> type, final double x) {
+            return put(type, at(x), m -> { });
+        }
+
+        <T extends Mob> T put(final EntityType<T> type, final double x, final Consumer<T> first) {
+            return put(type, at(x), first);
+        }
+
+        <T extends Mob> T put(final EntityType<T> type, final Vec3 at, final Consumer<T> first) {
             final T mob = type.create(level);
-            final Vec3 at = at(x);
+            first.accept(mob);
             mob.moveTo(at.x, at.y, at.z, -90, 0); // looks along the strip
             mob.setYBodyRot(-90);
             mob.setYHeadRot(-90);
@@ -266,12 +286,16 @@ final class Rows {
         }).when("it to run", 40, () -> state(husk[0]).equals("hunt.chase"), () -> { }).after(20, () -> ran[0] = husk[0].getX()).after(40, () -> {
             ran[1] = (husk[0].getX() - ran[0]) / 40;
             check(ran[1] > 0.18 && ran[1] < 0.22, () -> "it runs " + ran[1] + " blocks a tick, not 0.2; " + plot.say());
-        }).when("it to reach them", 200, () -> state(husk[0]).equals("hunt.reach"), () -> check(husk[0].distanceTo(player[0].player) < 3.2, () -> "it is still " + husk[0].distanceTo(player[0].player) + " blocks away")).after(40, () -> {
+            look(plot, player[0], 2); // behind it now, in the middle of its run
+        }).when("it to turn and reach them", 200, () -> state(husk[0]).equals("hunt.reach"), () -> check(husk[0].distanceTo(player[0].player) < 3.2, () -> "it is still " + husk[0].distanceTo(player[0].player) + " blocks away")).after(40, () -> {
             check(state(husk[0]).equals("hunt.reach") && life(husk[0]).speed < 0.01, () -> "it does not stand still before them: " + plot.say());
             check(player[0].player.getHealth() == player[0].player.getMaxHealth(), () -> "it hurt them, which no task of its tree does");
-            check(Senses.off(husk[0], player[0].player.position()) < 5, () -> "it does not face them");
-            final Vec3 to = plot.at(2);
-            player[0].player.teleportTo(to.x, to.y, to.z);
+            // to its side, near enough that it only turns
+            player[0].player.teleportTo(husk[0].getX(), husk[0].getY(), husk[0].getZ() + (husk[0].getZ() > plot.at(0).z ? -2.5 : 2.5));
+            check(Senses.off(husk[0], player[0].player.position()) > 45, () -> "it faces their new place already");
+        }).after(20, () -> {
+            check(state(husk[0]).equals("hunt.reach") && Senses.off(husk[0], player[0].player.position()) < 5, () -> "it does not turn to them: " + Senses.off(husk[0], player[0].player.position()) + " degrees off; " + plot.say());
+            look(plot, player[0], 20);
         }).when("it to follow", 60, () -> state(husk[0]).equals("hunt.chase"), () -> { }).when("it to reach them again", 400, () -> state(husk[0]).equals("hunt.reach"), () -> {
             check(life(husk[0]).mind().memory().get("reached").equals(2.0), () -> "it reached them twice, and remembers " + life(husk[0]).mind().memory());
             player[0].leave();
@@ -323,12 +347,29 @@ final class Rows {
         p.player.teleportTo(at.x, at.y, at.z);
     }
 
+    /** A goal that always wants to run, and lets no other in once it does. */
+    private static final class Greedy extends Goal {
+        Greedy() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return true;
+        }
+
+        @Override
+        public boolean isInterruptable() {
+            return false;
+        }
+    }
+
     /** None of its own goals runs, and one that thinks with the game's Brain is left alone. */
     private void ownGoals(final Script s) {
         final Plot plot = s.plot;
         final Mob[] m = new Mob[3];
         s.run(() -> {
-            m[0] = plot.put(EntityType.HUSK, 4);
+            m[0] = plot.put(EntityType.HUSK, 4, h -> h.goalSelector.addGoal(0, new Greedy()));
             m[1] = plot.put(EntityType.VILLAGER, 9); // which a husk of the game's hunts
             m[2] = plot.put(EntityType.ZOMBIE, 30); // the control, without a tree
         }).after(60, () -> {
@@ -454,6 +495,7 @@ final class Rows {
     /** Nothing rides it, and it boards no boat: the game would take its flags. */
     private void ride(final Script s) {
         final Plot plot = s.plot;
+        final Mob[] ridden = new Mob[1];
         s.run(() -> {
             final Mob husk = plot.put(EntityType.HUSK, 9);
             final Mob rider = plot.put(EntityType.ZOMBIE, 12);
@@ -464,6 +506,15 @@ final class Rows {
             check(!husk.startRiding(boat, true), () -> "it boards a boat");
             check(rider.startRiding(boat, true), () -> "nothing boards a boat"); // the control
             boat.discard();
+            // one that is ridden before it has a mind, as the game makes its jockeys
+            final Mob jockey = EntityType.ZOMBIE.create(plot.level);
+            ridden[0] = plot.put(EntityType.HUSK, 20, h -> jockey.startRiding(h, true));
+            check(ridden[0].getPassengers().contains(jockey), () -> "the jockey never sat");
+            plot.level.addFreshEntity(jockey);
+            plot.mobs.add(jockey);
+        }).after(10, () -> {
+            check(ridden[0].getPassengers().isEmpty(), () -> "the jockey still rides it");
+            check(life(ridden[0]).age > 5, () -> "its mind stands still: " + life(ridden[0]).age + " ticks old");
         });
     }
 
@@ -523,6 +574,149 @@ final class Rows {
             check(l.mind().at() == null && l.mind().tasks().isEmpty() && l.mind().holds().isEmpty(), () -> "dead, it is in " + l.mind().at());
             check(husk[0].getNavigation().isDone(), () -> "dead, it still has a way to go");
         });
+    }
+
+    /** Where no way leads to them it goes as near as it can, says so, and does not search on and on. */
+    private void noWay(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        final int[] looks = new int[1];
+        s.run(() -> {
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            husk[0] = plot.put(EntityType.HUSK, 11);
+            plot.join("over there", 28);
+        }).when("it to find no way", 200, () -> state(husk[0]).equals("hunt.stuck"), () -> {
+            final double x = husk[0].getX() - plot.at(0).x;
+            check(x > 17.5 && x < 20.4, () -> "it stands at " + x + ", not at the edge");
+            looks[0] = life(husk[0]).looks;
+        }).after(120, () -> {
+            final int n = life(husk[0]).looks - looks[0];
+            check(n > 0 && n < 12, () -> "it looked for a way " + n + " times in 120 ticks");
+            plot.fill(20, 24, 0, 0, Blocks.STONE);
+        }).when("it to reach them over the bridge", 300, () -> state(husk[0]).equals("hunt.reach"), () -> { });
+    }
+
+    /** Moved onto land that is not loaded and met there later, it has its mind still. */
+    private void back(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] cow = new Mob[1];
+        final BlockPos there = plot.origin.offset(8, 1, -6 * 16);
+        s.run(() -> cow[0] = plot.put(EntityType.COW, 9)).after(5, () -> {
+            cow[0].setNoGravity(true);
+            cow[0].teleportTo(there.getX(), there.getY(), there.getZ());
+        }).after(3, () -> {
+            check(minds.of(cow[0]) == null && !cow[0].isRemoved(), () -> "it never left the level, so this row shows nothing");
+            final ChunkPos c = new ChunkPos(there);
+            plot.chunks.add(c);
+            plot.force(true);
+        }).when("the land there to tick", 600, () -> plot.level.isPositionEntityTicking(there), () -> { }).after(10, () -> {
+            check(minds.of(cow[0]) != null, () -> "it has no mind any more");
+            minds.tell(cow[0], "guard", true);
+        }).when("it to guard", 25, () -> state(cow[0]).equals("guarded"), () -> { }).after(2, () -> {
+            check(!cow[0].hurt(plot.level.damageSources().cactus(), 2), () -> "it was hurt while nothing can");
+        });
+    }
+
+    /** How far it fell is told as it lands, and one put down deep under the ground has not fallen. */
+    private void fell(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] cow = new Mob[2];
+        s.run(() -> {
+            final BlockPos deep = new BlockPos(plot.origin.getX() + 8, -40, plot.origin.getZ() + 4);
+            for (final BlockPos p : BlockPos.betweenClosed(deep.offset(-1, -1, -1), deep.offset(1, 2, 1))) plot.level.setBlock(p, (p.getY() < -40 ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+            cow[0] = plot.put(EntityType.COW, Vec3.atBottomCenterOf(deep), m -> { });
+            cow[1] = plot.put(EntityType.COW, plot.at(9).add(0, 5, 0), m -> { });
+        }).after(3, () -> check(life(cow[1]).airborne > 0, () -> "it falls, and is not in the air")).after(40, () -> {
+            check(life(cow[0]).fell < 0.5, () -> "put down at y -40, it fell " + life(cow[0]).fell);
+            check(life(cow[1]).airborne == 0 && Math.abs(life(cow[1]).fell - 5) < 0.3, () -> "it fell 5 blocks, and was told " + life(cow[1]).fell);
+        });
+    }
+
+    /** A pace is the same for the game's children, which it quickens. */
+    private void baby(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        final double[] from = new double[1];
+        s.run(() -> {
+            husk[0] = plot.put(EntityType.HUSK, 3, h -> h.setBaby(true));
+            plot.join("chased", 22);
+        }).when("it to run", 60, () -> state(husk[0]).equals("hunt.chase"), () -> { }).after(20, () -> from[0] = husk[0].getX()).after(40, () -> {
+            final double ran = (husk[0].getX() - from[0]) / 40;
+            check(husk[0].isBaby() && ran > 0.18 && ran < 0.22, () -> "it runs " + ran + " blocks a tick, not 0.2");
+        });
+    }
+
+    /** One that comes back fresh: from the start, whole, where it last stood. */
+    private void fresh(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] sheep = new Mob[1];
+        final Vec3[] stood = new Vec3[1];
+        s.run(() -> sheep[0] = plot.put(EntityType.SHEEP, 9)).after(20, () -> {
+            stood[0] = sheep[0].position();
+            minds.tell(sheep[0], "stand", true);
+        }).when("it to stand", 25, () -> state(sheep[0]).equals("stood"), () -> {
+            minds.tell(sheep[0], "stand", false);
+            sheep[0].setHealth(2);
+            sheep[0].setNoGravity(true);
+            sheep[0].teleportTo(stood[0].x + 2, stood[0].y + 4, stood[0].z);
+            plot.force(false);
+        }).when("the plot to unload", 2400, () -> !plot.anyLoaded(), () -> { }).after(60, () -> plot.force(true))
+                .when("it to come back", 400, () -> plot.ticking() && plot.level.getEntity(sheep[0].getUUID()) != null, () -> { }).after(5, () -> {
+            final Mob now = (Mob) plot.level.getEntity(sheep[0].getUUID());
+            check(now != sheep[0], () -> "it was only out of sight");
+            check(state(now).equals("calm"), () -> "it came back in " + state(now));
+            check(now.getHealth() == now.getMaxHealth(), () -> "it came back with " + now.getHealth() + " health");
+            check(now.position().distanceTo(stood[0]) < 0.6, () -> "it came back at " + now.position() + ", and last stood at " + stood[0]);
+        });
+    }
+
+    /** In another world its home is where it came in, and it remembers no place of the first. */
+    private void world(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] cow = new Mob[1];
+        s.run(() -> cow[0] = plot.put(EntityType.COW, 9)).after(5, () -> minds.tell(cow[0], "stand", true)).when("it to stand", 25, () -> state(cow[0]).equals("stood"), () -> {
+            check(life(cow[0]).mind().memory().get("den") != null, () -> "it remembers no place to forget");
+            final Vec3 to = new Vec3(8.5, 100, 8.5);
+            final Entity there = cow[0].changeDimension(new DimensionTransition(plot.level.getServer().getLevel(Level.NETHER), to, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
+            final Life l = life((Mob) there);
+            try {
+                check(l.mind().at().equals("stood"), () -> "it lost its state: " + l.info());
+                check(l.kept.home.distanceTo(to) < 1, () -> "its home is " + l.kept.home + ", in the world it left");
+                check(l.mind().memory().containsKey("den") && l.mind().memory().get("den") == null, () -> "it remembers " + l.mind().memory());
+            } finally {
+                there.discard();
+            }
+        });
+    }
+
+    /** A task that ends lets its state go on: it strolls once, and is calm. */
+    private void stroll(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] cow = new Mob[1];
+        final Vec3[] from = new Vec3[1];
+        s.run(() -> cow[0] = plot.put(EntityType.COW, 9)).after(5, () -> minds.tell(cow[0], "stroll", true)).when("it to stroll", 25, () -> state(cow[0]).equals("stroll"), () -> from[0] = cow[0].position())
+                .when("it to have strolled", 300, () -> state(cow[0]).equals("calm"), () -> {
+                    check(life(cow[0]).mind().memory().get("strolled").equals(1.0), () -> "it remembers " + life(cow[0]).mind().memory());
+                    final double far = cow[0].position().distanceTo(from[0]);
+                    check(far > 0.4 && far < 4.5, () -> "it strolled " + far + " blocks, and may go 3");
+                });
+    }
+
+    /** Called, it comes; called off, it lets it be. */
+    private void called(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] cow = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        s.run(() -> {
+            cow[0] = plot.put(EntityType.COW, 9);
+            p[0] = plot.join("calls", 25);
+        }).after(5, () -> {
+            check(state(cow[0]).equals("calm"), () -> "nobody calls it, and it is in " + state(cow[0]));
+            minds.call(cow[0], p[0].player);
+        }).when("it to come", 10, () -> state(cow[0]).equals("come"), () -> { }).when("it to be there", 200, () -> state(cow[0]).equals("there"), () -> {
+            check(cow[0].distanceTo(p[0].player) < 3.2, () -> "it is there, " + cow[0].distanceTo(p[0].player) + " blocks away");
+            minds.call(cow[0], null);
+        }).when("it to be calm", 10, () -> state(cow[0]).equals("calm"), () -> { });
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */

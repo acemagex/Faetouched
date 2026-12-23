@@ -28,6 +28,12 @@ import org.jetbrains.annotations.Nullable;
 public final class Kept {
     @Nullable Mind.Saved mind;
     @Nullable Vec3 home;
+    /** The world it was in: a place in another is none here. */
+    @Nullable String world;
+    /** Where it last stood on dry ground, for one that comes back fresh. */
+    @Nullable Vec3 stood;
+    /** It was read from the disk and has not been put back yet. */
+    boolean loaded;
     final Set<String> told = new LinkedHashSet<>();
     @Nullable UUID caller;
     @Nullable Life life;
@@ -55,11 +61,9 @@ public final class Kept {
         final CompoundTag out = new CompoundTag();
         final Mind.Saved m = life != null ? life.save() : mind;
         if (m != null) out.put("mind", write(m));
-        if (home != null) {
-            final ListTag at = new ListTag();
-            for (final double d : new double[] {home.x, home.y, home.z}) at.add(DoubleTag.valueOf(d));
-            out.put("home", at);
-        }
+        if (home != null) out.put("home", place(home));
+        if (stood != null) out.put("stood", place(stood));
+        if (world != null) out.putString("world", world);
         if (!told.isEmpty()) out.put("told", texts(told));
         if (caller != null) out.putUUID("caller", caller);
         return out;
@@ -68,11 +72,24 @@ public final class Kept {
     static Kept read(final CompoundTag tag) {
         final Kept k = new Kept();
         if (tag.contains("mind", Tag.TAG_COMPOUND)) k.mind = readMind(tag.getCompound("mind"));
-        final ListTag at = tag.getList("home", Tag.TAG_DOUBLE);
-        if (at.size() == 3) k.home = new Vec3(at.getDouble(0), at.getDouble(1), at.getDouble(2));
+        k.home = place(tag.getList("home", Tag.TAG_DOUBLE));
+        k.stood = place(tag.getList("stood", Tag.TAG_DOUBLE));
+        if (tag.contains("world", Tag.TAG_STRING)) k.world = tag.getString("world");
+        k.loaded = true;
         for (final Tag t : tag.getList("told", Tag.TAG_STRING)) k.told.add(t.getAsString());
         if (tag.hasUUID("caller")) k.caller = tag.getUUID("caller");
         return k;
+    }
+
+    private static ListTag place(final Vec3 at) {
+        final ListTag out = new ListTag();
+        for (final double d : new double[] {at.x, at.y, at.z}) out.add(DoubleTag.valueOf(d));
+        return out;
+    }
+
+    @Nullable
+    private static Vec3 place(final ListTag at) {
+        return at.size() == 3 ? new Vec3(at.getDouble(0), at.getDouble(1), at.getDouble(2)) : null;
     }
 
     private static ListTag texts(final Iterable<String> of) {

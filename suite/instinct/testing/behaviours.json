@@ -89,6 +89,51 @@
       "name": "ends-at-death",
       "says": "a creature that died does nothing more",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "no-way",
+      "says": "where no way leads to its goal a creature goes as near as it can, says so, and looks again only seldom",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "wakes-up",
+      "says": "a creature moved onto land that is not loaded has its mind when that land loads",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "sets-down",
+      "says": "a mob that rode a creature before it had a mind is set down",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "fell",
+      "says": "a creature knows how far it fell as it lands, wherever it was put down",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "baby-pace",
+      "says": "a creature the game quickens goes at the pace its body gives",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "comes-back-fresh",
+      "says": "one that comes back fresh begins at its start, whole, where it last stood",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "other-world",
+      "says": "in another world a creature's home is there, and places of the first are forgotten",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "task-done",
+      "says": "a task that ends is told to the mind, and its state goes on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "called",
+      "says": "a creature knows who calls it, until it is called off",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
     }
   ]
 }

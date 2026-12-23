@@ -39,6 +39,12 @@ final class Aspects {
                 pace(life, life.grown.tree().body.paces.get(String.valueOf(value)));
             }
 
+            /** A child grows up, and what quickened it is gone. */
+            @Override
+            public void tick(final Life life, final Object value) {
+                if (life.age % 20 == 0) hold(life, value);
+            }
+
             @Override
             public void drop(final Life life) {
                 final AttributeInstance speed = life.mob.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -82,12 +88,16 @@ final class Aspects {
     /**
      * Sets its movement speed so that on plain ground it goes so many blocks a tick. A creature's own speed attribute s
      * pushes it s times s each tick, 0.98 of which arrives, and the ground leaves it 0.546 of its speed: at rest between the
-     * two it goes s * s * 0.98 / 0.454. What slows or speeds a creature (soul sand, a potion) still does.
+     * two it goes s * s * 0.98 / 0.454. What slows or speeds a creature (soul sand, a potion) still does; what is reckoned
+     * on its base speed, as the game quickens its children, is taken out again, since the pace is theirs too.
      */
     private static void pace(final Life life, final Double blocks) {
         final AttributeInstance speed = life.mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null || blocks == null || speed.getBaseValue() <= 0) return;
         final double want = Math.sqrt(blocks * 0.454 / 0.98);
-        speed.addOrUpdateTransientModifier(new AttributeModifier(PACE, want / speed.getBaseValue() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        double others = 0;
+        for (final AttributeModifier m : speed.getModifiers()) if (m.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE && !m.is(PACE)) others += m.amount();
+        final AttributeModifier next = new AttributeModifier(PACE, want / speed.getBaseValue() - 1 - others, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        if (!next.equals(speed.getModifier(PACE))) speed.addOrUpdateTransientModifier(next);
     }
 }

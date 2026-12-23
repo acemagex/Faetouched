@@ -49,6 +49,7 @@ Beyond a state that `commits` nothing is asked, and the tasks around it are paus
 | Seam | Call |
 |---|---|
 | Facts in | `Mind.tick(facts, tells)`. A fact keeps the last value given; before the first it reads as with nobody about |
+| Facts asked for | `Mind.readFrom(source)`: a fact is then read when a door asks, once a tick, and `read()` gives those read. `Mind.tick(ticks, facts, tells)` thinks for several ticks at once |
 | Tasks out | `Mind.Host`: `start`, `stop`, `pause`. The host tells which failed, are done, or could not be kept (`Mind.Tells`). What it tells of a paused task is not heard: it tells it again once the task goes on |
 | What holds | `Mind.holds()`, as written; `Mind.number(setting)` works a number setting out |
 | The log | `Mind.Log`: each change and refusal as a sentence, and each change as a record |

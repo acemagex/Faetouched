@@ -3,7 +3,9 @@ package dev.acemagex.instinct;
 import static dev.acemagex.instinct.MindTest.NONE;
 import static dev.acemagex.instinct.MindTest.f;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
@@ -51,6 +53,27 @@ class SourceTest {
         assertEquals(List.of("yes", "n"), w.reads); // the door, its words for the log and "set" ask, and it is read once
         assertEquals(3.0, e.get("m")); // rounded as a given one is
         assertEquals(Map.of("yes", true, "n", 3.0), e.read());
+    }
+
+    @Test
+    void askSaysWhichFactsWereNeverRead(@TempDir final Path tmp) throws Exception {
+        Files.writeString(tmp.resolve("x.tree.json"), "{\"format\": 1, \"start\": \"a\", \"facts\": {" + Creatures.FACTS.replace('\'', '"') + "}, " + LAZY.replace('\'', '"') + "}");
+        final Tree tree = Creatures.small(LAZY);
+        final Mind.Saved from = new Mind(tree, 1, null, null).save();
+        final Stories.Recorder rec = new Stories.Recorder(tree, "x.tree.json", from);
+        final Mind e = Mind.load(tree, from, null, rec.lines::add);
+        final World w = new World();
+        e.readFrom(w);
+        for (int i = 0; i < 6; i++) {
+            if (i == 3) w.is.put("yes", true);
+            if (i == 3) w.is.put("n", 1.0);
+            e.tick(f(), NONE);
+            rec.tick(e.t(), e.read(), Map.of());
+        }
+        rec.lines.add("t=6 end");
+        Files.write(tmp.resolve("log.txt"), rec.lines);
+        assertTrue(Stories.why(tmp.resolve("log.txt"), "b", 3, List.of()).contains("not in the log by then, so shown as with nobody about: n"));
+        assertFalse(Stories.why(tmp.resolve("log.txt"), "b", 5, List.of()).contains("not in the log"));
     }
 
     @Test

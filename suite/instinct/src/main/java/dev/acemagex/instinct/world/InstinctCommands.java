@@ -11,11 +11,14 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /** {@code /instinct}, for operators: what a creature thinks, its log, what the minds cost, and telling one a word. */
 public final class InstinctCommands {
     private static final SimpleCommandExceptionType NONE = new SimpleCommandExceptionType(Component.literal("That creature has no mind of Instinct's"));
+    private static final SimpleCommandExceptionType NONE_CALLS = new SimpleCommandExceptionType(Component.literal("Only a living creature or a player can call it"));
 
     private final Minds minds;
 
@@ -27,6 +30,7 @@ public final class InstinctCommands {
         e.getDispatcher().register(Commands.literal("instinct").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("info").then(Commands.argument("creature", EntityArgument.entity()).executes(this::info)))
                 .then(Commands.literal("log").then(Commands.argument("creature", EntityArgument.entity()).executes(this::log)))
+                .then(Commands.literal("call").then(Commands.argument("creature", EntityArgument.entity()).executes(c -> call(c, true)).then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> call(c, BoolArgumentType.getBool(c, "on"))))))
                 .then(Commands.literal("cost").executes(c -> say(c, Cost.report().say())))
                 .then(Commands.literal("tell").then(Commands.argument("creature", EntityArgument.entity()).then(Commands.argument("word", StringArgumentType.word())
                         .executes(c -> tell(c, true)).then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> tell(c, BoolArgumentType.getBool(c, "on"))))))));
@@ -52,11 +56,19 @@ public final class InstinctCommands {
         final Life life = life(c);
         if (life.unlog("the log was ended")) return say(c, "Its log is ended");
         try {
-            return say(c, "Its log is written to " + life.log() + ", until this command is given again");
+            return say(c, "Its log is written to " + FMLPaths.GAMEDIR.get().relativize(life.log()) + ", until this command is given again");
         } catch (final IOException ex) {
             c.getSource().sendFailure(Component.literal("The log could not be begun: " + ex.getMessage()));
             return 0;
         }
+    }
+
+    /** Whoever gives the command is its caller, or nobody is. */
+    private int call(final CommandContext<CommandSourceStack> c, final boolean on) throws CommandSyntaxException {
+        final Entity e = life(c).mob;
+        if (on && !(c.getSource().getEntityOrException() instanceof LivingEntity)) throw NONE_CALLS.create();
+        minds.call(e, on ? (LivingEntity) c.getSource().getEntityOrException() : null);
+        return say(c, on ? "It is called" : "Nobody calls it");
     }
 
     private int tell(final CommandContext<CommandSourceStack> c, final boolean on) throws CommandSyntaxException {

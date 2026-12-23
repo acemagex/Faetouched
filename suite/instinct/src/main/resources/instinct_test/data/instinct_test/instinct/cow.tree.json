@@ -26,12 +26,33 @@
         0,
         10
       ]
+    },
+    "strolls": {
+      "type": "told",
+      "word": "stroll"
+    },
+    "caller": {
+      "type": "caller"
+    },
+    "home": {
+      "type": "home"
+    },
+    "going": {
+      "type": "going"
     }
   },
   "memory": {
     "stood": {
       "is": "number",
       "says": "how often it was told to stand"
+    },
+    "den": {
+      "is": "place",
+      "says": "its home, as it was when it was told to stand"
+    },
+    "strolled": {
+      "is": "number",
+      "says": "how often it strolled"
     }
   },
   "states": {
@@ -59,13 +80,22 @@
         {
           "to": "guarded",
           "when": "guard and health > 0"
+        },
+        {
+          "to": "stroll",
+          "when": "strolls"
+        },
+        {
+          "to": "come",
+          "when": "has(caller)"
         }
       ]
     },
     "stood": {
       "says": "Stands.",
       "set": {
-        "stood": "stood + 1"
+        "stood": "stood + 1",
+        "den": "home"
       },
       "while": {
         "pace": "still"
@@ -103,6 +133,62 @@
       ],
       "most": 20,
       "otherwise": "calm"
+    },
+    "stroll": {
+      "says": "Strolls once.",
+      "set": {
+        "strolled": "strolled + 1"
+      },
+      "while": {
+        "pace": "walk"
+      },
+      "rest": 4000,
+      "do": [
+        {
+          "type": "stroll",
+          "within": 3
+        }
+      ],
+      "then": "calm"
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller"
+        }
+      ],
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived' or going == 'no_way'"
+        }
+      ]
+    },
+    "there": {
+      "says": "Is there, or as near as it can be.",
+      "while": {
+        "pace": "still"
+      },
+      "stays": true,
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
     }
   }
 }

@@ -178,8 +178,9 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct info <creature>` | Its state and since when, what holds, what it does, and its last changes in words. Example: `/instinct info @n[type=minecraft:husk]` | op 2 |
 | `/instinct log <creature>` | Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it. | op 2 |
 | `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
+| `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
-| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode
 
