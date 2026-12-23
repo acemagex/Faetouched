@@ -197,6 +197,13 @@ function writeLock(scratch, slot, lock) {
     const hb = await s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, deps);
     assert.strictEqual(hb.slot, 'bare');
     hb.release();
+    // A bare server is booked at its heap and what one was measured to take beside it, a pack server at its own figure.
+    const booked = async (kind, heapGb) => {
+      const x = await s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb }, deps);
+      x.release();
+      return x.lock.reserveGb;
+    };
+    assert.deepStrictEqual([await booked('bare', 1), await booked('bare', 2), await booked('pack', 6)], [1.75, 2.75, 7.5]);
     // Processes that can't be listed: refused, never taken as "nothing runs".
     await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, Object.assign({}, deps, { processes: () => { throw new Error('Get-CimInstance failed'); } })), /Get-CimInstance failed/);
   });
@@ -452,6 +459,143 @@ function writeLock(scratch, slot, lock) {
     assert.deepStrictEqual(fs.readdirSync(path.join(scratch, 'slots')).filter((f) => f.startsWith('.mutex')), []);
   });
 
+  // ---- waiting quietly: a process list costs about 0.6 s of processor time, so a waiter makes one only when it might start
+  // A made-up machine: the listed programs live, lists are counted, and each sleep runs the next step, if any.
+  const machine = (more = []) => {
+    const m = { scratch: tmp(), list: [me, ...more], lists: 0, free: 20, steps: {} };
+    const c = fakeClock();
+    c.onSleep = (k) => m.steps[k.sleeps] && m.steps[k.sleeps](m);
+    m.clock = c;
+    m.end = (pid) => (m.list = m.list.filter((p) => p.pid !== pid));
+    m.deps = { processes: () => { m.lists++; return m.list; }, alive: (pid) => m.list.some((p) => p.pid === pid), now: c.now, sleep: c.sleep, log: quiet, freemem: () => m.free, totalmem: () => 31 };
+    fs.mkdirSync(path.join(m.scratch, 'slots', 'queue'), { recursive: true });
+    return m;
+  };
+  const other = (pid) => ({ ...me, pid });
+  const queued = (m, kind, pid, at = 1) => {
+    const file = path.join(m.scratch, 'slots', 'queue', `${kind}-${String(at).padStart(15, '0')}-${pid}-aaaaaa.json`);
+    fs.writeFileSync(file, JSON.stringify({ toolPid: pid, needGb: 1, id: 'other' }));
+    backdate(file);
+    return file;
+  };
+  const turn = (m, pid, collecting, slots = s.ALL_SLOTS) => slots.forEach((n) => writeLock(m.scratch, n, { command: 'whole', whole: 'other', collecting, toolPid: pid, reserveGb: 0 }));
+  const bareRun = (m, wait = 3) => s.acquireSlot({ scratch: m.scratch, wait }, { kind: 'bare', command: 'run', heapGb: 1 }, m.deps);
+  const buildRun = (m) => s.acquireSlot({ scratch: m.scratch, wait: 3 }, { ...build, tool: 'headless-test.js' }, m.deps);
+  const wholeRun = (m) => s.acquireAll({ scratch: m.scratch, wait: 3 }, { what: 'x' }, { ...m.deps, commandLine: 'node headless-test.js whole', env: {} });
+
+  await test('a waiter that plainly waits lists the processes once, not at every look, and starts as soon as it can', async () => {
+    const free = (m) => fs.rmSync(path.join(m.scratch, 'slots'), { recursive: true }) || fs.mkdirSync(path.join(m.scratch, 'slots', 'queue'), { recursive: true });
+    const cases = {
+      'every slot held': [(m) => s.BARE_SLOTS.forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 1 })), bareRun],
+      'behind an older run': [(m) => queued(m, 'bare', 4242), bareRun],
+      'behind an older build': [(m) => queued(m, 'build', 4242), buildRun],
+      'behind an older whole turn': [(m) => queued(m, 'whole', 4242), wholeRun],
+      'a run in a held whole turn': [(m) => turn(m, 4242, false), bareRun],
+      'a build in a held whole turn': [(m) => turn(m, 4242, false), buildRun],
+      'a whole turn after a held one': [(m) => turn(m, 4242, false), wholeRun],
+      'a run behind a turn that collects': [(m) => { queued(m, 'whole', 4242); turn(m, 4242, true, ['pack-1']); }, bareRun],
+      'too little free memory': [(m) => { m.free = 2; }, bareRun, (m) => { m.free = 20; }],
+    };
+    for (const [name, [make, take, undo = free]] of Object.entries(cases)) {
+      const m = machine([other(4242)]);
+      make(m);
+      m.steps[20] = (x) => { assert.strictEqual(x.lists, 1, `${name}: ${x.lists} lists in 20 looks`); undo(x); x.end(4242); };
+      const h = await take(m);
+      assert.strictEqual(m.clock.sleeps, 20, `${name}: it starts at its next look`);
+      assert.strictEqual(m.lists, 2, `${name}: it never takes a slot without a fresh list`);
+      h.release();
+    }
+  });
+
+  await test('a waiter looks properly at once when a holder or the one before it dies, and lists at every look when only that can tell', async () => {
+    // The holder is killed: its lock stays behind.
+    const killed = machine([other(4242)]);
+    s.BARE_SLOTS.forEach((n) => writeLock(killed.scratch, n, { toolPid: 4242, reserveGb: 1 }));
+    killed.steps[7] = (m) => m.end(4242);
+    (await bareRun(killed)).release();
+    assert.deepStrictEqual([killed.clock.sleeps, killed.lists], [7, 2]);
+    const first = machine([other(4242)]);
+    queued(first, 'bare', 4242);
+    first.steps[7] = (m) => m.end(4242);
+    (await bareRun(first)).release();
+    assert.deepStrictEqual([first.clock.sleeps, first.lists], [7, 2]);
+    // Memory still to be taken by a young server: only a list shows how much it holds.
+    const grows = machine([other(4242)]);
+    writeLock(grows.scratch, 'pack-1', { toolPid: 4242, reserveGb: 18 });
+    grows.steps[7] = (m) => fs.rmSync(s.lockFile(m.scratch, 'pack-1'));
+    (await bareRun(grows)).release();
+    assert.deepStrictEqual([grows.clock.sleeps, grows.lists], [7, 8]);
+  });
+
+  await test('a waiter that need not wait is never held by the shortcut', async () => {
+    const start7 = async (m, take = bareRun) => {
+      (await take(m)).release();
+      assert.strictEqual(m.clock.sleeps, 7);
+    };
+    // One of two slots comes free, the other stays held.
+    const one = machine([other(4242)]);
+    s.BARE_SLOTS.forEach((n) => writeLock(one.scratch, n, { toolPid: 4242, reserveGb: 0 }));
+    one.steps[7] = (m) => fs.rmSync(s.lockFile(m.scratch, s.BARE_SLOTS[1]));
+    await start7(one);
+    // Exactly as much memory as it needs.
+    const exact = machine();
+    exact.free = 5.7;
+    exact.steps[7] = (m) => { m.free = 5.75; };
+    await start7(exact);
+    // The ticket of an older copy, which can't use the second slot, stands before it: the memory it waits for frees at look 7.
+    const old = machine([other(4242), other(4343)]);
+    writeLock(old.scratch, 'bare', { toolPid: 4242, reserveGb: 18 });
+    fs.writeFileSync(queued(old, 'bare', 4343), JSON.stringify({ toolPid: 4343 }));
+    old.steps[7] = (m) => writeLock(m.scratch, 'bare', { toolPid: 4242, reserveGb: 0 });
+    await start7(old);
+    // It runs under a slot's holder, so a turn that collects waits for it, not the other way round.
+    const under = machine([other(4242), other(4343), other(4444)]);
+    under.list[0] = { ...me, ppid: 4242 };
+    writeLock(under.scratch, 'pack-1', { toolPid: 4242, reserveGb: 0 });
+    queued(under, 'whole', 4343);
+    turn(under, 4343, true, ['bare']);
+    const before = queued(under, 'bare', 4444);
+    under.steps[7] = () => fs.rmSync(before);
+    await start7(under);
+    // A folder that can't be read for a moment means a full look, not an error.
+    const hiccup = machine([other(4242)]);
+    queued(hiccup, 'bare', 4242);
+    const real = fs.readdirSync;
+    let failed1 = 0;
+    hiccup.steps[3] = () => { fs.readdirSync = (d, ...a) => { fs.readdirSync = real; failed1++; throw Object.assign(new Error('EPERM'), { code: 'EPERM', path: d, a }); }; };
+    hiccup.steps[7] = (m) => m.end(4242);
+    try {
+      await start7(hiccup);
+    } finally {
+      fs.readdirSync = real;
+    }
+    assert.deepStrictEqual([failed1, hiccup.lists], [1, 3]);
+  });
+
+  await test('a pid that now belongs to another program fools a waiter only until its next full look', async () => {
+    const m = machine([other(4242)]);
+    s.BARE_SLOTS.forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 1 }));
+    m.steps[2] = (x) => { x.list = [me, { ...other(4242), cmd: 'node another.js' }]; };
+    (await bareRun(m, 20)).release();
+    assert.deepStrictEqual([m.clock.sleeps, m.lists], [s.RECHECK_MS / s.POLL_MS, 2]);
+  });
+
+  await test('a waiter that gives up looks properly once more, so its reason is the last one', async () => {
+    const m = machine([other(4242), other(4343)]);
+    s.BARE_SLOTS.forEach((n) => writeLock(m.scratch, n, { toolPid: 4242, reserveGb: 1 }));
+    m.steps[5] = (x) => s.BARE_SLOTS.forEach((n) => writeLock(x.scratch, n, { toolPid: 4343, reserveGb: 1, what: 'the later one' }));
+    await assert.rejects(bareRun(m, 1), /gave up waiting for a bare slot after 1 min.*the later one/);
+    assert.strictEqual(m.lists, 2);
+  });
+
+  await test('a held whole turn that knows fewer slots (an older copy of the tool) keeps the unlocked ones too', async () => {
+    const m = machine([other(4242)]);
+    turn(m, 4242, false, s.ALL_SLOTS.filter((n) => n !== s.BARE_SLOTS[s.BARE_SLOTS.length - 1]));
+    await assert.rejects(s.acquireSlot({ scratch: m.scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 1 }, m.deps), /a whole-computer turn goes first \(pid 4242/);
+    m.end(4242); // its holder died: the locks are dropped and the run starts
+    (await s.acquireSlot({ scratch: m.scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 1 }, m.deps)).release();
+  });
+
   // ---- the races: processes started at the same moment. Each child takes a slot of its kind (bare or pack) with
   // --no-wait and holds it 1.5 s; "off" names the guards a control turns off (mutex, queue, exclusive).
   const CHILD = `
@@ -475,7 +619,7 @@ const processes = () => {
   return [...pids].filter((p) => { try { process.kill(p, 0); return true; } catch (e) { return e.code === 'EPERM'; } }).map((pid) => ({ pid, name: 'node.exe', cmd: 'node headless-test.js run' }));
 };
 while (Date.now() < startAt) {}
-s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind === 'bare' ? 2 : 6 }, {
+s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind === 'bare' ? 1 : 6 }, {
   processes, freemem: () => 30, totalmem: () => totalGb, log: () => {}, gapMs: 300,
   noMutex: off.includes('mutex'), noQueue: off.includes('queue'), noExclusive: off.includes('exclusive'),
 }).then((h) => {
@@ -524,13 +668,13 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
   });
 
   // The mutex's own job: two runs taking different slots (a pack slot and the bare slot) when memory has room for one
-  // (a budget of 16.5 - 8 = 8.5 GB: a pack run's 7.5 or a bare run's 3.5, not both). Without the mutex both look at
+  // (a budget of 16.5 - 8 = 8.5 GB: a pack run's 7.5 or a bare run's 1.75, not both). Without the mutex both look at
   // the slots before either writes its lock, so both pass the memory rule.
   await test('the race for memory: a pack run and a bare run at the same moment, room for one: one starts (and its control, the mutex off: both do)', async () => {
     for (let round = 0; round < 2; round++) {
       const r = await race(tmp(), 'none', ['pack', 'bare'], 16.5);
       assert.strictEqual(holders(r), 1, `round ${round}: ${JSON.stringify(r)}`);
-      assert.match(r.find((x) => x.err).err, /memory: the headless servers and builds would reserve 11\.0 GB, over the budget of 8\.5 GB/);
+      assert.match(r.find((x) => x.err).err, /memory: the headless servers and builds would reserve 9\.3 GB, over the budget of 8\.5 GB/);
     }
     assert.strictEqual(holders(await race(tmp(), 'mutex', ['pack', 'bare'], 16.5)), 2, 'with the mutex off both should pass the memory rule');
   });
