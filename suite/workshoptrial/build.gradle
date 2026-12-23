@@ -1,0 +1,5 @@
+// Throwaway trial, never merged. It names Cantrip's own classes, which no real suite mod may do.
+dependencies {
+    implementation project(':heddle')
+    implementation project(':cantrip')
+}
