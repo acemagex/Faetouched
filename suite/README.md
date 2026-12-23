@@ -1,6 +1,6 @@
 # The Systems Suite
 
-A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and four empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
+A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and eight empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
 
 ## Mods in the Suite
 
@@ -18,6 +18,10 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Instinct](instinct/README.md) | `instinct` | `0.1.0` | Heddle | [instinct/docs/](instinct/docs/index.md) | Minds for creatures: one checked file of states says what a creature senses, decides and does, with a reason in words for every change. The mind runs without a game (`tools/instinct.js`); in the game it does nothing yet |
 | [Hand and Hearth](handandhearth/README.md) | `handandhearth` | `0.0.1` | Heddle | [handandhearth/docs/](handandhearth/docs/index.md) | Empty shell. Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. |
 | [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.0.1` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Empty shell. Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. |
+| [Anneal](anneal/README.md) | `anneal` | `0.0.1` | Heddle | [anneal/docs/](anneal/docs/index.md) | Empty shell. Smithing by colour: a heated piece worked by hand at the forge and the anvil. |
+| [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
+| [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
+| [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 
