@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip type file",
-  "description": "A Type: data/<namespace>/cantrip/type/<path>.json. A creature may have any number, and their resistances add. Needs a Cantrip tag of kind creature_type under the same ID (suite/cantrip/docs/data-formats.md).",
+  "description": "A Type: data/<namespace>/cantrip/type/<path>.json. A creature may have any number, and their resistances add. Needs a Cantrip tag of kind creature_type under the same ID (suite/cantrip/docs/data-formats-enemies.md).",
   "type": "object",
   "required": [
     "format"

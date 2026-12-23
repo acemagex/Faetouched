@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip spell file",
-  "description": "A spell: data/<namespace>/cantrip/spell/<path>.json. Its tags, damage types, level, base stats, recharge profile and the tree of pieces that is its cast (suite/cantrip/docs/data-formats.md).",
+  "description": "A spell: data/<namespace>/cantrip/spell/<path>.json. Its tags, damage types, level, base stats, recharge profile and the tree of pieces that is its cast (suite/cantrip/docs/data-formats-spells.md).",
   "type": "object",
   "required": [
     "format",

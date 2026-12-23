@@ -1,6 +1,6 @@
 ---
 title: Magic (Faetouched Pack Design)
-summary: Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
+summary: Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
 kind: proposal
 status: draft
 updated: 2026-12-22
@@ -16,9 +16,9 @@ relates_to:
 
 # Magic (Faetouched Pack Design)
 
-Faetouched's pack-level magic gameplay design built over **Cantrip `0.5.0`** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
+Faetouched's pack-level magic gameplay design built over **Cantrip** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
 
-## Alignment With Built `Cantrip 0.5.0` (Staff Redesign, 2026-12-15/16)
+## Alignment With Built Cantrip (Staff Redesign, 2026-12-15/16)
 
 The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/suite-magic.md)) envisioned separate inscription, capstone enchantments, variable 2–4 sockets, and Qualia-backed statuses. The 2026-12-15/16 redesign (`B-203`, shipped in `Cantrip 0.5.0`) replaced that model cleanly:
 
@@ -33,7 +33,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
   - **Sorcery:** projectile damage, range, radius, target count, charges.
   - **Ritualism:** channel/windup time, damage, radius, charges.
   - **Enchanting:** duration, radius, damage, charges.
-- **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at `#cantrip:recharge_sites` (workstations/shrines), or via items/triggers.
+- **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at a workstation or a block of `#cantrip:recharge_sites` (the pack names none yet; shrines are meant), or via items/triggers.
 - **Unforgiving sandbox combat ethos (author call, 2026-12-10/11):**
   - **Zero-charge hard lockout:** An empty spell simply cannot cast until recharged (no weak fallback attack).
   - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Keeper Wisps and Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
@@ -57,7 +57,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 
 ## Unbuilt Pack Content Roadmap (Segments 5–7)
 
-Built Cantrip `0.5.0` covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
+Built Cantrip covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
 
 - **Segment 5 (Enemies & feel):** Real pack Kinds (`construct`, `living`, `undead`, `elemental`) with author-settled immunity profiles; per-spell Photon/vanilla VFX & audio (named in a spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md)).
 - **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; Stint stave carving + tracing station handoffs (wood-type & glyph-describer integration); glyph & break-enchantment acquisition; EMI pages.
