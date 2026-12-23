@@ -18,6 +18,9 @@ test {
     // the tests run in build/test-run, not here: they read the sources and the shipped files by these
     systemProperty 'handandhearth.sources', file('src/main/java').absolutePath
     systemProperty 'handandhearth.data', file('src/main/resources/data').absolutePath
+    // the slowest takes a quarter of a minute. A planted fault can make the engine go round for ever: that is a failure too
+    systemProperty 'junit.jupiter.execution.timeout.default', '2 m'
+    systemProperty 'junit.jupiter.execution.timeout.thread.mode.default', 'SEPARATE_THREAD'
     testLogging {
         events 'failed'
         exceptionFormat 'full'

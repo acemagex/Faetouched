@@ -24,7 +24,7 @@ const JAVA = 'handandhearth/src/main/java/dev/acemagex/handandhearth/';
 
 const MUTANTS = [
   { name: 'a condition is judged after the tick', file: JAVA + 'rules/Engine.java',
-    from: 'final long jump = Math.min(ticks - gone, nextEvent());', to: 'final long jump = Math.min(ticks - gone, nextEvent() + 1);', expect: 'EngineTest' },
+    from: 'final long jump = Math.min(ticks - gone, nextEvent());', to: 'final long jump = Math.min(ticks - gone, Math.max(nextEvent(), nextEvent() + 1));', expect: 'EngineTest' },
   { name: 'a pool drains after it is eaten from', file: JAVA + 'rules/Engine.java',
     from: 'rest[i] = Math.max(0, value[pool(i)] - pools[i].drains());', to: 'rest[i] = value[pool(i)];', expect: 'EngineTest' },
   { name: 'a dose takes a bite that does not fit', file: JAVA + 'rules/Engine.java',
@@ -129,7 +129,7 @@ const MUTANTS = [
     from: '"handandhearth.command.list.none"', to: '"handandhearth.command.list.nothing"', expect: 'LangTest' },
 ];
 
-const USAGE = `usage: node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>]
+const USAGE = `usage: node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>] [--wait <min for a build slot, 60>]
 With no option, all ${MUTANTS.length} mutants run, about 15 s each.`;
 
 function args() {
@@ -137,10 +137,11 @@ function args() {
   if (a.includes('--help') || a.includes('-h')) return { help: true };
   const opts = {};
   for (let i = 0; i < a.length; i += 2) {
-    if (a[i] !== '--only' && a[i] !== '--java') throw new Error(`handandhearth-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (a[i] !== '--only' && a[i] !== '--java' && a[i] !== '--wait') throw new Error(`handandhearth-mutants: unknown option ${a[i]}\n${USAGE}`);
     if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`handandhearth-mutants: ${a[i]} needs a value\n${USAGE}`);
     opts[a[i].slice(2)] = a[i + 1];
   }
+  if (opts.wait !== undefined && !(Number(opts.wait) >= 0)) throw new Error(`handandhearth-mutants: --wait is a number of minutes\n${USAGE}`);
   return opts;
 }
 
@@ -167,7 +168,7 @@ function main() {
   let missed = 0;
   try {
     copySuite(path.join(ROOT, 'suite'), dir);
-    const clean = withBuildSlot('handandhearth mutants', (mark) => modTests(jdk, dir, mark));
+    const clean = withBuildSlot('handandhearth mutants', (mark) => modTests(jdk, dir, mark), { wait: opts.wait });
     if (clean.status !== 0) {
       console.log(clean.out.split(/\r?\n/).slice(-40).join('\n'));
       throw new Error("handandhearth-mutants: the clean copy's tests fail; fix them first");
@@ -188,7 +189,7 @@ function main() {
       withBuildSlot('handandhearth mutants', (mark) => {
         const since = Date.now();
         while (i < chosen.length && Date.now() - since < HOLD_MS) one(chosen[i++], mark);
-      });
+      }, { wait: opts.wait });
     }
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
