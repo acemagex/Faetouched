@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * each portion's remainder tag and the {@link MergeContext}; a merger that implements only the 0.5 two-portion method
  * keeps working through its default pairwise fold.
  *
- * <p><b>A holder's duties.</b> Whatever holds a blend (a vessel, a tank, a gas cell) keeps the exact running figure
+ * <p><b>A holder's duties.</b> Whatever holds a blend (a vessel, a tank) keeps the exact running figure
  * as remainder tags beside its contents; Heddle neither reads nor saves a remainder, and only carries copies between
  * a holder and a merger. A holder must:
  * <ul>

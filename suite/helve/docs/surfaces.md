@@ -13,13 +13,26 @@ depends_on:
 
 # Helve Surfaces: Parts and Presses
 
-A **surface** is one thing to work: a bench, a plot's edge, a point in the air. It has up to 48 **parts**, each with a box to look at. Its **owner** is your code.
+A **surface** is one thing to work: a bench, a plot's edge, a point in the air. It has up to 48 **parts**, each with a box to look at. Its **owner** is your code. The client's half isn't built, so no player can work a part yet.
 
 ```java
 SurfaceId id = new SurfaceId(ResourceLocation.fromNamespaceAndPath("mymod", "bench"), pos);
 SurfaceHandle bench = HelveApi.surfaces().put(level, id, Vec3.atBottomCenterOf(pos), List.of(Part.at("tool", new Vec3(0, 1.1, 0), 0.6, 0.2)), owner);
 bench.changed(bench_part.showing(new PropModel.Item(stack)));   // something was laid down
 bench.remove();
+```
+
+The owner is a `SurfaceOwner`. Only `look` and `used` must be written:
+
+```java
+SurfaceOwner owner = new SurfaceOwner() {
+    public Look look(ServerPlayer player, String part) { return Look.words(Component.literal("Hold to work")); }
+    public Answer mayUse(Use use) {   // default: Answer.YES
+        return use.player().getMainHandItem().isEmpty() ? Answer.YES : Answer.no(Component.literal("Empty your hand first"));
+    }
+    public Hold hold(Use use) { return Hold.of(20); }   // ticks; default: Hold.NONE
+    public void used(Use use) { if (use.phase() == Use.Phase.HELD) work(use.part()); }
+};
 ```
 
 - **Surfaces are kept in memory only.** A block entity puts its own as it loads and removes it when it is removed or unloaded. A surface without a block is put and removed whenever your code likes.
