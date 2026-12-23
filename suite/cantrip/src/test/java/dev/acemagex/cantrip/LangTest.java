@@ -24,6 +24,9 @@ class LangTest {
     /** A key written out; one that ends in a point or a _ has its last part added where it is used. A system property is none. */
     private static final Pattern KEY = Pattern.compile("(getBoolean[(]|getProperty[(])?\"((?:[a-z]+[.])?cantrip[.][a-z_.0-9]+)\"");
 
+    /** Keys a pack may give words to, asked for before Cantrip writes its own. */
+    private static final Set<String> PACKS = Set.of("cantrip.pair.");
+
     @Test
     void everyTextHasItsWords() throws IOException {
         final Set<String> asked = new TreeSet<>();
@@ -38,7 +41,7 @@ class LangTest {
             models.forEach(m -> asked.add("item.cantrip." + m.getFileName().toString().replace(".json", "")));
         }
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
-        asked.removeIf(key -> words.has(key) || (key.endsWith(".") || key.endsWith("_")) && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
+        asked.removeIf(key -> PACKS.contains(key) || words.has(key) || (key.endsWith(".") || key.endsWith("_")) && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
         assertEquals(Set.of(), asked);
     }
 }
