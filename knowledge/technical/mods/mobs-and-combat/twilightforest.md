@@ -1,12 +1,15 @@
 ---
 title: The Twilight Forest
-summary: "An enchanted forest dimension; the pack uses only its fae-fitting mobs, to be spawned in the overworld by InControl."
+summary: "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - minecraft/config/twilightforest-client.toml
   - minecraft/config/twilightforest-common.toml
+  - minecraft/kubejs/client_scripts/faetouched_twilight_hidden.js
+  - minecraft/kubejs/server_scripts/faetouched_magic_trees.js
+  - minecraft/kubejs/data/twilightforest/loot_table/**
 ---
 
 # The Twilight Forest
@@ -23,7 +26,7 @@ covers:
 
 ## Role in the pack
 
-Installed only for its mobs ([0011 Fae and fantasy mobs](../../../decisions/0011-fae-and-fantasy-mobs.md), the author, 2026-10-29). [InControl](../core-and-tooling/incontrol.md) will spawn them in overworld biomes; the dimension will be disabled and the bosses go unused. Drops and EMI hiding come later (backlog B-022).
+Installed for its mobs and 12 of its biomes ([0011 Fae and fantasy mobs](../../../decisions/0011-fae-and-fantasy-mobs.md), the author, 2026-10-29). [InControl](../core-and-tooling/incontrol.md) will spawn them in overworld biomes; the dimension is closed and the bosses go unused.
 
 - **Shortlist, strong fae fit** (every ID checked in the entity dump):
   - `twilightforest:redcap`: a hostile small goblin that lights TNT; the redcap is a Border-ballad goblin.
@@ -35,13 +38,13 @@ Installed only for its mobs ([0011 Fae and fantasy mobs](../../../decisions/0011
   - `twilightforest:deer` and `twilightforest:raven`: passive wildlife.
 - **Some fit:** `twilightforest:troll`, `twilightforest:tiny_bird`, `twilightforest:boar`, `twilightforest:dwarf_rabbit` and `twilightforest:quest_ram`.
 - **Spawning outside the dimension:** their spawn checks are vanilla monster or animal rules, or a light-level check (skeleton druid, hostile wolf). Nothing ties them to the dimension, its structures or its progression lock. Redcaps, kobolds and wraiths otherwise appear only in Twilight Forest structures, so InControl is their only source in the overworld.
-- **Ways to disable the dimension** (none set yet):
-  - `disablePortalCreation = true` under `[Portal Settings]` turns portal creation off entirely (now `false`).
-  - `portalUnlockedByAdvancement` pointed at an advancement nobody gets, as a second lock (now empty, so the portal is open).
-  - Emptying the `twilightforest:portal/activator` item tag with KubeJS or a datapack, as a backup.
-  - The dimension still registers, so an operator could still teleport there.
+- **The dimension is closed** (the author, 2026-12-23): `disablePortalCreation = true` under `[Portal Settings]`, so no new portal can be made.
+  - A portal made before keeps working, both ways: the setting only stops new ones.
+  - `portalUnlockedByAdvancement` stays empty. Pointed at an advancement nobody gets, it would shut existing portals too, in both directions, and trap a survival player who is inside. An ID that doesn't exist is ignored.
+  - The dimension still registers, so an operator can still teleport there.
+- **Items with no source left are hidden in EMI** by [faetouched_twilight_hidden.js](../../../../minecraft/kubejs/client_scripts/faetouched_twilight_hidden.js). `node tools/twilight-closed.js --data <game folder>` works the list out: it takes the dimension's chests, creatures and terrain out of the recipe graph and keeps what the 12 overworld biomes, the kept mobs and recipes still give (`--why <item>` explains one, `--check` compares, `--write` updates). Run `--write` after giving a hidden item a pack source. Hidden items still exist and work, their recipes stay, and spawn eggs stay listed.
 - **Drops that only make sense in Twilight Forest**, to replace later: skeleton druids drop `twilightforest:torchberries`, trolls `twilightforest:magic_beans`, deer `twilightforest:raw_venison`, ravens `twilightforest:raven_feather`, and the death tome (`twilightforest:death_tome`, not on the shortlist) `twilightforest:magic_map_focus`. The quest ram pays out Twilight Forest items. Redcaps, kobolds, wraiths, tiny birds, boars and both wolves drop vanilla items or nothing.
-- **The four magic trees are to be disabled and hidden** (the Tree of Time, the Tree of Transformation, the Miner's Tree and the Sorting Tree; the author's call, 2026-11-19, backlog B-037): their saplings, logs, cores (`twilightforest:transformation_log_core` and the like) and wood sets, wherever they come from. Until then the pack adds them nowhere: the [tree hosts](../../../archive/proposals/tree-hosts.md) skip their Dynamic Trees species.
+- **The four magic trees are out** (the Tree of Time, the Tree of Transformation, the Miner's Tree and the Sorting Tree; the author's call, 2026-11-19): [faetouched_magic_trees.js](../../../../minecraft/kubejs/server_scripts/faetouched_magic_trees.js) removes every recipe that makes something of their woods, other mods' signs, boats, shelves and doors included; the one loot table with their saplings (`tree_cache`) lost them; their core ranges are 0, which stops a core already placed; EMI hides them. The advancement `twilightforest:arborist` can't be earned. The [tree hosts](../../../archive/proposals/tree-hosts.md) skip their Dynamic Trees species.
 
 ## Dependencies
 
@@ -52,7 +55,7 @@ Installed only for its mobs ([0011 Fae and fantasy mobs](../../../decisions/0011
 
 ## Config
 
-- [twilightforest-common.toml](../../../../minecraft/config/twilightforest-common.toml): portal settings (`disablePortalCreation`, `portalUnlockedByAdvancement`, `portalCreationPermission`, `originDimension`, `allowPortalsInOtherDimensions`); new-player settings (`newPlayersSpawnInTF` and `portalForNewPlayer`, both false); the Uncrafting Table (`disableUncrafting`, `disableUncraftingTable`, recipe and mod blacklists); magic tree core ranges; shield parrying; boss drop chests and multiplayer boss scaling. All at defaults except `disableUncraftingTable = true` (the author's call, 2026-11-17).
+- [twilightforest-common.toml](../../../../minecraft/config/twilightforest-common.toml): portal settings (`disablePortalCreation`, `portalUnlockedByAdvancement`, `portalCreationPermission`, `originDimension`, `allowPortalsInOtherDimensions`); new-player settings (`newPlayersSpawnInTF` and `portalForNewPlayer`, both false); the Uncrafting Table (`disableUncrafting`, `disableUncraftingTable`, recipe and mod blacklists); magic tree core ranges; shield parrying; boss drop chests and multiplayer boss scaling. All at defaults except `disablePortalCreation = true`, the four core ranges at 0 and `disableUncraftingTable = true` (the author's call, 2026-11-17).
 - [twilightforest-client.toml](../../../../minecraft/config/twilightforest-client.toml): client options such as cicada sounds, screen shake, trophy rotation and locked-biome toasts.
 - [AttributeFix](../../../archive/mods-legacy/attributefix.md) made a folder for it, [attributefix/twilightforest/](../../../../minecraft/config/attributefix/twilightforest/), with three attribute files (clone count, shield strength, minion count).
 
@@ -73,8 +76,8 @@ Installed only for its mobs ([0011 Fae and fantasy mobs](../../../decisions/0011
 
 ## Open questions
 
-- When the portal lock goes in (B-022 step 2). Until then the portal works with the default diamond activator.
-- EMI hiding is per item now, since the 12 Twilight biomes keep all their flora in the overworld ([B-035](../../../archive/proposals/twilight-biomes-overworld.md), done 2026-11-21), so the namespace can't be hidden whole: B-022 step 3 must leave the overworld biomes' plants and blocks visible, and B-037 hides the magic trees. How cleanly a partial hide works (items, recipes, the advancement tab) is still to see.
+- How the partial EMI hide looks in the game: untested. Recipes of hidden items may still show when looked up from an ingredient.
+- Whether to shut existing portals too (above).
 - It loads and runs with the pack: the author saw `spooky_forest` and `enchanted_forest` working in game (2026-11-18) beside Create 6.0.10, Sodium, Iris and C2ME; Distant Horizons is disabled. Open: its mobs outside the dimension, since InControl's rule files (`minecraft/config/incontrol/*.json`) are all empty (2 bytes) and no rules exist yet (B-022).
 - Twilight declares no Curios dependency (its `neoforge.mods.toml` lists only neoforge and minecraft); Curios is installed and the pack relies on it (the Beaked Mask's Curios head slot), so Twilight never runs without it.
 - Side effects of the always-registered dimension in other mods' dimension lists.

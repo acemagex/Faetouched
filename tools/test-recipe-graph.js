@@ -302,6 +302,11 @@ async function main() {
     assert.deepEqual(rep.goals.map((x) => [x.id, x.known, x.before, x.after]), [['a:p', true, true, true], ['a:q', true, true, false], ['a:unknown', false, false, false]])
   })
 
+  test('shipped sources: the crafting table is one, since every crafting recipe needs it and it is crafted itself', () => {
+    const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, 'recipe-graph-sources.json'), 'utf8'))
+    assert.ok(shipped.items.includes('minecraft:crafting_table'))
+  })
+
   const g2key = (g, n) => g.keys[n]
   let failed = 0
   for (const [name, fn] of tests) {

@@ -16,6 +16,18 @@
       "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
     },
     {
+      "id": "pack-vision",
+      "category": "vision",
+      "date": "2026-12-23",
+      "title": "Faetouched Vision",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/pack-vision.md",
+      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2026-12-23",
@@ -38,6 +50,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "dimensions",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Dimensions",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/dimensions.md",
+      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "0005-model-routing-mod",
@@ -724,18 +748,6 @@
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
-      "id": "pack-vision",
-      "category": "vision",
-      "date": "2026-12-20",
-      "title": "Faetouched Vision",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/pack-vision.md",
-      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
-    },
-    {
       "id": "candidates",
       "category": "world",
       "date": "2026-12-20",
@@ -890,18 +902,6 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/biomes-and-injectors.md",
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
-    },
-    {
-      "id": "dimensions",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Dimensions",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/dimensions.md",
-      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "fae-glades",
