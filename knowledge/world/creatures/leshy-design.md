@@ -1,6 +1,6 @@
 ---
 title: "The Leshy: Design, Locomotion & Fight"
-summary: Five-block EntityJS/GeckoLib forest guardian — stride-matched gaits, pose-adaptive hitbox, the state tree it hunts by, leap plan, and fight design.
+summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
 kind: spec
 status: active
 updated: 2026-12-22
