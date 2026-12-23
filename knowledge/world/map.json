@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 318,
-  "total_kb": 1942.8,
+  "total_kb": 1947.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -613,8 +613,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2090,
-      "kb": 2,
+      "bytes": 2290,
+      "kb": 2.2,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -628,12 +628,12 @@
     "knowledge/gameplay/diegetic-ui/library.md": {
       "id": "knowledge/gameplay/diegetic-ui/library.md",
       "title": "Helve: The Diegetic UI Library",
-      "summary": "Six small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.",
+      "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 8191,
-      "kb": 8,
+      "bytes": 10936,
+      "kb": 10.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -653,12 +653,12 @@
     "knowledge/gameplay/diegetic-ui/plain-words.md": {
       "id": "knowledge/gameplay/diegetic-ui/plain-words.md",
       "title": "Diegetic UI: Plain Words and Decisions",
-      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, what is decided, and the one question still open.",
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4276,
-      "kb": 4.2,
+      "bytes": 4447,
+      "kb": 4.3,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -676,8 +676,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 12934,
-      "kb": 12.6,
+      "bytes": 14490,
+      "kb": 14.2,
       "depth": 2,
       "covers": [],
       "depends_on": [

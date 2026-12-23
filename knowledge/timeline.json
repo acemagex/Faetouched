@@ -85,7 +85,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/library.md",
-      "summary": "Six small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first."
+      "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first."
     },
     {
       "id": "plain-words",
@@ -97,7 +97,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/plain-words.md",
-      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, what is decided, and the one question still open."
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided."
     },
     {
       "id": "staff-station",
