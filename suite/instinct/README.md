@@ -2,7 +2,7 @@
 
 How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. The design is [the pack's state tree](../../knowledge/archive/proposals/state-tree.md).
 
-**In the game** a creature whose type has a file in a data pack is driven by it: it senses, walks, faces, keeps a pace, is saved and loaded, and says why it did what it did ([docs/in-the-game.md](docs/in-the-game.md)). Clips, boxes, leaps, blows and areas are not done there yet: a file that asks for one is refused.
+**In the game** a creature whose type has a file in a data pack is driven by it: it senses, walks, faces, keeps a pace, is saved and loaded, and says why it did what it did ([docs/in-the-game.md](docs/in-the-game.md)). It strolls and hunts only in its area, runs in straight lines and shows clips and boxes. Leaps and blows are not done there yet: a file that asks for one is refused.
 
 **The mind itself** names no game class, and runs on the command line and in tests:
 
@@ -43,7 +43,8 @@ It runs the built jar (`node tools/suite.js build` first), with Heddle's beside 
 |---|---|---|
 | `dev.acemagex.instinct` | the mod's entry | NeoForge |
 | `dev.acemagex.instinct.world` | the mind's host in the game: files, facts, tasks, aspects, saving, commands, the test rows | the game, NeoForge, Heddle's `api` |
-| `dev.acemagex.instinct.api` | empty | nothing |
+| `dev.acemagex.instinct.api` | what a script or another mod may ask and tell | the game |
+| `dev.acemagex.instinct.way` | a straight way walked in thought | the JDK alone |
 | `dev.acemagex.instinct.core` | the language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
 | `dev.acemagex.instinct.core.json` | a JSON reader of its own: key order, keys written twice with their place, line and column | the JDK alone |
 | `dev.acemagex.instinct.tool` | the command line, stories and their logs, the random run, the picture | `core`, the JDK |

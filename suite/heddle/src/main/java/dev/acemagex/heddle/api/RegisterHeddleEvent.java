@@ -7,6 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
@@ -126,6 +127,15 @@ public class RegisterHeddleEvent extends Event implements IModBusEvent {
         registrar.chunkHolds(id, listener);
     }
 
+    /**
+     * What is in the stacks of one item (since 0.24.0): the named stacks an assembled item is made of, which any mod reads
+     * through {@link StackParts}. From any mod, conventionally the mod that owns the item; a second source for one item
+     * throws.
+     */
+    public void parts(final Item item, final PartSource source) {
+        registrar.parts(item, source);
+    }
+
     /** What the event hands registrations to. Implemented by Heddle. */
     public interface Registrar {
         void condition(ResourceLocation id, ConditionType type);
@@ -156,5 +166,7 @@ public class RegisterHeddleEvent extends Event implements IModBusEvent {
         void pickHandler(ResourceLocation id, PickHandler handler);
         /** Since 0.22.0. */
         void chunkHolds(ResourceLocation id, HoldListener listener);
+        /** Since 0.24.0. */
+        void parts(Item item, PartSource source);
     }
 }

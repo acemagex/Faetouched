@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "name": "Wedging",
+  "where": "bench",
+  "parts": "haftandhelm_test:head",
+  "with": "minecraft:stick",
+  "to": "tight",
+  "takes": 1,
+  "uses": 2
+}

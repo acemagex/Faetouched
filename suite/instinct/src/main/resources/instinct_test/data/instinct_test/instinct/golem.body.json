@@ -1,0 +1,30 @@
+{
+  "note": "The body of the test creature that shows how it looks: a clip no model has, a low box, and ground it finds steep.",
+  "paces": {
+    "still": 0,
+    "walk": 0.08,
+    "run": 0.2
+  },
+  "boxes": {
+    "upright": [
+      1.4,
+      2.7
+    ],
+    "low": [
+      1.4,
+      1.2
+    ]
+  },
+  "steep": {
+    "rise": 3,
+    "within": 4,
+    "level": 1,
+    "ahead": 6
+  },
+  "clips": {
+    "wave": {
+      "ticks": 12,
+      "marks": {}
+    }
+  }
+}

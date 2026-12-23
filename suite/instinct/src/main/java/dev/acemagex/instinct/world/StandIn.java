@@ -26,7 +26,9 @@ final class StandIn {
         this.channel = channel;
     }
 
+    /** A name holds 16 characters at most: a longer one fails as soon as any mod has it sent. */
     static StandIn join(final ServerLevel level, final String name, final double x, final double y, final double z) {
+        if (name.length() > 16) throw new IllegalArgumentException("a player name of over 16 characters: " + name);
         if (!TestPack.ON) throw new IllegalStateException("the server runs without -Dinstinct.test=true");
         final GameProfile who = new GameProfile(UUID.nameUUIDFromBytes(("instinct-test-" + name).getBytes(StandardCharsets.UTF_8)), name);
         final CommonListenerCookie cookie = CommonListenerCookie.createInitial(who, false);

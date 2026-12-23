@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 102,
+  "count": 103,
   "entries": [
     {
       "id": "0011-fae-and-fantasy-mobs",
@@ -14,6 +14,18 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
       "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
+    },
+    {
+      "id": "fan",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Helve's Fan and One-Player Surfaces",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/fan.md",
+      "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both."
     },
     {
       "id": "catalog-and-simulation",
@@ -337,7 +349,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/vein-by-ear.md",
-      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes."
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes."
     },
     {
       "id": "deferred-and-compat",
@@ -398,6 +410,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/guardians.md",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
+    },
+    {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -770,18 +794,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "leshy-rig-and-ik",

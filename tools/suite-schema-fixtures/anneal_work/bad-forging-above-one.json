@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "metal": "anneal:iron",
+  "blank": "anneal:blade_blank",
+  "look": "anneal:blade_blank",
+  "result": {
+    "item": "anneal:plain_blade"
+  },
+  "blows": 18,
+  "chill": 20,
+  "burn": {
+    "limit": 100,
+    "warn": 40,
+    "leaves": [
+      {
+        "item": "minecraft:iron_nugget",
+        "count": 3
+      }
+    ]
+  },
+  "crack": {
+    "limit": 4,
+    "warn": 3,
+    "leaves": [
+      {
+        "item": "minecraft:iron_nugget",
+        "count": 9
+      }
+    ]
+  },
+  "forging": {
+    "heats": 2,
+    "per_heat": 0.1,
+    "per_crack": 2,
+    "burnt": 0.4
+  },
+  "finish": {
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "qualia"
+      }
+    ],
+    "type": "qualia:set_quale_from_score",
+    "quale": "anneal:forging",
+    "carrier": "item"
+  }
+}

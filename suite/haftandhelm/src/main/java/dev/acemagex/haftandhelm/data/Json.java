@@ -64,10 +64,22 @@ final class Json {
         return e.getAsDouble();
     }
 
-    static boolean yes(final JsonElement e, final String where) {
-        if (e == null) return false;
+    static boolean yes(final JsonElement e, final String where, final boolean without) {
+        if (e == null) return without;
         if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) throw new Refusal(where + ": true or false, not " + e);
         return e.getAsBoolean();
+    }
+
+    static double within(final JsonElement e, final String where, final double least, final double most) {
+        final double n = number(e, where);
+        if (n < least || n > most) throw new Refusal(where + ": " + n + " is not from " + least + " to " + most);
+        return n;
+    }
+
+    static int whole(final JsonElement e, final String where, final int least, final int most) {
+        final double n = within(e, where, least, most);
+        if (n != Math.rint(n)) throw new Refusal(where + ": " + n + " is not a whole number");
+        return (int) n;
     }
 
     static ResourceLocation id(final JsonElement e, final String where) {

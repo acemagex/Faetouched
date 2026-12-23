@@ -57,6 +57,7 @@
     "labels": {"is": "labels", "says": "words another system may ask for"},
     "untouchable": {"is": "yesno", "says": "takes no damage"},
     "heals": {"is": "number", "says": "the share of its whole health it gets back each tick"},
-    "glow": {"is": "number", "says": "how bright it glows, 0 to 15"}
+    "glow": {"is": "number", "says": "how bright it glows, 0 to 15"},
+    "own_goals": {"is": "yesno", "says": "the creature's own goals run, as if no tree drove it: for what a script does with it"}
   }
 }
