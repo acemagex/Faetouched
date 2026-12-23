@@ -2,6 +2,10 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2026-12-22
+
+- **Outsider-safe clone ([ADR 0020](decisions/0020-public-project-for-contributors.md)):** Recorded why the project is public in the author's words. The maintainer-only hooks (`mods-guard.js`, the timeline run) now need `git config faetouched.maintainer true`; the private `game-watch` plugin left the shared settings; `LICENSE-ASSETS` names the current story folders.
+
 ## 2026-12-20
 
 - **Knowledge v2 Rollout — Waves 1–6 COMPLETE (`ADR 0018`, `ADR 0019`):**

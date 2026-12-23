@@ -56,17 +56,5 @@
     ]
   },
   "workflowKeywordTriggerEnabled": false,
-  "enabledPlugins": {
-    "game-watch@acemagex-mods": true
-  },
-  "extraKnownMarketplaces": {
-    "acemagex-mods": {
-      "source": {
-        "source": "github",
-        "repo": "acemagex/claude-mods"
-      },
-      "autoUpdate": false
-    }
-  },
   "ultracode": false
 }

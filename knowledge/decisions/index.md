@@ -3,7 +3,7 @@ title: Architectural Decisions (ADRs)
 summary: Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 # Architectural Decisions (ADRs)
@@ -30,6 +30,7 @@ Active records of what was chosen, why, alternatives rejected, and when to revis
 | [0017 Faetouched Fixes Compat Mod](0017-faetouched-fixes.md) | Pack-specific compat mixins in `fixes/` pinned to exact tested versions |
 | [0018 Knowledge v2 Bounded-Fractal Architecture](0018-knowledge-v2-fractal-architecture.md) | Bounded-fractal domain folders, 6-field frontmatter, `covers:` drift checks, `knowledge/lessons/` |
 | [0019 Equal Agent Parity and Universal PR Workflow](0019-equal-agent-parity.md) | Retire Gemini/Claude duty separation; full functional parity under one PR + CI workflow |
+| [0020 A Public Project Built for Contributors and Agents](0020-public-project-for-contributors.md) | Why the project is public; outsiders first, open by default, personal automation opt-in |
 
 ## Superseded & Retired Decisions (`knowledge/archive/decisions/`)
 
