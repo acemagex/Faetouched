@@ -1,3 +1,7 @@
 {
-  "helve.refused.changed": "It changed. Look again"
+  "helve.refused.changed": "It changed. Look again",
+  "helve.configuration.title": "Helve",
+  "helve.configuration.section.helve.client.toml": "Your settings",
+  "helve.configuration.section.helve.client.toml.title": "Your settings",
+  "helve.configuration.words": "Where the words stand"
 }

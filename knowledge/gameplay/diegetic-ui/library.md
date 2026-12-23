@@ -127,7 +127,7 @@ The author allowed this trial on 2026-12-22. One throwaway jar with two stands, 
 
 ## Build Pieces
 
-S is up to about 300 lines, M up to about 800, L more, tests included. These are estimates.
+S is up to about 300 lines, M up to about 800, L more, tests included. These are estimates. [Helve's own pages](../../../suite/helve/docs/index.md) say what is built.
 
 | Piece | Where | Size | After |
 |---|---|---|---|

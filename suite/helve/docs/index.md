@@ -29,4 +29,4 @@ Working things by hand: parts that live in the world, with no menu (`helve`, pac
 
 ## Not Built Yet
 
-The client's half: nothing is drawn or picked, so no player can work a part so far.
+Sending a finished thing to a surface nearby, the narrator reading the words, a size setting for them, pages, and choosing from a fan. No mod in the suite puts a surface in the world so far.
