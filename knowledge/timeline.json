@@ -4,6 +4,18 @@
   "count": 102,
   "entries": [
     {
+      "id": "0011-fae-and-fantasy-mobs",
+      "category": "decision",
+      "date": "2026-12-23",
+      "title": "0011 Fae and Fantasy Mobs",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+      "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
+    },
+    {
       "id": "haft-and-helm",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -14,6 +26,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
+    },
+    {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "roster-and-spawns",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Mob Roster & Spawns",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/roster-and-spawns.md",
+      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
       "id": "0005-model-routing-mod",
@@ -140,12 +176,12 @@
       "category": "gameplay",
       "date": "2026-12-22",
       "title": "Enchantment Ledger",
-      "status": "draft",
+      "status": "active",
       "verdict": null,
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/enchantment-ledger.md",
-      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet."
+      "summary": "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet."
     },
     {
       "id": "testing-and-open-items",
@@ -268,6 +304,18 @@
       "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
     },
     {
+      "id": "hand-and-hearth",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand..."
+    },
+    {
       "id": "station-contract",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -278,18 +326,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
-    },
-    {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-22",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
     },
     {
       "id": "guardians",
@@ -398,18 +434,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0010-pack-visualizer.md",
       "summary": "Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data."
-    },
-    {
-      "id": "0011-fae-and-fantasy-mobs",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0011 Fae and Fantasy Mobs",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
-      "summary": "Source Faerie's mobs from curated Twilight Forest, Mowzie's Mobs, Longwings, Alex's Mobs/Caves, and Zombie Awareness; reject Feywild and Born in Chaos."
     },
     {
       "id": "0012-disabling-biomes",
@@ -676,18 +700,6 @@
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
     },
     {
-      "id": "hand-and-hearth",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand..."
-    },
-    {
       "id": "textiles",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -758,18 +770,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
-    },
-    {
-      "id": "roster-and-spawns",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Mob Roster & Spawns",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/roster-and-spawns.md",
-      "summary": "Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
       "id": "creatures-celtic-british",

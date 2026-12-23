@@ -3,6 +3,7 @@ package dev.acemagex.trellis.core.world;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -11,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A weed's type or a plant's species, by its data ID: species and types are data, blocks are not (C17), so the ID lives
- * here and is sent to every watcher, for segment 10's models by species.
+ * here and is sent to every watcher, whose game draws the block by it.
  */
 public final class TileEntity extends BlockEntity {
 
@@ -57,5 +58,13 @@ public final class TileEntity extends BlockEntity {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** The ID can arrive after the block it is drawn with: the block is then drawn again. */
+    @Override
+    public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket pkt, final HolderLookup.Provider registries) {
+        final String was = id;
+        super.onDataPacket(net, pkt, registries);
+        if (level != null && !was.equals(id)) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
     }
 }

@@ -17,10 +17,9 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Trellis's client half, a {@code @Mod} of its own for the client dist (the suite's rule 4). 0.1.0 draws the pests with
- * vanilla's models and their own textures (no new art: placeholders until segment 10's renderers and the author's own):
- * walking and burrowing pests as a silverfish, flying pests as an endermite. The tiles use vanilla textures through
- * their model files.
+ * Trellis's client half, a {@code @Mod} of its own for the client dist (the suite's rule 4). The tiles are block models,
+ * plants and weeds by their kind ({@link TileModels}). The pests are placeholders, vanilla's models with the textures made
+ * for them: walking and burrowing pests as a silverfish, flying pests as an endermite.
  */
 @Mod(value = Trellis.MOD_ID, dist = Dist.CLIENT)
 public final class TrellisClient {
@@ -30,6 +29,7 @@ public final class TrellisClient {
 
     public TrellisClient(final IEventBus modBus) {
         GardenViews.register(modBus);
+        TileModels.register(modBus);
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(TrellisRegistry.WALKING_PEST.get(),
                     c -> new PestRenderer<>(c, new SilverfishModel<>(c.bakeLayer(ModelLayers.SILVERFISH)), SILVERFISH));

@@ -42,6 +42,11 @@ final class RuleSupport {
         return DataResult.success(c);
     }
 
+    /** Whether the rule names the item as its carrier, and so reads that one stack, with the quale's definition. */
+    static boolean namesItem(final JsonObject settings) {
+        return carrier(settings).result().flatMap(c -> c).filter(c -> c == Carrier.ITEM).isPresent();
+    }
+
     /**
      * The carrier a quantity or a condition reads: the named one; else the one kind the quale lists among item, fluid
      * and entity, if it lists one; else, among the kinds it lists, the context's item, fluid, entity, the first present;
