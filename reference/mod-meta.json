@@ -11072,6 +11072,80 @@
                      }
     },
     {
+        "name":  "Immersive Portals for (Neo)Forge",
+        "mod_ids":  [
+                        "immersive_portals_core",
+                        "q_misc_util",
+                        "imm_ptl"
+                    ],
+        "version":  "6.0.7",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "both",
+        "source":  "modrinth",
+        "project_id":  "zf4Szzx2",
+        "file":  "immersive_portals-6.0.7-all.jar",
+        "description":  "See through portals and travel between dimensions seamlessly.",
+        "authors":  "qouteall, Nick1st, Other Contributors (see GitHub)",
+        "license":  "Apache-2.0",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+                                "immersive_portals"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+                       "imm_ptl.mixins.json",
+                       "imm_ptl_compat.mixins.json",
+                       "imm_ptl_fabric.mixins.json",
+                       "imm_ptl_peripheral.mixins.json",
+                       "q_misc_util.mixins.json"
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  {
+                         "slug":  "immersive-portals-neoforge",
+                         "title":  "Immersive Portals for (Neo)Forge",
+                         "summary":  "See through portals and go through them seamlessly without a loading screen.",
+                         "categories":  [
+                                            "game-mechanics",
+                                            "transportation",
+                                            "utility"
+                                        ],
+                         "client_side":  "required",
+                         "server_side":  "required",
+                         "source_url":  "https://github.com/iPortalTeam/ImmersivePortalsModForNeo",
+                         "wiki_url":  "https://qouteall.fun/immptl/wiki/"
+                     }
+    },
+    {
         "name":  "InControl",
         "mod_ids":  [
                         "incontrol"
