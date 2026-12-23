@@ -20,7 +20,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 | Mod (`id`, ver) | Role | Standalone Docs | Pack Integration Bridge |
 |---|---|---|---|
-| **Heddle** (`heddle`, `0.20.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
+| **Heddle** (`heddle`, `0.21.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
 | **Qualia** (`qualia`, `0.9.1`) | Graded item/fluid/entity traits (4 shapes), carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
 | **Knack** (`knack`, `0.4.0`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
 | **Stint** (`stint`, `0.13.0`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
@@ -37,6 +37,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 |---|---|---|
 | [Effluvia (Phase 3a)](effluvia.md) | proposal | Planned Java gas engine (`effluvia`), per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision, open host-block gaslogging |
 | [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Planned interactive & unloaded world-process host blocks (`handandhearth`), ADR 0013 MBD2 boundary, Tailor first client, hand stations |
+| [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
 | [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Planned nested-stack equipment assembly, named wear symptoms, mending bench, cloth linings (`haftandhelm`), wear-slice-first rollout |
 | [Deferred Features, Compat Mods & Parked Work](deferred-and-compat.md) | proposal | Deferred work on the 8 built mods; Create/Dynamic Trees/AgriCraft compat mods; Woodcutting (`B-237`); parked `Instinct` (`#45`); shelved Phase 2 ideas |
 

@@ -50,6 +50,7 @@
     { "file": "rule/bad-compare-op.json", "kind": "rule", "schema": "heddle", "pointer": "#/$defs/condition", "path": "$.op", "keyword": "enum", "expect": "invalid compare operator \"==\" (must be \"=\")" },
     { "file": "rule/bad-subject-name.json", "kind": "rule", "schema": "heddle", "pointer": "#/$defs/condition", "path": "$.subject", "keyword": "pattern", "expect": "invalid subject name with uppercase and punctuation" },
     { "file": "rule/bad-fluid-is-unknown-amount-key.json", "kind": "rule", "schema": "heddle", "pointer": "#/$defs/condition", "path": "$.amount.extra", "keyword": "additionalProperties", "expect": "unknown key \"extra\" in fluid_is amount" },
+    { "file": "rule/bad-item-is-list.json", "kind": "rule", "schema": "heddle", "pointer": "#/$defs/condition", "path": "$.item", "keyword": "type", "expect": "item_is with a list of items (one ID or one #tag; join several with any)" },
     { "file": "rule/bad-curve-empty-points.json", "kind": "rule", "schema": "heddle", "pointer": "#/$defs/quantityObject", "path": "$.points", "keyword": "minItems", "expect": "curve with empty \"points\" array" },
     { "file": "rule/bad-round-zero-step.json", "kind": "rule", "schema": "heddle", "pointer": "#/$defs/quantityObject", "path": "$.step", "keyword": "exclusiveMinimum", "expect": "round with \"step\": 0 (must be > 0)" },
     { "file": "rule/bad-quale-is-no-test.json", "kind": "rule", "schema": "qualia", "path": "$", "keyword": "not", "expect": "qualia:quale_is with no test key" },
