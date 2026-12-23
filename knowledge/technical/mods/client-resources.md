@@ -1,0 +1,42 @@
+---
+title: Client Resource Warnings & Overrides
+summary: Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.
+kind: reference
+status: active
+updated: 2026-12-23
+covers:
+  - minecraft/kubejs/assets/create_power_loader/**
+  - minecraft/kubejs/assets/oilcanister/**
+  - minecraft/kubejs/assets/regions_unexplored/**
+  - minecraft/kubejs/assets/bits_n_bobs/**
+  - minecraft/kubejs/assets/struts/**
+relates_to:
+  - knowledge/technical/mods/worldgen/dtru.md
+---
+
+# Client Resource Warnings & Overrides
+
+A launch writes a warning to `minecraft/logs/latest.log` for each model, blockstate, texture or sound a mod names and doesn't ship. The pack repairs those that a small JSON file can repair, in `minecraft/kubejs/assets/<mod>/`. The files only point at resources the mods already ship: no texture is copied. The bioshroom caps have their own section in [Dynamic Trees for Regions Unexplored](worldgen/dtru.md).
+
+## Repaired
+
+| Mod | What was wrong | The pack's file |
+|---|---|---|
+| Create: Power Loader 2.0.5 | The andesite and brass chunk loaders' item models name the textures `axis` and `axis_top` without Create's namespace, so the shaft shows the missing texture. | `models/item/{andesite,brass}_chunk_loader.json`: the mod's own model with `create:block/axis` and `create:block/axis_top` |
+| Create: Gas canisters (`oilcanister`) | The small, medium and large gas canisters are registered without an item model, so they show as the missing-model cube. | `models/item/<size>_gas_canister.json`: the oil canister of the same size. A gas canister looks the same as an oil canister. |
+| Regions Unexplored 0.6.3 | It renamed `mycotoxic_moss` to `mycotoxic_nylium`. dtru's rooty soil still asks for the old block model. | `models/block/mycotoxic_moss.json`: the nylium model |
+| Create Bits 'n' Bobs 2.3.5 | Its chain pulley names the model `chain_rope_half_magnet`, which isn't in the jar. The renderer stores it and draws `chain_pulley_magnet_chain_half` instead, so nothing looks wrong. | `models/block/chain_pulley/chain_rope_half_magnet.json`: that same model |
+| Struts 1.3.1 | The helper block `girder_strut_structure` has no blockstate (two warnings). It is invisible, so nothing looks wrong. | `blockstates/girder_strut_structure.json`, and an empty model with only a particle texture |
+
+## Harmless, left alone
+
+| Warning | Why |
+|---|---|
+| `heddle:test_workpiece` has no blockstate | Heddle's test block: registered only with its test switch on, invisible, and drawn as a body by the carving test. A blockstate belongs in Heddle's own jar. |
+| `Missing sound for event: supplementaries:entity.plunderer.cannon_use` | Supplementaries 4.1.7 registers the sound and never plays it. |
+| `Missing sound for event` for `minecraft:item.goat_horn.play` and `minecraft:entity.goat.screaming.horn_break` | Vanilla registers both without a sound. |
+| `Invalid path in pack: longwings:.../hummingbird _clearwing.png` | A stray copy with a space in its name. The right file, `hummingbird_clearwing.png`, is beside it. |
+
+## When one of these mods is updated
+
+Look in the new jar for the file the pack supplies (`node tools/jar.js list <mod> <name>`; for Power Loader, read its `block/<loader>/item.json` for `"axis"`). If the mod ships it, recycle the pack's file and take its row out. For dtru, the same once its `rooty_mycotoxic_moss` blockstate names `mycotoxic_nylium`. After a launch, search `latest.log` for `Unable to load model`, `Missing textures in model`, `Exception loading blockstate` and `Missing sound`.

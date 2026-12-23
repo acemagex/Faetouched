@@ -32,7 +32,7 @@ The highest-leverage picks are **spirits of the machines** (reacting to mills, w
 | **Factory Helpers** | Brownie, fenodyree, Heinzelmännchen, minairons, iratxoak, bwbach | Small chores; minairons/iratxoak turn mischievous if idle; brownies leave if paid in clothes |
 | **Builder-Track Figures** | Laurin, Mélusine, lamiak, janas | Gardens, castles, overnight bridges, looms — non-machine sights and contracts |
 | **Ambient Life** | Ellyllon, Ghillie Dhu, moss people, asrai, selkies, merrows, arkan sonney, feeorin | Make curated biomes feel inhabited |
-| **Already Covered** | Twilight Forest redcap, kobold, troll, wraith, mist wolf; Mowzie's lantern (will-o'-the-wisp) | Avoid duplicating these roles |
+| **Already Covered** | Twilight Forest redcap, kobold, troll, wraith, mist wolf | Avoid duplicating these roles |
 
 ## Folklore Models for the Plotline Cast
 
