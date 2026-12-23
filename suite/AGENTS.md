@@ -16,7 +16,7 @@ node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java s
 ## Non-Negotiable Architecture Rules (Enforced by `tools/suite.js check`)
 
 1. **Public API boundary:** Public Java surface lives strictly under `dev.acemagex.<mod>.api`. Internal classes must never leak into `api` signatures.
-2. **Mod isolation:** No suite mod may reference another suite mod's internals — only the `api` of a library it declares (`heddle`, or `stint` where allowed). `tendon` is standalone and names no suite mod.
+2. **Mod isolation:** No suite mod may reference another suite mod's internals — only the `api` of a library it declares (`heddle`, or `stint` where allowed), or of `qualia` as an optional mod: from classes under `compat/qualia/` alone, listed under `optional` in its entry in `tools/suite.js`, declared `optional` in its `mods.toml` with a version range, compiled with `compileOnly project(':qualia')`. The mod must run without it. `tendon` is standalone and names no suite mod.
 3. **Zero pack coupling:** Never reference `faetouched:` or `faetouched_fixes` in any `suite/` class, resource, or data path. Pack content belongs in `minecraft/kubejs/data/faetouched/`.
 4. **Server safety & optional compat:** Common code (packages without `.client.`) must never reference client-only classes. Code naming an optional mod (`kubejs`, `photon`, `geckolib`, `curios`, `jade`, `emi`) must live under `compat/<mod>/` and load only behind mod-presence hooks.
 5. **Mixin targets & lang keys:** Every `@Mixin` target must exist in NeoForge's patched game classes; every translation key referenced in code must exist in `en_us.json`.
