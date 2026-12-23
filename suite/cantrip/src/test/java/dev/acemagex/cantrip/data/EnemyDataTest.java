@@ -98,15 +98,17 @@ class EnemyDataTest {
         final List<Defs.Behaviour> b = r.definitions().species().get(id("c1")).behaviours();
         assertEquals(new Defs.Behaviour(ResourceLocation.parse("cantrip:turn_aside"), TestEnv.BEHAVIOURS.get(ResourceLocation.parse("cantrip:turn_aside")), new Behaviours.Turning(360, 90),
                 100, 0, List.of(), Optional.empty(), false, Optional.empty()), b.get(0), "what is left out");
-        assertEquals(new Behaviours.Blinking(6, 3), b.get(1).read());
+        assertEquals(new Behaviours.Blinking(6, 3, Optional.empty(), 40), b.get(1).read());
         assertEquals(40, b.get(1).chance());
         assertEquals(60, b.get(1).cooldown());
         assertEquals(List.of(ResourceLocation.parse("cantrip:fire")), b.get(1).elements());
         assertTrue(b.get(1).when().isPresent() && b.get(1).show().isPresent() && b.get(1).periodic());
         final String head = GOLEM + ",'behaviours':[{'behaviour':";
         refused("\"behaviours[0]\": there is no behaviour cantrip:hops (there are cantrip:blink_away, cantrip:turn_aside, other:hops)", "species", "c1", head + "'cantrip:hops'}]}");
-        refused("unknown setting \"rnage\" (it reads least, range)", "species", "c1", head + "'cantrip:blink_away','rnage':6}]}");
+        refused("unknown setting \"rnage\" (it reads least, range, tells, tells_for)", "species", "c1", head + "'cantrip:blink_away','rnage':6}]}");
         refused("\"least\" must lie between 1.0 and 6.0", "species", "c1", head + "'cantrip:blink_away','range':6,'least':7}]}");
+        refused("\"tells\" must be a word of small letters, digits and underscores", "species", "c1", head + "'cantrip:blink_away','tells':'Jump off'}]}");
+        refused("\"tells_for\" must lie between 20.0 and 1200.0", "species", "c1", head + "'cantrip:blink_away','tells':'dodge','tells_for':5}]}");
         refused("\"arc\" must lie between 1.0 and 360.0", "species", "c1", head + "'cantrip:turn_aside','arc':0}]}");
         refused("must lie between 1 and 100", "species", "c1", head + "'cantrip:turn_aside','chance':0}]}");
         refused("element cantrip:nothing", "species", "c1", head + "'cantrip:turn_aside','elements':['cantrip:nothing']}]}");

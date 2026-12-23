@@ -151,7 +151,7 @@
           }
         ]
       },
-      "description": "How it answers what is done to it: behaviours by ID, asked in this order; the first that does something is the answer. Beside the keys here each reads its own settings (cantrip:turn_aside: arc, angle; cantrip:blink_away: range, least)."
+      "description": "How it answers what is done to it: behaviours by ID, asked in this order; the first that does something is the answer. Beside the keys here each reads its own settings (cantrip:turn_aside: arc, angle; cantrip:blink_away: range, least, tells, tells_for)."
     },
     "behaviors": {
       "$ref": "#/properties/behaviours",

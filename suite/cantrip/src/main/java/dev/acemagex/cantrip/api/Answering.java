@@ -32,6 +32,18 @@ public interface Answering {
     /** A place on the ground at or under this one where the creature's body fits, dry and in a loaded chunk. */
     Optional<Vec3> room(Vec3 at);
 
-    /** Puts the creature there at once, as an ender pearl would; false where another mod forbids it. */
+    /** Puts the creature there at once, as an ender pearl would; false where another mod forbids it, and for one that is
+     *  {@link #driven}. */
     boolean put(Vec3 at);
+
+    /** Whether another mod's mind drives the creature (an Instinct tree), which alone may move it. */
+    boolean driven();
+
+    /**
+     * Tells the mind that drives the creature a word, and takes it back after so many ticks (20 to 1200), over a save too. A
+     * mind far from every player may look at its words only twice a second.
+     *
+     * @return false for a creature that no such mind drives
+     */
+    boolean tell(String word, int ticks);
 }

@@ -38,6 +38,8 @@ final class Behaves {
      *  whom it reached. */
     private final Map<UUID, Answers.Blow> struck = new LinkedHashMap<>();
     private final Set<ResourceLocation> failed = new HashSet<>();
+    /** Who is told a word that is not taken back yet. */
+    private final Set<UUID> told = new HashSet<>();
 
     Behaves(final World world) {
         this.world = world;
@@ -51,7 +53,7 @@ final class Behaves {
     Optional<Vec3> bolt(final LivingEntity e, final SpellBolt bolt, final Vec3 way) {
         final List<Defs.Behaviour> all = of(e);
         if (all.isEmpty()) return Optional.empty();
-        final Answer a = new Answer(e, Optional.ofNullable(bolt.getOwner() instanceof LivingEntity x ? x : null), way, 0);
+        final Answer a = new Answer(this, e, Optional.ofNullable(bolt.getOwner() instanceof LivingEntity x ? x : null), way, 0);
         final List<Vec3> goes = new ArrayList<>();
         ask(e, all, bolt.elements(), b -> {
             does(b).bolt(b.read(), a).filter(v -> v.lengthSqr() > 1.0E-6).ifPresent(goes::add);
@@ -73,6 +75,7 @@ final class Behaves {
 
     /** After everything else of the tick. What an answer brings about in turn is answered in the next. */
     void tick() {
+        told.removeIf(who -> world.living(who).map(this::takenBack).orElse(true));
         if (struck.isEmpty()) return;
         final Map<UUID, Answers.Blow> now = new LinkedHashMap<>(struck);
         struck.clear();
@@ -82,7 +85,7 @@ final class Behaves {
             if (all.isEmpty()) return;
             final Optional<LivingEntity> by = world.living(s.by());
             final Vec3 way = by.map(x -> e.position().subtract(x.position())).filter(v -> v.lengthSqr() > 1.0E-6).map(Vec3::normalize).orElse(Vec3.ZERO);
-            final Answer a = new Answer(e, by, way, s.dealt());
+            final Answer a = new Answer(this, e, by, way, s.dealt());
             ask(e, all, s.elements(), b -> (b.periodic() || !s.pulse()) && does(b).struck(b.read(), a));
         });
     }
@@ -100,13 +103,43 @@ final class Behaves {
 
     void gone(final UUID who) {
         answers.gone(who);
+        told.remove(who);
+    }
+
+    /** One that comes into the level, its words with it. */
+    void arrived(final LivingEntity e) {
+        if (e.hasData(CantripEntities.TOLD.get())) told.add(e.getUUID());
+    }
+
+    private boolean tell(final LivingEntity e, final String word, final int ticks) {
+        if (!driver().drives(e)) return false;
+        driver().tell(e, word, true);
+        e.setData(CantripEntities.TOLD.get(), Told.with(e.getData(CantripEntities.TOLD.get()), word, world.level.getGameTime() + Math.clamp(ticks, 20, Told.LONGEST)));
+        told.add(e.getUUID());
+        return true;
+    }
+
+    /** Takes back every word whose time is up; whether that was the last. */
+    private boolean takenBack(final LivingEntity e) {
+        final Map<String, Long> words = e.getData(CantripEntities.TOLD.get());
+        final List<String> over = Told.over(words, world.level.getGameTime());
+        if (over.isEmpty()) return words.isEmpty();
+        over.forEach(w -> driver().tell(e, w, false));
+        final Map<String, Long> left = Told.without(words, over);
+        if (left.isEmpty()) e.removeData(CantripEntities.TOLD.get());
+        else e.setData(CantripEntities.TOLD.get(), left);
+        return left.isEmpty();
+    }
+
+    private static Driver driver() {
+        return Cantrip.worlds().driver();
     }
 
     void reread() {
         answers.clear();
     }
 
-    private record Answer(LivingEntity creature, Optional<LivingEntity> by, Vec3 way, double dealt) implements Answering {
+    private record Answer(Behaves in, LivingEntity creature, Optional<LivingEntity> by, Vec3 way, double dealt) implements Answering {
         @Override
         public ServerLevel level() {
             return (ServerLevel) creature.level();
@@ -126,7 +159,18 @@ final class Behaves {
         }
 
         @Override
+        public boolean driven() {
+            return driver().drives(creature);
+        }
+
+        @Override
+        public boolean tell(final String word, final int ticks) {
+            return in.tell(creature, word, ticks);
+        }
+
+        @Override
         public boolean put(final Vec3 at) {
+            if (driven()) return false;
             final EntityTeleportEvent e = NeoForge.EVENT_BUS.post(new EntityTeleportEvent(creature, at.x, at.y, at.z));
             if (e.isCanceled()) return false;
             creature.stopRiding();

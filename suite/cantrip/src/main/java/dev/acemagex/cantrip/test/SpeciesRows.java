@@ -9,12 +9,17 @@ import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.cast.Messages;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.world.CantripEntities;
+import dev.acemagex.cantrip.world.Driver;
 import dev.acemagex.cantrip.world.SpellBolt;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,6 +37,8 @@ final class SpeciesRows {
         rows.put("species-turn-aside", SpeciesRows::turnAside);
         rows.put("species-blink-away", SpeciesRows::blinkAway);
         rows.put("species-blink-walled", SpeciesRows::blinkWalled);
+        rows.put("species-driven-told", SpeciesRows::drivenTold);
+        rows.put("species-driven-away", SpeciesRows::drivenAway);
     }
 
     private static int presses;
@@ -100,6 +107,79 @@ final class SpeciesRows {
             m[0].invulnerableTime = 0;
             r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: the second blow did not land");
         }).then(2, () -> r.equal(was[0], m[0].position(), "where it is after a blow while it rests"));
+    }
+
+    private record Word(String word, long at) { }
+
+    /** Another mod's mind for this one creature, by its ID: it writes down what it is told and when. Everyone else is left to
+     *  whoever drove them before. */
+    private static List<Word> mind(final Row r, final Mob m) {
+        final List<Word> heard = new ArrayList<>();
+        final UUID who = m.getUUID();
+        final Driver before = Cantrip.worlds().driver();
+        Cantrip.worlds().driver(new Driver() {
+            @Override
+            public boolean drives(final Entity e) {
+                return who.equals(e.getUUID()) || before.drives(e);
+            }
+
+            @Override
+            public void tell(final Entity e, final String word, final boolean on) {
+                if (who.equals(e.getUUID())) heard.add(new Word(word + (on ? " on" : " off"), r.level.getGameTime()));
+                else before.tell(e, word, on);
+            }
+        });
+        return heard;
+    }
+
+    private static List<String> words(final List<Word> heard) {
+        return heard.stream().map(Word::word).toList();
+    }
+
+    /** Whom a mind drives nobody else moves: a blow tells it the word for its 30 ticks, and a second, which the next blink in the
+     *  file answers and which names no word, does nothing. */
+    private static void drivenTold(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[1];
+        final Vec3[] was = new Vec3[1];
+        final float[] health = new float[1];
+        final List<List<Word>> heard = new ArrayList<>();
+        r.then(2, () -> {
+            give(r, p, data("s1"));
+            m[0] = goat(r);
+            was[0] = m[0].position();
+            heard.add(mind(r, m[0]));
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            press(p);
+        }).until(() -> !whole(m[0]), "a control: the first bolt did not land").then(2, () -> {
+            r.equal(was[0], m[0].position(), "where it is after the first");
+            r.equal(List.of("dodge on"), words(heard.get(0)), "what its mind was told");
+            health[0] = m[0].getHealth();
+        }).then(12, () -> press(p)).until(() -> m[0].getHealth() < health[0], "a control: the second bolt did not land").then(2, () -> r.equal(was[0], m[0].position(), "where it is after the second"))
+                .until(() -> heard.get(0).size() > 1, "the word was never taken back").then(5, () -> {
+            r.equal(List.of("dodge on", "dodge off"), words(heard.get(0)), "what its mind was told in the end");
+            r.equal(30L, heard.get(0).get(1).at() - heard.get(0).get(0).at(), "for how many ticks");
+        });
+    }
+
+    /** One that is out of the world when its word's time comes has it taken back as it returns, out of what was saved. */
+    private static void drivenAway(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[1];
+        final CompoundTag saved = new CompoundTag();
+        final List<List<Word>> heard = new ArrayList<>();
+        r.then(2, () -> {
+            m[0] = goat(r);
+            heard.add(mind(r, m[0]));
+        }).then(2, () -> r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: the blow did not land")).then(2, () -> {
+            r.equal(List.of("dodge on"), words(heard.get(0)), "what its mind was told");
+            r.check(m[0].save(saved), "a control: it was not saved");
+            m[0].discard();
+        }).then(40, () -> {
+            r.equal(1, heard.get(0).size(), "a control: words told to one that is away");
+            r.level.addFreshEntity(r.keep(EntityType.loadEntityRecursive(saved, r.level, e -> e)));
+        }).then(4, () -> r.equal(List.of("dodge on", "dodge off"), words(heard.get(0)), "what its mind was told in the end"));
     }
 
     /** With no free place about it, it stays where it is, whole blocks and all. */

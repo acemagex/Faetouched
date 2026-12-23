@@ -65,21 +65,24 @@ public final class Behaviours {
     /**
      * @param range how far at most, in blocks
      * @param least how far at least
+     * @param tells the word a mind that drives the creature is told in place of the blink
+     * @param told  for how many ticks it is told it
      */
-    public record Blinking(double range, double least) { }
+    public record Blinking(double range, double least, Optional<String> tells, int told) { }
 
     private static final int TRIES = 16;
 
     private static final class BlinkAway implements SpeciesBehaviour<Blinking> {
         @Override
         public DataResult<Blinking> read(final JsonObject s, final PieceReadEnv env) {
-            final Builtins.In in = new Builtins.In(s, Set.of("range", "least"));
+            final Builtins.In in = new Builtins.In(s, Set.of("range", "least", "tells", "tells_for"));
             final double range = in.number("range", 2, 32).orElse(8);
-            return in.done(new Blinking(range, in.number("least", 1, range).orElse(range / 2)));
+            return in.done(new Blinking(range, in.number("least", 1, range).orElse(range / 2), in.word("tells"), in.whole("tells_for", 20, 1200).orElse(40)));
         }
 
         @Override
         public boolean struck(final Blinking s, final Answering to) {
+            if (s.tells().isPresent() && to.driven()) return to.tell(s.tells().get(), s.told());
             for (int i = 0; i < TRIES; i++) {
                 final Optional<Vec3> there = to.room(to.creature().position().add(away(to.way(), s, to.random())).add(0, 1, 0));
                 if (there.isPresent()) return to.put(there.get());
