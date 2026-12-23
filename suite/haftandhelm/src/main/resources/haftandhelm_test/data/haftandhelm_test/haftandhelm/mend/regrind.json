@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "name": "Regrinding",
+  "where": "bench",
+  "parts": [
+    "haftandhelm_test:edge"
+  ],
+  "with": [
+    "minecraft:shears",
+    "#minecraft:wool"
+  ],
+  "to": "keen",
+  "takes": 3,
+  "dulls": 2,
+  "grinds": 0.1,
+  "mark": {
+    "id": "seam",
+    "name": "a gold seam"
+  },
+  "sound": "minecraft:block.grindstone.use"
+}

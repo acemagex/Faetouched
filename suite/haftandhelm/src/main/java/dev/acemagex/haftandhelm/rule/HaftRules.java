@@ -3,7 +3,6 @@ package dev.acemagex.haftandhelm.rule;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
-import dev.acemagex.haftandhelm.data.Part;
 import dev.acemagex.haftandhelm.data.Tool;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.heddle.api.Condition;
@@ -118,10 +117,10 @@ public final class HaftRules {
     }
 
     private static boolean reached(final ItemStack stack, final Level level, final String place, final String state, final Host host) {
-        final Part part = host.toolOf(stack, level).map(t -> t.parts().get(place)).orElse(null);
-        if (part == null) return false;
-        final OptionalInt from = part.indexOf(state);
-        return from.isPresent() && part.stateAt(host.wearOf(stack).part(place).wear()) >= from.getAsInt();
+        final Tool tool = host.toolOf(stack, level).filter(t -> t.parts().containsKey(place)).orElse(null);
+        if (tool == null) return false;
+        final OptionalInt from = tool.parts().get(place).indexOf(state);
+        return from.isPresent() && host.wearOf(stack).index(tool, place) >= from.getAsInt();
     }
 
     // ---- hardness ----

@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 324,
-  "total_kb": 2024.2,
+  "doc_count": 325,
+  "total_kb": 2032,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -607,6 +607,27 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/fan.md": {
+      "id": "knowledge/gameplay/diegetic-ui/fan.md",
+      "title": "Helve's Fan and One-Player Surfaces",
+      "summary": "A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-23",
+      "bytes": 6907,
+      "kb": 6.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/helve/docs/surfaces.md"
+      ],
+      "relates_to": [
+        "suite/trellis/docs/gameplay.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/diegetic-ui/index.md": {
       "id": "knowledge/gameplay/diegetic-ui/index.md",
       "title": "Diegetic UI (Hands Instead of Menus)",
@@ -614,8 +635,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2290,
-      "kb": 2.2,
+      "bytes": 2409,
+      "kb": 2.4,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -633,8 +654,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11304,
-      "kb": 11,
+      "bytes": 11036,
+      "kb": 10.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -646,6 +667,7 @@
         "suite/trellis/docs/gameplay.md"
       ],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
         "knowledge/gameplay/diegetic-ui/plain-words.md",
         "knowledge/gameplay/diegetic-ui/staff-station.md"
       ],
@@ -1605,8 +1627,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 5611,
-      "kb": 5.5,
+      "bytes": 5526,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2333,8 +2355,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11479,
-      "kb": 11.2,
+      "bytes": 12308,
+      "kb": 12,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2648,8 +2670,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 13856,
-      "kb": 13.5,
+      "bytes": 14282,
+      "kb": 13.9,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -7377,6 +7399,7 @@
         "suite/trellis/docs/tiers-and-balance.md"
       ],
       "related_by": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
         "knowledge/gameplay/diegetic-ui/library.md"
       ]
     },
