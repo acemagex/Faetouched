@@ -301,7 +301,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-world.md",
-      "summary": "A walkable fae castle in place of the title menu. Lobby and chosen world run at the same time; the best idea gives the lobby's server a process of its own."
+      "summary": "A walkable fae castle in place of the title menu, running beside the world that loads."
     },
     {
       "id": "magic",

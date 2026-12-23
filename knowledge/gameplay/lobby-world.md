@@ -1,6 +1,6 @@
 ---
 title: The Lobby World
-summary: "A walkable fae castle in place of the title menu. Lobby and chosen world run at the same time; the best idea gives the lobby's server a process of its own."
+summary: "A walkable fae castle in place of the title menu, running beside the world that loads. Chosen: the lobby's server in a process of its own, with an off switch."
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -11,7 +11,7 @@ relates_to:
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** Three ideas for that are below, best first. None is built and the author has not chosen. What works so far is a live doorway into a save, in a throwaway trial.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. It isn't built. A live doorway into a save works in a throwaway trial; joining a second world beside the first is the next one.
 
 ## What the Author Wants
 
@@ -23,7 +23,11 @@ relates_to:
 
 2026-12-23, on a lobby that ends in a short passage while the world loads (route 6, **not wanted**): "Choosing a world should immediately load the world in tandem with the lobby continuing to run. That is the only way it is seamless. Yes the lobby will lag while the world loads, as expected, but the player should be able to look in and see the loaded chunks of the selected world, with the lobby still running, and the world running in tandem. Yes I know this is a big ask, and there are multiple approaches to tackle this problem. Get back to me with the best ideas."
 
+2026-12-23, the choice: "A is fine for the lobby, since it accomplishes the goal, and the only cost is the performance overhead of the lobby itself. We'll also allow players to switch off the custom lobby." (A is idea 1.)
+
 Also decided: options, the mod list and world creation may open their normal screens from an object in the castle. The real lobby is built after the workshop's in-world parts.
+
+**The off switch is a requirement.** With the lobby off, the game starts to the ordinary title screen; the lobby's process is never started, costs nothing and touches nothing. The game also goes to the ordinary title by itself, and says why, when the lobby can't start or memory is too short.
 
 ## The Two Problems
 
@@ -39,7 +43,7 @@ Also decided: options, the mod list and world creation may open their normal scr
 
 **Immersive Portals carries the drawing.** It lists client worlds by dimension name (`ClientWorldLoader`, line 57) and ticks and draws each one. It does not carry the connection: `withSwitchedWorld` (line 534) swaps the world and the renderer, but not the player, the connection or its registries. That part follows MultiServer. Its tables of dimensions exist once for the whole client, so they too must be kept once per session, and the lobby needs a dimension name of its own.
 
-## Idea 1: The Lobby's Server in a Process of Its Own (recommended)
+## Idea 1: The Lobby's Server in a Process of Its Own (chosen)
 
 The lobby's server starts beside the game and holds only the lobby. The game joins it like any server on the network. **The chosen world opens in the game itself, as today.** The other way round, the second process would stay for the whole session.
 
@@ -70,7 +74,7 @@ These are the times of a session's first world, measured without a lobby beside 
 - **The player already stands in the save.** They must be unhurtable and unseen by monsters, without the game's own flag for it, which would be stored in the save.
 - **Changing one's mind** stops the loaded save, which unloads configs the castle still reads (`ServerLifecycleHooks`, line 134). It needs its own handling.
 
-**Coming back:** after leaving a save there is no lobby until its server has started again. Either the player waits, or the lobby's process sleeps beside the game and keeps its memory. That is for the author to choose.
+**Coming back:** after leaving a save there is no lobby until its server has started again. Either the player waits, or the lobby's process sleeps beside the game and keeps its memory. **Open for the author**, once the trials are done.
 
 **Memory and time:** a second modded process beside the game, 3 to 5 GB (guess; a measurement of an idle small world is queued). It starts together with the game and takes about 50 s alone in our tests, so the title moment comes later than today. In play it is gone.
 
@@ -87,7 +91,7 @@ These are the times of a session's first world, measured without a lobby beside 
 
 **The smallest trial is the second join, without a door.** An ordinary test server with the full mod set stands in for the lobby, in a dimension of its own. The game joins it, opens a save beside it and holds both for a minute, with the save's player in the overworld and then in the Nether. It passes if both keep ticking, no lobby message reaches the save, the save's tables match a normal opening, and the save can be closed while the lobby lives. One hidden client and one small server: about 25 minutes of the whole computer. A second, cheap check starts a server from a player's own files. Only then comes the trial with the door.
 
-## Idea 2: The Lobby Inside the World Played Last
+## Idea 2: The Lobby Inside the World Played Last (not taken)
 
 The game opens the last world at the start, and the castle is a dimension of it. **"Continue" is then a true linked portal** on one server, with neither problem.
 
@@ -101,7 +105,7 @@ The game opens the last world at the start, and the castle is a dimension of it.
 
 **Smallest trial:** enter the castle from a copy of a save, end the game by force, and compare the save.
 
-## Idea 3: Two Servers in One Game
+## Idea 3: Two Servers in One Game (not taken)
 
 The player sees the same as in idea 1. It saves the second process: its memory, its files and its terms. **It is by far the likeliest to damage a save without a sign.** Asking "which server?" by thread does not cure it, because the worst mods never ask:
 
