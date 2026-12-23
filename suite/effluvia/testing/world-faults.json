@@ -50,7 +50,7 @@
       "from": "                .ifPresent(e -> level.gameEvent(null, e, new Vec3(x + 0.5, y + 0.5, z + 0.5)));", "to": "                .ifPresent(e -> { });" },
     { "name": "full-grown crops fed", "key": "effluvia/random-ticks", "row": "effluvia-ticks",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java",
-      "from": "\n                && crop.isValidBonemealTarget(level, pos, state)", "to": "" },
+      "from": "\n                    && crop.isValidBonemealTarget(level, pos, state)", "to": "" },
     { "name": "lava given a random tick", "key": "effluvia/random-ticks", "row": "effluvia-ticks",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java",
       "from": "!state.getFluidState().is(FluidTags.LAVA)", "to": "true" },

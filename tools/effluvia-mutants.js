@@ -8,7 +8,8 @@
 //
 //   node tools/effluvia-mutants.js [--only <part of a name>] [--java <JDK folder>]
 //
-// About 6 s a mutant, one after another, on two Gradle workers.
+// About 6 s a mutant, one after another, on two Gradle workers. A build slot is kept for a batch of them, about as long as
+// one ordinary build, and then given up: queueing for each one took minutes apiece while other sessions were building.
 
 const fs = require('fs');
 const os = require('os');
@@ -189,6 +190,9 @@ const MUTANTS = [
   { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' }
 ];
 
+/** Mutants run in one turn of a build slot. */
+const BATCH = 8;
+
 function run(suite, java) {
   const args = [':effluvia:test', '--max-workers=2', '--console=plain'];
   const opts = { cwd: suite, encoding: 'utf8', env: { ...process.env, JAVA_HOME: java }, timeout: 300000 };
@@ -215,11 +219,11 @@ function main() {
     const clean = run(suite, java);
     if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);
     console.log('ok    the clean copy passes');
-    for (const m of chosen) {
+    const judge = (m) => {
       const f = path.join(suite, m.file);
       const text = fs.readFileSync(f, 'utf8');
       const times = text.split(m.from).length - 1;
-      if (times !== 1) { bad++; console.log(`BAD   ${m.name}: its text occurs ${times} times`); continue; }
+      if (times !== 1) { bad++; console.log(`BAD   ${m.name}: its text occurs ${times} times`); return; }
       fs.writeFileSync(f, text.split(m.from).join(m.to));
       const r = run(suite, java);
       fs.writeFileSync(f, text);
@@ -228,6 +232,9 @@ function main() {
       if (!right) bad++;
       console.log(right ? `ok    ${m.name}: ${(r.out.match(/(\d+) tests completed, (\d+) failed/) || [r.out])[0]}`
         : `BAD   ${m.name}: ${r.ok ? 'no test noticed' : failed.length ? `failed in ${failed.join(', ')}` : r.out.slice(-600)}`);
+    };
+    for (let i = 0; i < chosen.length; i += BATCH) {
+      withBuildSlot('effluvia mutants', () => chosen.slice(i, i + BATCH).forEach(judge));
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
