@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/README.md
   - tools/suite.js
@@ -24,14 +24,14 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 | **Qualia** (`qualia`, `0.9.2`) | Graded item/fluid/entity traits (4 shapes), carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
 | **Knack** (`knack`, `0.4.1`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
 | **Stint** (`stint`, `0.13.1`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
-| **Cantrip** (`cantrip`, `0.5.1`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |
+| **Cantrip** (`cantrip`, `0.6.0`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |
 | **Lode** (`lode`, `0.2.3`) | Sealed face-connected ore vein worldgen & attuned dowsing rods | [suite/lode/docs](../../../suite/lode/docs/index.md) | [suite-lode.md](../../technical/suite-bridges/suite-lode.md) |
 | **Trellis** (`trellis`, `0.2.1`) | Stint-based fae gardening & crossbreeding (first mod requiring `stint`) | [suite/trellis/docs](../../../suite/trellis/docs/index.md) | [suite-trellis.md](../../technical/suite-bridges/suite-trellis.md) |
 | **Tendon** (`tendon`, `0.3.1`) | Standalone client-only procedural IK for GeckoLib creatures | [suite/tendon/docs](../../../suite/tendon/docs/index.md) | [suite-tendon.md](../../technical/suite-bridges/suite-tendon.md) |
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
-`effluvia`, `instinct`, `handandhearth`, `haftandhelm`, `anneal`, `pollard`, `nock` and `cotter` are empty, loading shells in `suite/`, `notInstalled` in `tools/suite.js`. A new mod starts with `node tools/suite-new.js` ([suite README](../../../suite/README.md), "Adding a Mod or Command").
+`effluvia`, `instinct`, `handandhearth`, `haftandhelm`, `helve`, `anneal`, `pollard`, `nock` and `cotter` are empty, loading shells in `suite/`, `notInstalled` in `tools/suite.js`. A new mod starts with `node tools/suite-new.js` ([suite README](../../../suite/README.md), "Adding a Mod or Command").
 
 | Doc | Kind | Scope |
 |---|---|---|

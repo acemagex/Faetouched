@@ -13,6 +13,8 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
+| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
+| Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
 ## Everyday, while playing
@@ -168,6 +170,19 @@ The pattern editor: a block you shape a stave in. Save, load and remove work on 
 | `/stint pattern list` | The patterns there are. | op 4 |
 | `/stint pattern remove [discard]` | Takes the editor away; `discard` throws away unsaved changes. | op 4 |
 
+## Check Instinct
+
+What a creature with a mind thinks, and what the minds cost. Full page: suite/instinct/docs/in-the-game.md.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/instinct info <creature>` | Its state and since when, what holds, what it does, and its last changes in words. Example: `/instinct info @n[type=minecraft:husk]` | op 2 |
+| `/instinct log <creature>` | Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it. | op 2 |
+| `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
+| `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
+| `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+
 ## Check Stint and Lode
 
 Stint's records and Lode's veins. The `test` branches need their test switch.
@@ -187,6 +202,15 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/lode rod [<file>]` | Lode's rod report for a vein file. | op 2 |
 | `/lode here` | The veins in the chunk you stand in. | op 2 |
 | `/lode test run\|check <key>\|rod <key>` | Runs Lode's server test rows on its test ores. | test switch: lode, op 2 |
+
+## Check Effluvia
+
+The Java gas engine being built beside the live one. Its commands need its test switch.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 
 ## Check how creatures stand
 

@@ -14,11 +14,11 @@ relates_to:
 
 # The Staff Workshop, Worked by Hand
 
-The station today is one LDLib2 screen in Cantrip 0.5.0. This design replaces it with **four blocks**. Every figure and name here is a placeholder. Whether blocks read each other is still open; the page describes the recommended answer ([plain words](plain-words.md)).
+The station today is one LDLib2 screen in Cantrip 0.5.0. This design replaces it with **four blocks**. Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
 
 ## Rulings
 
-**The direction, 2026-12-22:** the author chose "A workshop", described to them as "Every job has its own block", over one stand for everything and over a camera that flies to a bench. Gem cutting therefore has its own block. The same day they chose to **recharge at the attuning stone**, and to build the **reading stand last**.
+**The direction, 2026-12-22:** the author chose "A workshop", described to them as "Every job has its own block", over one stand for everything and over a camera that flies to a bench. Gem cutting therefore has its own block. The same day they chose to **recharge at the attuning stone**, and to build the **reading stand last**. On blocks near each other they said: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 
 **Replaced:** Q170 = A, "everything on one screen" (2026-12-16).
 
@@ -50,8 +50,9 @@ The sketch shows five objects because two of them are staff stands. **To compare
 
 ## How They Work Together
 
-- **You carry things between them by hand.** Take the staff from the stand, use it at the stone, put it back. No block sends anything to another.
-- **Blocks near each other may look, but never touch.** The stand and the cutting block can read a staff on another stand within about 4 blocks. Nothing is linked, set up or saved.
+- **You carry things between them by hand.** Take the staff from the stand, use it at the stone, put it back. This always works.
+- **One click sends a finished gem** from the cutting block to a stand nearby ([below](#sending-a-cut-gem)). Nothing moves without that click.
+- **Blocks near each other also look.** This is a reading of the ruling, not the author's words: sending needs it anyway. The stand and the cutting block can read a staff on another stand within about 4 blocks. Nothing is linked, set up or saved.
 - **Which staff is read:** the one in your main hand; else your own, if it is on a stand in reach; else the nearest. Ties always fall the same way.
 
 | You are at | With a staff on a stand nearby |
@@ -60,6 +61,23 @@ The sketch shows five objects because two of them are staff stands. **To compare
 | The cutting block | The caption says which faces of that staff the cut would work on |
 
 A small mark shows over the stand being read, so nobody has to guess which one it is. If the trial shows this is confusing, only the staff in the hand is compared, and comparing while trying a gem is lost.
+
+## Sending a Cut Gem
+
+The general rules are Helve's ([Send](library.md#sending)). In the workshop:
+
+- **What is sent:** a cut gem, from the cutting block's tray to a socket on a stand. Nothing else is a finished output yet: raw gems aren't, and the attuning stone holds nothing.
+- **Which stand comes first:** one with your own staff, else the nearest. Ties always fall the same way.
+- **Which face comes first:** an empty one whose glyph works with the gem, then any other empty one. **A face with a gem is never chosen for you.** It comes last when you step through them, and the caption names what it would replace.
+- **The gem that is replaced** goes to your inventory, then the ground, as when you set one by hand.
+
+| Refused when | The caption says |
+|---|---|
+| No stand with a staff is in reach | No arrow is shown |
+| The staff already holds that spell | "S1 is already on this staff" |
+| Every face is full | "No empty face. Left click to choose one to replace" |
+| Somebody's stint has the stand | "Somebody is working there" |
+| The stand changed since you looked | "It changed. Look again" |
 
 ## The Rule That Removes the Clutter
 
@@ -91,7 +109,7 @@ A small mark shows over the stand being read, so nobody has to guess which one i
 | Every stat, tag, and frame or wood bonus | **Stand:** the page, while looking closer | Kept |
 | Glyph: gem types, "3 of 5 cuts", unnamed cuts not found yet, pair effects | **Stand:** icons with counts in the caption; the full list on the page | Kept |
 | Glyph against the staff's own four gems | **Stand:** four small marks on the glyph's page | Kept |
-| Raw gem slot, list of cuts, take the cut gem | **Cutting block** | Kept |
+| Raw gem slot, list of cuts, take the cut gem | **Cutting block,** with a tray for the cut gem | Kept |
 | "What you wear" | **Reading stand.** The attuning stone's caption warns about a worn item with no partner | Kept |
 | Codex | **Reading stand,** and the spellbook anywhere | Kept |
 | Inventory, shift-click | The hotbar; the normal inventory key for the rest | **Dropped** |
@@ -114,9 +132,10 @@ What a glyph does *before* it is carved is read at the reading stand, and later 
 1. Set raw gems on it. The cuts the player knows for that gem appear above as ghosts, in an arc. With more than seven, the ends page through them. An empty hand on the raw gems takes them back.
 2. Look at one to read its name. A last mark reads "3 more not found yet".
 3. **The caption also says which faces it would work on,** for the staff in your hand or on a stand nearby. This matters because a cut is final.
-4. Hold click on the chosen cut for about a second. **Looking away stops it.** One raw gem is spent and the cut gem goes to the player.
+4. Hold click on the chosen cut for about a second. **Looking away stops it.** One raw gem is spent and the cut gem lies on the **tray** at the block's side.
+5. Click the gem to take it, or the arrow beside it to send it.
 
-Each player sees their own arc, since each knows different cuts. If two players finish on the last raw gem, the second is refused. With a full inventory the cut gem drops at the player's feet.
+Each player sees their own arc, since each knows different cuts. If two players finish on the last raw gem, the second is refused. The tray holds one kind of cut gem; while another lies there, a cut is refused before the hold starts, so nothing is spent.
 
 ## The Attuning Stone
 
@@ -155,7 +174,7 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 |---|---|---|
 | `Cutting`, `Codex`, `Words`, the gem rules in `StaffEdits` | `StationView` and `StationRequest`: named by block position, not menu number | The layout of `StationScreen` |
 | `attune`, as it is, and `fill`, whose message moves to the caption. Both work on a staff in the hand today | `StationSession`: lives in the open menu today, and needs a new start and end | `StationSlots` and `screen()` in `Stations`; their limits move to the sockets |
-| The stat work behind `StationView` | `StationEntity`: must be sent to players nearby, which it never is today. It becomes two, one for a staff and one for raw gems | The `COMPARE` slot and the trade request |
+| The stat work behind `StationView` | `StationEntity`: must be sent to players nearby, which it never is today. It becomes two, one for a staff and one for raw gems and the tray | The `COMPARE` slot and the trade request |
 | `CodexView`, with `Pen` and `Board`, for the spellbook | `WorkstationBlock`, a public class built on LDLib2's screen type | `StationRows` tests of the layout, replaced by tests of the clicks |
 
 - **The server must learn who is looking.** Without a menu nothing tells it. The client says when it starts and stops looking at a block, and the server also ends it by distance.
@@ -180,5 +199,4 @@ Each block starts as a plain cube with one flat texture, as the test workstation
 
 ## Not Decided Here
 
-- **Waiting for the author,** in [plain words](plain-words.md): whether blocks read each other.
 - **Left for later:** spell names, art and sound; recipes for the blocks; the gem-cutting stint; the tracing station's own design.

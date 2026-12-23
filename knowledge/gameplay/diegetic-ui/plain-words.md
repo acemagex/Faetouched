@@ -1,6 +1,6 @@
 ---
 title: "Diegetic UI: Plain Words and Decisions"
-summary: "One page for the author: the staff workshop's four blocks, how they feel, what is lost, what is decided, and the one question still open."
+summary: "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided."
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -29,7 +29,8 @@ The names are placeholders.
 
 ![Four moments in the workshop](workshop-moments.svg)
 
-- **You carry things from block to block by hand.** Nothing moves by itself.
+- **You carry things from block to block by hand, or send them with one click.** Nothing moves by itself.
+- **Sending.** A cut gem lies on the cutting block's tray. An arrow beside it points at the place it would go, which lights up: "To the stand: north face". Right click the arrow and the gem flies there. Left click to point it somewhere else.
 - **Hold a gem and look at a socket.** A ghost of the gem appears in it, with up to three short lines: the spell, whether it works with that glyph, and its main numbers. Click to set it.
 - **Look closer** with a key. The view zooms in, and a page beside the staff gives every number.
 - **Blocks close together help each other.** The cutting block tells you which faces of the staff on a nearby stand a cut would work on.
@@ -61,15 +62,8 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 - **The shared parts are a mod of their own,** called **Helve**, after the handle of an axe or hammer.
 - **You recharge a staff at the attuning stone.**
 - **The reading stand comes last.** Until then the spellbook keeps its present screen, with a page added for what you wear.
-- **A small throwaway test may be built** once the computer is free.
-
-## Still Open
-
-**Do blocks near each other work together?**
-
-- **They only look** (recommended). Two stands compare their staves, and the cutting block knows your staff.
-- **Not at all.** You compare only with the staff in your hand.
-- **They also move things.** A cut gem goes straight into the staff.
+- **A small throwaway test may be built.**
+- **One click sends a finished thing to a block nearby.** Your words: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 
 ## What Comes First
 
