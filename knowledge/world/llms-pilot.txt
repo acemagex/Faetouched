@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 326 canonical v2 docs (2048.6 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 328 canonical v2 docs (2067.8 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -27,6 +27,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 - `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 3.8 KB): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js] [used_by: 1]
+- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 3.8 KB): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 - `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 4.7 KB): Faetouched pack integration notes for Heddle (0.24.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3.5 KB): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3.4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...] [used_by: 2]
@@ -39,12 +40,12 @@
 - `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
 - `knowledge/gameplay/story/index.md` (router, 1.6 KB): The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 - `knowledge/gameplay/progression/index.md` (router, 1.5 KB): Stage gating models, exclusive contract choices (M1-M7), exploit mitigations, open multiplayer/EMI decisions, and jar-verified FTB Quests/AStages internals.
-- `knowledge/gameplay/professions/index.md` (router, 4.5 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
+- `knowledge/gameplay/professions/index.md` (router, 4.6 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
 - `knowledge/gameplay/processing/index.md` (router, 4.6 KB): Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques. [used_by: 2]
 - `knowledge/gameplay/materials/index.md` (router, 2.4 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
 - `knowledge/gameplay/index.md` (router, 3.4 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 - `knowledge/gameplay/gases/index.md` (router, 4.6 KB): Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...] [used_by: 5]
-- `knowledge/gameplay/diegetic-ui/index.md` (router, 2.5 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.
+- `knowledge/gameplay/diegetic-ui/index.md` (router, 2.7 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.
 
 ## Generated Reference Router
 - `knowledge/generated/index.md` (router, 0.9 KB): Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js and tools/testpack-list.ps1.
@@ -57,7 +58,7 @@
 - `knowledge/maintainer/index.md` (router, 2.1 KB): Maintainer-only guides for verification tools, Claude Code mods, session analytics, agents and models, Antigravity delegation, briefs, job board, and mod scouting.
 
 ## Technical Reference Routers (read index.md for leaves)
-- `knowledge/technical/suite-bridges/index.md` (router, 1.5 KB): Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.
+- `knowledge/technical/suite-bridges/index.md` (router, 1.6 KB): Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.
 - `knowledge/technical/scripting/index.md` (router, 1.4 KB): KubeJS 7 events, recipe hooks, block/GUI attachments, Create and mod hooks, Create Heat JS, and all live pack recipe types.
 - `knowledge/technical/mods/worldgen/index.md` (router, 2.3 KB): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
 - `knowledge/technical/mods/performance/index.md` (router, 1.6 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
