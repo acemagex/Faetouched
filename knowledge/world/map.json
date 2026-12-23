@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 305,
-  "total_kb": 1836,
+  "doc_count": 310,
+  "total_kb": 1875.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -651,6 +651,7 @@
       "related_by": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/processing/index.md",
+        "knowledge/gameplay/professions/golem-assessment.md",
         "knowledge/gameplay/professions/reusable-patterns.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/technical/mbd2/mbd2-machine-design.md"
@@ -773,12 +774,13 @@
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7051,
-      "kb": 6.9,
+      "updated": "2026-12-22",
+      "bytes": 7491,
+      "kb": 7.3,
       "depth": 2,
       "covers": [
         "prototypes/gases/tests/control-par.js",
+        "prototypes/gases/traces/record.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js"
       ],
       "depends_on": [
@@ -794,9 +796,9 @@
       "summary": "Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2944,
-      "kb": 2.9,
+      "updated": "2026-12-22",
+      "bytes": 3120,
+      "kb": 3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -805,6 +807,24 @@
       "related_by": [
         "knowledge/vision/pack-vision.md"
       ]
+    },
+    "knowledge/gameplay/lobby-world.md": {
+      "id": "knowledge/gameplay/lobby-world.md",
+      "title": "The Lobby World",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8887,
+      "kb": 8.7,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/ideas.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/magic.md": {
       "id": "knowledge/gameplay/magic.md",
@@ -987,15 +1007,36 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bows-by-the-bend.md": {
+      "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 5381,
+      "kb": 5.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/craft-designs.md": {
       "id": "knowledge/gameplay/professions/craft-designs.md",
       "title": "Pack Craft Designs (Suite-Backed)",
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 8210,
-      "kb": 8,
+      "updated": "2026-12-22",
+      "bytes": 8047,
+      "kb": 7.9,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1009,10 +1050,37 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/magic.md",
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
+    },
+    "knowledge/gameplay/professions/golem-assessment.md": {
+      "id": "knowledge/gameplay/professions/golem-assessment.md",
+      "title": "Golems That Repeat a Stint (Assessment)",
+      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 8098,
+      "kb": 7.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/architecture.md",
+        "suite/heddle/docs/activities.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/factories.md",
+        "knowledge/world/creatures/guardians.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/professions/index.md": {
       "id": "knowledge/gameplay/professions/index.md",
@@ -1020,9 +1088,9 @@
       "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 3886,
-      "kb": 3.8,
+      "updated": "2026-12-22",
+      "bytes": 4566,
+      "kb": 4.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1063,6 +1131,54 @@
       ],
       "used_by": [],
       "related_by": []
+    },
+    "knowledge/gameplay/professions/smithing-by-colour.md": {
+      "id": "knowledge/gameplay/professions/smithing-by-colour.md",
+      "title": "Smithing by Colour (Bloomery, Anvil, Quench, Tempering)",
+      "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 7520,
+      "kb": 7.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/vein-by-ear.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md"
+      ]
+    },
+    "knowledge/gameplay/professions/vein-by-ear.md": {
+      "id": "knowledge/gameplay/professions/vein-by-ear.md",
+      "title": "Vein by Ear (Sounding, Plug and Feather)",
+      "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-22",
+      "bytes": 6740,
+      "kb": 6.6,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/stint/docs/veins.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/technical/suite-bridges/suite-stint.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
     },
     "knowledge/gameplay/progression/contracts-and-choices.md": {
       "id": "knowledge/gameplay/progression/contracts-and-choices.md",
@@ -1299,7 +1415,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 6543,
+      "bytes": 6541,
       "kb": 6.4,
       "depth": 2,
       "covers": [
@@ -1333,7 +1449,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5431,
+      "bytes": 5432,
       "kb": 5.3,
       "depth": 2,
       "covers": [],
@@ -1350,7 +1466,8 @@
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
-        "knowledge/gameplay/professions/craft-designs.md"
+        "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
@@ -1360,7 +1477,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 5928,
+      "bytes": 5931,
       "kb": 5.8,
       "depth": 2,
       "covers": [],
@@ -1380,6 +1497,7 @@
         "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
         "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/suite-roadmap/effluvia.md",
         "knowledge/gameplay/textiles.md"
       ]
@@ -1391,8 +1509,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5643,
-      "kb": 5.5,
+      "bytes": 5908,
+      "kb": 5.8,
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -1466,7 +1584,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "bytes": 20415,
       "kb": 19.9,
       "depth": 1,
@@ -1778,11 +1896,12 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6941,
-      "kb": 6.8,
+      "bytes": 9188,
+      "kb": 9,
       "depth": 1,
       "covers": [
         "tools/task.js",
+        "tools/merge-train.js",
         "tools/verify.js",
         "tools/kubejs-lint.js",
         ".githooks/pre-commit",
@@ -2030,9 +2149,9 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8438,
-      "kb": 8.2,
+      "updated": "2026-12-22",
+      "bytes": 8221,
+      "kb": 8,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2059,7 +2178,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1212,
+      "bytes": 1195,
       "kb": 1.2,
       "depth": 2,
       "covers": [],
@@ -2263,9 +2382,9 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4240,
-      "kb": 4.1,
+      "updated": "2026-12-22",
+      "bytes": 4658,
+      "kb": 4.5,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2346,7 +2465,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4010,
+      "bytes": 4024,
       "kb": 3.9,
       "depth": 1,
       "covers": [
@@ -2465,8 +2584,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7221,
-      "kb": 7.1,
+      "bytes": 7441,
+      "kb": 7.3,
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -3040,9 +3159,9 @@
       "summary": "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4496,
-      "kb": 4.4,
+      "updated": "2026-12-22",
+      "bytes": 4267,
+      "kb": 4.2,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3233,8 +3352,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8415,
-      "kb": 8.2,
+      "bytes": 8327,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "minecraft/config/apotheosis/apothic_attributes.cfg",
@@ -4150,7 +4269,9 @@
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/metals-and-ores.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/vein-by-ear.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-tendon.md": {
       "id": "knowledge/technical/suite-bridges/suite-tendon.md",
@@ -4301,12 +4422,12 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7208,
+      "updated": "2026-12-22",
+      "bytes": 7212,
       "kb": 7,
       "depth": 2,
       "covers": [
-        "minecraft/kubejs/server_scripts/smoke_goals.js"
+        "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
       ],
       "depends_on": [
         "knowledge/decisions/0011-fae-and-fantasy-mobs.md"
@@ -4343,7 +4464,9 @@
       "used_by": [
         "knowledge/world/creatures/leshy-design.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/golem-assessment.md"
+      ]
     },
     "knowledge/world/creatures/index.md": {
       "id": "knowledge/world/creatures/index.md",
@@ -5141,7 +5264,9 @@
         "suite/heddle/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/golem-assessment.md"
+      ],
       "related_by": []
     },
     "suite/heddle/docs/architecture.md": {
@@ -6504,6 +6629,8 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
         "suite/stint/docs/carving-and-tracing.md",
         "suite/stint/docs/data-formats-targets-and-sequences.md",
         "suite/stint/docs/testing.md",
@@ -6532,6 +6659,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
         "suite/stint/docs/data-formats-carving-and-patterns.md",
         "suite/stint/docs/pattern-editor.md"
       ],
@@ -6722,6 +6850,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/professions/vein-by-ear.md",
         "suite/stint/docs/data-formats-veins-core.md",
         "suite/stint/docs/data-formats-veins-order.md"
       ],
