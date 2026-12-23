@@ -1,0 +1,11 @@
+{
+  "format": 2,
+  "start": "a",
+  "facts": {},
+  "states": {
+    "a": {
+      "says": "a",
+      "stays": true
+    }
+  }
+}

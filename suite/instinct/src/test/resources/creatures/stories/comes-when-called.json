@@ -1,0 +1,12 @@
+{
+ "tree": "../leshy.tree.json",
+ "says": "Called by command from below a ledge: it comes, climbs it, comes on, and stops when it is there.",
+ "steps": [
+  { "at": 10, "facts": { "caller": "admin", "call_gap": 20, "going": "under_way" }, "expect": "called.on" },
+  { "at": 40, "facts": { "crossing": "climb" }, "expect": "called.climb" },
+  { "at": 41, "facts": { "crossing": "none" } },
+  { "at": 88, "expect": "called.on" },
+  { "at": 120, "facts": { "going": "arrived", "call_gap": 4 }, "expect": "calm.stand" }
+ ],
+ "end": 130
+}

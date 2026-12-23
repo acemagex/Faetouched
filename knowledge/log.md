@@ -4,6 +4,11 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-22
 
+- **Far land stays off (the author's call, 2026-12-23):** Unium's `distantPreviews` is false in the pack and stays so. The far trees check (issue 46) waits until it is ever switched on.
+- **Four mod names (the author's call):** Anneal (`anneal`) for smithing, Pollard (`pollard`) for felling Dynamic Trees, Nock (`nock`) for bows and Cotter (`cotter`) for Create compatibility.
+- **Craft and station rulings (the author):** a bad smith can lose metal, not only quality; a cracked bow leaves sticks; anyone may finish half-done work at a station; the shared parts for working things by hand get a mod of their own over Heddle; the first two golem proof stages may be built once Stint is free.
+- **Sessions keep their own effort:** `model-router`'s routing is off and the agents are files in `.claude/agents/` (ADR 0021). A live check found the session and all six agents on their exact model and effort.
+- **Heddle 0.21 and both spellings:** single-block targets, and Qualia, Knack, Stint, Cantrip and Trellis read American and British keys (pull requests 99 and 109, issue 40).
 - **Staff building becomes a workshop (the author's call):** of three ways to replace the staff menu, they chose direction C, one block for each job ([design](https://github.com/acemagex/Faetouched/pull/105)). The design is being reworked for it; nothing is built.
 - **How to ask the author (their rule):** a selector menu with "other" last, one question after the other; otherwise numbered questions with lettered options. In `CLAUDE.md` and `.agents/rules/antigravity.md`.
 - **Craft designs:** pages for the vein by ear, smithing by colour and bows by the bend, and an assessment of golems, opened as pull requests 92, 93, 95 and 97 (parts of issues 51, 53, 55 and 54). Nothing built.

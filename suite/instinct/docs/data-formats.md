@@ -1,0 +1,98 @@
+---
+title: "Instinct Data Formats"
+summary: "The body file, declarations, stories and the log: what each holds, its JSON Schema, and an example the tests run."
+kind: reference
+status: active
+updated: 2026-12-22
+covers:
+  - suite/instinct/schemas/**
+---
+
+# Instinct's Files
+
+Four kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`); in a data pack that folder is `data/<namespace>/instinct/` or one within it, and stories stay out of it.
+
+| File | Schema | What |
+|---|---|---|
+| `<creature>.tree.json` | `tree.schema.json` | the creature's behaviour: [writing a creature](writing-a-creature.md) |
+| `<creature>.body.json` | `body.schema.json` | what its body offers the tree |
+| `*.declares.json` | `declarations.schema.json` | names a pack script or another mod adds |
+| a story | `story.schema.json` | a creature's test in text |
+
+## The body
+
+Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
+
+<!-- schema: instinct_body -->
+```json
+{
+  "paces": { "still": 0, "walk": 0.0453, "jog": 0.1576, "sprint": 0.3502 },
+  "boxes": { "upright": [1.9, 4.95], "all_fours": [1.9, 3.3] },
+  "clips": {
+    "gore": { "ticks": 24, "marks": { "hook": 9, "hook_end": 13 } },
+    "recover": { "ticks": 24, "marks": {} }
+  }
+}
+```
+
+## Declarations
+
+Names that neither Instinct's shelf nor Heddle has: a mod's rule types (Cantrip's `is_broken`, say), and fact types, task types and aspects a pack script adds, each of the shelf's own shape (`node tools/instinct.js shelf` shows them all). The checker reads every `*.declares.json` beside a tree, and any named with `--declares`. A name is declared once: one already on the shelf, or in another declarations file, is refused.
+
+<!-- schema: instinct_declarations -->
+```json
+{
+  "format": 1,
+  "rules": ["examplemod:is_broken"],
+  "facts": {
+    "moon_light": { "gives": "number", "unit": "light", "range": [0, 15], "nobody": 0, "settings": {}, "says": "how bright the moon is where it stands" }
+  },
+  "tasks": {
+    "howl": { "ends": true, "ticks": 40, "settings": { "loud": "number=1" }, "says": "howls once, for two seconds" }
+  }
+}
+```
+
+A fact's `gives` is `number` (with a `range`, so a random run can vary it, and a `unit`), `yesno`, `one_of` (with its `values`), `creature`, `place`, or `rule` (a Heddle rule, read as `condition` or `quantity`, as the shelf's own `rule`). A task's `ends` says whether it ends by itself, `ticks` how long it takes when that is known, `can_fail` whether a state doing it needs an `otherwise`. A setting is written as the shelf writes them: `number`, `creature|place`, `rule`, `clip`, `mark`, `word`; `?` may be left out, `=2` has a default.
+
+## Stories
+
+Facts by tick, with what is expected. Every fact begins as "nobody about" (a number at its value for nobody, else its least; no; a word's first; nobody), and stays as a step last set it. Each step:
+
+| Key | What |
+|---|---|
+| `at` | the tick |
+| `facts` | facts that change at this tick |
+| `expect` | the innermost state it must be in after the tick |
+| `holds` | what must hold after the tick, as the tree writes it; `null` for nothing |
+| `fail`, `done`, `lose` | what the world says its tasks did: `{ "cross": "its landing is gone" }`, `["play"]`, `{ "grip": "they logged out" }` |
+| `roll` | what chance gives at its next draw |
+| `settle` | a reload or a fault before the tick: a state that stays begins anew, a move goes back to `start` |
+| `save_and_load` | its land unloads and loads again before the tick |
+
+And for the whole story: `tree` (from the story's folder), `says`, `seed` (1 when left out), `end`, `most_changes`, `runs_on`. The 25 stories of the Leshy and the wisp in `src/test/resources/creatures/stories/` are examples of every kind of step.
+
+## The log
+
+`play --log <file>` writes it. One line for each change and each refusal, and enough to play the run again: the tree and the seed, then each tick's facts that changed and what the world told.
+
+```text
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 ...
+t=1 - -> calm.stand because it begins
+t=10 facts prey=player gap=25 off=2 going=under_way wall=812,71,-340
+t=10 calm.stand -> hunt.walk because has(prey (player)) and not told_calm (no) [calm.go[1]]
+t=40 hunt.sprint -> gore because gap (4.6) <= gore_range (5) and rise (0) < 1.5 and off (2) < 25 [hunt.sprint.go[1]]
+t=70 hunt.sprint refused gore: gore rests 34 more
+t=75 world {"fail":{"reach_for":"nobody in reach"}}
+t=200 end
+```
+
+(Lines from three of the trial's stories, `hunt-gore-throw`, `reload-mid-gore` and `steps-back-in-time`, shown together.)
+
+- **A change** says from, to, why (the condition, each name with its value), and which door, numbered from 1. A pick gives every score: `best of b 2, c 8`.
+- **A refusal** is written once, and again only when what refuses changes, not as its count runs down.
+- **Facts** are rounded to two decimals as they are read, so what the log shows is exactly what was decided on. A place's spaces are commas. A creature or a place named `none` is written `'none'`, so it is not read back as nobody.
+- **Replay:** `node tools/instinct.js replay <log>` plays the facts again and says whether the same lines come out; `ask <log> <state> <tick>` says why it did or did not go there. A log that holds a load does not replay: a load begins another life.
+- **Begun in mid-life:** a log of a creature in the game has a second line, `from` and what the mind held, as it is saved; a replay begins there.
+- **Size:** a hunt with every fact logged is some 65 bytes a tick; the changes alone, a line every few seconds.

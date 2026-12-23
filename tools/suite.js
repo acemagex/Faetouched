@@ -5,9 +5,12 @@
 //
 //   node tools/suite.js build [--java <path>]    build suite/<mod>/build/libs/<mod>-<version>.jar for every mod
 //   node tools/suite.js check [--java <path>]    build, then enforce the build's rules on the jars (below)
+//   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
+//                                                Every Gradle run of this tool takes one of the machine's build slots
+//                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not
 //   node tools/suite.js mutants [--java <path>]  prove the rules bite: build a copy of suite/ with one deliberate
 //                                                breach per rule (MUTANTS below) and require check to name each
-//   node tools/suite.js server [--bare] [--java <path>]
+//   node tools/suite.js server [--bare] [--wait <min>] [--java <path>]
 //                                                load the built jars on the headless dedicated server
 //                                                (tools/headless-test.js): --bare with nothing but NeoForge, the
 //                                                suite's jars and an outside mod a jar's entry allows
@@ -15,6 +18,8 @@
 //                                                Requires each mod's "<Name> <version> loaded" line in the log.
 //                                                --bare runs every jar, then Heddle alone (B-114), then each mod
 //                                                with what it requires and nothing else (B-124, B-144).
+//                                                --wait: how long each server waits for a slot and for the
+//                                                game to be closed (headless-test.js)
 //   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
@@ -92,6 +97,7 @@ const jar = require('./jar.js');
 const mixinTargets = require('./mixin-targets.js');
 const { findJdk, parseManifest } = require('./fixes.js');
 const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
+const { withBuildSlot } = require('./headless-slots.js');
 const world = require('./suite-world.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -156,6 +162,16 @@ const SUITE_MODS = [
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Helve: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'anneal', name: 'Anneal', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
@@ -849,10 +865,14 @@ function gradle(jdk, dir, args) {
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${home}`, ...args];
   const env = { ...process.env, JAVA_HOME: jdk.home };
   // A .bat needs cmd.exe; every part is quoted so paths with spaces survive (/s strips only the outer pair).
-  const r = process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: dir, stdio: 'inherit', env, windowsVerbatimArguments: true })
-    : spawnSync(wrapper, all, { cwd: dir, stdio: 'inherit', env });
+  const r = withBuildSlot(`gradle ${args.filter((a) => !a.startsWith('-')).join(' ')} in ${dir}`, (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((a) => `"${a}"`).join(' ')}"`], { cwd: dir, stdio: 'inherit', env, windowsVerbatimArguments: true })
+    : spawnSync(wrapper, [...mark, ...all], { cwd: dir, stdio: 'inherit', env }));
   if (r.status !== 0) throw Object.assign(new Error(`gradle ${args.join(' ')} failed (exit ${r.status})`), { exit: 1 });
+}
+
+function gradleCommand(opts) {
+  gradle(findJdk(), path.join(ROOT, 'suite'), ['-PsourceTree=unstamped', ...compileJarArgs(), ...opts.args]);
 }
 
 // -P<id>Jar=<path> for every optional mod a suite mod compiles against when the local jar is installed
@@ -1332,6 +1352,7 @@ function serverArgs(opts, main, jars) {
   const installed = installedJars(main).map((p) => path.basename(p)).filter((f) => f.endsWith('.jar'));
   const args = [path.join(__dirname, 'headless-test.js'), 'run', '--pack', ROOT, '--mods', path.join(main, 'minecraft', 'mods')];
   if (opts.java) args.push('--java', opts.java);
+  if (opts.wait) args.push('--wait', String(opts.wait));
   if (opts.bare) {
     args.push('--bare');
     // An outside mod a mod of this round requires by the author's allowance (B-144, a review of 7baf507e): its
@@ -1497,6 +1518,10 @@ function staves(opts) {
 
 function parseArgs(argv) {
   const opts = { command: argv[0] };
+  if (opts.command === 'gradle') {
+    if (argv.length < 2) throw new Error('usage: node tools/suite.js gradle <arguments for gradlew>');
+    return { ...opts, args: argv.slice(1) };
+  }
   const number = (text, name) => {
     if (!/^[1-9][0-9]{0,6}$/.test(text)) throw new Error(`--${name} takes a whole number from 1, not ${text}`);
     return Number(text);
@@ -1504,6 +1529,7 @@ function parseArgs(argv) {
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
     else if (argv[i] === '--bare' && opts.command === 'server') opts.bare = true;
+    else if (argv[i] === '--wait' && opts.command === 'server' && i + 1 < argv.length) opts.wait = number(argv[++i], 'wait');
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
     else if (argv[i] === '--mod' && opts.command === 'world-faults' && i + 1 < argv.length) opts.mod = argv[++i];
     else if (argv[i] === '--only' && opts.command === 'world-faults' && i + 1 < argv.length) opts.only = argv[++i];
@@ -1514,7 +1540,7 @@ function parseArgs(argv) {
     } else throw new Error(`unknown option ${argv[i]}`);
   }
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check|mutants|server [--bare]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1529,7 +1555,7 @@ function main() {
   }
   try {
     if (opts.command === 'stamp') console.log(sourceTree());
-    else ({ build: (o) => build(o), check, mutants, server, 'world-faults': worldFaults, staves, install, remove, status })[opts.command](opts);
+    else ({ build: (o) => build(o), gradle: gradleCommand, check, mutants, server, 'world-faults': worldFaults, staves, install, remove, status })[opts.command](opts);
   } catch (e) {
     console.error(`suite: ${e.message}`);
     process.exit(e.exit || 2);

@@ -1,0 +1,12 @@
+tree ../leshy.tree.json seed 1
+t=1 facts told_calm=no caller=none call_gap=999 prey=none gap=999 rise=0 off=180 clear_ahead=32 airborne=0 fell=0 depth=0 shore=none hurt_ago=999 health=1 empty_for=0 going=idle ahead=open crossing=none stage=none landed=hands wall=none held=none held_hurt=0 broken=no
+t=1 - -> calm.stand because it begins
+t=10 facts caller=admin call_gap=20 going=under_way
+t=10 calm.stand -> called.on because has(caller (admin)) and call_gap (20) > 8 and not told_calm (no) [calm.go[2]]
+t=40 facts crossing=climb
+t=40 called.on -> called.climb because crossing (climb) == 'climb' [called.go[2]]
+t=41 facts crossing=none
+t=88 called.climb -> called.on because cross done [called.climb.then[1]]
+t=120 facts call_gap=4 going=arrived
+t=120 called.on -> calm.stand because going (arrived) == 'arrived' [called.go[1]]
+t=130 end
