@@ -1,6 +1,7 @@
 package net.faetouched.fixes.fix.create;
 
 import com.google.common.collect.Table;
+import com.sun.management.HotSpotDiagnosticMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -86,9 +87,9 @@ public final class CreateItems {
         for (String line : ItemAudit.report(missing, listed)) {
             FixesMixinPlugin.LOG.error(TAG + "{}", line);
         }
-        FixesMixinPlugin.LOG.error(TAG + "{} items in the registry, thread {}, Java {}; Java options {}",
+        FixesMixinPlugin.LOG.error(TAG + "{} items in the registry, thread {}, Java {}, {}; Java options {}",
                 registry.size(), Thread.currentThread().getName(), Runtime.version(),
-                compilerOptions());
+                option("ReduceAllocationMerges"), compilerOptions());
     }
 
     private static void rescue(List<ItemAudit.Missing> missing, List<ItemAudit.Listed> listed,
@@ -184,6 +185,18 @@ public final class CreateItems {
             listed.add(new ItemAudit.Listed(key.location().toString(), key));
         }
         return listed;
+    }
+
+    /** What a Java option is really set to, whether or not the launch named it; "not in this Java" where it has none. */
+    static String option(String name) {
+        try {
+            HotSpotDiagnosticMXBean options = ManagementFactory.getPlatformMXBean(HotSpotDiagnosticMXBean.class);
+            return name + "=" + options.getVMOption(name).getValue();
+        } catch (IllegalArgumentException e) {
+            return name + " not in this Java";
+        } catch (RuntimeException | LinkageError e) {
+            return name + " not readable (" + e + ")";
+        }
     }
 
     /** The launch's -XX options, which hold every switch for the compiler and the object layout. */

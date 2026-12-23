@@ -52,6 +52,12 @@ class CreateItemsTest {
     }
 
     @Test
+    void anOptionIsReadAsItIsSet() {
+        assertEquals("MaxHeapFreeRatio=70", CreateItems.option("MaxHeapFreeRatio"));
+        assertEquals("NoSuchOption not in this Java", CreateItems.option("NoSuchOption"));
+    }
+
+    @Test
     void onlyJavasOwnSwitchesAreRecorded() {
         assertEquals(List.of("-XX:+UseCompactObjectHeaders", "-XX:-ReduceAllocationMerges"), CreateItems.compilerOptions(
                 List.of("-Xmx8G", "-XX:+UseCompactObjectHeaders", "-Dname=value", "-XX:HeapDumpPath=somewhere",

@@ -1,6 +1,7 @@
 package net.faetouched.faults;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import net.minecraft.core.MappedRegistry;
@@ -10,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -91,8 +93,8 @@ public final class FaultMod {
 
     /** A block that was asked for its item before it had one hands out air for good. */
     private static void afterRegistration(FMLCommonSetupEvent event) {
-        long wrong = BuiltInRegistries.BLOCK.stream()
-                .filter(block -> block.asItem() == Items.AIR && Item.byBlock(block) != Items.AIR).count();
-        LOG.info("fault {} on {}: blocks that hand out air instead of their item: {}", FAULT, ITEM, wrong);
+        List<Block> wrong = BuiltInRegistries.BLOCK.stream()
+                .filter(block -> block.asItem() == Items.AIR && Item.byBlock(block) != Items.AIR).toList();
+        LOG.info("fault {} on {}: blocks that hand out air instead of their item: {} {}", FAULT, ITEM, wrong.size(), wrong);
     }
 }

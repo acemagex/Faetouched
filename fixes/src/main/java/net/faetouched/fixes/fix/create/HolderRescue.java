@@ -34,10 +34,11 @@ public final class HolderRescue {
         // Before the first log line: another thread at work here may be gone after it.
         Map<Thread, StackTraceElement[]> stacks = Thread.getAllStackTraces();
         FixesMixinPlugin.LOG.error(TAG + "{} was unbound to its own holder, but the registry has it. The holder's field "
-                + "reads {} now; key hash {}, the registry's key is {}, {} entries, thread {}, Java {}; the check before "
+                + "reads {} now; key hash {}, the registry's key is {}, {} entries, thread {}, Java {}, {}; the check before "
                 + "this: {}, this entry {} its list; Java options {}", key.location(), heldNow == null ? "empty" : "filled",
                 Integer.toHexString(System.identityHashCode(key)), found.key() == key ? "the same" : "another",
-                registry.size(), Thread.currentThread().getName(), Runtime.version(), CreateItems.lastCheck(),
+                registry.size(), Thread.currentThread().getName(), Runtime.version(),
+                CreateItems.option("ReduceAllocationMerges"), CreateItems.lastCheck(),
                 CreateItems.wasListed(key) ? "on" : "not on", CreateItems.compilerOptions());
         List<String> others = others(stacks, Thread.currentThread());
         if (others.isEmpty()) {
