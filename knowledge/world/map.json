@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 322,
-  "total_kb": 1998.7,
+  "total_kb": 1999.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1602,9 +1602,9 @@
       "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 5432,
-      "kb": 5.3,
+      "updated": "2026-12-23",
+      "bytes": 5500,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1666,7 +1666,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6132,
+      "bytes": 6134,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -2073,8 +2073,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 10453,
-      "kb": 10.2,
+      "bytes": 10545,
+      "kb": 10.3,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2538,8 +2538,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 10892,
-      "kb": 10.6,
+      "bytes": 11322,
+      "kb": 11.1,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2644,8 +2644,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 9713,
-      "kb": 9.5,
+      "bytes": 10306,
+      "kb": 10.1,
       "depth": 1,
       "covers": [
         "suite/**",

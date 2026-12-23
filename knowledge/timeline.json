@@ -28,6 +28,18 @@
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
     },
     {
+      "id": "haft-and-helm",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
+    },
+    {
       "id": "pack-vision",
       "category": "vision",
       "date": "2026-12-23",
@@ -710,18 +722,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/merchant-and-delivery.md",
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
-    },
-    {
-      "id": "haft-and-helm",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
     },
     {
       "id": "textiles",
