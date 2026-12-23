@@ -710,6 +710,11 @@ public final class Battle {
         return DamageFunction.clamp(own, s().resistanceFloor(), s().ceilingFor(!creature));
     }
 
+    /** Whether a creature's Kind, Types and Species count for it: not for a player, nor for a player's summon, whatever it is. */
+    public boolean natural(final Combatant c) {
+        return !heldLikeAPlayer(c);
+    }
+
     /** A meter now: how full it is, in whole percent, and the ticks its creature is still broken. */
     public record MeterNow(int fill, int broken) { }
 
