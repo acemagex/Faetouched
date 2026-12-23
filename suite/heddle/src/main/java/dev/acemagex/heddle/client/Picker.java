@@ -191,7 +191,19 @@ final class Picker implements Picks {
         sampleStroke(partial);
     }
 
+    /**
+     * Whether the level being drawn is not the player's own (0.25.0). Immersive Portals shows another dimension by
+     * switching the client's level and drawing that world inside the player's, every stage again: a pick then would test
+     * the player's ray in the wrong world, and its answer would be the frame's last. What was found in the player's own
+     * level stands meanwhile.
+     */
+    private static boolean elsewhere() {
+        final Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.level != null && mc.level != mc.player.level();
+    }
+
     void pick(final float partial) {
+        if (elsewhere()) return;
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer player = mc.player;
         final Nearest<Target> near = new Nearest<>();
@@ -464,7 +476,7 @@ final class Picker implements Picks {
      */
     private void sampleStroke(final float partial) {
         final Stroke s = stroke;
-        if (s == null) return;
+        if (s == null || elsewhere()) return;
         final Minecraft mc = Minecraft.getInstance();
         final Optional<SceneService.Shown> scene = scenes.live().stream().filter(x -> x.id.equals(s.scene) && x.scene.target().equals(s.target)).findFirst();
         final Optional<VolumeRef> volume = scene.flatMap(x -> volume(x, s.volume));
@@ -656,7 +668,7 @@ final class Picker implements Picks {
 
     void drawOutline(final PoseStack pose, final MultiBufferSource buffers, final Vec3 cam) {
         final Target t = hovered;
-        if (t == null || outlineFailed) return;
+        if (t == null || outlineFailed || elsewhere()) return;   // not at the same place in another dimension
         final Vec3 o = t.posed.origin().subtract(cam);
         pose.translate(o.x, o.y, o.z);
         pose.mulPose(t.posed.rotation());
