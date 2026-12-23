@@ -1,0 +1,73 @@
+[
+{
+  "id": "ceiling/world-top",
+  "about": "rising gas already at the top of a 20-high world",
+  "seed": 450,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[5,20,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":[],"gas":["2 19 2 glimmermist:8","2 18 2 steam:5"]}],
+  "palette": {},
+  "actions": ["1 0 wake 2 19 2","1 0 wake 2 18 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"set":["2 18 2 glimmermist:7","2 19 2 steam:5"]},
+    {"n":7,"updates":1,"draws":6,"set":["2 18 2 minecraft:air","2 19 3 glimmermist:7"]},
+    {"n":13,"updates":1,"set":["2 19 2 steam:4"]},
+    {"n":19,"updates":2,"set":["2 19 2 steam:3","2 19 3 glimmermist:6"]},
+    {"n":25,"updates":1,"set":["2 19 2 steam:2"]},
+    {"n":31,"updates":2,"set":["2 19 2 steam:1","2 19 3 glimmermist:5"]},
+    {"n":37,"updates":1,"set":["2 19 2 minecraft:air"]},
+    {"n":43,"updates":1,"set":["2 19 3 glimmermist:4"]},
+    {"n":55,"updates":1,"set":["2 19 3 glimmermist:3"]},
+    {"n":67,"updates":1,"set":["2 19 3 glimmermist:2"]},
+    {"n":79,"updates":1,"set":["2 19 3 glimmermist:1"]},
+    {"n":91,"updates":1,"set":["2 19 3 minecraft:air"]}
+  ],
+  "end": {"ticks":91,"queued":0,"draws":6,"gas":{},"cells":[],"blocks":[]}
+},
+{
+  "id": "ceiling/nether",
+  "about": "the Nether thins rising gas from Y 120, below its top",
+  "seed": 451,
+  "reactions": false,
+  "ticks": 600,
+  "levels": [{"size":[5,130,5],"dimension":"minecraft:the_nether","ultraWarm":true,"blocks":[],"gas":["2 112 2 steam:8","2 125 2 hydrogen:8"]}],
+  "palette": {},
+  "actions": ["1 0 wake 2 112 2","1 0 wake 2 125 2"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"draws":1,"set":["2 112 2 minecraft:air","2 113 2 steam:8","2 125 2 hydrogen:7"]},
+    {"n":4,"updates":1,"set":["2 125 2 hydrogen:6"]},
+    {"n":7,"updates":2,"draws":1,"set":["2 113 2 minecraft:air","2 114 2 steam:8","2 125 2 hydrogen:5"]},
+    {"n":10,"updates":1,"set":["2 125 2 hydrogen:4"]},
+    {"n":13,"updates":2,"draws":1,"set":["2 114 2 minecraft:air","2 115 2 steam:8","2 125 2 hydrogen:3"]},
+    {"n":16,"updates":1,"set":["2 125 2 hydrogen:2"]},
+    {"n":19,"updates":2,"draws":1,"set":["2 115 2 minecraft:air","2 116 2 steam:8","2 125 2 hydrogen:1"]},
+    {"n":22,"updates":1,"set":["2 125 2 minecraft:air"]},
+    {"n":25,"updates":1,"draws":1,"set":["2 116 2 minecraft:air","2 117 2 steam:8"]},
+    {"n":31,"updates":1,"draws":7,"set":["2 117 2 minecraft:air","2 118 1 steam:4","2 118 2 steam:4"]},
+    {"n":37,"updates":2,"draws":2,"set":["2 118 1 minecraft:air","2 118 2 minecraft:air","2 119 1 steam:4","2 119 2 steam:4"]},
+    {"n":43,"updates":2,"draws":8,"set":["2 119 1 minecraft:air","2 119 2 minecraft:air","2 120 1 steam:4","1 120 2 steam:2","2 120 2 steam:2"]},
+    {"n":49,"updates":3,"set":["2 120 1 steam:3","1 120 2 steam:1","2 120 2 steam:1"]},
+    {"n":55,"updates":3,"set":["2 120 1 steam:2","1 120 2 minecraft:air","2 120 2 minecraft:air"]},
+    {"n":61,"updates":1,"set":["2 120 1 steam:1"]},
+    {"n":67,"updates":1,"set":["2 120 1 minecraft:air"]}
+  ],
+  "end": {"ticks":67,"queued":0,"draws":22,"gas":{},"cells":[],"blocks":[]}
+},
+{
+  "id": "ceiling/void",
+  "about": "sinking gas on the lowest cell falls out of the world",
+  "seed": 452,
+  "reactions": false,
+  "ticks": 100,
+  "levels": [{"size":[5,6,5],"dimension":"minecraft:overworld","ultraWarm":false,"blocks":[],"gas":["2 0 2 argent:8","1 0 1 condensate:8"]}],
+  "palette": {},
+  "actions": ["1 0 wake 2 0 2","1 0 wake 1 0 1"],
+  "rules": {},
+  "record": [
+    {"n":1,"updates":2,"set":["1 0 1 minecraft:air","2 0 2 minecraft:air"]}
+  ],
+  "end": {"ticks":1,"queued":0,"draws":0,"gas":{},"cells":[],"blocks":[]}
+}
+]

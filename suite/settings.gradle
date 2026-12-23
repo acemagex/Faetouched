@@ -9,6 +9,17 @@ pluginManagement {
 
 rootProject.name = 'suite'
 
-// The suite's mods, one subproject each. To add a mod: add its ID here and to SUITE_MODS in
-// tools/suite.js, and give it a folder like heddle/ (suite/README.md, "Adding a mod").
-include 'heddle', 'qualia', 'knack', 'stint', 'cantrip', 'trellis', 'lode', 'tendon'
+// The suite's mods, one subproject and one line each. To add a mod: node tools/suite-new.js
+// (suite/README.md, "Adding a mod").
+include 'heddle'
+include 'qualia'
+include 'knack'
+include 'stint'
+include 'cantrip'
+include 'trellis'
+include 'lode'
+include 'tendon'
+include 'effluvia'
+include 'instinct'
+include 'handandhearth'
+include 'haftandhelm'

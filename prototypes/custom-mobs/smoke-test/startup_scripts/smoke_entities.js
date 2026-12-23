@@ -1,5 +1,5 @@
-// EntityJS smoke test (B-046), startup side. Moved from prototypes/custom-mobs/smoke-test/ into the pack
-// (B-073, the author's go-ahead, 2026-11-26) as the working reference for EntityJS mobs. Neither mob spawns
+// EntityJS smoke test (B-046), startup side: the working reference for EntityJS mobs, kept out of the pack
+// while Alex's Mobs is disabled (README.md says how to put it back). Neither mob spawns
 // naturally: /summon or the spawn egg only. Needs Alex's Mobs; registers nothing without it (lighter test packs).
 // Registers two entity types:
 //   kubejs:smoke_flyer   a script mob (entityjs:mob) that flies with Alex's Mobs' FlightMoveController
