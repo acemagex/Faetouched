@@ -1,5 +1,6 @@
 package dev.acemagex.helve.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.PropLine;
 import dev.acemagex.heddle.api.PropPose;
@@ -27,7 +28,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 /** The fan this player has open: where it stands, which choice they look at, and what their buttons do to it. */
 final class ClientFan {
@@ -175,7 +175,7 @@ final class ClientFan {
 
     /** The left button went down, whatever it then does: a mod may make a blow of its own of it, and a button held on a block is no new press. */
     void attack(final int action) {
-        if (action == GLFW.GLFW_PRESS && open != null && Minecraft.getInstance().screen == null) close();   // and the blow lands where it was aimed
+        if (action == InputConstants.PRESS && open != null && Minecraft.getInstance().screen == null) close();   // and the blow lands where it was aimed
     }
 
     /** Before anything else hears of a click. */
