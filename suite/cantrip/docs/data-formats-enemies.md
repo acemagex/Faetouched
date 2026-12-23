@@ -96,7 +96,7 @@ A player's summon has no Species, so it answers nothing.
 
 **The border with Instinct.** A behaviour answers what Cantrip sees done to a creature, at once, and is over within the tick. Where a creature walks, whom it hunts and what it does next are its goals' or its Instinct tree's.
 
-No behaviour moves a creature that an Instinct tree drives. `blink_away` tells the tree a word instead: `tells` (small letters, digits and underscores), for `tells_for` ticks (20 to 1200; 40), and then takes it back, over a save too. The creature does not blink: the tree reads the word in a `told` fact and does what it has for it, such as another state, a run or a clip. The fact holds for the whole of that time, so a tree should leave such a state by a time or a cooldown of its own. With no `tells` nothing happens, and the next behaviour in the list is asked.
+No behaviour moves a creature that an Instinct tree drives. `blink_away` tells the tree a word instead: `tells` (small letters, digits and underscores), for `tells_for` ticks (20 to 1200; 40), and then takes it back, over a save too. The creature does not blink: the tree reads the word in a `told` fact and does what it has for it, such as another state, a run or a clip. The fact holds for the whole of that time, so a tree should leave such a state by a time or a cooldown of its own. With no `tells` nothing happens, and the next behaviour in the list is asked. Without Instinct no creature is driven, and it blinks.
 
 A Java mod adds its own in `RegisterCantripEvent.behaviour(id, …)` ([architecture](architecture.md)).
 

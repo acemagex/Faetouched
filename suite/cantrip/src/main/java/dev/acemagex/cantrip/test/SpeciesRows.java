@@ -39,6 +39,7 @@ final class SpeciesRows {
         rows.put("species-blink-walled", SpeciesRows::blinkWalled);
         rows.put("species-driven-told", SpeciesRows::drivenTold);
         rows.put("species-driven-away", SpeciesRows::drivenAway);
+        rows.put("species-instinct", SpeciesRows::instinct);
     }
 
     private static int presses;
@@ -180,6 +181,29 @@ final class SpeciesRows {
             r.equal(1, heard.get(0).size(), "a control: words told to one that is away");
             r.level.addFreshEntity(r.keep(EntityType.loadEntityRecursive(saved, r.level, e -> e)));
         }).then(4, () -> r.equal(List.of("dodge on", "dodge off"), words(heard.get(0)), "what its mind was told in the end"));
+    }
+
+    /** With Instinct there, and its own test creatures ({@code -Dinstinct.test=true}): its cow lets nothing hurt it while it is
+     *  told "guard", which the slice's C4 tells it for 30 ticks after a blow. */
+    private static void instinct(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[1];
+        final Vec3[] was = new Vec3[1];
+        r.then(2, () -> {
+            m[0] = mob(r, EntityType.COW, 0, 5);
+            m[0].setNoAi(false);                                                         // a tree thinks in a goal of its creature's
+        }).then(4, () -> {
+            r.check(Cantrip.worlds().driver().drives(m[0]), "no tree of Instinct's drives its cow");
+            was[0] = m[0].position();
+            r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: the blow did not land");
+        }).then(4, () -> {
+            r.check(m[0].position().distanceTo(was[0]) < 3, "it was moved, from " + was[0] + " to " + m[0].position());
+            m[0].invulnerableTime = 0;
+            r.check(!m[0].hurt(r.level.damageSources().playerAttack(p), 1), "its tree was not told: a blow landed in the word's time");
+        }).then(36, () -> {
+            m[0].invulnerableTime = 0;
+            r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "the word was never taken back: no blow lands");
+        });
     }
 
     /** With no free place about it, it stays where it is, whole blocks and all. */

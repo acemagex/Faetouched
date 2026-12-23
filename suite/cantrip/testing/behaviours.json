@@ -279,6 +279,11 @@
       "name": "a-told-word-is-taken-back",
       "says": "a word told is taken back when its time is up, and as the creature returns where it was away then",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
+    },
+    {
+      "name": "instinct-drives-its-own",
+      "says": "with Instinct there, a creature that one of its trees drives is told a word through it, and is not moved",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/DriverHook.java"
     }
   ]
 }
