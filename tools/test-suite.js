@@ -1543,6 +1543,24 @@ test('check --no-build takes the jars as built, and refuses missing, stale and u
   }
 });
 
+test('the game jar for mixin targets: the merged one, else the one a CI build makes, never sources or resources', () => {
+  const { findMergedJar } = require('./mixin-targets.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-merged-'));
+  try {
+    assert.strictEqual(findMergedJar(dir), null);
+    const at = path.join(dir, 'heddle', 'build', 'moddev', 'artifacts');
+    fs.mkdirSync(at, { recursive: true });
+    for (const n of ['neoforge-21.1.265-client-extra-aka-minecraft-resources.jar', 'neoforge-21.1.265-sources.jar']) fs.writeFileSync(path.join(at, n), '');
+    assert.strictEqual(findMergedJar(dir), null);
+    fs.writeFileSync(path.join(at, 'neoforge-21.1.265.jar'), '');
+    assert.strictEqual(findMergedJar(dir), path.join(at, 'neoforge-21.1.265.jar'));
+    fs.writeFileSync(path.join(at, 'neoforge-21.1.265-merged.jar'), '');
+    assert.strictEqual(findMergedJar(dir), path.join(at, 'neoforge-21.1.265-merged.jar'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('testpack suiteJarEntry refuses a missing jar, a ref without suite/ and a stale stamp', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-pack-'));
   try {
