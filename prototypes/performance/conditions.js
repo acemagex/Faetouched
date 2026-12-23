@@ -1,6 +1,6 @@
 // How the computer stood during each part of a run, and whether that part counts.
 //   node prototypes/performance/conditions.js <run> [run ...] [--phase name] [--all]
-//   node prototypes/performance/conditions.js --gate [--busy 40] [--free 11.5]     is the computer fit for a timed run now? Looks for up to three
+//   node prototypes/performance/conditions.js --gate [--busy 40] [--free 12.5]     is the computer fit for a timed run now? Looks for up to six
 //       minutes. A run whose two halves take turns (alternate.js) may start on a busier computer: both halves see the same load.
 //   node prototypes/performance/conditions.js --pair <run a> <run b> --phase name      may these two be compared?
 // From Windows' own figures (machine.csv, each second) and the other programs' processor use (programs.csv, every ten seconds).
@@ -24,12 +24,13 @@ const ALIKE = {
 };
 
 /** Before a start: the game takes about 8.5 GB, and a start of its own must leave the limits above within reach. */
-const START = { busy: 40, freeGb: 11.5 }; // percent of the processor, GB
+const START = { busy: 40, freeGb: 12.5 }; // percent of the processor, GB (a run that began with 11.6 GB fell to 2.2)
+const PATIENCE = 6; // minutes
 
 async function gate() {
   const load = () => os.cpus().reduce((s, c) => { const all = Object.values(c.times).reduce((x, y) => x + y, 0); return [s[0] + all - c.times.idle, s[1] + all]; }, [0, 0]);
   let last = '';
-  for (const end = Date.now() + 180000; Date.now() < end;) {
+  for (const end = Date.now() + PATIENCE * 60000; Date.now() < end;) {
     const a = load();
     await new Promise((r) => setTimeout(r, 20000));
     const b = load(), busy = 100 * (b[0] - a[0]) / (b[1] - a[1]), freeGb = os.freemem() / 2 ** 30;

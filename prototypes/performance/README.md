@@ -44,6 +44,21 @@ node prototypes/performance/analyze.js --hitches "fly-a*"
 node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread server
 ```
 
+On a busy computer two separate runs differ by more than most causes do. What can be switched while the game runs is compared within one run instead: a scene with `repeat` puts the two states in the order A B B A, over and over, so both see the same load.
+
+| Scene | What takes turns |
+|---|---|
+| `ranks.txt`, `ranks-fly.txt` | the priority of Flywheel's helper threads; the first also the server thread's |
+| `ranks2.txt` | the priority of KubeJS's web server, then of C2ME's workers |
+| `flywheel.txt` | Flywheel's backend on and off |
+| `crowd.txt` | the load of sessions waiting in the queue, made by `pollers.js` |
+| `cost.txt` | the recorder itself, all of it and almost none |
+
+```bash
+node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14
+node prototypes/performance/alternate.js alt-ranks1 --a fly-low --b fly-high
+```
+
 ## What the numbers mean
 
 - **1% low** is the mean speed of the slowest hundredth of the frames, **0.1% low** of the slowest thousandth.

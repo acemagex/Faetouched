@@ -16,12 +16,13 @@ const cores = os.cpus().length;
 for (const run of argv) {
   const dir = path.join(env.work(), 'runs', run);
   const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '').split('\n').filter(Boolean).map((l) => l.split(','));
-  const phases = read('phases.csv').slice(1), i = phases.findIndex((p) => p[1] === phase);
-  if (i < 0) env.fail(`${run}: no phase ${phase}`);
-  const from = Number(phases[i][3]), to = i + 1 < phases.length ? Number(phases[i + 1][3]) : Infinity;
+  // a phase may come many times in a run (blocks that take turns): all of them count
+  const phases = read('phases.csv').slice(1);
+  const spans = phases.map((p, i) => [p[1], Number(p[3]), i + 1 < phases.length ? Number(phases[i + 1][3]) : Infinity]).filter((s) => s[0] === phase);
+  if (!spans.length) env.fail(`${run}: no phase ${phase}`);
   const sum = new Map(), times = new Set();
   for (const [t, name, share] of read('programs.csv')) {
-    if (Number(t) < from || Number(t) > to) continue;
+    if (!spans.some((s) => Number(t) >= s[1] && Number(t) < s[2])) continue;
     times.add(t);
     sum.set(name, (sum.get(name) || 0) + Number(share) * cores / 100);
   }

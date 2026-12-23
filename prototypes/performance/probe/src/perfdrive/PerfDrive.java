@@ -260,6 +260,7 @@ public class PerfDrive {
                 LOG.info("IN WORLD {}", mc.player.position());
             }
             case "cmd" -> server.execute(() -> command(server, rest));
+            case "client" -> mc.player.connection.sendCommand(rest); // as typed in the chat: a mod's client command is run here, not sent
             case "run" -> { // run <file of commands>
                 List<String> all = Files.readAllLines(Path.of(rest));
                 onServer(server, () -> {
