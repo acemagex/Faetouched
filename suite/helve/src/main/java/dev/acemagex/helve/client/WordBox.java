@@ -21,6 +21,17 @@ record WordBox(int x, int y, int wide, int high) {
         return Math.max(40, Math.min(WIDEST, screenWide / 2 - GAP - EDGE));
     }
 
+    /** How long a row may be where the words stand so far from the crosshair. */
+    static int room(final int screenWide, final int from) {
+        return Math.max(40, Math.min(WIDEST, screenWide / 2 - from - EDGE));
+    }
+
+    /** So far to one side of the crosshair, clear of what is there. */
+    static WordBox beside(final int screenWide, final int screenHigh, final int widest, final int rows, final int from, final boolean left) {
+        final WordBox b = of(screenWide, screenHigh, widest, rows);
+        return new WordBox(left ? Math.max(EDGE, screenWide / 2 - from - widest) : screenWide / 2 + from, b.y(), widest, b.high());
+    }
+
     static WordBox of(final int screenWide, final int screenHigh, final int widest, final int rows) {
         final int high = rows * ROW;
         final int y = Math.max(EDGE, Math.min(screenHigh / 2 - high / 2, screenHigh - EDGE - high));

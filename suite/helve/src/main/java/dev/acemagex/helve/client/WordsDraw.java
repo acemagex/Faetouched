@@ -32,16 +32,18 @@ final class WordsDraw {
 
     private final ClientSurfaces surfaces;
     private final Looking looking;
+    private final ClientFan fan;
 
-    WordsDraw(final ClientSurfaces surfaces, final Looking looking) {
+    WordsDraw(final ClientSurfaces surfaces, final Looking looking, final ClientFan fan) {
         this.surfaces = surfaces;
         this.looking = looking;
+        this.fan = fan;
     }
 
     /** Each line, broken where it is too long; colours and marks stay. */
-    private List<FormattedCharSequence> rows(final Font font, final int room) {
+    private static List<FormattedCharSequence> rows(final Font font, final List<Component> words, final int room) {
         final List<FormattedCharSequence> out = new ArrayList<>();
-        for (final Component line : looking.words()) out.addAll(font.split(line, room));
+        for (final Component line : words) out.addAll(font.split(line, room));
         return out;
     }
 
@@ -51,20 +53,31 @@ final class WordsDraw {
 
     void screen(final GuiGraphics g, final DeltaTracker delta) {
         final Minecraft mc = Minecraft.getInstance();
-        if (looking.surface() == null || mc.options.hideGui || mc.screen != null) return;
+        if (looking.surface() == null && !fan.isOpen() || mc.options.hideGui || mc.screen != null) return;
         final int x = g.guiWidth() / 2;
         final int y = g.guiHeight() / 2;
-        final float bar = looking.bar(delta.getGameTimeDeltaPartialTick(false));
+        final float partial = delta.getGameTimeDeltaPartialTick(false);
+        final float bar = fan.isOpen() ? fan.bar(partial) : looking.bar(partial);
+        fan.screen(g);
         if (bar >= 0) {
             g.fill(x - 16, y + 10, x + 16, y + 13, 0xA0000000);
             g.fill(x - 15, y + 11, x - 15 + Math.round(30 * bar), y + 12, WHITE);
         }
+        if (fan.isOpen()) {
+            final int from = fan.beside(g.guiHeight());
+            final List<FormattedCharSequence> rows = rows(mc.font, fan.words(), WordBox.room(g.guiWidth(), from));
+            write(g, mc.font, rows, WordBox.beside(g.guiWidth(), g.guiHeight(), widest(mc.font, rows), rows.size(), from, fan.left()));
+            return;
+        }
         if (ClientConfig.WORDS.get() != ClientConfig.Place.CROSSHAIR) return;
-        final List<FormattedCharSequence> rows = rows(mc.font, WordBox.room(g.guiWidth()));
+        final List<FormattedCharSequence> rows = rows(mc.font, looking.words(), WordBox.room(g.guiWidth()));
+        write(g, mc.font, rows, WordBox.of(g.guiWidth(), g.guiHeight(), widest(mc.font, rows), rows.size()));
+    }
+
+    private static void write(final GuiGraphics g, final Font font, final List<FormattedCharSequence> rows, final WordBox b) {
         if (rows.isEmpty()) return;
-        final WordBox b = WordBox.of(g.guiWidth(), g.guiHeight(), widest(mc.font, rows), rows.size());
         g.fill(b.x() - 3, b.y() - 2, b.x() + b.wide() + 3, b.y() + b.high(), BACKING);
-        for (int i = 0; i < rows.size(); i++) g.drawString(mc.font, rows.get(i), b.x(), b.y() + i * WordBox.ROW, WHITE);
+        for (int i = 0; i < rows.size(); i++) g.drawString(font, rows.get(i), b.x(), b.y() + i * WordBox.ROW, WHITE);
     }
 
     /** In the world, beside the part, turned to the player. Drawn along with the block entities, so a shader pack treats it as it treats a name over a creature. */
@@ -80,7 +93,7 @@ final class WordsDraw {
         });
         if (ClientConfig.WORDS.get() != ClientConfig.Place.PART) return;
         final Optional<AABB> box = surfaces.box(looking.surface(), looking.part());
-        final List<FormattedCharSequence> rows = rows(mc.font, WORLD_ROOM);
+        final List<FormattedCharSequence> rows = rows(mc.font, looking.words(), WORLD_ROOM);
         if (box.isEmpty() || rows.isEmpty() || mc.options.hideGui) return;
         final Vec3 eye = e.getCamera().getPosition();
         final Vec3 middle = box.get().getCenter();
