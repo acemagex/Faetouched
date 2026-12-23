@@ -1,6 +1,6 @@
 # Cantrip
 
-Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.5.1`, network v2, MIT).
+Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.6.0`, network v2, MIT).
 
 Players wield a four-faced carved staff combining swappable spell gems, permanent glyphs, a frame, an elemental wood, a break-effect enchantment, and worn curios against enemies with Kind/Type/Species resistances and universal break meters.
 

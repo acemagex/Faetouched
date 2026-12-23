@@ -1,5 +1,6 @@
 {
   "$comment": "Read by tools/suite-schemas.js (B-144): Cantrip's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it. The eight shipped elements and the two control groups are checked where the mod keeps them; the other kinds are checked against the vertical slice's files (suite/cantrip/src/main/resources/cantrip_slice/), and against the pack's own data once there is some. common.schema.json holds what the kinds share and is not a kind.",
+  "rules": "rules.schema.json",
   "kinds": {
     "cantrip_element": {
       "schema": "element.schema.json",
