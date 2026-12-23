@@ -1,6 +1,6 @@
 ---
 title: Vein by Ear (Sounding, Plug and Feather)
-summary: Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the memory flashes.
+summary: Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.
 kind: proposal
 status: draft
 date: 2026-12-22
@@ -14,7 +14,7 @@ relates_to:
 
 # Vein by Ear
 
-Two acts replace the memory flashes in a vein ([issue 51](https://github.com/acemagex/Faetouched/issues/51)): **sounding** finds where the spikes go, and **plug and feather** drives them in evenly. Marking, chiselling and the lit finish stay as they are. Stone is the craft read by ear; the others are read by lean, colour, bend and spin.
+Two acts take the place of the memory flashes, which are out of every vein (the author, 2026-12-23), in a vein ([issue 51](https://github.com/acemagex/Faetouched/issues/51)): **sounding** finds where the spikes go, and **plug and feather** drives them in evenly. Marking, chiselling and the lit finish stay as they are. Stone is the craft read by ear; the others are read by lean, colour, bend and spin.
 
 **Every figure and sound here is a placeholder.**
 
@@ -76,7 +76,7 @@ A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find i
 
 ## Smallest Version First
 
-Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`. The live veins keep their memory step until the author has played this one. The stone vein follows.
+Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`. The live veins have neither act until the author has played this one. The stone vein follows.
 
 ## Tests Without the Author
 
@@ -102,4 +102,3 @@ Finished sounds go under `minecraft/kubejs/assets/faetouched/sounds/vein/`: `rin
 ## Questions for the Author
 
 1. **What becomes of the separate property the memory game fed?** Default: it goes unused, and sounding, chiselling and wedges all feed Cut.
-2. **Does the memory step stay anywhere?** Default: no, once the ear version is approved; it stays in Stint for other packs.

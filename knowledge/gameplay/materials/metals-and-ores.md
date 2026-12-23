@@ -69,8 +69,8 @@ Configured via NeoForge biome modifiers under `minecraft/kubejs/data/faetouched/
 - **Dowsing rod (`faetouched_dowsing.js`, `lode/rod/tin.json`):** Placeholder shapeless recipe `faetouched:lode/dowsing_rod_tin` (`2` sticks + `1` tin ingot) crafts an attuned `lode:dowsing_rod` detecting both tin vein tiers (`range: 64`, `close: 8`, `blend: 6`).
 - **Live Ore Qualia ([Qualia](../../technical/suite-bridges/suite-qualia.md) `0.9.1`, `data/faetouched/qualia/quale/`):**
   - `richness.json` (`percentage`, default `0`, plain ore shows nothing = "ordinary"): vein-rolled `0–100%` richer than ordinary.
-  - `cut.json` (`levels`: `rough` `0`, `fair` `0.6`, `clean` `0.9`; default `rough`): how cleanly ore was extracted from waste rock. In live `stint/target/vein/deepslate_tin.json` → `tier2_chiselled.json`, `faetouched:cut` is weighted equally across **both `spikes: 1` AND `chisel: 1`** (Tier 1 stone tin carries no `cut`).
-  - `vein_memory.json` (`percentage`, default `0`): working score from the current outer-shell recall game (slated for replacement by rock sounding + plug-and-feather wedges; see [Enchanting & Mining](../enchanting-and-mining.md)).
+  - `cut.json` (`levels`: `rough` `0`, `fair` `0.6`, `clean` `0.9`; default `rough`): how cleanly ore was extracted from waste rock. In live `stint/target/vein/deepslate_tin.json` → `tier2_plain.json`, `faetouched:cut` is weighted equally across **both `spikes: 1` AND `chisel: 1`** (Tier 1 stone tin carries no `cut`).
+  - `vein_memory.json` (`percentage`, default `0`): the retired memory game's score, shown as "Recall". No vein writes it (the author, 2026-12-23) and nothing reads it; the file stays so tin already mined keeps its line. Such tin does not stack with newly mined tin.
 
 ## Placeholder Art & KubeJS 7 Traps
 

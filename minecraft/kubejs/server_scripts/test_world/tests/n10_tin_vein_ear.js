@@ -1,7 +1,7 @@
 // The deep vein by ear, the test sequence behind /vein ear (issue 51; knowledge/gameplay/professions/vein-by-ear.md), on
 // the pack's own files. Needs -Dstint.test=true and -Dheddle.test=true; without them the row says skipped. Helpers:
 // v0a_stint_vein_common.js (module V's).
-//   N10 live     a right-click on the same block still begins the live vein, memory and all (the control)
+//   N10 live     a right-click on the same block still begins the live vein (the control)
 //   N10 command  /vein ear 27 run by a stand-in: the vein stands, is marked on the test sequence, and the stand-in holds
 //                four spikes and a pickaxe
 //   N10 played   a tap on a flaw rings hollow and sets nothing; each spike on a flaw; the web chiselled; the slackest
@@ -44,12 +44,11 @@ TEST_WORLD_TESTS['N10'] = {
         e.markBlock(a, X - 6, Y, Z)
         var r = e.record(X - 6, Y, Z)
         var file = r.isPresent() ? String(r.get().targetFile()) : 'no record'
-        var memory = r.isPresent() && e.step(r.get(), 'memory') != null
         e.endAll(a)
         drop(r)
         e.level.setBlockAndUpdate(e.at(X - 6, Y, Z), e.Blocks.AIR.defaultBlockState())
-        return file == 'faetouched:vein/deepslate_tin' && memory ? true : file + ', memory step ' + memory
-      }, 'a right-click on a deepslate tin vein begins the live target, with its memory step')
+        return file == 'faetouched:vein/deepslate_tin' ? true : file
+      }, 'a right-click on a deepslate tin vein begins the live target, not the test one')
       a.setPos(X + 0.5, Y, Z + 0.5)
       var size = 0
       e.check('command', function () {
