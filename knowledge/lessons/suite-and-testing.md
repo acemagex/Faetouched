@@ -3,7 +3,7 @@ title: "Lessons: Suite Builds & Headless Testing"
 summary: "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/**
   - fixes/**
@@ -22,6 +22,8 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 
 - **JOML `1.10.5` `Quaterniond.rotationX` is buggy:** Minecraft 1.21.1's bundled JOML `1.10.5` computes a wrong rotation for `Quaterniond.rotationX(angle)` (a quarter turn became a half turn about `x+z`). Use `rotationAxis(angle, 1, 0, 0)` or `rotateX(angle)` (`Quaternionf.rotationX`, `Quaterniond.rotationY`, and `rotationZ` are unaffected). (2026-12-13)
 - **Decompiled NeoForge source path:** Untracked decompiled game+NeoForge sources live in the main checkout once built (`suite/heddle/build/moddev/artifacts/neoforge-21.1.265-sources.jar`), not inside fresh `.tasks/` worktrees until Gradle runs there. Running vanilla classes standalone also requires `fastutil` on the classpath alongside Guava and DataFixerUpper. (2026-12-08, 2026-12-13)
+- **`gradlew` run directly finds no Java 21 on the maintainer's machine:** `sh ./suite/gradlew -p suite :stint:build` stopped with "Cannot find a Java installation". `node tools/suite.js check` finds Prism's bundled one and passes it on. (2026-12-22)
+- **Set a two-block block before telling its neighbours:** `setBlock` with normal updates makes the first half remove itself, or parts the tall grass it stands in, before the second is there; restoring a cancelled placing the same way breaks the grass again. Set all blocks first, ask the place event, then notify (Stint's `WorkpiecesImpl.set`), and test over tall grass: short grass hides it. (2026-12-22)
 - **Never build or run mutants beside an active server or open game:** Running Gradle in a worktree while its `--bare` server runs breaks jar reads (`not a zip file`); running builds/mutants while the author's Minecraft client is open competes for CPU/RAM and stalls the game. Check running Java processes (`tools/game-guard.js`) and sequence builds and server runs one at a time. (2026-12-12, 2026-12-16)
 - **Source stamp & release ordering:** `suite.js`'s source stamp covers `suite/README.md` (edit it before `suite.js install` so jars stay current). Before bumping a suite mod version, check open task branches (`git show <branch>:suite/<mod>/gradle.properties`) to avoid version collisions. Never set `notInstalled` on a mod already active in-game (it recycles the installed jar). (2026-12-13)
 - **Merge pack data + jar changes atomically:** Do not merge pack data referencing a new suite mod feature onto `main` until the matching suite jar can be installed immediately, or the live instance rejects the new data on next launch. (2026-12-16)
