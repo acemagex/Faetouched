@@ -49,6 +49,12 @@ public final class QualeQuantity implements Quantity {
             public boolean answersOnClient(final JsonObject settings) {
                 return true;
             }
+
+            /** 0.10.0: with the item named as its carrier. With none named the quale chooses, and it may choose the fluid or the entity. */
+            @Override
+            public boolean readsStackAlone(final JsonObject settings) {
+                return RuleSupport.namesItem(settings);
+            }
         };
     }
 

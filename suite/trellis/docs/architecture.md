@@ -9,7 +9,7 @@ covers:
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.3.0`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.4.0`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -36,11 +36,28 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 
 | Visual Element | Owner |
 |---|---|
-| Soil, rings, edge, rocks, grass, weeds, plants, obstacles | Vanilla block rendering (per-species plant/weed model strategy in Segment 10) |
+| Soil, rings, edge, rocks, grass, obstacles | Vanilla block states and models |
+| Plants and weeds by species | Baked models picked by the tile's own data (`TileModels`, below) |
 | Pests (walking, flying, burrowing + emerge/eat animations) | Trellis entity renderers (Segment 10; silverfish/endermite placeholders in `0.2.0`) |
 | Staking outline & tile bursts (rock crack, weed emerge, harvest, pollen, wilt) | Heddle scenes & effect slot |
 | Begin screen, radial menu, seed picker, HUD status | Trellis client screens + Heddle HUD row |
 | Seed property & tier tooltips | Heddle `Describer`, filled by Trellis (`SeedLines`) |
+
+## How a Tile Looks, and What It Costs
+
+A plant's block entity keeps its species, and its model is built into the chunk like any block's: `TileModels` wraps the plant's and the weed's block models and picks by model data. Nothing is drawn plant by plant each frame, so a full plot costs what a flower field costs; the price is that a change of a tile rebuilds its 16×16×16 section.
+
+A species' `model` (a weed's too) names its model files; where one is missing, a placeholder of Trellis's own stands in, shaped and coloured by the species' place in the list, so data can be played before it is drawn. The files are listed in [art-and-sound.md](art-and-sound.md).
+
+**The cost of 500 plants** (529 in view at once, placeholder models, a client with Heddle, Stint and Trellis alone, 1280×720, an RTX 3060 and a Ryzen 7 9700X with other builds running):
+
+| Scene | Median time a frame, each run of 3,000 frames |
+|---|---|
+| The field's bare soil | 1.30 and 1.41 ms |
+| 529 grown plants, a third enchanted and a quarter magical | 1.17, 1.61 and 1.56 ms |
+| The same with 40 plants changing each second | 1.58 and 1.42 ms |
+
+A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about 18,000 sides for that field, 34 a plant. `LooksTest` keeps a plant with every mark to 130 sides. The runs of one scene lie as far apart as the scenes do, so the plants cost less than this can show: under about 0.3 ms a frame. A model of the author's with many more sides is measured again.
 
 ## Build Status & Open Items
 
@@ -48,13 +65,13 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 |---|---|---|
 | **9a (`0.1.0`)** | Mod frame, data loaders/schemas, pure `GardenSession` rules, blocks/items/pests, standalone test host | **Built** |
 | **9b (`0.2.0`)** | `trellis:garden` Stint `0.9.0` wiring, `GardenBegins`, `PlayerData` unlocks, `#trellis:plot_ground`, survival-only gate | **Built** |
-| **10** | Client screens (begin, radial menu, seed picker), sneak+scroll mode switch, `<6t` release-vs-hold input, HUD row, staking outline, block/pest renderers + placeholder art | Pending |
+| **10** | Client screens (begin, radial menu, seed picker), sneak+scroll mode switch, `<6t` release-vs-hold input, HUD row, staking outline, pest renderers and effects | Pending |
 | **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
+| **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **11** | Final pack species with unique crossbreeds per tier, tiers/prices tuning | Pending |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 
 **Open items for Segment 10+:**
-- **Plant/weed per-species rendering:** Choose between block entity renderer vs baked model data and profile at ~500 visible plants.
 - **Optional per-species `"magical"` override:** Currently every crossbreed bred in-session is marked `magical` on its tile; a species-level override flag can be added to species data if needed later.
 - **Modded damage & tool compat:** Verify pest damage filter against combat mod AoE/thorns/magic and check how third-party tools interact with `held` Trellis blocks.
-- **Art assets needed (author-owned):** Gardening tool + mode textures, 4 soil states, 3 rock sizes, 2 grasses, per-type weed models, per-species 4-stage + wilted plant models, 3 obstacles, seed item textures, pest models/animations (emerge & eat), radial menu icons, effects, and sounds.
+- **Art and sound (author-owned):** the files by path, and what nothing reads yet, in [art-and-sound.md](art-and-sound.md).
