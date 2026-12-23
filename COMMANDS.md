@@ -213,6 +213,7 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 | `/haftandhelm list` | The parts, tools, mends and causes loaded, and each refused file with its reason. | anyone |
 | `/haftandhelm held` | Each part of the held tool, its state, its wear, the metal it has lost and its marks. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
+| `/haftandhelm kit` | Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia

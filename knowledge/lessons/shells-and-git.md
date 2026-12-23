@@ -45,3 +45,4 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 ## Git
 
 - `git add` on a file another session may edit (`log.md`, `now.md`, an index, a guide) also stages its uncommitted lines: prefer isolated task worktrees (`git-and-prs.md`), stage explicit paths, and inspect `git diff --cached` before committing ([Git, Branches & PRs](../guides/git-and-prs.md)). (2026-11-04, -20, -21, -28, 2026-12-12)
+- `git worktree add -b <branch> <folder>` that fails on the folder ("already exists") has already made the branch, so the same command then fails on the branch: check the folder first, and take the exit code from git itself, not from a pipe's `tail`. (2026-12-23)
