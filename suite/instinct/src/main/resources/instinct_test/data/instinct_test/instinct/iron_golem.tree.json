@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "creature": "minecraft:iron_golem",
+  "says": "The test creature that crouches, waves, lets its own goals run, and says what lies ahead.",
+  "body": "golem.body.json",
+  "start": "calm",
+  "facts": {
+    "low": {
+      "type": "told",
+      "word": "low"
+    },
+    "wave": {
+      "type": "told",
+      "word": "wave"
+    },
+    "free": {
+      "type": "told",
+      "word": "free"
+    },
+    "caller": {
+      "type": "caller"
+    },
+    "going": {
+      "type": "going"
+    },
+    "ahead": {
+      "type": "ahead"
+    },
+    "clear": {
+      "type": "clear_ahead"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "box": "upright"
+      },
+      "go": [
+        {
+          "to": "low",
+          "when": "low"
+        },
+        {
+          "to": "wave",
+          "when": "wave"
+        },
+        {
+          "to": "free",
+          "when": "free and clear > 0"
+        },
+        {
+          "to": "come",
+          "when": "has(caller)"
+        }
+      ]
+    },
+    "low": {
+      "says": "Crouches.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "box": "low"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not low"
+        }
+      ]
+    },
+    "wave": {
+      "says": "Waves once.",
+      "while": {
+        "pace": "still",
+        "box": "upright"
+      },
+      "rest": 30,
+      "do": [
+        {
+          "type": "play",
+          "clip": "wave"
+        }
+      ],
+      "then": "calm"
+    },
+    "free": {
+      "says": "Does as the game has it.",
+      "stays": true,
+      "while": {
+        "own_goals": true
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not free"
+        }
+      ]
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "while": {
+        "pace": "run",
+        "box": "upright",
+        "ways": [
+          "walk"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller"
+        }
+      ],
+      "start": "come.open",
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived' or going == 'no_way'"
+        }
+      ]
+    },
+    "come.open": {
+      "says": "Over open ground.",
+      "stays": true,
+      "go": [
+        {
+          "to": "come.steep",
+          "when": "ahead == 'steep'"
+        },
+        {
+          "to": "come.round",
+          "when": "ahead == 'round'"
+        }
+      ]
+    },
+    "come.steep": {
+      "says": "Stairs lie before it.",
+      "stays": true,
+      "go": [
+        {
+          "to": "come.open",
+          "when": "ahead == 'open'"
+        },
+        {
+          "to": "come.round",
+          "when": "ahead == 'round'"
+        }
+      ]
+    },
+    "come.round": {
+      "says": "Goes round something.",
+      "stays": true,
+      "go": [
+        {
+          "to": "come.open",
+          "when": "ahead == 'open'"
+        },
+        {
+          "to": "come.steep",
+          "when": "ahead == 'steep'"
+        }
+      ]
+    },
+    "there": {
+      "says": "Is there.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "box": "upright"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    }
+  }
+}
