@@ -160,8 +160,8 @@ const SUITE_MODS = [
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Haft and Helm: tools of parts that wear and are mended by hand. Held out of the game until the author tries its test tools.
+  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its test tools first' },
   // Helve: being built, held out of the game until a player can use it.
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: nothing is drawn yet' },
   // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
