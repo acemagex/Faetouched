@@ -57,7 +57,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 | `spell_bolt`, `spell_zone` | Cantrip entities | **Not saved**; vanilla entity sync only. |
 
 - **Definition sync channels (Heddle, `< 64 KiB` guidance):** Three channels (`cantrip:parts`, `cantrip:pairs`, `cantrip:curios`) sent on join and `/reload`.
-- **Network payloads (version `2`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
+- **Network payloads (version `3`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
 - **Configs:** `config/cantrip-server.toml` (budgets, caps, `hits_per_target_tick`, `combat_linger`, `cast_buffer`, summon cap, creative casting, `rounding`, `break_*`, `physical_ceiling`, `physical_elements`, `resistance_floor`/`ceiling`) and `config/cantrip-client.toml` (HUD position & scale).
 
 ## Public API & Suite Boundaries
