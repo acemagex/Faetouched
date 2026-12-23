@@ -188,6 +188,13 @@ public final class Checker {
                 }
                 tree.body.clips.put(e.getKey(), new Tree.Clip(ticks, marks));
             }
+            if (bo.get("steep") != null) {
+                final List<String> keys = List.of("rise", "within", "level", "ahead");
+                final Json.Obj s = obj(bo.get("steep"));
+                final boolean whole = s.keySet().equals(new java.util.LinkedHashSet<>(keys)) && keys.stream().allMatch(k -> s.get(k) instanceof Double d && d >= 0);
+                if (!whole) err(b0, "steep must have rise, within, level and ahead, each a number of blocks");
+                else tree.body.steep = keys.stream().mapToDouble(k -> (Double) s.get(k)).toArray();
+            }
         }
 
         // ---- the names a condition may use ----

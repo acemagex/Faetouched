@@ -3,6 +3,7 @@ package dev.acemagex.instinct.world;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.way.Line;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -10,10 +11,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -55,6 +61,10 @@ public final class Life {
     private double top;
     private Vec3 last;
     private int hurtAt = -999;
+    /** When a player was last in its area. */
+    private int visited;
+    /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
+    @Nullable Float heading;
 
     private final Deque<Integer> faults = new ArrayDeque<>();
     /** Why it stands still, or null. */
@@ -62,7 +72,18 @@ public final class Life {
     @Nullable private GameLog log;
     private final List<String> said = new ArrayList<>();
 
-    Life(final Mob mob, final Kept kept, final Trees.Grown grown) {
+    // how it looks
+    private final Supplier<AttachmentType<Look>> shows;
+    private String clip = "";
+    private int clipAt;
+    private long clipTime;
+    private int clips;
+    @Nullable private Tasks.Running plays;
+    private float[] box = {0, 0};
+    private boolean shown;
+
+    Life(final Mob mob, final Kept kept, final Trees.Grown grown, final Supplier<AttachmentType<Look>> shows) {
+        this.shows = shows;
         this.mob = mob;
         this.kept = kept;
         this.grown = grown;
@@ -132,6 +153,7 @@ public final class Life {
         } catch (final RuntimeException | LinkageError ex) {
             fault(ex);
         }
+        show();
         Cost.add(System.nanoTime() - from);
     }
 
@@ -148,6 +170,27 @@ public final class Life {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
         }
+        if (grown.tree().area != null && age % SELDOM == 0) {
+            for (final ServerPlayer p : level().players()) {
+                if (!Senses.fair(p) || !inArea(p.position())) continue;
+                visited = age;
+                break;
+            }
+        }
+    }
+
+    /** Ticks since a player was in its area; those are looked for every {@link #SELDOM}. */
+    int empty() {
+        return age - visited;
+    }
+
+    /** Whether a place is in the area it keeps to: round its home, and so far below the surface there, or no nearer to it. */
+    boolean inArea(final Vec3 at) {
+        final Map<String, Double> area = grown.tree().area;
+        if (area == null) return true;
+        if (kept.home == null || Math.hypot(at.x - kept.home.x, at.z - kept.home.z) > area.get("radius")) return false;
+        final int surface = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+        return area.get("under") != null ? at.y >= surface - area.get("under") : at.y <= surface - area.get("free");
     }
 
     private void live() {
@@ -186,16 +229,17 @@ public final class Life {
     }
 
     private void hold() {
-        final Map<String, Object> now = mind.holds();
+        final Map<String, Object> now = new LinkedHashMap<>(mind.holds());
+        now.values().removeIf(Boolean.FALSE::equals); // an inner state said that it does not hold
         for (final String k : held.keySet()) if (!now.containsKey(k)) Aspects.of(k).drop(this);
         for (final Map.Entry<String, Object> e : now.entrySet()) if (!e.getValue().equals(held.get(e.getKey()))) Aspects.of(e.getKey()).hold(this, e.getValue());
         held = now;
     }
 
-    /** Whether something holds now, and is not "no". */
+    /** Whether something holds now. */
     boolean holds(final String aspect) {
         final Object v = held.get(aspect);
-        return v != null && !Boolean.FALSE.equals(v);
+        return v != null;
     }
 
     // ---- what goes wrong ----
@@ -242,6 +286,15 @@ public final class Life {
         }
     }
 
+    /** Its body has moved: it faces where its task turned it. */
+    void moved() {
+        if (heading == null) return;
+        mob.setYRot(heading);
+        mob.setYBodyRot(heading);
+        mob.setYHeadRot(heading);
+        heading = null;
+    }
+
     // ---- its beginning and end ----
 
     /** Its files were loaded again and are not what they were. */
@@ -280,6 +333,53 @@ public final class Life {
         unlog(why);
         quietly(() -> mind.end(why));
         letGo();
+        show();
+    }
+
+    // ---- how it looks ----
+
+    /**
+     * Plays a clip from a tick of it on, for everyone who sees it. One that plays already and is asked for from its start goes
+     * on, whichever state asked for it first. Gives the age at which the clip is at its start.
+     */
+    int play(final Tasks.Running who, final String name, final int from) {
+        final Tree.Clip c = grown.tree().body.clips.get(name);
+        if (from > 0 || !clip.equals(name) || age - clipAt >= c.ticks()) {
+            clip = name;
+            clipAt = age - from;
+            clipTime = level().getGameTime() - from;
+            clips++;
+        }
+        plays = who;
+        shown = false;
+        return clipAt;
+    }
+
+    boolean plays(final Tasks.Running who) {
+        return plays == who;
+    }
+
+    /** Its task is over. The clip ends with this tick, unless another task has taken it over by then. */
+    void played(final Tasks.Running who) {
+        if (plays != who) return;
+        plays = null;
+        shown = false;
+    }
+
+    void box(final float wide, final float high) {
+        box = new float[] {wide, high};
+        shown = false;
+    }
+
+    /** Tells those who see it how it looks now, if that is new. */
+    void show() {
+        if (shown) return;
+        shown = true;
+        if (plays == null) clip = "";
+        final Look before = mob.hasData(shows) ? mob.getData(shows) : null;
+        final Look now = clip.isEmpty() ? new Look("", 0, 0, box[0], box[1]) : new Look(clip, clipTime, clips, box[0], box[1]);
+        if (before == null ? clip.isEmpty() && box[1] == 0 : now.same(before)) return;
+        mob.setData(shows, now.after(before));
     }
 
     /** It leaves the level, and may be back: what lasts is kept, and its tasks let go. */
@@ -375,6 +475,17 @@ public final class Life {
     /** A place as the mind keeps it, and its log writes it. */
     static String place(final Vec3 at) {
         return Math.round(at.x * 100) / 100.0 + "," + Math.round(at.y * 100) / 100.0 + "," + Math.round(at.z * 100) / 100.0;
+    }
+
+    /** The hardest of the next blocks of its way: "open", "steep" or "round"; "open" when it goes nowhere. */
+    String ahead() {
+        for (final Tasks.Running r : running.values()) if (r.ahead() != null) return r.ahead();
+        return "open";
+    }
+
+    Line.Steep steep() {
+        final double[] s = grown.tree().body.steep;
+        return s == null ? Line.Steep.NEVER : new Line.Steep(s[0], s[1], s[2], s[3]);
     }
 
     String going() {

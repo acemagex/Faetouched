@@ -18,6 +18,18 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
       "additionalProperties": { "type": "array", "prefixItems": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }], "minItems": 2, "maxItems": 2 }
     },
+    "steep": {
+      "type": "object",
+      "description": "Ground it should not run on: a rise or fall of `rise` blocks within `within` of its way. It knows of it `ahead` blocks before, and is off it when fewer than `level` blocks of rise are left.",
+      "required": ["rise", "within", "level", "ahead"],
+      "additionalProperties": false,
+      "properties": {
+        "rise": { "type": "number", "exclusiveMinimum": 0 },
+        "within": { "type": "number", "exclusiveMinimum": 0 },
+        "level": { "type": "number", "minimum": 0 },
+        "ahead": { "type": "number", "minimum": 0 }
+      }
+    },
     "clips": {
       "type": "object",
       "description": "Each clip: its length in ticks, and its marked moments in ticks from its start.",

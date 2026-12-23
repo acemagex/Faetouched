@@ -8,12 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.acemagex.trellis.FakeHost;
 import dev.acemagex.trellis.TestData;
 import dev.acemagex.trellis.core.rules.GardenAct.Brush;
 import dev.acemagex.trellis.core.rules.GardenAct.Plant;
 import dev.acemagex.trellis.core.rules.GardenAct.Use;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.TileState.Top;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -240,6 +242,40 @@ class TickTest {
         final long t = b.s.now();
         b.s.tick();
         assertEquals(t, b.s.now(), "an ended session does not tick");
+    }
+
+    @Test
+    void aPlayerNoticesWhatHappensAndNotTheBoardLaidOrClearedAway() {
+        final FakeHost laid = new FakeHost();
+        assertTrue(GardenSession.begin(TestData.ids("dewcap", "glimmerbean", "thimbleroot", "hushmoss"), 12, 12, 42, TestData.data(), laid).ok());
+        assertEquals(144, laid.placements.size());
+        assertEquals(List.of(), laid.shown, "a board only being laid");
+        final Boards b = Boards.tier1();
+        b.host.shown.clear();
+        b.act(new Use(Mode.MATTOCK, t(5, 5)));
+        assertEquals(List.of(t(5, 5)), b.host.shown);
+        b.top(3, 3, new Top.Weed(TestData.id("thornrush"), 2));
+        b.host.shown.clear();
+        b.s.timerRanOut();
+        assertInstanceOf(Top.None.class, b.tile(3, 3).top());
+        assertEquals(List.of(), b.host.shown, "every weed goes at once as a garden ends");
+    }
+
+    @Test
+    void aWaitForAChargeIsToldAgainEachSecondAndAQuietGardenSaysNothing() {
+        final Boards b = Boards.tier1();
+        final int quiet = b.host.views.size();
+        b.ticks(100);
+        assertEquals(quiet, b.host.views.size(), "nothing changed");
+        b.act(new Use(Mode.MATTOCK, t(5, 5)));
+        for (int k = 0; k < 100; k++) {
+            b.ticks(1);
+            final int told = b.host.views.getLast().charges().get(0).returning().stream().findFirst().orElse(Integer.MAX_VALUE);
+            final int left = b.s.view().charges().get(0).returning().get(0);
+            if (k >= GardenSession.VIEW_EVERY) assertTrue(told - left <= GardenSession.WAIT_TOLD_EVERY, "at tick " + k + " the last view says " + told + " and " + left + " are left");
+        }
+        final int sent = b.host.views.size() - quiet;
+        assertTrue(sent <= 7, "not each tick: " + sent);
     }
 
     private static void keepWatered(final Boards b, final long ticks, final Tile t) {

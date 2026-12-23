@@ -100,6 +100,8 @@ public final class Tree {
         public final Map<String, Double> paces = new LinkedHashMap<>();
         public final Map<String, Object> boxes = new LinkedHashMap<>();
         public final Map<String, Clip> clips = new LinkedHashMap<>();
+        /** What is steep to it: a rise of [0] blocks within [1] of the way, over when fewer than [2] are left, known [3] ahead; null for nothing. */
+        public double[] steep;
     }
 
     public record Clip(int ticks, Map<String, Integer> marks) {
