@@ -14,6 +14,13 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Twilight closed:** no new portals, the four magic trees out, 387 items with no source hidden in EMI (pull request 155, issue 16). 21 materials our designs name need a new source.
 - **Immersive Portals doesn't cause the stalls in new land:** three matched pairs; the gas script's fan scan waits for unfinished chunks (mend in pull request 161).
 - **GitHub didn't read the jar rules:** Helve 0.1.0 merged with a breach that stopped the installer; mended in pull request 164, and pull request 163 adds the check.
+- **The author's passes AA, BB and CC, the same day:** a portal they built themselves works, with Create's cogwheels drawn right; Twilight is closed; the workshop works but for a gem that jumps as the player moves and glass drawn over the words. Their choices: Immersive Portals stays in the pack for good, words stand beside the part and always draw in front, and test worlds are made with the "Faetouched Test" world type, not by name.
+- **Performance comes first (the author's call):** "We really really really need to solve performance for the pack." Hitches matter, not averages: "Framerate highs are fine but lows are miserable." A session measures and reports before any solution is chosen. Dynamic FPS is switched off for a hitch on returning to the window.
+- **Heavy test runs need no click (the author's call):** the delegating session decides when they run, at full speed (pull request 176).
+- **The lobby world gets its trial (the author's call):** the Immersive Portals session checks the research page's claims again and builds a throwaway doorway.
+- **Create's start crash is not JDK-8385993:** it came back in a test client with both Java arguments on. The cause is unknown again; Fixes 1.19.0 and later repair it (pull request 177).
+- **Installed on 2026-12-23, about 11:36:** Heddle 0.24.0, Qualia 0.11.0, Trellis 0.5.0 and, for the first time, Instinct 0.2.0, so the Leshy hunts by itself. The full pack passes all 12 checks on a test server with the same jars.
+- **Helve passed a dedicated server with two clients** (races, holds, sending) and a start with the full mod list; a surface seen through a portal is still unshown.
 
 ## 2026-12-22
 

@@ -116,7 +116,7 @@ The author allowed this trial on 2026-12-22. One throwaway jar with two stands, 
 | Trial | Question | If it fails |
 |---|---|---|
 | T1 | Can sockets be hit from a normal distance without looking closer? | A larger staff on the stand |
-| T2 | Caption beside the crosshair, or a tag beside the part, with shaders on and off? | Use the other one |
+| T2 | Caption beside the crosshair, or a tag beside the part? **Answered by the author, 2026-12-23: beside the part, and always drawn in front** | Use the other one |
 | T3 | Is the page readable while looking closer? | The page goes in the spellbook |
 | T4 | Turning ring, or just walking round? | Drop the ring |
 | T5 | Does a fan work with paging? | Fewer choices, larger |
