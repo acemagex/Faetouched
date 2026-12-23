@@ -33,6 +33,8 @@ public final class HelveClient {
         SurfaceMessages.onGone = surfaces::gone;
         SurfaceMessages.onLooks = looking::told;
         SurfaceMessages.onHolding = looking::holding;
+        SurfaceMessages.onAims = looking::aims;
+        SurfaceMessages.onFlew = surfaces::flew;
         modBus.addListener(RegisterHeddleClientEvent.class, e -> e.scene(Helve.SCENE, new SceneListener() {
             @Override
             public void picked(final ClientPick pick) {

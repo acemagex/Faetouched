@@ -17,8 +17,10 @@ import net.minecraft.world.phys.Vec3;
  * @param model what Helve draws there; empty when the owner draws it, or nothing is there
  * @param pose  how the model stands, its offset measured from the surface's origin; the ghost of a held item stands the same way
  * @param alpha how solid the model is, 0 to 1
+ * @param arrow whether this is an arrow: a right click sends a thing to a surface nearby, a left click points it at another place. Helve
+ *              draws one where the model is empty, and turns it towards the place
  */
-public record Part(String key, AABB box, Optional<PropModel> model, PropPose pose, float alpha) {
+public record Part(String key, AABB box, Optional<PropModel> model, PropPose pose, float alpha, boolean arrow) {
 
     public static final int MAX_KEY = 32;
 
@@ -29,11 +31,12 @@ public record Part(String key, AABB box, Optional<PropModel> model, PropPose pos
         p.model().ifPresent(m -> PropModel.STREAM_CODEC.encode(b, m));
         PropPose.STREAM_CODEC.encode(b, p.pose());
         b.writeFloat(p.alpha());
+        b.writeBoolean(p.arrow());
     }, b -> {
         final String key = b.readUtf(MAX_KEY);
         final AABB box = new AABB(b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble());
         final Optional<PropModel> model = b.readBoolean() ? Optional.of(PropModel.STREAM_CODEC.decode(b)) : Optional.empty();
-        return new Part(key, box, model, PropPose.STREAM_CODEC.decode(b), b.readFloat());
+        return new Part(key, box, model, PropPose.STREAM_CODEC.decode(b), b.readFloat(), b.readBoolean());
     });
 
     public Part {
@@ -50,23 +53,27 @@ public record Part(String key, AABB box, Optional<PropModel> model, PropPose pos
 
     /** A part with its box around a point and nothing drawn there. */
     public static Part at(final String key, final Vec3 centre, final double wide, final double high) {
-        return new Part(key, AABB.ofSize(centre, wide, high, wide), Optional.empty(), new PropPose(centre, new org.joml.Vector3f(), 1, Vec3.ZERO), 1);
+        return new Part(key, AABB.ofSize(centre, wide, high, wide), Optional.empty(), new PropPose(centre, new org.joml.Vector3f(), 1, Vec3.ZERO), 1, false);
     }
 
     public Part posed(final PropPose p) {
-        return new Part(key, box, model, p, alpha);
+        return new Part(key, box, model, p, alpha, arrow);
     }
 
     public Part showing(final PropModel m) {
-        return new Part(key, box, Optional.of(m), pose, alpha);
+        return new Part(key, box, Optional.of(m), pose, alpha, arrow);
     }
 
     /** Nothing drawn: the place is empty, or the owner draws it. */
     public Part bare() {
-        return new Part(key, box, Optional.empty(), pose, alpha);
+        return new Part(key, box, Optional.empty(), pose, alpha, arrow);
     }
 
     public Part withAlpha(final float a) {
-        return new Part(key, box, model, pose, a);
+        return new Part(key, box, model, pose, a, arrow);
+    }
+
+    public Part asArrow() {
+        return new Part(key, box, model, pose, alpha, true);
     }
 }
