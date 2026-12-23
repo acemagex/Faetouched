@@ -44,7 +44,7 @@ Lode (`lode`, package `dev.acemagex.lode`, version `0.2.3`, requiring Heddle `>=
 | `2024` (full + C2ME) | `0.291` (`100%`) | `122 µs` | `23.9 ms` |
 
 - **Ocean & Alex's Caves shortfall (`seed 1166`):** Measured on author call — `65%` ocean (`47%` water in the tin band) and `40%` Alex's Caves Abyssal Chasm rock (excluded from `#minecraft:is_overworld` and stone hosts). Author decision (2026-12-13): keep current rates and add cave-biome host-rock ores later rather than forcing starts inside sparse columns.
-- **Author calls:** Veins spawn sealed in solid rock (`cover: 1`) so players dig for ores; Enderman Overhaul cave endermen opening veins after placement is accepted; `tries: 20` search budget kept.
+- **Author calls:** Veins spawn sealed in solid rock (`cover: 1`) so players dig for ores; an enderman opening a vein after placement is accepted; `tries: 20` search budget kept.
 
 ## Placeholder Art to Replace (Author-Owned)
 

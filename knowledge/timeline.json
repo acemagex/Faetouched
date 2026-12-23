@@ -4,6 +4,78 @@
   "count": 102,
   "entries": [
     {
+      "id": "0011-fae-and-fantasy-mobs",
+      "category": "decision",
+      "date": "2026-12-23",
+      "title": "0011 Fae and Fantasy Mobs",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+      "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
+    },
+    {
+      "id": "cast-and-plotline",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Cast & Branching Plotline",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/cast-and-plotline.md",
+      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "pack-vision",
+      "category": "vision",
+      "date": "2026-12-23",
+      "title": "Faetouched Vision",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/pack-vision.md",
+      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
+    },
+    {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "roster-and-spawns",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Mob Roster & Spawns",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/roster-and-spawns.md",
+      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "dimensions",
+      "category": "world",
+      "date": "2026-12-23",
+      "title": "Dimensions",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/dimensions.md",
+      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
+    },
+    {
       "id": "0005-model-routing-mod",
       "category": "decision-archived",
       "date": "2026-12-22",
@@ -128,12 +200,12 @@
       "category": "gameplay",
       "date": "2026-12-22",
       "title": "Enchantment Ledger",
-      "status": "draft",
+      "status": "active",
       "verdict": null,
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/enchantment-ledger.md",
-      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet."
+      "summary": "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet."
     },
     {
       "id": "testing-and-open-items",
@@ -280,18 +352,6 @@
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
     },
     {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-22",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
-    },
-    {
       "id": "guardians",
       "category": "world",
       "date": "2026-12-22",
@@ -410,18 +470,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0010-pack-visualizer.md",
       "summary": "Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data."
-    },
-    {
-      "id": "0011-fae-and-fantasy-mobs",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0011 Fae and Fantasy Mobs",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
-      "summary": "Source Faerie's mobs from curated Twilight Forest, Mowzie's Mobs, Longwings, Alex's Mobs/Caves, and Zombie Awareness; reject Feywild and Born in Chaos."
     },
     {
       "id": "0012-disabling-biomes",
@@ -652,18 +700,6 @@
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
-      "id": "cast-and-plotline",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Cast & Branching Plotline",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/cast-and-plotline.md",
-      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
-    },
-    {
       "id": "choice-matrix",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -724,18 +760,6 @@
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
-      "id": "pack-vision",
-      "category": "vision",
-      "date": "2026-12-20",
-      "title": "Faetouched Vision",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/pack-vision.md",
-      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
-    },
-    {
       "id": "candidates",
       "category": "world",
       "date": "2026-12-20",
@@ -758,18 +782,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
-    },
-    {
-      "id": "roster-and-spawns",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Mob Roster & Spawns",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/roster-and-spawns.md",
-      "summary": "Overview of the pack's 432 non-misc mob types across 20 mods, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
       "id": "creatures-celtic-british",
@@ -890,18 +902,6 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/biomes-and-injectors.md",
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
-    },
-    {
-      "id": "dimensions",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Dimensions",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/dimensions.md",
-      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "fae-glades",

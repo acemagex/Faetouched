@@ -1,6 +1,6 @@
 // Trellis: requires Heddle and Stint, and may name only their api packages (tools/suite.js check enforces it on the
 // built classes). Only its wiring package names Stint: its own ArchitectureTest holds that, since the build's rule 2
-// has no rule per package (knowledge/apis/suite-garden.md, "The boundary, as an interface"). Shared settings are in
+// has no rule per package (suite/trellis/docs/architecture.md, "Layered Architecture"). Shared settings are in
 // suite/build.gradle; this file holds only what is Trellis's own.
 
 // Plain Java tests of the rules and the data's load checks (no game): run by every build, so

@@ -11,6 +11,6 @@
     "fertility": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between its spreads to an empty neighbour." },
     "health": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Scythe uses to clear it." },
     "damage": { "type": "integer", "minimum": 0, "maximum": 20, "description": "Extra seconds a second taken from each cardinally adjacent plant's water." },
-    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model (segment 10's)." }
+    "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model files (docs/art-and-sound.md); the file's own ID where it is left out." }
   }
 }

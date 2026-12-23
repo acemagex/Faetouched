@@ -23,8 +23,8 @@ Pack-level design replacing vanilla enchanting with skill-expressive tool abilit
 
 Settled direction (author call, 2026-11-30): **vanilla enchanting is removed whole** — enchanting table, enchanted books in loot, anvil combining, enchanted villager trades, enchanted mob gear, Mending, and Unbreaking — replaced by skill-based tool knacks, Cantrip staff magic ([Magic](magic.md)), and physical equipment care ([Haft and Helm](suite-roadmap/haft-and-helm.md)).
 
-- **Do not flip the switch early:** Vanilla enchanting stays enabled until survival Knack acquisition is live (currently only a debug `faetouched:knack_swapper` exists; survival loop — candidate: Enchanter cords/mastery — is unbuilt).
-- **The ledger comes first:** the [Enchantment Ledger](enchantment-ledger.md) lists all 112 enchantments with a proposed fate for each, and what can't be replaced yet. The author settles it before the switch.
+- **Do not flip the switch early:** Vanilla enchanting stays enabled until survival Knack acquisition is live, Silk Touch has its knack, and armour and weapon bonuses have replacements too (author call, 2026-12-23) (currently only a debug `faetouched:knack_swapper` exists; survival loop — candidate: Enchanter cords/mastery — is unbuilt).
+- **The ledger comes first:** the [Enchantment Ledger](enchantment-ledger.md) lists all 112 enchantments with the fate of each, and what can't be replaced yet. The author accepted it whole on 2026-12-23.
 - **Four extra modded anvils:** Better End's and Better Nether's go when their stations are disabled ([Dimensions](../world/worldgen/dimensions.md)).
 - **Villager trades look closed already:** No Villager Trades empties every villager's offers once a second (read in its files, not tried in the game).
 - **Tooling & candidate mods to disable/rework (author approval required):**
@@ -56,9 +56,8 @@ Author premise (2026-11-30): abilities should bolster distinct ways of playing r
 
 ## Open Questions
 
-1. The seven decisions at the top of the [Enchantment Ledger](enchantment-ledger.md).
-2. How a survival player gets a knack, and how many tools need one before the switch.
-3. Remaining unread third-party vein block-remover audits (`suite-stint.md`).
+1. How a survival player gets a knack, and how many tools need one before the switch.
+2. Remaining unread third-party vein block-remover audits (`suite-stint.md`).
 
 ## Sources
 

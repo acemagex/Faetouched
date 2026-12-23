@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "trellis:block/obstacle"
+    "variant=0": {
+      "model": "trellis:block/obstacle_0"
+    },
+    "variant=1": {
+      "model": "trellis:block/obstacle_1"
+    },
+    "variant=2": {
+      "model": "trellis:block/obstacle_2"
     }
   }
 }

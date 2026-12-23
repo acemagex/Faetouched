@@ -6,5 +6,6 @@
   {"id":"hold-ticks","watches":["heddle/hold-ticks"],"cmd":"heddle test row hold-ticks","waitFor":"\\[heddle-test\\] hold-ticks ok","failOn":"\\[heddle-test\\] hold-ticks FAIL","timeoutMin":5},
   {"id":"hold-cap","watches":["heddle/hold-cap","heddle/hold-clock"],"cmd":"heddle test row hold-cap","waitFor":"\\[heddle-test\\] hold-cap ok","failOn":"\\[heddle-test\\] hold-cap FAIL","timeoutMin":5},
   {"id":"hold-new-land","watches":["heddle/hold-new-land"],"cmd":"heddle test row hold-new-land","waitFor":"\\[heddle-test\\] hold-new-land ok","failOn":"\\[heddle-test\\] hold-new-land FAIL","timeoutMin":4},
+  {"id":"clocks","watches":["heddle/clocks"],"cmd":"heddle test row clocks","waitFor":"\\[heddle-test\\] clocks ok","failOn":"\\[heddle-test\\] clocks FAIL","timeoutMin":2},
   {"id":"hold-restart-before","cmd":"heddle test row hold-restart-before","waitFor":"\\[heddle-test\\] hold-restart-before ok","failOn":"\\[heddle-test\\] hold-restart-before FAIL","timeoutMin":6}
 ]

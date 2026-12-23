@@ -11,6 +11,7 @@
     {"name":"hold-ticks","says":"a held place and its margin get random ticks with nobody near, and unload once the hold is released","file":"heddle/src/main/java/dev/acemagex/heddle/hold/ChunkHoldsImpl.java"},
     {"name":"hold-cap","says":"the place past a player's cap is frozen, says so and unloads, and is held and told once another is released","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldBook.java"},
     {"name":"hold-clock","says":"a frozen place's clock stands still while the game does not tick it, and a held one's runs with nobody near","file":"heddle/src/main/java/dev/acemagex/heddle/hold/ChunkHoldsImpl.java"},
-    {"name":"hold-new-land","says":"a margin chunk is not forced while that would generate land, and is once the land is there","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldPlan.java"}
+    {"name":"hold-new-land","says":"a margin chunk is not forced while that would generate land, and is once the land is there","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldPlan.java"},
+    {"name":"clocks","says":"the game clock counts ticks whatever becomes of the day, and a curve on the day clock counts a slow day and a night slept through, and once settled loses nothing when the day is set back","file":"heddle/src/main/java/dev/acemagex/heddle/api/TimeClock.java"}
   ]
 }

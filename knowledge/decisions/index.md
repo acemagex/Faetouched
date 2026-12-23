@@ -20,7 +20,7 @@ Active records of what was chosen, why, alternatives rejected, and when to revis
 | [0007 Shared Plugins Repository and Hardening](0007-shared-mods-repository.md) | Host plugins in `acemagex/claude-mods`, project config in `.claude/`, secret scan + CI |
 | [0009 Session Integrity](0009-session-integrity.md) | Automatic session-start health checks, "unknown is not a pass", no handoff ritual |
 | [0010 Pack Visualizer](0010-pack-visualizer.md) | Local React/Vite developer app reading KubeJS runtime dumps |
-| [0011 Fae and Fantasy Mobs](0011-fae-and-fantasy-mobs.md) | Source mobs from curated Twilight Forest, Mowzie's, Longwings, Alex's Mobs/Caves |
+| [0011 Fae and Fantasy Mobs](0011-fae-and-fantasy-mobs.md) | Source mobs from curated Twilight Forest, Longwings, Alex's Caves; Mowzie's and Alex's Mobs have left |
 | [0012 Disabling Biomes](0012-disabling-biomes.md) | Disable 165 Overworld biomes via mod toggles (82) + Lithostitched `replace_fully` (83) |
 | [0013 Factories Use Multiblocked2](0013-factories-use-mbd2.md) | MBD2 + LDLib2 + Photon for recipe-shaped frames; interactive/unloaded blocks in planned Hand and Hearth |
 | [0014 Self-Updating Tester Pack on Packwiz](0014-tester-pack-on-packwiz.md) | Commit-pinned packwiz releases synced by Prism from `acemagex/faetouched-testpack` |

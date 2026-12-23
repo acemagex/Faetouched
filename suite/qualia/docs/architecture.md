@@ -9,7 +9,7 @@ covers:
 ---
 # Qualia Architecture & Settled Invariants
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.9.2`, network version `"5"`) gives items, fluids, gases (by context mark), and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
+Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.10.0`, network version `"5"`) gives items, fluids, gases (by context mark), and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
 
 ## Core Principles & Terms
 
@@ -44,7 +44,7 @@ See [qualia-files.md](qualia-files.md), [shapes.md](shapes.md), and [rules.md](r
 
 ## Display, Tooltips & Recipe Viewers
 
-- **Single formatter (`QualiaApi.lines`):** Item tooltips, Jade, and commands share one formatter so displays never disagree. Lines sort by quale ID; values at default emit no line.
+- **Single formatter (`QualiaApi.lines`):** Item tooltips, Jade, commands, and Heddle's `Describers` (for mods that must not name Qualia) share one formatter so displays never disagree. Lines sort by quale ID; values at default emit no line.
 - **Colour & colourblind cue:** Each quale declares an optional `colour` applied to the **quale's name only** (never overriding value colours; labels inside a `labels` quale get no individual colours). Optional pack-defined `bands` colour values red (bad), yellow (middle), or green (good) with a **small triangle mark beside good (▲) and bad (▼) values and no mark beside yellow**.
 - **Loss warning:** Shown on graded item tooltips **under advanced tooltips (`F3+H`) only** (`"Kept only by the pack's own recipes"`).
 - **Jade integration:** Dropped items display item tooltips automatically (formatter tolerates null player and uses an unstyled root with coloured children under 250 px); block fluid tanks show qualia lines below tank bars; entities display synced qualia.
@@ -66,6 +66,5 @@ See [entities.md](entities.md), [breeding-spawning.md](breeding.md), [effects.md
 
 ## Open / Deferred Items
 
-- **Heddle describer registration:** Register Qualia's formatter on Heddle's `Describers` (`0.9.0+`) so other suite mods render qualia lines without naming Qualia.
 - **Gas values & Effluvia integration:** Confirm whether per-merge `min_share` holds under cell-by-cell gas cloud mixing, optimize per-merge tag copies for hot gas ticks, and wire the `MergeKind.GAS` mark.
-- **Deferred features:** Server-backed rule-watch tooltips for server-only item formulas; Multiblocked2 recipe condition running arbitrary Heddle rules; Create filter/gauge compatibility ("at least X") and fluid-slot tooltip lines (compat mod); American spelling aliases (`color`, `colorize`); JEI plugin (if needed externally); item tinting; GeckoLib model tint/overlay compat; Curios effect slots; periodic formula refresh intervals.
+- **Deferred features:** Server-backed rule-watch tooltips for server-only item formulas; Multiblocked2 recipe condition running arbitrary Heddle rules; Create filter/gauge compatibility ("at least X") and fluid-slot tooltip lines (compat mod); JEI plugin (if needed externally); item tinting; GeckoLib model tint/overlay compat; Curios effect slots; periodic formula refresh intervals.

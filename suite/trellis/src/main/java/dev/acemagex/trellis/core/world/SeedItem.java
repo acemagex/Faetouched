@@ -25,6 +25,6 @@ public final class SeedItem extends Item {
     @Override
     public Component getName(final ItemStack stack) {
         final String sp = species(stack);
-        return sp.isEmpty() ? super.getName(stack) : Component.translatable("item.trellis.seed.of", sp);
+        return sp.isEmpty() ? super.getName(stack) : Component.translatable("item.trellis.seed.of", Names.species(sp));
     }
 }

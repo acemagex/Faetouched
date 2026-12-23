@@ -13,8 +13,14 @@ public final class Defs {
     private Defs() {
     }
 
+    /** {@code produce}: the item a grown plant leaves when it is harvested by hand after the garden, by its ID; empty for none. */
     public record Species(String id, int tier, int difficulty, int plot, double water, double growth, double hardiness,
-                          double fertility, int mana, double wilt, String model) {
+                          double fertility, int mana, double wilt, String model, String produce) {
+
+        /** The same species leaving nothing but seeds. */
+        public Species withoutProduce() {
+            return new Species(id, tier, difficulty, plot, water, growth, hardiness, fertility, mana, wilt, model, "");
+        }
     }
 
     public record PestType(String id, Grade grade, Movement movement, double speed, int health, double strength,
