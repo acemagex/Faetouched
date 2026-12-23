@@ -80,6 +80,10 @@ const MUTANTS = [
   { name: 'a hold never ends', file: LEVEL, from: '        return until > now;', to: '        return until != NEVER;', expect: REPLAY },
   { name: 'holds ignored', file: LEVEL, from: '        return until > now;', to: '        return false;', expect: REPLAY },
   { name: 'a held cell never settles', file: ENGINE, from: '                if (settles && layers == MAX_LAYERS) {\n                    level.layStill(p, gas, now);\n                }\n                return;\n            }\n            final Seen', to: '                return;\n            }\n            final Seen', expect: REPLAY },
+  { name: 'pouring less than nothing', file: LEVEL, from: 'if (mb > 0) {', to: 'if (true) {', expect: 'GasLevelTest' },
+  { name: 'a blocked pipe end runs over', file: LEVEL, from: '(int) Math.min(Integer.MAX_VALUE, (long) had + more)', to: 'had + more', expect: 'GasLevelTest' },
+  { name: 'waking air', file: LEVEL, from: '        if (read(pos) >= 0) {', to: '        if (true) {', expect: 'GasLevelTest' },
+  { name: 'a release that keeps the hold', file: LEVEL, from: '        heldUntil.remove(Pos.of(x, y, z));\n', to: '', expect: 'GasLevelTest' },
   // Settling
   // (Settling a tick early cannot be told apart: a still cell is only looked at when its time is up.)
   { name: 'settles late', file: LEVEL, from: 'return false;\n        }\n        stillSince.remove(pos);', to: 'return false;\n        }\n        if (now == since + gases.get(gas).settleAfter()) return false;\n        stillSince.remove(pos);', expect: REPLAY },
@@ -99,8 +103,12 @@ const MUTANTS = [
 ];
 
 function run(suite, java) {
-  const r = spawnSync('sh', ['gradlew', ':effluvia:test', '--max-workers=2', '--console=plain'], { cwd: suite, encoding: 'utf8', env: { ...process.env, JAVA_HOME: java } });
-  return { ok: r.status === 0, out: `${r.stdout || ''}${r.stderr || ''}` };
+  const args = [':effluvia:test', '--max-workers=2', '--console=plain'];
+  const opts = { cwd: suite, encoding: 'utf8', env: { ...process.env, JAVA_HOME: java }, timeout: 300000 };
+  const r = process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `""${path.join(suite, 'gradlew.bat')}" ${args.join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
+    : spawnSync('sh', ['gradlew', ...args], opts);
+  return { ok: r.status === 0, out: `${r.stdout || ''}${r.stderr || ''}${r.error ? r.error.message : ''}` };
 }
 
 function main() {

@@ -78,6 +78,9 @@ public final class GasLevel {
     }
 
     private int put(final long pos, final int gas, final int layers, final long now) {
+        if (layers <= 0) {
+            return layers;
+        }
         final int cell = read(pos);
         final int fits = Math.min(layers, room(cell, gas));
         if (fits <= 0 || !write(pos, gas, CellAccess.layersOf(cell) + fits, cell)) {
@@ -109,7 +112,10 @@ public final class GasLevel {
 
     /** Pours an amount of gas in at a cell. Whole layers appear on the next tick; the rest waits for more. */
     public void pour(final int x, final int y, final int z, final int gas, final int mb) {
-        poured.computeIfAbsent(Pos.of(x, y, z), p -> new Int2IntLinkedOpenHashMap()).addTo(gas, mb);
+        if (mb > 0) {
+            poured.computeIfAbsent(Pos.of(x, y, z), p -> new Int2IntLinkedOpenHashMap())
+                    .mergeInt(gas, mb, (had, more) -> (int) Math.min(Integer.MAX_VALUE, (long) had + more));
+        }
     }
 
     /** What was poured in at a cell and has not appeared yet, in mB. */
@@ -144,7 +150,10 @@ public final class GasLevel {
 
     // --- Waking ---
 
-    /** Queues one cell for an update at game time {@code due}, unless it is waiting already. */
+    /**
+     * Queues one cell for an update at game time {@code due}, unless it is waiting already. An update spent on a cell without
+     * gas is lost to the others: use {@link #wakeIfGas} where there may be none.
+     */
     public void wake(final int x, final int y, final int z, final long due) {
         queue.add(Pos.of(x, y, z), due);
     }
@@ -154,9 +163,15 @@ public final class GasLevel {
         wakeWide(Pos.of(x, y, z), now);
     }
 
-    /** Keeps a cell from moving by itself until a game time. */
+    /** Keeps a cell from moving by itself until a game time. Nothing wakes it then: see {@link #release}. */
     public void hold(final int x, final int y, final int z, final long until) {
         heldUntil.put(Pos.of(x, y, z), until);
+    }
+
+    /** Ends a hold early, or cleans up one that ran out, and wakes the gas there. */
+    public void release(final int x, final int y, final int z, final long now) {
+        heldUntil.remove(Pos.of(x, y, z));
+        wakeIfGas(x, y, z, now);
     }
 
     /** The cells waiting for an update. */
@@ -170,6 +185,11 @@ public final class GasLevel {
             heldUntil.remove(pos);
         }
         return until > now;
+    }
+
+    /** Queues a cell as {@link #wake} does, if it holds gas. */
+    public void wakeIfGas(final int x, final int y, final int z, final long due) {
+        wakeIfGas(Pos.of(x, y, z), due);
     }
 
     private void wakeIfGas(final long pos, final long due) {
@@ -200,7 +220,8 @@ public final class GasLevel {
     }
 
     /**
-     * All the gas that could move differently now that this cell changed: the cube around it, what lies past permeable runs,
+     * The gas that could move differently now that this cell changed, except by a pressure search, which sees much further:
+     * the cube around it, what lies past permeable runs,
      * the cells whose flow search reaches it (on its own level and the ones above and below), and two more above and below.
      */
     void wakeWide(final long pos, final long due) {
