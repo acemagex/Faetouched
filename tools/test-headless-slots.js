@@ -348,6 +348,33 @@ function writeLock(scratch, slot, lock) {
     assert.strictEqual(fs.existsSync(path.join(scratch, 'slots', '.mutex')), false);
   });
 
+  await test('the mutex: EPERM, which Windows gives while a file is being deleted, is retried, late in a wait too; for good it is an error', () => {
+    const scratch = tmp();
+    const real = { write: fs.writeFileSync, rm: fs.rmSync };
+    const eperm = () => Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+    let writes = 0;
+    let removals = 0;
+    let t = 0;
+    try {
+      fs.writeFileSync = (f, ...a) => {
+        if (String(f).endsWith('.mutex') && writes++ < 3) throw eperm();
+        return real.write(f, ...a);
+      };
+      fs.rmSync = (f, ...a) => {
+        if (String(f).endsWith('.mutex') && removals++ < 2) throw eperm();
+        return real.rm(f, ...a);
+      };
+      assert.strictEqual(s.withMutex(scratch, () => 'in', { now: () => (t += 15000) }), 'in');
+      assert.ok(writes > 3 && removals > 2);
+      assert.strictEqual(fs.existsSync(path.join(scratch, 'slots', '.mutex')), false);
+      writes = -1e9;
+      assert.throws(() => s.withMutex(scratch, () => 'in', { now: () => (t += 15000) }), /EPERM/);
+    } finally {
+      fs.writeFileSync = real.write;
+      fs.rmSync = real.rm;
+    }
+  });
+
   await test('the review of 3b221393: broken tickets and locks, files newer than the process list, a hold\'s own spare', async () => {
     const scratch = tmp();
     const q = path.join(scratch, 'slots', 'queue');
