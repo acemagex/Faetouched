@@ -41,7 +41,7 @@ multiplayerFightAdjuster = "NONE"
 	# Range: 0 ~ 4
 	portalCreationPermission = 0
 	#Disable Twilight Forest portal creation entirely. Provided for server operators looking to restrict action to the dimension.
-	disablePortalCreation = false
+	disablePortalCreation = true
 	#Determines if new portals should be pre-checked for safety. If false, portals will fail to form rather than redirect to a safe alternate destination.
 	#Note that disabling this also reduces the rate at which portal formation checks are performed.
 	checkPortalPlacement = true
@@ -105,22 +105,22 @@ multiplayerFightAdjuster = "NONE"
 	#Set to 0 to prevent the Timewood Core from functioning.
 	# Default: 16
 	# Range: 0 ~ 128
-	timeCoreRange = 16
+	timeCoreRange = 0
 	#Defines the radius at which the Transformation Core works. Can be a number anywhere between 1 and 128.
 	#Set to 0 to prevent the Transformation Core from functioning.
 	# Default: 16
 	# Range: 0 ~ 128
-	transformationCoreRange = 16
+	transformationCoreRange = 0
 	#Defines the radius at which the Minewood Core works. Can be a number anywhere between 1 and 128.
 	#Set to 0 to prevent the Minewood Core from functioning.
 	# Default: 16
 	# Range: 0 ~ 128
-	miningCoreRange = 16
+	miningCoreRange = 0
 	#Defines the radius at which the Sortingwood Core works. Can be a number anywhere between 1 and 128.
 	#Set to 0 to prevent the Sortingwood Core from functioning.
 	# Default: 16
 	# Range: 0 ~ 128
-	sortingCoreRange = 16
+	sortingCoreRange = 0
 
 #We recommend downloading the Shield Parry mod for parrying, but these controls remain for without.
 ["Shield Parrying"]
