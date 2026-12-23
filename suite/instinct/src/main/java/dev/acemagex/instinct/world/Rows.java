@@ -1052,8 +1052,8 @@ final class Rows {
             minds.tell(golem[0], "charge", true);
             minds.call(golem[0], p[0].player);
         }).when("it to charge", 10, () -> state(golem[0]).equals("charge"), () -> { }).when("it to be done at the wall", 40, () -> state(golem[0]).equals("spent"), () -> {
+            check(!struck.getAsBoolean(), () -> "it strikes through a wall"); // first: a blow pushes them out of reach
             check(p[0].player.distanceTo(golem[0]) < 3.5, () -> "it is out of reach, so this shows nothing: " + plot.say());
-            check(!struck.getAsBoolean(), () -> "it strikes through a wall");
             check(golem[0].getX() - plot.at(0).x < 8.9, () -> "it was carried into the wall: " + plot.say());
             minds.tell(golem[0], "charge", false);
             minds.call(golem[0], null);
