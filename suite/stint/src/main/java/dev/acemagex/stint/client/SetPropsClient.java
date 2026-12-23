@@ -107,23 +107,28 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         final Vec3 eye = mc.player.getEyePosition();
-        final List<BlockPos> members = o.record.members();
-        final List<VeinFaces.FaceRef> faces = new ArrayList<>(VeinFaces.exposed(members, VeinFaces.full(mc.level)));
-        faces.sort(Comparator.comparingDouble(f -> new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F).world().distanceToSqr(eye)));
-        final List<PickVolume> volumes = new ArrayList<>();
         // 0.15.0: with sounding, the attack button taps the rock
         final PickInput input = o.step.shown().map(t -> t.getBoolean("sounding")).orElse(false) ? PickInput.click(PickButton.ATTACK, PickButton.USE) : PickInput.click(PickButton.USE);
-        for (final VeinFaces.FaceRef f : faces) {
-            if (!o.mine || volumes.size() >= Scene.MAX_PICKS) break;
-            volumes.add(new PickVolume(SetPropsPicks.key(f.member(), f.face()), new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F), PropPose.DEFAULT,
-                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), input));
-        }
+        final List<PickVolume> volumes = o.mine ? volumes(o.record.members(), mc.level, eye, input) : List.of();
         o.volumes = volumes;
         o.builtAt = eye;
         Scene scene = Scene.of(o.record.identity()).withPicks(volumes).withDrawings(ideals(o));
         final Optional<PropLine> ghost = o.mine ? o.ghost.flatMap(at -> ghost(o, at)) : Optional.empty();
         if (ghost.isPresent()) scene = scene.withProps(List.of(ghost.get()));
         HeddleClientApi.scenes().put(SetPropsPicks.SCENE, scene);
+    }
+
+    /** A volume on each open face of the members, nearest the eye first, at most a scene's count. */
+    static List<PickVolume> volumes(final List<BlockPos> members, final net.minecraft.world.level.Level level, final Vec3 eye, final PickInput input) {
+        final List<VeinFaces.FaceRef> faces = new ArrayList<>(VeinFaces.exposed(members, VeinFaces.full(level)));
+        faces.sort(Comparator.comparingDouble(f -> new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F).world().distanceToSqr(eye)));
+        final List<PickVolume> out = new ArrayList<>();
+        for (final VeinFaces.FaceRef f : faces) {
+            if (out.size() >= Scene.MAX_PICKS) break;
+            out.add(new PickVolume(SetPropsPicks.key(f.member(), f.face()), new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F), PropPose.DEFAULT,
+                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), input));
+        }
+        return out;
     }
 
     /** The ideal places not yet taken (0.3.0, with accuracy scoring), a faint mark each, the same on every client. */

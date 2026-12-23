@@ -70,6 +70,8 @@ public final class StintClient {
             e.scene(TraceClient.SCENE, TraceClient.INSTANCE);
             // 0.8.0: the hammer's volumes, and the time left
             e.scene(dev.acemagex.stint.step.HammerPicks.SCENE, HammerClient.INSTANCE);
+            // 0.17.0: the rock sounded and struck
+            e.scene(dev.acemagex.stint.step.SoundPicks.SCENE, SoundClient.INSTANCE);
             // 0.11.0: the chisel's line
             e.scene(dev.acemagex.stint.step.ChiselPicks.SCENE, ChiselClient.INSTANCE);
             // and a finish's light over it: drawings alone, no picks
@@ -87,6 +89,7 @@ public final class StintClient {
             e.stepClient(dev.acemagex.stint.step.CarveStep.ID, CarveClient.INSTANCE);
             e.stepClient(dev.acemagex.stint.step.TraceStep.ID, TraceClient.INSTANCE);
             e.stepClient(dev.acemagex.stint.step.ChiselStep.ID, ChiselClient.INSTANCE);
+            e.stepClient(dev.acemagex.stint.step.SoundStep.ID, SoundClient.INSTANCE);
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, e -> {
             SetPropsClient.INSTANCE.tick();
@@ -96,6 +99,7 @@ public final class StintClient {
             CarveClient.INSTANCE.tick();
             TraceClient.INSTANCE.tick();
             ChiselClient.INSTANCE.tick();
+            SoundClient.INSTANCE.tick();
         });
         // each frame, the notch of the beat to come, on the cue's own clock
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> {
@@ -157,6 +161,7 @@ public final class StintClient {
             CarveClient.INSTANCE.clear();
             TraceClient.INSTANCE.clear();
             ChiselClient.INSTANCE.clear();
+            SoundClient.INSTANCE.clear();
         });
         // the server forgets what a player holds on a change of dimension, not on a respawn in the same one
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.Clone.class, e -> {

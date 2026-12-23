@@ -142,7 +142,9 @@
         { "if": { "properties": { "type": { "const": "stint:chisel" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/chisel" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },
-          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } }
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:sound" } }, "required": ["type"] },
+          "then": { "properties": { "settings": { "$ref": "#/$defs/sound_step" }, "optional": { "const": false } } } }
       ]
     },
     "input": {
@@ -169,6 +171,17 @@
         "item": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/id" } } },
         "block": { "type": "object", "required": ["Name"], "properties": { "Name": { "$ref": "#/$defs/id" }, "Properties": { "type": "object" } } },
         "model": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?heddle_prop/[a-z0-9_./-]+$" }
+      }
+    },
+    "sound_step": {
+      "description": "stint:sound (Stint 0.17.0; docs/data-formats-veins-ear.md): one hidden flaw on an open face, found by tapping, and one blow that ends the step, scored by how near it fell. The step is never optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grid": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Cells along a face's edge (default 3): a tap is judged, and a blow falls, at a cell's middle." },
+        "radius": { "type": "number", "minimum": 0.05, "maximum": 8, "description": "How far from the flaw, in blocks, a blow scores 0 (default 1)." },
+        "sound": { "$ref": "#/$defs/sound" },
+        "sounding": { "$ref": "#/$defs/sounding" }
       }
     },
     "sounding": {

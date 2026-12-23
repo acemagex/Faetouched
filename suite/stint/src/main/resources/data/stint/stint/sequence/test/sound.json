@@ -1,0 +1,5 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "sound", "type": "stint:sound", "settings": { "grid": 3, "radius": 1 } } ],
+  "yield": [ { "score": { "sound": 1 }, "run": { "type": "stint:test_score" } } ] }

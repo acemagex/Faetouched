@@ -334,6 +334,21 @@
       "name": "flaws-differ",
       "says": "veins of one shape hide their flaws in different places, and a vein keeps its own through a player leaving and another taking over",
       "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "sound-flaw-secret",
+      "says": "no client is sent where a sounding step's flaw is",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-after-a-tap",
+      "says": "a sounding step takes no blow until a tap has been answered, so the click that marked the target cannot run on into it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-flaws-differ",
+      "says": "targets of one shape hide their flaw in different places, and a target keeps its own, and what was heard, through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
     }
   ]
 }
