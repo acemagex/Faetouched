@@ -5,12 +5,14 @@ import dev.acemagex.effluvia.cloud.Wakes;
 import dev.acemagex.effluvia.engine.CellAccess;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 /** The cells of one level, held as cloud blocks. Server thread only. */
 public final class WorldCells implements CellAccess {
@@ -23,17 +25,21 @@ public final class WorldCells implements CellAccess {
     private final ServerLevel level;
     private final List<CloudBlock> clouds;
     private final Predicate<BlockState> permeable;
+    private final IntFunction<BlockState> settled;
     private final Reference2IntOpenHashMap<Block> indexOf = new Reference2IntOpenHashMap<>();
     private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 
     /**
      * @param clouds    each gas's cloud block, in the order of the gases' indexes
      * @param permeable the blocks gas passes through
+     * @param settled   the block a gas that settles becomes, by the gas's index
      */
-    public WorldCells(final ServerLevel level, final List<CloudBlock> clouds, final Predicate<BlockState> permeable) {
+    public WorldCells(final ServerLevel level, final List<CloudBlock> clouds, final Predicate<BlockState> permeable,
+                      final IntFunction<BlockState> settled) {
         this.level = level;
         this.clouds = List.copyOf(clouds);
         this.permeable = permeable;
+        this.settled = settled;
         indexOf.defaultReturnValue(-1);
         for (int i = 0; i < this.clouds.size(); i++) {
             indexOf.put(this.clouds.get(i), i);
@@ -64,5 +70,15 @@ public final class WorldCells implements CellAccess {
         final boolean sameGas = cell >= 0 && had >= 0 && CellAccess.gasOf(cell) == CellAccess.gasOf(had);
         final BlockPos pos = new BlockPos(x, y, z);
         return Wakes.quietly(() -> level.setBlock(pos, state, sameGas ? LAYERS_ONLY : APPEARS));
+    }
+
+    @Override
+    public boolean settle(final int x, final int y, final int z, final int gas) {
+        final BlockPos pos = new BlockPos(x, y, z);
+        if (!Wakes.quietly(() -> level.setBlock(pos, settled.apply(gas), APPEARS))) {
+            return false;
+        }
+        level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+        return true;
     }
 }
