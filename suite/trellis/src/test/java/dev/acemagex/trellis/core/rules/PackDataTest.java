@@ -13,10 +13,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -32,6 +34,12 @@ class PackDataTest {
     /** As ScriptedTest: tier 1's wins fall in two heaps (246 to 413 s), and the median of ten boards landed in either. */
     private static final int BOARDS = 20;
     private static TrellisReaders.Loaded pack;
+    /** Files under the garden's folder, and those of them in a folder the game reads. */
+    private static int lying;
+    private static int collected;
+    /** By tier: the sets of four seeds that may begin it, and what can be bred in it and in no lower one. */
+    private static final Map<Integer, List<List<String>>> FOURS = new HashMap<>();
+    private static final Map<Integer, Set<String>> OWN = new HashMap<>();
 
     @BeforeAll
     static void find() throws Exception {
@@ -44,17 +52,57 @@ class PackDataTest {
         }
         org.junit.jupiter.api.Assumptions.assumeFalse(roots.isEmpty(), "no pack garden data under " + data.toAbsolutePath());
         assertEquals(1, roots.size(), "one namespace holds the garden's data: " + roots);
-        pack = TrellisReaders.read(TestData.files(roots.get(0).resolve("trellis"), roots.get(0).getFileName() + ":"));
+        final Path root = roots.get(0).resolve("trellis");
+        final TrellisReaders.Files f = TestData.files(root, roots.get(0).getFileName() + ":");
+        try (Stream<Path> all = Files.walk(root)) {
+            lying = (int) all.filter(Files::isRegularFile).count();
+        }
+        collected = f.species().size() + f.pairs().size() + f.pests().size() + f.weeds().size() + f.tiers().size() + f.settings().size();
+        pack = TrellisReaders.read(f);
+        search();
     }
 
-    private static int higher(final Pair p) {
-        return Math.max(pack.data().species().get(p.a()).tier(), pack.data().species().get(p.b()).tier());
+    /** Every four seeds, each at its own tier: whether they may begin it, and what they breed there. */
+    private static void search() {
+        final GardenData d = pack.data();
+        final Map<Integer, Set<String>> bred = new HashMap<>();
+        final List<Species> all = d.species().values().stream().sorted(Comparator.comparing(Species::id)).toList();
+        final int n = all.size();
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) for (int k = j + 1; k < n; k++) for (int l = k + 1; l < n; l++) {
+            final List<Species> four = List.of(all.get(i), all.get(j), all.get(k), all.get(l));
+            final int tier = four.stream().mapToInt(Species::tier).max().orElseThrow();
+            final List<String> ids = four.stream().map(Species::id).toList();
+            final int rounds = d.tiers().containsKey(tier) ? d.tiers().get(tier).rounds() : 0;
+            if (rounds == 0 || BeginCheck.bestRound(ids, d) < rounds) continue;
+            FOURS.computeIfAbsent(tier, t -> new ArrayList<>()).add(ids);
+            bred.computeIfAbsent(tier, t -> new TreeSet<>()).addAll(bred(ids, rounds, d));
+        }
+        final Set<String> lower = new TreeSet<>();
+        for (int tier = 1; tier <= 11; tier++) {
+            final Set<String> own = new TreeSet<>(bred.getOrDefault(tier, Set.of()));
+            own.removeAll(lower);
+            lower.addAll(own);
+            OWN.put(tier, own);
+        }
+    }
+
+    /** What four seeds give within a garden's rounds: a plant bred in one round is a parent in the next, whatever its tier. */
+    private static Set<String> bred(final List<String> four, final int rounds, final GardenData d) {
+        final Set<String> here = new TreeSet<>(four);
+        final Set<String> out = new TreeSet<>();
+        for (int r = 1; r <= rounds; r++) {
+            final List<String> next = d.pairs().all().stream().filter(p -> here.contains(p.a()) && here.contains(p.b())).map(Pair::child).toList();
+            here.addAll(next);
+            out.addAll(next);
+        }
+        return out;
     }
 
     @Test
     void everyFileIsReadWithoutAWord() {
         assertEquals(List.of(), pack.refused());
         assertEquals(List.of(), pack.warnings(), "a tier nobody can begin, a crossbreed below its parent, a tier told twice");
+        assertEquals(lying, collected, "a file lies in no folder the garden reads");
         assertEquals(11, pack.data().tiers().size());
         // the ones the search in the readers is quick for (TrellisReaders.beginnable)
         assertTrue(pack.data().species().size() < 80, "the load's search grows with the species");
@@ -64,39 +112,28 @@ class PackDataTest {
     /** The author: "There should be crossbreeding options that are unique for every tier". */
     @Test
     void everyTierHasCrossbreedsNoLowerTierCanMake() {
+        final List<Integer> none = new ArrayList<>();
         for (int tier = 1; tier <= 11; tier++) {
-            final int t = tier;
-            final Set<String> here = pack.data().pairs().all().stream().filter(p -> higher(p) == t).map(Pair::child).collect(Collectors.toCollection(TreeSet::new));
-            final Set<String> lower = pack.data().pairs().all().stream().filter(p -> higher(p) < t).map(Pair::child).collect(Collectors.toSet());
-            here.removeAll(lower);
-            assertFalse(here.isEmpty(), "tier " + t + " has no crossbreed of its own");
+            System.out.println("trellis pack: tier " + tier + " alone breeds " + OWN.get(tier));
+            if (OWN.get(tier).isEmpty()) none.add(tier);
         }
+        assertEquals(List.of(), none, "tiers with no crossbreed of their own");
     }
 
     /**
-     * Four seeds for a tier: the least difficult of those with which the scripted player breeds a pair of the tier's own
-     * on its way to the round. A four that wins only by breeding again a species it brought is passed over: the game
-     * allows it, but that player never plans it.
+     * Four seeds for a tier: the least difficult of those with which the scripted player breeds a species of the tier's
+     * own on its way to the round. A four that wins only by breeding again a species it brought is passed over: the
+     * game allows it, but that player never plans it.
      */
     private static List<String> four(final int tier) {
         final GardenData d = pack.data();
-        final int rounds = d.tiers().get(tier).rounds();
-        final List<String> pool = d.species().values().stream().filter(s -> s.tier() <= tier).map(Species::id).sorted().toList();
-        final List<List<String>> all = new ArrayList<>();
-        for (final String own : pool) {
-            if (d.species().get(own).tier() != tier) continue;
-            for (int a = 0; a < pool.size(); a++) for (int b = a + 1; b < pool.size(); b++) for (int c = b + 1; c < pool.size(); c++) {
-                final List<String> four = List.of(own, pool.get(a), pool.get(b), pool.get(c));
-                if (four.lastIndexOf(own) != 0 || BeginCheck.bestRound(four, d) < rounds) continue;
-                all.add(four);
-            }
-        }
-        all.sort(java.util.Comparator.comparingInt((List<String> four) -> four.stream().mapToInt(s -> d.species().get(s).difficulty()).sum()).thenComparing(Object::toString));
+        final List<List<String>> all = new ArrayList<>(FOURS.getOrDefault(tier, List.of()));
+        all.sort(Comparator.comparingInt((List<String> four) -> four.stream().mapToInt(s -> d.species().get(s).difficulty()).sum()).thenComparing(Object::toString));
         for (final List<String> four : all) {
             final List<ScriptedPlayer.Step> plan = ScriptedPlayer.plan(GardenSession.begin(four, 12, 12, 1, d, new FakeHost()).session());
-            if (plan.stream().anyMatch(st -> higher(new Pair(st.a(), st.b(), st.child())) == tier)) return four;
+            if (plan.stream().anyMatch(st -> OWN.get(tier).contains(st.child()))) return four;
         }
-        throw new AssertionError("no four seeds with a pair of its own win tier " + tier);
+        throw new AssertionError("no four seeds win tier " + tier + " with a species of its own");
     }
 
     @Tag("scripted")
@@ -120,7 +157,7 @@ class PackDataTest {
             // Two boards may be lost, each loss traced (2026-12-23) to the player and not to a rule or the data. At tiers
             // 3 and 6 it plants a spare beside its own parent, and a harvest takes all joined plants of a species, the
             // parent with them, so its two parents are never ripe together. At 10 and 11 its plants wilt until it has
-            // neither mana nor seed (ScriptedTest says the same of tier 11).
+            // no seed in hand and too little mana for one (ScriptedTest says the same of tier 11).
             if (times.size() < BOARDS - 2 || !(median <= 0.6 * timer)) bad.add("tier " + tier + ": won " + times.size() + ", median " + median + " of " + timer);
         }
         assertEquals(List.of(), bad);

@@ -29,7 +29,7 @@ test {
     systemProperty 'trellis.pack', pack.path
     inputs.files(fileTree(pack) { include '*/trellis/**' }).withPropertyName('packGardenData').withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
-        events 'failed'
+        events 'failed', 'skipped'
         exceptionFormat 'full'
     }
 }

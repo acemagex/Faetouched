@@ -37,7 +37,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`, requiring H
 
 ## The Pack's Garden Data
 
-`minecraft/kubejs/data/faetouched/trellis/` holds the pack's own garden: 23 species, 13 pairs, 4 pests, 3 weeds, 11 tiers and the settings. It is a **placeholder roster**: the author renames, strikes and adds. Seventeen species, the hazards, the tiers and the settings carry the suite's checked reference values ([tiers-and-balance.md](../../../suite/trellis/docs/tiers-and-balance.md)); six crossbreeds give tiers 4 to 8 and 10 a crossbreed no lower tier can make:
+`minecraft/kubejs/data/faetouched/trellis/` holds the pack's own garden: 25 species, 15 pairs, 4 pests, 3 weeds, 11 tiers and the settings. It is a **placeholder roster**: the author renames, strikes and adds. Seventeen species, the hazards, the tiers and the settings carry the suite's checked reference values ([tiers-and-balance.md](../../../suite/trellis/docs/tiers-and-balance.md)); eight crossbreeds see to it that every tier breeds something no lower tier can. From tier 9 a garden has more than one round, so what it breeds first can be a parent in the same garden:
 
 | Crossbreed | Tier | Parents | First bred at tier |
 |---|---|---|---|
@@ -46,8 +46,10 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`, requiring H
 | Palewick | 7 | Ghostcap × Hushmoss | 6 |
 | Thornlace | 8 | Bramblethorn × Brindlewort | 7 |
 | Duskclover | 9 | Owlclover × Glimmerbean | 8 |
-| Nightbriar | 11 | Wyrdrose × Duskclover | 10 |
+| Nightbriar | 11 | Wyrdrose × Duskclover | 9 |
+| Gloamcrown | 11 | Nightbriar × Wyrdrose | 10 |
+| Aurorabell | 11 | Faerune × Starglass | 11 |
 
-- **To change it:** a species is one file in `species/`; its parents are a line in `pairs/crossbreeds.json`. Run `node tools/suite-schemas.js`, then `node tools/suite.js gradle :trellis:test`, whose `PackDataTest` says which tier is left without a crossbreed of its own or can no longer be won in time.
-- **Pacing:** a prompt scripted player with the least difficult seeds of each tier wins in 42% to 50% of its timer (tier 1 255 s of 540, tier 5 329 s of 780, tier 9 586 s of 1320, tier 11 904 s of 1980).
-- **Spares beside a parent:** a harvest takes every joined plant of a species, so a spare planted beside a parent of the same species takes the parent with it.
+- **To rename a plant:** give it a language line, `trellis.species.faetouched.<file name>`. The file's name is its ID, which seeds, planted gardens and players' unlocks save: change it only before anyone plays, and in `pairs/crossbreeds.json` too.
+- **To add or strike one:** a species is one file in `species/`; its parents are a line in `pairs/crossbreeds.json`. Run `node tools/suite-schemas.js`, then `node tools/suite.js gradle :trellis:test`, whose `PackDataTest` says which tier is left without a crossbreed of its own or can no longer be won in time.
+- **Pacing:** at each tier a prompt scripted player, with the least difficult seeds that breed one of the tier's own crossbreeds, wins in 42% to 53% of the timer (tier 1 255 s of 540, tier 5 329 s of 780, tier 9 586 s of 1320, tier 10 736 s of 1380, tier 11 840 s of 1980).

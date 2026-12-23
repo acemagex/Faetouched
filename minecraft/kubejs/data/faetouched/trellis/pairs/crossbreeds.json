@@ -91,6 +91,20 @@
         "faetouched:duskclover"
       ],
       "child": "faetouched:nightbriar"
+    },
+    {
+      "parents": [
+        "faetouched:nightbriar",
+        "faetouched:wyrdrose"
+      ],
+      "child": "faetouched:gloamcrown"
+    },
+    {
+      "parents": [
+        "faetouched:faerune",
+        "faetouched:starglass"
+      ],
+      "child": "faetouched:aurorabell"
     }
   ]
 }
