@@ -30,7 +30,8 @@ public final class Watch {
     /** Set by the step "sampler on": writes both threads down all the time, for shares of the ordinary frame and tick. */
     public static volatile boolean always;
     private static PrintWriter out, stacks, meter, collections;
-    private static final Map<String, Integer> ids = new HashMap<>();
+    /** By a fingerprint of the stack, so that hours of play do not fill the game's memory with texts. */
+    private static final Map<Long, Integer> ids = new HashMap<>();
     static volatile boolean stop;
     /** dimension, open screen, speed, on foot or flying: Recorder.context writes it once a second. */
     static volatile String context = "-,-,0,-";
@@ -105,10 +106,12 @@ public final class Watch {
             b.append(m == null ? "-" : m).append('/').append(e.getClassName()).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber()).append('\n');
         }
         String s = b.toString();
-        Integer i = ids.get(s);
+        long key = 0xcbf29ce484222325L;
+        for (int c = 0; c < s.length(); c++) key = (key ^ s.charAt(c)) * 0x100000001b3L;
+        Integer i = ids.get(key);
         if (i == null) {
             i = ids.size();
-            ids.put(s, i);
+            ids.put(key, i);
             stacks.println("#" + i);
             stacks.print(s);
             Rec.WRITTEN.add(s.length());

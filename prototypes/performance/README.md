@@ -6,12 +6,15 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 
 | File | What it does |
 |---|---|
-| `probe/` | The measuring mod (`perfprobe`): every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. Follows the lines of `probe.txt`; without that file it only records. |
-| `build-probe.js` | Compiles it, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
+| `probe/` | Two small mods. `perfrecord` is the recorder: every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. `perfdrive` follows the lines of `probe.txt` and is only for scripted runs. |
+| `build-probe.js` | Compiles both, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
 | `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
 | `scenes/make-commands.js` | Writes the Create base, the creatures and the gas hall as command files. |
-| `analyze.js` | Tables of frames and ticks, sampled causes, times by name, the longest frames. |
+| `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
+| `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
+| `threads.js` | Which kinds of thread took the processor, phase by phase. |
+| `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
 | `JfrReport.java` | Shares of a flight recording by mod: processor, memory, world generation. |
 | `startup.js` | The start of the game and of a world, from a log. |
 | `owner.js` | Whose code a line of a stack is. |
@@ -33,7 +36,7 @@ Timed runs go in a turn of the whole computer, three of each, only one thing dif
 ```bash
 node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js \
   fly-a1 prototypes/performance/scenes/flight.txt --world base + fly-b1 prototypes/performance/scenes/flight.txt --world base --drop spark-
-node prototypes/performance/analyze.js --md "fly-a*"
+node prototypes/performance/analyze.js --hitches "fly-a*"
 node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread server
 ```
 
@@ -47,8 +50,14 @@ node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread
 - **Alloc MB/s** is how fast the heap grows between two collections.
 - A run is only worth using when the processor was quiet before it and nothing else ran during it: `run.json` and `programs.csv` of the run say so.
 
+## Recording ordinary play
+
+`perfrecord.jar` alone in the `mods` folder records from the start of the game to its end, in a new folder under `local/perf/` in the game's folder. It stops by itself after three hours or 300 MB, opens no connection, and writes no name of a player, server or world and no position. Any of the analysis scripts takes that folder in place of a run's name. Take the jar out again afterwards.
+
 ## Limits
 
+- Threads that share the processors decide much of what is measured here, so a run beside a build or a server is worth nothing.
+- Java's own figure for the whole machine's load (`all CPU %`) counts turbo speed as load and reads 100% too early: `machine.csv` has Windows' figures.
 - The window is hidden, so nothing is shown on the screen. Whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
 - A recording (JFR) and `sampler on` cost time of their own: take shares from those runs, never frame times.
 - JFR looks at no more than five Java threads at a time, so it undercounts when many work at once: compare only threads of the same kind.

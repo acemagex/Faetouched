@@ -92,7 +92,7 @@ function prepare(o) {
     fs.copyFileSync(j, path.join(mods, path.basename(j)));
     out.push('+ ' + path.basename(j));
   }
-  fs.copyFileSync(path.join(work, 'perfprobe.jar'), path.join(mods, 'perfprobe.jar'));
+  for (const f of ['perfrecord.jar', 'perfdrive.jar']) fs.copyFileSync(path.join(work, f), path.join(mods, f));
   const missing = list.filter((f) => !fs.existsSync(path.join(mods, f)) && !fs.existsSync(path.join(parked, f)));
   if (missing.length) env.fail(`the copy lacks ${missing.join(', ')}: node run.js copy`);
 
@@ -172,6 +172,13 @@ function otherPrograms(file) {
   return spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { stdio: ['ignore', fs.openSync(file, 'w'), 'ignore'] });
 }
 
+/** Once a second, how the machine stands: threads that are ready but have no processor, idle time, reads from the page file. */
+function machine(file) {
+  // Java's own figure for the whole machine counts turbo speed as load, so it reads 100% long before the processors are all taken
+  return spawn('typeperf.exe', ['\\System\\Processor Queue Length', '\\Processor(_Total)\\% Idle Time', '\\Memory\\Pages Input/sec', '\\Memory\\Available MBytes', '\\Memory\\Page Faults/sec', '-si', '1'],
+    { stdio: ['ignore', fs.openSync(file, 'w'), 'ignore'] });
+}
+
 async function one(o) {
   if (authorPlays() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running`); process.exitCode = 6; return false; }
   const changed = prepare(o);
@@ -181,7 +188,7 @@ async function one(o) {
   const q = Number(o.quiet) > 0 ? await quiet(Number(o.quiet)) : { quiet: null, seen: [] };
   if (authorPlays()) { console.log(`${o.label}: NOT STARTED, the author's game is running`); process.exitCode = 6; return false; }
   console.log(`${clock()} ${o.label}: start (${q.quiet === null ? 'not timed' : q.quiet ? 'processor quiet' : 'PROCESSOR NOT QUIET'}; ${q.seen.join(' ')})${changed.length ? ' ' + changed.join(', ') : ''}`);
-  const who = otherPrograms(path.join(out, 'programs.csv'));
+  const who = otherPrograms(path.join(out, 'programs.csv')), queue = machine(path.join(out, 'machine.csv'));
   const t0 = Date.now();
   const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(o), { cwd: client, stdio: ['ignore', fs.openSync(path.join(out, 'console.log'), 'w'), fs.openSync(path.join(out, 'stderr.log'), 'w')] });
   let why = '';
@@ -191,13 +198,16 @@ async function one(o) {
     spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', fs.openSync(path.join(out, 'jstack.txt'), 'w'), 'ignore'] });
     stop(`over ${o.minutes} minutes`);
   }, Number(o.minutes) * 60000);
-  process.on('exit', () => { java.kill(); who.kill(); });
+  process.on('exit', () => { java.kill(); who.kill(); queue.kill(); });
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(guard);
   clearTimeout(timer);
   who.kill();
+  queue.kill();
   const take = (from, to) => { if (fs.existsSync(path.join(client, from))) fs.cpSync(path.join(client, from), path.join(out, to || path.basename(from)), { recursive: true }); };
-  take('perf', '.');
+  // the recorder makes a folder for each start of the game, and this copy was started once
+  const kept = path.join(client, 'local/perf');
+  for (const d of fs.existsSync(kept) ? fs.readdirSync(kept) : []) take('local/perf/' + d, '.');
   ['perf-gc.log', 'perf-start.jfr', 'logs/latest.log', 'logs/debug.log', 'logs/kubejs', 'crash-reports', 'probe.txt'].forEach((f) => take(f));
   if (o.keep && !why && code === 0) {
     const [save, name] = o.keep.split('=');

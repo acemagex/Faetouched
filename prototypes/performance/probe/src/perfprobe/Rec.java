@@ -40,7 +40,7 @@ public final class Rec {
 
     /** Set by -Dperfprobe.light=true: only when a frame and a tick began, to find out what the rest of the recording costs. */
     public static final boolean LIGHT = Boolean.getBoolean("perfprobe.light");
-    static Path DIR;
+    public static Path DIR;
     static long mostBytes = Long.MAX_VALUE, longestNs = Long.MAX_VALUE, opened;
     static final LongAdder WRITTEN = new LongAdder();
     private static volatile boolean closed = true;

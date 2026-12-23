@@ -19,12 +19,12 @@ import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
 
-/** Hangs the recorder on the game's own events. Both jars use it: the one that drives scenes, and the one that only records. */
+/** Hangs the recorder on the game's own events. */
 public final class Recorder {
     private Recorder() {
     }
 
-    static final Logger LOG = LoggerFactory.getLogger("PERFPROBE");
+    public static final Logger LOG = LoggerFactory.getLogger("PERFPROBE");
     private static long layerStart;
 
     static void start(Path dir) throws Exception {
@@ -53,7 +53,7 @@ public final class Recorder {
         bus.addListener((ClientTickEvent.Post e) -> context());
     }
 
-    static void stop() {
+    public static void stop() {
         Watch.stop = true;
         Rec.close();
     }

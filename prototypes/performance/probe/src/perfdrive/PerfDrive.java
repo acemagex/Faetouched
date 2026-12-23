@@ -1,4 +1,4 @@
-package perfprobe;
+package perfdrive;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import jdk.jfr.Configuration;
@@ -35,6 +35,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11C;
 import org.slf4j.Logger;
+import perfprobe.Rec;
+import perfprobe.Recorder;
+import perfprobe.Watch;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -46,11 +49,11 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The measuring mod: runs the lines of probe.txt from the client tick, one after another, and records frames and ticks (Rec, Watch).
- * With no probe.txt it only records and leaves the window and the player alone.
+ * The driver: runs the lines of probe.txt from the client tick, one after another. The recorder beside it (perfrecord.jar) is the same
+ * file that records ordinary play, so every scripted run tests that one too.
  */
-@Mod(value = "perfprobe", dist = Dist.CLIENT)
-public class PerfProbe {
+@Mod(value = "perfdrive", dist = Dist.CLIENT)
+public class PerfDrive {
     static final Logger LOG = Recorder.LOG;
     private final List<String> lines;
     private int pc, wait, tries;
@@ -61,11 +64,10 @@ public class PerfProbe {
     private Recording jfr;
     private boolean measuring;
 
-    public PerfProbe() throws Exception {
+    public PerfDrive() throws Exception {
         Path f = Path.of("probe.txt");
         lines = Files.exists(f) ? Files.readAllLines(f) : List.of();
-        Recorder.start(Path.of("perf"));
-        LOG.info("probe loaded, {} lines", lines.size());
+        LOG.info("driver loaded, {} lines", lines.size());
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> turn());
     }
@@ -100,7 +102,7 @@ public class PerfProbe {
             wait--;
             return;
         }
-        if (System.nanoTime() < waitUntil) return;
+        if (System.nanoTime() < waitUntil || busy) return;
         if (measuring) {
             measuring = false;
             Rec.phase("-");
@@ -188,6 +190,15 @@ public class PerfProbe {
                         LOG.info("answering BCLib's screen: no backup, apply its fixes");
                         m.invoke(s, false, true);
                     }
+                    // a world made with one more mod than now, in a run that leaves a mod out
+                    if (s instanceof net.minecraft.client.gui.screens.BackupConfirmScreen || s instanceof net.minecraft.client.gui.screens.ConfirmScreen) {
+                        boolean backup = s instanceof net.minecraft.client.gui.screens.BackupConfirmScreen;
+                        var f = (backup ? net.minecraft.client.gui.screens.BackupConfirmScreen.class : net.minecraft.client.gui.screens.ConfirmScreen.class).getDeclaredField(backup ? "onProceed" : "callback");
+                        f.setAccessible(true);
+                        LOG.info("answering yes, without a backup: {}", s.getTitle().getString());
+                        if (backup) ((net.minecraft.client.gui.screens.BackupConfirmScreen.Listener) f.get(s)).proceed(false, false);
+                        else ((it.unimi.dsi.fastutil.booleans.BooleanConsumer) f.get(s)).accept(true);
+                    }
                     if (tries % 200 == 0) LOG.info("waiting for world, screen {}", s == null ? null : s.getClass().getName());
                     if (tries > 20 * 420) {
                         LOG.error("STEP FAILED no world after 7 min");
@@ -201,7 +212,7 @@ public class PerfProbe {
             case "cmd" -> server.execute(() -> command(server, rest));
             case "run" -> { // run <file of commands>
                 List<String> all = Files.readAllLines(Path.of(rest));
-                server.execute(() -> {
+                onServer(server, () -> {
                     int n = 0;
                     for (String l : all) if (!l.isBlank() && !l.startsWith("#")) {
                         if (l.startsWith("belt ")) belt(server, numbers(l.substring(5)));
@@ -212,7 +223,7 @@ public class PerfProbe {
                     LOG.info("RAN {} commands of {}", n, rest);
                 });
             }
-            case "goto" -> server.execute(() -> { // goto <biome>: onto the ground of the nearest one, its place in the log
+            case "goto" -> onServer(server, () -> { // goto <biome>: onto the ground of the nearest one, its place in the log
                 ServerPlayer p = me(server);
                 var hit = p.serverLevel().findClosestBiome3d(h -> h.is(ResourceLocation.parse(w[0])), p.blockPosition(), 6400, 32, 64);
                 if (hit == null) {
@@ -246,13 +257,14 @@ public class PerfProbe {
                 mc.player.setSprinting(rest.equals("on"));
             }
             case "opt" -> option(mc, w[0], w[1]);
-            case "settle" -> { // settle <most seconds>: until no chunk was made or drawn anew for two seconds
+            case "settle" -> { // settle <most seconds>: until no chunk was made or drawn anew for three seconds, six seconds at the least
                 long c = Rec.CHUNKS.sum();
                 String s = mc.levelRenderer.getSectionStatistics() + c;
                 if (s.equals(settleText)) settled++;
                 else settled = 0;
                 settleText = s;
-                if (settled > 40 || tries > 20 * Integer.parseInt(rest)) {
+                // right after a teleport nothing changes for a moment either, as the server has yet to begin
+                if (settled > 60 && tries > 120 || tries > 20 * Integer.parseInt(rest)) {
                     LOG.info("SETTLED after {} s, {}", tries / 20, s);
                     settled = 0;
                     settleText = "";
@@ -298,6 +310,13 @@ public class PerfProbe {
                 }
             }
             case "sampler" -> Watch.always = rest.equals("on");
+            case "priority" -> { // priority <1-10> <start of the threads' names>: to prove what a thread's rank costs
+                String name = rest.substring(rest.indexOf(' ') + 1);
+                for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().startsWith(name)) {
+                    LOG.info("PRIORITY {} {} -> {}", t.getName(), t.getPriority(), w[0]);
+                    t.setPriority(Integer.parseInt(w[0]));
+                }
+            }
             case "jfr" -> jfr(w);
             case "state" -> state(mc, server, rest);
             case "gc" -> {
@@ -321,6 +340,19 @@ public class PerfProbe {
 
     private String settleText = "";
     private int settled;
+    /** The server is still at a step that the next one needs done (goto, run). */
+    private volatile boolean busy;
+
+    private void onServer(IntegratedServer server, Runnable work) {
+        busy = true;
+        server.execute(() -> {
+            try {
+                work.run();
+            } finally {
+                busy = false;
+            }
+        });
+    }
 
     private static void option(Minecraft mc, String key, String v) {
         var o = mc.options;

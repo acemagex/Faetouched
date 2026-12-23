@@ -1,9 +1,0 @@
-{
-  "required": true,
-  "package": "perfprobe.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "minVersion": "0.8",
-  "mixins": ["ServerMixin", "EventLoopMixin", "KubeEventMixin"],
-  "client": ["MinecraftMixin", "LevelRendererMixin"],
-  "injectors": { "defaultRequire": 1 }
-}
