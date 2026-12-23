@@ -947,6 +947,21 @@ class EnemyRulesTest {
     }
 
     @Test
+    void aPlayersSummonAnswersNothingAsItsSpecies() {
+        final Harness h = new Harness(DEFS);
+        final Harness.Stand caster = h.caster();
+        final Harness.Stand goat = h.enemy("goat", 20, 0, "goat", new Vec3(5, 0, 0));
+        final Harness.Stand pig = h.enemy("pig", 20, 0, "pig", new Vec3(9, 0, 0));
+        assertEquals(2, h.battle.behaviours(goat).size());
+        assertEquals(List.of(), h.battle.behaviours(pig), "no Species");
+        assertEquals(List.of(), h.battle.behaviours(caster));
+        goat.summon = Optional.of(new Combatant.SummonRecord(pig.id, CastRecord.paid(99, pig.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(2, h.battle.behaviours(goat).size(), "an enemy's summon is a creature like any");
+        goat.summon = Optional.of(new Combatant.SummonRecord(caster.id, CastRecord.paid(99, caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(List.of(), h.battle.behaviours(goat));
+    }
+
+    @Test
     void aPlayersSummonHasNoCoatAndNoReactions() {
         final F f = new F("d10");
         final Harness.Stand ghost = f.dummy("phantom", 1000);

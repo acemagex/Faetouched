@@ -46,7 +46,7 @@ final class Behaves {
     }
 
     private List<Defs.Behaviour> of(final LivingEntity e) {
-        return world.of(e).nature().species().map(Cantrip.definitions().species()::get).map(Defs.Species::behaviours).orElse(List.of());
+        return world.battle().behaviours(world.of(e));
     }
 
     /** The way a bolt goes on that was about to strike this creature; empty for one that strikes. */

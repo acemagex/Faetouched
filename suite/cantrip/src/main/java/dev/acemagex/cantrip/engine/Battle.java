@@ -715,6 +715,11 @@ public final class Battle {
         return !heldLikeAPlayer(c);
     }
 
+    /** How a creature's Species has it answer spells and blows, in the file's order. */
+    public List<Defs.Behaviour> behaviours(final Combatant c) {
+        return natural(c) ? c.species().map(defs.species()::get).map(Defs.Species::behaviours).orElse(List.of()) : List.of();
+    }
+
     /** A meter now: how full it is, in whole percent, and the ticks its creature is still broken. */
     public record MeterNow(int fill, int broken) { }
 
