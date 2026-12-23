@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 93,
+  "count": 98,
   "entries": [
+    {
+      "id": "0005-model-routing-mod",
+      "category": "decision-archived",
+      "date": "2026-12-22",
+      "title": "0005 Model Routing Through a Reusable Plugin",
+      "status": "superseded",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "path": "knowledge/archive/decisions/0005-model-routing-mod.md",
+      "summary": "Superseded by ADR 0021: the model-router plugin picked effort and agent models per message from .claude/routing.json."
+    },
     {
       "id": "0008-commit-gate-and-session-meter",
       "category": "decision-archived",
@@ -14,6 +26,18 @@
       "superseded_by": "knowledge/decisions/0019-equal-agent-parity.md",
       "path": "knowledge/archive/decisions/0008-commit-gate-and-session-meter.md",
       "summary": "Superseded by ADR 0019: a local gate that blocked unreviewed commits of 8+ files on main, plus the per-agent usage meter, which is still in use."
+    },
+    {
+      "id": "0007-shared-mods-repository",
+      "category": "decision",
+      "date": "2026-12-22",
+      "title": "0007 Shared Plugins Repository and Hardening",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0007-shared-mods-repository.md",
+      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
     },
     {
       "id": "0019-equal-agent-parity",
@@ -40,6 +64,18 @@
       "summary": "Why Faetouched is public, what that asks of docs, tracking and tooling, and why personal automation stays off on contributors' machines."
     },
     {
+      "id": "0021-agent-files-instead-of-routing",
+      "category": "decision",
+      "date": "2026-12-22",
+      "title": "0021 Agent Files Instead of Routing",
+      "status": "active",
+      "verdict": null,
+      "supersedes": "knowledge/archive/decisions/0005-model-routing-mod.md",
+      "superseded_by": null,
+      "path": "knowledge/decisions/0021-agent-files-instead-of-routing.md",
+      "summary": "Claude Code agents live in .claude/agents/ with fixed models and efforts; model-router's routing is off and only its usage meter runs."
+    },
+    {
       "id": "testing-and-open-items",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -52,6 +88,30 @@
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
     },
     {
+      "id": "lobby-world",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "The Lobby World",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-world.md",
+      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+    },
+    {
+      "id": "bows-by-the-bend",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/bows-by-the-bend.md",
+      "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot."
+    },
+    {
       "id": "craft-designs",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -62,6 +122,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/craft-designs.md",
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
+    },
+    {
+      "id": "golem-assessment",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Golems That Repeat a Stint (Assessment)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/golem-assessment.md",
+      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan."
     },
     {
       "id": "smithing-by-colour",
@@ -100,6 +172,18 @@
       "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas."
     },
     {
+      "id": "station-contract",
+      "category": "gameplay",
+      "date": "2026-12-22",
+      "title": "Station Contract",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
+    },
+    {
       "id": "custom-mob-engineering",
       "category": "world",
       "date": "2026-12-22",
@@ -110,6 +194,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/custom-mob-engineering.md",
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "Territorial Boss Guardians",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -172,18 +268,6 @@
       "summary": "Track Prism's mods/.index/*.pw.toml metadata and a generated reference/modlist.csv instead of committing 500 MB of mod jars."
     },
     {
-      "id": "0005-model-routing-mod",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0005 Model Routing Through a Reusable Plugin",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0005-model-routing-mod.md",
-      "summary": "Route Claude Code subagents by task through model-router configured in .claude/routing.json, adapting strictly to quality signals (never usage pressure)."
-    },
-    {
       "id": "0006-knowledge-and-companion-mods",
       "category": "decision",
       "date": "2026-12-20",
@@ -194,18 +278,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0006-knowledge-and-companion-mods.md",
       "summary": "Enforce registry ID guards, concept pointers, and bookkeeping checks via the project-agnostic okf-knowledge plugin configured by .claude/knowledge.json."
-    },
-    {
-      "id": "0007-shared-mods-repository",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0007 Shared Plugins Repository and Hardening",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0007-shared-mods-repository.md",
-      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
     },
     {
       "id": "0009-session-integrity",
@@ -614,18 +686,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/candidates.md",
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "leshy-design",

@@ -22,8 +22,10 @@
     "pest_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between pest arrivals (a group each)." },
     "pest_cap": { "type": "integer", "minimum": 1, "maximum": 64, "description": "At most this many pests alive." },
     "defence_multiplier": { "type": "number", "minimum": 1, "default": 3, "description": "Arrivals multiplied while a defence runs." },
+    "defense_multiplier": { "$ref": "#/properties/defence_multiplier", "description": "The American spelling." },
     "board": { "$ref": "settings.schema.json#/$defs/board", "description": "Board shares overriding the settings' for this tier, key by key." }
   },
+  "not": { "required": ["defence_multiplier", "defense_multiplier"] },
   "dependentRequired": {
     "weeds": ["weed_interval"],
     "pests": ["pest_interval", "pest_cap"]

@@ -55,41 +55,51 @@ public final class Reader implements RuleReader {
         return lookup;
     }
 
-    /** A per-parse reader that records whether every rule read through it answers on a client (B-114, H8). */
+    /** A per-parse reader that records whether every rule read through it answers on a client (B-114, H8) and reads the stack alone (0.21.0). */
     Recording recording() {
         return new Recording();
     }
 
     /**
      * Per-parse wrapper handed to a type's {@code parse}: delegates every read to the enclosing {@link Reader} and
-     * tracks whether every rule read through it (directly or through its codecs) answers on a client. One instance per
-     * parse, so concurrent parses on worker threads never share state.
+     * tracks whether every rule read through it (directly or through its codecs) answers on a client, and whether each reads
+     * the stack alone. One instance per parse, so concurrent parses on worker threads never share state.
      */
     final class Recording implements RuleReader {
         private final AtomicBoolean allClient = new AtomicBoolean(true);
+        private final AtomicBoolean allStack = new AtomicBoolean(true);
 
         boolean allAnswerOnClient() {
             return allClient.get();
         }
 
+        boolean allReadStackAlone() {
+            return allStack.get();
+        }
+
+        private void note(final boolean client, final boolean stack) {
+            if (!client) allClient.set(false);
+            if (!stack) allStack.set(false);
+        }
+
         @Override
         public DataResult<Condition> condition(final JsonElement json) {
             final DataResult<Condition> r = Reader.this.condition(json);
-            if (r.result().isPresent() && !r.result().get().answersOnClient()) allClient.set(false);
+            r.result().ifPresent(c -> note(c.answersOnClient(), c.readsStackAlone()));
             return r;
         }
 
         @Override
         public DataResult<Quantity> quantity(final JsonElement json) {
             final DataResult<Quantity> r = Reader.this.quantity(json);
-            if (r.result().isPresent() && !r.result().get().answersOnClient()) allClient.set(false);
+            r.result().ifPresent(q -> note(q.answersOnClient(), q.readsStackAlone()));
             return r;
         }
 
         @Override
         public DataResult<Outcome> outcome(final JsonElement json) {
             final DataResult<Outcome> r = Reader.this.outcome(json);
-            if (r.result().isPresent() && !r.result().get().answersOnClient()) allClient.set(false);
+            r.result().ifPresent(o -> note(o.answersOnClient(), false));
             return r;
         }
 

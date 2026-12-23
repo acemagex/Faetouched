@@ -35,7 +35,7 @@ It declares the knack `<namespace>:<path>`: one behaviour (Java, from a mod) wit
 | Key | Required | Meaning |
 |---|---|---|
 | `format` | yes | `1` |
-| `behaviour` | yes | A registered behaviour's ID (Knack's own: `knack:ramp`, `knack:burst`; or another mod's) |
+| `behaviour` | yes | A registered behaviour's ID (Knack's own: `knack:ramp`, `knack:burst`; or another mod's). `behavior` is read as it (since 0.4.1); a file that gives both is refused |
 | `name` | no | A translation key or a text component (`{ "text": "Surge" }`). Left out: the key `knack.<namespace>.<path>` (`knack.mypack.surge`), each `/` in the path turned into `.` |
 | `settings` | no | The behaviour's own settings, an object; left out: `{}`. What it may hold is on the behaviour's page |
 | `cost` | no | One cost, `{ "when": "activation" \| "block", "amount": <a number or a Heddle quantity> }`, or a list of at least one cost, with different `when`s. Taken from the tool's durability; a knack never breaks its own tool |

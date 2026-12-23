@@ -254,8 +254,13 @@ public final class TrellisReaders {
 
     static TierDef tier(final JsonElement e, final BoardShares base, final Map<String, WeedType> weeds, final Map<String, PestType> pests) {
         final JsonObject o = object(e);
-        known(o, "format", "tier", "introduces", "timer", "rounds", "weeds", "weed_interval", "pests", "pest_interval", "pest_cap", "defence_multiplier", "board");
+        known(o, "format", "tier", "introduces", "timer", "rounds", "weeds", "weed_interval", "pests", "pest_interval", "pest_cap", "defence_multiplier", "defense_multiplier", "board");
         format(o);
+        // both spellings, as Heddle's Spelling does for the other mods: these classes may not name Heddle (ArchitectureTest)
+        if (o.has("defence_multiplier") && o.has("defense_multiplier")) {
+            throw new Refused("\"defence_multiplier\" and \"defense_multiplier\" are two spellings of one key: give one of them");
+        }
+        final String defence = o.has("defense_multiplier") ? "defense_multiplier" : "defence_multiplier";
         final Set<Mechanic> intro = EnumSet.noneOf(Mechanic.class);
         if (o.has("introduces")) {
             for (final JsonElement m : array(o, "introduces")) intro.add(enumOf(Mechanic.class, m.getAsString(), "mechanic"));
@@ -264,8 +269,8 @@ public final class TrellisReaders {
         final Map<String, Integer> pmix = mix(o, "pests", pests.keySet(), "pest");
         if (!wmix.isEmpty() && !o.has("weed_interval")) throw new Refused("weeds with no weed_interval");
         if (!pmix.isEmpty() && (!o.has("pest_interval") || !o.has("pest_cap"))) throw new Refused("pests with no pest_interval or pest_cap");
-        final double mult = o.has("defence_multiplier") ? number(o, "defence_multiplier") : 3;
-        if (mult < 1) throw new Refused("defence_multiplier below 1");
+        final double mult = o.has(defence) ? number(o, defence) : 3;
+        if (mult < 1) throw new Refused(defence + " below 1");
         return new TierDef(intIn(o, "tier", 1, 11), intro, positive(o, "timer"), intIn(o, "rounds", 1, 11), wmix,
                 wmix.isEmpty() ? 0 : positive(o, "weed_interval"), pmix, pmix.isEmpty() ? 0 : positive(o, "pest_interval"),
                 pmix.isEmpty() ? 0 : intIn(o, "pest_cap", 1, 64), mult, o.has("board") ? board(object(o.get("board")), base) : base);

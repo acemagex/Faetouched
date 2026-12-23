@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "steps": [
+    {
+      "id": "mark",
+      "type": "stint:mark"
+    },
+    {
+      "id": "line",
+      "type": "stint:recall",
+      "settings": {
+        "length": 4,
+        "outline": {
+          "colour": 1,
+          "color": 1
+        }
+      }
+    }
+  ]
+}

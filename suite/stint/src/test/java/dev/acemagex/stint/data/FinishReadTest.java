@@ -104,4 +104,10 @@ class FinishReadTest {
         return StintData.readAll(Map.<ResourceLocation, JsonElement>of(T, TestEnv.json(targetOf(kind))),
                 Map.<ResourceLocation, JsonElement>of(S, TestEnv.json(vein("stint:chisel", more))), TestEnv.ENV, log::add);
     }
+
+    @Test
+    void theLightsColourReadsInEitherSpellingAndNotInBoth() {
+        assertEquals(load(vein("stint:chisel", finish("\"along\": \"line\", \"light_colour\": 7"))), load(vein("stint:chisel", finish("\"along\": \"line\", \"light_color\": 7"))));
+        refused("two spellings of one key", vein("stint:chisel", finish("\"along\": \"line\", \"light_colour\": 7, \"light_color\": 7")));
+    }
 }
