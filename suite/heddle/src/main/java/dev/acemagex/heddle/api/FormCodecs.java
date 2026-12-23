@@ -8,6 +8,10 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -135,5 +139,24 @@ final class FormCodecs {
     }
 
     /** ARGB as a stored number (any int) and sent as four bytes. */
+    private static final StreamCodec<ByteBuf, Component> BARE_WORDS = ByteBufCodecs.fromCodec(ComponentSerialization.CODEC);
+
+    /**
+     * Styled words (0.25.0). A style may show an item to whoever points at the words, and an item's enchantments need the
+     * registries: a scene's buffer has them. In a buffer without, such words are refused.
+     */
+    static final StreamCodec<ByteBuf, Component> WORDS = new StreamCodec<>() {
+        @Override
+        public Component decode(final ByteBuf b) {
+            return b instanceof RegistryFriendlyByteBuf r ? ComponentSerialization.STREAM_CODEC.decode(r) : BARE_WORDS.decode(b);
+        }
+
+        @Override
+        public void encode(final ByteBuf b, final Component words) {
+            if (b instanceof RegistryFriendlyByteBuf r) ComponentSerialization.STREAM_CODEC.encode(r, words);
+            else BARE_WORDS.encode(b, words);
+        }
+    };
+
     static final StreamCodec<ByteBuf, Integer> ARGB = StreamCodec.of((b, c) -> b.writeInt(c), ByteBuf::readInt);
 }

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -23,6 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -93,6 +95,25 @@ class SceneFormsTest {
         final PickVolume top = new PickVolume("face/up", face(10, Direction.UP, 0.5F, 0.5F), PropPose.DEFAULT,
                 new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), PickInput.hold(PickButton.ATTACK, PickButton.USE));
         return new Scene(BLOB, List.of(spike, onLog), List.of(decal, ribbon, meter), List.of(top), Optional.of(new Reach(12F, new AABB(-5, 60, -5, 20, 80, 20))));
+    }
+
+    private static Drawing.Text words() {
+        return new Drawing.Text("page", face(10, Direction.NORTH, 0.5F, 0.2F), PropPose.DEFAULT.withOffset(new Vec3(0, 0.1, 0)),
+                List.of(Component.literal("Oak ").append(Component.literal("staff").withStyle(ChatFormatting.GOLD)), Component.translatable("item.minecraft.stick"), Component.empty()),
+                1.5F, 0.08F, true, 0xF0FFFFFF, 0xC0101010);
+    }
+
+    /** Its stored and sent forms need the game's registries: they are proved on a server ({@code /heddle test row text}). */
+    @Test
+    void aTextSaysWhatItRefuses() {
+        final Drawing.Text t = words();
+        final List<Component> line = List.of(Component.literal("a"));
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), List.of(), 1, 0.1F), "no lines");
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), java.util.Collections.nCopies(Drawing.Text.MAX_LINES + 1, line.get(0)), 1, 0.1F), "too many");
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 0, 0.1F), "no width");
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 17, 0.1F), "too wide");
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, 1, 0), "no height");
+        assertThrows(IllegalArgumentException.class, () -> Drawing.Text.of("page", t.at(), line, Float.NaN, 0.1F), "not a number");
     }
 
     @Test

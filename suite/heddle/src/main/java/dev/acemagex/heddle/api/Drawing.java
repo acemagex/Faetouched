@@ -8,16 +8,18 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector2f;
 
 /**
  * Something drawn flat on a surface (H6): a decal, a ribbon or a meter, each at anchors, in a fixed depth {@link Layer};
- * and since 0.13.0 a body of cells drawn solid, with an inner guide. Implemented by Heddle only.
+ * since 0.13.0 a body of cells drawn solid, with an inner guide; and since 0.25.0 a text. Implemented by Heddle only.
  *
  * <p><b>Not frozen:</b> more kinds may join later; a switch over it needs a default branch.
- * Stored with a type tag: {@code { "type": "decal" | "ribbon" | "meter" | "body", "key", ... }}.
+ * Stored with a type tag: {@code { "type": "decal" | "ribbon" | "meter" | "body" | "text", "key", ... }}.
  *
  * <p>Since 0.10.0.
  */
@@ -172,6 +174,60 @@ public sealed interface Drawing {
         }
     }
 
+    /**
+     * Words (since 0.25.0). Each of the {@code lines} has its own style and is translated on the client; Heddle breaks one
+     * that is too long, so that nothing is wider than {@code width} blocks. A row is {@code row} blocks high. The middle of the text's
+     * top edge sits on the anchor, moved, turned and scaled by the pose (the pose's pivot is not used): more rows reach farther
+     * down, and {@code Scenes.size} says how far. On a face or at a zone point the words read as a texture there does. At a
+     * free point facing up, a turn of {@code (90, yaw, 0)} stands them upright, facing +z at a yaw of 0.
+     *
+     * <p>{@code argb} colours the words whose style names no colour; its alpha counts for all of them. {@code backing} is a
+     * sheet behind the words, a little wider than they are; with an alpha of 0 there is none. Give words in the air one:
+     * under a shader pack, thin things vanish there with nothing solid behind them. A text is always fully lit and is seen from its front alone. It lies
+     * above every {@link Layer}: {@link #layer} is fixed.
+     */
+    record Text(String key, Anchor at, PropPose pose, List<Component> lines, float width, float row, boolean centred, int argb, int backing) implements Drawing {
+        public static final int MAX_LINES = 32;
+        public static final float MAX_ROW = 4;
+
+        public Text {
+            FormCodecs.checkKey("a text's", key);
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(pose, "pose");
+            lines = List.copyOf(lines);
+            if (lines.isEmpty() || lines.size() > MAX_LINES) throw new IllegalArgumentException("a text has 1 to " + MAX_LINES + " lines, not " + lines.size());
+            if (!(width > 0 && width <= 16)) throw new IllegalArgumentException("a text's width is above 0 and at most 16, not " + width);
+            if (!(row > 0 && row <= MAX_ROW)) throw new IllegalArgumentException("a text's row is above 0 and at most " + MAX_ROW + " high, not " + row);
+        }
+
+        /** White words from the left, on nothing. */
+        public static Text of(final String key, final Anchor at, final List<Component> lines, final float width, final float row) {
+            return new Text(key, at, PropPose.DEFAULT, lines, width, row, false, 0xFFFFFFFF, 0);
+        }
+
+        public Text withPose(final PropPose p) {
+            return new Text(key, at, p, lines, width, row, centred, argb, backing);
+        }
+
+        public Text withCentred(final boolean c) {
+            return new Text(key, at, pose, lines, width, row, c, argb, backing);
+        }
+
+        public Text withArgb(final int c) {
+            return new Text(key, at, pose, lines, width, row, centred, c, backing);
+        }
+
+        public Text withBacking(final int c) {
+            return new Text(key, at, pose, lines, width, row, centred, argb, c);
+        }
+
+        /** Fixed: a text lies above every layer. */
+        @Override
+        public Layer layer() {
+            return Layer.FILL;
+        }
+    }
+
     /** How full a meter is: a fixed share, or one that moves on the client's game time. Not frozen. */
     sealed interface MeterFill {
         /** The share at a game time (ticks and the partial tick), 0 to 1. */
@@ -243,6 +299,7 @@ public sealed interface Drawing {
             case Ribbon r -> "ribbon";
             case Meter m -> "meter";
             case Body x -> "body";
+            case Text t -> "text";
         };
     }
 
@@ -283,16 +340,28 @@ public sealed interface Drawing {
             BodyLook.CODEC.fieldOf("look").forGetter(Body::look),
             PickInput.CODEC.optionalFieldOf("pick").forGetter(Body::pick)).apply(i, Body::new));
 
+    MapCodec<Text> TEXT_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            FormCodecs.KEY_CODEC.fieldOf("key").forGetter(Text::key),
+            Anchor.CODEC.fieldOf("at").forGetter(Text::at),
+            PropPose.CODEC.optionalFieldOf("pose", PropPose.DEFAULT).forGetter(Text::pose),
+            FormCodecs.capped(ComponentSerialization.CODEC, Text.MAX_LINES, "lines").fieldOf("lines").forGetter(Text::lines),
+            Codec.floatRange(0.001F, 16F).fieldOf("width").forGetter(Text::width),
+            Codec.floatRange(0.001F, Text.MAX_ROW).fieldOf("row").forGetter(Text::row),
+            Codec.BOOL.optionalFieldOf("centred", false).forGetter(Text::centred),
+            Codec.INT.optionalFieldOf("argb", 0xFFFFFFFF).forGetter(Text::argb),
+            Codec.INT.optionalFieldOf("backing", 0).forGetter(Text::backing)).apply(i, Text::new));
+
     /** The stored form, tagged by {@code type}. */
-    Codec<Drawing> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("decal") || t.equals("ribbon") || t.equals("meter") || t.equals("body")
+    Codec<Drawing> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("decal") || t.equals("ribbon") || t.equals("meter") || t.equals("body") || t.equals("text")
             ? DataResult.success(t) : DataResult.error(() -> "unknown drawing " + t)).dispatch("type", Drawing::type, t -> switch (t) {
         case "decal" -> DECAL_CODEC;
         case "ribbon" -> RIBBON_CODEC;
         case "body" -> BODY_CODEC;
+        case "text" -> TEXT_CODEC;
         default -> METER_CODEC;
     }));
 
-    /** The sent form: a type byte (0 decal, 1 ribbon, 2 meter, 3 body since 0.13.0), then the case. */
+    /** The sent form: a type byte (0 decal, 1 ribbon, 2 meter, 3 body since 0.13.0, 4 text since 0.25.0), then the case. */
     StreamCodec<ByteBuf, Drawing> STREAM_CODEC = StreamCodec.of((b, d) -> {
         switch (d) {
             case Decal x -> {
@@ -341,6 +410,18 @@ public sealed interface Drawing {
                 b.writeBoolean(x.pick().isPresent());
                 x.pick().ifPresent(p -> PickInput.STREAM_CODEC.encode(b, p));
             }
+            case Text x -> {
+                b.writeByte(4);
+                FormCodecs.KEY_STREAM.encode(b, x.key());
+                Anchor.STREAM_CODEC.encode(b, x.at());
+                PropPose.STREAM_CODEC.encode(b, x.pose());
+                FormCodecs.cappedList(FormCodecs.WORDS, Text.MAX_LINES, "lines").encode(b, x.lines());
+                b.writeFloat(x.width());
+                b.writeFloat(x.row());
+                b.writeBoolean(x.centred());
+                b.writeInt(x.argb());
+                b.writeInt(x.backing());
+            }
         }
     }, b -> {
         final int type = b.readByte();
@@ -362,6 +443,8 @@ public sealed interface Drawing {
                 final Optional<PickInput> pick = b.readBoolean() ? Optional.of(PickInput.STREAM_CODEC.decode(b)) : Optional.empty();
                 yield new Body(key, at, pose, cells, guide, look, pick);
             }
+            case 4 -> new Text(FormCodecs.KEY_STREAM.decode(b), Anchor.STREAM_CODEC.decode(b), PropPose.STREAM_CODEC.decode(b),
+                    FormCodecs.cappedList(FormCodecs.WORDS, Text.MAX_LINES, "lines").decode(b), b.readFloat(), b.readFloat(), b.readBoolean(), b.readInt(), b.readInt());
             default -> throw new IllegalArgumentException("a drawing of unknown type " + type);
         };
     });

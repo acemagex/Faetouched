@@ -19,6 +19,7 @@ import dev.acemagex.heddle.scene.Darkening;
 import dev.acemagex.heddle.scene.Grain;
 import dev.acemagex.heddle.scene.RibbonGeometry;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -45,7 +46,7 @@ import org.joml.Matrix4f;
 /**
  * Drawing the shown scenes (H5's props, H6's drawings; api-sketch-0.10.md, section 7): once a frame at
  * {@code AFTER_BLOCK_ENTITIES}, props and bodies through the cue's buffer path ({@code cue_draw}), then
- * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), then the hover outline. A prop that throws is left out by itself; a scene that
+ * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), the texts from the farthest to the nearest (0.25.0), then the hover outline. A prop that throws is left out by itself; a scene that
  * throws otherwise stops at its target until it is removed (0.24.1). Client thread only.
  * Internal.
  */
@@ -156,9 +157,16 @@ final class SceneDraw {
         final List<SceneService.Shown> here = new ArrayList<>();
         for (final SceneService.Shown s : scenes.live()) if (frames.inLevel(s.scene.target())) here.add(s);
         final List<Laid> laid = new ArrayList<>();
+        final List<Words> words = new ArrayList<>();
         for (final SceneService.Shown s : here) {
             s.drawProps(pose, base, (p, to) -> drawProp(mc, pose, to, frames, s, p, cam, now, propReach));
-            for (final Drawing d : s.drawingsNow()) laid.add(new Laid(s, d));
+            for (final Drawing d : s.drawingsNow()) {
+                if (d instanceof Drawing.Text t) {
+                    guarded(pose, s, () -> words(frames, s, t, cam, reach).ifPresent(words::add));
+                } else {
+                    laid.add(new Laid(s, d));
+                }
+            }
         }
         // 0.13.0: bodies of cells, solid, drawn as far as props are; a body's failure stops that body alone. Before the
         // drawings (0.19.0): a ribbon may lie on a body, and writes no depth to keep the body off it
@@ -175,6 +183,9 @@ final class SceneDraw {
             final MultiBufferSource to = source != own && (bodiesWait || waits(l)) ? base : ordered;
             guarded(pose, l.scene, () -> drawDrawing(pose, to, frames, l.scene, l.drawing, cam, now, reach));
         }
+        // 0.25.0: over all layers, and the far ones first, since a sheet may be seen through
+        words.sort(Comparator.comparingDouble((final Words w) -> w.at.origin().distanceToSqr(cam)).reversed());
+        for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, ordered, w.at, w.text, cam));
         own().endBatch();
         pose.pushPose();
         try {
@@ -200,6 +211,14 @@ final class SceneDraw {
 
     /** One drawing of a shown scene. */
     private record Laid(SceneService.Shown scene, Drawing drawing) { }
+
+    /** One text of a shown scene, and where it is (0.25.0). */
+    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at) { }
+
+    /** A text and its place, unless its anchor is gone or it is too far off. */
+    private static Optional<Words> words(final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
+        return frames.frame(s.scene.target(), t.at()).map(f -> new Words(s, t, TextDraw.posed(f, t))).filter(w -> w.at.origin().distanceToSqr(cam) <= reach * reach);
+    }
 
     /**
      * Draws in the order written (0.19.0, B-219): what is waiting is drawn whenever the type changes. Nothing else keeps
@@ -234,6 +253,7 @@ final class SceneDraw {
                 yield false;
             }
             case Drawing.Body b -> false;
+            case Drawing.Text t -> false;
         };
     }
 
@@ -276,7 +296,12 @@ final class SceneDraw {
             pose.pushPose();
             try {
                 s.drawProps(pose, out, (p, to) -> drawProp(mc, pose, to, frames, s, p, cam, now, propReach));
-                for (final Drawing d : s.drawingsNow()) drawDrawing(pose, out, frames, s, d, cam, now, reach);
+                for (final Drawing d : s.drawingsNow()) {
+                    drawDrawing(pose, out, frames, s, d, cam, now, reach);
+                    if (d instanceof Drawing.Text t) {
+                        words(frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(mc.font, pose, out.getBuffer(CueService.CUE), w.at, t, cam));
+                    }
+                }
                 for (final BodyState b : s.bodies.values()) {
                     if (!b.live || b.failed || b.mesh == null) continue;
                     final BodyDraw.Placed placed = BodyDraw.placed(frames, s.scene.target(), b, cam, propReach);
@@ -376,6 +401,7 @@ final class SceneDraw {
             case Drawing.Ribbon x -> drawRibbon(pose, base, frames, s, x, cam, reach);
             case Drawing.Meter x -> drawMeter(pose, base, frames, s, x, cam, now, reach);
             case Drawing.Body x -> { }   // drawn by BodyDraw, before every scene's other drawings
+            case Drawing.Text x -> { }   // drawn by TextDraw, after them
         }
     }
 

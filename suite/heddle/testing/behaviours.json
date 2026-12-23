@@ -13,6 +13,7 @@
     {"name":"hold-clock","says":"a frozen place's clock stands still while the game does not tick it, and a held one's runs with nobody near","file":"heddle/src/main/java/dev/acemagex/heddle/hold/ChunkHoldsImpl.java"},
     {"name":"hold-new-land","says":"a margin chunk is not forced while that would generate land, and is once the land is there","file":"heddle/src/main/java/dev/acemagex/heddle/hold/HoldPlan.java"},
     {"name":"clocks","says":"the game clock counts ticks whatever becomes of the day, and a curve on the day clock counts a slow day and a night slept through, and once settled loses nothing when the day is set back","file":"heddle/src/main/java/dev/acemagex/heddle/api/TimeClock.java"},
-    {"name":"parts","says":"real stacks in stacks are read by name and path, every one given out is a copy, and a stack that says it contains itself is read to an end, without an error","file":"heddle/src/main/java/dev/acemagex/heddle/parts/StackPartsImpl.java"}
+    {"name":"parts","says":"real stacks in stacks are read by name and path, every one given out is a copy, and a stack that says it contains itself is read to an end, without an error","file":"heddle/src/main/java/dev/acemagex/heddle/parts/StackPartsImpl.java"},
+    {"name":"text","says":"a text of a scene keeps its lines, their styles and its colours when it is stored and when it is sent, an enchanted item's own name included","file":"heddle/src/main/java/dev/acemagex/heddle/api/Drawing.java"}
   ]
 }
