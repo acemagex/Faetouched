@@ -3,7 +3,7 @@ title: Headless Server & Slots
 summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - tools/headless-test.js
   - tools/headless-slots.js
@@ -26,6 +26,19 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 - **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to an hour. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
 - **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB.
 - **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
+
+## The Whole Computer (`headless-test.js whole`)
+
+Work that must run with nothing beside it (a timed run, a scripted client, a quiet gap) takes every slot in one turn:
+
+`node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
+
+- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, unless they would lack memory even on an empty machine. Running ones finish; later ones wait.
+- **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end. All eight locks carry that same time.
+- **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Other runs give up after 60 minutes unless told otherwise, so keep turns short.
+- **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots, and keep them if they outlive it. A copy of the tool from before 2026-12-23 can't: its runs would wait for the very turn they are in, so merge `main` into that branch first.
+- **Clients:** it waits while a Minecraft client runs outside the slots (told by its command line: a client launch target, `--assetIndex` or Prism's launcher), or a `hold` is up, and holds nothing and nobody up meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
+- **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
 
 ## What a Run Copies (and Pinning Rules)
 
