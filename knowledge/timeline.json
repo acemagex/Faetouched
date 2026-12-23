@@ -43,7 +43,7 @@
       "id": "library",
       "category": "gameplay",
       "date": "2026-12-22",
-      "title": "The Diegetic UI Library",
+      "title": "Helve: The Diegetic UI Library",
       "status": "draft",
       "verdict": null,
       "supersedes": null,
@@ -61,7 +61,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/diegetic-ui/plain-words.md",
-      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and the decisions still open with recommendations."
+      "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, what is decided, and the one question still open."
     },
     {
       "id": "staff-station",
