@@ -32,6 +32,20 @@ record WordBox(int x, int y, int wide, int high) {
         return new WordBox(left ? Math.max(EDGE, screenWide / 2 - from - widest) : screenWide / 2 + from, b.y(), widest, b.high());
     }
 
+    /** The least room a row gets beside a part, even if its end then covers some of the part. */
+    private static final int LEAST = 90;
+
+    /** How long a row may be that begins at {@code x}. */
+    static int roomAt(final int screenWide, final int x) {
+        return Math.max(LEAST, Math.min(WIDEST, screenWide - EDGE - x));
+    }
+
+    /** Beginning at {@code x}, with their middle at {@code y}, but never off the screen. */
+    static WordBox at(final int screenWide, final int screenHigh, final int widest, final int rows, final int x, final int y) {
+        final int high = rows * ROW;
+        return new WordBox(Math.max(EDGE, Math.min(x, screenWide - EDGE - widest)), Math.max(EDGE, Math.min(y - high / 2, screenHigh - EDGE - high)), widest, high);
+    }
+
     static WordBox of(final int screenWide, final int screenHigh, final int widest, final int rows) {
         final int high = rows * ROW;
         final int y = Math.max(EDGE, Math.min(screenHigh / 2 - high / 2, screenHigh - EDGE - high));
