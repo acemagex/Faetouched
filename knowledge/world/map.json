@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 321,
-  "total_kb": 1985.8,
+  "doc_count": 322,
+  "total_kb": 1998.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -308,7 +308,7 @@
       "kind": "decision",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2924,
+      "bytes": 3008,
       "kb": 2.9,
       "depth": 1,
       "covers": [],
@@ -726,7 +726,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6270,
+      "bytes": 6284,
       "kb": 6.1,
       "depth": 1,
       "covers": [],
@@ -753,11 +753,11 @@
     "knowledge/gameplay/enchantment-ledger.md": {
       "id": "knowledge/gameplay/enchantment-ledger.md",
       "title": "Enchantment Ledger",
-      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 8240,
+      "summary": "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 8217,
       "kb": 8,
       "depth": 1,
       "covers": [],
@@ -781,7 +781,7 @@
       "kind": "spec",
       "status": "draft",
       "updated": "2026-12-20",
-      "bytes": 7379,
+      "bytes": 7350,
       "kb": 7.2,
       "depth": 1,
       "covers": [
@@ -948,7 +948,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 3473,
+      "bytes": 3461,
       "kb": 3.4,
       "depth": 1,
       "covers": [],
@@ -1444,8 +1444,8 @@
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 8006,
+      "updated": "2026-12-23",
+      "bytes": 7995,
       "kb": 7.8,
       "depth": 2,
       "covers": [],
@@ -1546,8 +1546,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 7152,
-      "kb": 7,
+      "bytes": 7099,
+      "kb": 6.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1666,7 +1666,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6140,
+      "bytes": 6141,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -2562,8 +2562,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4971,
-      "kb": 4.9,
+      "bytes": 6118,
+      "kb": 6,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2623,8 +2623,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8720,
-      "kb": 8.5,
+      "bytes": 9110,
+      "kb": 8.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2644,8 +2644,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8927,
-      "kb": 8.7,
+      "bytes": 9713,
+      "kb": 9.5,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2969,7 +2969,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1878,
+      "bytes": 1890,
       "kb": 1.8,
       "depth": 2,
       "covers": [],
@@ -2984,12 +2984,12 @@
     "knowledge/technical/mbd2/mbd2-file-format.md": {
       "id": "knowledge/technical/mbd2/mbd2-file-format.md",
       "title": "MBD2 File Format & Generator",
-      "summary": "Plain-NBT container rules for .sm/.mb/.cm/.rt files, LDLib2 persistence traps, tools/mbd2-gen.js validation checks, and minimal .cm template.",
+      "summary": "Plain-NBT container rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 persistence traps, tools/mbd2-gen.js checks, minimal .cm template.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8306,
-      "kb": 8.1,
+      "updated": "2026-12-23",
+      "bytes": 11332,
+      "kb": 11.1,
       "depth": 2,
       "covers": [
         "tools/mbd2-gen.js",
@@ -3096,8 +3096,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9405,
-      "kb": 9.2,
+      "bytes": 9495,
+      "kb": 9.3,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3651,16 +3651,19 @@
     "knowledge/technical/mods/mobs-and-combat/twilightforest.md": {
       "id": "knowledge/technical/mods/mobs-and-combat/twilightforest.md",
       "title": "The Twilight Forest",
-      "summary": "An enchanted forest dimension; the pack uses only its fae-fitting mobs, to be spawned in the overworld by InControl.",
+      "summary": "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 9072,
-      "kb": 8.9,
+      "updated": "2026-12-23",
+      "bytes": 10246,
+      "kb": 10,
       "depth": 3,
       "covers": [
         "minecraft/config/twilightforest-client.toml",
-        "minecraft/config/twilightforest-common.toml"
+        "minecraft/config/twilightforest-common.toml",
+        "minecraft/kubejs/client_scripts/faetouched_twilight_hidden.js",
+        "minecraft/kubejs/server_scripts/faetouched_magic_trees.js",
+        "minecraft/kubejs/data/twilightforest/loot_table/**"
       ],
       "depends_on": [],
       "relates_to": [],
@@ -4387,7 +4390,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.23.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.23.1), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
@@ -4462,11 +4465,11 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.9.2), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.10.0), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4157,
+      "bytes": 4159,
       "kb": 4.1,
       "depth": 2,
       "covers": [
@@ -4537,12 +4540,12 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.3.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.4.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2968,
-      "kb": 2.9,
+      "bytes": 3065,
+      "kb": 3,
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -4598,8 +4601,8 @@
       "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7978,
+      "updated": "2026-12-23",
+      "bytes": 7963,
       "kb": 7.8,
       "depth": 1,
       "covers": [],
@@ -4806,8 +4809,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4763,
-      "kb": 4.7,
+      "bytes": 4723,
+      "kb": 4.6,
       "depth": 2,
       "covers": [
         "minecraft/config/incontrol/**"
@@ -4978,8 +4981,8 @@
       "summary": "Everything about the physical realm of Faerie — terrain, biomes, dimensions, structures, creatures, boss guardians, and folklore.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2602,
+      "updated": "2026-12-23",
+      "bytes": 2565,
       "kb": 2.5,
       "depth": 1,
       "covers": [],
@@ -5142,9 +5145,9 @@
       "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6817,
-      "kb": 6.7,
+      "updated": "2026-12-23",
+      "bytes": 6763,
+      "kb": 6.6,
       "depth": 2,
       "covers": [
         "minecraft/config/betterend/**",
@@ -5512,7 +5515,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.23.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.23.1.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
@@ -5702,7 +5705,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2413,
+      "bytes": 2416,
       "kb": 2.4,
       "depth": 3,
       "covers": [
@@ -5718,7 +5721,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.23.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.23.1), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
@@ -5848,8 +5851,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9058,
-      "kb": 8.8,
+      "bytes": 9215,
+      "kb": 9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -5931,8 +5934,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 12409,
-      "kb": 12.1,
+      "bytes": 12498,
+      "kb": 12.2,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**",
@@ -6459,8 +6462,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9787,
-      "kb": 9.6,
+      "bytes": 9635,
+      "kb": 9.4,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -6554,8 +6557,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10930,
-      "kb": 10.7,
+      "bytes": 11161,
+      "kb": 10.9,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/command/**"
@@ -6574,8 +6577,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5966,
-      "kb": 5.8,
+      "bytes": 6261,
+      "kb": 6.1,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/compat/jade/**"
@@ -6656,11 +6659,11 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.10.0), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3575,
+      "bytes": 3573,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -6868,8 +6871,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2967,
-      "kb": 2.9,
+      "bytes": 3329,
+      "kb": 3.3,
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -7246,8 +7249,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 7236,
-      "kb": 7.1,
+      "bytes": 8601,
+      "kb": 8.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7255,10 +7258,32 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "suite/trellis/docs/art-and-sound.md",
         "suite/trellis/docs/data-formats.md",
         "suite/trellis/docs/gameplay.md",
         "suite/trellis/docs/testing.md"
       ],
+      "related_by": []
+    },
+    "suite/trellis/docs/art-and-sound.md": {
+      "id": "suite/trellis/docs/art-and-sound.md",
+      "title": "Trellis Art & Sound Files",
+      "summary": "The model files a garden is drawn with, by exact path, what is shown while one is missing, where textures go, and what is not asked for yet.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 3206,
+      "kb": 3.1,
+      "depth": 3,
+      "covers": [
+        "suite/trellis/src/main/resources/assets/trellis/**",
+        "suite/trellis/src/main/java/dev/acemagex/trellis/client/**"
+      ],
+      "depends_on": [
+        "suite/trellis/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "suite/trellis/docs/data-formats.md": {
@@ -7268,8 +7293,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5881,
-      "kb": 5.7,
+      "bytes": 5995,
+      "kb": 5.9,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7308,12 +7333,12 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.3.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.4.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 1423,
-      "kb": 1.4,
+      "bytes": 1580,
+      "kb": 1.5,
       "depth": 3,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -7333,8 +7358,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2868,
-      "kb": 2.8,
+      "bytes": 3203,
+      "kb": 3.1,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
