@@ -164,12 +164,12 @@
       "category": "gameplay",
       "date": "2026-12-22",
       "title": "Enchantment Ledger",
-      "status": "draft",
+      "status": "active",
       "verdict": null,
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/enchantment-ledger.md",
-      "summary": "All 112 enchantments in the pack: where each comes from, its proposed fate when enchanting is removed, and which cannot be replaced yet."
+      "summary": "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet."
     },
     {
       "id": "testing-and-open-items",
