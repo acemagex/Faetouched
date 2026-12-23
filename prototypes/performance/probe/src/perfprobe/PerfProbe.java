@@ -1,0 +1,393 @@
+package perfprobe;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import jdk.jfr.Configuration;
+import jdk.jfr.Recording;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11C;
+import org.slf4j.Logger;
+
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * The measuring mod: runs the lines of probe.txt from the client tick, one after another, and records frames and ticks (Rec, Watch).
+ * With no probe.txt it only records and leaves the window and the player alone.
+ */
+@Mod(value = "perfprobe", dist = Dist.CLIENT)
+public class PerfProbe {
+    static final Logger LOG = Recorder.LOG;
+    private final List<String> lines;
+    private int pc, wait, tries;
+    private long waitUntil;
+    private boolean first = true, keepFlying;
+    private float spin;
+    private long spinLast;
+    private Recording jfr;
+    private boolean measuring;
+
+    public PerfProbe() throws Exception {
+        Path f = Path.of("probe.txt");
+        lines = Files.exists(f) ? Files.readAllLines(f) : List.of();
+        Recorder.start(Path.of("perf"));
+        LOG.info("probe loaded, {} lines", lines.size());
+        NeoForge.EVENT_BUS.addListener(this::tick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> turn());
+    }
+
+    /** Turns the player at an even speed, so that the view changes as it does when somebody looks around. */
+    private void turn() {
+        long t = System.nanoTime();
+        var p = Minecraft.getInstance().player;
+        if (spin != 0 && p != null) {
+            float by = spin * Math.min((t - spinLast) / 1e9f, 0.25f);
+            p.setYRot(p.getYRot() + by);
+            p.yRotO += by;
+        }
+        spinLast = t;
+    }
+
+    private void tick(ClientTickEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (first) {
+            first = false;
+            LOG.info("GL {} | {}", GL11C.glGetString(GL11C.GL_RENDERER), GL11C.glGetString(GL11C.GL_VERSION));
+            if (!lines.isEmpty() && !lines.contains("window keep")) GLFW.glfwHideWindow(mc.getWindow().getWindow());
+        }
+        if (lines.isEmpty()) return;
+        // a teleport puts the player on the ground, which ends flying
+        if (keepFlying && mc.player != null && !mc.player.getAbilities().flying) {
+            mc.player.getAbilities().flying = true;
+            mc.player.onUpdateAbilities();
+        }
+        if (mc.getOverlay() != null) return;
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+        if (System.nanoTime() < waitUntil) return;
+        if (measuring) {
+            measuring = false;
+            Rec.phase("-");
+        }
+        if (pc >= lines.size()) return;
+        String line = lines.get(pc).trim();
+        if (line.isEmpty() || line.startsWith("#")) {
+            pc++;
+            return;
+        }
+        try {
+            if (tries++ == 0) LOG.info("STEP {}", line);
+            if (step(mc, line)) {
+                pc++;
+                tries = 0;
+            }
+        } catch (Throwable t) {
+            LOG.error("STEP FAILED {}", line, t);
+            pc++;
+            tries = 0;
+        }
+    }
+
+    private static ServerPlayer me(IntegratedServer s) {
+        return s.getPlayerList().getPlayers().get(0);
+    }
+
+    private static void command(IntegratedServer server, String text) {
+        CommandSourceStack src = me(server).createCommandSourceStack().withPermission(4).withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(src, text);
+    }
+
+    private static int[] numbers(String text) {
+        return java.util.Arrays.stream(text.trim().split(" ")).mapToInt(Integer::parseInt).toArray();
+    }
+
+    /** belt x1 y1 z1 x2 y2 z2, in a file of commands: a Create belt between two shafts. */
+    private static void belt(IntegratedServer server, int[] v) {
+        try {
+            Class.forName("com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem").getMethod("createBelts", Level.class, BlockPos.class, BlockPos.class)
+                    .invoke(null, me(server).serverLevel(), new BlockPos(v[0], v[1], v[2]), new BlockPos(v[3], v[4], v[5]));
+        } catch (Exception x) {
+            LOG.error("STEP FAILED belt", x);
+        }
+    }
+
+    /** assemble x y z, in a file of commands: what a click on a Create bearing does. */
+    private static void assemble(IntegratedServer server, int[] v) {
+        try {
+            Field f = Class.forName("com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity").getDeclaredField("assembleNextTick");
+            f.setAccessible(true);
+            f.setBoolean(me(server).serverLevel().getBlockEntity(new BlockPos(v[0], v[1], v[2])), true);
+        } catch (Exception x) {
+            LOG.error("STEP FAILED assemble", x);
+        }
+    }
+
+    private boolean step(Minecraft mc, String line) throws Exception {
+        String[] a = line.split(" ", 2);
+        String rest = a.length > 1 ? a[1] : "";
+        String[] w = rest.split(" ");
+        IntegratedServer server = mc.getSingleplayerServer();
+        long window = mc.getWindow().getWindow();
+        switch (a[0]) {
+            case "wait" -> wait = Integer.parseInt(rest); // client ticks
+            case "sleep" -> waitUntil = System.nanoTime() + (long) (Double.parseDouble(rest) * 1e9);
+            case "phase" -> Rec.phase(rest);
+            case "measure" -> { // measure <name> <seconds>
+                Rec.phase(w[0]);
+                waitUntil = System.nanoTime() + (long) (Double.parseDouble(w[1]) * 1e9);
+                measuring = true;
+            }
+            case "world" -> { // world <folder> <seed>
+                LevelSettings s = new LevelSettings(w[0], GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel(w[0], s, new WorldOptions(Long.parseLong(w[1]), true, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+            }
+            case "open" -> mc.createWorldOpenFlows().openWorld(rest, () -> LOG.error("STEP FAILED open cancelled"));
+            case "waitworld" -> {
+                boolean in = mc.level != null && mc.player != null && server != null && !server.getPlayerList().getPlayers().isEmpty() && (mc.screen == null || tries > 1200);
+                if (!in) {
+                    Screen s = mc.screen;
+                    if (s != null && s.getClass().getName().endsWith("ConfirmFixScreen")) {
+                        var m = s.getClass().getDeclaredMethod("resolve", boolean.class, boolean.class);
+                        m.setAccessible(true);
+                        LOG.info("answering BCLib's screen: no backup, apply its fixes");
+                        m.invoke(s, false, true);
+                    }
+                    if (tries % 200 == 0) LOG.info("waiting for world, screen {}", s == null ? null : s.getClass().getName());
+                    if (tries > 20 * 420) {
+                        LOG.error("STEP FAILED no world after 7 min");
+                        mc.stop();
+                    }
+                    return false;
+                }
+                mc.setScreen(null);
+                LOG.info("IN WORLD {}", mc.player.position());
+            }
+            case "cmd" -> server.execute(() -> command(server, rest));
+            case "run" -> { // run <file of commands>
+                List<String> all = Files.readAllLines(Path.of(rest));
+                server.execute(() -> {
+                    int n = 0;
+                    for (String l : all) if (!l.isBlank() && !l.startsWith("#")) {
+                        if (l.startsWith("belt ")) belt(server, numbers(l.substring(5)));
+                        else if (l.startsWith("assemble ")) assemble(server, numbers(l.substring(9)));
+                        else command(server, l);
+                        n++;
+                    }
+                    LOG.info("RAN {} commands of {}", n, rest);
+                });
+            }
+            case "goto" -> server.execute(() -> { // goto <biome>: onto the ground of the nearest one, its place in the log
+                ServerPlayer p = me(server);
+                var hit = p.serverLevel().findClosestBiome3d(h -> h.is(ResourceLocation.parse(w[0])), p.blockPosition(), 6400, 32, 64);
+                if (hit == null) {
+                    LOG.error("STEP FAILED goto {}: none within 6400", w[0]);
+                    return;
+                }
+                BlockPos at = hit.getFirst();
+                p.serverLevel().getChunk(at);
+                int y = p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ());
+                command(server, "tp @s " + at.getX() + " " + (y + 1) + " " + at.getZ());
+                LOG.info("PLACE {} {} {} {}", w[0], at.getX(), y + 1, at.getZ());
+            });
+            case "look" -> {
+                var p = mc.player;
+                p.setYRot(Float.parseFloat(w[0]));
+                p.setXRot(Float.parseFloat(w[1]));
+                p.yRotO = p.getYRot();
+                p.xRotO = p.getXRot();
+                p.setYHeadRot(p.getYRot());
+            }
+            case "spin" -> spin = Float.parseFloat(rest); // degrees a second, 0 stops
+            case "fly" -> {
+                keepFlying = rest.equals("on");
+                mc.player.getAbilities().flying = keepFlying;
+                mc.player.onUpdateAbilities();
+            }
+            case "forward" -> mc.options.keyUp.setDown(rest.equals("on"));
+            case "autojump" -> mc.options.autoJump().set(rest.equals("on"));
+            case "sprint" -> {
+                mc.options.keySprint.setDown(rest.equals("on"));
+                mc.player.setSprinting(rest.equals("on"));
+            }
+            case "opt" -> option(mc, w[0], w[1]);
+            case "settle" -> { // settle <most seconds>: until no chunk was made or drawn anew for two seconds
+                long c = Rec.CHUNKS.sum();
+                String s = mc.levelRenderer.getSectionStatistics() + c;
+                if (s.equals(settleText)) settled++;
+                else settled = 0;
+                settleText = s;
+                if (settled > 40 || tries > 20 * Integer.parseInt(rest)) {
+                    LOG.info("SETTLED after {} s, {}", tries / 20, s);
+                    settled = 0;
+                    settleText = "";
+                } else return false;
+            }
+            case "screen" -> {
+                switch (rest) {
+                    case "inventory" -> mc.setScreen(new InventoryScreen(mc.player));
+                    case "close" -> mc.setScreen(null);
+                    default -> LOG.error("STEP FAILED unknown screen {}", rest);
+                }
+                LOG.info("SCREEN {}", mc.screen == null ? null : mc.screen.getClass().getName());
+            }
+            case "window" -> {
+                switch (w[0]) {
+                    case "hide" -> GLFW.glfwHideWindow(window);
+                    case "show" -> { // without taking the focus
+                        GLFW.glfwSetWindowAttrib(window, GLFW.GLFW_FOCUS_ON_SHOW, GLFW.GLFW_FALSE);
+                        GLFW.glfwShowWindow(window);
+                    }
+                    case "focus" -> GLFW.glfwFocusWindow(window);
+                    case "iconify" -> GLFW.glfwIconifyWindow(window);
+                    case "restore" -> GLFW.glfwRestoreWindow(window);
+                    case "size" -> GLFW.glfwSetWindowSize(window, Integer.parseInt(w[1]), Integer.parseInt(w[2]));
+                    case "keep" -> {
+                    }
+                    default -> LOG.error("STEP FAILED unknown window step {}", rest);
+                }
+                LOG.info("WINDOW visible={} focused={} active={} {}x{}", GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE), GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED),
+                        mc.isWindowActive(), mc.getWindow().getWidth(), mc.getWindow().getHeight());
+            }
+            case "shaders" -> {
+                Class<?> k = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object api = k.getMethod("getInstance").invoke(null);
+                Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(k.getMethod("getConfig").invoke(api), rest.equals("on"));
+                LOG.info("SHADERS in use: {}", k.getMethod("isShaderPackInUse").invoke(api));
+            }
+            case "shot" -> {
+                Path d = Rec.DIR.resolve("shots");
+                Files.createDirectories(d);
+                try (NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                    img.writeToFile(d.resolve(rest + ".png"));
+                }
+            }
+            case "sampler" -> Watch.always = rest.equals("on");
+            case "jfr" -> jfr(w);
+            case "state" -> state(mc, server, rest);
+            case "gc" -> {
+                System.gc();
+                Runtime r = Runtime.getRuntime();
+                LOG.info("HEAP {} {} MB in use after a collection", rest, (r.totalMemory() - r.freeMemory()) >> 20);
+            }
+            case "leave" -> {
+                mc.level.disconnect();
+                mc.disconnect();
+            }
+            case "quit" -> {
+                if (jfr != null) jfr(new String[]{"stop"});
+                Recorder.stop();
+                mc.stop();
+            }
+            default -> LOG.error("STEP FAILED unknown step {}", line);
+        }
+        return true;
+    }
+
+    private String settleText = "";
+    private int settled;
+
+    private static void option(Minecraft mc, String key, String v) {
+        var o = mc.options;
+        switch (key) {
+            case "renderDistance" -> o.renderDistance().set(Integer.parseInt(v));
+            case "simulationDistance" -> o.simulationDistance().set(Integer.parseInt(v));
+            case "biomeBlend" -> {
+                o.biomeBlendRadius().set(Integer.parseInt(v));
+                mc.levelRenderer.allChanged();
+            }
+            case "maxFps" -> o.framerateLimit().set(Integer.parseInt(v)); // 260 is no limit
+            case "vsync" -> {
+                o.enableVsync().set(v.equals("on"));
+                mc.getWindow().updateVsync(v.equals("on"));
+            }
+            case "hideGui" -> o.hideGui = v.equals("on");
+            default -> LOG.error("STEP FAILED unknown option {}", key);
+        }
+        o.broadcastOptions();
+    }
+
+    private void jfr(String[] w) throws Exception {
+        if (w[0].equals("stop")) {
+            jfr.stop();
+            jfr.dump(Rec.DIR.resolve(jfr.getName() + ".jfr"));
+            jfr.close();
+            LOG.info("JFR {} written", jfr.getName());
+            jfr = null;
+            return;
+        }
+        jfr = new Recording(Configuration.getConfiguration("profile"));
+        jfr.setName(w[1]);
+        jfr.enable("jdk.ExecutionSample").withPeriod(Duration.ofMillis(10));
+        jfr.enable("jdk.NativeMethodSample").withPeriod(Duration.ofMillis(10));
+        jfr.enable("jdk.ObjectAllocationSample").with("throttle", "400/s");
+        jfr.enable("jdk.JavaMonitorEnter").withThreshold(Duration.ofMillis(2));
+        jfr.enable("jdk.ThreadPark").withThreshold(Duration.ofMillis(10));
+        jfr.start();
+    }
+
+    private static void state(Minecraft mc, IntegratedServer server, String name) {
+        LOG.info("STATE {} client pos={} dim={} {} fps={}", name, mc.player.position(), mc.level.dimension().location(), mc.levelRenderer.getSectionStatistics(), mc.getFps());
+        server.execute(() -> {
+            ServerPlayer p = me(server);
+            ServerLevel l = p.serverLevel();
+            int near = 0, all = 0;
+            Map<String, Integer> kinds = new HashMap<>(), blocks = new TreeMap<>();
+            for (Entity e : l.getAllEntities()) {
+                all++;
+                if (e.distanceToSqr(p) < 64 * 64) near++;
+                kinds.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
+            }
+            int be = 0;
+            ChunkPos c = p.chunkPosition();
+            for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) {
+                var chunk = l.getChunkSource().getChunkNow(c.x + x, c.z + z);
+                if (chunk == null) continue;
+                be += chunk.getBlockEntities().size();
+                for (var b : chunk.getBlockEntities().values()) blocks.merge(String.valueOf(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(b.getType())), 1, Integer::sum);
+            }
+            var biome = l.getBiome(p.blockPosition()).unwrapKey().map(k -> k.location().toString()).orElse("?");
+            LOG.info("STATE {} server biome={} entities={} within64={} {} blockEntities={} {} chunks={} tickMs={}", name, biome, all, near, top(kinds), be, top(blocks),
+                    l.getChunkSource().getLoadedChunksCount(), server.getAverageTickTimeNanos() / 1e6);
+        });
+    }
+
+    private static String top(Map<String, Integer> m) {
+        return m.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(8).map(x -> x.getKey() + "=" + x.getValue()).toList().toString();
+    }
+}
