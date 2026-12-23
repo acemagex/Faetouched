@@ -1,0 +1,940 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle Rule (with Cantrip Types)",
+  "description": "A Heddle rule extended with Cantrip's four rule types (cantrip:broken, cantrip:break_step, cantrip:give_status, cantrip:restore_charges), checked wherever they are nested (suite/cantrip/docs/data-formats-enemies.md). Built as Qualia's rules schema is.",
+  "allOf": [
+    {
+      "$ref": "../../heddle/schemas/rule.schema.json"
+    },
+    {
+      "if": {
+        "type": "array"
+      },
+      "then": {
+        "items": {
+          "$ref": "#/$defs/outcome"
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "if",
+              "heddle:if"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/quantity"
+              },
+              "else": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          },
+          {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/outcome"
+              },
+              "else": {
+                "$ref": "#/$defs/outcome"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:broken"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripBroken"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:break_step"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripBreakStep"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:give_status"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripGiveStatus"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:restore_charges"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripRestoreCharges"
+      }
+    },
+    {
+      "$ref": "#/$defs/recurseConditionContainers"
+    },
+    {
+      "$ref": "#/$defs/recurseQuantityContainers"
+    },
+    {
+      "$ref": "#/$defs/recurseOutcomeContainers"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+    },
+    "cantripBroken": {
+      "type": "object",
+      "description": "Whether the creature is broken now.",
+      "properties": {
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false
+    },
+    "cantripBreakStep": {
+      "type": "object",
+      "description": "The step the creature's meter display stands at.",
+      "properties": {
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false
+    },
+    "cantripGiveStatus": {
+      "type": "object",
+      "description": "Gives the creature or player a status, by the rules a spell's meets.",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/id"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "cantripRestoreCharges": {
+      "type": "object",
+      "description": "Restores charges of the acting player's spells.",
+      "properties": {
+        "spells": {
+          "anyOf": [
+            {
+              "const": "all"
+            },
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "tag"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "const": "all"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false
+    },
+    "recurseConditionContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "all",
+                  "heddle:all",
+                  "any",
+                  "heddle:any"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/condition"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "not",
+                  "heddle:not"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "compare",
+                  "heddle:compare"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/quantity"
+              },
+              "right": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "chance",
+                  "heddle:chance"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "probability": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "recurseQuantityContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "sum",
+                  "heddle:sum"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/quantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "product",
+                  "heddle:product"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "factors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/quantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "clamp",
+                  "heddle:clamp"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity"
+              },
+              "min": {
+                "$ref": "#/$defs/quantity"
+              },
+              "max": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "curve",
+                  "heddle:curve"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "min",
+                  "heddle:min",
+                  "max",
+                  "heddle:max"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "values": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/quantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "difference",
+                  "heddle:difference"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/quantity"
+              },
+              "right": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "quotient",
+                  "heddle:quotient"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "dividend": {
+                "$ref": "#/$defs/quantity"
+              },
+              "divisor": {
+                "$ref": "#/$defs/quantity"
+              },
+              "fallback": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "round",
+                  "heddle:round"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "random",
+                  "heddle:random"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "min": {
+                "$ref": "#/$defs/quantity"
+              },
+              "max": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "recurseOutcomeContainers": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "sequence",
+                  "heddle:sequence"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/outcome"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "pick",
+                  "heddle:pick"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "weight": {
+                      "$ref": "#/$defs/quantity"
+                    },
+                    "outcome": {
+                      "$ref": "#/$defs/outcome"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "condition": {
+      "title": "Heddle Condition (with Cantrip)",
+      "description": "A Heddle condition, including Cantrip's own.",
+      "allOf": [
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition"
+        },
+        {
+          "$ref": "#/$defs/recurseConditionContainers"
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:broken"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripBroken"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:break_step"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripBreakStep"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:give_status"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripGiveStatus"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:restore_charges"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripRestoreCharges"
+          }
+        }
+      ]
+    },
+    "quantity": {
+      "title": "Heddle Quantity (with Cantrip)",
+      "description": "A Heddle quantity (or bare number), including Cantrip's own.",
+      "allOf": [
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity"
+        },
+        {
+          "$ref": "#/$defs/recurseQuantityContainers"
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "if",
+                  "heddle:if"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/quantity"
+              },
+              "else": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:broken"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripBroken"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:break_step"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripBreakStep"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:give_status"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripGiveStatus"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:restore_charges"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripRestoreCharges"
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "title": "Heddle Outcome (with Cantrip)",
+      "description": "A Heddle outcome (or bare list), including Cantrip's own.",
+      "allOf": [
+        {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/outcome"
+        },
+        {
+          "if": {
+            "type": "array"
+          },
+          "then": {
+            "items": {
+              "$ref": "#/$defs/outcome"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/recurseOutcomeContainers"
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "if",
+                  "heddle:if"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "then": {
+                "$ref": "#/$defs/outcome"
+              },
+              "else": {
+                "$ref": "#/$defs/outcome"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:broken"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripBroken"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:break_step"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripBreakStep"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:give_status"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripGiveStatus"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:restore_charges"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripRestoreCharges"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,8 @@
 package dev.acemagex.cantrip.world;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.CantripConfig;
@@ -9,11 +11,13 @@ import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.Kept;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.Staves;
+import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.Verdict;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -26,6 +30,7 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -105,9 +110,11 @@ public final class Worlds {
         new GameHits(this).register(bus);
     }
 
-    /** {@code cantrip:restore_charges} and {@code cantrip:break_step}, for a pack's files [contract 2.7, 2.13]. */
+    /** {@code cantrip:restore_charges}, {@code cantrip:give_status}, {@code cantrip:broken} and {@code cantrip:break_step}, for a pack's files [contract 2.7, 2.13]. */
     public void registerHeddle(final RegisterHeddleEvent e) {
         e.outcome(Cantrip.id("restore_charges"), (settings, reader) -> restore(settings));
+        e.outcome(Cantrip.id("give_status"), (settings, reader) -> give(settings));
+        e.condition(Cantrip.id("broken"), (settings, reader) -> broken(settings));
         e.quantity(Cantrip.id("break_step"), (settings, reader) -> DataResult.success(new Quantity() {
             @Override
             public double value(final RuleContext ctx) {
@@ -119,6 +126,57 @@ public final class Worlds {
                 return settings;
             }
         }));
+    }
+
+    /** Whether the context's creature is broken now. No battle is made to ask it. */
+    private DataResult<Condition> broken(final JsonObject s) {
+        for (final String key : s.keySet()) {
+            if (!key.equals("type")) return DataResult.error(() -> "cantrip:broken reads no settings, not \"" + key + "\"");
+        }
+        return DataResult.success(new Condition() {
+            @Override
+            public Verdict test(final RuleContext ctx) {
+                final boolean yes = ctx.entity().filter(x -> x.level() instanceof ServerLevel)
+                        .flatMap(x -> existing((ServerLevel) x.level()).map(w -> w.battle.broken(x.getUUID()))).orElse(false);
+                return Verdict.of(yes, Component.translatable("cantrip.rule.not_broken"));
+            }
+
+            @Override
+            public JsonElement source() {
+                return s;
+            }
+        });
+    }
+
+    private DataResult<Outcome> give(final JsonObject s) {
+        for (final String key : s.keySet()) {
+            if (!key.equals("type") && !key.equals("status")) return DataResult.error(() -> "cantrip:give_status reads status, not \"" + key + "\"");
+        }
+        final ResourceLocation status = s.has("status") && s.get("status").isJsonPrimitive() ? ResourceLocation.tryParse(s.get("status").getAsString()) : null;
+        if (status == null) return DataResult.error(() -> "cantrip:give_status: \"status\" is a status's ID");
+        return DataResult.success(new Outcome() {
+            private boolean told;
+
+            @Override
+            public void apply(final RuleContext ctx, final Outputs outputs) {
+                // statuses are read after rules may be, so a name that is none is told where it is used
+                if (!Cantrip.definitions().statuses().containsKey(status)) {
+                    if (!told) LogUtils.getLogger().warn("Cantrip: cantrip:give_status names {}, which is no status: nothing is given", status);
+                    told = true;
+                    return;
+                }
+                if (ctx.entity().orElse(null) instanceof LivingEntity x && x.level() instanceof ServerLevel l) {
+                    final World w = at(l);
+                    if (!w.found(x)) return; // still joining, or in no level: what mirrors a status could not find them
+                    w.battle.give(w.combatant(x), status, ctx.actor().filter(p -> p != x).map(p -> p.getUUID()));
+                }
+            }
+
+            @Override
+            public JsonObject source() {
+                return s;
+            }
+        });
     }
 
     private DataResult<Outcome> restore(final JsonObject s) {

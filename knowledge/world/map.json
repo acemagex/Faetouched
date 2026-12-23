@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 318,
-  "total_kb": 1950,
+  "total_kb": 1953.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -632,8 +632,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 10936,
-      "kb": 10.7,
+      "bytes": 11217,
+      "kb": 11,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -657,7 +657,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4447,
+      "bytes": 4448,
       "kb": 4.3,
       "depth": 2,
       "covers": [],
@@ -676,8 +676,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 14490,
-      "kb": 14.2,
+      "bytes": 14485,
+      "kb": 14.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1564,12 +1564,12 @@
     "knowledge/gameplay/suite-roadmap/effluvia.md": {
       "id": "knowledge/gameplay/suite-roadmap/effluvia.md",
       "title": "Effluvia (Planned Phase 3a Gas Mod)",
-      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging.",
+      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 6541,
-      "kb": 6.4,
+      "updated": "2026-12-22",
+      "bytes": 6305,
+      "kb": 6.2,
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -2537,8 +2537,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 10151,
-      "kb": 9.9,
+      "bytes": 10433,
+      "kb": 10.2,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2643,8 +2643,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6470,
-      "kb": 6.3,
+      "bytes": 7895,
+      "kb": 7.7,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -4337,7 +4337,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.5.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4711,7 +4711,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 7909,
+      "bytes": 7919,
       "kb": 7.7,
       "depth": 2,
       "covers": [
@@ -5219,8 +5219,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7825,
-      "kb": 7.6,
+      "bytes": 7880,
+      "kb": 7.7,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5243,14 +5243,15 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 4857,
-      "kb": 4.7,
+      "bytes": 6548,
+      "kb": 6.4,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/kind.schema.json",
         "suite/cantrip/schemas/type.schema.json",
         "suite/cantrip/schemas/species.schema.json",
-        "suite/cantrip/schemas/*_display.schema.json"
+        "suite/cantrip/schemas/*_display.schema.json",
+        "suite/cantrip/schemas/rules.schema.json"
       ],
       "depends_on": [
         "suite/cantrip/docs/enemies-and-break.md"
@@ -5333,7 +5334,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.5.1), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.6.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
