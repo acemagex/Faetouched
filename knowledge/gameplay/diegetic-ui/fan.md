@@ -42,7 +42,8 @@ A ring of small things in the air, each with a short label and a price, around a
 | with the button up | a right click on a choice | a click on nothing |
 
 - **One rule for both:** the choice under the crosshair counts, at the moment the button says so.
-- **Letting go right where it opened** picks what lies there. The owner may put one choice in the middle, such as the seed planted last, so a repeat needs no aiming. Otherwise the middle is empty and picks nothing.
+- **A tap only opens it.** If the button comes up within a quarter of a second, where the fan opened, the fan stays and waits for a click. So a tap does the same on a fast and a slow connection.
+- **The middle** is where the fan opened. The owner may put one choice there, such as the seed planted last, so a repeat needs no aiming: a second click, or letting go after a longer press, picks it. Otherwise the middle is empty and picks nothing.
 - **A choice can ask for a hold.** The bar fills while the button is down on it. A full bar only makes it ready: letting go picks it, and looking away empties the bar. So reading a price with the button down never buys. Letting go early picks nothing. This is for what can't be taken back: raising a cap, or planting a bred seed.
 - **A left click closes it** and still reaches the world, because pests are hit with the left button.
 - **It also closes** after half a second of looking well away, two blocks of walking, a screen, another fan, or when its owner says so.
@@ -85,9 +86,10 @@ The four seed sockets use it. A click only marks a seed, which stays in the play
 
 What the garden puts into the fan and the sockets is on [its own page](garden-fan.md).
 
+**Decided by the author (2026-12-23):** every click on an empty tile opens the fan, with the kind planted last in the middle, so two quick clicks plant it again.
+
 | Question | Default until the author says otherwise |
 |---|---|
-| Does a click on an empty tile always open the fan, or plant the last kind at once, with a hold for the fan? | Always open it, as the author described, with the last kind in the middle: two clicks in one place plant it |
 | Are purchases a fan in the world, or a flat ring on the screen? | In the world, by the author's rule for all our own systems |
 | Which choices ask for a hold? | Raising a cap, and planting a bred seed |
 
@@ -96,7 +98,7 @@ What the garden puts into the fan and the sockets is on [its own page](garden-fa
 | Trial | Question | If it fails |
 |---|---|---|
 | F1 | Can nine choices be told apart and hit at 1.5 blocks, at interface size 3 and 1280 pixels? | A wider ring, or two rings |
-| F2 | Does two clicks in one place feel quick enough for planting a whole row? | A click plants the last kind, and a hold opens the fan |
+| F2 | Does two clicks in one place feel quick enough for planting a whole row? | Ask the author again, since they chose it: a click could plant the last kind, and a hold open the fan |
 | F3 | Can the ring be read among grown plants, with shaders on and off, and is it in the way of pests and tiles? | It stands lower, or fades while the mouse moves fast |
 | F4 | Is a hold inside the ring clear without being told? | The words say it |
 
