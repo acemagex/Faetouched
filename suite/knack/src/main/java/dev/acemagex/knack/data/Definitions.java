@@ -46,6 +46,12 @@ public final class Definitions {
         previousServer = null;
     }
 
+    /** The server stopped: its set goes too, or the next world's first load would keep it as the set before. */
+    public void serverStopped() {
+        server = KnackSet.EMPTY;
+        previousServer = null;
+    }
+
     /**
      * Reads every file: knacks, then tool types against the knacks accepted. A refused file is left out with its reason
      * in the set; the rest load.
