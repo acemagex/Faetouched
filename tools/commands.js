@@ -71,6 +71,16 @@ function render(src) {
       out.push(`| \`${c.cmd.replace(/\|/g, '\\|')}\` | ${c.does.replace(/\|/g, '\\|')}${ex} | ${needs(c)} |`)
     }
   }
+  if (src.terminal) {
+    out.push('')
+    out.push(`## ${src.terminal.title}`)
+    out.push('')
+    out.push(src.terminal.blurb)
+    out.push('')
+    out.push('| Command | What it does |')
+    out.push('|---|---|')
+    for (const c of src.terminal.commands) out.push(`| \`${c.cmd.replace(/\|/g, '\\|')}\` | ${c.does.replace(/\|/g, '\\|')} |`)
+  }
   const al = Object.entries(src.aliases || {})
   if (al.length) {
     out.push('')
