@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
-  "doc_count": 312,
-  "total_kb": 1902.7,
+  "doc_count": 314,
+  "total_kb": 1914.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -10,9 +10,9 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4731,
-      "kb": 4.6,
+      "updated": "2026-12-22",
+      "bytes": 5144,
+      "kb": 5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -25,6 +25,7 @@
       "relates_to": [],
       "used_by": [
         "fixes/docs/development.md",
+        "fixes/docs/immersive-portals.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
       ],
@@ -36,9 +37,9 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6061,
-      "kb": 5.9,
+      "updated": "2026-12-22",
+      "bytes": 6280,
+      "kb": 6.1,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -57,15 +58,41 @@
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
     },
+    "fixes/docs/immersive-portals.md": {
+      "id": "fixes/docs/immersive-portals.md",
+      "title": "Faetouched Fixes: Immersive Portals",
+      "summary": "Five client fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations, and what they cannot mend.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 6497,
+      "kb": 6.3,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**",
+        "fixes/src/main/java/net/faetouched/fixes/core/MixinRemoval.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
+    },
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes.",
+      "summary": "Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3835,
-      "kb": 3.7,
+      "updated": "2026-12-22",
+      "bytes": 4843,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -2525,8 +2552,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4558,
-      "kb": 4.5,
+      "bytes": 5092,
+      "kb": 5,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3601,15 +3628,37 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/technical/mods/performance/immersive_portals.md": {
+      "id": "knowledge/technical/mods/performance/immersive_portals.md",
+      "title": "Immersive Portals",
+      "summary": "See-through portals between dimensions (6.0.7). Not in the pack's mod list; runs beside the pack's renderer only with Faetouched Fixes 1.18.0.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 2653,
+      "kb": 2.6,
+      "depth": 3,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "fixes/docs/immersive-portals.md",
+        "knowledge/technical/mods/performance/sodium.md",
+        "knowledge/technical/mods/performance/unium.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "fixes/docs/immersive-portals.md"
+      ]
+    },
     "knowledge/technical/mods/performance/index.md": {
       "id": "knowledge/technical/mods/performance/index.md",
       "title": "Performance & Rendering Mods",
-      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (9 curated docs).",
+      "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1520,
-      "kb": 1.5,
+      "updated": "2026-12-22",
+      "bytes": 1676,
+      "kb": 1.6,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3681,9 +3730,9 @@
       "summary": "Rendering engine replacement that improves frame rates and reduces lag spikes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2612,
-      "kb": 2.6,
+      "updated": "2026-12-22",
+      "bytes": 2793,
+      "kb": 2.7,
       "depth": 3,
       "covers": [
         "minecraft/config/sodium-fingerprint.json",
@@ -3693,7 +3742,9 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
     },
     "knowledge/technical/mods/performance/structure_layout_optimizer.md": {
       "id": "knowledge/technical/mods/performance/structure_layout_optimizer.md",
@@ -3717,9 +3768,9 @@
       "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5149,
-      "kb": 5,
+      "updated": "2026-12-22",
+      "bytes": 5303,
+      "kb": 5.2,
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -3731,7 +3782,9 @@
         "fixes/docs/worldgen-and-c2me.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/technical/mods/performance/immersive_portals.md"
+      ]
     },
     "knowledge/technical/mods/worldgen/bclib.md": {
       "id": "knowledge/technical/mods/worldgen/bclib.md",

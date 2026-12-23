@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 # Mod Catalog
 
-Enabled mods: **280** | Disabled mods: **5** | Curated third-party notes: **51**
+Enabled mods: **280** | Disabled mods: **5** | Curated third-party notes: **52**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
