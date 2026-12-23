@@ -162,8 +162,8 @@ const SUITE_MODS = [
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Helve: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Helve: being built, held out of the game until a player can use it.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: nothing is drawn yet' },
   // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'anneal', name: 'Anneal', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
