@@ -4,6 +4,18 @@
   "count": 102,
   "entries": [
     {
+      "id": "haft-and-helm",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
+    },
+    {
       "id": "0005-model-routing-mod",
       "category": "decision-archived",
       "date": "2026-12-22",
@@ -662,18 +674,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
       "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking, cloth bleaching, and open host-block gaslogging."
-    },
-    {
-      "id": "haft-and-helm",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
     },
     {
       "id": "hand-and-hearth",
