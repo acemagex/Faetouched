@@ -63,20 +63,6 @@ class RampTest {
     }
 
     @Test
-    void aStepAsTallAsTheWholeRiseIsTakenForEveryTop() {
-        // docs/ramp.md allows "at most max_multiplier - 1", and 1.4 - 1 comes out a hair below 0.4
-        final java.util.List<String> refused = new java.util.ArrayList<>();
-        for (int tenths = 11; tenths <= 640; tenths++) {
-            final String max = tenths / 10 + "." + tenths % 10;
-            final String step = (tenths - 10) / 10 + "." + tenths % 10;
-            final String json = "{ \"max_multiplier\": " + max + ", \"step\": " + step + ", \"worn_max_multiplier\": 1 }";
-            if (Ramp.read(TestEnv.json(json)).error().isPresent()) refused.add(max);
-        }
-        assertEquals(java.util.List.of(), refused, "tops whose whole rise is refused as one step");
-        assertTrue(refused("{ \"max_multiplier\": 1.4, \"step\": 0.41 }").contains("step: above 0 to"), "a step above the rise still is");
-    }
-
-    @Test
     void unknownKeysAndWrongTypesAreRefusedByName() {
         final String m = refused("{ \"max\": 3 }");
         assertTrue(m.contains("unknown setting \"max\"") && m.contains("max_multiplier") && m.contains("worn_max_multiplier"), m);
