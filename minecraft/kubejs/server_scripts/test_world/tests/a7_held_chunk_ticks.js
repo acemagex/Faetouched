@@ -1,4 +1,4 @@
-// Spike A7 (knowledge/proposals/systems-suite-spike.md; prototypes/suite-spike/README.md): does a chunk held by
+// Spike A7 (knowledge/archive/proposals/systems-suite-spike.md; prototypes/suite-spike/README.md): does a chunk held by
 // Create: Power Loader's chunk loader get random ticks with nobody near? And does the gas engine keep moving steam
 // there?
 //

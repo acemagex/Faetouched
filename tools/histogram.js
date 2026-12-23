@@ -604,7 +604,7 @@ function auto(a, log = console.log) {
 // The SessionStart hook's form: decide quickly, start the run detached so the session never waits
 // for it, print nothing (a SessionStart hook's output would become the session's context). The run
 // uses the main checkout's copy when there is one and starts in the temp folder, so a task worktree
-// is never held open (task.js merge removes it).
+// is never held open (task.js gh-remove removes it).
 function background(a) {
   if (autoBlocked(Object.assign({}, a, { ifDue: true }), Date.now())) return { started: false };
   const main = path.join(mainCheckout(), 'tools', 'histogram.js');

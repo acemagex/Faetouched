@@ -1,4 +1,4 @@
-// Faetouched gases (B-034, knowledge/systems/gases.md): the world simulation of gas cloud blocks, the reactions,
+// Faetouched gases (B-034, knowledge/gameplay/gases/index.md): the world simulation of gas cloud blocks, the reactions,
 // the gas vent (an MBD2 kinetic machine) and collector ticks (the collector also draws rime from ice: K3, and takes a filter), Create fans and nozzles
 // moving gas, the gas filters, the wake-ups, Create open pipe ends, the tags and recipes, the K2 reading of gas by registered blocks, the K5 lamp's detection, the /gas test command and the
 // /gas debug test rig.

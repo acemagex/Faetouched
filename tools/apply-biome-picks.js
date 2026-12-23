@@ -29,7 +29,7 @@ const checkOnly = process.argv.includes('--check');
 if (!checkOnly) {
   console.error('apply-biome-picks: refused. Since the 2026-11-20 retarget a write would undo it (the 56 replacement'
     + ' injectors lose priority 900, 13 recycled originals come back, the balancer\'s files look stale).'
-    + ' Edit minecraft/kubejs/data/faetouched/lithostitched/biome_injector/ by hand (see knowledge/proposals/biome-distribution.md)'
+    + ' Edit minecraft/kubejs/data/faetouched/lithostitched/biome_injector/ by hand (see knowledge/world/worldgen/biomes-and-injectors.md)'
     + ' and use --check to validate the picks.');
   process.exit(1);
 }

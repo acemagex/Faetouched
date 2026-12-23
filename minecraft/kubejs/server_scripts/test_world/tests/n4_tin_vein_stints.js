@@ -1,5 +1,5 @@
 // The pack's tin veins worked end to end (B-150, B-156; tier 2 in the veins' new order since B-182, its web chiselled and
-// its blocks popping one by one since B-206, on Stint 0.11.0: knowledge/apis/suite-stint.md, "The veins' new order"). The
+// its blocks popping one by one since B-206, on Stint 0.11.0: suite/stint/docs/data-formats-veins-order.md). The
 // files under test are the pack's own (data/faetouched/stint/); the vein is placed by the pack's own feature. A stand-in
 // plays the client's part through the servers' own paths, with module V's helpers (v0a_stint_vein_common.js). Needs
 // -Dstint.test=true and -Dheddle.test=true; without them every row says skipped.

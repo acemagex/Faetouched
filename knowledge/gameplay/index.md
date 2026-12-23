@@ -8,7 +8,7 @@ updated: 2026-12-20
 
 # Gameplay & Systems
 
-Canonical domain for how Faetouched plays — both live implemented mechanics (`status: active`) and active design proposals (`status: draft`). Standalone custom NeoForge mod specs live under `suite/<mod>/docs/` (bridged via [Suite Roadmap](suite-roadmap/index.md) and `knowledge/apis/suite-*.md`).
+Canonical domain for how Faetouched plays — both live implemented mechanics (`status: active`) and active design proposals (`status: draft`). Standalone custom NeoForge mod specs live under `suite/<mod>/docs/` (bridged via [Suite Roadmap](suite-roadmap/index.md) and `knowledge/technical/suite-bridges/suite-*.md`).
 
 ## Subdomains & Specs
 

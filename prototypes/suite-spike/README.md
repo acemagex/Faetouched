@@ -1,6 +1,6 @@
 # The systems suite spike: checklists
 
-The in-game checks of [the spike plan](../../knowledge/proposals/systems-suite-spike.md), written so the author can run them with the page open beside the game. This file holds tier A, the seven checks that need nothing written. Tier B (gated scripts) and tier C (a throwaway mod) are added here when they are built.
+The in-game checks of [the spike plan](../../knowledge/archive/proposals/systems-suite-spike.md), written so the author can run them with the page open beside the game. This file holds tier A, the seven checks that need nothing written. Tier B (gated scripts) and tier C (a throwaway mod) are added here when they are built.
 
 Nothing in this folder is loaded by the game.
 

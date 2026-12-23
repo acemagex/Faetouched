@@ -1,4 +1,4 @@
-// Faetouched metals (B-017, knowledge/systems/materials.md): tags and barebones recipes.
+// Faetouched metals (B-017, knowledge/gameplay/materials/metals-and-ores.md): tags and barebones recipes.
 // Items and blocks: startup_scripts/faetouched_metals.js. Every recipe gets an explicit faetouched: ID (CLAUDE.md).
 // Every ID built here is listed in reference/dumps/extra-ids.txt until the dumps are refreshed.
 // Rhino rejects const/let redeclared inside loop bodies, so this file uses var and forEach.

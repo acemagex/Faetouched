@@ -8,4 +8,4 @@ A record of the scripts that trimmed the over-share biomes, run from the session
 - `s4-check.js`: bands and forecast misses for a run.
 - `ids-add4.js`: the biome IDs it added to `reference/dumps/extra-ids.txt`.
 
-Results are in [the proposal](../../../knowledge/proposals/biome-distribution.md), "Step 4".
+Results are in [the proposal](../../../knowledge/archive/proposals/biome-distribution.md), "Step 4".

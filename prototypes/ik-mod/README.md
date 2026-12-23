@@ -1,6 +1,6 @@
 # Prototypes for the IK mod (B-214)
 
-Throwaway scripts behind the numbers in [the plan](../../knowledge/proposals/ik-mod.md). The game never loads them.
+Throwaway scripts behind the numbers in [the plan](../../knowledge/archive/proposals/ik-mod.md). The game never loads them.
 
 - `walk.js`: the Leshy's legs in side view, walking over blocks with the stand-in Blockbench walk, with each part of the plan switched on in turn. `node prototypes/ik-mod/walk.js [path to leshy.bbmodel]`. *Hangs* and *sunk* are the shares of planted time a foot is more than a tenth of a block above or below the highest ground under its sole, *slides* the planted foot's speed over the ground in blocks a second, *body rises* and *foot* the fastest the body goes up and a foot moves up or down.
 - `step.js`: a one-block step as a client sees it, raw and eased. `node prototypes/ik-mod/step.js`.

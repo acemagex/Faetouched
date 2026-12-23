@@ -1,6 +1,6 @@
 # A creature's behaviour as a file: a throwaway trial (B-225)
 
-For [the proposal](../../knowledge/proposals/state-tree.md). No part of the pack, and never loaded by the game: a program to find out whether the format holds. Whatever is built is written anew, in Java.
+For [the proposal](../../knowledge/archive/proposals/state-tree.md). No part of the pack, and never loaded by the game: a program to find out whether the format holds. Whatever is built is written anew, in Java.
 
 | File | What |
 |---|---|

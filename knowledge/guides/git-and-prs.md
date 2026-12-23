@@ -3,12 +3,13 @@ title: Git, Branches & Pull Requests
 summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - tools/task.js
   - tools/verify.js
   - tools/kubejs-lint.js
   - .githooks/pre-commit
+  - .githooks/prepare-commit-msg
   - .gitattributes
 relates_to:
   - knowledge/decisions/0019-equal-agent-parity.md
@@ -72,7 +73,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
 - **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.
 - **Transient Windows `git status` hiccups:** If `git status` briefly prints `"warning: could not open directory"` and marks untouched files deleted, rerun `git status` before restoring or staging anything.
 - **Ignored runtime files in worktrees:** Mod jars (`minecraft/mods/`), `reference/source/`, and `node_modules/` live only in the main instance checkout. `tools/jar.js` falls back to the main checkout's `minecraft/mods/` automatically; Gradle resolves dependencies from Modrinth Maven with zero local jars required. Run `<worktree>/tools/verify.js` by absolute path so you execute the branch's tools rather than `main`'s.
-- **Retired direct-to-`main` commands:** Legacy `tools/task.js merge` and `tools/commit-lines.js` refuse on `acemagex/Faetouched` by default (`--legacy` / `--allow-main` remain only for offline unit tests).
+- **Claude's commits on `main` are refused:** `.githooks/prepare-commit-msg` (and `pre-applypatch`, for `git am`) stops a commit, amend, merge commit, cherry-pick or revert made on `main` where `CLAUDECODE=1`, which Claude Code sets in its shells. A person's own commits and `git pull --ff-only` pass. Git runs neither hook for a local fast-forward merge or a rebase, and `git am --no-verify` skips its hook, so never use those to move `main`; branch protection stops the push. The hooks run only in a clone that set `git config core.hooksPath .githooks`. Test: `node tools/test-main-guard.js`.
 
 ## Sources
 

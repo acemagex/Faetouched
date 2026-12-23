@@ -1,6 +1,6 @@
 # Tree hosts, draft
 
-Made by `tools/tree-hosts-draft.js` from the export of 2026-11-18T21:21:36.607Z and `tree-inventory.json`; see [the proposal](../../knowledge/proposals/tree-hosts.md), "Host table, rebuilt". Shares are percent of the whole `/biomeshare` sample, oceans included. A draft: rows are the author's to approve.
+Made by `tools/tree-hosts-draft.js` from the export of 2026-11-18T21:21:36.607Z and `tree-inventory.json`; see [the proposal](../../knowledge/archive/proposals/tree-hosts.md), "Host table, rebuilt". Shares are percent of the whole `/biomeshare` sample, oceans included. A draft: rows are the author's to approve.
 
 160 species in 134 rows, over 49 hosts: 47 eligible by the share rule, plus Twilight's smaller biomes for Twilight's own species.
 

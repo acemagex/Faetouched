@@ -1,4 +1,4 @@
-// The pack's own knacks (B-127; knowledge/apis/suite-knack.md, "Phase 2a in segments", segment 5): Momentum and Surge
+// The pack's own knacks (B-127; knowledge/technical/suite-bridges/suite-knack.md): Momentum and Surge
 // (Tempo striking is in suite/archive/tempo/ since B-181) on the pickaxe tool type faetouched:pickaxe (data/faetouched/knack/), and the Knack Swapper
 // (startup_scripts/ and server_scripts/faetouched_knack.js). Unlike K1 to K4's test knacks these are real pack data and
 // load without any switch. The settings and the cost amounts are read from each loaded knack file, so tuning a number

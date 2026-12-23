@@ -57,7 +57,7 @@ const SEGMENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ROW_ID = /^[a-z0-9][a-z0-9-]*$/;
 const FAULTS_FILE = 'world-faults.json';
 const BEHAVIOURS_FILE = 'behaviours.json';
-// A byte-order mark at a file's start, built so no editor turns it into the raw character (knowledge/lessons.md).
+// A byte-order mark at a file's start, built so no editor turns it into the raw character (knowledge/lessons/shells-and-git.md).
 const BOM = new RegExp('^' + String.fromCharCode(0xfeff));
 
 function readJson(file, problems, where) {

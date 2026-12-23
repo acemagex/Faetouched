@@ -4,6 +4,30 @@
   "count": 91,
   "entries": [
     {
+      "id": "0008-commit-gate-and-session-meter",
+      "category": "decision-archived",
+      "date": "2026-12-22",
+      "title": "0008 Commit Gate and Session Meter",
+      "status": "superseded",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": "knowledge/decisions/0019-equal-agent-parity.md",
+      "path": "knowledge/archive/decisions/0008-commit-gate-and-session-meter.md",
+      "summary": "Superseded by ADR 0019: a local gate that blocked unreviewed commits of 8+ files on main, plus the per-agent usage meter, which is still in use."
+    },
+    {
+      "id": "0019-equal-agent-parity",
+      "category": "decision",
+      "date": "2026-12-22",
+      "title": "0019 Equal Agent Parity and Universal PR Workflow",
+      "status": "active",
+      "verdict": null,
+      "supersedes": "knowledge/archive/decisions/0015-creative-work-on-gemini.md",
+      "superseded_by": null,
+      "path": "knowledge/decisions/0019-equal-agent-parity.md",
+      "summary": "Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow."
+    },
+    {
       "id": "0020-public-project-for-contributors",
       "category": "decision",
       "date": "2026-12-22",
@@ -112,18 +136,6 @@
       "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
     },
     {
-      "id": "0008-commit-gate-and-session-meter",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0008 Commit Gate and Session Meter",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0008-commit-gate-and-session-meter.md",
-      "summary": "Local pre-commit guard against accidental direct main commits plus per-agent usage meter; GitHub PRs and CI are now the primary equal merge gate."
-    },
-    {
       "id": "0009-session-integrity",
       "category": "decision",
       "date": "2026-12-20",
@@ -230,18 +242,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
       "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized..."
-    },
-    {
-      "id": "0019-equal-agent-parity",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0019 Equal Agent Parity and Universal PR Workflow",
-      "status": "active",
-      "verdict": null,
-      "supersedes": "knowledge/archive/decisions/0015-creative-work-on-gemini.md",
-      "superseded_by": null,
-      "path": "knowledge/decisions/0019-equal-agent-parity.md",
-      "summary": "Retire all standing Gemini/Claude duty separation; give all AI agents and contributors functional parity under one branch-and-PR GitHub CI workflow."
     },
     {
       "id": "economy",

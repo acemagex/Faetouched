@@ -1,0 +1,5 @@
+#!/bin/sh
+# git am runs this instead of prepare-commit-msg: the same check, no Claude commits on main.
+guard="$(dirname "$0")/prepare-commit-msg"
+[ -f "$guard" ] || exit 0
+exec sh "$guard"

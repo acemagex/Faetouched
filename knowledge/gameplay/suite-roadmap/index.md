@@ -14,7 +14,7 @@ depends_on:
 
 # Systems Suite Roadmap
 
-Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod suite (`suite/`). Standalone technical docs, schemas, and tests live beside each mod under `suite/<mod>/docs/` (zero pack lore); pack-specific wiring lives in `knowledge/apis/suite-*.md`.
+Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod suite (`suite/`). Standalone technical docs, schemas, and tests live beside each mod under `suite/<mod>/docs/` (zero pack lore); pack-specific wiring lives in `knowledge/technical/suite-bridges/suite-*.md`.
 
 ## Built Suite Mods (8 Live in `suite/`)
 

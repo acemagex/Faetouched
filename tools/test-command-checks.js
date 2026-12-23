@@ -498,7 +498,7 @@ const cases = {
       'git merge `\r\n  task/B-048',
     ],
     pass: [
-      'node tools/task.js merge B-048',
+      'node tools/task.js gh-pr 48',
       'git merge --no-edit main',
       'git -C .tasks/B-048 merge main',
       'git -C .claude/worktrees/B-048 merge main',

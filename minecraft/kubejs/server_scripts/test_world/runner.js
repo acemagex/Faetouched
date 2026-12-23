@@ -20,7 +20,7 @@
 // latest.log. Chat says what is happening (see "Chat" below) and ends with a link to the file. Statuses: pass, fail,
 // inconclusive, needs your judgment, skipped, error.
 //
-// The author's two rules for every test (2026-12-01; knowledge/proposals/systems-suite-spike.md, "How the checks are
+// The author's two rules for every test (2026-12-01; knowledge/archive/proposals/systems-suite-spike.md, "How the checks are
 // run from here"), the first enforced here:
 //   1. A check is a test: its setup is placed by script with its items loaded, and its result is read by script. The
 //      author is asked only for what a person alone can judge, through t.judgment(question, data), which shows the data.

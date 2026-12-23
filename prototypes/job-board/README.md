@@ -56,7 +56,7 @@ The times: `board.js show` gives them from posting to the start and the report; 
 
 ## Ending it
 
-**Done on 2026-12-17:** the author switched the test off, and both folders were recycled. The board itself is `tools/board.js` ([playbook](../../knowledge/playbooks/job-board.md)). The job for a closed app (`t4-closed`) was not posted. What follows was the plan.
+**Done on 2026-12-17:** the author switched the test off, and both folders were recycled. The board itself is `tools/board.js` ([playbook](../../knowledge/maintainer/job-board.md)). The job for a closed app (`t4-closed`) was not posted. What follows was the plan.
 
 The test comes before B-215's merge, which removes the chats' workspace. Afterwards: close the scratch model without saving, and look at `git status` in the task folder before anything is committed there.
 

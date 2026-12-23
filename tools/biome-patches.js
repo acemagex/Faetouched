@@ -1,4 +1,4 @@
-// B-031's patch survey, the analysis half (knowledge/proposals/biome-distribution.md, step 1).
+// B-031's patch survey, the analysis half (knowledge/archive/proposals/biome-distribution.md, step 1).
 // Reads the grid that /biome patches (minecraft/kubejs/server_scripts/zz_biome_patches.js) writes,
 // joins neighbouring samples of one land biome into patches, and measures each one.
 //

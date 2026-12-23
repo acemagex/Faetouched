@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pack data generator (prototype, proposal knowledge/proposals/recipe-pipeline.md):
+// Pack data generator (prototype, proposal knowledge/archive/proposals/recipe-pipeline.md):
 // one data file in, the pack's recipes, tags and names out.
 //
 //   node tools/pack-data.js build   <data.json> --out <folder>     write the generated files

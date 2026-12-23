@@ -27,7 +27,7 @@
     an added date, open or claimed in the reserve, done or archived (with a
     reason) in the archive.
   - Antigravity's rule twins in .agents/rules/ match their sources: the
-    includes of .claude/rules/ and knowledge/lessons.md, and command-checks.md
+    includes of .claude/rules/ and knowledge/lessons/, and command-checks.md
     written from .claude/knowledge.json (`node tools/agents-rules.js --check`;
     own bundle only, a warning if node is missing; a crash of the tool fails). An always-on
     rule source near Antigravity's 24,000-byte cap is a warning.

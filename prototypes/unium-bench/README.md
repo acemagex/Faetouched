@@ -1,6 +1,6 @@
 # Unium benchmark (B-109)
 
-Measures what [Unium](../../knowledge/mods/unium.md) does for chunk generation in this pack, in two ways that share one
+Measures what [Unium](../../knowledge/technical/mods/performance/unium.md) does for chunk generation in this pack, in two ways that share one
 command, `/biome bench` (`minecraft/kubejs/server_scripts/zz_unibench.js`; its header lists what it measures).
 
 ## In game (the author)
@@ -39,7 +39,7 @@ world every run), interleaving the setups so drift on the machine spreads over a
 | `sr-off` | Unium out, Streams Reflowing with `generateStreams=false` and `generateLakes=false`: the most any optimization of Streams Reflowing could save (different terrain, so compare speed only) |
 | `sr-low` | Unium out, Streams Reflowing with `adaptiveGridRead=false` and `terrainAccuracyLevel=LOW`, its own cheaper settings |
 | `b111-*` | The speed additions of B-111: Unium and the installed Faetouched Fixes jar out, the jar built in this checkout (`node tools/fixes.js build`) in, and each addition on, off or in verify mode by its Java property (`faetouched.fixes.<id>` and `faetouched.fixes.<id>.verify`; the `b111()` table in `run.js`). `b111-off` is the baseline, and `compare.js` compares against it when there is no `off` run (`--base <setup>` picks another) |
-| `b231-*` | C2ME's OpenCL add-on with Faetouched Fixes' `c2me_opencl_lithostitched` (B-231), on the `b111` base, with `--java <a Java 25 java.exe>` (the add-on needs it) and Chunky's chunks in flight pinned at 192 on both sides (the add-on sets that itself): `b231-off` and `b231-on` time it (`compare.js ... --base b231-off`); `b231-verify` compares each chunk's terrain on the card with the processor's, `b231-verify-cpu` is its control (no card), and the `-nolr` and `-bare` ones take Better Caves' liquid regions and then the fix's own nodes out of the terrain. Results: [Faetouched Fixes](../../knowledge/mods/faetouched_fixes.md), `c2me_opencl_lithostitched` |
+| `b231-*` | C2ME's OpenCL add-on with Faetouched Fixes' `c2me_opencl_lithostitched` (B-231), on the `b111` base, with `--java <a Java 25 java.exe>` (the add-on needs it) and Chunky's chunks in flight pinned at 192 on both sides (the add-on sets that itself): `b231-off` and `b231-on` time it (`compare.js ... --base b231-off`); `b231-verify` compares each chunk's terrain on the card with the processor's, `b231-verify-cpu` is its control (no card), and the `-nolr` and `-bare` ones take Better Caves' liquid regions and then the fix's own nodes out of the terrain. Results: [Faetouched Fixes](../../knowledge/archive/fixes-v1/faetouched_fixes.md), `c2me_opencl_lithostitched` |
 
 The `b111-*` setups: `b111-off` (the baseline); `b111-order` (`litho_parameter_order`, the fix for the per-launch
 speed levels); `b111-orderv`, the same in verify mode (slow: never timed); and `b111-order-heap`, `b111-order` with the
@@ -103,7 +103,7 @@ second), from the order Lithostitched tests biome injector conditions in, drawn 
 (`reference/research/unium/two-clusters.md`). Three runs a setup cannot separate a mod's effect from the draw:
 on 2026-12-12 all three runs without Unium came out at the slow level and two of three with Unium 2.0.1 did not,
 which reads as +42% and may be the draw, a real gain or both: a run's level is known only from its own speed, so
-the runs cannot say. Until that order is fixed, use eight or more launches a setup. Results so far: `knowledge/mods/unium.md`.
+the runs cannot say. Until that order is fixed, use eight or more launches a setup. Results so far: `knowledge/technical/mods/performance/unium.md`.
 
 `diag/` holds an analyst's diagnostic scripts from 2026-12-03 (region and feature-dump comparers, JFR and spark
 readers). `diag/diag-run.js` predates the slots and refuses to run until ported; `diag/watch-server.ps1` needs `-Slot`.

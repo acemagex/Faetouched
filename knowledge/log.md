@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-22
 
+- **Old review gate retired ([ADR 0019](decisions/0019-equal-agent-parity.md)):** The review queue, the local merge gate, `commit-gate.ps1`, `commit-lines.js` and `task.js merge` are gone, and ADR 0008 is archived. `.githooks/prepare-commit-msg` refuses a Claude session's commit on `main` (`tools/test-main-guard.js`). Links to removed knowledge folders in live pages, tools and script comments point at the current or archived page; dated research and prototype records keep their old links.
 - **Outsider-safe clone ([ADR 0020](decisions/0020-public-project-for-contributors.md)):** Recorded why the project is public in the author's words. The maintainer-only hooks (`mods-guard.js`, the timeline run) now need `git config faetouched.maintainer true`; the private `game-watch` plugin left the shared settings; `LICENSE-ASSETS` names the current story folders.
 
 ## 2026-12-20

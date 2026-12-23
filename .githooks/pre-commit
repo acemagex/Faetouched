@@ -1,6 +1,7 @@
 #!/bin/sh
-# Blocks commits containing likely secrets, runs KubeJS lint warnings, and
-# guards big direct commits on main. Installed by: git config core.hooksPath .githooks
+# Blocks commits containing likely secrets and runs KubeJS lint warnings.
+# Installed by: git config core.hooksPath .githooks
+# (Claude's commits on main are refused by prepare-commit-msg, beside this file.)
 if command -v powershell.exe >/dev/null 2>&1; then
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/secret-scan.ps1 -Staged || exit 1
 elif [ -f tools/check-repo-hygiene.js ] && command -v node >/dev/null 2>&1; then
@@ -10,12 +11,4 @@ fi
 if [ -f tools/kubejs-lint.js ] && command -v node >/dev/null 2>&1; then
   node tools/kubejs-lint.js --staged || true
 fi
-# Commits on task/feature branches go through GitHub Pull Requests + CI rather
-# than the legacy 8-file direct-commit gate on main.
-case "$(git symbolic-ref --short -q HEAD)" in
-  task/*) echo "commit-gate: task branch; this commit will be queued for review."; exit 0 ;;
-  feat/*|fix/*|docs/*|chore/*|refactor/*) exit 0 ;;
-esac
-# The gate must never lock anyone out: without its script or PowerShell, skip it.
-[ -f tools/commit-gate.ps1 ] && command -v powershell.exe >/dev/null 2>&1 || { echo "commit-gate: tools/commit-gate.ps1 unavailable; big commits are not checked."; exit 0; }
-exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/commit-gate.ps1
+exit 0

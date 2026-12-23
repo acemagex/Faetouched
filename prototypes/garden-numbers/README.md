@@ -1,6 +1,6 @@
 # Furrow's numbers: simulation scripts
 
-Node scripts that simulate [Furrow's contract](../../knowledge/apis/suite-garden.md) in 1-second steps. They are analysts' readings of the page's rules, not Furrow's code. Segment 9a reruns them, updated to the rules as built, as plain tests.
+Node scripts that simulate [Furrow's contract](../../knowledge/archive/apis/suite-garden-legacy.md) in 1-second steps. They are analysts' readings of the page's rules, not Furrow's code. Segment 9a reruns them, updated to the rules as built, as plain tests.
 
 - **The first check** ([note](../../reference/research/2026-12-12-garden-numbers-check.md), B-147): `core.js`, `player.js`, `plans.js`, `tier1.js`, `slow.js`, `weeds.js`, `chain.js`, `geom.js`, `boostfix.js`. These model rules the author has since replaced (a growth boost on every watering of every plant, one charge refilling at a time, three tiers by summed difficulty).
 - **The second check** ([note](../../reference/research/2026-12-12-garden-numbers-check-2.md), B-153), on the author's rules and the eleven tiers: `core2.js` (rules), `player2.js` (players), `plans2.js` (seed sets, layouts, one run: `node plans2.js <tier> <seed> [sessionJSON] [playerJSON]`), `tiers2.js` (batches: `node tiers2.js <tiers> <N> <profile> [sessionJSON] [playerJSON]`), `edge.js` (the edge's weeds), `sloppy.js` and `sloppy2.js` (tier 1; `sloppy2.js` gives the final figures), `stuck.js` and `dbg2.js` (tracing losses).

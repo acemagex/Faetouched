@@ -8,7 +8,7 @@
 //
 // Each twin is frontmatter plus one include line, @[title](path), which
 // Antigravity replaces with the source's text (its frontmatter stripped).
-// Sources: knowledge/lessons.md (always on) and every .claude/rules/*.md.
+// Sources: knowledge/lessons/*.md (`load: always` ones always on) and every .claude/rules/*.md.
 // A topic rule's twin is `model_decision`: only its description (title, source
 // path and the source's `paths:` list) sits in every prompt, and the agent
 // reads the source when it works on a matching file. `trigger: glob` was tried

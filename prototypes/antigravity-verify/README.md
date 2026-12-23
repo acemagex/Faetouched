@@ -1,6 +1,6 @@
 # Antigravity verification (B-052)
 
-Test plan for checking that the tooling and access rules behave as the author expects when work goes through Google Antigravity ([model routing](../../knowledge/playbooks/model-routing.md), "Antigravity (Google)"). Approved by the author on 2026-11-23. Results go to a dated report in `reference/research/`; failures become backlog or reserve items.
+Test plan for checking that the tooling and access rules behave as the author expects when work goes through Google Antigravity ([model routing](../../knowledge/archive/maintainer/model-routing-v1.md), "Antigravity (Google)"). Approved by the author on 2026-11-23. Results go to a dated report in `reference/research/`; failures become backlog or reserve items.
 
 ## Ground rule
 
