@@ -26,6 +26,15 @@ public final class Fixes {
             "Registrate (in Create) drops a mod listener it is asked to add twice, as Azimuth's per-registrate flush "
                     + "can do (the intermittent duplicate client extensions launch crash on create:cardboard_helmet)");
 
+    /** Logs only: evidence for the open unbound-item launch crash. Retire it once the cause is known. */
+    public static final Fix CREATE_ITEM_AUDIT = new Fix(
+            "create_item_audit",
+            Fix.Side.BOTH,
+            Map.of("create", List.of("6.0.10")),
+            List.of("create.CreateItemAuditMixin"),
+            "Just before Create builds its advancements, any Create item the item registry cannot find is logged with "
+                    + "what the registry holds instead (the rare unbound-item launch crash); it changes nothing");
+
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
             Fix.Side.CLIENT,
@@ -159,7 +168,7 @@ public final class Fixes {
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
-            EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            CREATE_ITEM_AUDIT, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR);
 
