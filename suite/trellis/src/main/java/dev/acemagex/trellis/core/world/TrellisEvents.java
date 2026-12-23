@@ -1,5 +1,6 @@
 package dev.acemagex.trellis.core.world;
 
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.trellis.Trellis;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -7,12 +8,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.IEventBus;
 
-/** The game's events Trellis listens to: data loads, the test host's ticks, held tiles, the pests' attributes. */
+/** The game's events Trellis listens to: data loads, the test host's ticks, held tiles, the pests' attributes, a seed's tooltip. */
 public final class TrellisEvents {
 
     private TrellisEvents() {
@@ -24,6 +26,11 @@ public final class TrellisEvents {
             e.put(TrellisRegistry.FLYING_PEST.get(), PestEntity.attributes().build());
             e.put(TrellisRegistry.BURROWING_PEST.get(), PestEntity.attributes().build());
         });
+        modBus.addListener(RegisterHeddleEvent.class, e -> {
+            SeedBook.register(e);
+            e.describer(TrellisRegistry.SPECIES.get(), SeedLines::describe);
+        });
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SeedLines::tooltip);
         Boards.finder((level, pos) -> WorldHost.at(level, pos).map(h -> h));
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new TrellisData()));
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {

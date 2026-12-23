@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-23",
   "doc_count": 321,
-  "total_kb": 1984.3,
+  "total_kb": 1985.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4537,11 +4537,11 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.2.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.3.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2926,
+      "updated": "2026-12-23",
+      "bytes": 2968,
       "kb": 2.9,
       "depth": 2,
       "covers": [
@@ -7245,9 +7245,9 @@
       "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6447,
-      "kb": 6.3,
+      "updated": "2026-12-23",
+      "bytes": 7236,
+      "kb": 7.1,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7267,9 +7267,9 @@
       "summary": "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5516,
-      "kb": 5.4,
+      "updated": "2026-12-23",
+      "bytes": 5881,
+      "kb": 5.7,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7287,9 +7287,9 @@
       "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10467,
-      "kb": 10.2,
+      "updated": "2026-12-23",
+      "bytes": 10726,
+      "kb": 10.5,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -7308,11 +7308,11 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.2.1), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.3.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1429,
+      "updated": "2026-12-23",
+      "bytes": 1423,
       "kb": 1.4,
       "depth": 3,
       "covers": [
@@ -7332,9 +7332,9 @@
       "summary": "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2730,
-      "kb": 2.7,
+      "updated": "2026-12-23",
+      "bytes": 2868,
+      "kb": 2.8,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
@@ -7354,7 +7354,7 @@
       "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "bytes": 7500,
       "kb": 7.3,
       "depth": 3,

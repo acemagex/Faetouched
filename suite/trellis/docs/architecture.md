@@ -3,13 +3,13 @@ title: "Trellis Architecture & Stint Wiring"
 summary: "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/trellis/src/main/java/dev/acemagex/trellis/**
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.2.1`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.3.0`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -28,8 +28,11 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 
 ## Heddle & Display Boundaries
 
-- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), weighted pick (seed summons), scenes/effects (staking outline & tile feedback), HUD row (mode & charges), and `Describers` (seed property tooltips formatted by Qualia's colours without naming Qualia).
-- **Qualia boundary:** Species properties and pair tables are plain Trellis data; Qualia only provides display formatting and never alters stint mechanics.
+- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), weighted pick (seed summons), scenes/effects (staking outline & tile feedback), HUD row (mode & charges), a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
+- **What clients are told of the data:** only the server reads the garden's files. Heddle sends every client the **seed book** (`SeedBook`): each species' values and whether it is a crossbreed, as they join and after each `/reload`. It never holds which two parents make one.
+- **A seed's lines:** `SeedLines` is Heddle's describer of the component `trellis:species`, so another mod can show them without naming Trellis; the seed's own tooltip asks through the same door.
+- **Names are language lines:** a species is called by `trellis.species.<namespace>.<path>` in a resource pack's language file, and by its path spelled out (`dew_cap`: Dew Cap) where there is none.
+- **Qualia boundary:** Species properties and pair tables are plain Trellis data. Trellis colours its own lines and does not name Qualia, and Qualia never alters stint mechanics.
 
 | Visual Element | Owner |
 |---|---|
@@ -37,7 +40,7 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 | Pests (walking, flying, burrowing + emerge/eat animations) | Trellis entity renderers (Segment 10; silverfish/endermite placeholders in `0.2.0`) |
 | Staking outline & tile bursts (rock crack, weed emerge, harvest, pollen, wilt) | Heddle scenes & effect slot |
 | Begin screen, radial menu, seed picker, HUD status | Trellis client screens + Heddle HUD row |
-| Seed property & tier tooltips | Heddle `Describer` |
+| Seed property & tier tooltips | Heddle `Describer`, filled by Trellis (`SeedLines`) |
 
 ## Build Status & Open Items
 
@@ -46,7 +49,8 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 | **9a (`0.1.0`)** | Mod frame, data loaders/schemas, pure `GardenSession` rules, blocks/items/pests, standalone test host | **Built** |
 | **9b (`0.2.0`)** | `trellis:garden` Stint `0.9.0` wiring, `GardenBegins`, `PlayerData` unlocks, `#trellis:plot_ground`, survival-only gate | **Built** |
 | **10** | Client screens (begin, radial menu, seed picker), sneak+scroll mode switch, `<6t` release-vs-hold input, HUD row, staking outline, block/pest renderers + placeholder art | Pending |
-| **11** | Final pack species with unique crossbreeds per tier, tiers/prices tuning, aftermath crop loot | Pending |
+| **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
+| **11** | Final pack species with unique crossbreeds per tier, tiers/prices tuning | Pending |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 
 **Open items for Segment 10+:**
