@@ -27,8 +27,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
 /** One server row's place, players and clock. It ends once, with one line: {@code [anneal-test] <row> ok} or {@code FAIL: <why>}. Test only. */
@@ -201,6 +203,11 @@ final class Scene {
     /** A press of the attack key, as the game's own handler takes it. */
     void attack(final FakePlayer p, final BlockPos pos) {
         p.gameMode.handleBlockBreakAction(pos, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, Direction.UP, level.getMaxBuildHeight(), 0);
+    }
+
+    /** The player's own tick, by which Heddle sees that they walked off: the game gives a stand-in none. */
+    void tick(final FakePlayer p) {
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(p));
     }
 
     static String at(final StationEntity station) {

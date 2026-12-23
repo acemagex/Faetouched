@@ -392,7 +392,10 @@ public final class Rows {
         s.check(stored(anvil).blows() == 1 && s.visited(s.anvilPos()), "the first blow did not begin a visit: " + Scene.at(anvil));
         s.near(HOT - 20, stored(anvil).degrees(), 1e-6, "a blow takes 20 degrees");
         p.moveTo(s.at.getX() + 30, s.at.getY(), s.at.getZ());
-        s.until(200, () -> !s.visited(s.anvilPos()), "the visit to end with its smith gone", () -> {
+        s.until(60, () -> {
+            s.tick(p);
+            return !s.visited(s.anvilPos());
+        }, "the visit to end with its smith gone", () -> {
             s.check(stored(anvil).blows() == 1, "the piece forgot its blow");
             s.attack(s.smith("anneal_b"), s.anvilPos());
             s.check(stored(anvil).blows() == 2, "another smith could not go on: " + Scene.at(anvil));

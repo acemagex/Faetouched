@@ -13,6 +13,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
+const { withBuildSlot } = require('./headless-slots.js');
 const { copySuite } = require('./suite.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -109,9 +110,9 @@ function args() {
 function annealTests(jdk, dir) {
   const all = ['--no-daemon', `-Dorg.gradle.java.installations.paths=${jdk.home.split(path.sep).join('/')}`, '-PsourceTree=unstamped', ':anneal:test'];
   const env = { ...process.env, JAVA_HOME: jdk.home };
-  const r = process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), all, { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const r = withBuildSlot('anneal mutants', (mark) => process.platform === 'win32'
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
