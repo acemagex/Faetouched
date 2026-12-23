@@ -36,6 +36,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    Fetches `origin/main`, creates `.tasks/gh-<N>` on branch `task/gh-<N>-<slug>`, makes `status:in-progress` the issue's only `status:` label (it warns if it can't), and syncs Project #1. For standalone maintenance without an issue, create a worktree on `feat/`, `fix/`, `docs/`, `chore/`, or `refactor/<slug>` branched from `main`.
 2. **Work inside the worktree without `cd`:**
    Use absolute paths or `git -C "<worktree>"` so your shell never holds an open directory handle on `.tasks/gh-<N>` (which blocks later cleanup) and never leaks edits into the live Prism instance (`main`).
+   In a fresh clone (a cloud session's too), run `git config core.hooksPath .githooks` first, or `node tools/dev-setup.js`, which does it: until then no hook scans commits for secrets or guards `main`.
 3. **Run verification before pushing:**
    ```bash
    node tools/verify.js --changed
