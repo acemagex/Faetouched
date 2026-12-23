@@ -2,6 +2,7 @@ package net.faetouched.fixes.core;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Every fix in the mod: the single list the mixin plugin, the log and the tests read.
@@ -164,13 +165,70 @@ public final class Fixes {
                     + "scripts and other reflection can read NeoForge's holders and Create's item entries again "
                     + "(Sparkweave's mixin left DeferredHolder<R> using an undeclared T, Extended Wrenches' ItemProviderEntry)");
 
+    /**
+     * Armed only when Immersive Portals is loaded; does nothing without it. {@link FixesMixinPlugin#onLoad} first
+     * takes {@link #IMMERSIVE_PORTALS_REPLACED} out of its mixin config: they are required and cannot apply to
+     * Sodium 0.8, so the game would stop on them.
+     */
+    public static final Fix IMMERSIVE_PORTALS_SODIUM = new Fix(
+            "immersive_portals_sodium",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "sodium", List.of("0.8.15+mc1.21.1")),
+            List.of("immersiveportals.OcclusionCullerMixin", "immersiveportals.ViewportMixin",
+                    "immersiveportals.MultiDrawBatchMixin", "immersiveportals.DefaultChunkRendererMixin"),
+            "Immersive Portals runs on Sodium 0.8: its two mixins that stop the game are replaced, a portal's view never "
+                    + "draws another view's cached terrain, and cave culling stays on outside portals");
+
+    /** Armed only when Immersive Portals is loaded. Its own bug, whatever renderer runs beside it. */
+    public static final Fix IMMERSIVE_PORTALS_NESTED = new Fix(
+            "immersive_portals_nested",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7")),
+            List.of("immersiveportals.WorldRenderInfoMixin"),
+            "A portal seen through another portal can show a dimension the client has not met yet (the game stopped on "
+                    + "a missing section dispatcher)");
+
+    /** Armed only when Immersive Portals is loaded: without it Flywheel is left exactly as it is. */
+    public static final Fix IMMERSIVE_PORTALS_FLYWHEEL = new Fix(
+            "immersive_portals_flywheel",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "flywheel", List.of("1.0.6")),
+            List.of("immersiveportals.VisualizationManagerMixin", "immersiveportals.VisualizationHelperMixin",
+                    "immersiveportals.BlockEntityDispatcherMixin", "immersiveportals.BlockEntityVisualizedMixin"),
+            "Create's moving parts show through portals: Flywheel keeps the player's own view, and views through "
+                    + "portals use Create's ordinary renderers");
+
+    /** Armed only when Immersive Portals is loaded: without it Entity Culling is left exactly as it is. */
+    public static final Fix IMMERSIVE_PORTALS_CULLING = new Fix(
+            "immersive_portals_culling",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "entityculling", List.of("1.12.3")),
+            List.of("immersiveportals.CulledEntityMixin", "immersiveportals.CulledBlockEntityMixin"),
+            "entities, chests and machines a wall hides from the player still show through a portal: Entity Culling "
+                    + "judges them from the player's own eyes only");
+
+    /** Armed only when Immersive Portals is loaded: without it BadOptimizations is left exactly as it is. */
+    public static final Fix IMMERSIVE_PORTALS_LIGHTMAP = new Fix(
+            "immersive_portals_lightmap",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "badoptimizations", List.of("3.0.1")),
+            List.of("immersiveportals.SharedColorCacheMixin"),
+            "each view through a portal gets its own light and sky colour: BadOptimizations' cache serves one view");
+
+    /** Immersive Portals' config and its entries that {@link #IMMERSIVE_PORTALS_SODIUM} replaces. */
+    public static final String IMMERSIVE_PORTALS_CONFIG = "imm_ptl_compat.mixins.json";
+    public static final Set<String> IMMERSIVE_PORTALS_REPLACED =
+            Set.of("sodium.MixinSodiumOcclusionCuller", "sodium.MixinSodiumViewport");
+
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             CREATE_ITEM_AUDIT, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
-            LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR);
+            LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
+            IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
+            IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP);
 
     private Fixes() {
     }

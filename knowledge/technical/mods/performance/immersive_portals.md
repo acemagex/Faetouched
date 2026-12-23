@@ -1,0 +1,45 @@
+---
+title: Immersive Portals
+summary: See-through portals between dimensions (6.0.7). Not in the pack's mod list; runs beside the pack's renderer only with Faetouched Fixes 1.18.0.
+kind: reference
+status: active
+updated: 2026-12-22
+relates_to:
+  - fixes/docs/immersive-portals.md
+  - knowledge/technical/mods/performance/sodium.md
+  - knowledge/technical/mods/performance/unium.md
+---
+
+# Immersive Portals
+
+**Mod IDs:** `immersive_portals_core`, `imm_ptl`, `q_misc_util`, all `6.0.7` (Modrinth `immersive-portals-neoforge`, Apache-2.0, client and server). It is not in `reference/modlist.csv`; whether the pack adopts it is the author's decision.
+
+## Role in Faetouched
+
+A candidate for the lobby world: a see-through portal the player walks through ([ideas](../../../ideas.md)). It shows other dimensions of the **same** world only, never another save or a server not yet joined, so a lobby portal needs the lobby to be a dimension of the chosen world.
+
+## Beside the Pack's Mods
+
+| Mod | Beside 6.0.7 | State |
+|---|---|---|
+| Sodium `0.8.15` | Stops the game; loses terrain with a portal into the same dimension | Mended |
+| Create / Flywheel `1.0.6` | Moving parts missing through portals | Mended; a contraption halfway through a portal is not checked |
+| Entity Culling `1.12.3` | Entities and chests missing through portals | Mended |
+| BadOptimizations `3.0.1` | Wrong light and sky colour through portals | Mended |
+| Iris `1.8.14-beta.1` | Draws portals; one extra world view per portal | Works, costs frame rate |
+| Unium `2.1` | Distant terrain previews off in every world | Cannot be mended here |
+| C2ME `0.4.0-alpha.0.124` | Immersive Portals logs `Chunk loading failure` while new chunks generate; none in one run without C2ME; no gap seen in the terrain | Open: harmless so far, cause not traced |
+| Lithium `0.15.4` | No failure seen | Lightly tested |
+
+The fixes, their causes and their limits are in [Faetouched Fixes: Immersive Portals](../../../../fixes/docs/immersive-portals.md).
+
+## Other Versions
+
+The official NeoForge port has had no release since `6.0.7` (2025-06-18). Two forks state support for Sodium 0.8; neither is tested in the pack:
+
+- **Immersive Portals CE** (UpperMoon0, Apache-2.0): Sodium `0.8.12`, Iris `1.8.14-beta.1`, Create `6.0.10`.
+- **Immersive Portals Revamped** (Alex-Guha, PolyForm Shield 1.0.0): actively maintained. Its licence does not allow copying its code into `fixes/`.
+
+## Sources
+
+- [Official repository](https://github.com/iPortalTeam/ImmersivePortalsModForNeo), its open pull request 71 (Sodium 0.8), and the [CE repository](https://github.com/UpperMoon0/ImmersivePortals), read 2026-12-22.
