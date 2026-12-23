@@ -9,8 +9,6 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-# No [[mixins]]: 0.1.0 does nothing in the game.
-
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
