@@ -5,11 +5,15 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -85,6 +89,20 @@ public class WearingItem extends Item {
         return 0;
     }
 
+    // ---- what wear does to it ----
+
+    @Override
+    public float getDestroySpeed(final ItemStack stack, final BlockState state) {
+        return ItemHooks.get().works(stack) ? super.getDestroySpeed(stack, state) : 1;
+    }
+
+    @Override
+    public boolean isCorrectToolForDrops(final ItemStack stack, final BlockState state) {
+        return super.isCorrectToolForDrops(stack, state) && ItemHooks.get().works(stack);
+    }
+
+    // ---- what no wear does ----
+
     /** Always 0, whatever a stack's {@code minecraft:damage} component says. */
     @Override
     public int getDamage(final ItemStack stack) {
@@ -113,6 +131,34 @@ public class WearingItem extends Item {
     @Override
     public boolean isValidRepairItem(final ItemStack stack, final ItemStack material) {
         return false;
+    }
+
+    // ---- how it is mended in the hand ----
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
+        return ItemHooks.get().use(level, player, hand);
+    }
+
+    @Override
+    public int getUseDuration(final ItemStack stack, final LivingEntity who) {
+        return ItemHooks.get().mendTicks(stack, who);
+    }
+
+    @Override
+    public UseAnim getUseAnimation(final ItemStack stack) {
+        return UseAnim.BRUSH;
+    }
+
+    @Override
+    public void onUseTick(final Level level, final LivingEntity who, final ItemStack stack, final int left) {
+        ItemHooks.get().mendTick(stack, who, left);
+    }
+
+    @Override
+    public ItemStack finishUsingItem(final ItemStack stack, final Level level, final LivingEntity who) {
+        ItemHooks.get().mended(stack, who);
+        return stack;
     }
 
     // ---- what it can do, and how it reads ----
