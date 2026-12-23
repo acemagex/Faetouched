@@ -3,6 +3,7 @@ package net.faetouched.fixes.core;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 import net.faetouched.fixes.fix.signature.SignatureRepairExtension;
 import net.neoforged.fml.loading.FMLLoader;
@@ -88,6 +89,23 @@ public final class FixesMixinPlugin implements IMixinConfigPlugin {
                 // before any game class is transformed.
                 SignatureRepairExtension.register(LOG, FixSwitches.verify(d.fix().id()));
             }
+            if (d.active() && d.fix() == Fixes.IMMERSIVE_PORTALS_SODIUM) {
+                removeReplaced(d.fix(), Fixes.IMMERSIVE_PORTALS_CONFIG, Fixes.IMMERSIVE_PORTALS_REPLACED);
+            }
+        }
+    }
+
+    /** A failure is only logged: the other mod's own mixin then stops the game and names itself. */
+    private static void removeReplaced(Fix fix, String config, Set<String> mixins) {
+        try {
+            final Set<String> missing = MixinRemoval.remove(config, mixins);
+            if (missing.isEmpty()) {
+                LOG.info("Fix {} replaces {} of {}", fix.id(), new TreeSet<>(mixins), config);
+            } else {
+                LOG.warn("Fix {}: {} no longer lists {}; the fix may be out of date", fix.id(), config, missing);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.error("Fix {}: could not take {} out of {}", fix.id(), mixins, config, e);
         }
     }
 

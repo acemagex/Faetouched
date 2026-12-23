@@ -290,9 +290,9 @@ test('meter gate: a stale reading still pauses until its window resets', () => {
   const log = path.join(tmp, 'routing-decisions.jsonl');
   fs.writeFileSync(log, JSON.stringify({ at: '2026-12-01T20:00:00Z', limits: { five_hour: 40, seven_day: 97 },
     resets: { five_hour: '2026-12-01T22:00:00Z', seven_day: '2026-12-02T00:00:00Z' } }) + '\n');
-  const before = h.meterGate(Date.parse('2026-12-01T23:30:00Z'), log); // 3.5 hours old, past agy.js's 90 minutes
+  const before = h.meterGate(Date.parse('2026-12-01T23:30:00Z'), { log, store: path.join(tmp, 'no-store') }); // 3.5 hours old, past agy.js's 90 minutes
   assert.strictEqual(before.on, true, 'paused: ' + before.why);
-  const after = h.meterGate(Date.parse('2026-12-02T00:10:00Z'), log);
+  const after = h.meterGate(Date.parse('2026-12-02T00:10:00Z'), { log, store: path.join(tmp, 'no-store') });
   assert.strictEqual(after.on, false, 'the weekly window reset: ' + after.why);
 });
 

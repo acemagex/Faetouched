@@ -368,7 +368,7 @@ const cases = {
     pass: [
       'grep -rn x .claude/rules',
       'grep -rn x --exclude-dir=worktrees .claude',
-      'grep -n x .claude/routing.json',
+      'grep -n x .claude/knowledge.json',
       'grep -r x knowledge',
       'grep -n x "$R"/.claude/*.json',
     ],

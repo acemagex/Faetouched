@@ -9,6 +9,8 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
+# No [[mixins]]: 0.1.0 does nothing in the game.
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
@@ -23,6 +25,7 @@ versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
+# The one suite mod Instinct depends on (tools/suite.js check: only Heddle).
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"

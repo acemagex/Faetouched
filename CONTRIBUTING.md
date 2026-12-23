@@ -80,4 +80,5 @@ AI-assisted PRs are **welcome**, provided they meet the same engineering bar as 
 2. Commit with clear messages explaining *what* changed and *why*.
 3. Run `node tools/verify.js` (and Gradle builds for Java changes).
 4. Open a Pull Request linking `Closes #<issue>` (or `node tools/task.js gh-pr <issue#>`) and fill out the PR template checklist.
+   A change to behaviour also updates a page that describes it: a mod's own `docs/` folder, or the page under `knowledge/` whose `covers:` list names the file. If no page needs it, put this line in the description: `Docs: none needed, because <reason>`. The **Docs follow the change** check names the pages it expects, and editing the description runs it again.
 5. Wait for GitHub Actions CI (`verify` + `gradle`) to turn green and address review feedback cleanly.

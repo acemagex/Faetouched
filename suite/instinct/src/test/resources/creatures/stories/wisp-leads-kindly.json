@@ -1,0 +1,15 @@
+{
+ "tree": "../wisp.tree.json",
+ "says": "At dusk a wisp notices a traveller, makes up its mind by its odds, leads, waits for them, and gives.",
+ "steps": [
+  { "at": 2, "facts": { "light": 2, "treasure": "chest", "bog": "mud" }, "expect": "drift" },
+  { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+  { "at": 42, "roll": 0.1, "expect": "beckon.kind" },
+  { "at": 72, "facts": { "left_to_go": 30 }, "expect": "lead.on" },
+  { "at": 90, "facts": { "gap": 13 }, "expect": "lead.wait" },
+  { "at": 120, "facts": { "gap": 7 }, "expect": "lead.on" },
+  { "at": 200, "facts": { "left_to_go": 3 }, "expect": "gift" },
+  { "at": 230, "expect": "wink", "holds": { "glow": 0, "untouchable": true } }
+ ],
+ "end": 280
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Instinct story",
+  "description": "A creature's test in text: facts by tick, and what is expected when (suite/instinct/docs/data-formats.md). Played by node tools/instinct.js play or stories.",
+  "type": "object",
+  "required": ["tree", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "tree": { "type": "string", "minLength": 1, "description": "The tree file, from the story's folder." },
+    "says": { "type": "string", "description": "What happens, in plain words." },
+    "seed": { "type": "integer", "description": "The creature's dice; 1 when left out." },
+    "facts": { "type": "object", "description": "Facts from the first tick, over \"nobody about\"." },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["at"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "integer", "minimum": 1, "description": "The tick." },
+          "facts": { "type": "object", "description": "Facts that change at this tick; they stay so until changed again." },
+          "expect": { "type": "string", "description": "The innermost state it must be in after this tick." },
+          "holds": { "type": "object", "description": "What must hold after this tick, as written in the tree; null for nothing." },
+          "fail": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Tasks that fail this tick, by type, and why." },
+          "done": { "type": "array", "items": { "type": "string" }, "description": "Tasks that end this tick, by type." },
+          "lose": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Aspects that cannot be kept this tick, and why." },
+          "roll": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "What chance gives at its next draw this tick." },
+          "settle": { "type": "string", "description": "A reload or a fault before this tick, and its reason." },
+          "save_and_load": { "const": true, "description": "Its land unloads and loads again before this tick." }
+        }
+      }
+    },
+    "end": { "type": "integer", "minimum": 1, "description": "The last tick, if later than the last step." },
+    "most_changes": { "type": "integer", "minimum": 0, "description": "Fails if it changes state more often." },
+    "runs_on": { "type": "string", "description": "A task type that must not be begun anew in the story." }
+  }
+}

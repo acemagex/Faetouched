@@ -269,6 +269,29 @@ test('set aside: a check that failed, was cancelled, is missing, or never ends',
     await setAside(w, why);
   }
 });
+test('the docs check is honoured on a commit that has its workflow, and not asked of one that does not', async () => {
+  const DOCS = '.github/workflows/docs-follow.yml';
+  const runs = (docs) => [{ id: 1, name: VERIFY, conclusion: 'success' }, { id: 2, name: BUILD, conclusion: 'success' }, ...docs.map((d) => ({ id: 3, name: 'Docs follow the change', app: { id: 15368 }, ...d }))];
+  for (const [docs, why] of [[[{ conclusion: 'failure' }], /check failed on .*Docs follow the change/], [[], /check is missing on .*Docs follow the change/]]) {
+    const w = world();
+    w.addPr(1, 'feat/one', { [DOCS]: 'x\n' });
+    w.addPr(2, 'feat/two', { 'two.txt': '2\n' });
+    w.checks.set(w.hubSha('feat/one'), runs(docs));
+    await setAside(w, why);
+  }
+  // a dry run says that a branch will meet the check once main is in it
+  const d = world();
+  d.addPr(1, 'feat/one', { [DOCS]: 'x\n' });
+  d.addPr(2, 'feat/two', { 'two.txt': '2\n' });
+  d.checks.set(d.hubSha('feat/one'), runs([{ conclusion: 'success' }]));
+  assert.strictEqual(await d.go('--dry-run', 1, 2), 0, d.text);
+  assert.strictEqual(d.text.split('would then also need the check').length, 2);
+  // the description was edited: a newer run on the same commit passed
+  const w = world();
+  w.addPr(1, 'feat/one', { [DOCS]: 'x\n' });
+  w.checks.set(w.hubSha('feat/one'), runs([{ conclusion: 'failure' }, { id: 4, conclusion: 'success' }]));
+  assert.strictEqual(await w.go(1), 0, w.text);
+});
 test('set aside: checks of the right name from another app, and a newer failure over an older success', async () => {
   const w = pair();
   w.checks.set(w.hubSha('feat/one'), [{ id: 1, name: VERIFY, conclusion: 'success' }, { id: 2, name: BUILD, conclusion: 'success', app: { id: 99 } }]);

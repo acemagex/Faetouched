@@ -1,0 +1,5 @@
+{
+  "format": 1,
+  "note": "Names the test creatures use that neither Instinct's shelf nor Heddle has: none of them exists yet (prototypes/state-tree/README.md). Declared once for the folder, as a pack declares a mod's names once.",
+  "rules": ["cantrip:is_broken", "cantrip:stun", "faetouched:wisp_gift"]
+}

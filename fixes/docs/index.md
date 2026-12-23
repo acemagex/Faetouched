@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Canonical router and status matrix for Faetouched Fixes (1.17.0): 10 active compat/speed fixes, 1 dormant OpenCL fix, and 3 parked worldgen fixes."
+summary: "Canonical router and status matrix for Faetouched Fixes (1.18.0): 10 active fixes, 5 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked."
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.17.0`)
+# Faetouched Fixes (`1.18.0`)
 
 Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -22,6 +22,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
 | [runtime-and-ui.md](runtime-and-ui.md) | reference | 8 active runtime/UI/startup patches (Caelus, Registrate, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
+| [immersive-portals.md](immersive-portals.md) | reference | 5 client fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling and BadOptimizations; what stays broken |
 | [development.md](development.md) | guide | Adding fixes, Gradle build & shell jars, `tools/fixes.js`, headless/Java 25 testing, target updates, packwiz stamping |
 
 ## Fix Status Matrix (`Fixes.java`)
@@ -38,6 +39,11 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `mixin_signature_repair` | both | **Active** | `neoforge 21.1.265` (Mixin extension) | [runtime-and-ui.md](runtime-and-ui.md) |
 | `litho_parameter_order` | both | **Active** | `lithostitched 1.8.1` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | **Active** | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
+| `immersive_portals_sodium` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [immersive-portals.md](immersive-portals.md) |
+| `immersive_portals_nested` | client | **With the mod only** | `immersive_portals_core 6.0.7` | [immersive-portals.md](immersive-portals.md) |
+| `immersive_portals_flywheel` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `flywheel 1.0.6` | [immersive-portals.md](immersive-portals.md) |
+| `immersive_portals_culling` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `entityculling 1.12.3` | [immersive-portals.md](immersive-portals.md) |
+| `immersive_portals_lightmap` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `badoptimizations 3.0.1` | [immersive-portals.md](immersive-portals.md) |
 | `c2me_opencl_lithostitched` | both | **Dormant** | `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl`, `lithostitched 1.8.1` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `litho_density_memo` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
