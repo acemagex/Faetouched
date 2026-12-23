@@ -7,6 +7,7 @@ This directory is a single multi-project Gradle build (NeoForge 21.1.265, Java 2
 ```bash
 ./gradlew build                   # Compile every mod + run plain JUnit tests (resolves optional deps from Modrinth Maven)
 node ../tools/suite.js check      # Build + enforce all 8 architecture & bytecode rules on the jars
+node ../tools/suite.js gradle :stint:test   # One Gradle task under a machine-wide build slot (use this over gradlew when sessions share a machine)
 node ../tools/suite.js mutants    # Prove every rule check catches deliberate breaches
 node ../tools/suite-schemas.js    # Validate JSON Schemas against pack data, doc examples, and negative fixtures
 node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java sources and test scripts

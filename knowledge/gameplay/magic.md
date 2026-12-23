@@ -3,7 +3,7 @@ title: Magic (Faetouched Pack Design)
 summary: Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
@@ -24,7 +24,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 
 - **Fixed four-face staff:** Every staff has **4 faces** combining a **Frame** (playstyle stat profile), **Wood** (element bonuses), a re-socketable **Cut Gem** (which **is** the spell itself), a permanent carved **Glyph** modifying that face via explicit `(spell, glyph)` pair effects, an **Enchantment** (solely the **break effect**), and **Curios** linking `curio_source` + `curio_result` through shared `named_effect` triggers.
 - **Native elements & statuses:** Cantrip ships all **8 elements** (`Fire`, `Ice`, `Lightning`, `Arcane`, `Physical`, `Dark`, `Holy`, `Poison`) with 1:1 damage types, `cantrip:statuses` (with CC Clarity), Kind/Type/Species, 5-step resistances (`99%` Physical ceiling), and Break Meters natively in Java — using optional pack Heddle outcomes (`show`, `resistance_display`, `break_display`) only where the pack wants Qualia display.
-- **Casting priority & storage:** Spells live in Heddle arbiter band **`10–19` (below Stint's `20–29`)** with Stint holding `InputClaims` priority (`20 > 10`) so aiming at a stint never miscasts. Gem stacks live inside `cantrip:staff` (not deferred Heddle nested stacks). Active staff swaps and spell changes happen **strictly at the LDLib2 workstation with the spellbook** (known spells stored on player `PlayerData`).
+- **Casting priority & storage:** Spells live in Heddle arbiter band **`10–19` (below Stint's `20–29`)** with Stint holding `InputClaims` priority (`20 > 10`) so aiming at a stint never miscasts. Gem stacks live inside `cantrip:staff` (not deferred Heddle nested stacks). Active staff swaps and spell changes happen **strictly at the workstation**, today an LDLib2 screen, with the spellbook for reading (known spells stored on player `PlayerData`). The author chose a workshop worked by hand to replace that screen; its split into four blocks is a [draft design](diegetic-ui/staff-station.md).
 
 ## Pack Schools, Combat Ethos & Clean-Room IP Policy
 
