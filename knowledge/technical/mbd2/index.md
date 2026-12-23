@@ -3,12 +3,12 @@ title: Multiblocked2 (MBD2) Reference
 summary: Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 ---
 
 # Multiblocked2 (MBD2) Reference
 
-Technical reference for Faetouched's factory engine (`mbd2` `21.1.3`, `ldlib2` `2.2.51`, `create` `6.0.10`, `geckolib` `4.9.6`; [ADR 0013](../../decisions/0013-factories-use-mbd2.md)). Machine files are generated deterministically from JSON specs via `tools/mbd2-gen.js` rather than authored by hand in MBD2's in-game editor.
+Technical reference for Faetouched's factory engine (`mbd2` `21.1.3`, `ldlib2` `2.2.51`, `create` `6.0.10`, `geckolib` `4.9.6`; [ADR 0013](../../decisions/0013-factories-use-mbd2.md)). Machine files are generated deterministically from JSON specs via `tools/mbd2-gen.js` rather than authored by hand in MBD2's in-game editor. **To make a machine, start at [mbd2/README.md](../../../mbd2/README.md):** the spec format, multiblock drawings, GeckoLib models and the commands.
 
 | Document | Scope |
 |---|---|

@@ -3,7 +3,7 @@ title: Biomes & Lithostitched Injectors
 summary: Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**
   - minecraft/config/biomesoplenty/biome_toggles.json
@@ -37,7 +37,7 @@ For every biome sample point in `minecraft:overworld`, Lithostitched's `Injector
    - **104 biome-pool injectors** (`pool_*.json`, written by `prototypes/biome-pools/build.js` with equal slices of `faetouched:pool/pick`). **Caveat:** pool files carry no `priority` field, so they run at Lithostitched's default `1000` (behind cave zones).
 3. **`dispatch_alternate_layout`** (swaps biome and continues).
 4. **`replace_partially`** (lowest `priority` first; first match kept):
-   - **Pack injectors at `priority: 900`:** `balance_*` (43), `retarget_*` (33), `rare_borealis_*` (2), `twilight/` (12).
+   - **Pack injectors at `priority: 900`:** `balance_*` (43), `retarget_*` (33), `rare_borealis_*` (2), `twilight/` (12: clearing, dark forest, dense forest, dense mushroom forest, enchanted forest, fire swamp, firefly forest, forest, mushroom forest, spooky forest, stream, swamp).
    - **Regions Unexplored placements at default `1000`** (29 active placements; 16 kept RU biomes depend on vanilla targets still existing before step 5).
    - **Reserved for future custom biomes (`1100`):** Runs after pack and RU patches so custom glades sit only inside visible hosts.
 5. **`replace_fully`** (runs last, single pass; removes targets from `possibleBiomes()`):
