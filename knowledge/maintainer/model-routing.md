@@ -57,7 +57,7 @@ GitHub Actions CI (`verify` + `gradle`) is the canonical merge gate on `main` ([
 
 ## Session Meter & Companion
 
-- **Session meter ([archived ADR 0008](../archive/decisions/0008-commit-gate-and-session-meter.md)):** `/route chart [session|day|week|window]` plots measured 5-hour or 7-day account usage (dashed ground-truth line), per-agent weighted estimates, and dotted `"elsewhere"` attribution (merging `<claude-mods>` logs via `meterLogs` and listing `tools/agy.js` / `ask-claude` runs from `.claude/agy-log.jsonl` without double-counting Anthropic usage).
+- **Session meter ([archived ADR 0008](../archive/decisions/0008-commit-gate-and-session-meter.md)):** `/route chart [session|day|week|window]` plots measured 5-hour or 7-day account usage (dashed ground-truth line), per-agent weighted estimates, and dotted `"elsewhere"` attribution (merging `<claude-mods>` logs via `meterLogs` in the git-ignored `.claude/routing.local.json` and listing `tools/agy.js` / `ask-claude` runs from `.claude/agy-log.jsonl` without double-counting Anthropic usage).
 - **Companion avatar:** `/companion` toggles the mood avatar (sits under the meter pane when open, or above the prompt; `/companion band` hides the prompt band only).
 
 ## Updating Router Config & Code
