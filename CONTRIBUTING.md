@@ -22,18 +22,21 @@ Thanks for helping build Faetouched! Whether you're writing Java for the `suite/
 ### Path A: Custom NeoForge Mods (`suite/` & `fixes/`)
 No Minecraft launcher or modpack install is required to build and test:
 1. Install **JDK 21** and **Node.js 24+**.
-2. Clone your fork and run:
+2. Clone your fork, turn on the commit checks (a scan for passwords and tokens, and KubeJS warnings), then build and test:
    ```bash
-   ./suite/gradlew -p suite build
-   ./fixes/gradlew -p fixes build
+   git config core.hooksPath .githooks
+   sh ./suite/gradlew -p suite build
+   sh ./fixes/gradlew -p fixes build
    node tools/verify.js
    ```
+   On Windows PowerShell, build with `.\suite\gradlew.bat -p suite build` and `.\fixes\gradlew.bat -p fixes build`.
 3. Read [suite/AGENTS.md](suite/AGENTS.md) and `suite/<mod>/README.md` for architecture boundaries (public `api` packages, zero `faetouched:` pack references, server safety, schemas & typings).
 
 ### Path B: Full Dev Instance — Pack Scripts, Recipes, Configs & Worldgen (`minecraft/`)
 1. Clone your fork directly into your Prism Launcher `instances/` folder (e.g. `%APPDATA%\PrismLauncher\instances\Faetouched-dev` on Windows, `~/Library/Application Support/PrismLauncher/instances/Faetouched-dev` on macOS, or `~/.local/share/PrismLauncher/instances/Faetouched-dev` on Linux).
-2. Run the one-step bootstrap from the repo root (requires **JDK 21** and **Node.js 24+**):
+2. Turn on the commit checks, then run the one-step bootstrap from the repo root (requires **JDK 21** and **Node.js 24+**):
    ```bash
+   git config core.hooksPath .githooks
    node tools/dev-setup.js
    ```
    This downloads all enabled third-party mods from `minecraft/mods/.index/*.pw.toml` in **mods-only** mode (never touching your `kubejs/` or `config/` edits), compiles and installs `Faetouched Fixes` + all 8 `suite/` jars into `minecraft/mods/`, writes a starter `instance.cfg` (with no auto-updater pre-launch command), and verifies all 280 enabled jars are present.

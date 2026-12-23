@@ -2706,7 +2706,7 @@ function gasViewing(player, inv) {
 }
 // Closes the player's screen. KubeJS renames Player.closeContainer to closeMenu for scripts (@RemapForJS in PlayerMixin).
 function gasViewClose(player) {
-  try { player.closeMenu() } catch (err) { gasWarnOnce('view close', 'closeMenu() failed (' + err + '); trying closeContainer()'); player.closeContainer() }
+  try { player.closeMenu() } catch (err) { gasWarnOnce('view close', 'closeMenu() failed (' + err + '); trying closeContainer()'); player.closeContainer() } // kubejs-lint-ignore closeContainer: the fallback if the rename goes away
 }
 // KubeJS's menus never close themselves (stillValid is always true), so on each block tick the screens open on this block are
 // closed for players more than 8 blocks away or in another dimension; with broken set, all of them (the block is going).

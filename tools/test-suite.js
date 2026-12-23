@@ -1480,8 +1480,9 @@ test('testpack suiteJarEntry refuses a missing jar, a ref without suite/ and a s
   try {
     assert.throws(() => suiteJarEntry('heddle-0.1.0.jar', 'HEAD', dir), /not in/);
     fs.writeFileSync(path.join(dir, 'heddle-0.1.0.jar'), modJar(HEDDLE, { stamp: 'abc' }));
-    // 9edf2b7 is the B-079 claim on main, from long before suite/ existed.
-    assert.throws(() => suiteJarEntry('heddle-0.1.0.jar', '9edf2b7', dir), /has no suite\/ build/);
+    // Git's empty tree, which it knows without storing it: a ref with no suite/, whatever the history holds.
+    const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+    assert.throws(() => suiteJarEntry('heddle-0.1.0.jar', EMPTY_TREE, dir), /has no suite\/ build/);
     const want = s.sourceTree(path.join(__dirname, '..'), 'HEAD');
     if (want) {
       assert.throws(() => suiteJarEntry('heddle-0.1.0.jar', 'HEAD', dir), /was built from suite\/ tree abc/);

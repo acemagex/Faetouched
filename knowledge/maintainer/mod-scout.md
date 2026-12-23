@@ -67,7 +67,7 @@ node tools/mod-scout.js runs                                            # List r
 ## Digest Publishing & Scheduled Run
 
 - **Digest artifact:** Publishes `minecraft/local/mod-scout/page/index.html`, `data/index.json`, and `data/<label>.json` to the private `Faetouched Mod Scout` artifact (read both the page and `data/index.json` first so prior runs stay preserved).
-- **Daily scheduled task (`faetouched-mod-scout`):** Runs outside weekday peak hours (`05:40` local / `12:40 UTC` on Sonnet 5.5):
+- **Daily scheduled task (`faetouched-mod-scout`):** Runs outside weekday peak hours (`05:40` local / `12:40 UTC`; its model is set on the task's page in the app):
   1. Run `node tools/mod-scout.js daily`; stop if shortlist is empty.
   2. Write `verdicts.json` using the rules above.
   3. Run `page` and republish the digest artifact.

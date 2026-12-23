@@ -827,7 +827,7 @@ test('creative: the preambles keep the run read-only, ask for the knowledge base
   for (const kind of ['writer', 'critic']) {
     const p = creativePreamble(kind);
     assert.match(p, /read-only run: change no files/);
-    assert.match(p, /knowledge\/design\//);
+    assert.match(p, /knowledge\/vision\/pack-vision\.md/);
     assert.match(p, /choose your own direction/);
     assert.match(p, /Never call Claude or agy/);
   }

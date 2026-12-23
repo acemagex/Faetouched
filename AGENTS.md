@@ -26,8 +26,8 @@ node tools/task.js gh-remove <issue#> --yes # Remove merged worktree and local b
 Custom NeoForge mods (work on any clean clone — zero local Prism jars needed):
 
 ```bash
-./suite/gradlew -p suite build    # Build & JUnit test all 8 custom suite mods (JDK 21)
-./fixes/gradlew -p fixes build    # Build & JUnit test Faetouched Fixes (JDK 21)
+sh ./suite/gradlew -p suite build    # Build & JUnit test all 8 custom suite mods (JDK 21)
+sh ./fixes/gradlew -p fixes build    # Build & JUnit test Faetouched Fixes (JDK 21)
 node tools/suite.js check         # Build + enforce all 8 bytecode/architecture/schema rules
 ```
 

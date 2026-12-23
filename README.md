@@ -32,8 +32,8 @@
 Requires **JDK 21** and **Node.js 24+**. All optional mod dependencies (KubeJS, Rhino, Curios, GeckoLib, LDLib2, Photon, Jade, EMI) resolve automatically from Modrinth Maven:
 
 ```bash
-./suite/gradlew -p suite build    # Compile all 8 suite mods + run JUnit tests
-./fixes/gradlew -p fixes build    # Compile Faetouched Fixes + run JUnit tests
+sh ./suite/gradlew -p suite build    # Compile all 8 suite mods + run JUnit tests
+sh ./fixes/gradlew -p fixes build    # Compile Faetouched Fixes + run JUnit tests
 node tools/verify.js              # Run all fast repo checks (docs, IDs, schemas, typings, lint, secrets)
 ```
 
