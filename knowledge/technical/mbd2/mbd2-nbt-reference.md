@@ -98,13 +98,13 @@ Each entry is `{ type: "<name>", ...flatFields }`. **An unknown `type` silently 
 | `rotationRenderer` | toggle renderer | off | `.cm` only ([MBD2 Kinetic Machines](mbd2-kinetic.md)) |
 
 ### Renderer Types (`{ _enable: 1b, value: { type, data: {...} } }`)
-Unknown renderer `type` silently decodes to `empty` (invisible, zero error); dedicated servers ignore renderers. **Generated files should always use `json_model` directly** instead of editor-dependent `ui_resource_renderer`.
+Unknown renderer `type` silently decodes to `empty` (invisible, zero error); dedicated servers ignore renderers. **Generated files use `json_model` or `geckolib_model` directly** instead of editor-dependent `ui_resource_renderer`.
 
 | `type` | `data` Keys |
 |---|---|
 | `json_model` | `modelLocation` (any resource-pack / KubeJS model ID; LDLib registers standalone automatically) |
 | `ui_resource_renderer` | `resourcePath` (`built-in(mbd:MACHINE)`, `SHAFT`, `COG_WHEEL`, `GEAR_BOX`, etc.) |
-| `geckolib_model` | `modelPath`, `texturePath`, `animationPath`, `itemTransformModel`, `scaleWidth`, `scaleHeight`, `useGlowingLayer`, `useTranslucent` |
+| `geckolib_model` | `modelPath`, `texturePath`, `animationPath`, `itemTransformModel`, `scaleWidth`, `scaleHeight`, `useGlowingLayer`, `useTranslucent`, `useEntityGuiLighting`, `scheduleStateAnimation`, `_additional` (named animations) |
 | `beacon_beam` | `texture`, `color` (ARGB int), `yOffset`, `height`, `beamRadius`, `glowRadius`, `textureScale`, `viewDistance` |
 | `custom_script` | `rendererName`, `data` (KubeJS client script renderer) |
 | `renderer_group` | `renderers` (element schema untraced) |
