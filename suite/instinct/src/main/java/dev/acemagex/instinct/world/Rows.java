@@ -96,6 +96,7 @@ final class Rows {
         rows.put("area", this::area);
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
+        rows.put("cross-halt", this::crossHalt);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
         rows.put("cost", this::cost);
@@ -964,7 +965,9 @@ final class Rows {
             check(overs[0] == 1 && life(who[0]).stage().equals("none"), () -> "it was told " + overs[0] + " times that it is over, and is in " + life(who[0]).stage());
             minds.call(who[0], null);
             place(plot, who[0], 6);
-            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { }, (mob, leg) -> { });
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> {
+                if (ask.clear() < 3) ask.halt();
+            }, (mob, leg) -> { });
         }).when("it to be calm", 20, () -> state(who[0]).equals("calm"), () -> minds.call(who[0], p[0].player)).when("it to find no way", 300, () -> state(who[0]).equals("there"), () -> {
             check(who[0].getX() - plot.at(0).x < 15, () -> "it is across");
             asked[0] = life(who[0]).asked;
@@ -1070,6 +1073,35 @@ final class Rows {
             check(!struck.getAsBoolean(), () -> "it strikes one to its side");
             check(golem[0].onGround() && Math.abs(golem[0].getY() - Y - 1) < 0.01, () -> "it was carried over the edge: " + plot.say());
             check(golem[0].getX() - plot.at(0).x > 13.5, () -> "it stopped long before the edge: " + plot.say());
+        });
+    }
+
+    /** One whose leap begins from standing asks for that, and stands before the edge, not at it. */
+    private void crossHalt(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] from = new double[2];
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> {
+                if (ask.clear() > 3) return;
+                if (ask.speed() > 0.02) {
+                    ask.halt();
+                    return;
+                }
+                from[0] = mob.getX() - plot.at(0).x;
+                from[1] = ask.speed();
+                ask.offer("leap", "", ask.x(), ask.y(), ask.z());
+            }, (mob, leg) -> {
+                if (!leg.over()) leg.fail("the test wants no leap");
+            });
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("beyond the gap", 32);
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("its leap from standing", 300, () -> state(golem[0]).equals("broken"), () -> {
+            // the edge is at 20: a golem that walks on until it can go no further has its middle past 19.7
+            check(from[0] < 19.2 && from[0] > 15, () -> "it stands at " + from[0] + " for its leap");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
     }
 

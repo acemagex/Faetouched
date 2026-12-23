@@ -1,0 +1,7 @@
+{
+  "behaviours": [
+    {"name":"describer","says":"a stack's qualia and a fluid's come through Heddle's describers as the tooltip writes them","file":"qualia/src/main/java/dev/acemagex/qualia/display/QualiaDescriber.java"},
+    {"name":"effect-follows","says":"a mob's attribute follows its quale up, down and away","file":"qualia/src/main/java/dev/acemagex/qualia/effect/Effects.java"},
+    {"name":"conversion-keeps","says":"a mob that turns into another keeps its values","file":"qualia/src/main/java/dev/acemagex/qualia/life/Life.java"}
+  ]
+}

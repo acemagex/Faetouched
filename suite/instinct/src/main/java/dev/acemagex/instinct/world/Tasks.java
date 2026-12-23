@@ -138,6 +138,9 @@ final class Tasks {
         private double edge;
         /** It keeps to the straight line up to what cuts it, to cross that: walking leads nowhere, or a long way round. */
         private boolean crosses;
+        /** How far the line was clear when it last stood because a look asked for that. */
+        private double halted;
+        private static final double NEARER = 1.5;
         /**
          * Looks in vain from as near as it gets, and once there were enough: until when it does not look again, and where it stood
          * and wanted to go. Then it tries anew only for another place, and only where walking leads nowhere.
@@ -209,7 +212,9 @@ final class Tasks {
             }
             // open ground still for one with the room to keep its stride, and to come into it at first
             open = clear > (open ? 7 : 12);
-            if (clear < 1) mob.getNavigation().stop(); // it stands at the edge
+            final boolean halts = life.halts && clear <= halted - NEARER;
+            if (halts) halted = clear;
+            if (clear < 1 || halts) mob.getNavigation().stop(); // it stands, at the edge or where the look wants it to
             else make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
             return true;
         }
@@ -297,6 +302,7 @@ final class Tasks {
             if (off > 0.5 && Crossings.may(life) && mayTry(to, path != null && !partly) && (path == null || partly || length(path) > off * 1.5 + 2)) {
                 crosses = true;
                 open = false;
+                halted = Double.MAX_VALUE;
                 vain = 0;
                 going = "under_way";
                 if (across(to, off)) return null;

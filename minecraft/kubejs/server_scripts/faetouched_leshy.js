@@ -264,14 +264,19 @@ function leshyFly(mob, flight) {
 // By itself: Instinct asks here for a leap when walking leads nowhere or a long way round, its tree takes what is offered (its
 // states "hunt.leap" and "called.leap"), and then this flies it. One look costs milliseconds, so none is made that cannot succeed:
 // it leaps out of its full stride with the edge in reach of a leap, or from standing, near the edge and turned that way.
-var LESHY_NEAR_EDGE = 4  // blocks before what cuts its way at which it leaps from standing
+// Blocks before what cuts its way at which it stops and leaps from standing, when it had no room to come into its stride. At a
+// gap they count until its whole box is over the edge, and it needs 1.2 of ground before its middle for the leap.
+var LESHY_NEAR_EDGE = 5
 var LESHY_LEAPT_FOR = 100 // ticks it keeps from the place it last leapt from, so that it does not leap to and fro
 var leshyLeapt = {}      // by UUID: { x, y, z, time }
 function leshyAsk(mob, ask) {
   var speed = Number(ask.speed()), clear = Number(ask.clear()), id = String(mob.getStringUuid()), last = leshyLeapt[id], now = Number(mob.level.getTime())
   var moving = Number(ask.paced()) >= LESHY_IN_STRIDE && speed > Number(LeshyPaces.sprint.blocksPerTick) * 0.97
   var goal = { x: Number(ask.x()), y: Number(ask.y()), z: Number(ask.z()) }
-  if (moving ? clear > global.leshyPlan.runUp('run') + LESHY_LEAP.reach[1] - 1 : clear > LESHY_NEAR_EDGE || speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2 || leshyOff(mob, goal.x, goal.z) > LESHY_LEAP.turnMost.stand) return
+  if (clear <= LESHY_NEAR_EDGE) {
+    if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return }
+    if (leshyOff(mob, goal.x, goal.z) > LESHY_LEAP.turnMost.stand) return
+  } else if (!moving || clear > global.leshyPlan.runUp('run') + LESHY_LEAP.reach[1] - 1) return
   var past = last != null && now >= last.time && now - last.time < LESHY_LEAPT_FOR ? [last] : []
   var got = leshyLeap(leshyWorld(mob), { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), yaw: Number(mob.getYaw()), moving: moving, past: past, clear: clear }, goal)
   mob.persistentData.putString('leshy_leapt', got.ok ? 'on its way' : got.why)

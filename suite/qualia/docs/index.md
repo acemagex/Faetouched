@@ -1,6 +1,6 @@
 ---
 title: "Qualia Documentation"
-summary: "Canonical standalone technical documentation for Qualia (0.9.2), data-driven properties on items, fluids, gases, and entities."
+summary: "Canonical standalone technical documentation for Qualia (0.10.0), data-driven properties on items, fluids, gases, and entities."
 kind: router
 status: active
 updated: 2026-12-20
@@ -9,7 +9,7 @@ covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
 
-# Qualia (`0.9.2`)
+# Qualia (`0.10.0`)
 
 Standalone NeoForge 1.21.1 mod (`qualia`, `dev.acemagex.qualia`, network version `"5"`, requires Heddle `>= 0.21.0`, MIT). Attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities with carry rules, recipes, effects, client looks, and unified display.
 
@@ -51,4 +51,4 @@ Standalone NeoForge 1.21.1 mod (`qualia`, `dev.acemagex.qualia`, network version
 | [commands.md](commands.md) | reference | Server and client `/qualia` commands (`/qualia look`, `/qualia probe`, carry/recipe tools) |
 | [schemas.md](schemas.md) | reference | Embedded `META-INF/qualia/schemas/` and Draft 2020-12 validation |
 | [typings.md](typings.md) | reference | Embedded KubeJS typings (`META-INF/qualia/typings/qualia.d.ts`) |
-| [testing.md](testing.md) | guide | 33 JUnit classes, mixin/schema/typing checks, and bare-server verification |
+| [testing.md](testing.md) | guide | 34 JUnit classes, mixin/schema/typing checks, and the bare-server rows |

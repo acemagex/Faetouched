@@ -70,6 +70,8 @@ public final class Life {
     @Nullable Object paced;
     /** What it may cross in this very tick, or null. */
     @Nullable Crossings.Offer offer;
+    /** Whether the last look for a crossing asked it to stand. */
+    boolean halts;
     /** How its last crossing ended. */
     String landed = "feet";
     @Nullable private Crossings.Cross crossing;

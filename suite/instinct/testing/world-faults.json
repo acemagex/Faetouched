@@ -53,6 +53,8 @@
     {"name":"it does not know that it struck","key":"instinct/since-struck","row":"mind-hit","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"            life.struckAt = life.age;\n","to":""},
     {"name":"it strikes through walls","key":"instinct/hit-through-nothing","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"return mob.level().clip(line).getType() == HitResult.Type.MISS;","to":"return mob.level().clip(line) != null;"},
     {"name":"it strikes all round","key":"instinct/hit-wide","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (settings.get(\"wide\") != null) {","to":"if (settings.get(\"wide\") == null) {"},
-    {"name":"it is carried over the edge","key":"instinct/carries-no-further","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"final double step = clear ? carries : 0;","to":"final double step = carries;"}
+    {"name":"it is carried over the edge","key":"instinct/carries-no-further","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"final double step = clear ? carries : 0;","to":"final double step = carries;"},
+    {"name":"it runs on to the edge","key":"instinct/cross-halt","row":"mind-cross-halt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (clear < 1 || halts)","to":"if (clear < 1)"},
+    {"name":"it is held for good","key":"instinct/cross-halt-ends","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"life.halts && clear <= halted - NEARER","to":"life.halts"}
   ]
 }
