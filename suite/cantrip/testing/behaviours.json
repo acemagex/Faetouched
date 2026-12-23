@@ -218,7 +218,7 @@
     {
       "name": "a-bolt-is-drawn-as-its-look-says",
       "says": "a bolt is drawn as the item its spell's look names, else as its cut gem",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
     },
     {
       "name": "a-landing-is-shown-to-all",
