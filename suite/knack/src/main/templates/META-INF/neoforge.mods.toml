@@ -35,7 +35,8 @@ ordering="NONE"
 side="BOTH"
 
 # The one suite mod Knack may depend on (tools/suite.js check: only Heddle, never another suite mod). 0.7.1 for the
-# arbiter, the unused right-click, timed input, cues and HUD pieces (0.7.0) and the cue on the face looked at (0.7.1).
+# arbiter, the unused right-click, timed input, cues and HUD pieces (0.7.0) and the cue on the face looked at (0.7.1);
+# 0.21 since Knack 0.4.1: keys in either spelling (Spelling, issue 40).
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"

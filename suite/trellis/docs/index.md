@@ -11,7 +11,7 @@ covers:
 
 # Trellis (`0.2.1`)
 
-Standalone NeoForge 1.21.1 gardening mod (`trellis`, `dev.acemagex.trellis`, requires Heddle `>= 0.21.0` and Stint `>= 0.9.0`, MIT). Runs timed multi-round crossbreeding plots on staked real blocks with shared party tools, mana, pests, weeds, and permanent species unlocks.
+Standalone NeoForge 1.21.1 gardening mod (`trellis`, `dev.acemagex.trellis`, requires Heddle `>= 0.18.1` and Stint `>= 0.9.0`, MIT). Runs timed multi-round crossbreeding plots on staked real blocks with shared party tools, mana, pests, weeds, and permanent species unlocks.
 
 ## Documentation Map
 

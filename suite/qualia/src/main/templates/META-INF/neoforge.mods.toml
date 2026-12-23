@@ -53,6 +53,7 @@ ordering="NONE"
 side="CLIENT"
 
 # The one suite mod Qualia may depend on (tools/suite.js check: only Heddle, never another suite mod).
+# 0.21 since Qualia 0.9.2: keys in either spelling (Spelling, issue 40).
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
