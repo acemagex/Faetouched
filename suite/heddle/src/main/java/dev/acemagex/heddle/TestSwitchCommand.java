@@ -25,7 +25,7 @@ final class TestSwitchCommand {
     }
 
     static void register(final CommandDispatcher<CommandSourceStack> d) {
-        CommandPaths.under(d, 2, "heddletest", Commands.literal("test")
+        CommandPaths.under(d, 2, Commands.literal("test")
                 // the level is on the two words that write, not on this node: Brigadier keeps the first-registered node's
                 // requirement when /heddle test scene, carve and timed merge into it, and those are level 2 (B-201)
                 .executes(TestSwitchCommand::status)

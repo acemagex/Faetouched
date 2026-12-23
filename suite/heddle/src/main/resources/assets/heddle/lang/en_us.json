@@ -20,6 +20,8 @@
   "heddle.condition.fluid_is": "%s is not %s",
   "heddle.condition.fluid_is.none": "No fluid here",
   "heddle.condition.fluid_is.amount": "%s mB is not within %s",
+  "heddle.condition.item_is": "%s is not %s",
+  "heddle.condition.item_is.none": "No item here",
   "heddle.merge.no_merger": "The two differ in %s, and no merger is registered for it",
   "heddle.merge.threw": "The merger for %s failed: %s",
   "heddle.merge.null": "The merger for %s gave no answer",

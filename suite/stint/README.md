@@ -6,7 +6,7 @@ Stint powers data-only stints (tiered ore veins, carving, tracing) and provides 
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.20.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21.0`
 - **Optional:** KubeJS `>= 2101.7` (scripting plugin)
 
 ## What Stint Provides

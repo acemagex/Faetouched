@@ -1,12 +1,12 @@
 # Qualia
 
-Data-driven named properties (**qualia**; singular **quale**) on items, fluids, gases, and entities for NeoForge 1.21.1 (`qualia`, package `dev.acemagex.qualia`, version `0.9.1`, network version `"5"`, MIT).
+Data-driven named properties (**qualia**; singular **quale**) on items, fluids, gases, and entities for NeoForge 1.21.1 (`qualia`, package `dev.acemagex.qualia`, version `0.9.2`, network version `"5"`, MIT).
 
 Qualia defines no pack content of its own; packs declare qualia, carry rules, breeding/spawn rules, effects, and client looks in datapacks and resource packs.
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.6.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21.0`
 - **Optional:** KubeJS `>= 2101.7` (scripting bindings), Jade `>= 15.10` (tank/item/entity display), EMI `>= 1.1` (client recipe decorators and info pages)
 
 ## What Qualia Provides

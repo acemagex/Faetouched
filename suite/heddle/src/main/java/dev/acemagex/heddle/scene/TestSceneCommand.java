@@ -50,7 +50,7 @@ public final class TestSceneCommand {
     private ServerLevel shownIn;
 
     public void register(final CommandDispatcher<CommandSourceStack> d) {
-        dev.acemagex.heddle.command.CommandPaths.underTest(d, 2, "heddlescene", Commands.literal("scene").requires(s -> s.hasPermission(2))
+        dev.acemagex.heddle.command.CommandPaths.underTest(d, 2, Commands.literal("scene").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("here").executes(c -> place(c, "here")))
                 .then(Commands.literal("trace").executes(c -> place(c, "trace")))
                 .then(Commands.literal("entity").executes(this::entity))

@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.13.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.14.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -91,4 +91,4 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 
 **Versioning discipline (`0.x`):** Patch releases (`0.y.z`) never break public signatures, wire payloads, or data/record formats. Minor releases (`0.y`) may add API or make documented breaking changes (with format migration or network version bump and simultaneous rebuild of dependent suite mods).
 
-**Dependencies:** Requires Heddle `>= 0.20.0` (loaded first), NeoForge, and Minecraft. Uses only `dev.acemagex.heddle.api` (and `api.client` on clients). KubeJS integration is optional.
+**Dependencies:** Requires Heddle `>= 0.21.0` (loaded first), NeoForge, and Minecraft. Uses only `dev.acemagex.heddle.api` (and `api.client` on clients). KubeJS integration is optional.

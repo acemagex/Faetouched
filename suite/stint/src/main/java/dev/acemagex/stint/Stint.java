@@ -76,7 +76,7 @@ public final class Stint {
     /**
      * The test switch, beside Heddle's and Knack's: the test step type and mechanic, the test files, the test item, and
      * {@code /stint test}. Since 0.7.0 also on with Heddle's own switch (Heddle 0.14.0's {@code TestSwitch}: its property,
-     * or {@code /heddletest on} and a restart, B-183), so one switch turns on Heddle's and Stint's test sides in the game (Knack, Lode and Cantrip read their own properties only); the
+     * or {@code /heddle test on} and a restart, B-183), so one switch turns on Heddle's and Stint's test sides in the game (Knack, Lode and Cantrip read their own properties only); the
      * property {@code stint.test} stays for the headless rows. Read once, at construction.
      */
     public static final boolean TEST = Boolean.getBoolean("stint.test") || heddleSwitch();
