@@ -59,7 +59,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 
 Built Cantrip `0.5.0` covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
 
-- **Segment 5 (Enemies & feel):** Species Java behaviours; real pack Kinds (`construct`, `living`, `undead`, `elemental`) with author-settled immunity profiles; per-spell Photon/vanilla VFX & audio (named in a spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md)); client-predicted bolt visuals.
+- **Segment 5 (Enemies & feel):** Species Java behaviours; real pack Kinds (`construct`, `living`, `undead`, `elemental`) with author-settled immunity profiles; per-spell Photon/vanilla VFX & audio (named in a spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md)).
 - **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; Stint stave carving + tracing station handoffs (wood-type & glyph-describer integration); glyph & break-enchantment acquisition; EMI pages.
 - **Segment 7 (Final pack roster & balance):** Replace `prototypes/magic/pack-slice.js` placeholders with the real pack roster (initial target ~16 spells, 10 gems, 12 curios, 4 enemy Kinds, scaling up as tested), audited with `node tools/suite.js staves`.
 

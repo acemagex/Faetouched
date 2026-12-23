@@ -6,6 +6,8 @@ import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.data.Look.Moment;
 import dev.acemagex.cantrip.engine.CastRecord;
+import dev.acemagex.cantrip.staff.CantripItems;
+import dev.acemagex.cantrip.staff.CutGem;
 import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.EffectCall;
@@ -13,12 +15,15 @@ import dev.acemagex.heddle.api.EffectRun;
 import dev.acemagex.heddle.api.HeddleApi;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -35,12 +40,19 @@ public final class Shows {
     }
 
     private static Follower follower = (of, cue, colour, scale) -> { };
+    private static Predicate<SpellBolt> covered = b -> false;
 
     private Shows() {
     }
 
-    public static void client(final Follower f) {
+    /** @param drawn whether a bolt of the server's is drawn already, as the one its caster's client let go at the press */
+    public static void client(final Follower f, final Predicate<SpellBolt> drawn) {
         follower = f;
+        covered = drawn;
+    }
+
+    static boolean covered(final SpellBolt b) {
+        return covered.test(b);
     }
 
     static void follow(final Entity of, final Look.Cue cue, final int colour, final double scale) {
@@ -57,6 +69,16 @@ public final class Shows {
     public static Vec3 hand(final Vec3 eye, final Vec3 way) {
         final Vec3 flat = way.cross(new Vec3(0, 1, 0));
         return eye.add(0, -0.25, 0).add(flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(0.3)).add(way.lengthSqr() < 1.0E-6 ? Vec3.ZERO : way.normalize().scale(0.6));
+    }
+
+    /** What a spell's bolt is drawn as: what its look names, else its cut gem.
+     *  @param cut the item that gem is, if it is a cut of any */
+    public static ItemStack bolt(final ResourceLocation spell, final Look look, final Optional<ResourceLocation> cut) {
+        // The game answers an ID that is no item's, as "none" is, with air.
+        if (look.item().isPresent()) return new ItemStack(BuiltInRegistries.ITEM.get(look.item().get()));
+        final ItemStack gem = cut.map(i -> new ItemStack(BuiltInRegistries.ITEM.get(i))).orElse(ItemStack.EMPTY);
+        if (!gem.isEmpty()) gem.set(CantripItems.CUT_GEM.get(), CutGem.of(spell));
+        return gem;
     }
 
     /** An effect at a place, in the spell's colour. */
@@ -140,7 +162,7 @@ public final class Shows {
     }
 
     /** The player whose own client showed this at the press, if one did. */
-    private static Optional<ServerPlayer> shown(final ServerLevel level, final CastRecord by) {
+    static Optional<ServerPlayer> shown(final ServerLevel level, final CastRecord by) {
         return by.depth() == 0 && by.paid() && !by.periodic() && level.getPlayerByUUID(by.caster()) instanceof ServerPlayer p ? Optional.of(p) : Optional.empty();
     }
 

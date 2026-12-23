@@ -63,6 +63,7 @@
   { "id": "cast-dying", "cmd": "cantrip test row cast-dying", "waitFor": "\\[cantrip-test\\] cast-dying ok", "failOn": "\\[cantrip-test\\] cast-dying FAIL", "timeoutMin": 2 },
   { "id": "cast-creative", "cmd": "cantrip test row cast-creative", "waitFor": "\\[cantrip-test\\] cast-creative ok", "failOn": "\\[cantrip-test\\] cast-creative FAIL", "timeoutMin": 2 },
   { "id": "cast-told", "cmd": "cantrip test row cast-told", "waitFor": "\\[cantrip-test\\] cast-told ok", "failOn": "\\[cantrip-test\\] cast-told FAIL", "timeoutMin": 2 },
+  { "id": "cast-bolts", "cmd": "cantrip test row cast-bolts", "waitFor": "\\[cantrip-test\\] cast-bolts ok", "failOn": "\\[cantrip-test\\] cast-bolts FAIL", "timeoutMin": 2, "watches": ["cantrip/a-bolt-names-its-press"] },
   { "id": "kept-restart-before", "cmd": "cantrip test row kept-restart-before", "waitFor": "\\[cantrip-test\\] kept-restart-before ok", "failOn": "\\[cantrip-test\\] kept-restart-before FAIL", "timeoutMin": 2 },
   { "id": "channel-windup", "cmd": "cantrip test row channel-windup", "waitFor": "\\[cantrip-test\\] channel-windup ok", "failOn": "\\[cantrip-test\\] channel-windup FAIL", "timeoutMin": 2, "watches": ["cantrip_spell.channel"] },
   { "id": "channel-windup-early", "cmd": "cantrip test row channel-windup-early", "waitFor": "\\[cantrip-test\\] channel-windup-early ok", "failOn": "\\[cantrip-test\\] channel-windup-early FAIL", "timeoutMin": 2, "watches": ["cantrip/a-held-spell-ends-when-let-go"] },

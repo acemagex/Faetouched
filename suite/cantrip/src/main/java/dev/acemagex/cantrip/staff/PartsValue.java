@@ -87,6 +87,11 @@ public record PartsValue(SortedMap<ResourceLocation, Spell> spells, SortedMap<Re
         return spells.containsKey(spell) ? spells.get(spell).look() : Look.NONE;
     }
 
+    /** The item a spell's cut gem is; none for a spell that is a cut of none. */
+    public Optional<ResourceLocation> cut(final ResourceLocation spell) {
+        return Optional.ofNullable(spells.get(spell)).flatMap(Spell::gem).map(gems::get).map(Gem::cut);
+    }
+
     /** A gem type's cuts, the lightest first. */
     public List<ResourceLocation> cuts(final ResourceLocation gem) {
         return spells.entrySet().stream().filter(e -> e.getValue().gem().filter(gem::equals).isPresent())

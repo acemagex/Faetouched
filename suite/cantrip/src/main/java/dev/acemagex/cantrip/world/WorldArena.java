@@ -9,8 +9,6 @@ import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Combatant;
-import dev.acemagex.cantrip.staff.CantripItems;
-import dev.acemagex.cantrip.staff.CutGem;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +34,8 @@ import net.neoforged.neoforge.entity.PartEntity;
 final class WorldArena implements Arena {
 
     private final World world;
+    /** The press whose cast is under way; 0 for none. */
+    int press;
     /** The part of each creature this tick's deliveries met, for a creature that answers only for its parts. */
     private final Map<UUID, PartEntity<?>> parts = new HashMap<>();
 
@@ -120,28 +120,20 @@ final class WorldArena implements Arena {
 
     /** A level fan about the way: each bolt its own instance, and its first step taken now. */
     private void bolts(final Delivery d, final Entity shooter, final Way w, final Consumer<Landing> landed) {
-        final Vec3 flat = w.dir().cross(new Vec3(0, 1, 0));
-        final Vec3 right = flat.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : flat.normalize();
         final Optional<Defs.Spell> spell = d.record().spell().map(Cantrip.definitions().spells()::get);
+        final int by = Shows.shown(world.level, d.record()).isPresent() ? press : 0;          // not one a trigger lets go meanwhile
         for (int i = 0; i < d.count(); i++) {
             final int index = i;
-            final double turn = Math.toRadians((i - (d.count() - 1) / 2.0) * d.spread());
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
-            b.launch(shooter, w.from(), w.dir().scale(Math.cos(turn)).add(right.scale(Math.sin(turn))), Math.max(0.05, d.speed()), d.range(), d.gravity(), d.pierce(),
+            b.launch(shooter, new SpellBolt.Press(by, i), w.from(), SpellShape.fan(w.dir(), i, d.count(), d.spread()), SpellShape.pace(d.speed()), d.range(), d.gravity(), d.pierce(),
                     spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.colour(d.record().spell()), d.record().spell(),
                     (met, at) -> landed.accept(new Landing(index, met.map(m -> ids(List.of(m))).orElse(List.of()), at)));
             if (world.level.addFreshEntity(b)) b.step();
         }
     }
 
-    /** What a spell's bolt is drawn as: what its look names, else its cut gem. */
     private static ItemStack looks(final Defs.Spell s) {
-        final Optional<ResourceLocation> own = Look.of(Cantrip.definitions(), s).item();
-        // The game answers an ID that is no item's, as "none" is, with air.
-        if (own.isPresent()) return new ItemStack(BuiltInRegistries.ITEM.get(own.get()));
-        final ItemStack gem = s.gem().map(Cantrip.definitions().gems()::get).map(g -> new ItemStack(BuiltInRegistries.ITEM.get(g.cut()))).orElse(ItemStack.EMPTY);
-        if (!gem.isEmpty()) gem.set(CantripItems.CUT_GEM.get(), CutGem.of(s.id()));
-        return gem;
+        return Shows.bolt(s.id(), Look.of(Cantrip.definitions(), s), s.gem().map(Cantrip.definitions().gems()::get).map(Defs.Gem::cut));
     }
 
     /** Shows a zone the engine has made. */

@@ -1,6 +1,6 @@
 ---
 title: "Cantrip (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Cantrip (0.9.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions."
+summary: "Faetouched pack integration notes for Cantrip (0.10.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions."
 kind: reference
 status: active
 updated: 2026-12-23
@@ -13,7 +13,7 @@ depends_on:
 
 # Cantrip (Pack Integration)
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.9.0`, requiring Heddle `>= 0.21.0` and LDLib2 `>= 2.2.49`) is the suite's real-time carved-staff magic and enemy-break mod.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.10.0`, requiring Heddle `>= 0.21.0` and LDLib2 `>= 2.2.49`) is the suite's real-time carved-staff magic and enemy-break mod.
 
 > **Canonical standalone technical docs:** [suite/cantrip/docs/index.md](../../../suite/cantrip/docs/index.md) ([README](../../../suite/cantrip/README.md)).
 > **Historical Phase M0/B-203 contract & build diary:** [archive/apis/suite-cantrip-legacy.md](../../archive/apis/suite-cantrip-legacy.md) and [archive/suite-v1-mods/cantrip.md](../../archive/suite-v1-mods/cantrip.md).

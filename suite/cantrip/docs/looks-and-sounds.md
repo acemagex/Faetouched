@@ -69,7 +69,7 @@ So an element's file is enough to make all of its spells look alike, and a spell
 
 ## Who shows it
 
-The caster's client plays its own press at once and is sent nothing of it again; the server sends the press to everyone else. What only the server can know, which is what was hit and what broke, goes to everyone. A bolt and a zone are shown by each client from the entity. None of it changes what a spell does.
+The caster's client plays its own press at once and is sent nothing of it again; the server sends the press to everyone else. What only the server can know, which is what was hit and what broke, goes to everyone. A bolt and a zone are shown by each client from the entity, the caster's own bolts from the press on. None of it changes what a spell does.
 
 ## When something is wrong
 
