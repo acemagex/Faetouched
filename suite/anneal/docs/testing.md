@@ -1,6 +1,6 @@
 ---
 title: "Anneal Testing & Verification"
-summary: "Anneal's JUnit tests and their mutants, the schema checks, and the twelve server rows with the faults that prove each one bites."
+summary: "Anneal's JUnit tests and their mutants, the schema checks, and the server rows with the faults that prove they bite."
 kind: guide
 status: active
 updated: 2026-12-22
@@ -49,8 +49,10 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `leaves`, `logs-out`, `creative` | However a smith goes, the piece is as it was and the anvil is free |
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
 | `broken`, `full-pack` | A piece falls once from a removed station, and stays where it is with no room |
+| `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |
 
 - `node tools/suite.js server --bare` runs the bare server.
+- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too.
 - `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server

@@ -10,5 +10,6 @@
   { "id": "anneal-two-smiths", "watches": ["anneal/one-smith-an-anvil"], "cmd": "anneal test row two-smiths", "waitFor": "\\[anneal-test\\] two-smiths ok", "failOn": "\\[anneal-test\\] two-smiths FAIL", "timeoutMin": 2 },
   { "id": "anneal-broken", "watches": ["anneal/falls-once"], "cmd": "anneal test row broken", "waitFor": "\\[anneal-test\\] broken ok", "failOn": "\\[anneal-test\\] broken FAIL", "timeoutMin": 2 },
   { "id": "anneal-full-pack", "watches": ["anneal/stays-without-room"], "cmd": "anneal test row full-pack", "waitFor": "\\[anneal-test\\] full-pack ok", "failOn": "\\[anneal-test\\] full-pack FAIL", "timeoutMin": 2 },
-  { "id": "anneal-creative", "watches": ["anneal/creative-leaves-no-visit"], "cmd": "anneal test row creative", "waitFor": "\\[anneal-test\\] creative ok", "failOn": "\\[anneal-test\\] creative FAIL", "timeoutMin": 2 }
+  { "id": "anneal-creative", "watches": ["anneal/creative-leaves-no-visit"], "cmd": "anneal test row creative", "waitFor": "\\[anneal-test\\] creative ok", "failOn": "\\[anneal-test\\] creative FAIL", "timeoutMin": 2 },
+  { "id": "anneal-restart-before", "cmd": "anneal test row restart-before", "waitFor": "\\[anneal-test\\] restart-before ok", "failOn": "\\[anneal-test\\] restart-before FAIL", "timeoutMin": 2 }
 ]

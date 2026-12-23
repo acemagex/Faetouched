@@ -21,8 +21,11 @@ import java.util.OptionalDouble;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -60,6 +63,8 @@ public final class Rows {
         ROWS.put("broken", Rows::broken);
         ROWS.put("full-pack", Rows::fullPack);
         ROWS.put("creative", Rows::creative);
+        ROWS.put("restart-before", Rows::restartBefore);
+        ROWS.put("restart-after", Rows::restartAfter);
     }
 
     private Rows() {
@@ -80,9 +85,11 @@ public final class Rows {
                 if (e.process().equals(BLADE)) made = e.context().score();
             });
         }
-        final Scene s = new Scene(level, name, Scene.slot(level, java.util.List.copyOf(ROWS.keySet()).indexOf(name)));
+        // the second half of the restart pair goes on where the first one stood, and must not clear it
+        final boolean again = name.equals("restart-after");
+        final Scene s = new Scene(level, name, Scene.slot(level, java.util.List.copyOf(ROWS.keySet()).indexOf(again ? "restart-before" : name)));
         s.guard(() -> {
-            s.lay();
+            if (!again) s.lay();
             // a tick for the stations' chunk to be there
             s.later(2, () -> row.accept(s));
         });
@@ -367,6 +374,50 @@ public final class Rows {
             s.check(stored(anvil).blows() == 1 && stored(anvil).cracks() == 3, "the piece changed: " + Scene.at(anvil));
             s.check(s.dropped(Items.IRON_NUGGET) == 0, "metal was lost");
             s.ok("");
+        });
+    }
+
+    /** Leaves a hot piece in the hearth, one on the anvil in the middle of a visit and one in a chest, with the tick it did so. */
+    private static void restartBefore(final Scene s) {
+        final AnvilEntity anvil = s.anvil();
+        s.hearth().lay(piece(s, 400, 7, 5, 2));
+        anvil.lay(piece(s, HOT, 0, 3, 1));
+        s.attack(s.smith("anneal_a"), s.anvilPos());
+        s.check(stored(anvil).blows() == 4 && s.visited(s.anvilPos()), "no visit began: " + Scene.at(anvil));
+        s.level.setBlock(s.at.north(3), Blocks.CHEST.defaultBlockState(), 3);
+        final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
+        chest.setItem(0, piece(s, HOT, 0, 6, 2));
+        final ItemStack when = new ItemStack(Items.PAPER);
+        when.set(DataComponents.CUSTOM_NAME, Component.literal(Long.toString(s.level.getGameTime())));
+        chest.setItem(1, when);
+        s.ok("");
+    }
+
+    /** The same world, started again: each piece has the heat the clock says and all that was done to it, and the anvil can be worked. */
+    private static void restartAfter(final Scene s) {
+        s.check(s.level.getBlockEntity(s.at.north(3)) instanceof Container, "the first half left no chest here");
+        final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
+        final long since = s.level.getGameTime() - Long.parseLong(chest.getItem(1).getHoverName().getString());
+        s.check(since > 0, "no time has passed since the first half");
+        final Piece stored = Reading.inAir(AnnealData.server(), chest.getItem(0), s.level.getGameTime()).orElseThrow().now();
+        s.near(20 + (HOT - 20) * Math.exp(-since / 600.0), stored.degrees(), 1e-6, "in the chest");
+        s.check(stored.blows() == 6 && stored.cracks() == 2, "the chest's piece changed: " + stored);
+        final Piece fire = reading(s, s.hearth()).now();
+        s.near(980 + (400 - 980) * Math.exp(-since / 100.0), fire.degrees(), 1e-6, "in the hearth");
+        s.check(fire.blows() == 5 && fire.cracks() == 2 && fire.burnt() == 7, "the hearth's piece changed: " + fire);
+        final Piece struck = reading(s, s.anvil()).now();
+        // the blow of the first half took 20 degrees
+        s.near(20 + (HOT - 20 - 20) * Math.exp(-since / 600.0), struck.degrees(), 1e-6, "on the anvil");
+        s.check(struck.blows() == 4 && struck.cracks() == 1, "the anvil's piece changed: " + struck);
+        final FakePlayer next = s.smith("anneal_b");
+        s.anvil().lay(piece(s, HOT, 0, 4, 1));
+        s.attack(next, s.anvilPos());
+        s.check(stored(s.anvil()).blows() == 5, "another smith could not go on: " + Scene.at(s.anvil()));
+        s.later(8, () -> {
+            s.use(next, s.anvilPos(), Direction.UP);
+            s.check(s.anvil().held().isEmpty() && !s.visited(s.anvilPos()), "a visit was left behind");
+            breaks(s, next);
+            s.ok(since + " ticks after");
         });
     }
 
