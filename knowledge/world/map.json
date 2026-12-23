@@ -2402,8 +2402,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 12716,
-      "kb": 12.4,
+      "bytes": 12789,
+      "kb": 12.5,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
