@@ -64,6 +64,18 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
     },
     {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-22",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
+    },
+    {
       "id": "0002-okf-knowledge-base",
       "category": "decision-archived",
       "date": "2026-12-20",
@@ -602,18 +614,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/guardians.md",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "leshy-rig-and-ik",
