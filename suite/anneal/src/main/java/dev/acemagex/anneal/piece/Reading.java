@@ -63,7 +63,7 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
     /** What the piece has lost already and how close it is to being lost; empty while it is sound. */
     public Optional<Component> danger() {
         if (doomed()) return Optional.of(Component.translatable("anneal.danger.doomed").withStyle(ChatFormatting.RED));
-        if (burningAway()) return Optional.of(Component.translatable("anneal.danger.burning", burntShare()).withStyle(ChatFormatting.RED));
+        if (burningAway()) return Optional.of(Component.translatable(band().burns() ? "anneal.danger.burning" : "anneal.danger.burnt", burntShare()).withStyle(ChatFormatting.RED));
         if (crackingApart()) return Optional.of(Component.translatable("anneal.danger.cracking", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED));
         return Optional.empty();
     }

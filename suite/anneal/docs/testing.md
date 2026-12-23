@@ -1,0 +1,58 @@
+---
+title: "Anneal Testing & Verification"
+summary: "Anneal's JUnit tests and their mutants, the schema checks, and the twelve server rows with the faults that prove each one bites."
+kind: guide
+status: active
+updated: 2026-12-22
+covers:
+  - suite/anneal/src/test/java/**
+  - suite/anneal/testing/**
+  - suite/anneal/src/main/java/dev/acemagex/anneal/test/**
+  - tools/anneal-mutants.js
+depends_on:
+  - suite/anneal/docs/architecture.md
+---
+
+# Anneal Testing & Verification
+
+## JUnit
+
+They run in every build (`node tools/suite.js check`), with no game.
+
+| Test | Shows |
+|---|---|
+| `CourseTest` | One long gap equals many short ones, in air and in the fire, for heat and for ticks burnt; an unattended hearth never burns |
+| `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
+| `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, and the score |
+| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece |
+| `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
+| `PieceStateTest` | The piece survives being saved and sent |
+| `PureTest` | No game class is named in `rules` |
+
+`node tools/anneal-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs some of them. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
+
+## Schemas
+
+`node tools/suite-schemas.js` checks the three schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
+
+## Server Rows
+
+Each row in `testing/world.json` runs `/anneal test row <name>`, which exists only under Heddle's test switch (`-Dheddle.test=true`). Stand-in players press the keys through the game's own handlers, each row on its own floor in the air. A row ends with one line, `[anneal-test] <name> ok` or `FAIL: <why>`.
+
+| Row | Shows |
+|---|---|
+| `cools` | On the anvil and in the pack a piece cools by the clock, and nothing is written meanwhile |
+| `heats` | The hearth's heat, one pull a stroke |
+| `unloads` | A real chunk unload on both stations comes to the same as time passed |
+| `forges` | A blade made whole by hand, scored, lifted off, and the anvil broken after |
+| `cracks`, `burns` | The warning comes before the limit, then the loss and what it leaves |
+| `leaves`, `logs-out`, `creative` | However a smith goes, the piece is as it was and the anvil is free |
+| `two-smiths` | One anvil is one smith's; two anvils side by side are two |
+| `broken`, `full-pack` | A piece falls once from a removed station, and stays where it is with no room |
+
+- `node tools/suite.js server --bare` runs the bare server.
+- `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
+
+## Not Covered by a Server
+
+How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.

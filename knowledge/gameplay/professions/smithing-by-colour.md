@@ -7,6 +7,7 @@ date: 2026-12-22
 updated: 2026-12-22
 depends_on:
   - suite/stint/docs/architecture.md
+  - suite/anneal/docs/architecture.md
 relates_to:
   - knowledge/gameplay/professions/craft-designs.md
   - knowledge/gameplay/professions/vein-by-ear.md
@@ -18,7 +19,7 @@ relates_to:
 
 A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
 
-**Every figure and sound here is a placeholder.**
+**Every figure and sound here is a placeholder.** The forge hearth and the smith's anvil are built, with one test blade; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md). The bloomery, the quench and tempering are not built.
 
 ## The Idea That Holds It Together
 
@@ -80,12 +81,12 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 **Needed from others:**
 
-1. **Single-block targets in Heddle.** Two anvils side by side count as one oversized target today.
+1. **Single-block targets:** Heddle has them (`heddle:block`), and the anvil uses one.
 2. **Results from a station.** Because the block keeps the piece and the strike step writes to it, the anvil does not wait for Stint's planned item outputs. The bloomery is simpler with them.
 
 ## Smallest Version First
 
-**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. Then the quench and tempering, then the bloomery. Until then the test blank comes from a command.
+**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. This part is built. Then the quench and tempering, then the bloomery. Until then the test blank comes from a command (`/anneal setup`).
 
 ## Tests Without the Author
 
@@ -98,11 +99,11 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 ## Sounds and Art Needed
 
-- **Models** (`minecraft/kubejs/assets/faetouched/models/block/`): `bloomery.json`, `forge_hearth.json`, `smiths_anvil.json`, `quench_trough.json`; and in `models/item/`: `smiths_hammer.json`, `tongs.json`, `blade_blank.json`.
-- **Sounds** (`minecraft/kubejs/assets/faetouched/sounds/smithing/`): `strike_hot.ogg`, `strike_cold.ogg`, `sparks.ogg`, `bellows.ogg`, `quench_water.ogg`, `quench_oil.ogg`.
-- **Stand-ins:** the game's blast furnace, anvil and cauldron models; `minecraft:block.anvil.land`, `minecraft:block.grindstone.use`, `minecraft:block.fire.extinguish`.
+Anneal ships its own assets, under `suite/anneal/src/main/resources/assets/anneal/`. The files for the hearth, the anvil, the hammer and the blade are listed in [its architecture page](../../../suite/anneal/docs/architecture.md) with what stands in for each. Still to come:
 
-If the mod ships its own assets, the same files go under its own `assets/` folder instead.
+- **Models** (`models/block/`): `bloomery.json`, `quench_trough.json`; and in `models/item/`: `tongs.json`.
+- **Sounds** (`sounds/`): `quench_water.ogg`, `quench_oil.ogg`.
+- **Stand-ins:** the game's blast furnace and cauldron models; `minecraft:block.fire.extinguish`.
 
 Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, and `createdieselgenerators:plant_oil`.
 

@@ -156,7 +156,7 @@ const SUITE_MODS = [
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Anneal: an empty shell (tools/suite-new.js), held out of the game until it has content.
+  // Anneal: the forge hearth and the smith's anvil (CR-13), held out of the game until the author has tried them.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [], notInstalled: 'its first station pair waits for the author to try it' },
   // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
