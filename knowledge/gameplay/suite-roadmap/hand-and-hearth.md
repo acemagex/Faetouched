@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-22
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -30,8 +30,8 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
 - **Event-stepping unloaded simulation:** Rather than simple scalar multiplication (which cannot handle 16 competing timers sharing one leaf pool), the core steps from event to event across elapsed time using **doses accumulated inside windows** (`too little`, `right`, `too much`).
 - **Gas-coupled site modes (built against [Effluvia](effluvia.md)):**
   - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).
-  - `live`: requests a capped Heddle chunk-hold ticket while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
-  - `frozen`: pauses safely when chunk-unloaded once tickets cap out.
+  - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
+  - `frozen`: past the server's cap (`[chunk_holds]` in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
 - **Four generic host block kinds:**
   1. **Layered stack:** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
   2. **Slotted surface:** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
@@ -48,14 +48,12 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
 
 Services designed on paper in the gameplan and scheduled for Heddle only when `Hand and Hearth` needs them:
 
-- **Two clocks & synced time curves:** Tracks both game time and BetterDays day time (half-speed days, up to 55× faster sleep) and evaluates smooth start-time curves identically on server and client (e.g., glowing cooling metal colour without per-tick packets).
 - **Station hold & station-stint contract:** Reserves a station against hoppers and other players while a Stint runs on it, reading/writing station slots through Heddle quantities and outcomes.
 - **Rooms & spatial fields (Phase 4):** Capped flood-fill room detection (*roofed & airy*) and spatial fields (`Iron Shadow`, hearth warmth, ward reach).
 
 ## Open Questions
 
-1. Exact chunk-hold ticket cap per player/server for `live` gas-coupled sites.
-2. How `Hand and Hearth` processes surface timing windows, fouling conditions, and multi-slot states cleanly in EMI and Jade (Pillar 5).
+1. How `Hand and Hearth` processes surface timing windows, fouling conditions, and multi-slot states cleanly in EMI and Jade (Pillar 5).
 
 ## Sources
 
