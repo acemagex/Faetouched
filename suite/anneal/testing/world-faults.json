@@ -395,6 +395,22 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
       "from": "if (trough.bath().isEmpty()) return Optional.of(",
       "to": "if (false) return Optional.of("
+    },
+    {
+      "name": "a logout in the middle of the stroke plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-drawn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "        if (how.equals(Optional.of(StrokeEnd.LEFT))) return;\n",
+      "to": ""
+    },
+    {
+      "name": "the colour as the stroke ends counts",
+      "key": "anneal/the-colour-as-the-stroke-begins",
+      "row": "anneal-plunge-drawn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "line.stroke().map(StrokeView::began).orElse(OptionalLong.empty()).orElseGet(level::getGameTime)",
+      "to": "level.getGameTime()"
     }
   ]
 }

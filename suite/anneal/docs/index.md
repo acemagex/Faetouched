@@ -13,7 +13,7 @@ covers:
 
 Smithing by colour for NeoForge 1.21.1 (`anneal`, `dev.acemagex.anneal`, MIT). A piece is heated on the forge hearth, carried over in the hand, struck on the smith's anvil, plunged into the quench trough and tempered beside the hearth, and its colour says when to do each. The piece keeps its own heat and history, so a smith can stop at any moment or hand it to someone else. There is no menu screen.
 
-Requires Heddle `>= 0.21` and Stint `>= 0.13`. Qualia is optional: with it, a finished work carries its Forging and its Temper.
+Requires Heddle `>= 0.21` and Stint `>= 0.16`. Qualia is optional: with it, a finished work carries its Forging and its Temper.
 
 **Every number, model and sound is a placeholder.** The set shipped is the smallest that uses every feature: one metal (`anneal:iron`), one fire (`anneal:forge_hearth`), two baths (`anneal:water`, `anneal:oil`), one work (`anneal:plain_blade`).
 

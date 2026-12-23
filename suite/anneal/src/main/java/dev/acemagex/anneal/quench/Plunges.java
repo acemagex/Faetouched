@@ -11,7 +11,10 @@ import dev.acemagex.anneal.station.Visit;
 import dev.acemagex.stint.api.StepResolvedEvent;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StepView;
+import dev.acemagex.stint.api.StrokeEnd;
+import dev.acemagex.stint.api.StrokeView;
 import java.util.Optional;
+import java.util.OptionalLong;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,7 +28,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * A smith's visit to the trough: it begins as a forged piece is laid over the bath, and draws them a line down its side. The
- * colour as they begin to draw sets how hard the piece gets, the line how straight. Until it is drawn nothing has changed.
+ * colour as they begin to draw sets how hard the piece gets, the line how straight. It is one stroke (Stint's {@code "stroke"}): let
+ * go, looked away or too slow, the piece is in, as crooked as it went. Only a smith who leaves with it half drawn has changed nothing.
  */
 public final class Plunges {
 
@@ -64,27 +68,29 @@ public final class Plunges {
         Visit.end(player, pos, STEP, QuenchStep.Act.DONE);
     }
 
-    /** The line was drawn: the piece goes in. */
+    /** The stroke is over: the piece goes in, however far down the line it came, unless its smith is gone: a logout never costs a piece. */
     public static void drawn(final StepResolvedEvent e) {
         if (!e.step().type().equals(TRACE) || e.step().state() != StepState.PASSED || e.player().isEmpty()) return;
+        final Optional<StrokeEnd> how = e.step().stroke().flatMap(StrokeView::end);
+        if (how.equals(Optional.of(StrokeEnd.LEFT))) return;
         final ServerPlayer smith = e.player().get();
         final Optional<TroughEntity> trough = QuenchStep.trough(smith.serverLevel(), e.record());
         if (trough.isEmpty()) return;
         final BlockPos pos = trough.get().getBlockPos();
         final Optional<Component> no = QuenchTroughBlock.refusal(trough.get());
         if (no.isPresent()) StationBlock.say(smith, no.get());
-        else trough.get().plunge(e.step().score().orElse(0), begun(e.step(), smith.serverLevel())).ifPresent(q -> show(smith, pos, q));
+        else trough.get().plunge(e.step().score().orElse(0), begun(e.step(), smith.serverLevel())).ifPresent(q -> show(smith, pos, q, how.flatMap(StrokeEnd::word)));
         // Stint is still resolving the line: the visit ends once it is done
         smith.server.tell(new TickTask(smith.server.getTickCount(), () -> end(smith, pos)));
     }
 
-    /** When the smith began to draw: a stroke that must be done in so many ticks tells it by its deadline. */
+    /** When the smith began to draw; a line that takes any number of strokes does not tell, and counts as it ends. */
     private static long begun(final StepView line, final ServerLevel level) {
-        return line.deadline().isPresent() && line.length().isPresent() ? line.deadline().getAsLong() - line.length().getAsLong() : level.getGameTime();
+        return line.stroke().map(StrokeView::began).orElse(OptionalLong.empty()).orElseGet(level::getGameTime);
     }
 
-    /** What a plunge sounds and looks like, and its word to the smith. */
-    private static void show(final ServerPlayer smith, final BlockPos pos, final TroughEntity.Quench q) {
+    /** What a plunge sounds and looks like, and its word to the smith; {@code cut} is Stint's own on a stroke cut short, which this one takes the place of. */
+    private static void show(final ServerPlayer smith, final BlockPos pos, final TroughEntity.Quench q, final Optional<Component> cut) {
         final ServerLevel level = smith.serverLevel();
         final double heat = q.plunged().metal().glow(q.plunged().now().degrees());
         BuiltInRegistries.SOUND_EVENT.getOptional(q.bath().sound()).ifPresent(sound -> AnnealSounds.play(level, pos, () -> sound, 1, (float) (0.8 + 0.4 * heat)));
@@ -93,7 +99,7 @@ public final class Plunges {
         final Reading after = new Reading(r.state(), r.work(), r.metal(), q.after());
         final int crooked = (int) Math.round(q.after().quenched().warp() * 100);
         switch (q.plunge()) {
-            case HARDENED -> StationBlock.say(smith, after.withDanger(Component.translatable("anneal.quench.hardened", crooked)));
+            case HARDENED -> StationBlock.say(smith, after.withDanger(cut.map(why -> Component.translatable("anneal.quench.hardened.cut", why, crooked)).orElseGet(() -> Component.translatable("anneal.quench.hardened", crooked))));
             case SOFT -> StationBlock.say(smith, after.withDanger(Component.translatable("anneal.quench.soft", r.hardening()).withStyle(ChatFormatting.GOLD)));
             case CRACKED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);

@@ -8,7 +8,7 @@ Try it with `/anneal setup`: lay a blank in the hearth, use its side to pull the
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21`, Stint `>= 0.13`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21`, Stint `>= 0.16`
 - **Optional:** Qualia, for the Forging a finished blade carries
 
 ## Documentation (`docs/`)

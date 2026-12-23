@@ -1,5 +1,5 @@
 { "format": 1, "harvest": false,
   "steps": [
     { "id": "plunge", "type": "stint:trace", "optional": true,
-      "settings": { "path": { "type": "anneal:plunge_line", "from": 0.9, "to": 0.2 }, "tolerance": 0.08, "complete": 0.95 } },
+      "settings": { "path": { "type": "anneal:plunge_line", "from": 0.9, "to": 0.2 }, "tolerance": 0.08, "complete": 0.95, "stroke": { "within": 20 } } },
     { "id": "quench", "type": "anneal:quench" } ] }

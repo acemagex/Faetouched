@@ -21,7 +21,7 @@ import net.minecraft.util.Unit;
 /**
  * {@code anneal:quench}: the smith stands at the trough with a piece over the bath. It holds the trough for them beside an
  * optional {@code stint:trace}, the plunge, and passes once that is drawn, the piece is lifted off or the smith leaves; a
- * trace not finished by then is skipped, and the piece is as it was. It has no settings and no score.
+ * trace not drawn by then is skipped, and the piece is as it was. It has no settings and no score.
  */
 public final class QuenchStep implements StepType<Unit, Unit, QuenchStep.Act> {
 

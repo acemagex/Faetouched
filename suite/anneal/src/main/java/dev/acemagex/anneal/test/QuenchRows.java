@@ -8,9 +8,21 @@ import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.TroughEntity;
+import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.StepReason;
+import dev.acemagex.stint.api.StepResolvedEvent;
+import dev.acemagex.stint.api.StepState;
+import dev.acemagex.stint.api.StepView;
+import dev.acemagex.stint.api.StintApi;
+import dev.acemagex.stint.api.StrokeEnd;
+import dev.acemagex.stint.api.StrokeView;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,6 +43,7 @@ final class QuenchRows {
         rows.put("pours", QuenchRows::pours);
         rows.put("plunges", QuenchRows::plunges);
         rows.put("trough-visit", QuenchRows::troughVisit);
+        rows.put("plunge-drawn", QuenchRows::plungeDrawn);
         rows.put("tempers", QuenchRows::tempers);
         rows.put("temper-gone", QuenchRows::temperGone);
     }
@@ -137,6 +150,47 @@ final class QuenchRows {
                 });
             });
         });
+    }
+
+    /**
+     * What the end of a stroke does to the piece, told as Stint tells it: a smith who left with it half drawn has changed nothing; one
+     * who let go has plunged it, at the colour it had as they pressed and as crooked as it went. The stroke itself is a client's.
+     */
+    private static void plungeDrawn(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        filled(s).lay(forged(s, 781, 2));
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(s.visited(s.troughPos()), "no visit began: " + Scene.at(s.trough()));
+        final long pressed = s.level.getGameTime();
+        tell(s, p, pressed, StrokeEnd.LEFT, 0.4);
+        s.check(untouched(s.trough().held()), "their leaving plunged it: " + Scene.at(s.trough()));
+        s.later(10, () -> {
+            s.check(untouched(s.trough().held()) && s.visited(s.troughPos()) && !Rows.reading(s, s.trough()).band().hardens(), "it is not under cherry, waiting: " + Scene.at(s.trough()));
+            tell(s, p, pressed, StrokeEnd.RELEASED, 0.4);
+            final Quenched after = Rows.stored(s.trough()).quenched();
+            s.check(after.hard(), "not judged by its colour at the press: " + Scene.at(s.trough()));
+            s.near(0.6, after.warp(), 1e-6, "the warp of a stroke let go at four tenths");
+            s.later(3, () -> {
+                s.check(!s.visited(s.troughPos()), "the visit went on after the plunge");
+                s.ok("");
+            });
+        });
+    }
+
+    private static void tell(final Scene s, final FakePlayer p, final long pressed, final StrokeEnd how, final double score) {
+        final RecordView visit = StintApi.records(s.level.getServer()).at(s.level.dimension(), s.troughPos()).orElseThrow();
+        NeoForge.EVENT_BUS.post(new StepResolvedEvent(visit, Optional.of(p), new Drawn(OptionalDouble.of(score), Optional.of(new StrokeView(OptionalLong.of(pressed), Optional.of(how)))), StepReason.PASSED));
+    }
+
+    /** A line as it stands once its one stroke is over. */
+    private record Drawn(OptionalDouble score, Optional<StrokeView> stroke) implements StepView {
+        @Override public String id() { return "plunge"; }
+        @Override public ResourceLocation type() { return ResourceLocation.fromNamespaceAndPath("stint", "trace"); }
+        @Override public boolean optional() { return true; }
+        @Override public OptionalLong length() { return OptionalLong.empty(); }
+        @Override public StepState state() { return StepState.PASSED; }
+        @Override public OptionalLong deadline() { return OptionalLong.empty(); }
+        @Override public Optional<StepReason> reason() { return Optional.of(StepReason.PASSED); }
     }
 
     private static boolean untouched(final ItemStack stack) {

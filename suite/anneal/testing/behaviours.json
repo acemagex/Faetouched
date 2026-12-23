@@ -109,6 +109,11 @@
       "name": "a-plunge-cut-off-changes-nothing",
       "says": "a visit to the trough that ends before the line is drawn leaves the piece as it was, and the trough free",
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java"
+    },
+    {
+      "name": "leaving-mid-stroke-changes-nothing",
+      "says": "a smith who logs out, dies or walks off with the plunge half drawn leaves the piece as it was; one who only lets go has plunged it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java"
     }
   ]
 }

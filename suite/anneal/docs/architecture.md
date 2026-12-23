@@ -76,10 +76,12 @@ A visit is a Stint on a single-block target (`heddle:block`), begun by the first
 
 A visit to the trough begins as a forged piece lies over a bath, whichever came last. Its sequence, `data/anneal/stint/sequence/quench.json`, has two steps open at once:
 
-- `plunge`, an optional `stint:trace`. Its path source `anneal:plunge_line` runs straight down the open side that faces the smith; `from` and `to` are heights on the block.
-- `quench`, the required `anneal:quench`. It holds the trough and passes once the line is drawn, the piece is lifted off or the smith leaves. A line not finished by then is skipped, and **the piece is as it was**.
+- `plunge`, an optional `stint:trace` of one stroke, done within 20 ticks. Its path source `anneal:plunge_line` runs straight down the open side that faces the smith; `from` and `to` are heights on the block.
+- `quench`, the required `anneal:quench`. It holds the trough and passes once the line is drawn, the piece is lifted off or the smith leaves. A line not begun by then is skipped, and **the piece is as it was**.
 
-The line drawn, the piece goes in (`Plunges.drawn`, `Piece.plunged`):
+**The first stroke is the only one.** Let go, looked away or too slow, the piece is in as far as the line came, and the smith is told why. Only leaving with it half drawn (a logout, a death, walking off) changes nothing: a logout never costs a piece.
+
+The stroke over, the piece goes in (`Plunges.drawn`, `Piece.plunged`):
 
 | Its colour as the smith began to draw | What the plunge does |
 |---|---|
