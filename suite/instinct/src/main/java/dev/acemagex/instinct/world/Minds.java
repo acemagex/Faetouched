@@ -1,0 +1,271 @@
+package dev.acemagex.instinct.world;
+
+import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * Gives a creature whose type has a tree its {@link Life}, and takes it away again: as it joins and leaves a level, as it
+ * dies, and as the files are loaded anew. The life is ticked by one goal of the creature's own, which is first in rank, is
+ * never interrupted and holds every flag, so none of the creature's other goals runs beside it.
+ */
+public final class Minds {
+    private static final Logger LOG = LogUtils.getLogger();
+
+    private final Supplier<AttachmentType<Kept>> kept;
+    public final Trees trees = new Trees(this::loaded);
+    /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
+    private final Set<EntityType<?>> told = new HashSet<>();
+    private boolean again;
+    /** Those that got a mind since the last tick. */
+    private final List<Mob> arrived = new ArrayList<>();
+
+    public Minds(final Supplier<AttachmentType<Kept>> kept) {
+        this.kept = kept;
+    }
+
+    public void register(final IEventBus bus) {
+        bus.addListener(AddReloadListenerEvent.class, e -> {
+            trees.registries = e.getServerResources().getRegistryLookup();
+            e.addListener(trees);
+        });
+        bus.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, e -> {
+            if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) join(mob);
+        });
+        bus.addListener(EntityLeaveLevelEvent.class, e -> {
+            if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) leave(mob);
+        });
+        bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
+            final Life life = of(e.getEntity());
+            if (life != null) life.end("it died");
+        });
+        bus.addListener(LivingDamageEvent.Post.class, e -> {
+            final Life life = of(e.getEntity());
+            if (life != null && e.getNewDamage() > 0) life.hurt();
+        });
+        bus.addListener(LivingIncomingDamageEvent.class, e -> {
+            final Life life = of(e.getEntity());
+            if (life != null && life.holds("untouchable") && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setCanceled(true);
+        });
+        bus.addListener(EntityMountEvent.class, Minds.this::onMount);
+        bus.addListener(ServerTickEvent.Pre.class, e -> {
+            if (again) bind(e.getServer());
+            if (!arrived.isEmpty()) {
+                final List<Mob> now = List.copyOf(arrived);
+                arrived.clear();
+                now.forEach(this::settleIn);
+            }
+        });
+        bus.addListener(ServerTickEvent.Post.class, e -> Cost.turn());
+        bus.addListener(ServerAboutToStartEvent.class, e -> Cost.reset());
+        bus.addListener(ServerStoppedEvent.class, e -> {
+            again = false;
+            arrived.clear();
+            trees.clear();
+        });
+    }
+
+    /** The life of a creature that has one, or null. */
+    @Nullable
+    public Life of(@Nullable final Entity e) {
+        return e instanceof Mob mob && mob.hasData(kept.get()) ? mob.getData(kept.get()).life : null;
+    }
+
+    /** What is kept of a creature with a mind, for commands that tell it something; null for any other. */
+    @Nullable
+    Kept kept(final Entity e) {
+        return of(e) == null ? null : e.getData(kept.get());
+    }
+
+    /** Someone calls it, or nobody any more. */
+    public void call(final Entity e, @Nullable final LivingEntity who) {
+        final Kept k = kept(e);
+        if (k != null) k.caller = who == null ? null : who.getUUID();
+    }
+
+    public void tell(final Entity e, final String word, final boolean on) {
+        final Kept k = kept(e);
+        if (k != null && on) k.told.add(word);
+        else if (k != null) k.told.remove(word);
+    }
+
+    /** The game takes MOVE and LOOK from every goal while a mob rides, and JUMP in a boat: the mind's goal would stop. */
+    private void onMount(final EntityMountEvent e) {
+        if (!e.isMounting() || e.getLevel().isClientSide()) return;
+        if (of(e.getEntityBeingMounted()) != null && e.getEntityMounting() instanceof Mob) e.setCanceled(true);
+        if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);
+    }
+
+    // ---- joining and leaving ----
+
+    private void join(final Mob mob) {
+        final Trees.Grown grown = trees.of(mob.getType());
+        if (grown != null && of(mob) == null) begin(mob, grown);
+    }
+
+    private void begin(final Mob mob, final Trees.Grown grown) {
+        if (brained(mob) || mob instanceof EnderDragon) {
+            if (told.add(mob.getType())) LOG.warn("Instinct: {} thinks with {}, which no tree can hold still: {} does not drive it", mob.getType(), mob instanceof EnderDragon ? "phases of its own" : "the game's Brain", grown.file());
+            return;
+        }
+        release(mob); // one that left a level and joined again still has the goals of its last life
+        final Kept k = mob.getData(kept.get());
+        k.life = new Life(mob, k, grown);
+        arrived.add(mob);
+        first(mob.goalSelector, new MindGoal(k.life));
+        first(mob.targetSelector, new Hush());
+        final List<String> free = new ArrayList<>();
+        for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
+            for (final WrappedGoal g : goals.getAvailableGoals()) if (g.getFlags().isEmpty()) free.add(g.getGoal().getClass().getSimpleName());
+        }
+        if (!free.isEmpty() && told.add(mob.getType())) LOG.info("Instinct: {} has goals that take no flag and run beside its mind: {}", mob.getType(), free);
+    }
+
+    /**
+     * What waits until it is wholly there: who mounted before it had a mind is set down, and one that comes back fresh is
+     * healed and put where it last stood.
+     */
+    private void settleIn(final Mob mob) {
+        final Life life = of(mob);
+        if (life == null || mob.isRemoved()) return;
+        for (final Entity rider : List.copyOf(mob.getPassengers())) if (rider instanceof Mob) rider.stopRiding();
+        if (mob.getVehicle() instanceof Boat) mob.stopRiding();
+        final Kept k = life.kept;
+        if (k.loaded && life.grown.tree().fresh) {
+            mob.setHealth(mob.getMaxHealth());
+            if (k.stood != null && k.stood.distanceTo(mob.position()) > 0.5 && mob.level().isLoaded(BlockPos.containing(k.stood))) mob.teleportTo(k.stood.x, k.stood.y, k.stood.z);
+        }
+        k.loaded = false;
+    }
+
+    /** Takes the mind's goals out, each stopped first: the game's removeAllGoals leaves their flags locked by a goal that is gone. */
+    private static void release(final Mob mob) {
+        for (final GoalSelector goals : List.of(mob.goalSelector, mob.targetSelector)) {
+            for (final WrappedGoal g : List.copyOf(goals.getAvailableGoals())) if (g.getGoal() instanceof Hush) goals.removeGoal(g.getGoal());
+        }
+    }
+
+    private void leave(final Mob mob) {
+        final Life life = of(mob);
+        if (life != null) life.leave();
+    }
+
+    /** The game's Brain has memories only in creatures that think with it. */
+    @SuppressWarnings("deprecation")
+    static boolean brained(final Mob mob) {
+        return !mob.getBrain().getMemories().isEmpty();
+    }
+
+    /**
+     * Puts a goal before all others of a creature and stops those that run. The game begins goals in the order they were
+     * added, and one that runs and may not be interrupted keeps its flags from any other, whatever its rank.
+     */
+    private static void first(final GoalSelector goals, final Goal goal) {
+        final List<WrappedGoal> others = new ArrayList<>(goals.getAvailableGoals());
+        for (final WrappedGoal g : others) g.stop();
+        goals.getAvailableGoals().clear();
+        goals.addGoal(Integer.MIN_VALUE, goal);
+        goals.getAvailableGoals().addAll(others);
+    }
+
+    // ---- files loaded anew ----
+
+    private void loaded() {
+        again = ServerLifecycleHooks.getCurrentServer() != null;
+        told.clear();
+    }
+
+    private void bind(final MinecraftServer server) {
+        again = false;
+        for (final ServerLevel level : server.getAllLevels()) {
+            final List<Mob> mobs = new ArrayList<>();
+            for (final Entity e : level.getAllEntities()) if (e instanceof Mob mob && mob.isAlive()) mobs.add(mob);
+            for (final Mob mob : mobs) bind(mob);
+        }
+    }
+
+    private void bind(final Mob mob) {
+        final Trees.Grown next = trees.of(mob.getType());
+        final Life life = of(mob);
+        if (life == null) {
+            if (next != null) begin(mob, next);
+        } else if (next == null) {
+            life.leave(); // what lasts is kept: the files may come back
+            release(mob);
+        } else if (!next.same(life.grown)) life.reload(next);
+    }
+
+    // ---- the goals ----
+
+    /** Holds every flag of a selector and does nothing: for whom it goes is the mind's to say. */
+    private static class Hush extends Goal {
+        Hush() {
+            setFlags(EnumSet.allOf(Flag.class));
+        }
+
+        @Override
+        public boolean canUse() {
+            return true;
+        }
+
+        @Override
+        public boolean isInterruptable() {
+            return false;
+        }
+    }
+
+    private final class MindGoal extends Hush {
+        private final Life life;
+
+        MindGoal(final Life life) {
+            this.life = life;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (life.kept.life == null) {
+                life.back();
+                again = true; // its files may have changed meanwhile
+            }
+            life.tick();
+        }
+    }
+}
