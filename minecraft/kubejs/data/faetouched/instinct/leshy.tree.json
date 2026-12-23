@@ -12,6 +12,7 @@
     "sneak_range": { "value": 10, "says": "the same for a crouching player (the author)" },
     "sneak_behind": { "value": 5, "says": "the same for one crouching behind it (the author)" },
     "area_radius": { "value": 48, "says": "blocks round its home that it guards and never leaves (the author)" },
+    "home_within": { "value": 32, "says": "blocks from its home at which it has come back, if it was led out of its area" },
     "area_under": { "value": 15, "says": "blocks its area goes below the surface (the author: 10 to 20)" },
     "heal_after": { "value": 100, "says": "ticks its area must be empty before it heals" },
     "heal_speed": { "value": 0.005, "says": "share of its health it gets back a tick: full in ten seconds" },
@@ -33,6 +34,8 @@
     "gap": { "type": "distance", "to": "prey" },
     "rise": { "type": "rise", "to": "prey" },
     "off": { "type": "facing_off", "to": "prey" },
+    "home": { "type": "home" },
+    "home_gap": { "type": "distance", "to": "home" },
     "airborne": { "type": "airborne" },
     "fell": { "type": "fell" },
     "depth": { "type": "depth" },
@@ -46,6 +49,7 @@
   "memory": {
     "spared": { "is": "creature", "says": "the player it could not reach and leaves alone" },
     "linger": { "is": "number", "says": "ticks it stands before it strolls on" },
+    "spared_at": { "is": "number", "says": "how far off that player was as it turned its back" },
     "searched": { "is": "yesno", "says": "whether it has looked about for a way to this player" }
   },
 
@@ -65,7 +69,8 @@
       "go": [
         { "to": "hunt", "when": "has(prey) and not told_calm" },
         { "to": "called", "when": "has(caller) and call_gap > 8 and not told_calm" },
-        { "to": "calm.mend", "when": "empty_for >= heal_after and health < 1" }
+        { "to": "calm.home", "when": "has(home) and home_gap > area_radius" },
+        { "to": "calm.mend", "when": "empty_for >= heal_after and health < 1 and not (has(home) and home_gap > area_radius)" }
       ]
     },
     "calm.stand": {
@@ -78,6 +83,14 @@
       "says": "Strolls on.",
       "do": [{ "type": "wander", "within": 16 }],
       "go": [{ "to": "calm.stand", "when": "time_here >= 300" }]
+    },
+    "calm.home": {
+      "says": "Was led out of its area: goes home.",
+      "rest": 200,
+      "while": { "pace": "jog", "box": "hunched" },
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "home", "within": 4 }],
+      "go": [{ "to": "calm.stand", "when": "home_gap < home_within or going == 'no_way' or going == 'arrived'" }]
     },
     "calm.mend": {
       "says": "Nobody is left in its area: stands still and heals fast.",
@@ -128,7 +141,7 @@
       "start": [{ "to": "hunt.notice", "when": "off >= 45" }, { "to": "hunt.walk" }],
       "go": [
         { "to": "calm", "when": "not has(prey)" },
-        { "to": "hunt.baffled", "when": "going == 'no_way' or going == 'arrived' and rise >= 2" }
+        { "to": "hunt.baffled", "when": "going == 'no_way' or going == 'arrived' and (rise >= 2 or gap > reach)" }
       ],
       "otherwise": "calm"
     },
@@ -182,7 +195,7 @@
       "do": [{ "type": "face", "to": "prey" }],
       "stays": true,
       "go": [
-        { "to": "hunt.walk", "when": "time_here >= 20 and (going == 'under_way' or going == 'arrived' and rise < 2)" },
+        { "to": "hunt.walk", "when": "time_here >= 20 and (going == 'under_way' or going == 'arrived' and rise < 2 and gap <= reach - 0.3)" },
         { "to": "search", "when": "time_here >= stare_for and not searched" },
         { "to": "leave_be", "when": "time_here >= stare_for" }
       ]
@@ -192,17 +205,18 @@
       "set": { "searched": "true" },
       "while": { "pace": "walk", "box": "upright", "ways": ["walk"] },
       "do": [{ "type": "stroll", "within": 8 }],
+      "go": [{ "to": "hunt", "when": "has(prey) and (hurt_ago < 20 or gap <= reach and rise < 2 and rise > -2)" }],
       "then": [{ "to": "hunt", "when": "has(prey)" }, { "to": "calm" }]
     },
     "leave_be": {
       "says": "Could not reach them: turns its back on them for a while, unless they hurt it or come close.",
-      "set": { "spared": "prey", "searched": "false" },
+      "set": { "spared": "prey", "spared_at": "gap", "searched": "false" },
       "while": { "pace": "walk", "box": "upright", "ways": ["walk"] },
       "do": [{ "type": "wander", "within": 16 }],
       "stays": true,
       "go": [
         { "to": "calm", "when": "not has(prey)" },
-        { "to": "hunt", "when": "prey != spared or hurt_ago < 20 or gap < 6 and rise < 2 or time_here >= leave_be_for" }
+        { "to": "hunt", "when": "prey != spared or hurt_ago < 20 or gap < 6 and gap < spared_at - 1 and rise < 2 and rise > -2 or time_here >= leave_be_for" }
       ]
     },
 

@@ -32,7 +32,7 @@ final class Ground implements Line.Land {
 
     @Override
     public double ground(final double x, final double y, final double z, final double up, final double down) {
-        if (!level.isLoaded(BlockPos.containing(x, y, z))) return Double.NaN; // the edge of the world
+        if (!loaded(x, y, z)) return Double.NaN;
         double top = Double.NaN;
         for (final VoxelShape s : level.getBlockCollisions(mob, new AABB(x - half, y - down - 0.02, z - half, x + half, y + up, z + half))) {
             final double t = s.max(Direction.Axis.Y);
@@ -41,8 +41,15 @@ final class Ground implements Line.Land {
         return top;
     }
 
+    /** Whether all of its box, and the block beside it that a look at harm asks for, is loaded: a look must load nothing. */
+    private boolean loaded(final double x, final double y, final double z) {
+        final double r = half + 1;
+        return level.hasChunksAt(BlockPos.containing(x - r, y, z - r), BlockPos.containing(x + r, y, z + r));
+    }
+
     @Override
     public boolean room(final double x, final double y, final double z) {
+        if (!loaded(x, y, z)) return false;
         final AABB box = new AABB(x - half, y + 0.01, z - half, x + half, y + high, z + half);
         if (!level.noBlockCollision(mob, box) || level.containsAnyLiquid(box)) return false;
         final PathType kind = WalkNodeEvaluator.getPathTypeStatic(mob, BlockPos.containing(x, y + 0.01, z));

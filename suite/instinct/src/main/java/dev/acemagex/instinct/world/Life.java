@@ -63,6 +63,8 @@ public final class Life {
     private int hurtAt = -999;
     /** When a player was last in its area. */
     private int visited;
+    /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
+    @Nullable Float heading;
 
     private final Deque<Integer> faults = new ArrayDeque<>();
     /** Why it stands still, or null. */
@@ -227,16 +229,17 @@ public final class Life {
     }
 
     private void hold() {
-        final Map<String, Object> now = mind.holds();
+        final Map<String, Object> now = new LinkedHashMap<>(mind.holds());
+        now.values().removeIf(Boolean.FALSE::equals); // an inner state said that it does not hold
         for (final String k : held.keySet()) if (!now.containsKey(k)) Aspects.of(k).drop(this);
         for (final Map.Entry<String, Object> e : now.entrySet()) if (!e.getValue().equals(held.get(e.getKey()))) Aspects.of(e.getKey()).hold(this, e.getValue());
         held = now;
     }
 
-    /** Whether something holds now, and is not "no". */
+    /** Whether something holds now. */
     boolean holds(final String aspect) {
         final Object v = held.get(aspect);
-        return v != null && !Boolean.FALSE.equals(v);
+        return v != null;
     }
 
     // ---- what goes wrong ----
@@ -281,6 +284,15 @@ public final class Life {
         } catch (final RuntimeException | LinkageError ex) {
             LOG.error("Instinct: {} ({}) could not let go of something", mob.getType(), mob.getStringUUID(), ex);
         }
+    }
+
+    /** Its body has moved: it faces where its task turned it. */
+    void moved() {
+        if (heading == null) return;
+        mob.setYRot(heading);
+        mob.setYBodyRot(heading);
+        mob.setYHeadRot(heading);
+        heading = null;
     }
 
     // ---- its beginning and end ----

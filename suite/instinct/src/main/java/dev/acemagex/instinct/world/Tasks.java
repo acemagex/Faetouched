@@ -199,11 +199,14 @@ final class Tasks {
             life.looks++;
             stood = mob.position();
             aim = to;
+            final boolean was = straight;
             if (line(to, off)) {
                 partly = false;
                 going = "under_way";
                 return null;
             }
+            // the game gives back the way it is on for one to where that led, and does not know that this one was a straight line
+            if (was) way.stop();
             // where nothing leads there, the game gives a way to the nearest place instead
             final Path path = way.createPath(BlockPos.containing(to), Math.max(0, (int) within - 1));
             partly = path != null && !path.canReach();
@@ -334,6 +337,7 @@ final class Tasks {
             mob.setYRot(turned);
             mob.setYBodyRot(turned);
             mob.setYHeadRot(turned);
+            life.heading = turned;
             mob.getLookControl().setLookAt(to.x, to.y + 1.5, to.z);
             return null;
         }

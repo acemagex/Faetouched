@@ -73,6 +73,8 @@ class LineTest {
         assertTrue(look(x -> x >= 5 ? -1.5 : 0, SKY, 20).far() < 7);
         // a roof just over it leaves no room to be lifted by the step
         assertTrue(look(x -> x >= 5 ? 1 : 0, x -> x < 5 ? 5.5 : 999, 20).far() < 5);
+        // nor may it be low only over where it is lifted, though there is room where it goes
+        assertEquals(4, look(x -> x >= 5 ? 1 : 0, x -> x < 4 ? 5.5 : 999, 20).far());
     }
 
     @Test

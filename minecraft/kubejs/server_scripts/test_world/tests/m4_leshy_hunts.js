@@ -7,8 +7,12 @@
 //   stay, auto     told to stay it hunts nobody; let go again, it does
 //   shown          a move shown by command stands before the hunt, which goes on after it
 //   out of reach   on a pillar: it stares, looks about for a way once, then leaves them be, and hunts again when they come down beside it
+//   down a shaft   six blocks below it: the same
+//   walled in      behind a wall at its own height: once it leaves them be it does so for long, near as they are
+//   turns          it turns to a player behind it no faster than it can, with a way to them under its feet
+//   goes home      put down out of its area it goes back
 //   falls          off a height it comes down on its feet, and everyone is told the clip
-// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About 2 minutes.
+// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About 4 minutes.
 // Needs Instinct, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
@@ -21,8 +25,8 @@ TEST_WORLD_TESTS['M4'] = {
   title: 'The Leshy senses, hunts and leaves be by itself, and its commands stand before that',
   from: 'Instinct (issue 45)',
   where: 'overworld',
-  timeout: 20 * 60 * 5,
-  expect: 130,
+  timeout: 20 * 60 * 9,
+  expect: 260,
   run: function (t) {
     if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
     var StandIn, testRun = false
@@ -45,6 +49,7 @@ TEST_WORLD_TESTS['M4'] = {
       over = true
       if (me != null) try { me.leave() } catch (err) { t.log('leave: ' + err) }
       leshyNear(level, t.pos(3552, 151, 24).getCenter()).forEach(function (m) { m.discard() })
+      t.cmd('fill 3520 143 0 3583 149 47 minecraft:air')
       t.cmd('fill 3520 150 0 3583 158 47 minecraft:air')
       t.cmd('forceload remove ' + TW_M4_AREA)
       server.persistentData.remove(TW_M4_KEY)
@@ -177,9 +182,67 @@ TEST_WORLD_TESTS['M4'] = {
           watch(20, nothing, function () { return /^hunt/.test(state()) }, function (hunts) {
             check('out of reach', function () { return there && baffled >= 1 && searched == 1 && !left && hunts ? true : order.join(' ') + '; five seconds on ' + held + '; with them beside it ' + state() },
               'a player on a pillar: it stares, searches once and leaves them be, and hunts when they come down beside it')
-            falls()
+            shaft()
           })
         })
+      })
+    }
+
+    // Whom it cannot get at, down a shaft or behind walls: it leaves them be, and that lasts.
+    function apart(name, lay, x, y, says, then) {
+      t.cmd('fill 3542 151 24 3542 156 24 minecraft:air')
+      back(3530.5)
+      mode('survival')
+      lay()
+      put(x, y, 24.5)
+      var left = 0, order = []
+      watch(1300, function () {
+        var s = state().replace(/^calm.*/, 'calm')
+        if (order[order.length - 1] != s) order.push(s)
+        if (s == 'leave_be') left++
+      }, function () { return left >= 100 }, function (there, n) {
+        data[name] = { ticks: n, order: order.join(' ') }
+        check(name, function () { return there && order.filter(function (s) { return s == 'leave_be' }).length == 1 ? true : order.join(' ') + '; left alone for ' + left + ' ticks' }, says)
+        then()
+      })
+    }
+    function shaft() {
+      apart('down a shaft', function () {
+        t.cmd('fill 3541 143 23 3543 149 25 minecraft:stone')
+        t.cmd('fill 3542 144 24 3542 150 24 minecraft:air')
+      }, 3542.5, 144, 'a player six blocks down a shaft: it stares, and leaves them be for long', walled)
+    }
+    function walled() {
+      t.cmd('fill 3541 143 23 3543 149 25 minecraft:air')
+      t.cmd('fill 3542 150 24 3542 150 24 minecraft:stone')
+      apart('walled in', function () {
+        t.cmd('fill 3540 151 22 3544 154 26 minecraft:stone')
+        t.cmd('fill 3541 151 23 3543 153 25 minecraft:air')
+      }, 3542.5, 151, 'a player in a hut of stone: the same, near as they are', turns)
+    }
+    function turns() {
+      t.cmd('fill 3540 151 22 3544 154 26 minecraft:air')
+      back(3542.5)
+      put(3526.5, 151, 27.5)
+      var was = null, most = 0, noticed = 0
+      watch(80, function () {
+        var yaw = Number(mob.getYaw())
+        if (state() == 'hunt.notice') { noticed++; if (was != null) most = Math.max(most, Math.abs(((yaw - was) % 360 + 540) % 360 - 180)) }
+        was = yaw
+      }, function () { return noticed > 0 && state() != 'hunt.notice' }, function (done) {
+        data.turns = { ticks: noticed, most: most }
+        check('turns', function () { return done && noticed > 25 && noticed < 45 && most < 4.6 ? true : noticed + ' ticks, at most ' + most.toFixed(2) + ' degrees in one, now in ' + state() }, 'a player behind it: it turns at its own rate, though its way would turn it too')
+        home()
+      })
+    }
+    function home() {
+      mode('creative')
+      back(3526.5)
+      watch(400, function (n) {
+        if (n == 5) mob.setPosition(3576.5, 151, 24.5)
+      }, function (n) { return n > 20 && Number(mob.getX()) < 3559 }, function (there) {
+        check('goes home', function () { return there ? true : 'it is at ' + Number(mob.getX()).toFixed(1) + ' in ' + state() }, 'fifty blocks from its home it goes back')
+        falls()
       })
     }
 

@@ -47,7 +47,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 ## Tasks and aspects
 
 - `go_to` goes in one straight line where the creature's whole body can: no step higher than it takes, no gap, no water, nothing its kind is harmed by. Else it uses the game's way-finding, which slows it at every corner. It looks again every 10 ticks, and every 20 where no way leads all the way. There it goes to the nearest place it can get to, and then says `no_way`. `going` is `arrived` within the distance asked and less than 2 blocks above or below, or at the nearest point below or above. Once there, it stays so until they are a block further off.
-- `face` turns the whole body, slower the wider it is: 4 degrees a tick at two blocks wide.
+- `face` turns the whole body, slower the wider it is: 4 degrees a tick at two blocks wide. While it runs nothing else turns it.
 - `pace` is in blocks a tick over plain ground. Soul sand, potions and the like still slow or speed it; what quickens the game's children does not.
 - `play` tells everyone who sees the creature the clip's name and when it began (the synced attachment `instinct:look`); what draws the creature plays it. It moves nothing.
 - `box` is laid after the creature's own tick on both sides, and is never grown into a block. Way-finding goes by the size the creature was registered with. Under a roof that the low box fits, it does not suffocate.
