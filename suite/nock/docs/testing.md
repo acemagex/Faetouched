@@ -24,6 +24,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `PullTest` | The creak comes in time before every crack and never without one; the string falls back to the last notch |
 | `BowyersTest` | Scripted bowyers on the shipped numbers: every rough bow can be finished, a careful one ends strong and true, one who scrapes at random does not |
 | `BowShapeTest`, `BowMeshTest` | The bend is drawn as the rule has it, and every face is whole |
+| `WordPlaceTest` | A word stands over its place, on the screen and never on the crosshair |
 | `StickFrameTest` | The bow lies before the post whichever way it faces, and what is picked is where it is drawn |
 | `BowFormTest` | The bow survives being saved and sent; a wrong one is refused |
 | `PureTest` | No game class is named in `rules` |

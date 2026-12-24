@@ -5,50 +5,38 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.acemagex.nock.rules.BowMesh;
 import dev.acemagex.nock.rules.BowMesh.Skin;
-import dev.acemagex.nock.rules.BowShape;
 import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.stick.StickEntity;
 import dev.acemagex.nock.stick.StickFrame;
-import dev.acemagex.nock.stick.Word;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws the bow on a stick, bent as far as its string is down, and the word that stands beside it. The faces are worked out anew
- * only while something moves; a bow at rest is drawn from the faces of the last time.
+ * Draws the bow on a stick, bent as far as its string is down, and passes on the word that stands beside it. The faces are worked out
+ * anew only while something moves; a bow at rest is drawn from the faces of the last time.
  */
 final class StickRenderer implements BlockEntityRenderer<StickEntity> {
-
-    private static final double PIXEL = 1 / 16.0;
 
     private record Face(float[] p, float nx, float ny, float nz, float from, float length) { }
 
     private record Mesh(Limbs limbs, double draw, Map<Skin, List<Face>> faces) { }
 
     private static long made;
-    private final Font font;
-    private final EntityRenderDispatcher eyes;
+    private final StickWords words;
     private final Map<StickEntity, Mesh> meshes = new WeakHashMap<>();
 
-    StickRenderer(final BlockEntityRendererProvider.Context context) {
-        font = context.getFont();
-        eyes = context.getEntityRenderer();
+    StickRenderer(final StickWords words) {
+        this.words = words;
     }
 
     /** How often a bow's faces were worked out: it stands still while nothing moves. */
@@ -72,7 +60,7 @@ final class StickRenderer implements BlockEntityRenderer<StickEntity> {
             });
             pose.popPose();
         }
-        stick.word().ifPresent(w -> word(stick, w, time, pose, buffers));
+        stick.word().ifPresent(w -> words.say(stick, w, time));
     }
 
     private Mesh mesh(final StickEntity stick, final double time) {
@@ -112,32 +100,6 @@ final class StickRenderer implements BlockEntityRenderer<StickEntity> {
             case GRIP -> "brown_wool";
             case STRING -> "white_wool";
         } + ".png");
-    }
-
-    /** Beside the part or the string it is about, turned to the player and never hidden by anything. */
-    private void word(final StickEntity stick, final Word word, final double time, final PoseStack pose, final MultiBufferSource buffers) {
-        double x = 0;
-        double y = 4 * PIXEL;
-        if (word.ofPart() && stick.bow().isPresent()) {
-            final StickFrame.Place p = StickFrame.part(stick.shownLimbs(time), stick.wordPart(), stick.shownDraw(time));
-            x = p.x();
-            y = p.y() + 4 * PIXEL;
-        } else if (word != Word.CRACKED) {
-            y = -BowShape.hook(stick.shownDraw(time)) - 2 * PIXEL;
-        }
-        final Vec3 at = StickFrame.offset(stick.facing(), x, y, -3 * PIXEL);
-        final Component text = Component.translatable(word.key());
-        pose.pushPose();
-        pose.translate(0.5 + at.x, at.y, 0.5 + at.z);
-        pose.mulPose(eyes.cameraOrientation());
-        pose.scale(0.0125F, -0.0125F, 0.0125F);
-        // the backing first and by itself, then the letters a little nearer: drawn in one go, or at one depth under a shader pack, the backing covers them
-        final float half = font.width(text) / 2F;
-        final VertexConsumer back = buffers.getBuffer(RenderType.textBackgroundSeeThrough());
-        for (int i = 0; i < 4; i++) back.addVertex(pose.last().pose(), i < 2 ? -half - 1 : half + 1, i == 1 || i == 2 ? 5 : -5, 0).setColor(0x90000000).setLight(LightTexture.FULL_BRIGHT);
-        pose.translate(0, 0, 0.5F);
-        font.drawInBatch(text, -half, -4, word.warns ? 0xFFFF6A5A : 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
-        pose.popPose();
     }
 
     /** The bow reaches past the block it stands in. */
