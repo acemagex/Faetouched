@@ -16,15 +16,22 @@
       "description": "The file format: 1."
     },
     "items": {
-      "$ref": "common.schema.json#/$defs/things",
+      "$ref": "common.schema.json#/$defs/items",
       "description": "The items: IDs, or one item tag."
     },
     "effect": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/namedEffectId",
       "description": "The named effect it makes."
     },
     "on": {
-      "$ref": "common.schema.json#/$defs/trigger/properties/on"
+      "$ref": "common.schema.json#/$defs/trigger/properties/on",
+      "not": {
+        "enum": [
+          "hit_pre",
+          "cantrip:hit_pre"
+        ],
+        "description": "A source makes an effect; it never changes a hit."
+      }
     },
     "as": {
       "$ref": "common.schema.json#/$defs/trigger/properties/as"
@@ -60,5 +67,10 @@
       "type": "object",
       "description": "What this source changes in the effect's delivery; every key must be one that piece opens."
     }
-  }
+  },
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/reasons"
+    }
+  ]
 }

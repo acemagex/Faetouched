@@ -24,6 +24,8 @@ jobs:
           node-version: "24"
       - name: Verification tool unit tests
         run: node tools/test-verify-suite.js
+      - name: The commit hook's secret scan and this one flag the same
+        run: node tools/test-secret-scan-parity.js
       - name: Run universal verification suite
         run: node tools/verify.js --ci
 

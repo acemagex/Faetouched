@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Enemies & Displays"
 summary: "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break and resistance displays, and what Jade shows of a creature."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/schemas/kind.schema.json
   - suite/cantrip/schemas/type.schema.json

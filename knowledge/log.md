@@ -2,6 +2,13 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2026-12-24
+
+- **Installed on 2026-12-24, about 05:41:** Faetouched Fixes 1.22.0 with `/flywheel_helpers`, off by default (pull request 228). Four hidden flights passed: over new land beside a busy PC, frames over 50 ms fell from 293 to 1.6 a minute with Flywheel's helpers at the higher priority, and to 11 without helpers ([figures](../fixes/docs/flywheel-helpers.md)). The author compares and chooses.
+- **Twenty points for the night (the author's list):** performance (Flywheel, performance mods, Java memory, a code audit of every mod, graphics-card terrain), known bugs, missing assets, newer Minecraft, creature movement, in-world interface, hand crafting, teaching without text, folklore, and seven tools. The research pages are merged; their proposals wait for the author.
+- **A cloud session's harmless line blocked every merge on this PC:** GitHub's secret check was more lenient than the local one. The line is mended (pull request 237), and pull request 238 makes both checks agree.
+- **One hung test held a build slot for three hours on 2026-12-23.** Builds now have a time limit and a hung holder is named (pull request 214).
+
 ## 2026-12-23
 
 - **Enchantment ledger accepted (the author's call):** all seven proposals stand. Enchanting is switched off only when knacks can be earned, Silk Touch has its knack, and armour and weapon bonuses have replacements.
@@ -32,6 +39,14 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **The garden's ring (the author's call):** a click on an empty tile always opens it, the last kind in the middle, and two quick clicks plant that again.
 - **New builds under way:** Hand and Hearth without gas, Cantrip's systems, Pollard (felling) and Nock (arrows and bows).
 - **The run queue broke on odd characters:** an arrow or curly quote in any program's command line ended every session's wait. Mended in pull request 195, which also makes waiting cheap; pull request 200 keeps long waiters from being passed over.
+
+- **The author's passes DD to GG, the same evening:** the Leshy hunts, a garden can be staked, tools wear part by part and are mended by hand, and the first blade can be forged. One fault: the gold seam of a mended haft flickers. The author on the tools: "All tools are fine for now. The functionality is what matters, we'll iterate as necessary."
+- **Our work stands still while the author plays:** builds, runs and mutant sets wait while their game is open and for five minutes after (pull request 211). It saw their real game open and close the same evening. Three small test servers may run at once, and hidden test clients are muted (pull request 209).
+- **Flywheel's helpers cause much of the hitching on a busy PC:** with it under full load, frames over 50 ms fell from 245 to 0.6 a minute when Create's drawing helpers ran at a higher priority (7) than Flywheel gives them (3). The author chose a switch in Faetouched Fixes, off by default, to try that and no helpers at all while playing.
+- **Create's start crash, fifth time:** at 19:54 in a test client, and the rescue logged nothing. It repeats the lookup that just failed and stays silent if that fails too; a fuller record is being built. The cause is unknown.
+- **Arrows (the author's call):** a sheaf spins while its parts are set, without guide rings.
+- **Cloud sessions can build:** the author opened their network access, and builds pass there. A first build may fail once and pass on the next try.
+- **Questions reach the author once:** away mode (`phone-notify` 0.3.1) leaves a delegated session's questions to the session that started it.
 
 ## 2026-12-22
 

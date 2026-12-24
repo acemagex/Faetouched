@@ -54,7 +54,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 **Needed from Stint and Heddle:**
 
 1. A result item that carries values measured in the stint.
-2. Single-block targets, so two sticks can stand side by side.
+2. Single-block targets, so two sticks can stand side by side: there, `heddle:block` since Heddle 0.21.0.
 3. A way to place a stave as a workpiece in survival and take it back.
 
 ## Smallest Version First

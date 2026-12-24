@@ -15,11 +15,11 @@
       "description": "The file format: 1."
     },
     "raw": {
-      "$ref": "common.schema.json#/$defs/things",
+      "$ref": "common.schema.json#/$defs/items",
       "description": "The items that are this gem uncut: item IDs, or one item tag. Two gem types may not share one."
     },
     "cut": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/itemId",
       "description": "The item a cut gem of this type is; no two gem types share it."
     },
     "colour": {
