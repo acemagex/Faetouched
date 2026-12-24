@@ -1,0 +1,13 @@
+{
+  "$comment": "Read by tools/suite-schemas.js: Hand and Hearth's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it, here the placeholder set the jar ships. No key is marked world (rule 8) yet: no block acts on one. What the core itself does in a running world is in ../testing/behaviours.json (suite/handandhearth/docs/testing.md).",
+  "kinds": {
+    "hearth_station": {
+      "schema": "station.schema.json",
+      "pack": "suite/handandhearth/src/main/resources/data/handandhearth/handandhearth/station"
+    },
+    "hearth_process": {
+      "schema": "process.schema.json",
+      "pack": "suite/handandhearth/src/main/resources/data/handandhearth/handandhearth/process"
+    }
+  }
+}
