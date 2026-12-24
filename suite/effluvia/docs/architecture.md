@@ -20,10 +20,11 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file |
 | `compat/kubejs/` | The object `Effluvia` in server scripts, with those four; its [typings](../typings/effluvia.d.ts) |
 | `compat/qualia/` | Qualia's [values of gas](values.md), loaded only with Qualia |
+| `compat/jade/`, `compat/emi/`, `guide/` | The [lines and pages](viewers.md) of Jade and EMI, loaded only with those mods, and what the pages say |
 | `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
 | `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
-| `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable` with its `GradeTable`, `ChunkTables`), who knows the [values of gas](values.md) (`Gradings`), and the loading of data files (`GasData`) |
+| `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable` with its `GradeTable`, `ChunkTables`), who knows the [values of gas](values.md) (`Gradings`), the loading of data files (`GasData`) and their way to a client (`SharedData`) |
 | `gear/` | [Collectors, filters, detectors and sensors](gear.md); what a mask keeps off is in `CloudEffects` |
 | `rig/` | The [test rig](testing.md#the-test-rig): what stands where (`RigPlan`, `Chamber`, on ids alone, so a plain test runs every chamber), its builder (`Rig`) and its commands |
 | `client/` | The translucent layer and the tint of every registered cloud block, and the collector's screen |

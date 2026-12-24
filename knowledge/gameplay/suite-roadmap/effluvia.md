@@ -29,7 +29,7 @@ Although an earlier gas-mod proposal ([archived gas-mod.md](../../archive/propos
 ## Core Scope & New Capabilities Beyond KubeJS
 
 1. **Full parity port of live KubeJS gases:** All `17` gases, `40` reaction rules (`R1`–`R40`), density swaps, drift/plumes, pressure BFS, settling condensates, sculk vibrations, Beaked Mask, Safety Lamp, rime intakes, and gas sensors — plus planned **18th gas `thistledown`** (rising, density `-600`) for [Textiles](../textiles.md).
-2. **Eliminates KubeJS runtime limits:** KubeJS plugin, no Rhino overload ambiguities, Jade/EMI pages, and JUnit + GameTest suites replacing the 542-mutant stub harness.
+2. **Eliminates KubeJS runtime limits:** KubeJS plugin, no Rhino overload ambiguities, [Jade and EMI pages](../../../suite/effluvia/docs/viewers.md) made from the data, and JUnit + GameTest suites replacing the 542-mutant stub harness.
 3. **Per-cell Gas Qualia (author call, 2026-11-30):** Gases carry [Qualia](../../technical/suite-bridges/suite-qualia.md) cell by cell, as [Effluvia's own page](../../../suite/effluvia/docs/values.md) says. Gas made by a reaction starts plain.
 4. **Bounded chunk-hold ticking (via Heddle):** Gas-coupled process sites in [Hand and Hearth](hand-and-hearth.md) ask for a [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while they run, so live gas goes on flowing with nobody near, up to the server's cap (`live` vs `frozen` site modes).
 5. **Textile cloth grass bleaching (settled 2026-12-20):** Dedicated hook for **glimmermist + sky/day** bleaching placed cloth hosts while **preserving Qualia** (separate from `R24` glimmermist+chlorine which skips block entities; see [Textiles](../textiles.md)).

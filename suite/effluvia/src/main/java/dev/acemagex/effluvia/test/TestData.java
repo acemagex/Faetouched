@@ -5,6 +5,9 @@ import static dev.acemagex.effluvia.test.TestCommand.require;
 import dev.acemagex.effluvia.data.DefinitionReader;
 import dev.acemagex.effluvia.data.Definitions;
 import dev.acemagex.effluvia.world.GasData;
+import dev.acemagex.effluvia.world.SharedData;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
@@ -55,6 +58,9 @@ final class TestData {
             final List<String> told = l.refused().getOrDefault(file.replace(" ", " effluvia_test:"), List.of());
             faults.forEach(f -> require(told.stream().anyMatch(t -> t.startsWith(f)), file + " should say \"" + f + "\", and says " + told));
         });
+        final ByteBuf sent = Unpooled.buffer();
+        SharedData.CODEC.encode(sent, GasData.text());
+        require(SharedData.read(SharedData.CODEC.decode(sent)).equals(d), "a client would not read what the server has");
         return d.gases().size() + " gases and " + d.reactions().size() + " reactions, " + l.refused().size() + " files left out";
     }
 }

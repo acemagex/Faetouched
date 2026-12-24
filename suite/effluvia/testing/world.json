@@ -4,7 +4,7 @@
   { "id": "effluvia-liquid", "watches": ["effluvia/cloud-liquid"], "cmd": "effluvia test liquid", "waitFor": "\\[effluvia-test\\] liquid ok", "failOn": "\\[effluvia-test\\] liquid FAIL", "timeoutMin": 2 },
   { "id": "effluvia-blast", "watches": ["effluvia/cloud-blast"], "cmd": "effluvia test blast", "waitFor": "\\[effluvia-test\\] blast ok", "failOn": "\\[effluvia-test\\] blast FAIL", "timeoutMin": 2 },
   { "id": "effluvia-cells", "watches": ["effluvia/cells-read", "effluvia/tags"], "cmd": "effluvia test cells", "waitFor": "\\[effluvia-test\\] cells ok", "failOn": "\\[effluvia-test\\] cells FAIL", "timeoutMin": 2 },
-  { "id": "effluvia-data", "watches": ["effluvia/data-read", "effluvia/data-names"], "cmd": "effluvia test data", "waitFor": "\\[effluvia-test\\] data ok", "failOn": "\\[effluvia-test\\] data FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-data", "watches": ["effluvia/data-read", "effluvia/data-names", "effluvia/data-shared"], "cmd": "effluvia test data", "waitFor": "\\[effluvia-test\\] data ok", "failOn": "\\[effluvia-test\\] data FAIL", "timeoutMin": 2 },
   { "id": "effluvia-blocks", "watches": ["effluvia/block-results", "effluvia/vibrations"], "cmd": "effluvia test blocks", "waitFor": "\\[effluvia-test\\] blocks ok", "failOn": "\\[effluvia-test\\] blocks FAIL", "timeoutMin": 2 },
   { "id": "effluvia-ticks", "watches": ["effluvia/random-ticks"], "cmd": "effluvia test ticks", "waitFor": "\\[effluvia-test\\] ticks ok", "failOn": "\\[effluvia-test\\] ticks FAIL", "timeoutMin": 2 },
   { "id": "effluvia-bleach", "watches": ["effluvia/bleaching"], "cmd": "effluvia test bleach", "waitFor": "\\[effluvia-test\\] bleach ok", "failOn": "\\[effluvia-test\\] bleach FAIL", "timeoutMin": 2 },

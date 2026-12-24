@@ -130,8 +130,13 @@ public final class CollectorEntity extends BlockEntity implements MenuProvider {
         }, only(gear), gear.sources(), in.getRandom()::nextDouble, now);
     }
 
+    /** The fluid of the gas its filter lets through, or null without one. */
+    public ResourceLocation letsThrough() {
+        return filter.getStackInSlot(0).get(GearTypes.FILTERS);
+    }
+
     private int only(final Gear gear) {
-        final ResourceLocation id = filter.getStackInSlot(0).get(GearTypes.FILTERS);
+        final ResourceLocation id = letsThrough();
         if (id == null) {
             return Collecting.ANY;
         }

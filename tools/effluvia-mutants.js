@@ -41,6 +41,11 @@ const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
 const REACTION = JAVA + 'data/Reaction.java';
 const PLAN = JAVA + 'rig/RigPlan.java';
+const FILES = JAVA + 'data/FileText.java';
+const GASPAGE = JAVA + 'guide/GasPage.java';
+const PAGE = JAVA + 'guide/ReactionPage.java';
+const NOTES = JAVA + 'guide/Notes.java';
+const PAGES = 'PagesTest';
 const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 const OTHER = 'ReactionsTest';
@@ -298,6 +303,37 @@ const MUTANTS = [
   { name: "grades equal whichever cell has them", file: GRADES, from: " && Arrays.equals(which, t.which)", to: "", expect: 'GradeTableTest' },
   { name: "a grade that is not in the list", file: GRADES, from: "w < 0 || w >= s.list.size()", to: "w < 0", expect: 'GradeTableTest' },
   { name: "bad grades take the table with them", file: GRADES, from: "\n            .orElse(e -> { LOG.error(\"Effluvia: a chunk's gas lost its values: {}\", e); }, EMPTY)", to: "", expect: 'GradeTableTest' },
+  // What a client is sent, and its pages
+  { name: 'a refused file sent', file: FILES, from: 'if (!refused.contains(kind + " " + id)) {', to: 'if (true) {', expect: PAGES },
+  { name: 'one kind of file not sent', file: FILES, from: '            all.add(kind, one);\n', to: '            if (!kind.equals("intake")) {\n                all.add(kind, one);\n            }\n', expect: PAGES },
+  { name: 'rising and sinking swapped', file: GASPAGE, from: 'rising() ? "rises" : "sinks"', to: 'rising() ? "sinks" : "rises"', expect: PAGES },
+  { name: 'settling not told', file: GASPAGE, from: 'gas.settlesInto() != null', to: 'false', expect: PAGES },
+  { name: 'a level one too low', file: GASPAGE, from: 'p.amplifier() + 1', to: 'p.amplifier()', expect: PAGES },
+  { name: 'a mask on every page', file: GASPAGE, from: 'm.gases().contains(gas.id())', to: 'true', expect: PAGES },
+  { name: 'a detector on every page', file: GASPAGE, from: 'd.signals().containsKey(gas.id())', to: 'true', expect: PAGES },
+  { name: 'a sensor on every page', file: GASPAGE, from: 's.gases().contains(gas.id())', to: 'true', expect: PAGES },
+  { name: 'an intake on every page', file: GASPAGE, from: 'i.gas().equals(gas.id())', to: 'true', expect: PAGES },
+  { name: 'always told as a condition', file: NOTES, from: 'c != Condition.ALWAYS', to: 'true', expect: PAGES },
+  { name: 'ticks told as seconds', file: NOTES, from: 'number(ticks / TICKS)', to: 'number(ticks)', expect: PAGES },
+  { name: 'all of a gas shown as a layer', file: PAGE, from: 'r.consume() == Reaction.ALL ? CellAccess.MAX_LAYERS : r.consume()', to: 'Math.abs(r.consume())', expect: PAGES },
+  { name: 'a slot of no gas', file: PAGE, from: '(used == 0 ? r.minLayers() : used)', to: 'used', expect: PAGES },
+  { name: 'a partner slot of no gas', file: PAGE, from: 'Math.max(1, r.consumeOther())', to: 'r.consumeOther()', expect: PAGES },
+  { name: 'air shown as a product', file: PAGE, from: 'when b.block().equals(AIR) -> null', to: 'when b.block().isEmpty() -> null', expect: PAGES },
+  { name: 'a page that ignores the ratio', file: PAGE, from: 'if (g.ratio() > 0) {', to: 'if (false) {', expect: PAGES },
+  { name: 'a page that makes more than was used', file: PAGE, from: 'Math.min(g.layers(), used)', to: 'g.layers()', expect: PAGES },
+  { name: 'the layers needed not told', file: PAGE, from: 'r.minLayers() > 1 && r.minLayers() > r.consume()', to: 'false', expect: PAGES },
+  { name: 'the Nether not told', file: PAGE, from: 'if (r.skipUltrawarm()) {', to: 'if (false) {', expect: PAGES },
+  { name: 'the chance not told', file: PAGE, from: 'if (r.chance() < 1) {', to: 'if (false) {', expect: PAGES },
+  { name: 'a partner said to stay always', file: PAGE, from: 'r.consumeOther() == 0 && ', to: '', expect: PAGES },
+  { name: 'an explosion told as a loss', file: PAGE, from: 'if (!(r.burst() instanceof Reaction.Explosion)) {', to: 'if (true) {', expect: PAGES },
+  { name: 'the cell and the neighbour swapped', file: PAGE, from: '!b.atPartner() ? "gas_becomes"', to: 'b.atPartner() ? "gas_becomes"', expect: PAGES },
+  { name: 'a fluid in the wrong place', file: PAGE, from: 'f.atPartner() ? "neighbour_becomes" : "gas_becomes"', to: 'f.atPartner() ? "gas_becomes" : "neighbour_becomes"', expect: PAGES },
+  { name: 'a blast that spares told as one that breaks', file: PAGE, from: 'e.breaksBlocks() ? "explodes" : "flashes"', to: '"explodes"', expect: PAGES },
+  { name: 'fire not told', file: PAGE, from: 'if (e.fire()) {', to: 'if (false) {', expect: PAGES },
+  { name: 'bleaching not told', file: PAGE, from: 'if (r.bleachRadius() > 0) {', to: 'if (false) {', expect: PAGES },
+  { name: 'a source not told', file: PAGE, from: 'f.source() ? line("source", names.fluid(f.ref())) : names.fluid(f.ref())', to: 'names.fluid(f.ref())', expect: PAGES },
+  { name: 'a state not told', file: PAGE, from: 'b.state().isEmpty() ? ', to: 'true ? ', expect: PAGES },
+  { name: 'a crop told as any block', file: PAGE, from: 'case final Reaction.OfBlock b when b.growing()', to: 'case final Reaction.OfBlock b when b.ref().isEmpty()', expect: PAGES },
 ];
 
 /** Mutants run in one turn of a build slot. */

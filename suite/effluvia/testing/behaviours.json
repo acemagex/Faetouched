@@ -35,6 +35,7 @@
     { "name": "api", "says": "a script puts gas in, reads it and takes it by the gas's id, and an unknown id is refused", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ApiBackend.java" },
     { "name": "rig", "says": "the test rig is built once however often it is asked for, its gas asleep, and only a rig that still stands is cleared", "file": "effluvia/src/main/java/dev/acemagex/effluvia/rig/Rig.java" },
     { "name": "queue-saved", "says": "the cells that wait are saved with their chunk, let go with it, and go on when it ticks again", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
-    { "name": "tags", "says": "gas passes through the blocks of the tag effluvia:permeable", "file": "effluvia/src/main/resources/data/effluvia/tags/block/permeable.json" }
+    { "name": "tags", "says": "gas passes through the blocks of the tag effluvia:permeable", "file": "effluvia/src/main/resources/data/effluvia/tags/block/permeable.json" },
+    { "name": "data-shared", "says": "a client is sent every data file the server took, and reads the same from them", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java" }
   ]
 }
