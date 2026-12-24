@@ -1383,7 +1383,9 @@ function mutants(opts) {
     console.log(`suite mutants: ${MUTANTS.length} breaches applied to a copy in ${dir}, with the stand-in mod ${FIXTURE_MOD.mod.id}`);
     // A mutant's "entry" changes its mod's table entry for this run (B-169: the notInstalled rule).
     const mods = [...SUITE_MODS, FIXTURE_MOD.mod].map((m) => Object.assign({}, m, ...MUTANTS.filter((x) => x.entry && x.mod === m.id).map((x) => x.entry)));
-    const { jars } = build(opts, dir, null, mods);
+    // Without the plain tests: some of them catch a breach too (a word with no text, Instinct naming another mod), and a
+    // failed build has no jars for the rules to read.
+    const { jars } = build(opts, dir, null, mods, { tests: false });
     const problems = checkJars(jars, null, dir, mods, testsDir);
     const text = problems.join('\n');
     let missed = 0;
