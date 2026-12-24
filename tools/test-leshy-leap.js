@@ -235,7 +235,7 @@ test('it says why it will not climb: too high, a step, a roof, no room, lava, a 
   no((x, y) => y < (x < 9 ? 0 : 4), /no ledge/, 'four up');
   no((x, y) => y < (x < 9 ? 0 : 1), /no ledge/, 'a step');
   no((x, y) => y < 0, /no ledge/, 'open ground');
-  no((x, y) => y < (x < 12 ? 0 : 3), /no ledge/, 'a ledge farther than it reaches');
+  no((x, y) => y < (x < 15 ? 0 : 3), /no ledge/, 'a ledge farther than it looks', from, { x: 20, y: 3, z: 0.5 });
   no((x, y) => y < (x < 9 ? 0 : 3) || y === 7, /no ledge|no room/, 'a roof over the ledge');
   no((x, y) => y < (x < 9 ? 0 : 3) || y === 6 && x < 9, /no room/, 'a roof before it');
   no((x, y, z) => y < (x < 9 || x > 10 ? 0 : 3), /no room/, 'a wall two thick');
@@ -243,9 +243,30 @@ test('it says why it will not climb: too high, a step, a roof, no room, lava, a 
   no((x, y) => y < (x < 9 ? 0 : 3), /no room/, 'lava up there', from, goal, (x, y) => x >= 10 && y === 2);
   no((x, y) => (x === 8 ? y < -4 : y < (x < 9 ? 0 : 3)), /no ledge/, 'a gap before it');
   no((x, y, z) => y < (x < 9 ? 0 : 3) || x === 8 && z === 1 && y === 0, /no ledge|foot/, 'a stone at its foot');
-  no((x, y) => y < (x < 9 ? 0 : 3), /no ledge/, 'its back to it', { ...from, yaw: 90 });
+  no((x, y) => y < (x < 9 ? 0 : 3), /no ledge/, 'its back to it, right under the goal', { ...from, x: 7.9, yaw: 90 }, { x: 8.1, y: 3, z: 0.5 });
   no((x, y) => y < (x < 9 ? 0 : 3), /no nearer/, 'a goal down here', from, { x: 8.2, y: 0, z: 0.5 });
   no((x, y) => y < (x < 9 ? 0 : 3), /no nearer/, 'where it came down again', { ...from, past: [{ x: 10.1, y: 3, z: 0.5 }] });
+});
+
+test('it comes on to a ledge as it was, stops at its foot and climbs; it never stops farther off to leap up there', () => {
+  const server = read('server_scripts/faetouched_leshy.js'), part = (from, to) => { const a = server.indexOf(from), b = server.indexOf(to); assert.ok(a >= 0 && b > a, from); return server.slice(a, b); };
+  const text = part('function leshyOff(', '// Walks a straight line in thought') + part('var LESHY_NEAR_EDGE', 'function leshyCross(');
+  const w = land((x, y) => y < (x < 9 ? 0 : 3)), walk = gait.paces.walk.blocksPerTick, jog = gait.paces.jog.blocksPerTick;
+  const asked = (clear, speed, yaw = -90, edit = (t) => t, edge = 0.98) => {
+    const mob = { getStringUuid: () => 'u', level: { getTime: () => 100 }, getX: () => 9 - edge - clear, getY: () => 0, getZ: () => 0.5, getYaw: () => yaw, persistentData: { putString() {} } }, did = [];
+    const ask = { speed: () => speed, clear: () => clear, x: () => 14, y: () => 3, z: () => 0.5, paced: () => 5, allows: () => true, halt: () => { did.push('halt'); }, offer: (way) => { did.push(way); return true; } };
+    vm.compileFunction(`${edit(LEAP)}\nvar LESHY_IN_STRIDE = 20, LeshyPaces = paces\nfunction leshyWorld() { return world }\n${edit(text)}\nleshyAsk(mob, ask)`, ['global', 'paces', 'world', 'mob', 'ask'])(game.global, gait.paces, w, mob, ask);
+    return did.join(' ');
+  };
+  for (const clear of [5, 4, 3, 2]) for (const speed of [walk, jog]) assert.strictEqual(asked(clear, speed), '', `${clear} before it at ${speed}`);
+  assert.strictEqual(asked(5, 0), '', 'standing, too far off');
+  assert.strictEqual(asked(1, jog), 'halt');
+  assert.strictEqual(asked(1, walk), 'climb');
+  assert.strictEqual(asked(2, 0), 'climb', 'from where it stands');
+  assert.strictEqual(asked(1, 0, 90), 'climb', 'its back to it');
+  const without = (from, to) => (t) => t.split(from).join(to);
+  assert.strictEqual(asked(5, jog, -90, without('near: 7,', 'near: 4,')), 'halt', 'control: a ledge seen too late');
+  assert.strictEqual(asked(5, 0, -90, without('near: 7,', 'near: 4,')), 'leap', 'control: and leapt from where it stands');
 });
 
 test('random ledges: whatever it agrees to climb is climbed clear and stood on, and a script with a rule taken out is caught', () => {

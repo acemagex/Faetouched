@@ -63,7 +63,7 @@ relates_to:
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
 - **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else it stops within 5 blocks of the edge and leaps from standing. For 5 seconds it does not land where it last leapt from.
-- **Climbs by itself** a ledge two or three blocks up, with its hands, where walking leads nowhere or half as far again, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four to six blocks up it leaps, and one of two or three out of a full sprint too.
+- **Climbs by itself** a ledge two or three blocks up, with its hands, where walking leads nowhere or half as far again, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four to six blocks up it leaps, and one of two or three out of a full sprint too, which happens where it comes from far at a slant.
 - **Not built:** deep water. It keeps out by way-finding, but does not swim out of water it is pushed into.
 
 ## Leap System (Built)
@@ -74,8 +74,8 @@ relates_to:
 
 ## Climb (Built)
 
-- **`leshyClimb` planner (the leap's file):** the ledge is 2 or 3 blocks up (0.1 either way), within 4 blocks, square to one of the four sides, and as wide and deep as its box, with ground under both hands. It steps up to a block aside for that. Overhead it wants its own height clear before the ledge and on it.
-- **Played like the leap:** one plan, told once, followed on both sides: up to the foot at its walk, then the clip's own way. While its hands carry it its place is set, not pushed, since its body passes through the ledge's corner; a climb broken off there puts it back at the foot, or up there once it is over the edge. [Tendon](../../../suite/tendon/docs/index.md) leaves its limbs alone meanwhile.
+- **`leshyClimb` planner (the leap's file):** the ledge is 2 or 3 blocks up (0.1 either way), within 7 blocks, whichever way it is turned, square to one of the four sides, and as wide and deep as its box, with ground under both hands. It steps up to a block aside for that. Overhead it wants its own height clear before the ledge and on it.
+- **Played like the leap:** one plan, told once, followed on both sides: up to the foot at its walk, then the clip's own way. While its hands carry it its place is set, not pushed, since its body passes through the ledge's corner; a climb broken off there puts it back at the foot, where it may climb again at once, or up there once it is over the edge. [Tendon](../../../suite/tendon/docs/index.md) leaves its limbs alone meanwhile.
 
 ## Fight Moves & Upcoming Pathfinding (Designed)
 

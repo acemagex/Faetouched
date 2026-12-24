@@ -157,8 +157,8 @@ function leshyLeap(world, from, goal) {
 var LESHY_CLIMB = {
   high: [2, 3],          // the ledges there are clips for (assets/faetouched/gait/leshy.json, moves.climb_2 and climb_3)
   about: 0.1,            // and how much a ledge may differ from them: a path or a carpet on it
-  near: 4,               // blocks from its middle to the ledge's face, at the most
-  turnMost: 60,          // degrees the face may lie off its way to the goal, and off its heading
+  near: 7,               // blocks from its middle to the ledge's face, at the most: from farther than it halts for a leap
+  turnMost: 60,          // degrees the face may lie off its way to the goal; right under the goal, off its heading
   aside: [0, 0.5, -0.5, 1, -1], // blocks along the face it may step to find a place that is wide enough
   hands: 1,              // blocks to either side of its middle that its hands lie on the edge
   walk: 0.045, turn: 4,  // blocks and degrees a tick on its way to the foot of it: its walk's
@@ -176,7 +176,7 @@ function leshyClimb(world, from, goal) {
     var yaw = Math.atan2(d[1], d[0]) * 180 / Math.PI - 90, turn = ((yaw - from.yaw) % 360 + 540) % 360 - 180
     // right under the goal every side is as good, so there its own heading says which
     var toward = gap < 0.5 ? Math.cos(turn * Math.PI / 180) : (d[0] * gx + d[1] * gz) / gap
-    if (toward >= wide - 0.001 && Math.abs(turn) <= c.turnMost + 0.1) sides.push({ x: d[0], z: d[1], yaw: yaw, turn: turn, toward: toward })
+    if (toward >= wide - 0.001) sides.push({ x: d[0], z: d[1], yaw: yaw, turn: turn, toward: toward })
   })
   sides.sort(function (a, b) { return b.toward - a.toward })
   for (var s = 0; s < sides.length && best == null; s++) for (var i = 0; i < c.aside.length && best == null; i++) {
