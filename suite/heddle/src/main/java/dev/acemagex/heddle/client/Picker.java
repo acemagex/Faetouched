@@ -467,7 +467,25 @@ final class Picker implements Picks {
     }
 
     void onTick(final boolean screen, final boolean attackDown, final boolean useDown) {
-        if (screen) endStroke(PickPhase.CANCEL);   // first (0.26.1): a screen that opens lifts every key, which is no release
+        if (screen) endStroke(PickPhase.CANCEL);   // for a screen laid with no event, such as a mod's GUI layer
+        keys(attackDown, useDown);
+    }
+
+    /**
+     * A screen is opening (0.26.1). The keys are still as the player has them, and the game lifts every one right after,
+     * which is no release: one let go since the last tick releases, what is still held is cancelled.
+     */
+    void onScreen() {
+        final Minecraft mc = Minecraft.getInstance();
+        onScreen(mc.options.keyAttack.isDown(), mc.options.keyUse.isDown());
+    }
+
+    void onScreen(final boolean attackDown, final boolean useDown) {
+        keys(attackDown, useDown);
+        endStroke(PickPhase.CANCEL);
+    }
+
+    private void keys(final boolean attackDown, final boolean useDown) {
         if (taken[0] && !attackDown) up(PickButton.ATTACK);
         if (taken[1] && !useDown) up(PickButton.USE);
     }

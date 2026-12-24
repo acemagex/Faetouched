@@ -108,6 +108,10 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, InputEvent.InteractionKeyMappingTriggered.class,
                 e -> guard("a pick's press", () -> picker.onInteraction(e)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a pick's tick", picker::onTick));
+        // LOWEST: another mod may cancel the screen, or put none in its place, and then nothing opens
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, e -> guard("a screen over a pick", () -> {
+            if (e.getNewScreen() != null) picker.onScreen();
+        }));
         // 0.11.0: effect runs count down and replay each tick; a beam is aimed each frame (api-sketch-0.11.md, 4.4)
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("an effect run's tick", effects::tick));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("an effect run's frame", effects::frame));

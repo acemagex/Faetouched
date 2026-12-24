@@ -65,6 +65,29 @@ class PickerHoldTest {
     }
 
     @Test
+    void aScreenThatOpensAndClosesBetweenTwoTicksCancels() {
+        for (final PickButton button : PickButton.values()) {
+            heard.clear();
+            press(button);
+            picker.onTick(false, true, true);
+            picker.onScreen(true, true);
+            picker.onTick(false, false, false);
+            assertEquals(List.of(PickPhase.PRESS, PickPhase.CANCEL), heard, button + ": the tick after sees no screen, only the lifted key");
+        }
+    }
+
+    @Test
+    void aKeyLetGoJustBeforeAScreenOpensReleases() {
+        for (final PickButton button : PickButton.values()) {
+            heard.clear();
+            press(button);
+            picker.onScreen(button != PickButton.ATTACK, button != PickButton.USE);
+            picker.onTick(true, false, false);
+            assertEquals(List.of(PickPhase.PRESS, PickPhase.RELEASE), heard, button + ": let go in the tick the screen opened in");
+        }
+    }
+
+    @Test
     void aScreenThatLeavesTheKeyDownCancelsToo() {
         press(PickButton.USE);
         picker.onTick(true, true, true);
