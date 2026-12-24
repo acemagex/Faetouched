@@ -432,6 +432,16 @@
       }
     },
     {
+      "name": "numbers right at their limits are read",
+      "change": {
+        "species/dewcap": {"growth":0.05,"wilt":1000000},
+        "pest/nibbler": {"speed":10},
+        "tier/tier5": {"defence_multiplier":1,"pest_cap":64},
+        "tier/tier6": {"defence_multiplier":100,"pest_cap":1}
+      },
+      "expect": {"refused":[],"warnings":[]}
+    },
+    {
       "name": "weights that are no whole numbers",
       "since": "0.5.1",
       "change": {

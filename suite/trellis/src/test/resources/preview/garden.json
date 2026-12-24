@@ -213,6 +213,18 @@
       ]
     },
     {
+      "name": "a weed on the edge spreads beside itself, not to the far side of the next row",
+      "board": [6,6],
+      "tier": 8,
+      "seed": 5,
+      "change": {"tier/tier8":{"weed_interval":1000000},"weed/creepvine":{"fertility":1}},
+      "stand": [{"at":[5,2],"weed":"creepvine"},{"at":[0,4],"weed":"creepvine"}],
+      "steps": [],
+      "ticks": 60,
+      "sample": 20,
+      "expect": []
+    },
+    {
       "name": "weeds come and spread",
       "board": [6,5],
       "tier": 8,
