@@ -4,7 +4,7 @@ summary: A ring of up to nine choices in the air that one player sees, picked by
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/diegetic-ui/library.md
   - suite/helve/docs/surfaces.md
@@ -31,9 +31,9 @@ A running garden allows no blocks in its box, its tiles need their own clicks, a
 
 A ring of small things in the air, each with a short label and a price, around an empty middle. It faces the player. Only they see it, and each player can have one of their own.
 
-**Where it stands:** at most 1.5 blocks away, around the crosshair if the player looks nearly at the thing it is about, otherwise on the line to it. A click rarely lands on a tile's exact middle, and two clicks in one place must meet the choice in the middle. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
+**Where it stands:** at most 1.5 blocks away, around the crosshair if the player looks nearly at the thing it is about or far away from it, otherwise on the line to it. A click rarely lands on a tile's exact middle, and two clicks in one place must meet the choice in the middle. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
 
-**Nothing hides it.** Over a tile one or two blocks away the ring hangs low, among plants up to a block high. If a block or a plant stands before it, the whole ring comes nearer to the eye and is made as much smaller, so it looks the same. If Heddle can draw it over the world with shaders on, like an outline seen through things, that replaces coming nearer.
+**It is drawn in front.** The author chose this on 2026-12-24: the ring stands in the world, and grass and blocks never cover it, a wall included. It is as bright at night as by day. That needs an addition to Heddle ([specification](draw-in-front.md)). Until it is there, the ring comes nearer to the eye when a block or a plant stands before it, and is made as much smaller, so it looks the same.
 
 ### Picking
 
@@ -89,9 +89,10 @@ What the garden puts into the fan and the sockets is on [its own page](garden-fa
 
 **Decided by the author (2026-12-23):** every click on an empty tile opens the fan, with the kind planted last in the middle, so two quick clicks plant it again.
 
+**Decided by the author (2026-12-24):** the garden's ring stands in the world and is drawn in front, not flat on the screen. Seeds and purchases look the same; that they do is our default.
+
 | Question | Default until the author says otherwise |
 |---|---|
-| Are purchases a fan in the world, or a flat ring on the screen? | In the world, by the author's rule for all our own systems |
 | Which choices ask for a hold? | Raising a cap, and planting a bred seed |
 
 ## Try First
@@ -100,7 +101,7 @@ What the garden puts into the fan and the sockets is on [its own page](garden-fa
 |---|---|---|
 | F1 | Can nine choices be told apart and hit at 1.5 blocks, at interface size 3 and 1280 pixels? | A wider ring, or two rings |
 | F2 | Does two clicks in one place feel quick enough for planting a whole row? | Ask the author again, since they chose it: a click could plant the last kind, and a hold open the fan |
-| F3 | Can the ring be read among grown plants, with shaders on and off, and is it in the way of pests and tiles? | It stands lower, or fades while the mouse moves fast |
+| F3 | Can the ring be read among grown plants, with shaders on and off, and is it in the way of pests and tiles? | It stands lower, or fades while the mouse moves fast. Nothing covers it once it is drawn in front, so this is then about what it covers |
 | F4 | Is a hold inside the ring clear without being told? | The words say it |
 
 ## Build Pieces
@@ -109,8 +110,9 @@ What the garden puts into the fan and the sockets is on [its own page](garden-fa
 |---|---|---|---|
 | 1. Surfaces for one player | Helve, built | S | |
 | 2. The fan: ring, picking, checks | Helve, built | M | |
-| 3. Labels and prices in the world | Heddle's text in a scene, then Helve | S | 2 |
-| 4. Beginning with sockets | Trellis | M | 1 |
-| 5. Seeds, then purchases | Trellis | M | 2, 3 |
+| 3. Drawn in front ([specification](draw-in-front.md)) | Heddle 0.27, then Helve | M | 2 |
+| 4. Sheets, labels and prices in the world | Helve, with Heddle's text | S | 3 |
+| 5. Beginning with sockets | Trellis | M | 1 |
+| 6. Seeds, then purchases | Trellis | M | 2, 4 |
 
-Until piece 3, the words of the choice looked at stand beside the ring, on that choice's side.
+Until piece 4, the words of the choice looked at stand beside the ring, on that choice's side.

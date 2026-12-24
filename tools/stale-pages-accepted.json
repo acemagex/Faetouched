@@ -1,0 +1,16 @@
+{
+  "about": "Findings of tools/stale-pages.js that were looked at and are right as they stand. One entry a finding: the rule, the page, a piece of its quote, and why it stays. An entry that meets nothing any more is reported, so take it out then. What is wrong but waits for a decision does not belong here.",
+  "accepted": [
+    { "rule": "path", "file": "issue #86", "quote": "knowledge/proposals/ik-mod.md", "why": "the issue's table names the old path to say where it is now" },
+    { "rule": "path", "file": "issue #86", "quote": "knowledge/apis/suite-garden.md", "why": "the issue's table names the old path to say where it is now" },
+    { "rule": "version", "file": "suite/qualia/docs/breeding.md", "quote": "EntityJS 1.5.2", "why": "says which jar was read; write the new version only after reading that one" },
+    { "rule": "version", "file": "knowledge/technical/mods/performance/immersive_portals.md", "quote": "Sodium `0.8.12`", "why": "the versions that Immersive Portals names as its own, not the pack's" },
+    { "rule": "name", "file": "suite/heddle/docs/zone-watches-and-input.md", "quote": "UnusedUseNotes", "why": "tells what 0.8.0 had, for a mod that moves on from it" },
+    { "rule": "name", "file": "suite/stint/docs/testing.md", "quote": "FeatureFlagLoader", "why": "NeoForge's class, not ours" },
+    { "rule": "twice", "file": "suite/knack/docs/burst.md", "quote": "A pack declares it as a knack file", "why": "two behaviours described by one form; each page is read alone" },
+    { "rule": "twice", "file": "suite/cantrip/docs/data-formats-enemies.md", "quote": "There is no spell behind them", "why": "the same rule for two fields, needed at each" },
+    { "rule": "command", "file": "knowledge/reserve.md", "quote": "tools/commands.js --help", "why": "tells of that very fault: the tool has no --help and writes instead" },
+    { "rule": "decision", "file": "knowledge/decisions/0019-equal-agent-parity.md", "quote": "ADR 0008", "why": "names the part of 0008 that 0019 keeps" },
+    { "rule": "twice", "file": "suite/qualia/docs/entities.md", "quote": "the stored whole number before and after", "why": "one table for Java, one for scripts, each read alone" }
+  ]
+}

@@ -3,7 +3,7 @@ title: Creatures
 summary: Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 depends_on:
   - knowledge/decisions/0011-fae-and-fantasy-mobs.md
   - suite/tendon/docs/index.md
@@ -21,7 +21,7 @@ Covers all living mobs in Faetouched: curated third-party mob mods, territorial 
 ## Invariants
 
 - **Every custom mob must pass the 6-point Engagement Checklist:** a verb beyond attacking, a readable telegraph & opening, a unique drop or service, a distinct niche, a non-combat interaction rule, and stacked small behaviours (never a reskinned zombie).
-- **EntityJS + Scripts backed by custom `suite/` mods (author call, 2026-12-19):** Each custom mob is built with EntityJS 1.5.x + KubeJS scripts (borrowed mod goals, flagged `CustomGoal`s, fight logic) while utilizing the pack's custom standalone Java mods (such as [Tendon](../../../suite/tendon/docs/index.md) for IK and future Instinct for state-tree pathfinding).
+- **EntityJS + Scripts backed by custom `suite/` mods (author call, 2026-12-19):** Each custom mob is built with EntityJS 1.5.x + KubeJS scripts (borrowed mod goals, flagged `CustomGoal`s, fight logic) while utilizing the pack's custom standalone Java mods (such as [Tendon](../../../suite/tendon/docs/index.md) for IK and [Instinct](../../../suite/instinct/docs/index.md) for state-tree pathfinding).
 - **New movement kinds come in order:** packs and swarms, then walls and ceilings, then segmented bodies (author call, 2026-12-17). Block-burrowing movers stay out of scope (author call, 2026-11-23).
 - **Folklore names & open global traditions:** Custom creatures keep recognizable folklore names and may draw from any global tradition (author call, 2026-12-16).
 - **Bosses are territorial Area Guardians:** Boss/miniboss mobs lock block editing in their territory until defeated ([Guardians](guardians.md)).
@@ -35,4 +35,5 @@ Covers all living mobs in Faetouched: curated third-party mob mods, territorial 
 | [Custom Mob Engineering](custom-mob-engineering.md) | reference | EntityJS 1.5.x API, flagged script goals, borrowable mod goals/navigators/projectiles, `createCustom` bases, and the 21-archetype mechanics menu |
 | [The Leshy: Design & Locomotion](leshy-design.md) | spec | `faetouched:leshy` gaits, speeds, pace transitions, pose-adaptive hitbox, leap plan, fight moves, sensing, and export pipeline |
 | [The Leshy: Rig, IK & Tests](leshy-rig-and-ik.md) | reference | Exact skeleton bone pivots, palm/sole gait windows, glowmask blending, Tendon IK contract, and `M1`–`M3` test suite |
+| [Hunting Together](hunting-together.md) | spec | Packs: who strikes and when, what the others do, howls and disorder, and the placeholder hound |
 | [Creature Candidates](candidates.md) | proposal | Priority shortlist by pack role, plotline cast folklore models, implementation costs, and open creature questions |

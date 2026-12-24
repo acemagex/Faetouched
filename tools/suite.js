@@ -10,7 +10,9 @@
 //                                                missing or its stamp is not suite/'s current one. Needs no JDK
 //   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
 //                                                Every Gradle run of this tool takes one of the machine's build slots
-//                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not
+//                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not.
+//                                                build and check read the source, the stamp and their own rules only once
+//                                                they hold it, and refuse if any of them changed before they were done
 //   node tools/suite.js mutants [--java <path>]  prove the rules bite: build a copy of suite/ with one deliberate
 //                                                breach per rule (MUTANTS below) and require check to name each
 //   node tools/suite.js server [--bare] [--wait <min>] [--java <path>]
@@ -23,7 +25,7 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
 //                                                test-world row on the pack's server with the copy's suite jars
@@ -102,9 +104,12 @@ const mixinTargets = require('./mixin-targets.js');
 const { findJdk, parseManifest } = require('./fixes.js');
 const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
 const { withBuildSlot } = require('./headless-slots.js');
+const { inSlot, rulesWatch, movedReason } = require('./build-in-slot.js');
 const world = require('./suite-world.js');
+const { GAVE_UP } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
+const rulesChanged = rulesWatch();
 const STAMP_KEY = 'Suite-Source-Tree';
 const ROOT_PACKAGE = 'dev/acemagex';
 const LIBRARY = 'heddle';
@@ -146,11 +151,11 @@ const SUITE_MODS = [
   // Rhino, as Knack's does; no other optional mod.
   { id: 'stint', name: 'Stint', requires: ['heddle'], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'] }, compileAgainst: ['kubejs', 'rhino'] },
   // Cantrip (B-154, the rules engine; 0.2.0, B-208, the staff's rules; 0.3.0, B-210, the enemies'; 0.4.0, B-212, the first
-  // playable staff; 0.5.0, B-220, the workstation): requires Heddle, and LDLib2 for its screens ("LDLib2 is fine as long as it's a
+  // playable staff; 0.5.0, B-220, the workstation; 0.8.0, its Jade plugin): requires Heddle, and LDLib2 for its screens ("LDLib2 is fine as long as it's a
   // required dependency anyways", the author, 2026-12-11). Taffy is the layout library inside LDLib2's jar, which LDLib2's own
   // signatures name. gui/holder/ holds the menu beside the client's screens, so it is no client prefix: common code that named one
   // of those screens would be caught by the bare server alone.
-  { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: {}, compileAgainst: ['ldlib2'],
+  { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'] }, compileAgainst: ['ldlib2', 'jade'],
     requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'],
       clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] } } },
   // Trellis (B-163, segment 9a): the gardening mod, the first that requires Stint; 0.1.0 is its core and names nothing of Stint (its own ArchitectureTest).
@@ -164,16 +169,20 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Hand and Hearth: being built, held out of the game until it has a block to work at.
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: it has no block yet' },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Helve: being built, held out of the game until a player can use it.
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
-  // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
+  // can fell a tree with it by hand.
+  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: ['dynamictrees'],
+    requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
+      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
+    notInstalled: 'being built: only a command fells a tree yet' },
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -946,8 +955,22 @@ function build(opts, suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), 
   const jdk = findJdk(opts.java);
   const started = Date.now();
   console.log(`suite: building with ${jdk.home} (Java ${jdk.major}); source stamp ${stamp || 'none (unstamped copy)'}${tests ? '' : '; without the plain tests'}`);
-  gradle(jdk, suiteDir, [`-PsourceTree=${stamp || 'unstamped'}`, ...compileJarArgs(), tests ? 'build' : 'assemble']);
-  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) }));
+  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) })); // named by the versions of now, not of a change meanwhile
+  // A copy has no stamp, and nothing else writes in it.
+  const moved = () => (stamp ? movedReason('suite/', stamp, sourceTree()) : null);
+  try {
+    gradle(jdk, suiteDir, [`-PsourceTree=${stamp || 'unstamped'}`, ...compileJarArgs(), tests ? 'build' : 'assemble']);
+  } catch (e) {
+    const why = moved();
+    if (why) throw Object.assign(new Error(`${e.message}. That may say nothing about the code: ${why}. Run it again`), { exit: 2 });
+    throw e;
+  }
+  const why = moved();
+  if (why) {
+    // Removed, so that server and install can't take them once the folder is back at the stamp they carry.
+    for (const j of jars) fs.rmSync(j.file, { force: true });
+    throw Object.assign(new Error(`the jars are refused and removed, since nobody can say which source they hold: ${why}. Run it again`), { exit: 2 });
+  }
   for (const j of jars) if (!fs.existsSync(j.file)) throw new Error(`the build finished but ${j.file} is missing`);
   console.log(`suite: built ${jars.map((j) => path.basename(j.file)).join(', ')} in ${Math.round((Date.now() - started) / 1000)} s`);
   return { jars, stamp };
@@ -1035,6 +1058,8 @@ function langProblems(buf, mod) {
 function check(opts) {
   const { jars, stamp } = opts.noBuild ? asBuilt() : build(opts);
   const problems = checkJars(jars, stamp);
+  const why = movedReason('suite/', stamp, sourceTree(), rulesChanged());
+  if (why) throw Object.assign(new Error(`no verdict: ${why}. Run it again`), { exit: 2 });
   if (problems.length) {
     for (const p of problems) console.error(`suite check: ${p}`);
     throw Object.assign(new Error(`${problems.length} problem(s)`), { exit: 1 });
@@ -1402,6 +1427,7 @@ function runServer(opts, main, jars) {
   console.log(`suite: node ${args.slice(0).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`);
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
   process.stdout.write(r.stdout || '');
+  if (r.status === GAVE_UP) throw Object.assign(new Error('the server got no slot in time\nGAVE UP: this server never ran (its own line is above)'), { exit: GAVE_UP });
   const m = /console output: (.+)$/m.exec(r.stdout || '');
   if (!m) throw new Error(`headless-test.js wrote no console log (exit ${r.status})`);
   const log = fs.readFileSync(m[1].trim(), 'utf8');
@@ -1453,7 +1479,7 @@ function serverArgs(opts, main, jars) {
   return args;
 }
 
-// The world faults' run (B-169, rule 8; tools/suite-world.js): each fault in a copy of its own, its console rows on a
+// The world faults' run (B-169, rule 8; tools/suite-world.js): each fault alone in one copy of suite/, its console rows on a
 // bare server, its test-world rows on the pack's server (B-179).
 function worldFaults(opts) {
   // headless-test.js refuses while the game runs, as for `server`.
@@ -1605,6 +1631,9 @@ function parseArgs(argv) {
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
     else if (argv[i] === '--mod' && opts.command === 'world-faults' && i + 1 < argv.length) opts.mod = argv[++i];
     else if (argv[i] === '--only' && opts.command === 'world-faults' && i + 1 < argv.length) opts.only = argv[++i];
+    // --part <n>/<of>: one of several machines' share; --bare: only the faults whose rows a bare server runs
+    else if (argv[i] === '--part' && opts.command === 'world-faults' && i + 1 < argv.length) opts.part = argv[++i];
+    else if (argv[i] === '--bare' && opts.command === 'world-faults') opts.bareOnly = true;
     else if (argv[i] === '--data' && opts.command === 'staves' && i + 1 < argv.length) opts.data = argv[++i];
     else if (opts.command === 'staves' && argv[i].startsWith('--') && Object.hasOwn(STAVES, argv[i].slice(2)) && i + 1 < argv.length) {
       const name = argv[i].slice(2);
@@ -1613,7 +1642,7 @@ function parseArgs(argv) {
   }
   if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1627,6 +1656,10 @@ function main() {
     process.exit(2);
   }
   try {
+    if (opts.command === 'build' || (opts.command === 'check' && !opts.noBuild)) {
+      const code = inSlot(__filename, process.argv.slice(2), `suite.js ${opts.command} in ${ROOT}`);
+      if (code !== null) process.exit(code);
+    }
     if (opts.command === 'stamp') console.log(sourceTree());
     else ({ build: (o) => build(o), gradle: gradleCommand, check, mutants, server, 'world-faults': worldFaults, staves, install, remove, status })[opts.command](opts);
   } catch (e) {
@@ -1637,4 +1670,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, SUITE_OPTIONAL, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
+module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, SUITE_OPTIONAL, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, compileJarArgs, installedModJar, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };

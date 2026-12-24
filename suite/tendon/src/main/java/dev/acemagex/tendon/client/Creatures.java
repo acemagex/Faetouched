@@ -118,6 +118,11 @@ public final class Creatures extends SimpleJsonResourceReloadListener {
     /** A new frame begins. */
     void frame() {
         frames++;
+        // into another dimension: the level left behind goes at once, whether or not a creature is drawn in the new one
+        if (groundLevel != Minecraft.getInstance().level) {
+            ground = null;
+            groundLevel = null;
+        }
         if (ground != null) ground.forget();
         recorder.frame(Cost.frame());
     }

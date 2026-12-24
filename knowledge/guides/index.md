@@ -3,7 +3,7 @@ title: Contributor & Workflow Guides
 summary: Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 
 # Contributor & Workflow Guides
@@ -18,6 +18,7 @@ Operational guides for building, modeling, animating, testing, and shipping Faet
 | [Testing & Verification](testing/index.md) | Dev testing loop, author playtest rules, headless server slots/options, and light/test pack tiers |
 | [Tester Pack Releases](tester-pack.md) | Building and publishing self-updating packwiz releases (including bundled suite and Fixes jars) |
 | [Pack Visualizer](pack-visualizer.md) | Running and maintaining the local React/Vite pack explorer (`visualizer/`) |
+| [Garden Plant Editor](garden-editor.md) | The visualizer's Garden tab: making and changing Trellis's plants, and trying them on a plot through time |
 | [Refreshing Reference Data](refresh-reference.md) | Updating `modlist.csv`, Prism `.pw.toml` indexes, registry dumps, `mod-meta.json`, source clones, and generated indexes |
 | [Reading Mod Jars & Sources](reading-mod-jars.md) | Inspecting installed mod jars, bytecode, nested archives, vanilla jars, and `reference/source/` clones with `tools/jar.js` |
 | [Curated Mod Notes](curated-mod-notes.md) | How and when to author or update curated mod docs under `knowledge/technical/mods/` |

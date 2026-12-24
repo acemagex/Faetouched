@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Instinct group",
+  "description": "Creatures that hunt together: who may strike and when, and what the others do meanwhile (suite/instinct/docs/data-formats.md). The checker says the rest: that each blow is a mark of its body, and that each attack fits the room.",
+  "type": "object",
+  "required": [
+    "format",
+    "says",
+    "members",
+    "room",
+    "between",
+    "pause",
+    "begin_within",
+    "openings",
+    "places",
+    "parts",
+    "keep_part",
+    "disorder",
+    "calls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "says": {
+      "type": "string",
+      "minLength": 1
+    },
+    "leads": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The kind of member that leads. Left out, or with none of it there, the first to join leads."
+    },
+    "members": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "description": "Each kind of creature that may belong to it.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "body",
+          "attacks"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Its body file, beside this one."
+          },
+          "attacks": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "weight",
+                "clip",
+                "at"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "weight": {
+                  "oneOf": [
+                    {
+                      "const": "all"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1000
+                    }
+                  ],
+                  "description": "What it takes of the room; \"all\" fills any room and needs it empty."
+                },
+                "clip": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "description": "The mark in the clip at which the blow falls."
+                },
+                "points": {
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000,
+                  "description": "Added to its openings."
+                },
+                "sound": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "room": {
+      "type": "object",
+      "description": "How much weight fits round one prey in one round of blows.",
+      "required": [
+        "calm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "calm": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "angry": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "angry_below": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The share of its health below which the leader makes the group angry."
+        }
+      }
+    },
+    "between": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Ticks from one blow to the next in a round.",
+      "maximum": 1200
+    },
+    "pause": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12000
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12000
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Ticks with no blow after a round, from the least to the most."
+    },
+    "begin_within": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Ticks in which a turn must be begun, or it goes back.",
+      "maximum": 1200
+    },
+    "openings": {
+      "type": "object",
+      "description": "What each opening is worth.",
+      "additionalProperties": false,
+      "properties": {
+        "turned_away": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "healing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "swinging": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "shield_elsewhere": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "places": {
+      "type": "object",
+      "description": "Blocks from the prey to the ring of eight places, and to the outer ring for those who find none.",
+      "required": [
+        "off",
+        "outer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "off": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "outer": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 64
+        }
+      }
+    },
+    "parts": {
+      "type": "object",
+      "description": "How many at once have each part. Whoever is left goes round the prey.",
+      "additionalProperties": false,
+      "properties": {
+        "cut_off": {
+          "type": "object",
+          "required": [
+            "most",
+            "ahead",
+            "faster"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "ahead": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 64,
+              "description": "Blocks ahead of where it runs."
+            },
+            "faster": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 10,
+              "description": "Blocks a tick from which the prey runs."
+            }
+          }
+        },
+        "drive": {
+          "type": "object",
+          "required": [
+            "most"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            }
+          }
+        },
+        "behind": {
+          "type": "object",
+          "required": [
+            "most"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            }
+          }
+        },
+        "feint": {
+          "type": "object",
+          "required": [
+            "most",
+            "off"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "off": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 64,
+              "description": "Blocks from the prey to where it springs."
+            }
+          }
+        }
+      }
+    },
+    "keep_part": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Ticks for which one keeps its part.",
+      "maximum": 1200
+    },
+    "disorder": {
+      "type": "object",
+      "required": [
+        "scatter",
+        "off"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scatter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ticks for which they run off once the leader is dead.",
+          "maximum": 12000
+        },
+        "off": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 64
+        }
+      }
+    },
+    "calls": {
+      "type": "object",
+      "description": "The sound of each call; one left out is silent.",
+      "additionalProperties": false,
+      "properties": {
+        "hunt": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "answer": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "answer_after": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12000
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12000
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Ticks from one answer to the next."
+        },
+        "cut_off": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "feint": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "lost": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        }
+      }
+    }
+  }
+}

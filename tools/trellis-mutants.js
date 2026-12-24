@@ -2,11 +2,11 @@
 // Trellis's rule mutants (B-163; suite/trellis/docs/api-sketch-0.1.md, section 10): proves that the plain tests catch each
 // rule of the garden that could break silently: the edge, charges and spares, magic, the harvest's group, wilting,
 // pollination, defences and the win, reachability, the tiers' mechanics, the weeds' tile cap, the architecture rule, the
-// checkpoint, the readers' refusals. The runner is tools/stint-mutants.js' (each mutant a copy of suite/ of its own, one
+// checkpoint, the readers' refusals. The runner is tools/stint-mutants.js' (each mutant alone in one copy of suite/, one
 // replacement that must occur exactly once, a run of Trellis's tests alone without the scripted sessions, which must fail
 // in the test class the mutant names; the clean copy runs first and must pass).
 //
-//   node tools/trellis-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/trellis-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
@@ -15,9 +15,9 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS } = require('./suite.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
+const { compileJarArgs } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const R = 'trellis/src/main/java/dev/acemagex/trellis/core/rules/';
@@ -148,27 +148,24 @@ const MUTANTS = [
   { name: 'effects: a whole board bursts as it is cleared away', file: C + 'core/rules/GardenSession.java', from: 'was != null && !over', to: 'was != null', expect: 'TickTest' },
   { name: 'effects: a harvested field is heard plant by plant', file: C + 'core/world/TileEffect.java', from: 'return heard++ < HEARD_AT_ONCE;', to: 'return true;', expect: 'TileEffectTest' },
   { name: 'effects: a tile that did not change makes a burst', file: C + 'core/world/TileEffect.java', from: 'return Optional.empty();', to: 'return Optional.of(TILLED);', expect: 'TileEffectTest' },
+  // the bug hunt of 2026-12-23: what one tick wins, what a file may say, and what shown mana buys
+  { name: "hunt: a win is told before the tick's other plants are counted", file: S,
+    from: '                won = true;', to: '                host.win(Collections.unmodifiableSet(new TreeSet<>(grown)));\n                end(EndKind.WON);\n                return;', expect: 'TickTest' },
+  { name: 'hunt: a time under a tick is read', file: D + 'TrellisReaders.java', from: 'if (v < TICK) throw', to: 'if (false) throw', expect: 'ReadersTest' },
+  { name: 'hunt: a number past what a tick count holds is read', file: D + 'TrellisReaders.java', from: 'if (v > MOST) throw', to: 'if (Double.isInfinite(v)) throw', expect: 'ReadersTest' },
+  { name: 'hunt: a rush of any size is read', file: D + 'TrellisReaders.java', from: 'if (mult > MOST_DEFENCE) throw', to: 'if (false) throw', expect: 'ReadersTest' },
+  { name: 'hunt: weights whose sum turns around are read', file: D + 'TrellisReaders.java', from: 'type, 1, MOST)', to: 'type, 1, Integer.MAX_VALUE)', expect: 'ReadersTest' },
+  { name: 'hunt: a fraction is cut off a whole number', file: D + 'TrellisReaders.java', from: 'if (v != Math.rint(v)) throw', to: 'if (false) throw', expect: 'ReadersTest' },
+  { name: 'hunt: a format of 1.7 is read as 1', file: D + 'TrellisReaders.java', from: 'o.get("format").getAsDouble() != 1', to: 'o.get("format").getAsInt() != 1', expect: 'ReadersTest' },
+  { name: 'hunt: mana that is shown does not pay', file: S, from: 'if (mana + MANA_HAIR < price)', to: 'if (mana < price)', expect: 'ActsTest' },
+  { name: 'hunt: a price leaves less mana than none', file: S, from: 'mana = Math.max(0, mana - price);', to: 'mana -= price;', expect: 'ActsTest' },
+  { name: 'hunt: the summon keeps a rule of its own for mana', file: R + 'Purchases.java', from: 'if (!s.pay(prices.summon()))', to: 'if (s.mana < prices.summon() || !s.pay(prices.summon()))', expect: 'ActsTest' },
 ];
 
 function args() {
   const a = process.argv.slice(2);
   const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
-  return { only: opt('--only'), java: opt('--java') };
-}
-
-// -P<id>Jar for every optional mod a suite mod compiles against, as tools/stint-mutants.js does.
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  const ids = [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))];
-  return ids.map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`trellis-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
+  return { only: opt('--only'), part: opt('--part'), java: opt('--java') };
 }
 
 function copySuite(dir) {
@@ -186,39 +183,37 @@ function trellisTests(jdk, dir, jars) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('trellis mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
   const opts = args();
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'trellis-mutants-'));
   let failed = 0;
   try {
-    const clean = path.join(base, 'clean');
-    copySuite(clean);
-    const c = trellisTests(jdk, clean, jars);
+    const dir = path.join(base, 'suite');
+    copySuite(dir); // once: an edit or a merge into the folder meanwhile reaches no mutant
+    const c = trellisTests(jdk, dir, jars);
     if (c.status !== 0) {
       console.log(c.out.split(/\r?\n/).slice(-40).join('\n'));
       throw new Error('trellis-mutants: the clean copy\'s tests fail; fix them first');
     }
     console.log('trellis-mutants: the clean copy passes');
-    chosen.forEach((m, i) => {
-      const dir = path.join(base, `m${i}`);
-      copySuite(dir);
+    chosen.forEach((m) => {
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`trellis-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
       fs.writeFileSync(file, text.split(m.from).join(m.to));
       const r = trellisTests(jdk, dir, jars);
+      fs.writeFileSync(file, text); // the next one starts from the clean text, and Gradle builds only what changed
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
-      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.status === 0 ? '; every test passed' : ''})`);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
       if (!caught && r.status !== 0) console.log(r.out.split(/\r?\n/).filter((l) => /FAILED|error:/.test(l)).slice(0, 8).join('\n'));
-      fs.rmSync(dir, { recursive: true, force: true });
     });
   } finally {
     fs.rmSync(base, { recursive: true, force: true });

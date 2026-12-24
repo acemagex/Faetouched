@@ -68,7 +68,8 @@ public final class DataReader {
     private static final List<String> TRIGGER_KEYS = List.of("on", "as", "range", "match", "when", "include_free", "include_periodic", "include_minions",
             "include_assists", "once_per_cast", "cooldown");
 
-    private static final Map<String, List<String>> KEYS = Map.ofEntries(
+    /** Each kind's keys (package-private: a test holds the schemas to them). */
+    static final Map<String, List<String>> KEYS = Map.ofEntries(
             Map.entry("element", List.of("format", "damage_type", "colour", "default_resistance")),
             Map.entry("tag", List.of("format", "kind")),
             Map.entry("spell", List.of("format", "gem", "tags", "damage_types", "level", "stats", "recharge", "cast", "channel")),
@@ -99,7 +100,7 @@ public final class DataReader {
     private static final int SLOWNESS_STOPS = 6;
 
     /** Why an event's {@code reason} can be what it is, by event: the only words a match may ask for. */
-    private static final Map<Model.EventKind, List<String>> REASONS = Map.of(
+    static final Map<Model.EventKind, List<String>> REASONS = Map.of(
             Model.EventKind.SUMMON_LOST, List.of("killed", "expired", "dismissed"),
             Model.EventKind.HEALED, List.of("resistance", "piece", "game"),
             Model.EventKind.BREAK_ENDED, List.of("window", "death"),
@@ -473,6 +474,7 @@ public final class DataReader {
                     || among("species", (final Defs.Species s, final Map<String, String> claims) ->
                             s.entities().forEach(e -> claims.put(e.toString(), "a species of the entity type " + e)))
                     || among("break_display", (final Defs.BreakDisplay b, final Map<String, String> claims) -> claims.put("", "the pack's one break display"))
+                    || among("resistance_display", (final Defs.ResistanceDisplay r, final Map<String, String> claims) -> claims.put(r.element().toString(), "a resistance display for " + r.element()))
                     || among("pair", (final Defs.Pair p, final Map<String, String> claims) ->
                             claims.put(p.spell() + " + " + p.glyph(), "a design for spell " + p.spell() + " and glyph " + p.glyph()));
         }

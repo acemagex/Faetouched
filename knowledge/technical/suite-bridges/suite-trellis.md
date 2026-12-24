@@ -1,9 +1,9 @@
 ---
 title: "Trellis (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
+summary: "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/gradle.properties
   - suite/trellis/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Trellis (Pack Integration)
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
 
 > **Canonical standalone technical docs:** [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) ([README](../../../suite/trellis/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-garden-legacy.md](../../archive/apis/suite-garden-legacy.md) and [archive/suite-v1-mods/trellis.md](../../archive/suite-v1-mods/trellis.md).
@@ -49,6 +49,8 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`, requiring H
 | Nightbriar | 11 | Wyrdrose × Duskclover | 9 |
 | Gloamcrown | 11 | Nightbriar × Wyrdrose | 10 |
 | Aurorabell | 11 | Faerune × Starglass | 11 |
+
+The visualizer's Garden tab does all of this from a form, with a plot to try a plant on ([Garden Plant Editor](../../guides/garden-editor.md)). By hand:
 
 - **To rename a plant:** give it a language line, `trellis.species.faetouched.<file name>`. The file's name is its ID, which seeds, planted gardens and players' unlocks save: change it only before anyone plays, and in `pairs/crossbreeds.json` too.
 - **To add or strike one:** a species is one file in `species/`; its parents are a line in `pairs/crossbreeds.json`; its ID goes in `tools/headless-test.d/trellis.json`, since no registry holds it and the headless server's ID check would fail on it. Strike one only before anyone plays: its seeds and unlocks stay in the world and no longer work, and a running garden that holds it does not resume. Run `node tools/suite-schemas.js`, then `node tools/suite.js gradle :trellis:test`, whose `PackDataTest` says which tier is left without a crossbreed of its own or can no longer be won in time.

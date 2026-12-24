@@ -3,7 +3,7 @@ title: Photon
 summary: "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/photon-client.toml
 ---
@@ -15,7 +15,7 @@ covers:
 ## What it adds
 
 - A visual effects library: particle and effect systems authored in an editor, which mods built on it can play.
-- It bundles KilaGraph 21.1.0.15; Multiblocked2 bundles 21.1.0.16, and the game loads Multiblocked2's copy.
+- It bundles KilaGraph 21.1.0.18; Multiblocked2 bundles 21.1.0.16 (`reference/mod-meta.json`). Which copy the game loads is unchecked in a log.
 
 ## Role in the pack
 
@@ -24,7 +24,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Dependencies
 
 - **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
-- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md).
+- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle ([its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
 
 ## Config
 
@@ -33,6 +33,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Integration points
 
 - [Iris](../performance/iris.md): a shader compatibility bridge (`client/compat/iris`).
+- [Heddle's effect files](../../../../suite/heddle/docs/effect-files.md): a layer of a spell's effect may be a Photon effect. What Photon's editor, files and licence allow, beside the other ways of making effects: [effect authoring research](../../../../reference/research/2026-12-24-effect-authoring.md).
 
 ## Test pack
 

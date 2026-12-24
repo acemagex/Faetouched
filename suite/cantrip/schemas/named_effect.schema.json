@@ -15,8 +15,35 @@
       "description": "The file format: 1."
     },
     "deliver": {
-      "$ref": "common.schema.json#/$defs/pieceCall",
-      "description": "The delivery: a chain, a zone, a burst."
+      "$ref": "pieces.schema.json#/$defs/loneCall",
+      "description": "The delivery: a chain, a zone, a burst.",
+      "properties": {
+        "piece": {
+          "not": {
+            "enum": [
+              "damage",
+              "cantrip:damage",
+              "status",
+              "cantrip:status",
+              "remove_status",
+              "cantrip:remove_status",
+              "ward",
+              "cantrip:ward",
+              "heal",
+              "cantrip:heal",
+              "cast",
+              "cantrip:cast",
+              "restore_charges",
+              "cantrip:restore_charges",
+              "outcome",
+              "cantrip:outcome",
+              "modify_hit",
+              "cantrip:modify_hit"
+            ],
+            "description": "It must be a delivery: a chain, a zone, a burst."
+          }
+        }
+      }
     },
     "results": {
       "type": "string",

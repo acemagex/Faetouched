@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -44,7 +45,16 @@ final class Ground implements Line.Land {
     /** Whether all of its box, and the block beside it that a look at harm asks for, is loaded: a look must load nothing. */
     private boolean loaded(final double x, final double y, final double z) {
         final double r = half + 1;
-        return level.hasChunksAt(BlockPos.containing(x - r, y, z - r), BlockPos.containing(x + r, y, z + r));
+        if (level.isOutsideBuildHeight(Mth.floor(y))) return false;
+        for (int cx = Mth.floor(x - r) >> 4; cx <= Mth.floor(x + r) >> 4; cx++) {
+            for (int cz = Mth.floor(z - r) >> 4; cz <= Mth.floor(z + r) >> 4; cz++) if (!ready(level, cx, cz)) return false;
+        }
+        return true;
+    }
+
+    /** Whether a chunk can be read now: the game calls one loaded while it is still being made, and to read that would hold the server up until it is. */
+    static boolean ready(final Level level, final int cx, final int cz) {
+        return level.getChunkSource().getChunkNow(cx, cz) != null;
     }
 
     @Override
