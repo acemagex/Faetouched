@@ -232,32 +232,6 @@ class PickGateTest {
         assertTrue(ok(g.check(noPoint(PickPhase.RELEASE, 2, 100), world(eye, 4.5, 100 * MS))));
     }
 
-    /** A stroke whose last report is refused is over for the client all the same: its handler is told a cancel, not left waiting. */
-    @Test
-    void aRefusedReleaseCancelsItsStroke() {
-        final Vec3 eye = new Vec3(0.5, 2.6, 0.5);
-        final Vec3 far = new Vec3(0.5, 50, 0.5);
-        for (final PickPhase last : List.of(PickPhase.RELEASE, PickPhase.CANCEL)) {
-            final PickGate g = new PickGate();
-            assertTrue(ok(g.check(sent(PickPhase.PRESS, 1, 0.5F, 0), world(eye, 4.5, 0))));
-            assertTrue(ok(g.check(sent(PickPhase.SAMPLES, 1, 0.6F, 50), world(eye, 4.5, 50 * MS))));
-            // a refused sample ends nothing, nor does a release that is not this stroke's
-            assertTrue(g.check(sent(PickPhase.SAMPLES, 1, 0.6F, 60), world(far, 4.5, 60 * MS)).cancelled().isEmpty());
-            assertTrue(g.check(sent(last, 2, 0.6F, 70), world(eye, 4.5, 70 * MS)).cancelled().isEmpty());
-            assertEquals(1, g.open());
-            // its target gone from the level (an entity killed in the middle of a stroke)
-            final PickGate.Result r = g.check(sent(last, 1, 0.7F, 100), new PickGate.World(true, true, false, Optional.empty(), eye, 4.5,
-                    a -> Optional.empty(), u -> 0.0, 100 * MS));
-            assertEquals(PickGate.Refusal.LEVEL, r.kind().orElseThrow());
-            final PickReport cancel = r.cancelled().orElseThrow();
-            assertEquals(PickPhase.CANCEL, cancel.phase());
-            assertEquals(1, cancel.stroke());
-            assertEquals(50, cancel.samples().get(0).millis(), "from the last sample taken, not the refused one");
-            assertEquals(-1, g.open());
-            assertTrue(g.cancelOpen().isEmpty(), "told once");
-        }
-    }
-
     /**
      * Why PickService hands the gate the time a report arrived, not the time the server got to it: after a hitch of 0.8 s a
      * stroke's reports are all handled in one moment, and by that moment an honest stroke runs ahead of the server until

@@ -322,6 +322,7 @@ The author never types these; the test scripts do.
 | `/heddle test row text` | Runs the row of a scene's text on a bare server: its styled words and colours survive being stored and being sent. | test switch: heddle, op 2 |
 | `/heddle test row stroke-crossing` | Runs the row of a stroke held across dimensions: it must end with one cancel. From the console a stand-in player crosses; run as a player, it waits a minute for you to cross. | test switch: heddle, op 2 |
 | `/heddle test row stroke-refused` | Runs the row of a held stroke whose release the server refuses, with a stand-in player: its handler must hear one cancel. | test switch: heddle, op 2 |
+| `/heddle test row stroke-late` | Runs the row of a held stroke the server reads all at once, as after a hitch, with a stand-in player: its handler must hear all of it. | test switch: heddle, op 2 |
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |

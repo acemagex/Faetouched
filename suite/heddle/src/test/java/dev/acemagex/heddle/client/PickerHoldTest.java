@@ -1,6 +1,8 @@
 package dev.acemagex.heddle.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.AnchorFrame;
@@ -44,12 +46,33 @@ class PickerHoldTest {
     }
 
     private void press(final PickButton button) {
+        press(button, true);
+    }
+
+    /** Whether the volume took it. {@code point}: its entity is there to measure the hit from. */
+    private boolean press(final PickButton button, final boolean point) {
+        final boolean[] took = {false};
         final SceneService.Shown scene = (SceneService.Shown) scenes.put(ID,
                 new Scene(TargetIdentity.ofEntity(ID, STAND), List.of(), List.of(), List.of(), Optional.empty()));
         final AnchorFrame.Frame frame = new AnchorFrame.Frame(new Vec3(10, 64, 10), new Quaternionf());
         picker.press(new Picker.Target(scene, "string", PickInput.hold(button), new Anchor.EntityPoint(STAND, 0, Vec3.ZERO, new Vec3(0, 1, 0)),
                 frame, 1F, Vec3.ZERO, new PickShape.Box(new AABB(0, 0, 0, 1, 1, 1)), new ShapeHit(new Vec3(0, 1, 1), Direction.SOUTH, 0, 1.0),
-                new Vec3(10, 65, 11), new Vec3(0, 0, 1), 2, frame, null), button);
+                new Vec3(10, 65, 11), new Vec3(0, 0, 1), 2, point ? frame : null, null), button, () -> took[0] = true);
+        return took[0];
+    }
+
+    @Test
+    void aPressWithNoPointToNameStaysTheGames() {
+        for (final PickButton button : PickButton.values()) {
+            heard.clear();
+            assertFalse(press(button, false), button + ": the server refuses such a press, so the click must not be lost");
+            picker.onTick(false, true, true);
+            picker.onTick(false, false, false);
+            assertEquals(List.of(), heard, button + ": and no stroke has begun");
+            assertTrue(press(button, true));
+            picker.onTick(false, false, false);
+            assertEquals(List.of(PickPhase.PRESS, PickPhase.RELEASE), heard, button + ": the next press, on a point, is the volume's");
+        }
     }
 
     @Test
