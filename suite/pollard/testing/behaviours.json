@@ -112,7 +112,7 @@
     },
     {
       "name": "log-lies",
-      "says": "a tree felled by hand leaves one solid log where it came down, saved, which sinks when nothing bears it",
+      "says": "a tree felled by hand leaves one solid log where it came down, saved, which sinks when nothing bears it and is gone once it is under the world",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java"
     },
     {
@@ -142,7 +142,7 @@
     },
     {
       "name": "log-is-one-persons",
-      "says": "while one works on a log nobody else may, and once they are gone another goes on with it",
+      "says": "while one works on a log nobody else may, and once they are gone another goes on with it, where they may take it",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
     }
   ]

@@ -5,6 +5,7 @@ import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.dtteam.dynamictrees.tree.species.Species;
 import dev.acemagex.pollard.Pollard;
 import dev.acemagex.pollard.rules.Timber;
+import dev.acemagex.pollard.rules.WoodShare;
 import dev.acemagex.pollard.tree.Felling;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -41,10 +42,8 @@ public final class Logs {
         return branch == null ? Blocks.OAK_LOG.defaultBlockState() : branch.defaultBlockState();
     }
 
-    /** So much of its wood comes off, for this tool as much as chopping the tree would have given, and drops here. Answers with what was too little for one more stick. */
-    static int[] drop(final ServerLevel level, final Timber timber, final int[] off, final Vec3 at, final ItemStack tool) {
-        final Felling.Given given = Felling.wood(level, Species.findSpecies(timber.species()), off, tool);
-        for (final ItemStack stack : given.stacks()) FallingTreeEntity.spawnItemAsEntity(level, BlockPos.containing(at), stack);
-        return given.left();
+    /** So much of its wood comes off, for this tool as much as chopping the tree would have given, and drops here. */
+    static void drop(final ServerLevel level, final Timber timber, final WoodShare.Piece off, final Vec3 at, final ItemStack tool) {
+        for (final ItemStack stack : Felling.wood(level, Species.findSpecies(timber.species()), off, tool)) FallingTreeEntity.spawnItemAsEntity(level, BlockPos.containing(at), stack);
     }
 }

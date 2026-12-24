@@ -1,8 +1,6 @@
 package dev.acemagex.pollard.log;
 
-import com.dtteam.dynamictrees.tree.species.Species;
 import dev.acemagex.pollard.rules.Timber;
-import dev.acemagex.pollard.tree.Felling;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -125,12 +124,13 @@ public final class FelledLog extends Entity {
         return chopped >= 1;
     }
 
-    /** One of its limbs comes off, and its wood drops where it was cut; what is too little for a stick stays with the log. */
+    /** One of its limbs comes off, and its wood drops where it was cut. */
     void limb(final Timber.Cut cut, final int limb, final ItemStack tool) {
         if (timber == null || !(level() instanceof ServerLevel level)) return;
         final Timber was = timber;
         final Vec3 at = position().add(was.lying(cut.at()));
-        timber(was.without(limb).sparing(Logs.drop(level, was, was.off(limb), at, tool)));
+        timber(was.without(limb));
+        Logs.drop(level, was, was.off(limb), at, tool);
         Handling.splinters(level, was, at);
     }
 
@@ -141,14 +141,14 @@ public final class FelledLog extends Entity {
         if (rest == null) return;
         final Timber was = timber;
         final Vec3 at = position();
-        final List<Timber> pieces = was.cut(up, Felling.least(Species.findSpecies(was.species())));
-        final Timber butt = pieces.get(0);
+        final Timber butt = was.below(up);
+        final Timber top = was.above(up);
         rest.chopped = chopped;
-        rest.timber(pieces.get(1));
+        rest.timber(top);
         rest.setPos(at.add(was.offset(up)));
         timber(butt);
         setPos(at.add(0, was.rests() - butt.rests(), 0));
-        if (!level.addFreshEntity(rest)) Logs.drop(level, pieces.get(1), pieces.get(1).wood(), rest.position(), ItemStack.EMPTY);
+        if (!level.addFreshEntity(rest)) Logs.drop(level, top, top.wood(), rest.position(), ItemStack.EMPTY);
         Handling.splinters(level, was, at.add(was.lying(cut.at())));
     }
 
@@ -174,7 +174,8 @@ public final class FelledLog extends Entity {
     /** Whether all the ground it lies on is loaded. */
     private boolean loaded() {
         final AABB on = whole.move(position());
-        return level().hasChunksAt(BlockPos.containing(on.minX, on.minY, on.minZ), BlockPos.containing(on.maxX, on.maxY, on.maxZ));
+        // by columns: asked by places, the game says no wherever there is no building, and what lies under the world would hang there
+        return level().hasChunksAt(Mth.floor(on.minX), Mth.floor(on.minZ), Mth.floor(on.maxX), Mth.floor(on.maxZ));
     }
 
     private List<VoxelShape> solid(final AABB box) {

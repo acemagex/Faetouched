@@ -172,36 +172,47 @@ class TimberTest {
         }
     }
 
-    /** Limbed and cut up in any order, every piece chopped by itself, a log gives as much wood as when it is chopped whole. */
+    /** Limbed and cut up in any order, every piece chopped by itself, a log gives as much wood as when it is chopped whole, with whatever luck the tool has. */
     @Test
     void howeverItIsCutUpItGivesTheSame() {
         final SplittableRandom random = new SplittableRandom(334);
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 4000; i++) {
             final int thick = random.nextInt(1, 9);
+            final IntUnaryOperator worked = WoodShareTest.worked(random.nextInt(4), 1);
+            final int least = random.nextInt(4) == 0 ? WoodShare.LOG : WoodShare.STICK;
             Timber log = Timber.felled(OAK, Direction.NORTH, tree(up -> thick), Limbs.of(tree(up -> thick)), new BitSet());
-            final int whole = sticks(log.wood());
+            final int whole = gives(log.wood(), worked, least);
             int given = 0;
-            for (final int limb : log.limbs()) {
-                final int[] off = log.off(limb);
-                given += sticks(off);
-                log = log.without(limb).sparing(WoodShare.left(off, off, WoodShare.STICK));
+            final List<Integer> limbs = new ArrayList<>(log.limbs());
+            while (!limbs.isEmpty()) {
+                final int limb = limbs.remove(random.nextInt(limbs.size()));
+                given += gives(log.off(limb), worked, least);
+                log = kept(log.without(limb));
             }
             final List<Timber> pieces = new ArrayList<>(List.of(log));
             for (int cuts = random.nextInt(12); cuts > 0; cuts--) {
                 final Timber piece = pieces.remove(random.nextInt(pieces.size()));
-                pieces.addAll(piece.length() < 2 ? List.of(piece) : piece.cut(random.nextInt(1, piece.length()), WoodShare.STICK));
+                if (piece.length() < 2) {
+                    pieces.add(piece);
+                    continue;
+                }
+                final int up = random.nextInt(1, piece.length());
+                pieces.add(kept(piece.below(up)));
+                pieces.add(kept(piece.above(up)));
             }
-            for (final Timber piece : pieces) {
-                for (final int kind : piece.wood()) assertTrue(kind >= 0, "a piece owes wood");
-                given += sticks(Timber.read(piece.write()).orElseThrow().wood());
-            }
+            for (final Timber piece : pieces) given += gives(piece.wood(), worked, least);
             assertEquals(whole, given, "a stem of radius " + thick + " in " + pieces.size() + " pieces");
         }
     }
 
-    /** What Dynamic Trees gives for some wood, in sticks, a log counting as eight. */
-    private static int sticks(final int[] wood) {
-        return Arrays.stream(wood).map(v -> v / WoodShare.STICK).sum();
+    /** Saved and read back. */
+    private static Timber kept(final Timber log) {
+        return Timber.read(log.write()).orElseThrow();
+    }
+
+    /** What Dynamic Trees gives for a piece, in the smallest things it gives. */
+    private static int gives(final WoodShare.Piece piece, final IntUnaryOperator worked, final int least) {
+        return Arrays.stream(piece.asked(worked, least)).map(v -> worked.applyAsInt(v) / least).sum();
     }
 
     @Test

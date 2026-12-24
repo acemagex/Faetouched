@@ -27,8 +27,10 @@
   { "id": "pollard-whole", "watches": ["pollard/log-is-the-wood"], "cmd": "pollard test row whole", "waitFor": "\\[pollard-test\\] whole ok", "failOn": "\\[pollard-test\\] whole FAIL", "timeoutMin": 3 },
   { "id": "pollard-room", "watches": ["pollard/log-finds-room"], "cmd": "pollard test row room", "waitFor": "\\[pollard-test\\] room ok", "failOn": "\\[pollard-test\\] room FAIL", "timeoutMin": 3 },
   { "id": "pollard-sinks", "watches": ["pollard/log-lies"], "cmd": "pollard test row sinks", "waitFor": "\\[pollard-test\\] sinks ok", "failOn": "\\[pollard-test\\] sinks FAIL", "timeoutMin": 2 },
+  { "id": "pollard-lost", "watches": ["pollard/log-lies"], "cmd": "pollard test row lost", "waitFor": "\\[pollard-test\\] lost ok", "failOn": "\\[pollard-test\\] lost FAIL", "timeoutMin": 2 },
   { "id": "pollard-hacked", "watches": ["pollard/log-chopped-to-pieces"], "cmd": "pollard test row hacked", "waitFor": "\\[pollard-test\\] hacked ok", "failOn": "\\[pollard-test\\] hacked FAIL", "timeoutMin": 3 },
   { "id": "pollard-limbed", "watches": ["pollard/limbs-come-off"], "cmd": "pollard test row limbed", "waitFor": "\\[pollard-test\\] limbed ok", "failOn": "\\[pollard-test\\] limbed FAIL", "timeoutMin": 3 },
   { "id": "pollard-bucked", "watches": ["pollard/cut-into-lengths"], "cmd": "pollard test row bucked", "waitFor": "\\[pollard-test\\] bucked ok", "failOn": "\\[pollard-test\\] bucked FAIL", "timeoutMin": 3 },
-  { "id": "pollard-shared", "watches": ["pollard/log-is-one-persons"], "cmd": "pollard test row shared", "waitFor": "\\[pollard-test\\] shared ok", "failOn": "\\[pollard-test\\] shared FAIL", "timeoutMin": 3 }
+  { "id": "pollard-shared", "watches": ["pollard/log-is-one-persons"], "cmd": "pollard test row shared", "waitFor": "\\[pollard-test\\] shared ok", "failOn": "\\[pollard-test\\] shared FAIL", "timeoutMin": 3 },
+  { "id": "pollard-forbidden", "watches": ["pollard/log-is-one-persons"], "cmd": "pollard test row forbidden", "waitFor": "\\[pollard-test\\] forbidden ok", "failOn": "\\[pollard-test\\] forbidden FAIL", "timeoutMin": 2 }
 ]

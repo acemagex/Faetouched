@@ -57,10 +57,14 @@ final class FakeScenes implements Scenes {
         return new PickVolume(key, new Anchor.Face(BlockPos.ZERO, Direction.SOUTH, 0, 0), PropPose.DEFAULT, new PickShape.Box(new AABB(0, 0, 0, 1, 1, 1)), PickInput.hold(PickButton.USE));
     }
 
+    /** A frame is drawn: this line's points on it. */
+    List<RibbonPoint> drawn(final TargetIdentity at, final String key) {
+        return shown.get(at).frame().get(key);
+    }
+
     /** A frame is drawn: how long this line is on it. */
     double seen(final TargetIdentity at, final String key) {
-        final List<RibbonPoint> points = shown.get(at).frame().get(key);
-        return ((Anchor.Point) points.getLast().at()).pos().x;
+        return ((Anchor.Point) drawn(at, key).getLast().at()).pos().x;
     }
 
     boolean shows(final TargetIdentity at, final String key) {

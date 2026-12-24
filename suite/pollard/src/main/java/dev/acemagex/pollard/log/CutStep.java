@@ -109,8 +109,9 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
         if (log.isEmpty() || done(ctx) || place == ctx.state().at()) return;
         left(ctx);
         cuts.cut(log.get(), place).ifPresent(cut -> {
-            if (!armed(ctx)) {
-                ctx.refuse(Component.translatable("pollard.log.tool"));
+            final Optional<Component> no = armed(ctx) ? refusal(ctx) : Optional.of(Component.translatable("pollard.log.tool"));
+            if (no.isPresent()) {
+                ctx.refuse(no.get());
                 return;
             }
             final Cutting next = ctx.state().on(place, ctx.now());
@@ -118,6 +119,11 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
             ctx.choreograph(THROUGH, cut.ticks() - (int) next.done(place, ctx.now()), new CompoundTag());
         });
         ctx.touch();
+    }
+
+    /** Whoever takes the work up from another was never asked whether they may take this log: asked before each cut. */
+    private static Optional<Component> refusal(final StepContext<Settings, Cutting> ctx) {
+        return ctx.player().flatMap(p -> log(ctx).flatMap(log -> Handling.refusal(log, p)));
     }
 
     /** Whether the cutting hand holds what it must: at the press, and still when the cut is through. */

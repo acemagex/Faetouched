@@ -48,7 +48,7 @@ final class Handling {
         };
     }
 
-    /** Why this player may not cut it up; asked before the work begins, and at a blow. */
+    /** Why this player may not cut it up; asked before the work begins, before each cut, and at a blow. */
     static Optional<Component> refusal(final FelledLog log, final ServerPlayer player) {
         return HeddleApi.actions().mayTouch(new TouchActor.Player(player), player.serverLevel(), log.blockPosition(), TouchKind.BREAK, LogKind.ID).reason();
     }

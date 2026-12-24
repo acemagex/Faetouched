@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,10 +62,12 @@ final class LogRows {
         rows.put("whole", LogRows::whole);
         rows.put("room", LogRows::room);
         rows.put("sinks", LogRows::sinks);
+        rows.put("lost", LogRows::lost);
         rows.put("hacked", LogRows::hacked);
         rows.put("limbed", LogRows::limbed);
         rows.put("bucked", LogRows::bucked);
         rows.put("shared", LogRows::shared);
+        rows.put("forbidden", LogRows::forbidden);
     }
 
     // ---- a log and a hand on it ------------------------------------------------------------------------------------------
@@ -193,7 +196,7 @@ final class LogRows {
                 s.fallen(() -> {
                     final Timber timber = wood(s.log());
                     int worth = fell[1];
-                    for (final ItemStack stack : Felling.wood(s.level, Scene.species("oak"), timber.wood(), new ItemStack(Items.IRON_AXE)).stacks()) worth += stack.getCount() * (stack.is(Items.STICK) ? 1 : 8);
+                    for (final ItemStack stack : Felling.wood(s.level, Scene.species("oak"), timber.wood(), new ItemStack(Items.IRON_AXE))) worth += stack.getCount() * (stack.is(Items.STICK) ? 1 : 8);
                     s.check(worth == chopped[0] * 8 + chopped[1], "chopped it is worth " + (chopped[0] * 8 + chopped[1]) + " sticks, as a log with what broke " + worth);
                     s.check(!timber.limbs().isEmpty(), "not one limb of a grown oak is left");
                     s.ok();
@@ -247,6 +250,17 @@ final class LogRows {
             s.later(80, () -> {
                 s.check(Math.abs(log.getY() - s.base.getY() + deep) < 1e-3, "it lies at " + (log.getY() - s.base.getY()) + ", not " + -deep);
                 s.check(Math.abs(upper.getY() - log.getY() - 1) < 1e-3, "the upper one lies " + (upper.getY() - log.getY()) + " above it, not 1");
+                s.ok();
+            });
+        });
+    }
+
+    /** Fallen out under the world it goes on falling and is gone, and does not hang there for ever. */
+    private static void lost(final Scene s) {
+        down(s, log -> {
+            log.setPos(log.getX(), s.level.getMinBuildHeight() - 60, log.getZ());
+            s.later(60, () -> {
+                s.check(log.isRemoved(), "under the world it hangs at " + log.getY());
                 s.ok();
             });
         });
@@ -339,7 +353,7 @@ final class LogRows {
     private static void bucked(final Scene s) {
         down(s, whole -> {
             final FelledLog log = trimmed(s, whole);
-            final int wood = Arrays.stream(wood(log).wood()).sum();
+            final int wood = Arrays.stream(wood(log).wood().own()).sum();
             final Vec3 at = log.position();
             final Hand a = new Hand(s, "pollard_a", log);
             a.click();
@@ -353,7 +367,8 @@ final class LogRows {
                 final FelledLog top = pieces.stream().filter(l -> l != log).findFirst().orElseThrow();
                 s.check(log.position().equals(at) && top.position().distanceTo(at.add(0, 0, -3)) < 1e-3 && wood(top).length() == LONG - 3,
                         "the other piece is " + wood(top).length() + " long and lies " + top.position().subtract(at) + " from the butt");
-                s.check(pieces.stream().mapToInt(l -> Arrays.stream(wood(l).wood()).sum()).sum() == wood, "cutting it lost wood");
+                s.check(pieces.stream().mapToInt(l -> Arrays.stream(wood(l).wood().own()).sum()).sum() == wood, "cutting it lost wood");
+                s.check(Arrays.equals(wood(log).wood().after(), wood(top).wood().before()), "the other piece does not know what was cut off before it");
                 s.check(a.wear() == 4, "the cut wears the axe by " + a.wear());
                 a.hold(PickPhase.SAMPLES, a.stem(1));
                 s.later(THE_STEM + NOTICED, () -> {
@@ -387,7 +402,7 @@ final class LogRows {
             a.click();
             a.hold(PickPhase.PRESS, a.limb(1));
             b.click();
-            s.check(stint(s, log).orElseThrow().holders().equals(java.util.Set.of(a.player.getUUID())), "somebody else took it out of their hands");
+            s.check(stint(s, log).orElseThrow().holders().equals(Set.of(a.player.getUUID())), "somebody else took it out of their hands");
             for (int n = 0; n < 20; n++) b.strike();
             s.check(!log.isRemoved() && b.wear() == 0, "somebody chopped to pieces what another works on");
             s.later(A_LIMB - 10, () -> {
@@ -404,6 +419,33 @@ final class LogRows {
                             s.check(stint(s, log).isEmpty(), "the log is gone and the work on it is not");
                             s.ok();
                         });
+                    });
+                });
+            });
+        });
+    }
+
+    /** One who takes up another's work may not cut where a guard forbids them to take the log: the no comes before the cut. */
+    private static void forbidden(final Scene s) {
+        down(s, log -> {
+            final Hand a = new Hand(s, "pollard_a", log);
+            a.click();
+            a.walkOff();
+            s.later(1, () -> {
+                final Hand b = new Hand(s, "pollard_b", log);
+                b.click();
+                s.check(stint(s, log).orElseThrow().holders().equals(Set.of(b.player.getUUID())), "nobody else can go on with it");
+                final Vec3 foot = b.limb(1);
+                Rows.guarded(true);
+                b.hold(PickPhase.PRESS, foot);
+                Rows.guarded(false);
+                s.later(A_LIMB + NOTICED, () -> {
+                    s.check(wood(log).limbs().size() == LIMBS, "it is cut by one who may not take it");
+                    b.hold(PickPhase.RELEASE, foot);
+                    b.hold(PickPhase.PRESS, foot);
+                    s.later(A_LIMB + NOTICED, () -> {
+                        s.check(wood(log).limbs().equals(List.of(2, 3)), "once they may, they cannot cut it: " + wood(log).limbs());
+                        s.ok();
                     });
                 });
             });

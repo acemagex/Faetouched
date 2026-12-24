@@ -1,6 +1,7 @@
 package dev.acemagex.pollard.rules;
 
 import java.util.Arrays;
+import java.util.function.IntUnaryOperator;
 
 /**
  * What the broken branches give. Dynamic Trees gives a log for every 4096 voxels of wood and a stick for every eighth of
@@ -33,23 +34,49 @@ public final class WoodShare {
     }
 
     /**
-     * The wood that was left over when some was given for its logs and sticks, by kind, in voxels.
+     * One piece of a tree that comes apart bit by bit, both by kind of wood, in voxels. Every bit alone would lose what is too
+     * little for a stick, and the last one could not know how much that was, once a tool's luck is in it. So a piece gives
+     * what the tree gives up to and with it, less what the tree gives up to it: all the pieces give what the whole gives.
      *
-     * @param off    the wood that came off
-     * @param worked what became of it by the tool's luck and the server's settings, which is what was given for
-     * @param least  the voxels of the smallest thing given
+     * @param before the wood that had come off the tree before this piece
+     * @param own    the wood in it
      */
-    public static int[] left(final int[] off, final int[] worked, final int least) {
-        final int[] out = off.clone();
-        for (int i = 0; i < out.length; i++) if (i < worked.length && worked[i] > 0) out[i] = (int) ((long) off[i] * (worked[i] % least) / worked[i]);
-        return out;
-    }
+    public record Piece(int[] before, int[] own) {
 
-    /** The two together, by kind. */
-    public static int[] sum(final int[] one, final int[] other) {
-        final int[] out = Arrays.copyOf(one, Math.max(one.length, other.length));
-        for (int i = 0; i < other.length; i++) out[i] += other[i];
-        return out;
+        /** All that has come off once this has. */
+        public int[] after() {
+            final int[] out = Arrays.copyOf(before, Math.max(before.length, own.length));
+            for (int i = 0; i < own.length; i++) out[i] += own[i];
+            return out;
+        }
+
+        /**
+         * The wood to have Dynamic Trees give for, so that it gives what is this piece's: at times a stick more than its own
+         * wood by itself would come to.
+         *
+         * @param worked what becomes of so many voxels by the tool's luck and the server's settings, which is what is given for
+         * @param least  the voxels of the smallest thing given
+         */
+        public int[] asked(final IntUnaryOperator worked, final int least) {
+            final int[] after = after();
+            final int[] out = new int[after.length];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = fewest(worked.applyAsInt(after[i]) / least - (i < before.length ? worked.applyAsInt(before[i]) / least : 0), after[i], worked, least);
+            }
+            return out;
+        }
+
+        /** The fewest voxels that come to so many of the smallest thing. */
+        private static int fewest(final int things, final int most, final IntUnaryOperator worked, final int least) {
+            int low = 0;
+            int high = most;
+            while (low < high) {
+                final int middle = (low + high) / 2;
+                if (worked.applyAsInt(middle) / least >= things) high = middle;
+                else low = middle + 1;
+            }
+            return low;
+        }
     }
 
     private static int eighths(final int voxels) {

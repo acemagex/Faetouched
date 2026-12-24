@@ -67,7 +67,7 @@ public final class LogKind implements TargetKind {
             return (!rules.sneaking() || player.isSecondaryUseActive()) && (rules.with().isEmpty() || rules.with().get().is(player.getMainHandItem()));
         }
 
-        /** Asked before the work begins. Work begun is Stint's to guard. */
+        /** Asked before the work begins. Once it has, whoever clicks takes it up, and is asked before they cut. */
         private static Optional<Component> refusal(final FelledLog log, final ServerPlayer player) {
             return StintApi.records(player.server).get(identity(log)).isPresent() ? Optional.empty() : Handling.refusal(log, player);
         }
