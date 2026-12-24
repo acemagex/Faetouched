@@ -66,6 +66,16 @@ class HeldCountTest {
     }
 
     @Test
+    void theLongestHoldIsNotTakenForLost() {
+        final HandCount h = new HandCount();
+        h.loadout(new LoadoutView(List.of(face("x:slow", new Hold(false, Integer.MAX_VALUE, 0)))));
+        h.charges(new Charges(List.of(new FaceCharges(5, 5, 0, -1)), 0), 0);
+        h.answer(begin(h, 0, 0), Answer.CHANNEL, 2);
+        h.lapse(HandCount.LOST + 1);
+        assertTrue(h.bar().isPresent());
+    }
+
+    @Test
     void aWindUpTakesItsChargeWhenItGoesOff() {
         final HandCount h = hand();
         final int n = begin(h, WINDUP, 0);

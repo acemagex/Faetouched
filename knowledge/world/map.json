@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 343,
-  "total_kb": 2218.2,
+  "doc_count": 344,
+  "total_kb": 2230.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1253,6 +1253,30 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bloomery.md": {
+      "id": "knowledge/gameplay/professions/bloomery.md",
+      "title": "The Bloomery (First Act of Smithing)",
+      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 12027,
+      "kb": 11.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/anneal/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
+    },
     "knowledge/gameplay/professions/bows-by-the-bend.md": {
       "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
       "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
@@ -1415,8 +1439,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5478,
-      "kb": 5.3,
+      "bytes": 5636,
+      "kb": 5.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1459,6 +1483,7 @@
         "knowledge/gameplay/professions/grades-by-craft.md"
       ],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
     },
@@ -1469,8 +1494,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 8568,
-      "kb": 8.4,
+      "bytes": 8693,
+      "kb": 8.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1478,13 +1503,16 @@
         "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/bloomery.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/bows-by-the-bend.md",
         "knowledge/gameplay/professions/grades-by-craft.md"
@@ -1888,6 +1916,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -5696,8 +5725,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16053,
-      "kb": 15.7,
+      "bytes": 16164,
+      "kb": 15.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5863,8 +5892,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11309,
-      "kb": 11,
+      "bytes": 11474,
+      "kb": 11.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5886,7 +5915,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8806,
+      "bytes": 8779,
       "kb": 8.6,
       "depth": 3,
       "covers": [
@@ -5907,7 +5936,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4675,
+      "bytes": 4746,
       "kb": 4.6,
       "depth": 3,
       "covers": [
@@ -6347,8 +6376,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11096,
-      "kb": 10.8,
+      "bytes": 11119,
+      "kb": 10.9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"

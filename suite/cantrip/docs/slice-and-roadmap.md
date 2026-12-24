@@ -14,7 +14,7 @@ depends_on:
 
 Cantrip ships an isolated test datapack (`-Dcantrip.test=true`) containing structural placeholder content to verify engine math, multiplayer rules, and balance limits before final pack authoring. **None of the slice's parts, names, or numbers carry over by default**—final content is authored from the ground up per pack.
 
-A second datapack, `cantrip_rows/`, loads with it and holds what only the server's rows need (a summon that would turn, one that would split, a stream that needs a surface, a file that names a tag). It stands apart because the slice's files are counted by the tests, drawn by the Magic editor and copied into the pack.
+A second datapack, `cantrip_rows/`, loads with it and holds what only the server's rows need (a summon that would turn, one that would split, a stream that needs a surface, a file that names a tag). It stands apart because the slice's files are counted by the tests and copied into the pack.
 
 ## Built-In Test Vertical Slice (`-Dcantrip.test=true`)
 
