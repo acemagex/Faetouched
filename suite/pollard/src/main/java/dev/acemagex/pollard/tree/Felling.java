@@ -91,12 +91,16 @@ public final class Felling {
     /** What a piece of a tree gives, as Dynamic Trees gives it for this tool: all its pieces, what the whole would have given. */
     public static List<ItemStack> wood(final ServerLevel level, final Species species, final WoodShare.Piece piece, final ItemStack tool) {
         final double luck = luck(fortune(level, tool));
-        final int least = species.getFamily().getStick(1).isEmpty() ? WoodShare.LOG : WoodShare.STICK;
-        final int[] asked = piece.asked(voxels -> worked(species, luck, voxels), least);
+        final int[] asked = piece.asked(voxels -> worked(species, luck, voxels), least(species));
         final NetVolumeNode.Volume volume = new NetVolumeNode.Volume();
         for (int i = 0; i < asked.length; i++) volume.addVolume(asked[i], i);
         volume.multiplyVolume(luck);
         return species.getBranchesDrops(level, volume, tool);
+    }
+
+    /** The voxels of the smallest thing the wood of this tree gives. */
+    public static int least(final Species species) {
+        return species.getFamily().getStick(1).isEmpty() ? WoodShare.LOG : WoodShare.STICK;
     }
 
     /** What Dynamic Trees gives for when a tool with this luck cuts so many voxels: its own factors come after the luck. */

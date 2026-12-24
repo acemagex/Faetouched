@@ -277,20 +277,32 @@ public final class Timber {
     public record Riven(int pieces, WoodShare.Piece rest) {
     }
 
-    /** Split into pieces of so many blocks, one for each so many pixels of the radius the stem has all along that length. */
-    public Riven riven(final int length, final int radius) {
-        final int[] left = voxels(b -> true);
+    /**
+     * Split into pieces of so many blocks, one for each so many pixels of the radius the stem has all along that length, and
+     * paid for with what this wood would have given: where that is whole logs only, a part of one may be another length's.
+     *
+     * @param least the voxels of the smallest thing its wood gives
+     */
+    public Riven riven(final int length, final int radius, final int least) {
+        final int[] gives = wood().things(least);
+        final int[] taken = new int[gives.length];
         int pieces = 0;
         for (int from = 0; from + length <= length(); from += length) {
-            final int foot = from;
-            final int side = IntStream.range(foot, foot + length).map(this::radius).min().orElseThrow() / radius;
-            pieces += side;
-            for (int up = foot; up < foot + length; up++) {
-                final int at = up;
-                left[stem.stream().filter(b -> b.at().getY() == at).max(Comparator.comparingInt(Block::radius)).orElseThrow().kind()] -= side * WoodShare.voxels(radius);
+            final int[] one = new int[gives.length];
+            IntStream.range(from, from + length).forEach(up -> one[thickest(up).kind()] += WoodShare.voxels(radius));
+            for (int side = IntStream.range(from, from + length).map(this::radius).min().orElseThrow() / radius; side > 0; side--) {
+                if (IntStream.range(0, one.length).anyMatch(kind -> taken[kind] + one[kind] >= gives[kind] * least + WoodShare.STICK)) break;
+                Arrays.setAll(taken, kind -> taken[kind] + one[kind]);
+                pieces++;
             }
         }
+        final int[] left = wood().own();
+        for (int kind = 0; kind < left.length; kind++) left[kind] -= Math.min(gives[kind], Math.ceilDiv(taken[kind], least)) * least;
         return new Riven(pieces, new WoodShare.Piece(before, left));
+    }
+
+    private Block thickest(final int up) {
+        return stem.stream().filter(b -> b.at().getY() == up).max(Comparator.comparingInt(Block::radius)).orElseThrow();
     }
 
     /** The line a split follows where it is this far through, 0 to 1: up the end of the butt, then along the top of the stem. */

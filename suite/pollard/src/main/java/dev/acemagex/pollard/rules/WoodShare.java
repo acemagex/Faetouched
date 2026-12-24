@@ -50,6 +50,13 @@ public final class WoodShare {
             return out;
         }
 
+        /** What it gives with no luck, by kind, in the smallest things given: so many voxels each. */
+        public int[] things(final int least) {
+            final int[] out = after();
+            for (int i = 0; i < out.length; i++) out[i] = out[i] / least - (i < before.length ? before[i] / least : 0);
+            return out;
+        }
+
         /**
          * The wood to have Dynamic Trees give for, so that it gives what is this piece's: at times a stick more than its own
          * wood by itself would come to.

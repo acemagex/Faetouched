@@ -515,15 +515,7 @@ final class LogRows {
 
     /** With a wedge in the other hand a hold splits the stem along its grain: into so many pieces, with the wood that is left over, all told of as clear wood where the log was. A log too thin for one piece is not split, and nor is one whose wedge is put away. */
     private static void split(final Scene s) {
-        final List<Timber.Block> twig = List.of(Timber.Block.grown(BlockPos.ZERO, THIN, new int[] {0, THIN, 0, 0, 0, 0}, 0), Timber.Block.grown(BlockPos.ZERO.above(), THIN, new int[] {THIN, 0, 0, 0, 0, 0}, 0));
-        s.check(Landing.lay(s.level, Timber.felled(Scene.species("oak").getRegistryName(), Direction.NORTH, Soundness.PLAIN, twig, Limbs.of(twig), new BitSet()), Vec3.atBottomCenterOf(s.base)), "a thin log finds no room");
-        final Hand thin = new Hand(s, "pollard_a", s.log());
-        thin.wedge(true);
-        thin.click();
-        thin.hold(PickPhase.PRESS, thin.stem(1));
-        s.check(thin.at() == 0, "a log too thin for one piece is being split");
-        s.log().discard();
-        s.lay(() -> down(s, whole -> {
+        down(s, whole -> {
             final CompoundTag clear = wood(trimmed(s, whole)).write();
             clear.putByte("soundness", (byte) Soundness.CLEAR.ordinal());
             final Vec3 at = s.log().position();
@@ -549,9 +541,20 @@ final class LogRows {
                     s.gave(Items.OAK_LOG, LONG / 2, BROKEN + 8 * LONG / 2);
                     s.check(Rows.told().equals(Map.of(Graded.CLEAR, LONG / 2 + 8 * LONG / 2)), "of the pieces was told " + Rows.told());
                     s.check(a.wear() == 4, "the split wears the axe by " + a.wear());
-                    s.ok();
+                    s.lay(() -> thin(s));
                 });
             });
-        }));
+        });
+    }
+
+    private static void thin(final Scene s) {
+        final List<Timber.Block> twig = List.of(Timber.Block.grown(BlockPos.ZERO, THIN, new int[] {0, THIN, 0, 0, 0, 0}, 0), Timber.Block.grown(BlockPos.ZERO.above(), THIN, new int[] {THIN, 0, 0, 0, 0, 0}, 0));
+        s.check(Landing.lay(s.level, Timber.felled(Scene.species("oak").getRegistryName(), Direction.NORTH, Soundness.PLAIN, twig, Limbs.of(twig), new BitSet()), Vec3.atBottomCenterOf(s.base)), "a thin log finds no room");
+        final Hand thin = new Hand(s, "pollard_a", s.log());
+        thin.wedge(true);
+        thin.click();
+        thin.hold(PickPhase.PRESS, thin.stem(1));
+        s.check(thin.at() == 0, "a log too thin for one piece is being split");
+        s.ok();
     }
 }

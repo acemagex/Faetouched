@@ -144,7 +144,7 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
     }
 
     private static Optional<Component> thin(final StepContext<Settings, Cutting> ctx, final Timber timber, final int place) {
-        return ctx.settings().split().filter(split -> place == Cuts.ALONG && timber.riven(split.length(), split.radius()).pieces() == 0).map(split -> Component.translatable("pollard.split.thin"));
+        return ctx.settings().split().filter(split -> place == Cuts.ALONG && Logs.riven(timber, split).pieces() == 0).map(split -> Component.translatable("pollard.split.thin"));
     }
 
     /** Whether the cutting hand holds what it must: at the press, and still when the cut is through. */

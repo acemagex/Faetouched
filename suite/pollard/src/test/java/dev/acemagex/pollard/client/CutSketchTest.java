@@ -253,6 +253,10 @@ class CutSketchTest {
                 was = far;
             }
         }
+        // taken up in the middle of a cut across, the wedge turns nothing round: that cut goes on and is the one meant
+        sketch.draw(log, Cuts.LENGTHS, Cutting.NONE.on(2, 0), true, true, 1);
+        assertTrue(heddle.shows(LOG, "ring.2") && !heddle.shows(LOG, "ring." + Cuts.ALONG));
+        assertEquals(0xE0FFF2C0, heddle.colour(LOG, "ring.2"));
         // the wedge put away: rings again, and the split that was begun is still seen
         sketch.draw(log, Cuts.LENGTHS, cutting.still(3, whole), false, true, 4);
         assertTrue(heddle.shows(LOG, "ring.1") && !heddle.shows(LOG, "ring." + Cuts.ALONG) && heddle.shows(LOG, "kerf." + Cuts.ALONG));

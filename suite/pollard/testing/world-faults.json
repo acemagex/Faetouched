@@ -649,8 +649,8 @@
       "key": "pollard/stem-is-split",
       "row": "pollard-split",
       "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
-      "from": ".kind()] -= side * WoodShare.voxels(radius)",
-      "to": ".kind()] -= 0 * WoodShare.voxels(radius)"
+      "from": "left[kind] -= Math.min(",
+      "to": "left[kind] -= 0 * Math.min("
     },
     {
       "name": "split: the pieces are not told of as clear wood",

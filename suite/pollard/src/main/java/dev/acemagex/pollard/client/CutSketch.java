@@ -48,7 +48,7 @@ final class CutSketch {
     /** What is being done to it now, and how far that has got; none when there is nothing to do. */
     private Cuts cuts;
     private Cutting cutting = Cutting.NONE;
-    /** Whether a hold would split the stem along its grain, and not cut it in two. */
+    /** Whether a hold would split the stem along its grain, and not cut it in two; a cut that goes on is not turned into a split. */
     private boolean splits;
     /** The point of the lying log the crosshair is on: one that stays there is not told of again. */
     private Optional<Vec3> on = Optional.empty();
@@ -64,7 +64,7 @@ final class CutSketch {
     /** Drawn anew, its wood or the work on it being another; only whoever holds the work can take hold of the log. */
     void draw(final Timber wood, final Cuts next, final Cutting now, final boolean wedge, final boolean mine, final double tick) {
         timber = wood;
-        splits = wedge && next == Cuts.LENGTHS;
+        splits = wedge && next == Cuts.LENGTHS && (!now.goes() || now.at() == Cuts.ALONG);
         cuts = next;
         cutting = now;
         meant = meant();
@@ -99,8 +99,9 @@ final class CutSketch {
         sketch.stamp(at, rings);
     }
 
-    /** The place that would be cut, by the rule the server goes by. */
+    /** The place that would be cut, by the rule the server goes by: a length is cut where its hold began, wherever that wanders. */
     private int meant() {
+        if (cuts == Cuts.LENGTHS && cutting.goes()) return on.isPresent() ? cutting.at() : 0;
         return on.map(point -> splits ? Cuts.ALONG : cuts.meant(timber, point, cutting.at())).orElse(0);
     }
 

@@ -366,11 +366,54 @@ class TimberTest {
                 pieces += here;
                 left -= here * 2 * WoodShare.voxels(4);
             }
-            final Timber.Riven riven = stem.riven(2, 4);
+            final Timber.Riven riven = stem.riven(2, 4, WoodShare.STICK);
             assertEquals(pieces, riven.pieces(), Arrays.toString(radii));
             assertEquals(left, Arrays.stream(riven.rest().own()).sum(), Arrays.toString(radii));
             assertTrue(Arrays.stream(riven.rest().own()).allMatch(v -> v >= 0));
         }
+    }
+
+    /** Cut up at random, some lengths split and the others chopped: where wood gives sticks it all comes to what the whole log gives, and where it gives whole logs only, never to more. */
+    @Test
+    void splittingMakesNoWood() {
+        final SplittableRandom random = new SplittableRandom(349);
+        final int piece = 2 * WoodShare.voxels(4);
+        int split = 0;
+        for (int i = 0; i < 20_000; i++) {
+            final int least = random.nextBoolean() ? WoodShare.LOG : WoodShare.STICK;
+            final Timber log = stem(Direction.NORTH, random.ints(random.nextInt(2, 17), 1, 17).toArray());
+            final List<Timber> lengths = new ArrayList<>(List.of(log));
+            for (int cuts = random.nextInt(5); cuts > 0; cuts--) {
+                final Timber length = lengths.remove(random.nextInt(lengths.size()));
+                if (length.length() < 2) {
+                    lengths.add(length);
+                    continue;
+                }
+                final int up = random.nextInt(1, length.length());
+                lengths.add(kept(length.below(up)));
+                lengths.add(kept(length.above(up)));
+            }
+            int given = 0;
+            for (final Timber length : lengths) {
+                final Timber.Riven riven = random.nextBoolean() ? length.riven(2, 4, least) : new Timber.Riven(0, length.wood());
+                split += riven.pieces();
+                given += riven.pieces() * piece + gives(riven.rest(), v -> v, least) * least;
+            }
+            final int whole = Arrays.stream(log.wood().own()).sum() / least * least;
+            if (least == WoodShare.STICK) assertEquals(whole, given);
+            else assertTrue(given <= whole, given + " of " + whole);
+        }
+        assertTrue(split > 30_000, "only " + split + " pieces");
+    }
+
+    /** A whole log of wood that gives no sticks is split into as many pieces as any other. */
+    @Test
+    void woodWithoutSticksIsSplitToo() {
+        for (final int thick : new int[] {8, 12, 16}) {
+            final Timber.Riven riven = stem(Direction.NORTH, thick, thick, thick, thick).riven(2, 4, WoodShare.LOG);
+            assertEquals(thick / 4 * 2, riven.pieces());
+        }
+        assertEquals(0, stem(Direction.NORTH, 4, 4).riven(2, 4, WoodShare.LOG).pieces(), "half a log");
     }
 
     /** The grain runs up the end of the butt and along the top of the stem, one line for wood of one thickness and a step where it grows thinner. */

@@ -4,6 +4,7 @@ import com.dtteam.dynamictrees.block.branch.BranchBlock;
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.dtteam.dynamictrees.tree.species.Species;
 import dev.acemagex.pollard.Pollard;
+import dev.acemagex.pollard.rules.Split;
 import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.WoodShare;
 import dev.acemagex.pollard.tree.Felling;
@@ -43,6 +44,11 @@ public final class Logs {
     static BlockState bark(final Timber timber) {
         final BranchBlock branch = Species.findSpecies(timber.species()).getFamily().getValidBranchBlock(0);
         return branch == null ? Blocks.OAK_LOG.defaultBlockState() : branch.defaultBlockState();
+    }
+
+    /** What its stem comes to, split so. */
+    static Timber.Riven riven(final Timber timber, final Split into) {
+        return timber.riven(into.length(), into.radius(), Felling.least(Species.findSpecies(timber.species())));
     }
 
     /** So much of its wood comes off, for this tool as much as chopping the tree would have given, and drops here. */
