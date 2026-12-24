@@ -1,14 +1,14 @@
 # In-world interfaces: what works, what failed, and our ring of purchases (2026-12-24)
 
-**The question:** what do the best interfaces in VR and flat games do, which ones failed, and what does that change in [Helve](../../knowledge/gameplay/diegetic-ui/library.md) and the [staff workshop](../../knowledge/gameplay/diegetic-ui/staff-station.md)? The author's open choice comes first.
+**The question:** what do the best interfaces in VR and flat games do, which ones failed, and what does that change in [Helve](../../knowledge/gameplay/diegetic-ui/library.md) and the [staff workshop](../../knowledge/gameplay/diegetic-ui/staff-station.md)? The author's choice comes first.
 
 # The choice: how the garden's rings look
 
 - **A. In the world,** as today: things that stand in the garden, lit like it, with plants around them.
 - **B. Flat on the screen:** the ring stays in the middle of the picture, and turning the head moves a white dot.
-- **C. In the world, but drawn in front of everything (recommended):** the same ring in the same place as A, aimed at with the crosshair, but no plant or block covers it, and it should stay bright at night (untried).
+- **C. In the world, but drawn in front of everything (chosen):** the same ring in the same place as A, aimed at with the crosshair, but no plant or block covers it, and it should stay bright at night (untried).
 
-A and B are built. C has worked in a first trial with a few items and a line of words, not with a ring yet. Until the author answers, A stands. Pictures and reasons: [below](#ring-or-flat-for-purchases).
+A and B are built. C has worked in a first trial with a few items and a line of words, not with a ring yet. **The author chose C on 2026-12-24.** What it needs is in the [specification](../../knowledge/gameplay/diegetic-ui/draw-in-front.md). Pictures and reasons: [below](#ring-or-flat-for-purchases).
 
 What NeoForge 1.21.1 already offers is in the [survey of 2026-12-22](2026-12-22-diegetic-ui-survey.md) and isn't repeated here.
 
@@ -72,7 +72,7 @@ What NeoForge 1.21.1 already offers is in the [survey of 2026-12-22](2026-12-22-
 
 **Recommended: C, for both of the garden's rings.** What speaks for the screen is about reading, and what speaks for the world is about aiming. C takes the better half of each. A ring is already one scene of Heddle's with every choice in it [C], so one switch for a whole scene is enough, and its parts still cover each other rightly. The ring no longer has to come nearer when a plant stands in the way.
 
-**What C needs:** three things from Heddle, which would be its version 0.27: the switch, full light as an option, and text in scenes (built in 0.25, not merged yet). Then a small change in Helve.
+**What C needs:** three things from Heddle, which would be its version 0.27: the switch, full light as an option, and text in scenes (there since 0.25). Then a small change in Helve.
 
 **Still untried:** a whole ring; water, a creature and the player's own hand in front; night; a second shader pack; VR; what it costs per frame. The dimmer words matter most, because grey and red words are weak already ([contrast](#contrast-of-the-words)).
 
@@ -107,18 +107,17 @@ Helve writes the reason a choice is grey, and "Hold, then let go", in grey: the 
 
 | | What | Gain | Risk | Effort |
 |---|---|---|---|---|
-| 1 | **Draw the ring in front** (way C), with a dark sheet behind each choice, ✖ on grey ones, and a price under each | Readable at night and among plants | Medium. Shaders dim it, and the list of untried things is long. A and B stay until the author has compared | Medium in Heddle (0.27), small in Helve; the row above the crosshair is Trellis's |
+| 1 | **Draw the ring in front** (way C), with a dark sheet behind each choice, ✖ on grey ones, and a price under each | Readable at night and among plants | Medium. Shaders dim it, and the list of untried things is long. | Medium in Heddle (0.27), small in Helve; the row above the crosshair is Trellis's |
 | 2 | **Three short sounds** in Helve: chosen, refused, bar full. Only the player hears them | An answer without reading; a refusal is noticed while looking elsewhere | Low. Must not cover an owner's own sound, so the owner can turn one off. Final sounds are the author's | Small |
 | 3 | **Backing from `0x90` to `0xC0`** | Every explaining word readable, over snow too | Very low: a darker box. Could be a setting | One number |
 | 4 | **Interfaces are tried at noon, at night, in rain and at dusk with shaders** | Finds what the pictures so far can't show | None | Small: more lines in the test script |
 | 5 | **Faint light on every place that takes the thing in hand,** in the workshop | Shows what can be done without a word | Medium: several outlines may clutter. Try it in the workshop's trial only | Small to medium |
 
-**A trial that settles the ring:** the author buys the same three things in each way, in a running test garden, by day and at night, once with a wide field of view. Count seconds with the ring open, wrong picks, and pests missed meanwhile. This waits for the garden's purchase ring.
+**A trial that shows whether C holds up:** the author buys the same three things in each way, in a running test garden, by day and at night, once with a wide field of view. Count seconds with the ring open, wrong picks, and pests missed meanwhile. This waits for the garden's purchase ring.
 
 # For the author
 
-1. **Purchases:** A in the world, B flat on the screen, or C in the world and drawn in front? Recommended: **C**. Until an answer, the design's default (A) stands, and Heddle 0.27 isn't started.
-2. **Seeds the same way as purchases?** A yes, B no. Recommended: **A**.
+Answered on 2026-12-24: the garden's ring is drawn as C. Seeds and purchases look the same until the author says otherwise.
 
 # What could not be checked
 
