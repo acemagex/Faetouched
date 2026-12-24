@@ -103,7 +103,7 @@ public final class Heddle {
     // "7" from 0.16.0: a scene's pick shapes gained a case, a set of block faces (type byte 3, B-187); a pick report is unchanged
     // "8" from 0.19.0: a decal, a ribbon and a mark each end with their blend (B-219)
     // "9" from 0.20.0: a mark ends with its grain (B-223)
-    // "10" is 0.25.0's; "11" from 0.26.0: an effect call ends with its second colour
+    // "10" from 0.25.0: a scene may hold a text; "11" from 0.26.0: an effect call ends with its second colour
     public static final String NETWORK_VERSION = "11";
     private static final Logger LOG = LogUtils.getLogger();
 
@@ -136,6 +136,8 @@ public final class Heddle {
     private final dev.acemagex.heddle.parts.StackPartsImpl parts = new dev.acemagex.heddle.parts.StackPartsImpl();
     /** 0.23.0: the two clocks' server row, used only with the test switch on. */
     private final dev.acemagex.heddle.clock.ClockRows clockRows = new dev.acemagex.heddle.clock.ClockRows();
+    /** 0.25.0: the server row of a stroke held across a change of dimension, used only with the test switch on. */
+    private final dev.acemagex.heddle.scene.StrokeRows strokeRows = new dev.acemagex.heddle.scene.StrokeRows(picks);
     /** Heddle's own attachment types (0.7.0): the running set of activities and the player's clock. */
     private final DeferredRegister<AttachmentType<?>> attachments = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MOD_ID);
     private final ActivitiesImpl activities = new ActivitiesImpl(attachments, ServerConfig::allowFakePlayers);
@@ -261,13 +263,15 @@ public final class Heddle {
             picks.register(dev.acemagex.heddle.scene.TestCarve.SCENE, carve);
             // 0.16.0: the faces pick's server-side test handler, for H26 (B-187)
             picks.register(dev.acemagex.heddle.scene.TestFacesPick.SCENE, new dev.acemagex.heddle.scene.TestFacesPick(picks));
+            // 0.25.0: the pick handler of the server row of a stroke held across a change of dimension
+            picks.register(dev.acemagex.heddle.scene.StrokeRows.SCENE, strokeRows);
             NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> carve.register(e.getDispatcher()));
             NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> carve.forget());
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkWatchEvent.Watch.class, e -> carve.onChunkWatch(e.getPlayer(), e.getLevel(), e.getPos()));
             NeoForge.EVENT_BUS.addListener(PlayerEvent.StartTracking.class, e -> {
                 if (e.getEntity() instanceof ServerPlayer p) carve.onStartTracking(p, e.getTarget());
             });
-            LOG.warn("Heddle: the test switch is on ({}): {}the test kinds heddle:test_low, heddle:test_high, heddle:test_timed, heddle:test_session, the timed input heddle:test_beat, the describer for minecraft:max_damage, the carving test, the block heddle:test_workpiece, the faces pick handler heddle:test_faces, the chunk hold service heddle:test_hold and the part sources of minecraft:bundle and minecraft:barrier are registered (a test run only)",
+            LOG.warn("Heddle: the test switch is on ({}): {}the test kinds heddle:test_low, heddle:test_high, heddle:test_timed, heddle:test_session, the timed input heddle:test_beat, the describer for minecraft:max_damage, the carving test, the block heddle:test_workpiece, the pick handlers heddle:test_faces and heddle:test_stroke, the chunk hold service heddle:test_hold and the part sources of minecraft:bundle and minecraft:barrier are registered (a test run only)",
                     dev.acemagex.heddle.api.TestSwitch.byProperty() ? "-D" + ServerConfig.TEST_PROPERTY + "=true" : dev.acemagex.heddle.api.TestSwitch.FILE + ", /heddle test",
                     dev.acemagex.heddle.api.TestSwitch.byProperty() ? "fake players may begin activities, and " : "");
         }
@@ -405,7 +409,11 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, holdRows::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> clockRows.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> new dev.acemagex.heddle.parts.PartRows(parts).register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> dev.acemagex.heddle.scene.TextRows.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> clockRows.tick());
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> strokeRows.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> strokeRows.tick());
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> strokeRows.forget());
     }
 
     /**

@@ -22,6 +22,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const twin = require('./github-twin.js');
+const { GAVE_UP } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
@@ -180,6 +181,7 @@ async function run(opts, deps = {}) {
   if (at.beside && !started) begin(); // full, or the usual checks waited: once more, now that this PC's side is there
   settle(github, log);
   if (started) log('jobs: the two sides are compared by the next jobs run or status, once both have ended');
+  if (code === GAVE_UP) log('GAVE UP: no result from this PC, its wait in the line ran out (its own line above says after how long)');
   return code;
 }
 
