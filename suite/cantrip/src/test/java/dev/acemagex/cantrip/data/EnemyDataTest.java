@@ -103,6 +103,8 @@ class EnemyDataTest {
     void thereIsOneBreakDisplay() {
         final Definitions d = clean("break_display", "a", "{'format':1,'on_break':[]}");
         assertEquals(4, d.breakDisplay().orElseThrow().steps());
+        refused("duplicate: a resistance display for cantrip:ice is also in cantrip_test:a", "resistance_display", "a", "{'format':1,'element':'cantrip:ice','show':[]}",
+                "resistance_display", "b", "{'format':1,'element':'cantrip:ice','show':[]}");
         refused("duplicate: the pack's one break display is also in cantrip_test:a", "break_display", "a", "{'format':1}", "break_display", "b", "{'format':1,'steps':2}");
     }
 

@@ -13,6 +13,7 @@ import dev.acemagex.trellis.core.rules.Defs.TierDef;
 import dev.acemagex.trellis.core.rules.Defs.WeedType;
 import dev.acemagex.trellis.core.rules.GardenData;
 import dev.acemagex.trellis.core.rules.GardenData.PairTable;
+import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.Kinds;
 import dev.acemagex.trellis.core.rules.Kinds.Grade;
 import dev.acemagex.trellis.core.rules.Kinds.Mechanic;
@@ -37,6 +38,12 @@ import java.util.function.Predicate;
 public final class TrellisReaders {
 
     private static final java.util.regex.Pattern ITEM_ID = java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    /** The most any number may be: the rules add weights up in an int, and count times in ticks. */
+    private static final int MOST = 1_000_000;
+    /** The shortest time the rules can count, in seconds. */
+    private static final double TICK = 1.0 / GardenSession.TPS;
+    /** At the shortest interval it is a hundred pests in one tick, and a hundred weeds for every 100 tiles counted. */
+    private static final int MOST_DEFENCE = 100;
 
     private TrellisReaders() {
     }
@@ -239,15 +246,15 @@ public final class TrellisReaders {
         known(o, "format", "tier", "difficulty", "plot", "water", "growth", "hardiness", "fertility", "mana", "wilt", "model", "produce");
         format(o);
         return new Species(id, intIn(o, "tier", 1, 11), intIn(o, "difficulty", 1, 1_000), intIn(o, "plot", 1, 1_000),
-                positive(o, "water"), positive(o, "growth"), positive(o, "hardiness"), positive(o, "fertility"),
-                intIn(o, "mana", 0, 1_000_000), positive(o, "wilt"), o.has("model") ? string(o, "model") : "", o.has("produce") ? itemId(o, "produce") : "");
+                seconds(o, "water"), seconds(o, "growth"), positive(o, "hardiness"), seconds(o, "fertility"),
+                intIn(o, "mana", 0, 1_000_000), seconds(o, "wilt"), o.has("model") ? string(o, "model") : "", o.has("produce") ? itemId(o, "produce") : "");
     }
 
     static WeedType weed(final String id, final JsonElement e) {
         final JsonObject o = object(e);
         known(o, "format", "grade", "fertility", "health", "damage", "model");
         format(o);
-        return new WeedType(id, enumOf(Grade.class, string(o, "grade"), "grade"), positive(o, "fertility"),
+        return new WeedType(id, enumOf(Grade.class, string(o, "grade"), "grade"), seconds(o, "fertility"),
                 intIn(o, "health", 1, 4), intIn(o, "damage", 0, 20), o.has("model") ? string(o, "model") : "");
     }
 
@@ -282,8 +289,9 @@ public final class TrellisReaders {
         if (!pmix.isEmpty() && (!o.has("pest_interval") || !o.has("pest_cap"))) throw new Refused("pests with no pest_interval or pest_cap");
         final double mult = o.has(defence) ? number(o, defence) : 3;
         if (mult < 1) throw new Refused(defence + " below 1");
-        return new TierDef(intIn(o, "tier", 1, 11), intro, positive(o, "timer"), intIn(o, "rounds", 1, 11), wmix,
-                wmix.isEmpty() ? 0 : positive(o, "weed_interval"), pmix, pmix.isEmpty() ? 0 : positive(o, "pest_interval"),
+        if (mult > MOST_DEFENCE) throw new Refused(defence + " above " + MOST_DEFENCE);
+        return new TierDef(intIn(o, "tier", 1, 11), intro, seconds(o, "timer"), intIn(o, "rounds", 1, 11), wmix,
+                wmix.isEmpty() ? 0 : seconds(o, "weed_interval"), pmix, pmix.isEmpty() ? 0 : seconds(o, "pest_interval"),
                 pmix.isEmpty() ? 0 : intIn(o, "pest_cap", 1, 64), mult, o.has("board") ? board(object(o.get("board")), base) : base);
     }
 
@@ -326,9 +334,9 @@ public final class TrellisReaders {
         return new Settings(o.has("start_mana") ? intIn(o, "start_mana", 0, 1_000_000) : d.startMana(),
                 o.has("start_seeds") ? intIn(o, "start_seeds", 1, 16) : d.startSeeds(),
                 o.has("party") ? intIn(o, "party", 1, 16) : d.party(), caps,
-                o.has("refill") ? positive(o, "refill") : d.refill(), maxCap,
+                o.has("refill") ? seconds(o, "refill") : d.refill(), maxCap,
                 o.has("water_boost") ? nonNegative(o, "water_boost") : d.waterBoost(), p, step, max,
-                o.has("eat_seconds") ? positive(o, "eat_seconds") : d.eatSeconds(),
+                o.has("eat_seconds") ? seconds(o, "eat_seconds") : d.eatSeconds(),
                 o.has("weed_tiles_cap") ? intIn(o, "weed_tiles_cap", 1, 1_000_000) : d.weedTilesCap(),
                 o.has("board") ? board(object(o.get("board")), BoardShares.DEFAULT) : d.board());
     }
@@ -347,11 +355,12 @@ public final class TrellisReaders {
     private static Map<String, Integer> mix(final JsonObject o, final String key, final Set<String> known, final String what) {
         final Map<String, Integer> out = new TreeMap<>();
         if (!o.has(key)) return out;
-        for (final Map.Entry<String, JsonElement> e : object(o.get(key)).entrySet()) {
-            if (!known.contains(e.getKey())) throw new Refused(key + " names " + e.getKey() + ", which is no " + what + " type");
-            final int w = e.getValue().getAsInt();
-            if (w < 1) throw new Refused(key + ": " + e.getKey() + " weighted below 1");
-            out.put(e.getKey(), w);
+        final JsonObject weights = object(o.get(key));
+        for (final String type : weights.keySet()) {
+            if (!known.contains(type)) throw new Refused(key + " names " + type + ", which is no " + what + " type");
+            final JsonElement w = weights.get(type);
+            if (!w.isJsonPrimitive() || !w.getAsJsonPrimitive().isNumber()) throw new Refused(key + ": " + type + " must be a number");
+            out.put(type, whole(w.getAsDouble(), key + ": " + type, 1, MOST));
         }
         return out;
     }
@@ -367,7 +376,7 @@ public final class TrellisReaders {
     }
 
     static void format(final JsonObject o) {
-        if (!o.has("format") || o.get("format").getAsInt() != 1) throw new Refused("format must be 1");
+        if (!o.has("format") || o.get("format").getAsDouble() != 1) throw new Refused("format must be 1");
     }
 
     static String string(final JsonObject o, final String key) {
@@ -388,20 +397,35 @@ public final class TrellisReaders {
 
     static double positive(final JsonObject o, final String key) {
         final double v = number(o, key);
-        if (!(v > 0) || Double.isInfinite(v)) throw new Refused(key + " must be above 0");
+        if (!(v > 0)) throw new Refused(key + " must be above 0");
+        return atMost(v, key);
+    }
+
+    /** A time: the rules count it in ticks, so one shorter than a tick would be none at all. */
+    static double seconds(final JsonObject o, final String key) {
+        final double v = positive(o, key);
+        if (v < TICK) throw new Refused(key + " must be at least " + TICK + " (one tick)");
         return v;
     }
 
     static double nonNegative(final JsonObject o, final String key) {
         final double v = number(o, key);
-        if (!(v >= 0) || Double.isInfinite(v)) throw new Refused(key + " must be 0 or more");
+        if (!(v >= 0)) throw new Refused(key + " must be 0 or more");
+        return atMost(v, key);
+    }
+
+    private static double atMost(final double v, final String key) {
+        if (v > MOST) throw new Refused(key + " must be at most " + MOST);
         return v;
     }
 
     static int intIn(final JsonObject o, final String key, final int lo, final int hi) {
-        final double v = number(o, key);
-        if (v != Math.rint(v)) throw new Refused(key + " must be a whole number");
-        if (v < lo || v > hi) throw new Refused(key + " must be " + lo + " to " + hi);
+        return whole(number(o, key), key, lo, hi);
+    }
+
+    private static int whole(final double v, final String what, final int lo, final int hi) {
+        if (v != Math.rint(v)) throw new Refused(what + " must be a whole number");
+        if (v < lo || v > hi) throw new Refused(what + " must be " + lo + " to " + hi);
         return (int) v;
     }
 
