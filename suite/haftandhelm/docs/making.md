@@ -73,7 +73,7 @@ Which pieces together are which tool.
 | `makes` | The item it is then: of the mod's class, and named by a [tool file](data-files.md). The item decides its look, its abilities and what it may be enchanted with, so a pack that wants a long axe to be another weapon gives it another item and another build |
 | `components` | Components the made tool has, another mod's too. They go when it is taken apart |
 
-Two builds that one set of pieces could both be are refused, the later by its ID. A shape that no piece file has is warned of. Builds stay on the server.
+Two builds that one set of pieces could both be are refused, the later by its ID, and so is one that makes an item a piece file names: a tool that was put together is no piece of another. A shape that no piece file has is warned of. Builds stay on the server.
 
 ## At the bench
 
@@ -93,12 +93,14 @@ The names of places in those lines are the words of the files (`joint`), or the 
 ## What stays with a piece
 
 - **Wear, lost metal and marks** go with the piece that brings the part, into the tool and out of it. So a head keeps its dull edge on a new haft, and a new wedge is a tight one.
-- **All else** (the tool's name, its enchantments, the wear of parts that no piece brings) stays with the piece at the first place of `of`, and is the next tool's that this piece is in. Its tooltip says so. The component is `haftandhelm:bore`.
+- **A part that the tool has too:** a wrap with a `finish` of its own covers the tool's. The tool's keeps its wear meanwhile, and has it again once the wrap is off.
+- **All else** (the tool's name, its enchantments, the wear of parts that no piece brings) stays with the piece at the first place of `of`, and is the next tool's that this piece is in, at whatever place. Of two pieces that both bring such a rest, the one first in the build gives its own, and the other keeps its own for later. Its tooltip says so. The component is `haftandhelm:bore`.
+- **A build's `components`** go as the tool comes apart, but one that was changed since (an enchantment added to the build's own, another name) is the player's: it stays as the rest does, whole.
 - **The stack itself:** a piece with a name of its own has it still when it comes out.
 
 A made tool has the component `haftandhelm:made_of`, a list of `{"place": "head", "item": {"id": ..., "count": 1}}`, and a loot table or a command may give one: that is all it takes to make a tool that can be taken apart. A tool without it is whole, and nothing comes out of it. What the pieces do is read from their files each time, so a changed file changes the tools that are there already.
 
-**A piece that the game cannot read** (its mod was taken out) stays in the tool as it was written. The tool works on without what that piece did, and is not taken apart until the piece can be read again. A piece that no file names any more does nothing and comes out as it went in, when another is knocked out.
+**A piece that the game cannot read** (its mod was taken out) stays in the tool as it was written. The tool works on without what that piece did, and is not taken apart until the piece can be read again. So does one written with a place that is no name (1 to 32 of `a-z`, `0-9` and `_`). A piece that no file names any more does nothing. It comes out when another is knocked out, as an item without wear, and the wear of the parts it brought stays with the rest of the tool.
 
 ## How a made tool looks
 

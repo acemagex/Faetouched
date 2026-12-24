@@ -3,6 +3,7 @@ package dev.acemagex.haftandhelm.make;
 import dev.acemagex.haftandhelm.data.Build;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Piece;
+import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import dev.acemagex.heddle.api.StackPart;
@@ -11,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -78,7 +80,8 @@ public final class Making {
      */
     public Join join(final Catalog catalog, final List<ItemStack> lying, final ItemStack piece) {
         final Piece file = catalog.pieceOf(piece).orElse(null);
-        if (file == null || lying.stream().anyMatch(s -> wearing.madeOf(s).unread())) return new Join.Nothing();
+        // nor is a tool that was put together a piece itself: tools within tools would grow past what the game can read back
+        if (file == null || !wearing.madeOf(piece).isEmpty() || lying.stream().anyMatch(s -> wearing.madeOf(s).unread())) return new Join.Nothing();
         final List<ItemStack> all = new ArrayList<>(loose(catalog, lying));
         if (all.stream().anyMatch(s -> catalog.pieceOf(s).filter(p -> p.place().equals(file.place())).isPresent())) return new Join.Taken(file.place());
         all.add(piece.copyWithCount(1));
@@ -96,10 +99,8 @@ public final class Making {
         final ItemStack tool = new ItemStack(BuiltInRegistries.ITEM.get(build.makes()));
         final Map<String, ItemStack> at = new LinkedHashMap<>();
         for (final ItemStack stack : pieces) at.put(catalog.pieceOf(stack).orElseThrow().place(), stack.copy());
-        final ItemStack first = at.get(build.of().keySet().iterator().next());
-        final DataComponentPatch before = first.remove(bore.get());
-        if (before != null) tool.applyComponents(before);
         tool.applyComponents(build.components());
+        build.places().stream().map(at::get).filter(s -> s != null && s.has(bore.get())).findFirst().ifPresent(s -> tool.applyComponents(s.remove(bore.get())));
 
         Wear wear = wearing.wearOf(tool);
         final Set<String> had = new HashSet<>();
@@ -107,18 +108,32 @@ public final class Making {
         for (final String place : build.places()) {
             final ItemStack stack = at.get(place);
             if (stack == null) continue;
-            Wear own = wearing.wearOf(stack);
-            for (final String part : catalog.pieceOf(stack).orElseThrow().parts().keySet()) {
-                if (!had.add(part)) continue;                                           // the first piece's: this one's stays on it
-                wear = wear.with(part, own.part(part));
-                own = own.without(part);
-            }
-            wearing.setWear(stack, own);
+            wear = swapped(wear, stack, catalog, had);
             in.add(new MadeOf.In(place, stack));
         }
         wearing.setWear(tool, wear);
         wearing.setMadeOf(tool, MadeOf.of(in));
         return tool;
+    }
+
+    /**
+     * The wear of the parts a piece brings changes sides: on its way in it becomes the tool's, on its way out the piece's again.
+     * What the other side had there waits in its stead, so a wrap with a finish of its own leaves the tool's as it was.
+     *
+     * @param had the parts that an earlier piece brought, whose wear is that one's; this one's join them
+     * @return the tool's wear then; the piece's is set on it
+     */
+    private Wear swapped(final Wear tool, final ItemStack piece, final Catalog catalog, final Set<String> had) {
+        Wear left = tool;
+        Wear own = wearing.wearOf(piece);
+        for (final String part : catalog.pieceOf(piece).map(p -> p.parts().keySet()).orElse(Set.of())) {
+            if (!had.add(part)) continue;
+            final PartWear goes = own.part(part);
+            own = own.with(part, left.part(part));
+            left = left.with(part, goes);
+        }
+        wearing.setWear(piece, own);
+        return left;
     }
 
     // ---- apart ----
@@ -136,19 +151,16 @@ public final class Making {
         final Set<String> had = new HashSet<>();
         for (final MadeOf.In in : made.pieces()) {
             final ItemStack stack = in.stack().copy();
-            Wear own = wearing.wearOf(stack);
-            for (final String part : catalog.pieceOf(stack).map(p -> p.parts().keySet()).orElse(Set.of())) {
-                if (!had.add(part)) continue;
-                own = own.with(part, wear.part(part));
-                wear = wear.without(part);
-            }
-            wearing.setWear(stack, own);
+            wear = swapped(wear, stack, catalog, had);
             out.add(stack);
         }
         final ItemStack rest = tool.copy();
         wearing.setMadeOf(rest, MadeOf.NONE);
         wearing.setWear(rest, wear);
-        for (final Build build : builds(catalog, out, Build.Fit.WHOLE)) build.components().entrySet().forEach(e -> asNew(rest, e.getKey()));
+        for (final Build build : builds(catalog, out, Build.Fit.WHOLE)) build.components().entrySet().forEach(e -> {
+            // what was put in its stead since is the player's, and goes along
+            if (Objects.equals(rest.get(e.getKey()), e.getValue().orElse(null))) asNew(rest, e.getKey());
+        });
         final DataComponentPatch before = rest.getComponentsPatch();
         if (!before.isEmpty()) out.getFirst().set(bore.get(), before);
         return out;

@@ -14,6 +14,7 @@ import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
@@ -41,7 +42,8 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
 /**
  * The rows about putting a tool together from pieces and taking it apart. The pieces are the game's own items, by the files in
  * {@code haftandhelm_test/}: an iron or gold ingot is a head, a bone or blaze rod a haft (bamboo is one that fits no build), clay
- * a wedge that a brick knocks out, honeycomb glue that holds, and any carpet a wrap that a feather takes off.
+ * a wedge that a brick knocks out, honeycomb glue that holds, any carpet or paper a wrap that a feather takes off, and a prismarine shard a tip
+ * for a sugar cane or a breeze rod.
  */
 final class MakeRows {
 
@@ -60,7 +62,9 @@ final class MakeRows {
                 Map.entry("make-said", joined(MakeRows::said)),
                 Map.entry("make-heard", joined(this::heard)),
                 Map.entry("make-parts", joined(MakeRows::parts)),
+                Map.entry("make-nested", joined(MakeRows::nested)),
                 Map.entry("make-components", joined(MakeRows::components)),
+                Map.entry("components-changed", joined(MakeRows::componentsChanged)),
                 Map.entry("make-kept", joined(MakeRows::kept)),
                 Map.entry("made-digs", joined(MakeRows::madeDigs)),
                 Map.entry("made-hard", joined(MakeRows::madeHard)),
@@ -71,7 +75,9 @@ final class MakeRows {
                 Map.entry("knock-no-room", joined(MakeRows::knockNoRoom)),
                 Map.entry("piece-itself", joined(MakeRows::itself)),
                 Map.entry("wear-travels", joined(MakeRows::wearTravels)),
+                Map.entry("wear-waits", joined(MakeRows::wearWaits)),
                 Map.entry("bears", joined(MakeRows::bears)),
+                Map.entry("bears-elsewhere", joined(MakeRows::bearsElsewhere)),
                 Map.entry("loose-taken", joined(MakeRows::looseTaken)),
                 Map.entry("loose-kept", joined(MakeRows::looseKept)),
                 Map.entry("loose-others", joined(MakeRows::looseOthers)),
@@ -163,6 +169,30 @@ final class MakeRows {
         use(r, who, new ItemStack(Items.BRICK));
         final ItemStack head = stacks(r).getFirst();
         r.want("the head", true, ItemStack.matches(new ItemStack(Items.IRON_INGOT), head));
+    }
+
+    /** What was put in the stead of a build's component since is not baked over, nor lost with the wedge that comes out. */
+    private static void componentsChanged(final Rows.Row r, final StandIn who) {
+        puts(r, who, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
+        takes(r, who);
+        r.stack.set(DataComponents.RARITY, Rarity.RARE);
+        click(r, who);
+        use(r, who, new ItemStack(Items.BRICK));
+        use(r, who, new ItemStack(Items.CLAY_BALL));
+        takes(r, who);
+        r.want("made anew", Rarity.RARE, r.stack.get(DataComponents.RARITY));
+    }
+
+    /** A bone that is made of something, as a command may give one: tools within tools would have no end. */
+    private static void nested(final Rows.Row r, final StandIn who) {
+        puts(r, who, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
+        takes(r, who);
+        final ItemStack bone = new ItemStack(Items.BONE);
+        bone.copyFrom(r.stack, BuiltInRegistries.DATA_COMPONENT_TYPE.get(HaftAndHelm.id("made_of")));
+        puts(r, who, Items.IRON_INGOT);
+        use(r, who, bone);
+        r.want("in the hand still", 1, who.player.getMainHandItem().getCount());
+        r.want("lying", List.of("iron_ingot"), lying(r));
     }
 
     /** Saved and read, sent and read, the tool is the same, and so are the pieces in it. */
@@ -304,6 +334,8 @@ final class MakeRows {
         takes(r, who);
         r.want("in the hand then", "iron_ingot", id(r.stack));
         r.want("its edge", edge, r.wear().part("edge"));
+        final CompoundTag saved = (CompoundTag) r.stack.save(r.level.registryAccess());
+        r.want("what waits on it", Set.of("socket"), saved.getCompound("components").getCompound("haftandhelm:bore").getCompound("haftandhelm:wear").getAllKeys());
         final ItemStack head = r.stack;
 
         puts(r, who, Items.GOLD_INGOT, Items.CLAY_BALL);
@@ -318,6 +350,38 @@ final class MakeRows {
         r.want("the old head in a new tool", edge, r.wear().part("edge"));
         r.want("what no piece brings", 4.0, r.wear().part("socket").wear());
         r.want("that tool's haft", 0.0, r.wear().part("haft").wear());
+    }
+
+    /** A wrap of paper has a socket of its own: the tool's waits under it, and each has its own again once it is off. */
+    private static void wearWaits(final Rows.Row r, final StandIn who) {
+        puts(r, who, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
+        takes(r, who);
+        r.wearTo("socket", 4);
+        click(r, who);
+        use(r, who, new ItemStack(Items.PAPER));
+        takes(r, who);
+        r.want("the socket under the wrap", 0.0, r.wear().part("socket").wear());
+        r.wearTo("socket", 2);
+        click(r, who);
+        use(r, who, new ItemStack(Items.FEATHER));
+        takes(r, who);
+        r.want("the socket without it", 4.0, r.wear().part("socket").wear());
+        r.stack = who.player.getInventory().items.stream().filter(s -> s.is(Items.PAPER)).findFirst().orElse(ItemStack.EMPTY);
+        r.want("the wrap's own", 2.0, r.wear().part("socket").wear());
+    }
+
+    /** A shard is the first of the pieces on a sugar cane, and the second on a breeze rod: the tool there has its last one's name too. */
+    private static void bearsElsewhere(final Rows.Row r, final StandIn who) {
+        puts(r, who, Items.PRISMARINE_SHARD, Items.SUGAR_CANE);
+        takes(r, who);
+        r.stack.set(DataComponents.CUSTOM_NAME, Component.literal("Old Faithful"));
+        click(r, who);
+        use(r, who, new ItemStack(Items.BRICK));
+        r.want("lying", List.of("prismarine_shard"), lying(r));
+        use(r, who, new ItemStack(Items.BREEZE_ROD));
+        takes(r, who);
+        r.want("the next tool", "Breeze Rod, Prismarine Shard", r.tooltip().getFirst());
+        r.want("its name", "Old Faithful", r.stack.getHoverName().getString());
     }
 
     /** The tool's name and enchantments wait on its head, whose own name stays, and are the next tool's with that head. */
@@ -402,13 +466,18 @@ final class MakeRows {
 
     // ---- others who look ----
 
-    /** A piece whose mod is away stays in the tool as it was written, which is not taken apart then, and works as it did. */
+    /** A piece whose mod is away stays in the tool as it was written, which is not taken apart then, and works as it did; so does one at a place of no name. */
     private static void unread(final Rows.Row r, final StandIn who) {
+        unread(r, who, haft -> haft.getCompound("item").putString("id", "gone:haft"));
+        unread(r, who, haft -> haft.putString("place", "No Name"));
+    }
+
+    private static void unread(final Rows.Row r, final StandIn who, final Consumer<CompoundTag> spoils) {
         puts(r, who, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
         takes(r, who);
         final CompoundTag tool = (CompoundTag) r.stack.save(r.level.registryAccess());
         final ListTag pieces = tool.getCompound("components").getList("haftandhelm:made_of", Tag.TAG_COMPOUND);
-        pieces.getCompound(1).getCompound("item").putString("id", "gone:haft");
+        spoils.accept(pieces.getCompound(1));
 
         r.stack = ItemStack.parse(r.level.registryAccess(), tool).orElse(ItemStack.EMPTY);
         r.give(who.player);

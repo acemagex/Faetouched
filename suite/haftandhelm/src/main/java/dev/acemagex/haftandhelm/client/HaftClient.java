@@ -38,7 +38,7 @@ public final class HaftClient {
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
             final List<Component> lines = new ArrayList<>(wearing.pieceLines(e.getItemStack()));
             if (making.bears(e.getItemStack())) lines.add(Component.translatable("haftandhelm.make.bears").withStyle(ChatFormatting.DARK_GRAY));
-            e.getToolTip().addAll(1, lines);
+            e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), lines);              // another mod may have emptied it
         });
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(head.get(), ThrownItemRenderer::new);

@@ -68,6 +68,10 @@ final class PieceReaders {
         if (!env.itemWears().test(makes)) throw new Json.Refusal("makes: " + makes + " is not of the class dev.acemagex.haftandhelm.api.item.WearingItem, so it would be no tool of parts");
         if (tools.stream().noneMatch(t -> t.items().contains(makes))) throw new Json.Refusal("makes: no tool file names " + makes + ", so nothing would say what it can do");
 
+        pieces.stream().filter(p -> p.items().items().contains(makes)).findFirst().ifPresent(p -> {
+            throw new Json.Refusal("makes: " + makes + " is a piece itself, by the piece file " + p.id() + ", and a tool that was put together is no piece of another");
+        });
+
         final DataComponentPatch components = !o.has("components") ? DataComponentPatch.EMPTY
                 : Json.ok(DataComponentPatch.CODEC.parse(env.rules().registries().createSerializationContext(JsonOps.INSTANCE), o.get("components")), "components: ");
         final Build out = new Build(id, of, mayHave, makes, components, o);

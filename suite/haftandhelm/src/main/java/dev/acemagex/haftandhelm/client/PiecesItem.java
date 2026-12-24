@@ -102,10 +102,10 @@ final class PiecesItem implements IUnbakedGeometry<PiecesItem> {
          * All that a tool's look comes from. By identity: a stack's components are replaced and never changed, and to compare
          * every piece of every tool in each frame would cost more than drawing them.
          */
-        private record Key(Catalog catalog, MadeOf made, Wear wear) {
+        private record Key(Catalog catalog, Object tags, MadeOf made, Wear wear) {
             @Override
             public boolean equals(final Object o) {
-                return o instanceof Key k && catalog == k.catalog && made == k.made && wear == k.wear;
+                return o instanceof Key k && catalog == k.catalog && tags == k.tags && made == k.made && wear == k.wear;
             }
 
             @Override
@@ -135,7 +135,7 @@ final class PiecesItem implements IUnbakedGeometry<PiecesItem> {
             final MadeOf made = asked.wearing().madeOf(stack);
             if (!made.isEmpty()) {
                 final Catalog now = asked.catalog().get();
-                final Key key = new Key(now, made, asked.wearing().wearOf(stack));
+                final Key key = new Key(now, MadeOf.tags(), made, asked.wearing().wearOf(stack));
                 Optional<BakedModel> drawn = known.get(key);
                 if (drawn == null) {
                     if (known.size() >= KNOWN) known.clear();
@@ -161,12 +161,14 @@ final class PiecesItem implements IUnbakedGeometry<PiecesItem> {
                     final Piece file = now.pieceOf(pieces.get(i)).orElse(null);
                     if (file == null) return Optional.empty();
                     final BakedModel look = all.getModel(look(file.id()));
-                    if (look == all.getMissingModel()) {
-                        if (told.add(file.id())) LOG.warn("No look for the piece {}: a tool with it is drawn whole. Its look is the model {}", file.id(), file.id().withPrefix(LOOKS));
+                    final BakedModel worn = look.getOverrides().resolve(look, pieces.get(i), level, who, seed);
+                    final List<TextureAtlasSprite> its = look == all.getMissingModel() ? List.of()
+                            : (worn == null ? look : worn).getQuads(null, null, RandomSource.create(42)).stream().map(BakedQuad::getSprite).distinct().toList();
+                    if (its.isEmpty()) {                                                   // so is one that cannot be read: the game's stand-in for it has sides alone
+                        if (told.add(file.id())) LOG.warn("No look for the piece {}: a tool with it is drawn whole. Its look is the model {}, which is missing or cannot be read", file.id(), file.id().withPrefix(LOOKS));
                         return Optional.empty();
                     }
-                    final BakedModel worn = look.getOverrides().resolve(look, pieces.get(i), level, who, seed);
-                    (worn == null ? look : worn).getQuads(null, null, RandomSource.create(42)).stream().map(BakedQuad::getSprite).filter(s -> !out.contains(s)).distinct().forEach(out::add);
+                    its.stream().filter(s -> !out.contains(s)).forEach(out::add);
                 }
             }
             return out.isEmpty() ? Optional.empty() : Optional.of(List.copyOf(out));

@@ -154,6 +154,26 @@
       "name": "made-heddle",
       "says": "Every mod can ask Heddle for the pieces of a tool, each by its place and as worn as it is.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
+    },
+    {
+      "name": "make-nested",
+      "says": "A tool that was put together is no piece of another, so tools within tools never grow past what the game can read back.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "components-changed",
+      "says": "A component of a build that was changed on the tool since is the player's: taking the tool apart keeps it, and no build bakes over it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "wear-waits",
+      "says": "Where a piece brings a part that the tool has too, the tool's own waits with its wear till that piece is off.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "bears-elsewhere",
+      "says": "A piece gives its last tool's name and enchantments to the next at whatever place it has there.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
     }
   ]
 }

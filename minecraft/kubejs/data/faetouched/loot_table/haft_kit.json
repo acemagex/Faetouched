@@ -2,7 +2,7 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:item_exists",
-      "item": "faetouched:haft_mending_bench"
+      "item": "faetouched:haft_wedge"
     }
   ],
   "type": "minecraft:command",
