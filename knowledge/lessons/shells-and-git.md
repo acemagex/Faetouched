@@ -47,5 +47,6 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 ## Git
 
 - `git add` on a file another session may edit (`log.md`, `now.md`, an index, a guide) also stages its uncommitted lines: prefer isolated task worktrees (`git-and-prs.md`), stage explicit paths, and inspect `git diff --cached` before committing ([Git, Branches & PRs](../guides/git-and-prs.md)). (2026-11-04, -20, -21, -28, 2026-12-12)
+- A `git commit -F <file>` sent in the same message as the Write of that file commits with the file's old text when the Write is refused (the scratchpad file held an earlier message, and the push ran too). Write first, under a new name, and commit in the next message. (2026-12-24)
 - `git worktree add -b <branch> <folder>` that fails on the folder ("already exists") has already made the branch, so the same command then fails on the branch: check the folder first, and take the exit code from git itself, not from a pipe's `tail`. (2026-12-23)
 - `git status` once listed a tracked file as deleted (`minecraft/config/jei/server/world/default/jei-server.ini`) with the warning "could not open directory", while the file was there and untouched; the next `git status` was clean. Cause unknown, probably another program holding the folder for a moment. Look at the file and ask again before restoring or committing anything. (2026-12-23)

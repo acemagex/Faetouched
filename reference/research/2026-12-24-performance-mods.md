@@ -14,7 +14,7 @@ How sure each statement is: **measured** (in this game, by the performance sessi
 
 ## Where the hitches are (measured)
 
-Over new land on a quiet computer, 57 of 62 frames over 50 ms were blocked at Flywheel's lock, 4 were JourneyMap's writing and 1 was Flywheel's second wait. Beside eight busy threads it was 406 of 412 at Flywheel's lock. Long server ticks (2.3 to 3.7 s) came from a gas script waiting for chunks (pull request 161 mends it), and one new Nether portal cost a 2.1 s tick while the game looked for its place (seen once). Garbage collection pauses 16 to 25 ms more than once a second ([Java page](2026-12-24-java-memory.md)). Source: `reference/research/2026-12-23-performance-profile.md` on branch `claude/performance-profiling-1fbfee` (not yet on `main`) and that session's message of 2026-12-24.
+Over new land on a quiet computer, 57 of 62 frames over 50 ms were blocked at Flywheel's lock, 4 were JourneyMap's writing and 1 was Flywheel's second wait. Beside eight busy threads it was 406 of 412 at Flywheel's lock. Long server ticks (2.3 to 3.7 s) came from a gas script waiting for chunks (mended since by pull request 161), and one new Nether portal cost a 2.1 s tick while the game looked for its place (seen once). Garbage collection pauses 16 to 25 ms more than once a second ([Java page](2026-12-24-java-memory.md)). Source: `reference/research/2026-12-23-performance-profile.md` on branch `claude/performance-profiling-1fbfee` (not yet on `main`) and that session's message of 2026-12-24.
 
 **Not explained:** stalls of 28 and 58 seconds in the author's play on the morning of 2026-12-23 (that page, "Still open"). The scripted flights say nothing about them.
 
