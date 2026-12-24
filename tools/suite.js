@@ -170,8 +170,8 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Hand and Hearth: being built, held out of the game until it has a block to work at.
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: it has no block yet' },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Helve: being built, held out of the game until a player can use it.

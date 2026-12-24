@@ -23,6 +23,8 @@ An effect is a small text file. Save it while the game runs and the new form pla
 3. Change the file and save. The preview starts again with what you wrote. A file that can't be read is explained in chat, and the last good form plays on. No `//` remarks: use `note`. File names have small letters only.
 4. `/heddle effects stop` ends it.
 
+The visualizer's **Effect editor** tab does the same with forms: it copies an example, says what is wrong at the field, shows each moment's cost, and with "Save as I edit" writes every good change at once, undo included.
+
 | Command (client, no rights needed) | Does |
 |---|---|
 | `/heddle effects preview <effect> [<gem> [<wood>]]` | Shows it over and over, in two colours of six hex digits (`9b4dff c98a4b`). `<effect>/<moment>` shows one moment. Saved files are read live from here on |
