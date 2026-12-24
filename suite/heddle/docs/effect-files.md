@@ -58,6 +58,8 @@ A file has `moments`, for a spell, or simply `layers`, for anything else. Each i
 
 Each moment is an effect of its own, so whatever plays effects by ID names a moment directly. A moment the file leaves out plays nothing. A file with `layers` plays under its own ID.
 
+A bolt's `flight` and a zone's `linger` are held for as long as the bolt or the zone is there. Give their layers a `rate`, or a `burst` with `every`: a bare `burst` shows once and is gone.
+
 ## A layer
 
 <!-- schema: heddle_layer -->

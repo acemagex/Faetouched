@@ -79,8 +79,8 @@ The question (the author's point 17): an effect authoring system that builds spe
 
 | | Gain | Risk | Effort |
 |---|---|---|---|
-| 1. An effect page in the visualizer from the shared editor pieces, writing to `kubejs/assets` | High: sliders and colour fields in place of text, shown in the game as it saves | Low: the schemas and the live reading are there | Small to medium |
-| 2. Cantrip names a whole effect by one ID, plays `charge` and `linger`, and passes the wood's colour | High: a spell needs one line | Low: agreed names; a gem's colour already goes through | Small |
+| 1. An effect page in the visualizer, writing to `kubejs/assets`, once one of the two sets of shared editor pieces is chosen (pull requests 215 and 217) | High: sliders and colour fields in place of text, shown in the game as it saves | Low: the schemas and the live reading are there | Small to medium |
+| 2. Cantrip names a whole effect by one ID, plays `charge`, and passes the wood's colour (agreed with its session for Cantrip 0.12.0; not built) | High: a spell needs one line | Low: agreed names; a gem's colour already goes through | Small |
 | 3. A ribbon trail as a kind of layer | Medium: bolts read better at speed | Medium: how shader packs light it | Medium |
 | 4. The charge's strength as an input for size and rate | Medium | Low | Small |
 | 5. A trial of Particle Storm in the test pack | Low while A holds | Low | Small |
