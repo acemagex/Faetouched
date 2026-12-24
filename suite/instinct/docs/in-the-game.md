@@ -107,6 +107,7 @@ For operators (level 2):
 | `/instinct log <creature>` | begins its log in `logs/instinct/`, with its files beside, or ends it. Its mind is put away and begun again for it, as over an unloading; `node tools/instinct.js replay` and `ask` read it |
 | `/instinct tell <creature> <word> [true\|false]` | tells it a word, for a `told` fact, or takes it back |
 | `/instinct call <creature> [true\|false]` | whoever gives the command is its `caller`, or nobody is |
+| `/instinct groups <true\|false>` | whether creatures hunt together, until the server stops |
 | `/instinct cost` | what all minds took of the server's time in the last ten seconds |
 
 ## Cost
