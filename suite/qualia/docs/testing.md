@@ -34,7 +34,7 @@ Run with `./suite/gradlew -p suite :qualia:test` or `node tools/suite.js check`.
 
 ## 3. Bare Dedicated Server & Client Diagnostics
 
-- `suite/qualia/testing/` holds the server rows of rule 8, `/qualia test row describer|gas|effect-follows|conversion-keeps`, each with a mark and a world fault (`node tools/suite.js world-faults --mod qualia`). They need `-Dqualia.test=true`, which also loads four test qualia and an effect from the folder `qualia_test/` in the jar; no other world ever sees those.
+- `suite/qualia/testing/` holds the server rows of rule 8, `/qualia test row describer|gas|effect-follows|conversion-keeps|inline-tag`, each with a mark and a world fault (`node tools/suite.js world-faults --mod qualia`). They need `-Dqualia.test=true`, which also loads four test qualia and two effects from the folder `qualia_test/` in the jar; no other world ever sees those.
 - `node tools/suite.js server --bare` boots NeoForge with Heddle and Qualia alone (no KubeJS, Jade, or EMI), confirming optional compat packages never load when absent and client mixins never apply server-side.
 - In-game inspection commands: `/qualia` (inspect/set/test carry and recipes), `/qualia look` (list active look files, inspect entity/recipe look status, toggle client debug diagnostics), and `/qualia probe`.
 - Client hard off-switch: setting `mixins = false` in `config/qualia-client.toml` disables all three Qualia client mixins before load on the next launch.
