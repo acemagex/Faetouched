@@ -211,6 +211,11 @@ test('every way a data file of ours names a sound', () => {
   for (const way of ways) assert.deepStrictEqual(say(find({ files: { 'data/bad/tone/a.json': way } }, ok)), ['sound event | bad:a | bad:x'], JSON.stringify(way));
 });
 
+test('a loader named the long way is read too', () => {
+  const plant = { files: block(PLAIN, { loader: { id: 'neoforge:obj', optional: true }, model: 'bad:models/thing.obj', textures: { particle: 'minecraft:block/stone' } }), has: BLOCK };
+  assert.deepStrictEqual(say(find(plant)), ['model in code | bad:thing | assets/bad/models/thing.obj']);
+});
+
 test('language files and sounds.json of all packs count together', () => {
   assert.deepStrictEqual(say(find({ files: thing(['text', 'gui.bad.a'], TEXT, ['text', 'gui.bad.b'], TEXT) }, lang({ 'gui.bad.a': 'A' }), lang({ 'gui.bad.b': 'B' }))), []);
   const two = PLANTS['sound of an event'];

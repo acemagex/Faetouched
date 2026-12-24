@@ -258,7 +258,7 @@ function modelChecks(world, art, add) {
     const inline = (m, from) => { if (m && typeof m === 'object') check(from, id, item, from, m); };
     for (const m of chain) for (const v of values(m.json.textures)) if (typeof v === 'string' && !v.startsWith('#')) textureCheck(id, { texture: fullId(v), raw: v, holder: m });
     for (const c of [...values(j.children), j.base, ...values(j.perspectives)]) inline(c, loader.id);
-    if (/^(neoforge|forge):obj$/.test(j.loader) && j.model) {
+    if (/^(neoforge|forge):obj$/.test(j.loader.id || j.loader) && j.model) {
       const obj = fullId(j.model);
       const path = obj && `assets/${obj.replace(':', '/')}`;
       if (!path || !world.has(path)) { add({ kind: 'model in code', id, missing: path || String(j.model), by: loader.id }); return; }
