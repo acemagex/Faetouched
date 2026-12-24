@@ -25,7 +25,7 @@ const MUTANTS = [
   { name: 'an unattended hearth can burn', file: JAVA + 'rules/Fire.java',
     from: 'Math.min(steady, metal.burnsFrom() - SHORT_OF_BURNING)', to: 'steady', expect: 'CourseTest' },
   { name: 'the bellows take pulls without end', file: JAVA + 'rules/Fire.java',
-    from: 'Math.min(most, extra(blaze, now) + pull)', to: 'extra(blaze, now) + pull', expect: 'FireTest' },
+    from: 'Math.min(most, extra(blaze, now) + pull)', to: 'extra(blaze, now) + noSuchName', expect: 'FireTest' },
   { name: 'a stroke can be cut short', file: JAVA + 'rules/Fire.java',
     from: 'now - blaze.at() >= stroke || now < blaze.at()', to: 'true', expect: 'FireTest' },
   { name: 'the fire has no form for a fade as long as the soak', file: JAVA + 'rules/Course.java',

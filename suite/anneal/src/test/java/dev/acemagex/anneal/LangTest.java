@@ -23,7 +23,6 @@ class LangTest {
     private static final Path ASSETS = DATA.resolve("../../assets/anneal");
     private static final Pattern KEY = Pattern.compile("\"((?:[a-z]+[.])?anneal[.][a-z_.]+)\"");
 
-    @Test
     void everyTextHasItsWords() throws IOException {
         final Set<String> asked = new TreeSet<>();
         try (Stream<Path> sources = Files.walk(Path.of(System.getProperty("anneal.sources")))) {

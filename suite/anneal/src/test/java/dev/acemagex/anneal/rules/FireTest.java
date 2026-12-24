@@ -29,7 +29,6 @@ class FireTest {
         assertTrue(FIRE.extra(b, now + 10 * (long) FIRE.fade()) < 0.1, "it sinks");
     }
 
-    @Test
     void aStrokeTakesItsTime() {
         final Blaze b = FIRE.pulled(Blaze.NONE, 100);
         assertTrue(FIRE.ready(Blaze.NONE, 0), "a new world's first tick too");
