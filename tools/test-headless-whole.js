@@ -269,14 +269,16 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     assert.deepStrictEqual(fs.readdirSync(path.join(e.scratch, 'slots', 'queue')), []);
   });
 
-  await test('a run inside a turn works in the turn\'s slots, two at most in two bare ones, and queues once the turn is over', async () => {
+  await test('a run inside a turn works in the turn\'s slots, three at most in three bare ones, and queues once the turn is over', async () => {
     const e = setUp();
     const t = await whole(e, 'measure');
     const inner = Object.assign({}, e, { deps: Object.assign({}, e.deps, { env: { [s.WHOLE_ENV]: t.id } }) });
     const a = await run(inner, 'bare');
     const b = await run(inner, 'bare');
-    assert.deepStrictEqual([a.slot, b.slot], ['bare', 'bare-2']);
+    const c = await run(inner, 'bare');
+    assert.deepStrictEqual([a.slot, b.slot, c.slot], ['bare', 'bare-2', 'bare-3']);
     await assert.rejects(run(inner, 'bare', { wait: undefined, noWait: true }), /every bare slot of this whole turn is in use/);
+    c.release();
     a.update({ serverPid: 7001 });
     const l = locksIn(e.scratch).find((x) => x.slot === 'bare');
     assert.deepStrictEqual([l.whole, l.serverPid, l.started, l.reserveGb], [t.id, 7001, t.since, 2.75]);
@@ -429,7 +431,7 @@ cp.spawnSync = (cmd, args, o) => {
     once(c.text, /WHOLE COMPUTER HELD since .* for up to 1 min: a test/g);
     once(c.text, /WHOLE COMPUTER LET GO after .* its command ended \(exit code 7\)/g);
     assert.match(c.text, /OLDER COPIES BUILD UNDER whole/);
-    assert.match(c.text, /HELD[^]*SLOTS 8 build args -Dfaetouched\.build=build-1[^]*LET GO/);
+    assert.match(c.text, /HELD[^]*SLOTS 9 build args -Dfaetouched\.build=build-1[^]*LET GO/);
     assert.deepStrictEqual(locksIn(scratch), []);
     const bad = start(scratch, ['--what', 'x', '--minutes', '1', '--', 'no-such-program-here']);
     assert.strictEqual(await bad.done, 2);
@@ -463,7 +465,7 @@ cp.spawnSync = (cmd, args, o) => {
     await until('it holds', () => /HELD/.test(dead.text));
     dead.kill('SIGKILL');
     await dead.done;
-    assert.strictEqual(locksIn(scratch).length, 8, 'nothing cleaned up after it');
+    assert.strictEqual(locksIn(scratch).length, s.ALL_SLOTS.length, 'nothing cleaned up after it');
     const log = path.join(scratch, 'slots', 'turns.txt');
     const code = `const fs=require('fs');fs.appendFileSync(process.argv[1],'in ');setTimeout(()=>fs.appendFileSync(process.argv[1],'out '),300)`;
     const three = [1, 2, 3].map((n) => start(scratch, ['--what', `taker ${n}`, '--minutes', '1', '--', process.execPath, '-e', code, log]));
