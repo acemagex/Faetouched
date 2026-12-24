@@ -3,7 +3,7 @@ title: "Lode Data Formats: Veins & Dowsing Rods"
 summary: "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/lode/schemas/vein.schema.json
   - suite/lode/schemas/rod.schema.json
@@ -93,7 +93,7 @@ generator's numbers, the time per chunk among them.
 
 The item `lode:dowsing_rod` carries the data component `lode:attunement`, the ID of one of these files; the rod turns
 toward the nearest vein, measured across (column to column, depth not counted), of the vein files the file lists
-(suite/lode/README.md, "The dowsing rod"). A second ore is one
+([architecture](architecture.md), "Dowsing Rod"). A second ore is one
 more file, and a recipe or command giving a rod with that component: `/lode rod <file>` gives one to an operator.
 
 <!-- schema: lode_rod -->

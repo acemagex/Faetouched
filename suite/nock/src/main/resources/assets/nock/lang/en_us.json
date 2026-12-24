@@ -54,7 +54,7 @@
   "nock.word.arrow.settled": "True",
   "nock.word.arrow.nearer": "Nearer",
   "nock.word.arrow.further": "Further out",
-  "nock.word.arrow.few": "%s, %s taps left",
+  "nock.word.arrow.few": "%s, taps left: %s",
   "nock.subtitle.arrow_tap": "Arrow is tapped",
   "nock.subtitle.arrow_settles": "Arrow part settles",
   "nock.subtitle.arrow_breaks": "Arrow breaks",

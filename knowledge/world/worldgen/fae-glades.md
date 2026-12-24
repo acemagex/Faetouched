@@ -3,7 +3,7 @@ title: Fae Glades & Wandering Side Quests
 summary: Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 depends_on:
   - knowledge/world/worldgen/biomes-and-injectors.md
 relates_to:
@@ -48,7 +48,7 @@ relates_to:
 
 ## Recommended Rollout (4 Slices)
 
-1. **Biome & injector (S):** `fae_glade.json`, tags, noise, priority-1100 injector on 2–3 hosts (tests T1, T2, T7 + `/biomeshare`).
+1. **Biome & injector (S):** `fae_glade.json`, tags, noise, priority-1100 injector on 2–3 hosts (tests T1, T2, T7 + `/biome share`).
 2. **First character (S):** One preset + 3-quest line placed manually (tests T3, T4, T6, T8).
 3. **Seat script (M):** Roster of 3 characters with team-progress prioritization across multiple glades/teams.
 4. **Glade structure (M):** Structure Dev pieces + seat markers (test T5).

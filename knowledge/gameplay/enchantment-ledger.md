@@ -3,7 +3,7 @@ title: Enchantment Ledger
 summary: "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 date: 2026-12-22
 depends_on:
   - knowledge/gameplay/enchanting-and-mining.md
@@ -37,7 +37,7 @@ The pack has **112 enchantments**: 42 from the game and 70 from nine mods.
 |---|---|---|
 | **Any of it, in survival** | Knacks are the replacement, and a player can't get one: only a test item gives them | A way to earn knacks, not designed yet |
 | **Silk Touch** | 554 blocks drop themselves only to it, and 279 of those drop nothing otherwise, among them plain and stained glass, packed and blue ice, coral plants and the game's sculk blocks | Knack has no way to change what a block drops |
-| **Mending, Unbreaking** | Tools wear out for good, or are repaired on an anvil | Haft and Helm, an empty shell today |
+| **Mending, Unbreaking** | Tools wear out for good, or are repaired on an anvil | Haft and Helm: wear and mending are built, with three test tools |
 | **Armour and weapon bonuses** | Armour, swords and bows only get weaker | Haft and Helm; typed weapon damage |
 | **Trident and mace abilities** | A trident no longer returns or carries its thrower | Nothing is planned |
 

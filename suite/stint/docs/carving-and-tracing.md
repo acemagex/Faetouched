@@ -57,7 +57,7 @@ The block has no item of its own while it is whole. A mod decides which item sta
 
 ### Visual Guides & No-Warning Ruin
 
-- **Inner guide (`x-ray` default):** The target shape inside the wood renders through solid wood as a single nearest-skin layer at half alpha (`0.5`), drawn **on top of** the chipping outline so overlap stays crisp. `tint` mode remains available as a fallback client setting for shader testing.
+- **Inner guide (`x-ray` default):** The target shape inside the wood renders through solid wood as a single nearest-skin layer at a quarter strength (Heddle's client setting `carving.xray_alpha`, default `0.25`), drawn **on top of** the chipping outline so overlap stays crisp. `tint` mode remains available as a fallback client setting for shader testing.
 - **Chipping outline:** Drawn see-through (`outline_through`) underneath the inner guide. Players can switch between three modes via client setting `chip_outline` or `/heddle look outline cube|cells|both` (outer cube box, every cell box, or both).
 - **No warning on guide cells:** Guide cells inside a chip outline have **no distinct warning colour** (no red highlight). Players must read the inner guide and chip carefully.
 - **Instant ruin & `remains`:** Chipping **any** guide cell ruins the workpiece immediately, failing the stint (`FAILED`). On failure, the sequence's `remains` block (added in `0.7.0`) gives fallback items (such as a broken staff item), runs any configured Heddle outcomes over them, and optionally consumes the target (`consume: true`).

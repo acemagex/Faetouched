@@ -3,7 +3,7 @@ title: "Heddle Client: Block Cues, HUD Row & Settings"
 summary: "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/**
 depends_on:
@@ -15,7 +15,7 @@ For mod authors. Heddle's client services live in `dev.acemagex.heddle.api.clien
 
 ## Cues on block faces
 
-A cue is a translucent coloured quad on one or more faces of a block, lifted 0.002 of a block off each face so it never fights the face for depth. Knack's timed strike draws its beat on the block looked at with one; Stint's vein beat will draw on every exposed face of a vein.
+A cue is a translucent coloured quad on one or more faces of a block, lifted 0.002 of a block off each face so it never fights the face for depth. Stint's beat draws on the face looked at with one, and its reveal tint on every open face of a stint's blocks.
 
 ```java
 CueHandle cue = HeddleClientApi.cues().show(new BlockCue(pos, new CueFaces.LookedAt(), CueColour.fixed(0x802255FF)));
@@ -90,8 +90,12 @@ static void registerClient(RegisterHeddleClientEvent e) {
 | `outline_through` | true | Since 0.12.0: whether outlines a mod asks to be seen through everything are drawn so; false draws every outline depth tested, hidden by what stands in front (for a shader pack that hides or garbles lines drawn through blocks). Read at once on a change to the file |
 | `carving.body_draw` | buffer | Since 0.13.0: how a body of cells is drawn: `buffer`, kept on the graphics card and redrawn only when it changes; `immediate`, every face sent each frame as the second drawing trial did (try it if a body looks wrong with a shader pack on) |
 | `carving.guide_mode` | xray | Since 0.13.0: how a body's guide (the staff inside the wood) shows: `xray`, drawn through the wood; `tint`, the wood's own colour warmed over it (kept as a fallback until the guide has been seen with shader packs on) |
-| `carving.xray_layer` | target | Since 0.13.0: `target` or `cull` (above, "Seen through") |
-| `carving.xray_alpha` | 0.5 | Since 0.13.0: the x-ray guide's strength, 0.1 to 1; 0.5 is half see-through |
+| `carving.xray_layer` | target | Since 0.13.0: `target` or `cull` ([seen through](client-outlines.md#seen-through-the-order-of-heddles-see-through-drawings-0130)) |
+| `carving.xray_alpha` | 0.25 | Since 0.13.0: the x-ray guide's strength, 0.1 to 1; 0.5 is half see-through (the default before 0.16.1) |
+| `carving.guide_wireframe` | true | Since 0.16.1: whether the x-ray guide's own edges are outlined too |
+| `carving.guide_wireframe_edges` | near | Since 0.16.2: `all` edges, or `near` (the default since 0.17.0): only those on the side facing the player |
+| `effects.photon_colour` | true | With Photon installed: colour a Photon effect a mod asks for in a colour; false plays its vanilla particles |
+| `effects.photon_beams` | true | With Photon installed: draw an effect between two points as a Photon beam; false draws a line of vanilla particles |
 | `carving.chip_outline` | cube | Since 0.13.0: a chip's outline: `cube` (one box round the chip's cube), `cells` (a box round every cell it takes) or `both` (the cube bright, its cells faint) |
 | `cue_draw` | shared | How cues are drawn (Drawing, above; since 0.7.2), and since 0.10.0 a scene's props and bodies too ([scenes.md](scenes-props-and-drawings.md); since 0.19.0 not its drawings, which are drawn at once whatever this says, except those that wait by [scenes.md](scenes-props-and-drawings.md)): `shared`, with the game's entities and block entities, so chests and mobs stay under a cue; `own`, at once, before them. Use `own` only if cues vanish under water or behind stained glass with a shader pack on: chests, other block entities and mobs then draw over a cue, even from behind the cued block. Any other word is corrected to `shared` |
 | `hud_offset` | -12 | GUI pixels from the crosshair down to the HUD row's top edge; negative puts the row's bottom edge that far above the crosshair; -200 to 200. The default puts the row above the crosshair (since 0.7.1; 0.7.0's 12 met vanilla's attack indicator, which, set to Crosshair, draws from 9 to 24 below the crosshair while it shows: the author's correction to choice A5 in the design, 2026-12-09) |

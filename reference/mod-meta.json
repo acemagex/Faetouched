@@ -8549,13 +8549,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.20.0",
+        "version":  "1.22.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.20.0.jar",
+        "file":  "faetouched_fixes-1.22.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",

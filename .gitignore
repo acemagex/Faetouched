@@ -81,6 +81,8 @@
 /visualizer/node_modules/
 /visualizer/dist/
 /visualizer/public/data/
+# What each save of its editors replaced, so that it can be taken back
+/visualizer/.saves/
 
 # --- Claude Code personal settings and session worktrees ---
 /.claude/settings.local.json

@@ -3,38 +3,50 @@
 //
 // Usage:
 //   node tools/verify.js              run all fast repository checks
-//   node tools/verify.js --changed    strictly verify git-changed docs & pack scripts
+//   node tools/verify.js --changed    strictly verify git-changed docs & pack scripts; the editor tests only when
+//                                     something they look at changed
 //   node tools/verify.js --ci         CI mode (clean clone, skips runtime-only links & local tsc if absent)
 //   node tools/verify.js --strict     strict doc budget enforcement (no baseline exemptions)
 //   node tools/verify.js --public     include public-repo readiness audit
 //   node tools/verify.js --json       JSON report
 //
+// The checks only read, so some run at the same time; the report keeps their order.
+//
 // Exit code: 0 if every required check passes, 1 otherwise.
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 
-function runNode(scriptRel, extraArgs = []) {
+// Checks at the same time. The PC may be short of memory while test servers run on it.
+const AT_ONCE = 4;
+const AT_ONCE_SHORT = 2;
+const SHORT_GB = 3;
+// The longest ones, which start first so that none of them is left to run alone at the end.
+const LONG = ['editor-tests', 'repo-hygiene'];
+
+async function runNode(scriptRel, extraArgs = []) {
   const abs = path.join(ROOT, scriptRel);
   if (!fs.existsSync(abs)) {
     return { skipped: true, code: 0, ms: 0, out: `${scriptRel} not found (skipped)` };
   }
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [abs, ...extraArgs], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 1 << 25,
+  // Without its optional locks, a git of one check can't get in the way of another's.
+  const child = spawn(process.execPath, [abs, ...extraArgs], { cwd: ROOT, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const said = ['', ''];
+  [child.stdout, child.stderr].forEach((s, i) => s.setEncoding('utf8').on('data', (d) => (said[i] += d)));
+  const code = await new Promise((resolve) => {
+    child.on('error', (e) => { said[1] += e.message; resolve(1); });
+    child.on('close', (c) => resolve(c ?? 1)); // null: ended by a signal
   });
-  const ms = Date.now() - t0;
-  const out = ((r.stdout || '') + (r.stderr || '')).trim();
-  return { skipped: false, code: r.status ?? 1, ms, out };
+  return { skipped: false, code, ms: Date.now() - t0, out: said.join('').trim() };
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2);
   const changed = args.includes('--changed');
   const ci = args.includes('--ci') || process.env.CI === 'true';
@@ -101,6 +113,11 @@ function main() {
       args: hasTsc ? [] : ['--no-tsc'],
     },
     {
+      name: 'editor-tests',
+      script: 'tools/test-editors.js',
+      args: [...(changed && !ci ? ['--changed'] : [])],
+    },
+    {
       name: 'agents-rules',
       script: 'tools/agents-rules.js',
       args: ['--check'],
@@ -113,15 +130,25 @@ function main() {
   const results = [];
   let allOk = true;
 
+  const atOnce = os.freemem() / 2 ** 30 < SHORT_GB ? AT_ONCE_SHORT : AT_ONCE;
+  const waiting = [...steps].sort((a, b) => LONG.includes(b.name) - LONG.includes(a.name));
+  const ran = new Map(steps.map((s) => [s, Promise.withResolvers()]));
+  for (let i = 0; i < atOnce; i++) {
+    (async () => {
+      for (let s; (s = waiting.shift());) ran.get(s).resolve(await runNode(s.script, s.args));
+    })();
+  }
+
   for (const s of steps) {
-    const r = runNode(s.script, s.args);
+    const r = await ran.get(s).promise;
     const ok = r.code === 0;
     if (!ok) allOk = false;
     results.push({ name: s.name, ok, skipped: r.skipped, ms: r.ms, output: r.out });
     if (!json) {
-      const badge = r.skipped ? 'SKIP' : ok ? 'PASS' : 'FAIL';
+      const badge = r.skipped || r.out.startsWith('NOT NEEDED') ? 'SKIP' : ok ? 'PASS' : 'FAIL';
       console.log(`[${badge}] ${s.name.padEnd(15)} (${r.ms} ms)`);
       if (s.warns && ok && r.out.includes('WARNING')) console.log(r.out.replace(/^/gm, '       '));
+      if (ok && r.out.includes('NOT RUN,')) console.log(`       ${r.out}`);
       if (!ok && r.out) {
         const lines = r.out.split(/\r?\n/);
         for (const l of lines.slice(0, 25)) console.error(`       ${l}`);
@@ -130,10 +157,11 @@ function main() {
     }
   }
 
+  const notNeeded = results.filter((r) => r.output.startsWith('NOT NEEDED')).map((r) => r.name);
   if (json) {
     console.log(JSON.stringify({ ok: allOk, results }, null, 2));
   } else {
-    console.log(`\nverify: ${results.filter((r) => r.ok).length}/${results.length} checks passed${allOk ? ' — ALL OK' : ' — FAILED'}`);
+    console.log(`\nverify: ${results.filter((r) => r.ok).length}/${results.length} checks passed${notNeeded.length ? ` (${notNeeded.join(', ')} not needed)` : ''}${allOk ? ' — ALL OK' : ' — FAILED'}`);
   }
   process.exit(allOk ? 0 : 1);
 }

@@ -1,16 +1,26 @@
 ---
 title: "Pollard Documentation"
-summary: "Standalone technical documentation for Pollard (0.0.1): an empty shell that loads and registers nothing yet."
+summary: "Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways."
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/pollard/gradle.properties
-  - suite/pollard/src/main/java/dev/acemagex/pollard/**
+  - suite/pollard/build.gradle
 ---
 
-# Pollard (`0.0.1`)
+# Pollard (`0.1.0`)
 
-Felling and trimming Dynamic Trees by hand.
+Felling Dynamic Trees by hand for NeoForge 1.21.1 (`pollard`, `dev.acemagex.pollard`, MIT).
 
-The mod is an empty shell: it requires Heddle `>= 0.20.0`, loads on both sides and registers nothing.
+Built: the rules, a target kind, an outcome and a command. Not built: the notch, the back cut and the wedges, and any drawing of the lean. Nothing in the world starts a felling yet, so it is held out of the pack (`notInstalled` in `tools/suite.js`).
+
+Requires Heddle `>= 0.24` and Dynamic Trees `>= 1.7.2`.
+
+## Documentation Map
+
+| Doc | Kind | Scope |
+|---|---|---|
+| [tree-and-fall.md](tree-and-fall.md) | spec | The lean, the target kind, the outcome, which branches break, the wood, commands, tests |
+
+The design is [Felling by the Lean](../../../knowledge/gameplay/professions/felling-by-the-lean.md).
