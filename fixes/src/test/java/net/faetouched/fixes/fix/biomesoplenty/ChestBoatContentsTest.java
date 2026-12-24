@@ -17,8 +17,8 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Reads the real boat: alone it never saves its contents, with the mixin it does in both directions. The loss itself
- * needs a game: the fault mod's {@code chest_boat} (fixes/docs/item-losses.md).
+ * Reads the real boat: alone it never saves its contents, and the mixin names it and adds the missing calls. That they
+ * are applied, and the loss itself, need a game: the fault mod's {@code chest_boat} (fixes/docs/item-losses.md).
  */
 class ChestBoatContentsTest {
 
@@ -31,13 +31,17 @@ class ChestBoatContentsTest {
     private static final Map<String, String> CALLS = Map.of("addAdditionalSaveData", "addChestVehicleSaveData",
             "readAdditionalSaveData", "readChestVehicleSaveData");
 
-    /** When this fails, Biomes O' Plenty saves the contents itself: retire the fix, or they are handled twice. */
+    /** Everything the boat does in them, which is about its wood. */
+    private static final Map<String, List<String>> ONLY_THE_WOOD = Map.of(
+            "addAdditionalSaveData", List.of("getModel", "getName", "putString"),
+            "readAdditionalSaveData", List.of("contains", "getString", "byName", "ordinal", "valueOf", "set"));
+
+    /** When this fails, look whether Biomes O' Plenty saves the contents itself; then retire the fix. */
     @Test
     void theBoatAloneForgetsItsContents() throws IOException {
         assertEquals(VANILLA, read(BOAT).superName);
-        for (Map.Entry<String, String> call : CALLS.entrySet()) {
-            List<String> made = calls(method(read(BOAT), call.getKey()));
-            assertTrue(!made.contains(call.getValue()) && !made.contains(call.getKey()), call.getKey() + " calls " + made);
+        for (Map.Entry<String, List<String>> only : ONLY_THE_WOOD.entrySet()) {
+            assertEquals(only.getValue(), calls(method(read(BOAT), only.getKey())), only.getKey());
         }
     }
 
@@ -48,6 +52,14 @@ class ChestBoatContentsTest {
         }
         assertTrue(calls(method(read(HELPER), "save")).contains("addChestVehicleSaveData"));
         assertTrue(calls(method(read(HELPER), "load")).contains("readChestVehicleSaveData"));
+    }
+
+    /** Mixin only logs a target that does not exist, and the fix would still say that it is armed. */
+    @Test
+    void theMixinIsForThisBoat() throws IOException {
+        AnnotationNode mixin = read(MIXIN).invisibleAnnotations.stream()
+                .filter(annotation -> annotation.desc.endsWith("/Mixin;")).findFirst().orElseThrow();
+        assertEquals(List.of(BOAT.replace('/', '.')), value(mixin, "targets"));
     }
 
     @Test

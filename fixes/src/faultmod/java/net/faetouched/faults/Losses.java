@@ -6,12 +6,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,28 +52,44 @@ final class Losses {
         chest.setItem(0, new ItemStack(Items.DIAMOND, 64));
         chest.setItem(26, new ItemStack(Items.NETHERITE_PICKAXE));
         world.addFreshEntity(boat);
-        int before = count(chest);
+        int before = kept(chest, chest);
 
         CompoundTag saved = new CompoundTag();
         boat.save(saved);
         Entity loaded = EntityType.create(saved, world).orElseThrow();
-        report("chest_boat reloaded", before, count((Container) loaded));
+        report("chest_boat reloaded", before, kept(chest, (Container) loaded));
+
+        Entity unopened = type.create(world);
+        ((ContainerEntity) unopened).setLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
+        ((ContainerEntity) unopened).setLootTableSeed(7);
+        CompoundTag savedUnopened = new CompoundTag();
+        unopened.save(savedUnopened);
+        ContainerEntity again = (ContainerEntity) EntityType.create(savedUnopened, world).orElseThrow();
+        report("chest_boat with a loot table, reloaded", 1,
+                again.getLootTable() == BuiltInLootTables.SIMPLE_DUNGEON && again.getLootTableSeed() == 7 ? 1 : 0);
 
         ServerLevel nether = server.getLevel(Level.NETHER);
+        SimpleContainer sent = new SimpleContainer(chest.getContainerSize());
+        for (int slot = 0; slot < sent.getContainerSize(); slot++) {
+            sent.setItem(slot, chest.getItem(slot).copy());
+        }
         Entity there = boat.changeDimension(new DimensionTransition(nether, boat, DimensionTransition.DO_NOTHING));
-        report("chest_boat through a portal", before, count((Container) there));
+        report("chest_boat through a portal", before, kept(sent, (Container) there));
     }
 
-    private static int count(Container container) {
+    /** How many items lie in {@code after} in the slot they had, unchanged. */
+    private static int kept(Container before, Container after) {
         int items = 0;
-        for (int slot = 0; slot < container.getContainerSize(); slot++) {
-            items += container.getItem(slot).getCount();
+        for (int slot = 0; slot < before.getContainerSize(); slot++) {
+            if (ItemStack.matches(before.getItem(slot), after.getItem(slot))) {
+                items += after.getItem(slot).getCount();
+            }
         }
         return items;
     }
 
     static void report(String what, int before, int after) {
-        LOG.info("LOSS {}: {} items before, {} after: {}", what, before, after, before == after ? "KEPT" : "LOST");
+        LOG.info("LOSS {}: {} items before, {} after: {}", what, before, after, before > 0 && before == after ? "KEPT" : "LOST");
     }
 
     private Losses() {
