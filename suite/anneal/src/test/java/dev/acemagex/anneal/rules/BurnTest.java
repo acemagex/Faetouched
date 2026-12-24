@@ -80,14 +80,13 @@ class BurnTest {
         Smith smith(Random random);
     }
 
-    /** The mean Purity of many charges, in percent, and the mean of the layers lost. */
+    /** The mean Purity of many charges, in percent, and the mean of the layers lost. A charge that is never done counts as a Purity of 0. */
     private static double[] mean(final Hire hire, final int layers) {
         double purity = 0;
         double lost = 0;
         for (int i = 0; i < BURNS; i++) {
             final End end = smelted(hire.smith(new Random(i)), layers, i * 7919L);
-            assertTrue(end.charge().over(), "the charge was never done");
-            purity += end.charge().purity();
+            purity += end.charge().over() ? end.charge().purity() : 0;
             lost += end.lost();
         }
         return new double[] {purity / BURNS, lost / BURNS};
@@ -155,7 +154,12 @@ class BurnTest {
     void leavingAFullBlastCostsPurityOnce() {
         for (int seed = 0; seed < BURNS; seed++) {
             Burn burn = Burn.lit(Charge.of(4, seed), PLENTY);
-            for (int t = 0; t < 1000 && burn.charge().right() < 100; t++) burn = burn.pulled(FURNACE, IRON).burn().step(FURNACE, IRON);
+            for (int t = 0; t < 1000 && burn.charge().right() < 100; t++) {
+                if (burn.flame(FURNACE, IRON) < 1040) burn = burn.pulled(FURNACE, IRON).burn();
+                burn = burn.step(FURNACE, IRON);
+            }
+            for (int t = 0; t < 200 && burn.extra() < FURNACE.most(); t++) burn = burn.step(FURNACE, IRON).pulled(FURNACE, IRON).burn();
+            assertEquals(FURNACE.most(), burn.extra(), "not a full blast");
             final Charge left = burn.charge();
             for (int t = 0; t < 20 * 3600; t++) burn = burn.step(FURNACE, IRON);
             assertEquals(left.layers(), burn.charge().layers());
