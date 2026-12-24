@@ -19,6 +19,7 @@
 
 ## Gameplay & Systems (v2)
 
+- [Drawn in Front: What the Ring Needs From Heddle](knowledge/gameplay/diegetic-ui/draw-in-front.md): Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does.
 - [Helve's Fan and One-Player Surfaces](knowledge/gameplay/diegetic-ui/fan.md): A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.
 - [The Garden's Fans and Seed Sockets](knowledge/gameplay/diegetic-ui/garden-fan.md): What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold.
 - [Helve: The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.

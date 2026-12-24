@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 105,
+  "count": 106,
   "entries": [
+    {
+      "id": "draw-in-front",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Drawn in Front: What the Ring Needs From Heddle",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/draw-in-front.md",
+      "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does."
+    },
     {
       "id": "enchanting-and-mining",
       "category": "gameplay",
