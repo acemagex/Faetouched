@@ -32,7 +32,7 @@ TEST_WORLD_TESTS['M7'] = {
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3776
     var SPRINT = Number(LeshyPaces.sprint.blocksPerTick)
-    var version = String(Java.loadClass('net.neoforged.fml.ModList').get().getModContainerById('cantrip').get().getModInfo().getVersion())
+    var version = String(Platform.getInfo('cantrip').version)
     var knows = Number(version.split('.')[0]) > 0 || Number(version.split('.')[1]) >= 6 // its rule words came with 0.6.0
 
     function check(name, fn, describe) {
