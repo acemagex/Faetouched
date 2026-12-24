@@ -1,5 +1,6 @@
 package dev.acemagex.heddle.api.client;
 
+import dev.acemagex.heddle.api.Drawing;
 import dev.acemagex.heddle.api.Scene;
 import dev.acemagex.heddle.api.TargetIdentity;
 import java.util.Optional;
@@ -31,4 +32,10 @@ public interface Scenes {
     void removeAll(ResourceLocation id);
 
     Optional<SceneHandle> get(ResourceLocation id, TargetIdentity target);
+
+    /**
+     * How much room a text takes with this player's font and language: how far under it and beside it the next thing can go. It
+     * changes with the language and the resource packs, so ask again rather than keep it. Since 0.25.0.
+     */
+    TextSize size(Drawing.Text text);
 }

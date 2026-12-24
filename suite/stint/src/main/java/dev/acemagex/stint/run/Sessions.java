@@ -237,7 +237,8 @@ public final class Sessions {
      * Stint's touch guard. At a member of a block record (any state): a game break by a player is refused unless the
      * player is in creative (the author's C20: "A player in creative mode may break a vein block by hand."), an
      * explosion is refused, and a suite break other than Stint's own harvest is refused; a workpiece whose stint was reset
-     * is open to all three, and one nobody is at to a player (0.14.0). At a held record's member,
+     * is open to all three, and one nobody is at to a player (0.14.0); a station ({@link Engine#station}) is open to the
+     * player at it, and to any player once nobody is (0.14.0). At a held record's member,
      * another player's interaction is refused. Everything else passes (a zone is watched, not defended).
      */
     public Verdict guard(final TouchQuery q) {
@@ -263,6 +264,12 @@ public final class Sessions {
             }
             // ... and one in work gives itself back as it stands, so a player may break it once nobody is at it, or lift it
             if (player.isPresent() && q.asker().equals(GameCauses.BREAK) && engine.mayBreakPiece(r.get(), q.level(), q.pos())) {
+                engine.recheckAt(q.level(), q.pos());
+                return Verdict.yes();
+            }
+            // ... and a station is broken by hand by whoever is at it, or by anyone once nobody is; what was laid in lies there
+            final boolean free = player.isPresent() && (holders(r.get()).isEmpty() || holds(player.get(), r.get()));
+            if (free && q.asker().equals(GameCauses.BREAK) && engine.station(r.get()) && !dev.acemagex.stint.work.Workpiece.is(q.level().getBlockState(q.pos()))) {
                 engine.recheckAt(q.level(), q.pos());
                 return Verdict.yes();
             }

@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "frame": "cantrip_made:stave",
+  "wood": "cantrip_made:cherry",
+  "faces": [
+    {
+      "glyph": "cantrip_made:fork",
+      "gem": {
+        "id": "minecraft:prismarine_crystals",
+        "count": 1,
+        "components": {
+          "cantrip:cut_gem": {
+            "format": 1,
+            "spell": "cantrip_made:lance"
+          }
+        }
+      }
+    },
+    {},
+    {},
+    {}
+  ]
+}

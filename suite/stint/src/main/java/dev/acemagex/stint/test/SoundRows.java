@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
-/** Stint 0.17.0's server rows: one flaw found by ear and struck ({@code stint:test/sound}), on {@link VeinRows}' vein. Internal: test only. */
+/** Stint 0.18.0's server rows: one flaw found by ear and struck ({@code stint:test/sound}), on {@link VeinRows}' vein. Internal: test only. */
 final class SoundRows {
 
     private SoundRows() {

@@ -3,7 +3,7 @@ title: "Qualia Effects: File Format & Attribute Modifiers"
 summary: "Schema-validated JSON format for Qualia effect files and curve/formula attribute modifiers on entities and items."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/qualia/schemas/effect.schema.json
 depends_on:
@@ -13,7 +13,7 @@ depends_on:
 
 For a pack maker. Since 0.5.0 a quale can *do* something to the entities and items that carry it. An **effect file** says what: attribute modifiers whose amount follows the value (health, damage, armour, size, any attribute a mod registers), mob effects that hold while the value passes a test, and particles every nearby player sees. Qualia keeps them true by itself whenever a value or a rule can change.
 
-Nothing here changes how a mob or an item *looks* beyond what the game already draws from an attribute (a bigger mob from `generic.scale`), a mob effect (a glow, a swirl) or a particle: tints, overlays and the like come in a later version.
+Nothing here changes how a mob or an item *looks* beyond what the game already draws from an attribute (a bigger mob from `generic.scale`), a mob effect (a glow, a swirl) or a particle: tints, overlays and the like are the work of look files ([tints](look-tints.md)).
 
 ## The file
 
@@ -81,7 +81,7 @@ An attribute entry may give `number`, any Heddle quantity, **instead of** `throu
 - **Anything else a formula reads is sampled only at those moments.** A damage bonus that is high at night does *not* make a zombie stronger at night: it keeps the bonus its spawn time gave until one of its qualia changes or its chunk reloads. For a value that follows the world, have a script write a quale on a schedule (the write brings the amounts up to date), or call `Qualia.refreshEffects(entity)`.
 - **No refresh interval.** A later version may add a `refresh` key; until then it is refused as an unknown key, so a file written for that version fails loudly.
 - **On an item, a `number` entry's modifier is given whenever the entry applies, even at amount 0** (a `through` entry's is not). Which modifiers a stack names must depend only on the stack, since the game takes a stack's modifiers off by asking it for them again. In 0.5.0 a client left `number` entries out of the item tooltip. Since 0.6.0 a client reads the formula with its own registries and computes it with the level its player stands in, for the tooltip only; since 0.9.0 it does so **only when every type in the formula answers on a client**. A formula that names a server-only type adds no modifier on the client, so the tooltip shows no bonus line for it (until Heddle has a service that asks the server), while the server still applies the real bonus; Qualia logs once per file saying so, and `/qualia effect list` and `/qualia effect check` report whether each item file's formula answers on a client.
-- **Which types answer on a client** (every rule type is server-only by default): Qualia's `qualia:quale` and `qualia:quale_is` (its three outcomes never run on a client), and Heddle's client-safe built-ins — constants and bare numbers, `sum`, `product`, `clamp`, `curve`, `score`, `min`, `max`, `difference`, `quotient`, `round`, `if` (as a quantity), `all`, `any`, `not`, `compare`, `fluid_is`, `health`, `time_of_day`, `moon_phase`, and `light` with `"kind": "sky"` or `"block"`. Server-only types include `light` with `"kind": "combined"` or no `kind`, `random`, `chance`, `predicate`, `loot_number`, and every script-registered type ([Heddle's rules](../../heddle/docs/rules-writing.md#unknown-types-and-late-binding)).
+- **Which types answer on a client** (every rule type is server-only by default): Qualia's `qualia:quale` and `qualia:quale_is` (its three outcomes never run on a client), and Heddle's client-safe built-ins — constants and bare numbers, `sum`, `product`, `clamp`, `curve`, `score`, `min`, `max`, `difference`, `quotient`, `round`, `if` (as a quantity), `all`, `any`, `not`, `compare`, `fluid_is`, `item_is`, `tool_can`, `health`, `time_of_day`, `moon_phase`, and `light` with `"kind": "sky"` or `"block"`. Server-only types include `light` with `"kind": "combined"` or no `kind`, `random`, `chance`, `predicate`, `loot_number`, and every script-registered type ([Heddle's rules](../../heddle/docs/rules-custom-types.md#unknown-types-and-late-binding)).
 - **The overworld limit.** The server evaluates an item file's `number` with the overworld and the client with the player's own level, so a formula reading `time_of_day` or `moon_phase` can disagree in the Nether and the End.
 - **Zero bonuses stay off the tooltip.** A client also leaves every Qualia item modifier at exactly 0 out of the tooltip, so NeoForge's merged base line (Apothic Attributes) stays green until there is a real bonus; the server still gives and takes off the zero modifier.
 

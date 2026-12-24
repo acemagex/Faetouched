@@ -108,7 +108,7 @@ public final class VeinTest {
         return st.isPresent() && i >= 0 && i < st.get().ideals().size() ? st.get().ideals().get(i) : null;
     }
 
-    /** 0.17.0: a sound step's hidden flaw, or null. */
+    /** 0.18.0: a sound step's hidden flaw, or null. */
     public static Anchor.Face flaw(final String key, final String step) {
         final CompoundTag t = state(key, step);
         return t == null ? null : new dev.acemagex.stint.step.SoundStep().state().codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, t).result().flatMap(dev.acemagex.stint.step.SoundStep.State::flaw).orElse(null);

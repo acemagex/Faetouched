@@ -224,7 +224,7 @@ public final class Stint {
         // 0.8.0: the veins' new order: a web over the whole vein to trace, and the spikes struck in by hand
         e.tracePath(dev.acemagex.stint.step.WebSource.ID, dev.acemagex.stint.step.WebSource.INSTANCE);
         e.stepType(dev.acemagex.stint.step.HammerStep.ID, new dev.acemagex.stint.step.HammerStep());
-        // 0.17.0: one hidden flaw found by ear, and one blow
+        // 0.18.0: one hidden flaw found by ear, and one blow
         e.stepType(dev.acemagex.stint.step.SoundStep.ID, new dev.acemagex.stint.step.SoundStep());
         // 0.11.0: a line cut by clicks
         e.stepType(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(REGISTRY::path));

@@ -130,7 +130,7 @@ public final class StintData {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a \"finish\", which is for a target made of blocks, not " + t.spec().kind());
                 continue;
             }
-            // 0.17.0: a flaw is hidden in blocks: a zone or an entity has no face to sound, and the step would never end
+            // 0.18.0: a flaw is hidden in blocks: a zone or an entity has no face to sound, and the step would never end
             if (s.steps().stream().anyMatch(d -> d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID)) && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))
                     || t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a stint:sound step, which is for a target made of blocks, not " + t.spec().kind());

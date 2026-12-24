@@ -86,7 +86,7 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
 
     @Override
     public void forgotten(final ClientStepQuery q) {
-        // 0.17.0: told of every step of the record: one that is not the step drawn here ends nothing
+        // 0.18.0: told of every step of the record: one that is not the step drawn here ends nothing
         final Open o = open.get(q.record().identity().asKey());
         if (o == null || !o.step.id().equals(q.step().id())) return;
         open.remove(q.record().identity().asKey());

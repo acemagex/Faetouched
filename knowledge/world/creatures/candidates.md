@@ -3,7 +3,7 @@ title: Custom Creature Candidates
 summary: Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 depends_on:
   - knowledge/world/folklore/index.md
   - knowledge/world/creatures/custom-mob-engineering.md
@@ -55,7 +55,7 @@ The main cast keeps original titles while drawing traits, requests, and taboos f
 | Talking NPC (Merchant, nobles, helpers) | Easy NPC preset + skin (`config/easy_npc/skin/`) | **S** + skin |
 | Ambient / neutral creature | EntityJS + borrowed vanilla/mod goals | **M** + art |
 | Hostile with signature mechanic (kappa bow, nuggle stall) | EntityJS + flagged script goals | **M–L** + art |
-| Boss | EntityJS + Tendon IK (+ future Instinct); Java mod only if needed | **L** + art |
+| Boss | EntityJS + Tendon IK + Instinct; Java mod only if needed | **L** + art |
 | Spirit of place (watches wheel/mine/tree) | Event-driven KubeJS block/entity hooks (often entity-less) | **S–M** |
 | Timed/conditional event (procession, night visit) | Scheduled KubeJS + existing/custom mobs | **M** |
 

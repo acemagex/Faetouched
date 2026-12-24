@@ -1,6 +1,6 @@
 ---
 title: "Stint Documentation"
-summary: "Canonical standalone technical documentation for Stint (0.17.0), the library for in-world physical crafting and gathering stints."
+summary: "Canonical standalone technical documentation for Stint (0.18.0), the library for in-world physical crafting and gathering stints."
 kind: router
 status: active
 updated: 2026-12-20
@@ -9,7 +9,7 @@ covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 ---
 
-# Stint (`0.17.0`)
+# Stint (`0.18.0`)
 
 Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"4"`, requires Heddle `>= 0.21.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
 

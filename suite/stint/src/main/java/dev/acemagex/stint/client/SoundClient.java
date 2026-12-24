@@ -26,7 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:sound}'s client half (0.17.0): for the holder alone, a volume to click on each open face near them, and a
+ * {@code stint:sound}'s client half (0.18.0): for the holder alone, a volume to click on each open face near them, and a
  * faint square on the cell aimed at, where a tap is judged and a blow would fall. It knows nothing of the flaw. Client only.
  */
 public final class SoundClient implements StepClient<SetProps.Place>, SceneListener {

@@ -1,0 +1,344 @@
+{
+  "about": "What the mod made of these cases: written by its own tests (gradlew :trellis:test -PtrellisRecord), played again in the browser's copy of the rules by node tools/test-editors.js. Models, stand-ins, colours and names.",
+  "cases": [
+    {
+      "name": "nothing drawn yet: the stand-ins",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 0,
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_2 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_2 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_3 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_3 stand-in withered a2cc47 ff624d"
+      ]
+    },
+    {
+      "name": "the four heads: spikes",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 5,
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/spike_2 stand-in 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/spike_2 stand-in withered 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/spike_3 stand-in 93cc47 4de4ff",
+        "trellis:trellis/plant/placeholder/spike_3 stand-in withered 93cc47 4de4ff"
+      ]
+    },
+    {
+      "name": "the four heads: caps",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 34,
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/cap_2 stand-in 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/cap_2 stand-in withered 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/cap_3 stand-in 9fcc47 4dff56",
+        "trellis:trellis/plant/placeholder/cap_3 stand-in withered 9fcc47 4dff56"
+      ]
+    },
+    {
+      "name": "the four heads: buds",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "",
+      "place": 7,
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/buds_2 stand-in 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/buds_2 stand-in withered 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/buds_3 stand-in 6ecc47 cb4dff",
+        "trellis:trellis/plant/placeholder/buds_3 stand-in withered 6ecc47 cb4dff"
+      ]
+    },
+    {
+      "name": "a plant the garden does not know",
+      "ask": "plant",
+      "id": "trellis_test:gone",
+      "model": "",
+      "place": -1,
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/buds_2 stand-in 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/buds_2 stand-in withered 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/buds_3 stand-in 808080 b0b0b0",
+        "trellis:trellis/plant/placeholder/buds_3 stand-in withered 808080 b0b0b0"
+      ]
+    },
+    {
+      "name": "every stage drawn, and the dry plant",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 0,
+      "has": [
+        "trellis_test:trellis/plant/dewcap_0",
+        "trellis_test:trellis/plant/dewcap_1",
+        "trellis_test:trellis/plant/dewcap_2",
+        "trellis_test:trellis/plant/dewcap_3",
+        "trellis_test:trellis/plant/dewcap_dry"
+      ],
+      "expect": [
+        "trellis_test:trellis/plant/dewcap_0 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_dry ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_1 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_dry ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_2 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_dry ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_3 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_dry ffffffff ffffffff"
+      ]
+    },
+    {
+      "name": "every stage drawn, and no dry plant",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 0,
+      "has": [
+        "trellis_test:trellis/plant/dewcap_0",
+        "trellis_test:trellis/plant/dewcap_1",
+        "trellis_test:trellis/plant/dewcap_2",
+        "trellis_test:trellis/plant/dewcap_3"
+      ],
+      "expect": [
+        "trellis_test:trellis/plant/dewcap_0 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_0 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_1 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_1 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_2 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_2 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_3 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_3 withered ffffffff ffffffff"
+      ]
+    },
+    {
+      "name": "two stages drawn",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 2,
+      "has": ["trellis_test:trellis/plant/dewcap_0","trellis_test:trellis/plant/dewcap_2","trellis_test:trellis/plant/dewcap_dry"],
+      "expect": [
+        "trellis_test:trellis/plant/dewcap_0 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_dry ffffffff ffffffff",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered 7ccc47 86ff4d",
+        "trellis_test:trellis/plant/dewcap_2 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_dry ffffffff ffffffff",
+        "trellis:trellis/plant/placeholder/cap_3 stand-in 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/cap_3 stand-in withered 7ccc47 86ff4d"
+      ]
+    },
+    {
+      "name": "only the dry plant drawn",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "dewcap",
+      "place": 2,
+      "has": ["trellis_test:trellis/plant/dewcap_dry"],
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/cap_2 stand-in 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/cap_2 stand-in withered 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/cap_3 stand-in 7ccc47 86ff4d",
+        "trellis:trellis/plant/placeholder/cap_3 stand-in withered 7ccc47 86ff4d"
+      ]
+    },
+    {
+      "name": "a model shared under another name",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "herbs/tall",
+      "place": 0,
+      "has": [
+        "trellis_test:trellis/plant/herbs/tall_0",
+        "trellis_test:trellis/plant/herbs/tall_1",
+        "trellis_test:trellis/plant/herbs/tall_2",
+        "trellis_test:trellis/plant/herbs/tall_3"
+      ],
+      "expect": [
+        "trellis_test:trellis/plant/herbs/tall_0 ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_0 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_1 ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_1 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_2 ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_2 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_3 ffffffff ffffffff",
+        "trellis_test:trellis/plant/herbs/tall_3 withered ffffffff ffffffff"
+      ]
+    },
+    {
+      "name": "a model of another pack",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "other:tall",
+      "place": 0,
+      "has": ["other:trellis/plant/tall_0","other:trellis/plant/tall_3"],
+      "expect": [
+        "other:trellis/plant/tall_0 ffffffff ffffffff",
+        "other:trellis/plant/tall_0 withered ffffffff ffffffff",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_2 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_2 stand-in withered a2cc47 ff624d",
+        "other:trellis/plant/tall_3 ffffffff ffffffff",
+        "other:trellis/plant/tall_3 withered ffffffff ffffffff"
+      ]
+    },
+    {
+      "name": "a file that names no model is drawn by its own name",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "",
+      "place": 0,
+      "has": [
+        "trellis_test:trellis/plant/dewcap_0",
+        "trellis_test:trellis/plant/dewcap_1",
+        "trellis_test:trellis/plant/dewcap_2",
+        "trellis_test:trellis/plant/dewcap_3"
+      ],
+      "expect": [
+        "trellis_test:trellis/plant/dewcap_0 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_0 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_1 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_1 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_2 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_2 withered ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_3 ffffffff ffffffff",
+        "trellis_test:trellis/plant/dewcap_3 withered ffffffff ffffffff"
+      ]
+    },
+    {
+      "name": "a model name that is no path",
+      "ask": "plant",
+      "id": "trellis_test:dewcap",
+      "model": "Dew Cap",
+      "place": 0,
+      "has": [
+        "trellis_test:trellis/plant/dewcap_0",
+        "trellis_test:trellis/plant/dewcap_1",
+        "trellis_test:trellis/plant/dewcap_2",
+        "trellis_test:trellis/plant/dewcap_3",
+        "trellis_test:trellis/plant/Dew Cap_0",
+        "trellis_test:trellis/plant/Dew Cap_1",
+        "trellis_test:trellis/plant/Dew Cap_2",
+        "trellis_test:trellis/plant/Dew Cap_3"
+      ],
+      "expect": [
+        "trellis:trellis/plant/placeholder/stage_0 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_0 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/stage_1 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_2 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_2 stand-in withered a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_3 stand-in a2cc47 ff624d",
+        "trellis:trellis/plant/placeholder/bell_3 stand-in withered a2cc47 ff624d"
+      ]
+    },
+    {
+      "name": "a weed with no art",
+      "ask": "weed",
+      "id": "trellis_test:creepvine",
+      "model": "creepvine",
+      "place": 1,
+      "expect": [
+        "trellis:trellis/weed/placeholder/health_1 stand-in 5f6b2e 4dff8f",
+        "trellis:trellis/weed/placeholder/health_2 stand-in 5f6b2e 4dff8f",
+        "trellis:trellis/weed/placeholder/health_3 stand-in 5f6b2e 4dff8f",
+        "trellis:trellis/weed/placeholder/health_4 stand-in 5f6b2e 4dff8f"
+      ]
+    },
+    {
+      "name": "a weed drawn once for every health",
+      "ask": "weed",
+      "id": "trellis_test:creepvine",
+      "model": "creepvine",
+      "place": 1,
+      "has": ["trellis_test:trellis/weed/creepvine","trellis_test:trellis/weed/creepvine_2"],
+      "expect": [
+        "trellis_test:trellis/weed/creepvine ffffffff ffffffff",
+        "trellis_test:trellis/weed/creepvine_2 ffffffff ffffffff",
+        "trellis_test:trellis/weed/creepvine ffffffff ffffffff",
+        "trellis_test:trellis/weed/creepvine ffffffff ffffffff"
+      ]
+    },
+    {
+      "name": "the stand-ins' colours",
+      "ask": "colours",
+      "places": 41,
+      "expect": [
+        "-1 808080 b0b0b0 b0b0b0 937c59",
+        "0 a2cc47 ff624d ff624d a76840",
+        "1 47cc50 ffed4d 4dff8f a78b40",
+        "2 7ccc47 86ff4d bb4dff 899040",
+        "3 47cc75 4dff9f ffe84d 7a9054",
+        "4 56cc47 4dff8f 4deaff 7a9050",
+        "5 93cc47 4de4ff ff4dbd 7a896c",
+        "6 47cc5e 4d59ff 90ff4d 7a666c",
+        "7 6ecc47 cb4dff 4d64ff 9a636c",
+        "8 47cc83 bb4dff ffa54d 96636c",
+        "9 48cc47 ff4db8 4dffd1 a7635b",
+        "10 85cc47 ff6d4d fe4dff a76b40",
+        "11 47cc6c fff84d d3ff4d a78e40",
+        "12 5fcc47 ffe84d 4da7ff a78a40",
+        "13 9ccc47 8bff4d ff4d7a 8a9040",
+        "14 47cc55 4dff99 4dff4d 7a9053",
+        "15 77cc47 4ddaff 784dff 7a866c",
+        "16 47cc7b 4deaff ffe84d 7a8a6c",
+        "17 51cc47 4d5eff 4deaff 7a676c",
+        "18 8ecc47 c64dff ff4dbd 99636c",
+        "19 47cc63 ff4dad 90ff4d a76358",
+        "20 68cc47 ff4dbd 4d64ff a7635c",
+        "21 47cc89 ff674d ff624d a76a40",
+        "22 47cc4c fff34d 4dff8f a78d40",
+        "23 7fcc47 80ff4d bb4dff 879040",
+        "24 47cc72 90ff4d d3ff4d 8b9040",
+        "25 5acc47 4dff94 4da7ff 7a9052",
+        "26 97cc47 4ddfff ff4d7a 7a886c",
+        "27 47cc5b 4d54ff 4dff4d 7a656c",
+        "28 71cc47 4d64ff 784dff 7a696c",
+        "29 47cc80 c14dff ffa54d 97636c",
+        "30 4bcc47 ff4db2 4dffd1 a76359",
+        "31 88cc47 ff724d fe4dff a76c40",
+        "32 47cc69 ffa54d 90ff4d a77940",
+        "33 63cc47 ceff4d 4d64ff 9b9040",
+        "34 9fcc47 4dff56 ff624d 7a9042",
+        "35 47cc52 4dffe2 4dff8f 7a9065",
+        "36 7acc47 4dffd1 bb4dff 7a9061",
+        "37 47cc77 4da1ff ffe84d 7a786c",
+        "38 54cc47 834dff 4deaff 88636c",
+        "39 91cc47 ff4df0 ff4dbd a76369",
+        "40 47cc60 fe4dff 4dff4d a7636c"
+      ]
+    },
+    {"name":"a name","ask":"name","id":"trellis_test:dewcap","expect":["trellis.species.trellis_test.dewcap = Dewcap"]},
+    {"name":"a name of two words","ask":"name","id":"mypack:dew_cap","expect":["trellis.species.mypack.dew_cap = Dew Cap"]},
+    {"name":"a name in a folder","ask":"name","id":"mypack:herbs/red.dew-cap","expect":["trellis.species.mypack.herbs.red.dew-cap = Red Dew Cap"]},
+    {"name":"a name with no letters","ask":"name","id":"mypack:_","expect":["trellis.species.mypack._ = mypack:_"]}
+  ]
+}

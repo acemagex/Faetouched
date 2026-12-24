@@ -26,7 +26,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:sound} (0.17.0, docs/data-formats-veins-ear.md): the target hides one flaw on an open face. Taps answer with
+ * {@code stint:sound} (0.18.0, docs/data-formats-veins-ear.md): the target hides one flaw on an open face. Taps answer with
  * how near it is ({@link Sounding}, the rule the spikes share), and one blow ends the step, scored by how near the flaw it
  * fell. A blow is taken only once a tap has been answered since the target was taken up, so the click that took it up cannot
  * run on into it.

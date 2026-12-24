@@ -28,6 +28,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const jar = require('./jar.js');
 const { withBuildSlot } = require('./headless-slots.js');
+const { inSlot, rulesWatch, movedReason } = require('./build-in-slot.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIXES = path.join(ROOT, 'fixes');
@@ -40,6 +41,8 @@ function git(args, opts = {}) {
   if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${(r.stderr || '').trim()}`);
   return r.stdout.trim();
 }
+
+const rulesChanged = rulesWatch();
 
 // ---------- the source stamp ----------
 
@@ -98,7 +101,7 @@ function isFixesJar(name) {
 function readProps(file) {
   const out = {};
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*([\w.]+)\s*=\s*(.*?)\s*$/.exec(line);
+    const m = /^\s*([\w.-]+)\s*=\s*(.*?)\s*$/.exec(line);
     if (m && !line.trim().startsWith('#')) out[m[1]] = m[2];
   }
   return out;
@@ -164,8 +167,21 @@ function build(opts) {
   const jdk = findJdk(opts.java);
   const stamp = sourceTree();
   console.log(`fixes: building with ${jdk.home} (Java ${jdk.major}); source stamp ${stamp}`);
-  gradle(jdk, [`-PsourceTree=${stamp}`, 'build']);
-  const out = builtJar();
+  const out = builtJar(); // named by the version of now, not of a change meanwhile
+  const moved = () => movedReason('fixes/', stamp, sourceTree());
+  try {
+    gradle(jdk, [`-PsourceTree=${stamp}`, 'build']);
+  } catch (e) {
+    const why = moved();
+    if (why) throw Object.assign(new Error(`${e.message}. That may say nothing about the code: ${why}. Run it again`), { exit: 2 });
+    throw e;
+  }
+  const why = moved();
+  if (why) {
+    // Removed, so that install can't take it once the folder is back at the stamp it carries.
+    fs.rmSync(out, { force: true });
+    throw Object.assign(new Error(`the jar is refused and removed, since nobody can say which source it holds: ${why}. Run it again`), { exit: 2 });
+  }
   if (!fs.existsSync(out)) throw new Error(`the build finished but ${out} is missing`);
   console.log(`fixes: built ${path.relative(ROOT, out)}`);
   return { out, stamp };
@@ -239,6 +255,8 @@ function check(opts) {
     }),
     mixinSources: listMixinSources(),
   });
+  const why = movedReason('fixes/', stamp, sourceTree(), rulesChanged());
+  if (why) throw Object.assign(new Error(`no verdict: ${why}. Run it again`), { exit: 2 });
   if (problems.length) {
     for (const p of problems) console.error(`fixes check: ${p}`);
     throw Object.assign(new Error(`${problems.length} problem(s)`), { exit: 1 });
@@ -281,11 +299,12 @@ function install() {
 
 function parseArgs(argv) {
   const opts = { command: argv[0] };
+  if (opts.command === 'gradle' && argv.length > 1) return { ...opts, args: argv.slice(1) };
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
     else throw new Error(`unknown option ${argv[i]}`);
   }
-  if (!['build', 'check', 'install', 'stamp'].includes(opts.command)) throw new Error('usage: node tools/fixes.js build|check|install|stamp [--java <JDK folder>]');
+  if (!['build', 'check', 'install', 'stamp'].includes(opts.command)) throw new Error('usage: node tools/fixes.js build|check|install|stamp [--java <JDK folder>], or gradle <arguments for gradlew>');
   return opts;
 }
 
@@ -298,9 +317,14 @@ function main() {
     process.exit(2);
   }
   try {
+    if (opts.command === 'build' || opts.command === 'check') {
+      const code = inSlot(__filename, process.argv.slice(2), `fixes.js ${opts.command} in ${ROOT}`);
+      if (code !== null) process.exit(code);
+    }
     if (opts.command === 'build') build(opts);
     else if (opts.command === 'check') check(opts);
     else if (opts.command === 'install') install();
+    else if (opts.command === 'gradle') gradle(findJdk(), opts.args);
     else console.log(sourceTree());
   } catch (e) {
     console.error(`fixes: ${e.message}`);
@@ -310,4 +334,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { sourceTree, parseManifest, jarStamp, isFixesJar, checkJar, findJdk, parseArgs, indexModrinthVersion, STAMP_KEY, MOD_ID };
+module.exports = { sourceTree, parseManifest, jarStamp, isFixesJar, checkJar, findJdk, parseArgs, readProps, indexModrinthVersion, STAMP_KEY, MOD_ID };

@@ -19,7 +19,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.17.0: {@code stint:sound}, one hidden flaw found by tapping, and one blow. */
+/** Stint 0.18.0: {@code stint:sound}, one hidden flaw found by tapping, and one blow. */
 class SoundTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

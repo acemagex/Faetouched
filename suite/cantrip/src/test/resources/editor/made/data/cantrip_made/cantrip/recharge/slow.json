@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "time": {
+    "every": 60,
+    "amount": 1
+  },
+  "rest": "all"
+}

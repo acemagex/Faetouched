@@ -15,7 +15,7 @@ depends_on:
 ---
 # Stint Data Formats: A Vein by Ear
 
-Two settings (0.15.0) let the player find a vein's flaws and judge its wedges by sound, and a step of its own (0.17.0) hides one flaw for one blow. Each takes `{}` for its defaults, which are stand-in figures. The pack's design is [vein-by-ear.md](../../../knowledge/gameplay/professions/vein-by-ear.md).
+Two settings (0.15.0) let the player find a vein's flaws and judge its wedges by sound, and a step of its own (0.18.0) hides one flaw for one blow. Each takes `{}` for its defaults, which are stand-in figures. The pack's design is [vein-by-ear.md](../../../knowledge/gameplay/professions/vein-by-ear.md).
 
 ## `sounding` on `stint:set_props`
 
@@ -66,7 +66,7 @@ Each prop is a wedge the rock grips differently, so its ring tells how tight it 
 
 ## `stint:sound`
 
-One flaw and one blow (0.17.0), for a target of blocks that takes no props (a target file for a zone or an entity is refused with it). The flaw is one cell of the open faces, each as likely as the next (of all outer faces when every one is covered), drawn when the step begins and saved with the record. A left-click is a tap, answered as `sounding` says. A right-click is the blow: it ends the step, scored 1 at the flaw and falling to 0 at `radius`.
+One flaw and one blow (0.18.0), for a target of blocks that takes no props (a target file for a zone or an entity is refused with it). The flaw is one cell of the open faces, each as likely as the next (of all outer faces when every one is covered), drawn when the step begins and saved with the record. A left-click is a tap, answered as `sounding` says. A right-click is the blow: it ends the step, scored 1 at the flaw and falling to 0 at `radius`.
 
 <!-- schema: stint_sequence -->
 ```json

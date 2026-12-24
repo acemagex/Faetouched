@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.17.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.18.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -62,20 +62,20 @@ The server owns the record; every watching client renders identical props, outli
 | Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
 | Live session running | Sends whole live views to watchers capped at `changes_per_second` (`stint:live`, network version `4`). |
 | Choreography | Sends one start payload stamped in game time; latecomers interpolate to current progress. |
-| Jade preview | Built server-side and carried in the summary (outcomes never evaluate on clients). |
+| Preview lines | Built server-side and carried in the summary (outcomes never evaluate on clients); no client screen shows them yet. |
 
 ## World Clock, Sessions & Input Priority
 
 - **World clock:** Step deadlines and live-session outer timers run on **overworld game time** (shared across dimensions; immune to sleeping and `/time set`; stops when the server stops or single-player pauses; obeys `/tick freeze` and `/tick rate`). Deadlines advance while chunks are unloaded and resolve on next touch or chunk load. Timed beats (`stint:beat`) use Heddle's real-time window instead.
 - **Sessions:** Act-driven stints hold one player via Heddle activity `stint:session` at **priority 20**, claiming `heddle:attack`, `heddle:beat`, and `heddle:use` (ending lower-priority spell channels). Sessions end on idle (`1,200` ticks), distance (`8` blocks; a target file's `session` sets its own), death, logout, dimension change, or leaving survival. Live sessions (`stint:live`) support a capped party of holders, each running an activity anchored around the zone.
 - **Input priority:** Stint registers input claims with Heddle (`stint:mark` at `HIGH` on unused right-click) for target-starting blocks and active record footprints. A touch aimed at a stint target goes to Stint ahead of Knack and ahead of spells; non-target blocks and air clicks pass through untouched.
-- **Zone disturbance rule:** Held zones register a Heddle zone watch (no mixins). Any block change differing from `expected` (whether live or detected across chunk unload / server restart) fails the stint immediately, consuming inputs and lifting guards. Players or entities walking through the zone do not count as a disturbance.
+- **Zone disturbance rule:** Held zones register a Heddle zone watch (no mixins). A block change differing from `expected` (whether live or detected across chunk unload / server restart) fails the stint immediately, consuming inputs and lifting guards. A change without a known cause counts only when it replaces an expected block or its fluid: one in expected air, or of a block's properties alone, does not ([change rules](data-formats-targets-and-sequences.md)). Players or entities walking through the zone do not count as a disturbance.
 
 ## Props, Yields & Hand-Offs
 
-- **Props:** Stored as lines in the record (`PropLine`). State transitions carry start tick and duration so every watcher sees smooth animation instead of snapping. By default, props are **client-drawn** via Heddle (`H5`) with light sampled at the anchor, generous crosshair hitboxes, and an optional GeckoLib hook. Props that must collide or be seen by other mods name an `entity` type: Stint spawns non-saved entities on placement/chunk load and removes them on unload or end, preventing crash duplication.
+- **Props:** Stored as lines in the record (`PropLine`). State transitions carry start tick and duration so every watcher sees smooth animation instead of snapping. By default, props are **client-drawn** via Heddle (`H5`) with light sampled at the anchor, generous crosshair hitboxes, and an optional GeckoLib hook. A prop line has a place for an `entity` type, for props that must collide or be seen by other mods, but Stint refuses such a line today.
 - **Yields & `finish`:** Passed step scores combine as weighted means fed into Heddle outcomes (such as Qualia qualia setters). Vein harvesting uses Heddle's no-tool break (`H3`), bypassing enchantments (Fortune, Silk Touch) and durability. Sequences with `finish` sweep a light along the path and harvest target blocks progressively one by one, paying per block so interruption never loses or duplicates drops (`0.11.0`).
-- **Remains & hand-offs:** A sequence's `remains` grants items and runs Heddle outcomes (optionally consuming the target) when a stint fails (`0.7.0`). `HandOff` lets completion spawn new world targets (such as a felled log).
+- **Remains & hand-offs:** A sequence's `remains` grants items and runs Heddle outcomes (optionally consuming the target) when a stint fails (`0.7.0`). `hand_off` lets completion spawn new world targets (such as a felled log).
 
 ## Public Library API & Suite Boundary
 
@@ -83,7 +83,7 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 
 | Capability | Public Entry Point | Notes |
 |---|---|---|
-| Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S>`, `TracePathSource`, `LiveMechanic<C>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
+| Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S, T, A>`, `TracePathSource`, `LiveMechanic<M, C, A, L>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
 | Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
 | Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |

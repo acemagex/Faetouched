@@ -70,7 +70,7 @@ public final class StintClient {
             e.scene(TraceClient.SCENE, TraceClient.INSTANCE);
             // 0.8.0: the hammer's volumes, and the time left
             e.scene(dev.acemagex.stint.step.HammerPicks.SCENE, HammerClient.INSTANCE);
-            // 0.17.0: the rock sounded and struck
+            // 0.18.0: the rock sounded and struck
             e.scene(dev.acemagex.stint.step.SoundPicks.SCENE, SoundClient.INSTANCE);
             // 0.11.0: the chisel's line
             e.scene(dev.acemagex.stint.step.ChiselPicks.SCENE, ChiselClient.INSTANCE);

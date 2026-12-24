@@ -174,7 +174,7 @@
       }
     },
     "sound_step": {
-      "description": "stint:sound (Stint 0.17.0; docs/data-formats-veins-ear.md): one hidden flaw on an open face, found by tapping, and one blow that ends the step, scored by how near it fell. The step is never optional.",
+      "description": "stint:sound (Stint 0.18.0; docs/data-formats-veins-ear.md): one hidden flaw on an open face, found by tapping, and one blow that ends the step, scored by how near it fell. The step is never optional.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

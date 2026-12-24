@@ -4,7 +4,7 @@ summary: "What Trellis puts into Helve's fan and one-player surface: each choice
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/diegetic-ui/fan.md
   - suite/trellis/docs/gameplay.md
@@ -37,7 +37,7 @@ With the gardening tool in hand, in a garden the player works:
 | Part | Rule |
 |---|---|
 | Choices | each kind in the shared hand: a species, brought or bred here. At most 9 with the pack's data |
-| Name | `seed/<species>` or `seed/<species>/bred` |
+| Name | `seed_1` to `seed_9`, which the garden maps to a species, brought or bred. Helve takes 1 to 32 lower-case letters, digits or underscores, so a species ID can't be a name |
 | Act | `Plant(tile, species, bred)` |
 | Order | brought kinds by name, then bred ones, so a kind has the same neighbours each time |
 | Middle | the kind this player planted last, if one is left and it isn't bred. Otherwise empty |
@@ -67,9 +67,9 @@ So: **a click on a tile, from a player whose seed fan for that same tile is open
 | Choice | Name | Act | From tier | Hold |
 |---|---|---|---|---|
 | Summon a seed | `summon` | `Buy(SUMMON)` | 1 | |
-| Raise a cap, one for each tool | `raise/mattock`, `raise/watering_can`, `raise/scythe` | `Buy(RAISE, mode)` | 1 | about half a second |
+| Raise a cap, one for each tool | `raise_mattock`, `raise_watering_can`, `raise_scythe` | `Buy(RAISE, mode)` | 1 | about half a second |
 | Trowel uses | `trowel` | `Buy(TROWEL)` | 4 | |
-| A spare charge, one for each tool | `spare/mattock`, `spare/watering_can`, `spare/scythe` | `Buy(SPARE, mode)` | 5 | |
+| A spare charge, one for each tool | `spare_mattock`, `spare_watering_can`, `spare_scythe` | `Buy(SPARE, mode)` | 5 | |
 
 - **What a tier doesn't offer isn't shown.** A garden's tier never changes, so the ring has 4, 5 or 8 choices for the whole garden.
 - **Each kind has its own side of the ring,** and the three tools come in the same order in both groups.
@@ -130,4 +130,4 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 | 3. The purchase fan | JUnit on choices, greys and prices; a server row for each act |
 | 4. The sockets | JUnit on marks; a server row that begins, and one refused with nothing taken |
 
-Pieces 2 to 4 wait for Helve. Piece 1 doesn't, but is of no use before piece 2.
+Helve has the fan and surfaces for one player, so pieces 2 to 4 wait only for piece 1. Drawing in front and prices in the world are still to come ([pieces 3 and 4 of the fan](fan.md#build-pieces)).

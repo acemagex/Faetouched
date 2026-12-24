@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The server half of {@code stint:sound}'s scene (0.17.0): a click on a face of the target, keyed as the spikes' are
+ * The server half of {@code stint:sound}'s scene (0.18.0): a click on a face of the target, keyed as the spikes' are
  * ({@link SetPropsPicks}), is a tap with the attack button and the blow with the use button.
  */
 public final class SoundPicks implements PickHandler {

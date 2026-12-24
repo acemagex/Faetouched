@@ -15,7 +15,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
 const { mainFolder } = require('./game-guard.js');
 const { SUITE_MODS } = require('./suite.js');
 
@@ -426,30 +426,30 @@ const MUTANTS = [
     from: 'in.values().removeIf(runs.negate());', to: '', expect: 'HoldersTest' },
   { name: '0.9.0 live: a client half not told of a reset', file: JAVA + 'net/LiveKnown.java',
     from: 'gone.removeAll(now);', to: 'gone.clear();', expect: 'LiveKnownTest' },
-  // 0.17.0: one flaw and one blow. Run them alone with --only "0.17.0".
-  { name: '0.17.0 sound: a step not yet begun ends the one that is drawn', file: JAVA + 'client/SoundClient.java',
+  // 0.18.0: one flaw and one blow. Run them alone with --only "0.18.0".
+  { name: '0.18.0 sound: a step not yet begun ends the one that is drawn', file: JAVA + 'client/SoundClient.java',
     from: "if (o == null || !o.step.id().equals(q.step().id())) return;", to: "if (o == null) return;", expect: 'TwoStepsTest' },
-  { name: '0.17.0 props: a step not yet begun ends the one that is drawn', file: JAVA + 'client/SetPropsClient.java',
+  { name: '0.18.0 props: a step not yet begun ends the one that is drawn', file: JAVA + 'client/SetPropsClient.java',
     from: "if (o == null || !o.step.id().equals(q.step().id())) return;", to: "if (o == null) return;", expect: 'TwoStepsTest' },
-  { name: '0.17.0 sound: optional let through', file: JAVA + 'data/Readers.java',
+  { name: '0.18.0 sound: optional let through', file: JAVA + 'data/Readers.java',
     from: "d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID) && d.optional()", to: "false", expect: 'SoundTest' },
-  { name: '0.17.0 sound: a flaw asked of a zone', file: JAVA + 'data/StintData.java',
+  { name: '0.18.0 sound: a flaw asked of a zone', file: JAVA + 'data/StintData.java',
     from: "d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID)", to: "false", expect: 'SoundTest' },
-  { name: '0.17.0 sound: a covered face as likely as an open one', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: a covered face as likely as an open one', file: JAVA + 'step/SoundStep.java',
     from: "VeinFaces.exposed(members, full);", to: "Shell.of(members).faces();", expect: 'SoundTest' },
-  { name: '0.17.0 sound: no flaw where every face is covered', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: no flaw where every face is covered', file: JAVA + 'step/SoundStep.java',
     from: "if (faces.isEmpty()) faces = Shell.of(members).faces();", to: "", expect: 'SoundTest' },
-  { name: '0.17.0 sound: a draw past the last cell', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: a draw past the last cell', file: JAVA + 'step/SoundStep.java',
     from: "Math.min(cells.size() - 1, (int) (random.getAsDouble() * cells.size()))", to: "(int) (random.getAsDouble() * cells.size())", expect: 'SoundTest' },
-  { name: '0.17.0 sound: the first cell always', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: the first cell always', file: JAVA + 'step/SoundStep.java',
     from: "random.getAsDouble() * cells.size()", to: "0 * random.getAsDouble()", expect: 'SoundTest' },
-  { name: '0.17.0 sound: every blow scored against one block', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: every blow scored against one block', file: JAVA + 'step/SoundStep.java',
     from: "Ideals.accuracy(f.world().distanceTo(at), radius)", to: "Ideals.accuracy(f.world().distanceTo(at), 1)", expect: 'SoundTest' },
-  { name: '0.17.0 sound: what was heard not saved', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: what was heard not saved', file: JAVA + 'step/SoundStep.java',
     from: ".forGetter(State::heard)", to: ".forGetter(x -> false)", expect: 'SoundTest' },
-  { name: '0.17.0 sound: its own answers unread', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: its own answers unread', file: JAVA + 'step/SoundStep.java',
     from: "Sounding.of(in).orElse(Sounding.DEFAULT)", to: "Sounding.DEFAULT", expect: 'SoundTest' },
-  { name: '0.17.0 sound: unknown settings let through', file: JAVA + 'step/SoundStep.java',
+  { name: '0.18.0 sound: unknown settings let through', file: JAVA + 'step/SoundStep.java',
     from: "j.only(KEYS);", to: "", expect: 'SoundTest' },
   // 0.15.0: a vein by ear. Run them alone with --only "0.15.0".
   { name: '0.15.0 by ear: a tap judged from its very point', file: JAVA + 'step/Sounding.java',
@@ -564,8 +564,7 @@ function compileJarArgs() {
   });
 }
 
-function copySuite(dir) {
-  const suite = path.join(ROOT, 'suite');
+function copySuite(dir, suite = path.join(ROOT, 'suite')) {
   const spike = path.join(suite, 'spike');
   const skip = new Set(['build', '.gradle', 'run']);
   // build output sits at the suite's top or a mod's top; a Java package of the same name (Knack's run/) is copied
@@ -581,8 +580,8 @@ function stintTests(jdk, dir, jars, mods = ['stint']) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('stint mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
@@ -613,7 +612,7 @@ function main() {
     console.log('stint-mutants: the clean copy passes');
     chosen.forEach((m, i) => {
       const dir = path.join(base, `m${i}`);
-      copySuite(dir);
+      copySuite(dir, clean); // not the folder again: a merge into it meanwhile would test code the clean run never saw
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`stint-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
@@ -621,7 +620,7 @@ function main() {
       const r = stintTests(jdk, dir, jars, [m.mod || 'stint']);
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
-      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.status === 0 ? '; every test passed' : ''})`);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
       fs.rmSync(dir, { recursive: true, force: true });
     });
   } finally {
