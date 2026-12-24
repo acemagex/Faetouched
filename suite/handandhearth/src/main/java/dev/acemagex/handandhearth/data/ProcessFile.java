@@ -109,7 +109,7 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
                 Strict.field("lift", lifts, Map.of()).forGetter(t -> t.stage().lift()),
                 Strict.optional("shows", SHOWS).forGetter(t -> t.stage().shows()),
                 Strict.unsent("look", Strict.JSON).forGetter(Told::look)
-        ).apply(i, (name, doses, goes, lift, shows, look) -> new Told<>(new Stage<>(name, doses, goes, lift, shows), look))), "name", "doses", "goes", "lift", "shows", "look");
+        ).apply(i, (name, doses, goes, lifted, shows, look) -> new Told<>(new Stage<>(name, doses, goes, lifted, shows), look))), "name", "doses", "goes", "lift", "shows", "look");
     }
 
     public static <I> Codec<ProcessFile<I>> codec(final Codec<I> items) {
