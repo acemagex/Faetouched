@@ -321,6 +321,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {
+      "name": "station-broken-by-hand",
+      "says": "a station is broken by the player at it, or by anyone once nobody is, and what was laid in lies there; a harvested target stays shut",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
