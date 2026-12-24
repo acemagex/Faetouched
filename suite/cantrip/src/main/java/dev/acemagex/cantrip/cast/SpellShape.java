@@ -51,7 +51,7 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
     }
 
     private static float stat(final OptionalDouble written, final ResolvedSpell s, final ResourceLocation stat, final double otherwise) {
-        return (float) (written.isPresent() ? written.getAsDouble() : s.stat(stat).orElse(otherwise));
+        return (float) (written.isPresent() ? written.getAsDouble() : Builtins.upTo(stat, s.stat(stat).orElse(otherwise)));
     }
 
     public static final StreamCodec<ByteBuf, SpellShape> STREAM_CODEC = StreamCodec.of((b, s) -> {
