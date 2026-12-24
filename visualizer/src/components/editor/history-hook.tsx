@@ -29,13 +29,17 @@ export function useHistory<T>(initial: T | (() => T)): HistoryState<T> {
 
 type Steps = Pick<HistoryState<unknown>, 'history' | 'undo' | 'redo'>
 
-/** Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z for everything inside an element: put it in `onKeyDown`. */
+/**
+ * Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z for everything inside an element: put it in `onKeyDown`. A box whose text is in no
+ * value yet (a search, a name being typed) keeps the keys for itself: it stands in an element with `data-own-undo`.
+ */
 export const undoKeys =
   ({ undo, redo }: Pick<Steps, 'undo' | 'redo'>) =>
   (e: KeyboardEvent): void => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return
     const key = e.key.toLowerCase()
     if (key !== 'z' && key !== 'y') return
+    if (e.target instanceof Element && e.target.closest('[data-own-undo]')) return
     e.preventDefault()
     if (key === 'y' || e.shiftKey) redo()
     else undo()

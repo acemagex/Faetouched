@@ -28,11 +28,11 @@ export function Help({ onOpen, onView }: { onOpen(uid: string): void; onView(vie
           <b className="font-medium">Save.</b> First you see every line that changes, and you choose which files go. The files land in <code className="font-mono text-xs">minecraft/kubejs/data/</code>, their names in the pack’s language file. Files with something to put right can’t be saved.
         </li>
         <li className={li}>
-          <b className="font-medium">Try it in the game.</b> <code className="font-mono text-xs">/reload</code> takes in new data, F3+T new names. The bench has a command that gives you the staff.
+          <b className="font-medium">Try it in the game.</b> <code className="font-mono text-xs">/reload</code> takes in new data, F3+T new names. The bench has a command that gives you the staff; most staves are too long for the chat, so it goes into a command block.
         </li>
       </ol>
       <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-muted-foreground">
-        <li>Ctrl+Z undoes any step and Ctrl+Y brings it back, across all files. After a save, undo gives you the old text as a draft, which you save again. Your drafts stay in this browser until you save or drop them.</li>
+        <li>Ctrl+Z undoes any step and Ctrl+Y brings it back, across all files. After a save, undo gives you the old text as a draft, which you save again. Your drafts stay in this browser until you save or drop them, and two windows of the editor share them.</li>
         <li>A file’s ID can change until its first save. After that, staves in a world know it by that ID.</li>
         <li>The files there now are placeholders that <code className="font-mono text-xs">prototypes/magic/pack-slice.js</code> wrote. If that script runs again, it writes over the files it made.</li>
         <li>
@@ -66,10 +66,9 @@ export function Help({ onOpen, onView }: { onOpen(uid: string): void; onView(vie
                 variant="outline"
                 aria-label={`Open the example: ${e.title}`}
                 onClick={() => {
-                  const made = addExample(known.state, known.work, e)
-                  useEditor.getState().edit(() => made.work, `Example: ${e.title}`)
+                  const uid = useEditor.getState().begin((w) => addExample(known.state, w, e), `Example: ${e.title}`)
                   if (e.staff) onView('staff')
-                  else onOpen(made.uid)
+                  else onOpen(uid)
                 }}
               >
                 Open as drafts

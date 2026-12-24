@@ -2,22 +2,24 @@
 // repository's Cantrip files. What Cantrip itself makes of the editor's files
 // is tested on its side, from the files record.ts writes.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import fs, { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { join } from 'node:path'
 import test from 'node:test'
-import { change, startHistory, undo } from '../components/editor/history.ts'
-import { setAt } from '../components/editor/pointer.ts'
+import { change, startHistory, undo, type History } from '../components/editor/history.ts'
+import { setAt, type Json } from '../components/editor/pointer.ts'
 import { validate, type SchemaNode } from '../components/editor/schema.ts'
 import type { MagicEntry } from '../shared/magic.ts'
 import { WORDS, type World } from './data.ts'
 import { isChanges, readDisk, saveToDisk } from './disk.ts'
-import { addExample, afterSave, changedDrafts, draftOf, put, readWork, rename, staleDrafts, startWork, touched, uidOf, workText, type Work } from './drafts.ts'
+import { add, addExample, afterSave, changedDrafts, draftOf, drop, fromUid, put, readWork, rename, staleDrafts, startWork, touched, uidOf, workText, type Work } from './drafts.ts'
 import { EXAMPLES } from './examples.ts'
 import { draftFromNote, freeId } from './notes.ts'
 import { MADE_STAFF, makeThem, sampleRoot } from './record.ts'
 import { readWorld } from './rules.ts'
-import { componentOf, makingOf, staffOf } from './staff.ts'
-import { changesOf, LANG_FILE, namesOf, PACK_DATA, packPath, worldOf, type Change, type DiskState } from './state.ts'
+import { outcomeOf } from './bench.ts'
+import { CHAT_TAKES, componentOf, giveCommand, makingOf, staffOf } from './staff.ts'
+import { changesOf, LANG_FILE, langBroken, namesOf, PACK_DATA, packPath, worldOf, type Change, type DiskState } from './state.ts'
 
 /** A copy with the recorded files saved into it. */
 function saved(run: (root: string, state: DiskState, work: Work) => void): void {
@@ -81,6 +83,74 @@ test('a save that Cantrip would refuse is refused, whatever the page let through
     assert.equal(read(root, GEM), gem.text)
   }))
 
+test('a save that one file stops half way puts the others back, and says what stands', () =>
+  saved((root, state) => {
+    const [gem, spell] = [GEM, SPELL].map((path) => state.files.find((f) => f.path === path)!.text) as [string, string]
+    const fresh = packPath('glyph', 'cantrip_made:fresh')
+    const changes: Change[] = [
+      { file: GEM, before: gem, after: gem.replace('#4FB8A8', '#000000') },
+      { file: fresh, before: null, after: '{ "format": 1, "paths": "cantrip_made:fresh" }' },
+      { file: SPELL, before: spell, after: spell.replace('"range": 24', '"range": 30') },
+    ]
+    const { renameSync, writeFileSync: write } = fs
+    const failing = (more: Partial<typeof fs>, run: () => void) => {
+      const before = { renameSync: fs.renameSync, writeFileSync: fs.writeFileSync }
+      Object.assign(fs, { renameSync: (from: string, to: string) => { if (to.endsWith('lance.json')) throw new Error('EPERM'); renameSync(from, to) } }, more)
+      syncBuiltinESMExports()
+      try {
+        run()
+      } finally {
+        Object.assign(fs, before)
+        syncBuiltinESMExports()
+      }
+    }
+    failing({}, () => assert.match(refused(saveToDisk(root, changes), 500), /EPERM\. Nothing was saved\.$/))
+    assert.deepEqual([read(root, GEM), existsSync(join(root, fresh)), read(root, SPELL)], [gem, false, spell])
+    // The gem can't be put back either.
+    failing({ writeFileSync: ((file: string, text: string, how: 'utf8') => { if (file.endsWith('shard.json')) throw new Error('EPERM'); write(file, text, how) }) as typeof write }, () => {
+      const said = refused(saveToDisk(root, changes), 500)
+      assert.ok(said.includes(`This file is saved all the same, and could not be put back: ${GEM}. Nothing else was saved.`), said)
+    })
+    assert.match(read(root, GEM), /#000000/)
+    assert.ok(!existsSync(join(root, fresh)))
+    assert.deepEqual(fs.readdirSync(join(root, PACK_DATA), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tmp')), [])
+  }))
+
+test('a language file that can’t be read is left alone, by the page and by the save', () =>
+  saved((root, state) => {
+    const slip = state.lang.replace(/"\n\}\n$/, '",\n}\n')
+    assert.notEqual(slip, state.lang)
+    writeFileSync(join(root, LANG_FILE), slip)
+    const now = readDisk(root)
+    assert.ok(langBroken(now.lang))
+    assert.equal(langBroken(state.lang), undefined)
+    const named = add(startWork(), { kind: 'glyph', id: 'cantrip_made:named', name: 'Named', value: { format: 1, paths: 'cantrip_made:named' } }).work
+    assert.deepEqual(changesOf(now, named.drafts).map((c) => c.file), [packPath('glyph', 'cantrip_made:named')], 'the page writes no names')
+    assert.match(refused(saveToDisk(root, [{ file: LANG_FILE, before: slip, after: '{\n  "one": "line"\n}\n' }]), 422), /left alone/)
+    assert.equal(read(root, LANG_FILE), slip)
+    // The game reads past a comment, and a save would lose it.
+    const noted = state.lang.replace('{', '{ // the pack’s own')
+    writeFileSync(join(root, LANG_FILE), noted)
+    assert.equal(namesOf(readDisk(root)).get('spell cantrip_made:lance'), 'Made spell', 'the names are still known')
+    refused(saveToDisk(root, [{ file: LANG_FILE, before: noted, after: state.lang }]), 422)
+  }))
+
+test('a file with comments is read for the others, and not worked on', () =>
+  saved((root, state) => {
+    writeFileSync(join(root, GEM), `// mine\n${state.files.find((f) => f.path === GEM)!.text}`)
+    const now = readDisk(root)
+    const reading = readWorld(worldOf(now))
+    const spell = reading.get('spell cantrip_made:lance')!
+    assert.deepEqual([spell.problems, spell.notes], [[], []], 'its spell still finds it')
+    assert.deepEqual(reading.get('gem cantrip_made:shard')!.problems, [], 'and it is checked like any other')
+    assert.equal(draftOf(now, startWork(), 'gem cantrip_made:shard'), undefined)
+    // One the editor can make nothing of is there all the same.
+    writeFileSync(join(root, GEM), "{ 'format': 1 }")
+    const verdict = readWorld(worldOf(readDisk(root))).get('spell cantrip_made:lance')!
+    assert.deepEqual(verdict.problems, [])
+    assert.match(verdict.notes.map((n) => n.message).join(), /The gem file cantrip_made:shard is there, but this editor can’t read it/)
+  }))
+
 test('only a list of changes is a save', () => {
   const good = { file: 'a', before: null, after: 'b' }
   assert.ok(isChanges([good]))
@@ -127,18 +197,77 @@ test('undo after a save leads back, and saving that puts back every byte', () =>
 })
 const rebasedAll = (state: DiskState, work: Work): Work => ({ ...work, drafts: work.drafts.map((d) => ({ ...d, base: state.files.find((f) => f.path === packPath(d.kind, d.id))?.text ?? null })) })
 
+test('undo after a save loses nothing of the steps before it', () => {
+  const root = sampleRoot()
+  try {
+    let state = readDisk(root)
+    let h: History<Work> = startHistory(startWork())
+    let at = 0
+    const step = (next: Work) => void (h = change(h, next, 'A step', undefined, (at += 5000)))
+    const glyph = (id: string, paths = id) => add(h.now, { kind: 'glyph', id: `cantrip_made:${id}`, value: { format: 1, paths: `cantrip_made:${paths}` } }).work
+    const save = () => {
+      const drafts = changedDrafts(state, h.now)
+      assert.deepEqual(saveToDisk(root, changesOf(state, drafts)), { ok: true })
+      const after = readDisk(root)
+      h = afterSave(h, state, after, drafts)
+      state = after
+    }
+    const back = (n: number) => Array.from({ length: n }).reduce<History<Work>>(undo, h).now.drafts.map((d): Json => [d.id.split(':')[1]!, d.gone ? 'gone' : (d.value as { paths: string }).paths.split(':')[1]!])
+
+    // A draft that was dropped before another file was made and saved.
+    step(glyph('dropped'))
+    step(drop(h.now, h.now.drafts[0]!.uid))
+    step(glyph('second'))
+    save()
+    assert.deepEqual(back(2), [['dropped', 'dropped'], ['second', 'gone']])
+
+    // A file filled in first and given its ID last.
+    h = startHistory(startWork())
+    step(glyph('new_glyph', 'an_hours_work'))
+    step(rename(h.now, h.now.drafts[0]!.uid, 'cantrip_made:final', readWorld(worldOf(state, h.now.drafts))))
+    save()
+    assert.deepEqual(back(1), [['new_glyph', 'an_hours_work'], ['final', 'gone']])
+
+    // Two saves after each other.
+    step(glyph('third'))
+    save()
+    assert.deepEqual(back(1), [['third', 'gone']])
+    assert.deepEqual(back(2), [['new_glyph', 'an_hours_work'], ['final', 'gone'], ['third', 'gone']])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a file that goes leaves its name, unless that is taken out too', () =>
+  saved((_, state) => {
+    const gem = { ...draftOf(state, startWork(), 'gem cantrip_made:shard')!, gone: true }
+    const key = 'cantrip.gem.cantrip_made.shard'
+    const files = (texts: Record<string, string>) => changesOf(state, [{ ...gem, texts }]).map((c) => [c.file, c.after === null || !c.after.includes(key)])
+    assert.deepEqual(files({}), [[GEM, true]])
+    assert.deepEqual(files({ [key]: 'Another name' }), [[GEM, true]], 'a name typed before it was taken out goes nowhere')
+    assert.deepEqual(files({ [key]: '' }), [[GEM, true], [LANG_FILE, true]])
+  }))
+
+test('only the kinds the editor works on open as files', () => {
+  assert.deepEqual(fromUid('gem a:b'), { kind: 'gem', id: 'a:b' })
+  for (const uid of ['element cantrip:fire', 'nothing a:b', 'gem', 'new-1', 'constructor a:b']) assert.equal(fromUid(uid), undefined, uid)
+})
+
 test('another ID for a new file goes to all that name it', () => {
   const root = sampleRoot()
   try {
     const state = readDisk(root)
     let work = makeThem(state)
-    for (const [kind, from, to] of [['gem', 'shard', 'splinter'], ['spell', 'lance', 'pike'], ['glyph', 'fork', 'trident'], ['wood', 'cherry', 'plum']] as const) {
+    // A piece that gives charges back names a tag, which Cantrip looks up only in the game.
+    work = add(work, { kind: 'tag', id: 'cantrip_made:school', value: { format: 1, kind: 'school' } }).work
+    work = add(work, { kind: 'enchantment', id: 'cantrip_made:hum', value: { format: 1, break_effect: [{ piece: 'cantrip:restore_charges', tag: 'cantrip_made:school' }] } }).work
+    for (const [kind, from, to] of [['tag', 'school', 'college'], ['gem', 'shard', 'splinter'], ['spell', 'lance', 'pike'], ['glyph', 'fork', 'trident'], ['wood', 'cherry', 'plum']] as const) {
       const mine = work.drafts.find((d) => d.kind === kind && d.id === `cantrip_made:${from}`)!
       work = rename(work, mine.uid, `cantrip_made:${to}`, readWorld(worldOf(state, work.drafts)))
     }
     // The glyph's "paths" is its drawing, which has a name of its own.
     const written = JSON.stringify(work).replace('"paths":"cantrip_made:fork"', '')
-    assert.doesNotMatch(written, /cantrip_made[:.](shard|lance|fork"|cherry)/)
+    assert.doesNotMatch(written, /cantrip_made[:.](school|shard|lance|fork"|cherry)/)
     assert.deepEqual(work.staff, { ...MADE_STAFF, wood: 'cantrip_made:plum', faces: [{ spell: 'cantrip_made:pike', glyph: 'cantrip_made:trident' }, {}, {}, {}] })
     const reading = readWorld(worldOf(state, work.drafts))
     for (const d of work.drafts) assert.deepEqual(reading.get(uidOf(d.kind, d.id))!.problems, [], d.id)
@@ -199,6 +328,11 @@ test('a note’s lines go where they plainly belong, and every other one stays w
     assert.deepEqual(frame.value.bonuses, [{ scope: 'global', stat: 'range', percent: 15 }, { scope: 'global', stat: 'damage', flat: 2 }])
     assert.deepEqual(frame.from.left.map((l) => l.label), ['Speed'])
 
+    // Of two lines with one label the first is in the file, and the second says so.
+    const twice = from(note('Gem', ['Pattern', 'cantrip_made:one'], ['Pattern', 'cantrip_made:two']), 'frame')
+    assert.equal(twice.value.pattern, 'cantrip_made:one')
+    assert.deepEqual([twice.from.taken, twice.from.left].map((l) => l.map((x) => x.text)), [['cantrip_made:one'], ['cantrip_made:two']])
+
     // A colour that is a word is not made up into a number.
     assert.equal(from(note('Gem', ['Colour', 'red']), 'gem').value.colour, undefined)
     assert.equal(freeId((id) => ['faetouched:a', 'faetouched:a_2'].includes(id), 'gem', 'A'), 'faetouched:a_3')
@@ -214,6 +348,45 @@ test('a staff comes back from its component as it was', () =>
     assert.deepEqual(staffOf(null), { faces: [{}, {}, {}, {}] })
     // A spell that no gem holds can't sit in a staff, and that is said.
     assert.equal(componentOf(worldOf(state), { faces: [{ spell: 'cantrip_made:nothing' }] }).missing.length, 1)
+  }))
+
+test('the command that gives a staff works in the chat or in a command block, and its length tells which', () =>
+  saved((_, state) => {
+    const { value } = componentOf(worldOf(state), MADE_STAFF)
+    const command = giveCommand(value)
+    assert.match(command, /^\/give @p faetouched:cantrip_staff\[cantrip:staff=\{/)
+    assert.ok(command.length > CHAT_TAKES, 'a staff with one gem is too long for the chat already')
+    assert.ok(giveCommand(componentOf(worldOf(state), { faces: [] }).value).length <= CHAT_TAKES)
+  }))
+
+test('what Cantrip looks up only in the game refuses no file', () => {
+  const root = sampleRoot()
+  try {
+    const state = readDisk(root)
+    const verdict = (tag: Json) => {
+      let work = add(startWork(), { kind: 'tag', id: 'cantrip_made:school', value: tag }).work
+      work = add(work, { kind: 'enchantment', id: 'cantrip_made:hum', value: { format: 1, break_effect: [{ piece: 'cantrip:restore_charges', tag: 'cantrip_made:school' }] } }).work
+      const reading = readWorld(worldOf(state, work.drafts))
+      return [reading.get('tag cantrip_made:school')!.problems.length > 0, reading.get('enchantment cantrip_made:hum')!.problems]
+    }
+    assert.deepEqual(verdict({ format: 1, kind: 'school' }), [false, []])
+    assert.deepEqual(verdict({ format: 1, kind: 'nothing' }), [true, []], 'the tag is refused, and what names it is not')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('of one stat written in two ways the last holds, on the bench as in Cantrip, and the page says so', () =>
+  saved((_, state) => {
+    const pair = draftOf(state, startWork(), uidOf('pair', 'cantrip_made:fork_lance'))!
+    const world = worldOf(state, [{ ...pair, value: { ...(pair.value as object), stats: { damage: { flat: 100 }, 'cantrip:damage': { flat: 1 } } } }])
+    const reading = readWorld(world)
+    const verdict = reading.get('pair cantrip_made:fork_lance')!
+    assert.deepEqual(verdict.problems, [])
+    assert.deepEqual(verdict.notes.map((n) => n.path), [['stats', 'damage']])
+    const [face] = outcomeOf(world, reading, MADE_STAFF).faces
+    // 6, half as much again for ice from the wood, and 1.
+    assert.equal(face!.stats.find((s) => s.stat === 'cantrip:damage')!.value, 10)
   }))
 
 test('the outcomes that make a staff are shown only where Cantrip has them, in its own form', () => {

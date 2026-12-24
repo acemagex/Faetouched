@@ -1,7 +1,7 @@
 // The files as the dev server hands them over, and what the editor would make
 // of them. No Node module here: the browser, the server and the tests use it.
 import { isObject, sameJson, setAt, type Json, type JsonObject } from '../components/editor/pointer.ts'
-import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
+import { parseJsonText, toJsonText, withoutComments } from '../components/editor/json-text.ts'
 import type { SchemaFiles } from '../components/editor/schema.ts'
 import { ALL_KINDS, dataPath, EDITED, fromDataPath, textsOf, type Kind, type World, short } from './data.ts'
 import type { FromNote } from './notes.ts'
@@ -49,12 +49,19 @@ export interface Draft {
   gone?: boolean
 }
 
-/** A file's text as a value, or why it can't be read. */
-export function parsed(text: string): { value: Json } | { broken: string } {
+/**
+ * A file's text as a value, or why the editor can't work on it. `read`: what the game makes of it all the same, where
+ * nothing but comments stands in the way.
+ */
+export function parsed(text: string): { value: Json } | { broken: string; read?: Json } {
   try {
     return { value: parseJsonText(text) }
   } catch (e) {
-    return { broken: e instanceof Error ? e.message : String(e) }
+    try {
+      return { broken: 'It holds comments. The game reads past them, and a save from here would lose them.', read: parseJsonText(withoutComments(text)) }
+    } catch {
+      return { broken: e instanceof Error ? e.message : String(e) }
+    }
   }
 }
 
@@ -65,7 +72,8 @@ export function filesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<Kin
   const out = new Map<Kind, Map<string, Json>>(ALL_KINDS.map((k) => [k, new Map()]))
   for (const f of [...state.files].toSorted((a, b) => Number(b.own) - Number(a.own))) {
     const at = parsedOnce(f)
-    if ('value' in at) out.get(f.kind)!.set(f.id, at.value)
+    const read = 'value' in at ? at.value : at.read
+    if (read !== undefined) out.get(f.kind)!.set(f.id, read)
   }
   for (const d of drafts) {
     if (!d.gone) out.get(d.kind)!.set(d.id, d.value)
@@ -94,22 +102,28 @@ export function worldOf(state: Pick<DiskState, 'schemas' | 'files' | 'lists'>, d
     schemas: state.schemas,
     files: filesOf(state as DiskState, drafts),
     has: (what, id) => (what.endsWith('_tag') ? sets.tag : sets[what])?.has(id),
+    unread: (kind, id) => state.files.some((f) => f.kind === kind && f.id === id && 'broken' in parsedOnce(f)),
   }
 }
 
 // ---------- The language file ----------
 
-const langOnce = new Map<string, JsonObject>()
-export function langOf(text: string): JsonObject {
+const langOnce = new Map<string, { texts: JsonObject; broken?: string }>()
+function readLang(text: string): { texts: JsonObject; broken?: string } {
   let at = langOnce.get(text)
   if (!at) {
     const p = parsed(text)
-    at = 'value' in p && isObject(p.value) ? p.value : {}
+    const read = 'value' in p ? p.value : p.read
+    const broken = 'broken' in p ? p.broken : isObject(read) ? undefined : 'It holds no list of texts.'
+    at = { texts: isObject(read) ? read : {}, ...(broken && { broken }) }
     if (langOnce.size > 3) langOnce.clear()
     langOnce.set(text, at)
   }
   return at
 }
+export const langOf = (text: string): JsonObject => readLang(text).texts
+/** Why the editor can't write names into this language file; undefined where it can. */
+export const langBroken = (text: string): string | undefined => readLang(text).broken
 
 /** The names of all files by `<kind> <id>`, with the drafts' own. A pair is called after what it joins, an element after its tag. */
 export function namesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<string, string> {
@@ -132,6 +146,8 @@ export function namesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<str
 
 /** The language file with some lines changed; a new one goes after the last of its kind, so the file keeps its groups. */
 export function withTexts(lang: string, texts: Record<string, string>): string {
+  // A text that can't be read is not to be written anew from the few names known here.
+  if (langBroken(lang)) return lang
   let value = langOf(lang)
   for (const [key, text] of Object.entries(texts)) {
     if (text === '') value = setAt(value, [key], undefined) as JsonObject
@@ -177,7 +193,8 @@ export function changesOf(state: DiskState, drafts: readonly Draft[]): Change[] 
     const at = before === null ? undefined : parsed(before)
     const after = d.gone ? null : at && 'value' in at && sameJson(at.value, d.value) ? before : toJsonText(d.value, before)
     if (after !== before) out.push({ file: packPath(d.kind, d.id), before, after })
-    if (!d.gone) texts = { ...texts, ...changedTexts(state, d) }
+    // A file that goes leaves its name, unless the author takes that out with it.
+    texts = { ...texts, ...Object.fromEntries(Object.entries(changedTexts(state, d)).filter(([, v]) => !d.gone || v === '')) }
   }
   const lang = withTexts(state.lang, texts)
   if (lang !== state.lang) out.push({ file: LANG_FILE, before: state.lang, after: lang })

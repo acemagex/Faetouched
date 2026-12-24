@@ -4,9 +4,9 @@ What an editor of the suite's data files needs, whatever the mod: a form drawn f
 
 | File | What |
 |---|---|
-| `schema.ts` | Reads the schemas: `validate` (problems with their places), `shapeAt` (what a place may hold), `startValue`, `unsupported` |
+| `schema.ts` | Reads the schemas: `validate` (problems with their places), `shapeAt` (what a place may hold), `startValue`, `startForm` (one of several forms), `unsupported` |
 | `pointer.ts` | Places in a value; `setAt` changes one and keeps the rest and the order of the keys |
-| `json-text.ts` | The text to write: a file's own indent and line endings are kept |
+| `json-text.ts` | The text to write: a file's own indent and line endings are kept; `BrokenText`, what stands in a JSON box that does not parse |
 | `diff.ts` | A comparison by lines and by places |
 | `history.ts`, `history-hook.tsx` | Undo and redo: `useHistory`, `UndoButtons`, `undoKeys` |
 | `controls.tsx` | `Field` (label, help, errors) and the inputs: text, number, choice, yes or no, text with suggestions, JSON |
@@ -36,6 +36,9 @@ const problems = [...validate(files, at, file.value), ...whatOnlyThisEditorKnows
 - A check that no schema holds is a `Problem` too: `{ path, rule: 'my-check', message }`. It then shows at its field and in the list.
 - `start` says what a new entry of a list holds at first, where the schema's own first choice would pass for the author's.
 - `words` gives a definition or a pattern better words than its code: `{ defs: { quantity: 'a Heddle quantity' } }`.
+- A box that is emptied keeps its place: an entry of a list, a row of a map and the box of a chosen form then hold `''`, and their error says that something is needed. Only the clear button takes a field out.
+- Text that is no JSON yet is in no value. Keep what `onBroken` hands over, give it back with `broken`, and take only what `stillBroken` returns as problems.
+- An input whose text is in no value (a search, a name being typed) stands in an element with `data-own-undo`, so that Ctrl+Z there is the browser's own.
 - A value that no form can draw stays visible as JSON, and an unknown key stays with its error: nothing in a file is ever hidden or dropped.
 
 ## Tests

@@ -69,7 +69,8 @@ export function mergedCast(cast: Json, pair: JsonObject): Json {
     if (isObject(call)) out = path.length === 0 ? { ...call, ...change } : setAt(out, path, { ...call, ...change })
   }
   if (isObject(pair.add_children))
-    for (const [key, calls] of Object.entries(pair.add_children)) {
+    // Of `on_hit` and `cast|on_hit`, one list, the last holds.
+    for (const [key, calls] of new Map(Object.entries(pair.add_children).map(([k, v]) => [Object.values(splitList(k)).join('|'), v]))) {
       const { place, list } = splitList(key)
       const path = steps(place)
       const call = getAt(out, path)

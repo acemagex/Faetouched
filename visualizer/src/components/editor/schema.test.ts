@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formOf, inWords, locate, nearest, patternChoices, shapeAt, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
+import { formOf, inWords, locate, nearest, patternChoices, shapeAt, startForm, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
 import { parseJsonText } from './json-text.ts'
 import type { JsonObject, Path } from './pointer.ts'
 
@@ -158,6 +158,16 @@ test('a new value starts with what must be there', () => {
   assert.equal(formOf(sample, rest.forms!, 3), 1)
   assert.equal(formOf(sample, rest.forms!, -3), 1)
   assert.equal(inWords(sample, rest.forms![1]!), 'a whole number (0 or more)')
+  // A number's box, emptied or half typed, does not turn into another form under the cursor.
+  assert.deepEqual(['', '3x'].map((v) => formOf(sample, rest.forms!, v, 1)), [1, 1])
+  assert.equal(formOf(sample, rest.forms!, 'all', 1), 0, 'but a value that is another form is that form')
+})
+
+test('each form that is chosen starts as itself, though another would take its first value', () => {
+  const heddle = 'heddle/schemas/rule.schema.json'
+  const forms = [{ type: 'number' }, { $ref: '#/$defs/quantity' }].map((schema, i) => ({ file: heddle, at: `/x/${i}`, schema }))
+  assert.equal(formOf(files, forms, startValue(files, [forms[1]!])), 0, 'a rule may be a plain number, so its own start is one')
+  assert.deepEqual(forms.map((_, i) => formOf(files, forms, startForm(files, forms, i))), [0, 1])
 })
 
 test('a near miss is named, a far one is not', () => {

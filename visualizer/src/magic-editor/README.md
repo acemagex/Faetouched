@@ -26,13 +26,19 @@ A new kind of file or a new field in a schema shows up by itself; a new kind nee
 
 ## In the browser
 
-`node visualizer/scripts/try-magic-editor.ts` makes those same files through the real forms, saves them into a temporary folder and compares them with the recorded ones. It also tries undo, a file changed by another program, a note as a draft, and a request from another site. It is not part of `tools/verify.js`, because it needs a browser: run it after a change to the screens. With `--shots visualizer/src/magic-editor/pictures` it takes the pictures below again.
+`node visualizer/scripts/try-magic-editor.ts` makes those same files through the real forms, saves them into a temporary folder and compares them with the recorded ones. It also types over old values letter by letter, and tries undo, a file changed by another program, a language file that can't be read, two windows at once, a note as a draft, and a request from another site. It is not part of `tools/verify.js`, because it needs a browser: run it after a change to the screens. With `--shots visualizer/src/magic-editor/pictures` it takes the pictures below again.
 
 | Light | Dark |
 |---|---|
 | ![The staff bench, light](pictures/bench-light.jpg) | ![The staff bench, dark](pictures/bench-dark.jpg) |
 | ![A spell with an error at its field, light](pictures/spell-light.jpg) | ![A spell with an error at its field, dark](pictures/spell-dark.jpg) |
 | ![The comparison before a save, light](pictures/compare-light.jpg) | ![The comparison before a save, dark](pictures/compare-dark.jpg) |
+
+## What it leaves alone
+
+- A file the editor can't read as JSON, or one with comments (the game reads past those, and a save would lose them): it is read for the others where that is possible, and not opened. The same goes for the pack's language file: no name is written until it is put right.
+- A file that changed since its draft was begun: the author says which one holds.
+- A save is all or nothing. Where a file can't be written, those before it are put back, and the message says if one could not be.
 
 ## What it can't do
 

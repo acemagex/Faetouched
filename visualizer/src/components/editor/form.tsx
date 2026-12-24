@@ -7,8 +7,9 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ChoiceInput, ClearButton, Errors, Field, IconButton, JsonInput, NumberInput, placeId, SuggestInput, TextInput, YesNoInput, type Suggestion } from './controls'
-import { insertKey, isObject, moveItem, renameKey, samePath, type Json, type JsonObject, type Path } from './pointer'
-import { formOf, inWords, shapeAt, startValue, type Located, type Problem, type SchemaFiles, type Shape, type Words } from './schema'
+import type { BrokenText } from './json-text'
+import { insertKey, isObject, isUnder, moveItem, renameKey, samePath, type Json, type JsonObject, type Path } from './pointer'
+import { formOf, inWords, shapeAt, startForm, startValue, type Located, type Problem, type SchemaFiles, type Shape, type Words } from './schema'
 
 /** What a form knows and does; the same for every place in it. */
 export interface FormSetup {
@@ -18,8 +19,12 @@ export interface FormSetup {
   problems: readonly Problem[]
   /** Puts `next` at a place (`undefined`: takes it out). `what` names the change for undo. */
   onChange(path: Path, next: Json | undefined, what: string): void
-  /** Text in a JSON box that does not parse: it can't be in the value, so the editor is told. */
-  onBroken?(path: Path, message: string | null): void
+  /**
+   * Text in a JSON box that does not parse: it can't be in the value, so the editor is told, and gives it back with
+   * `broken` when the box is drawn again. `stillBroken` in json-text.ts says which texts still count.
+   */
+  onBroken?(path: Path, broken: BrokenText | null): void
+  broken?(path: Path): BrokenText | undefined
   /** Known values for a text field, or the names a map's keys may have (`isKey`). */
   suggest?(path: Path, shape: Shape, isKey?: boolean): readonly Suggestion[] | undefined
   label?(path: Path, key: string): string | undefined
@@ -67,6 +72,9 @@ export const FormProvider = ({ children, ...setup }: FormSetup & { children: Rea
 
 const own = (problems: readonly Problem[], path: Path) => problems.filter((p) => samePath(p.path, path))
 
+/** What a JSON box needs to tell the editor of text that does not parse, and to get it back. */
+export const brokenAt = (setup: FormSetup, path: Path) => ({ onBroken: (b: BrokenText | null) => setup.onBroken?.(path, b), broken: setup.broken && (setup.broken(path) ?? null) })
+
 /** Beyond this many fields, the unused ones wait behind "Add a field". */
 const SHOWN_AT_ONCE = 9
 
@@ -80,21 +88,24 @@ export function Fields({ path, from, value, only, except }: { path: Path; from: 
   const twin = (key: string) => key === 'color' && shape.fields.has('colour') && object.color === undefined
   const barred = (key: string) => shape.banned.has(key) && object[key] === undefined
   const unused = listed.filter(([key]) => object[key] === undefined && !shape.required.has(key) && !twin(key) && !barred(key))
-  const crowded = listed.length > SHOWN_AT_ONCE
-  const shown = listed.filter(([key]) => !twin(key) && !barred(key) && !(crowded && unused.some(([k]) => k === key)) && !(key === 'colour' && object.color !== undefined))
+  // A field that has held something stays while the form is open: emptied, it would else go from under the cursor.
+  const [met, setMet] = useState<ReadonlySet<string>>(new Set())
+  if (Object.keys(object).some((key) => !met.has(key))) setMet(new Set([...met, ...Object.keys(object)]))
+  const waiting = listed.length <= SHOWN_AT_ONCE ? [] : unused.filter(([key]) => !met.has(key) && !setup.problems.some((p) => isUnder(p.path, [...path, key])))
+  const shown = listed.filter(([key]) => !twin(key) && !barred(key) && !waiting.some(([k]) => k === key) && !(key === 'colour' && object.color !== undefined))
   const strangers = only ? [] : Object.keys(object).filter((key) => !shape.fields.has(key) && !except?.includes(key))
   return (
     <div className="space-y-4">
       {shown.map(([key, at]) => (
         <Place key={key} path={[...path, key]} from={at} value={object[key]} label={setup.label?.([...path, key], key) ?? keyWords(key)} name={setup.label?.([...path, key], key) ?? keyWords(key)} required={shape.required.has(key)} />
       ))}
-      {crowded && unused.length > 0 && !setup.disabled && (
+      {waiting.length > 0 && !setup.disabled && (
         <ChoiceInput
           aria-label="Add a field"
           className="h-7 w-auto text-xs"
           value={undefined}
           placeholder="Add a field…"
-          choices={unused.map(([key]) => ({ value: key, label: setup.label?.([...path, key], key) ?? keyWords(key) }))}
+          choices={waiting.map(([key]) => ({ value: key, label: setup.label?.([...path, key], key) ?? keyWords(key) }))}
           onChange={(key) => {
             if (typeof key !== 'string') return
             const start = startValue(setup.files, shape.fields.get(key)!)
@@ -109,10 +120,11 @@ export function Fields({ path, from, value, only, except }: { path: Path; from: 
 
 /** A key the schema doesn't know: shown as it is, with the reason and a way out. */
 function Stranger({ path, name, value }: { path: Path; name: string; value: Json }) {
-  const { problems, onChange, disabled } = useForm()
+  const setup = useForm()
+  const { problems, onChange, disabled } = setup
   return (
     <Field path={path} label={<code className="font-mono text-xs">{name}</code>} problems={own(problems, path)} aside={!disabled && <ClearButton label={name} onClear={() => onChange(path, undefined, `Take out ${name}`)} />}>
-      {(tied) => <JsonInput {...tied} value={value} disabled={disabled} onChange={(v) => v !== undefined && onChange(path, v, name)} />}
+      {(tied) => <JsonInput {...tied} {...brokenAt(setup, path)} needed value={value} disabled={disabled} onChange={(v) => onChange(path, v, name)} />}
     </Field>
   )
 }
@@ -128,8 +140,9 @@ export function Place(props: PlaceProps) {
 
   const problems = own(setup.problems, path)
   const help = bare ? undefined : (setup.help?.(path, shape) ?? shape.description)
-  const set = (next: Json | undefined) => setup.onChange(path, next, name)
-  const clear = !bare && !required && value !== undefined && !setup.disabled && <ClearButton label={name} onClear={() => set(undefined)} />
+  // An entry, a row or a form's own box keeps its place when it is emptied: the next letter belongs there too.
+  const set = (next: Json | undefined) => setup.onChange(path, next === undefined && bare ? '' : next, name)
+  const clear = !bare && !required && value !== undefined && !setup.disabled && <ClearButton label={name} onClear={() => setup.onChange(path, undefined, name)} />
   const kind = kindOf(shape, value)
 
   if (kind === 'object' || kind === 'list' || kind === 'map') {
@@ -174,7 +187,7 @@ export function Place(props: PlaceProps) {
         if (kind === 'choice') return <ChoiceInput {...input} clearable={!required && !bare} placeholder={placeholder ?? 'not set'} choices={shape.choices!.map((c) => ({ value: c, label: typeof c === 'string' ? c.replaceAll('_', ' ') : JSON.stringify(c) }))} />
         if (kind === 'yesno') return <YesNoInput {...input} clearable={!required && !bare} placeholder={placeholder ?? 'not set'} />
         if (kind === 'number') return <NumberInput {...input} placeholder={placeholder} />
-        if (kind === 'json') return <JsonInput {...input} onBroken={(m) => setup.onBroken?.(path, m)} />
+        if (kind === 'json') return <JsonInput {...input} {...brokenAt(setup, path)} needed={bare} />
         const suggestions = setup.suggest?.(path, shape)
         if (suggestions) return <SuggestInput {...input} suggestions={suggestions} placeholder={placeholder} />
         return <TextInput {...input} placeholder={placeholder} />
@@ -208,7 +221,9 @@ const startOf = (files: SchemaFiles, from: readonly Located[], kind: Kind): Json
 function Forms({ shape, help, problems, clear, ...place }: PlaceProps & { shape: Shape; help: ReactNode; problems: readonly Problem[]; clear: ReactNode }) {
   const setup = useForm()
   const forms = shape.forms!
-  const at = place.value === undefined ? -1 : formOf(setup.files, forms, place.value)
+  const [before, setBefore] = useState(-1)
+  const at = place.value === undefined ? -1 : formOf(setup.files, forms, place.value, before)
+  if (at !== before) setBefore(at)
   const constant = at >= 0 && 'const' in Object(forms[at]!.schema)
   return (
     <section id={placeId(place.path)} className="relative min-w-0 scroll-mt-20">
@@ -226,7 +241,7 @@ function Forms({ shape, help, problems, clear, ...place }: PlaceProps & { shape:
           placeholder={shape.fallback === undefined ? 'not set' : `${shape.fallback} if left out`}
           value={at < 0 ? undefined : at}
           choices={forms.map((f, i) => ({ value: i, label: inWords(setup.files, f, setup.words) }))}
-          onChange={(i) => setup.onChange(place.path, i === undefined ? undefined : startValue(setup.files, [forms[i as number]!]), place.name)}
+          onChange={(i) => setup.onChange(place.path, i === undefined ? undefined : startForm(setup.files, forms, i as number), place.name)}
         />
         {at >= 0 && !constant && (
           <div className="min-w-0 flex-1">
@@ -316,7 +331,7 @@ function MapRows({ path, from, value }: { path: Path; from: readonly Located[]; 
       })}
       {!setup.disabled && (
         <div className="flex max-w-sm items-center gap-2">
-          <SuggestInput aria-label="A name to add" value={adding || undefined} placeholder="A name to add" suggestions={(known ?? []).filter((s) => !Object.hasOwn(object, s.value))} onChange={(v) => setAdding(typeof v === 'string' ? v : '')} onEnter={add} />
+          <SuggestInput data-own-undo aria-label="A name to add" value={adding || undefined} placeholder="A name to add" suggestions={(known ?? []).filter((s) => !Object.hasOwn(object, s.value))} onChange={(v) => setAdding(typeof v === 'string' ? v : '')} onEnter={add} />
           <Button type="button" size="xs" variant="outline" disabled={adding.trim() === '' || Object.hasOwn(object, adding.trim())} onClick={() => add(adding)}>
             <Plus />
             Add
@@ -338,7 +353,7 @@ function KeyInput({ name, known, disabled, taken, onRename }: { name: string; kn
     setText(null)
   }
   return (
-    <span className="w-44 shrink-0" onBlur={done}>
+    <span className="w-44 shrink-0" onBlur={done} data-own-undo={text !== null || undefined}>
       <SuggestInput aria-label={`Name of ${name}`} aria-invalid={clash || undefined} value={shown} disabled={disabled} suggestions={known ?? []} onChange={(v) => setText(typeof v === 'string' ? v : '')} onEnter={done} />
     </span>
   )

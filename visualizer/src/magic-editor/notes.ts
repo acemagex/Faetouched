@@ -2,7 +2,7 @@
 // and texts, so a line is taken over only where it plainly is one of the file's
 // fields: the label is the field's name (or a stat's) and the text reads as what
 // the field holds. Everything else stays beside the draft, word for word.
-import { isObject, setAt, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
+import { isObject, setAt, toPointer, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
 import { shapeAt, startValue, validate, type Located, type Shape } from '../components/editor/schema.ts'
 import type { MagicEntry, SectionKey } from '../shared/magic.ts'
 import { full, kindWord, pieceDef, schemaOf, short, WORDS, type Kind, type World } from './data.ts'
@@ -62,9 +62,13 @@ export function draftFromNote(world: World, names: ReadonlyMap<string, string>, 
   const shape = shapeAt(world.schemas, [at], value)
   const stats = Object.keys((pieceDef(world.schemas, 'stats')?.schema as { properties?: object })?.properties ?? {}).map(short)
 
+  const filled = new Set<string>()
   for (const { label, text } of entry.fields) {
     const key = slug(label)
     const put = (path: Path, next: Json, where: string) => {
+      // Two lines of one label: the first stands in the file, and the second is not to push it out unseen.
+      if (filled.has(toPointer(path))) return stay('An earlier line is in this field already.')
+      filled.add(toPointer(path))
       value = setAt(value, path, next, [...shape.fields.keys()]) as JsonObject
       from.taken.push({ label, text, where })
     }

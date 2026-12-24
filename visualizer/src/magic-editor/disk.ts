@@ -8,7 +8,7 @@ import { parseJsonText } from '../components/editor/json-text.ts'
 import type { SchemaFiles, SchemaNode } from '../components/editor/schema.ts'
 import { fromDataPath, kindWord, type Kind } from './data.ts'
 import { keyOf, readWorld } from './rules.ts'
-import { LANG_FILE, PACK_DATA, parsed, STAVES_FILE, stavesOf, worldOf, writable, type Change, type DiskFile, type DiskState } from './state.ts'
+import { langBroken, LANG_FILE, PACK_DATA, parsed, STAVES_FILE, stavesOf, worldOf, writable, type Change, type DiskFile, type DiskState } from './state.ts'
 
 const CANTRIP_DATA = 'suite/cantrip/src/main/resources/data'
 const OWN_LANG = 'suite/cantrip/src/main/resources/assets/cantrip/lang/en_us.json'
@@ -79,7 +79,7 @@ export const isChanges = (v: unknown): v is Change[] =>
 
 let temp = 0
 export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer {
-  const no = (status: number, error: string, stale?: string[]): SaveAnswer => ({ ok: false, status, error, ...(stale && { stale }) })
+  const no = (status: number, error: string, stale?: string[]): SaveAnswer => ({ ok: false, status, error: `${error} Nothing was saved.`, ...(stale && { stale }) })
   const at = changes.map((c) => writable(c.file))
   const outside = changes.filter((_, i) => at[i] === null)
   if (outside.length > 0) return no(400, `The editor does not write ${outside.map((c) => c.file).join(', ')}.`)
@@ -102,6 +102,8 @@ export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer
     const value = parsed(c.after)
     if ('broken' in value) return no(422, `${c.file} would not be JSON: ${value.broken}`)
     if (is === 'lang') {
+      const broken = langBroken(c.before ?? '')
+      if (broken) return no(422, `${c.file} can't be read as it stands, so it is left alone: ${broken}`)
       if (!isObject(value.value) || !Object.values(value.value).every((v) => typeof v === 'string')) return no(422, 'The language file holds texts only.')
     } else if (is === 'staves') {
       const staves = stavesOf(c.after)
@@ -118,22 +120,42 @@ export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer
   }
 
   // All texts lie beside their files before the first one takes its place.
-  const moves: [string, string][] = []
+  const moves: { change: Change; beside: string; file: string }[] = []
+  const done: Change[] = []
   try {
-    for (const c of changes)
-      if (c.after !== null) {
-        const file = join(root, c.file)
+    for (const change of changes)
+      if (change.after !== null) {
+        const file = join(root, change.file)
         const beside = `${file}.${process.pid}.${++temp}.tmp`
         mkdirSync(dirname(file), { recursive: true })
-        moves.push([beside, file])
-        writeFileSync(beside, c.after, 'utf8')
+        moves.push({ change, beside, file })
+        writeFileSync(beside, change.after, 'utf8')
       }
-    for (const [from, to] of moves) renameSync(from, to)
-    for (const c of changes) if (c.after === null) rmSync(join(root, c.file))
+    for (const { change, beside, file } of moves) {
+      renameSync(beside, file)
+      done.push(change)
+    }
+    for (const change of changes)
+      if (change.after === null) {
+        rmSync(join(root, change.file))
+        done.push(change)
+      }
   } catch (e) {
-    for (const [from] of moves) rmSync(from, { force: true })
-    return no(500, `Could not write: ${e instanceof Error ? e.message : String(e)}. Look at git status before going on.`)
+    const why = `Could not write: ${e instanceof Error ? e.message : String(e)}.`
+    for (const { beside } of moves) works(() => rmSync(beside, { force: true }))
+    // One file that can't be written (another program holds it open) is no reason to save half of them.
+    const left = done.filter((c) => !works(() => (c.before === null ? rmSync(join(root, c.file)) : writeFileSync(join(root, c.file), c.before, 'utf8'))))
+    if (left.length === 0) return no(500, why)
+    return { ok: false, status: 500, error: `${why} ${left.length === 1 ? 'This file is' : 'These files are'} saved all the same, and could not be put back: ${left.map((c) => c.file).join(', ')}. Nothing else was saved.` }
   }
   return { ok: true }
+}
+function works(f: () => void): boolean {
+  try {
+    f()
+    return true
+  } catch {
+    return false
+  }
 }
 

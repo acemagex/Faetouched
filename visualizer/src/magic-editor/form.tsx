@@ -3,7 +3,8 @@
 // pieces, a colour, a rule of Heddle's.
 import { useMemo, type ReactNode } from 'react'
 import { ChoiceInput, CONTROL, Errors, Field, JsonInput, placeId, TextInput, type Suggestion } from '@/components/editor/controls'
-import { Fields, keyWords, Place, SchemaForm, useForm, type PlaceProps } from '@/components/editor/form'
+import { brokenAt, Fields, keyWords, Place, SchemaForm, useForm, type PlaceProps } from '@/components/editor/form'
+import type { BrokenText } from '@/components/editor/json-text'
 import { getAt, isObject, samePath, setAt, toPointer, type Json, type JsonObject, type Path } from '@/components/editor/pointer'
 import { shapeAt, startValue, type Located, type Problem, type SchemaFiles, type Shape } from '@/components/editor/schema'
 import { cn } from '@/lib/utils'
@@ -68,11 +69,12 @@ interface FileFormProps {
   value: Json
   problems: readonly Problem[]
   onChange(path: Path, next: Json | undefined, what: string): void
-  onBroken?(path: Path, message: string | null): void
+  onBroken?(path: Path, broken: BrokenText | null): void
+  broken?(path: Path): BrokenText | undefined
   disabled?: boolean
 }
 
-export function FileForm({ kind, value, problems, onChange, onBroken, disabled }: FileFormProps) {
+export function FileForm({ kind, value, problems, onChange, onBroken, broken, disabled }: FileFormProps) {
   const known = useKnown()
   const { schemas } = known.world
   const at = useMemo(() => schemaOf(schemas, kind), [schemas, kind])
@@ -85,6 +87,7 @@ export function FileForm({ kind, value, problems, onChange, onBroken, disabled }
       problems={problems}
       disabled={disabled}
       onBroken={onBroken}
+      broken={broken}
       onChange={(path, next, what) => {
         // A new field takes the place the schema gives it, so files of one kind read alike.
         const around = next === undefined ? undefined : schemasAt(schemas, [at], value, path.slice(0, -1))
@@ -196,11 +199,12 @@ function PieceCall({ path, from, value, label, name, required, bare, shape }: Pl
 
 /** A rule of Heddle's: its own pages describe it, and it is written as JSON here. */
 function Rule({ path, value, label, name, required, bare, shape }: PlaceProps & { shape: Shape }) {
-  const { problems, onChange, onBroken, disabled } = useForm()
+  const setup = useForm()
+  const { problems, onChange, disabled } = setup
   const what = { quantity: 'quantity', condition: 'condition', outcome: 'outcome' }[shape.defs.find((d) => RULES.includes(d))!]
   return (
     <Field path={path} label={label} required={required && value === undefined} problems={problems.filter((p) => toPointer(p.path).startsWith(toPointer(path)))} help={`A Heddle ${what}, as JSON (suite/heddle/docs/). This editor has no form for one.`} className={bare ? '[&>div:first-child]:sr-only' : undefined}>
-      {(tied) => <JsonInput {...tied} value={value} disabled={disabled} onChange={(v) => onChange(path, v, name)} onBroken={(m) => onBroken?.(path, m)} />}
+      {(tied) => <JsonInput {...tied} {...brokenAt(setup, path)} needed={bare} value={value} disabled={disabled} onChange={(v) => onChange(path, v, name)} />}
     </Field>
   )
 }

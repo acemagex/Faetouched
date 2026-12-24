@@ -17,6 +17,8 @@ export interface Ref {
   kind: Kind
   id: string
   path: Path
+  /** Cantrip does not look it up when it reads the file, so nothing is refused for it. */
+  soft?: true
 }
 export interface Verdict {
   /** Why Cantrip refuses the file, each at its field. Empty: it is read. */
@@ -137,8 +139,9 @@ function readFile(world: World, kind: Kind, id: string, value: Json): Verdict {
     if (names) {
       const to = full(v)
       if (fileOf(world, names, to) !== undefined) {
-        if (!soft) refs.push({ kind: names, id: to, path })
-      } else say(path, `There is no ${kindWord(names)} file ${to}${almost(to, world.files.get(names)?.keys())}.${soft ? ' Cantrip reads the file all the same, and this piece finds nothing.' : ''}`)
+        refs.push({ kind: names, id: to, path, ...(soft && { soft }) })
+      } else if (world.unread?.(names, to)) note(path, `The ${kindWord(names)} file ${to} is there, but this editor can’t read it, so it can’t say whether it fits.`)
+      else say(path, `There is no ${kindWord(names)} file ${to}${almost(to, world.files.get(names)?.keys())}.${soft ? ' Cantrip reads the file all the same, and this piece finds nothing.' : ''}`)
     } else if (game && !v.startsWith('#')) inGame(game, full(v), path, say)
   }
 
@@ -200,6 +203,7 @@ const OWN: Partial<Record<Kind, (here: Here) => void>> = {
   species: needsTag('species'),
 
   spell({ value, bad, note }) {
+    twice(value.stats, ['stats'], full, note)
     const tags = texts(value.tags)
     texts(value.damage_types).forEach((t, i) => !tags.includes(t) && bad(['damage_types', i], `${t} must stand among the tags too.`))
     if (value.gem === undefined) note(['gem'], 'No gem can be cut into it: it exists only for a trigger’s free cast.')
@@ -266,6 +270,16 @@ const OWN: Partial<Record<Kind, (here: Here) => void>> = {
   },
 }
 
+/** Two keys of a map that say one thing (`damage`, `cantrip:damage`): Cantrip reads both, and the later one holds. */
+function twice(map: Json | undefined, path: Path, meaning: (key: string) => string, note: Here['note']): void {
+  const seen = new Map<string, string>()
+  for (const key of isObject(map) ? Object.keys(map) : []) {
+    const before = seen.get(meaning(key))
+    if (before !== undefined) note([...path, before], `“${key}” stands here as well and says the same thing: Cantrip keeps the last of the two, and this one does nothing.`)
+    seen.set(meaning(key), key)
+  }
+}
+
 /** Changes to a piece from outside its spell: only what the piece opens, within the piece's own limits. */
 function checkOpen(world: World, piece: string, change: JsonObject, path: Path, bad: Here['bad']): void {
   const open = pieceDef(world.schemas, `${short(full(piece))}_open`)
@@ -281,6 +295,8 @@ function noCastsInPulse(world: World, calls: Json | undefined, path: Path, bad: 
 }
 
 function readPair({ world, value, bad, note }: Here): void {
+  twice(value.stats, ['stats'], full, note)
+  twice(value.add_children, ['add_children'], (key) => Object.values(splitList(key)).join('|'), note)
   const spell = typeof value.spell === 'string' ? fileOf(world, 'spell', value.spell) : undefined
   if (!isObject(spell)) return
   const places = piecesOf(spell.cast, spell.channel === 'stream')
@@ -326,7 +342,7 @@ export function readWorld(world: World): Reading {
     const next: [Verdict, Problem][] = []
     for (const [key, v] of out) {
       if (v.problems.length > 0) continue
-      for (const r of v.refs) if (refused(r.kind, r.id)) next.push([v, { path: r.path, rule: 'refused', message: key === keyOf(r.kind, r.id) ? 'It names itself.' : `Cantrip refuses the ${kindWord(r.kind)} ${r.id} as it is now, and this file with it: put that one right first.` }])
+      for (const r of v.refs) if (!r.soft && refused(r.kind, r.id)) next.push([v, { path: r.path, rule: 'refused', message: key === keyOf(r.kind, r.id) ? 'It names itself.' : `Cantrip refuses the ${kindWord(r.kind)} ${r.id} as it is now, and this file with it: put that one right first.` }])
     }
     next.forEach(([v, p]) => v.problems.push(p))
     if (next.length === 0 && !duplicates(world, out)) break

@@ -34,7 +34,7 @@ export function magicEditor(root: string): Plugin {
     if (req.url !== '/__magic-editor/save' || req.method !== 'POST') return next()
     // Only the visualizer's own page may write: another site's request names that site, or comes as a plain form.
     const origin = req.headers.origin
-    if ((origin && !HOME.test(origin)) || !/^application\/json\b/.test(req.headers['content-type'] ?? '')) return answer(res, { ok: false, error: 'This request does not come from the visualizer.' }, 403)
+    if ((origin && !HOME.test(origin)) || !/^application\/json\b/.test(req.headers['content-type'] ?? '')) return answer(res, { ok: false, error: 'This request does not come from the visualizer. Nothing was saved.' }, 403)
     const chunks: Buffer[] = []
     let bytes = 0
     req.on('data', (chunk: Buffer) => {
@@ -42,21 +42,23 @@ export function magicEditor(root: string): Plugin {
       if (bytes <= MOST) chunks.push(chunk)
     })
     req.on('end', () => {
-      if (bytes > MOST) return answer(res, { ok: false, error: 'The save is too large.' }, 413)
+      if (bytes > MOST) return answer(res, { ok: false, error: 'The save is too large. Nothing was saved.' }, 413)
       let body: unknown
       try {
         body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
       } catch {
-        return answer(res, { ok: false, error: 'The save could not be read.' }, 400)
+        return answer(res, { ok: false, error: 'The save could not be read. Nothing was saved.' }, 400)
       }
       const changes = isObject(body) ? body.changes : undefined
-      if (!isChanges(changes)) return answer(res, { ok: false, error: 'The save names no files.' }, 400)
+      if (!isChanges(changes)) return answer(res, { ok: false, error: 'The save names no files. Nothing was saved.' }, 400)
+      let is = 'Nothing was saved.'
       try {
         const saved = saveToDisk(at, changes)
         if (!saved.ok) return answer(res, { ok: false, error: saved.error, ...(saved.stale && { stale: saved.stale }) }, saved.status)
+        is = 'The files are saved, but they can’t be read again.'
         answer(res, { ok: true, state: readDisk(at) })
       } catch (e) {
-        answer(res, { ok: false, error: said(e) }, 500)
+        answer(res, { ok: false, error: `${said(e)} ${is}` }, 500)
       }
     })
   }

@@ -118,7 +118,7 @@ function trial(file: Json, a: Altered): string {
 export function alterations(world: World, namespaces: readonly string[], each: 'every' | 'sort' = 'sort'): Altered[] {
   // A control group lives on its status, and other files on theirs: a file is tried once for each kind that names it.
   const named = new Map<string, Set<Kind>>()
-  for (const [key, { refs }] of readWorld(world)) for (const r of refs) named.set(`${r.kind} ${r.id}`, (named.get(`${r.kind} ${r.id}`) ?? new Set()).add(key.split(' ')[0] as Kind))
+  for (const [key, { refs }] of readWorld(world)) for (const r of refs) if (!r.soft) named.set(`${r.kind} ${r.id}`, (named.get(`${r.kind} ${r.id}`) ?? new Set()).add(key.split(' ')[0] as Kind))
   const all = EDITED_KINDS.flatMap((kind) =>
     [...(world.files.get(kind) ?? [])]
       .filter(([id]) => namespaces.includes(id.split(':')[0]!))

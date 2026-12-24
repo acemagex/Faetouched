@@ -423,12 +423,22 @@ export function shapeAt(files: SchemaFiles, from: readonly Located[], value: Jso
 
 const narrow = (a: string[], b: string[]): string[] => (a.length === 0 ? b : a.flatMap((t) => (b.includes(t) ? [t] : t === 'number' && b.includes('integer') ? ['integer'] : [])))
 
-/** The form of several that a value has now: the one it passes, else the one of its type. */
-export function formOf(files: SchemaFiles, forms: readonly Located[], value: Json): number {
+/**
+ * The form of several that a value has now: the one it passes, else the one of its type. `before` is the form it had:
+ * text that suits none (a number's box, emptied or half typed) stays in the box it is typed in.
+ */
+export function formOf(files: SchemaFiles, forms: readonly Located[], value: Json, before = -1): number {
   const problems = forms.map((f) => validate(files, f, value))
   const fits = problems.findIndex((p) => p.length === 0)
   if (fits >= 0) return fits
+  if (typeof value === 'string' && before >= 0) return before
   return Math.max(0, problems.findIndex((p) => !p.some((q) => q.path.length === 0 && ['type', 'const', 'enum', 'anyOf'].includes(q.rule))))
+}
+
+/** A value to start one of several forms with: one that no other form takes for its own. */
+export function startForm(files: SchemaFiles, forms: readonly Located[], i: number): Json {
+  const start = startValue(files, [forms[i]!])
+  return [start, {}, [], ''].find((v) => formOf(files, forms, v) === i) ?? start
 }
 
 /** A value to start a place with: what the schema fixes, its required fields, else the emptiest thing of its type. */
