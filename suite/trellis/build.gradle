@@ -18,6 +18,34 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// The rings of choices played in a real client of this mod and the three it needs, its window hidden: RingRow does it all and
+// closes the game. sh ./suite/gradlew -p suite :trellis:runRing (docs/testing.md). Its pictures are in build/ring/screenshots.
+def ringDir = layout.buildDirectory.dir('ring')
+neoForge {
+    runs {
+        ring {
+            client()
+            gameDirectory = ringDir
+            systemProperty 'trellis.test', 'true'
+            systemProperty 'trellis.client', 'ring'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
+    }
+}
+tasks.named('runRing') {
+    doFirst {
+        // a first start would ask about accessibility and wait for an answer
+        def options = ringDir.get().file('options.txt').asFile
+        options.parentFile.mkdirs()
+        options.text = 'onboardAccessibility:false\nsoundCategory_master:0.0\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\n'
+    }
+    // the game ends well however its cases went
+    doLast {
+        def said = ringDir.get().file('logs/latest.log').asFile.readLines().findAll { it.contains('[trellis-test] client-ring') }
+        if (!said.any { it.contains('client-ring ok') }) throw new GradleException('client-ring: ' + (said ? said.last() : 'the row said nothing'))
+    }
+}
+
 test {
     // tools/trellis-mutants.js passes -PtrellisQuick to leave out the scripted sessions (about 15 s each run)
     useJUnitPlatform {

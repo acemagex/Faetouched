@@ -878,6 +878,20 @@ public final class GardenSession {
         sync(i);
     }
 
+    /** A tile tilled and empty, whatever stood there gone, for the test host's rows. */
+    public void testEmpty(final Tile t) {
+        final int i = index(t);
+        cells[i].top = Top.NONE;
+        cells[i].tilled = true;
+        cells[i].plant = null;
+        sync(i);
+    }
+
+    /** So many more brought seeds in hand, for the test host's rows. */
+    public void testSeeds(final String species, final int n) {
+        hand.merge(new Seed(species, false, 0), n, Integer::sum);
+    }
+
     // ---- ending -------------------------------------------------------------------------------------------------
 
     /** The tier's timer ran out on the host's clock: the loss. */

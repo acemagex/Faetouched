@@ -5,6 +5,7 @@ import dev.acemagex.trellis.Trellis;
 import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.core.world.TrellisRegistry;
 import dev.acemagex.trellis.wiring.client.GardenViews;
+import dev.acemagex.trellis.wiring.client.RingRow;
 import net.minecraft.client.model.EndermiteModel;
 import net.minecraft.client.model.SilverfishModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -32,6 +33,7 @@ public final class TrellisClient {
         TileModels.register(modBus);
         PickOutline.register();
         PressInput.register();
+        if (Trellis.TEST) RingRow.register();
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> LastPlanted.left());
         // another server behind the same connection: no logging out is said
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> LastPlanted.left());

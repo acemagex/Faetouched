@@ -8,6 +8,7 @@ covers:
   - suite/trellis/src/test/java/**
   - suite/trellis/testing/**
   - tools/trellis-mutants.js
+  - suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java
 depends_on:
   - suite/trellis/docs/architecture.md
 ---
@@ -40,3 +41,11 @@ Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`
 - `node tools/suite.js server --bare` boots NeoForge with the suite's mods alone.
 - Passing `-Dtrellis.test=true` loads the built-in placeholder datasets (`data/trellis_test/` and fast-growth `data/trellis_test_quick/`) and enables `/trellis test begin|tick|end|restart` on the standalone `WorldHost`.
 - **The rings on a server:** Helve opens nothing for a stand-in player, so the rows `garden-ring` and `garden-mana` put a stand-in for Helve in its place (`GardenRings.fans`). They prove what the garden offers and does with a choice; that a ring is drawn and picked from is seen only in a client.
+
+## 4. The Rings in a Client
+
+`sh ./suite/gradlew -p suite :trellis:runRing` starts a client of NeoForge, Trellis and the three mods it needs, with its window hidden and its sound off, and closes it again. `RingRow` makes a flat world, begins a garden of the quick species in it and plays the rings through the game's own mouse handler: each choice looked at and picked, a pick through a wall, two quick clicks up close and at three walking speeds with the eye still or on the tile, letting go of the purchases, and the tool held down in the other hand. `RingStage` lays the ground and says what the garden's rules hold afterwards, so a case is right only when that kind grows on that tile and nothing else was planted, opened or tilled.
+
+- The log has a line for each case (`[trellis-test] client-ring case ...`), then `client-ring ok` or `FAIL`; the task fails unless it says `ok`.
+- `suite/trellis/build/ring/screenshots/trellis-ring-*.png` are for somebody to look at: by day, a choice looked at, through a wall, at night, what mana buys, and that with no mana. No case judges how a ring looks.
+- With other mods or shaders: `-Dtrellis.test=true` and `/trellisc ring` in a single player's world run the same script high above the player. It empties their inventory, so use a world made for it.
