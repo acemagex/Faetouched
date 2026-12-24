@@ -1,0 +1,173 @@
+package dev.acemagex.snag.look;
+
+import java.lang.management.ThreadInfo;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.function.Consumer;
+import java.util.function.LongUnaryOperator;
+
+/**
+ * Sleeps until a beat is old enough to become a hitch, and only then looks at its thread every few milliseconds. While
+ * nothing is late it wakes some fifty times a second and reads two numbers.
+ *
+ * <p>A look stops only the thread that is looked at. Java's own report with a stack ({@code getThreadInfo(id, depth)})
+ * would stop all of them, so the watcher asks for the lock's holder without a stack and then looks at that thread.
+ */
+public final class Watcher {
+
+    static final long EVERY = 5_000_000L;
+    /** A look costs more the more of them there are: after 60 it looks less often, and after 400 no more. */
+    private static final int OFTEN = 60;
+    private static final int SELDOM = 200;
+    private static final int MOST = 400;
+    private static final long LONGEST_SLEEP = 50_000_000L;
+    /** The watcher asked for a few milliseconds and got this much more: then all threads stood still, not only one. */
+    private static final long OVERSLEPT = 40_000_000L;
+    private static final long KEEP = 5_000_000_000L;
+
+    private record Key(Beat.Kind kind, long since) {
+    }
+
+    private final List<Beat> beats;
+    private final Consumer<Throwable> trouble;
+    private final Map<Key, List<Look>> looks = new ConcurrentHashMap<>();
+    private final Set<Key> awaited = ConcurrentHashMap.newKeySet();
+    private final ConcurrentLinkedDeque<Span> standstills = new ConcurrentLinkedDeque<>();
+    private volatile boolean stopped;
+    private volatile boolean resting;
+    /** Something else that wants to run on this thread: it gets the time and answers when it wants to run again. */
+    private volatile LongUnaryOperator beside;
+    private Thread thread;
+    private long tidied;
+
+    public Watcher(final List<Beat> beats, final Consumer<Throwable> trouble) {
+        this.beats = List.copyOf(beats);
+        this.trouble = trouble;
+    }
+
+    public void start() {
+        thread = new Thread(this::run, "Snag watcher");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MAX_PRIORITY); // it has to run just when the processors are full
+        thread.start();
+    }
+
+    public void stop() {
+        stopped = true;
+        if (thread != null) thread.interrupt();
+    }
+
+    /** Looks at nothing until it is woken again, so that the watcher's own cost can be measured. */
+    public void rest(final boolean rest) {
+        resting = rest;
+    }
+
+    void beside(final LongUnaryOperator work) {
+        beside = work;
+    }
+
+    private void run() {
+        long slept = System.nanoTime();
+        long wanted = 0;
+        while (!stopped) {
+            try {
+                final long now = System.nanoTime();
+                if (now - slept - wanted > OVERSLEPT) {
+                    standstills.add(new Span(slept, now, "standstill"));
+                }
+                long next = LONGEST_SLEEP;
+                if (!resting) {
+                    for (final Beat beat : beats) next = Math.min(next, watch(beat, now));
+                    final LongUnaryOperator work = beside;
+                    if (work != null) next = Math.min(next, work.applyAsLong(now));
+                    tidy(now);
+                }
+                next = Math.max(1_000_000L, next);
+                slept = System.nanoTime();
+                wanted = next;
+                Thread.sleep(next / 1_000_000L, (int) (next % 1_000_000L));
+            } catch (final InterruptedException e) {
+                // stop() has set the mark
+            } catch (final RuntimeException | LinkageError | OutOfMemoryError e) {
+                stopped = true;
+                trouble.accept(e);
+            }
+        }
+    }
+
+    /** Looks at the beat's thread if it is late, and answers how long the watcher may sleep. */
+    private long watch(final Beat beat, final long now) {
+        final long since = beat.since();
+        final Thread watched = beat.thread();
+        if (since == 0 || watched == null) return beat.lookAfter();
+        final long age = now - since;
+        if (age < beat.lookAfter()) return beat.lookAfter() - age;
+        final List<Look> seen = looks.computeIfAbsent(new Key(beat.kind(), since), k -> new ArrayList<>());
+        if (seen.size() >= MOST) return LONGEST_SLEEP;
+        final Look look = look(watched, now);
+        if (beat.since() == since && look.stack().length > 0) {
+            synchronized (seen) {
+                seen.add(look);
+            }
+        }
+        return seen.size() < OFTEN ? EVERY : seen.size() < SELDOM ? 4 * EVERY : 20 * EVERY;
+    }
+
+    static Look look(final Thread thread, final long now) {
+        final Thread.State state = thread.getState();
+        final StackTraceElement[] stack = thread.getStackTrace();
+        Look.Holder holder = null;
+        if (state == Thread.State.BLOCKED || state == Thread.State.WAITING || state == Thread.State.TIMED_WAITING) {
+            final ThreadInfo info = Beat.THREADS.getThreadInfo(thread.threadId());
+            if (info != null && info.getLockOwnerId() >= 0) {
+                final Thread owner = find(info.getLockOwnerId());
+                holder = owner == null ? new Look.Holder(info.getLockOwnerName(), null, new StackTraceElement[0])
+                        : new Look.Holder(info.getLockOwnerName(), owner.getState(), owner.getStackTrace());
+            }
+        }
+        return new Look(now, state, stack, holder);
+    }
+
+    private static Thread find(final long id) {
+        ThreadGroup root = Thread.currentThread().getThreadGroup();
+        while (root.getParent() != null) root = root.getParent();
+        final Thread[] all = new Thread[root.activeCount() + 64];
+        final int n = root.enumerate(all);
+        for (int i = 0; i < n; i++) {
+            if (all[i].threadId() == id) return all[i];
+        }
+        return null;
+    }
+
+    /** Most beats that were looked at end in time and never become a hitch: their looks go. */
+    private void tidy(final long now) {
+        if (now - tidied < 1_000_000_000L) return;
+        tidied = now;
+        looks.keySet().removeIf(k -> now - k.since > KEEP && !awaited.contains(k) && beats.stream().noneMatch(b -> b.kind() == k.kind && b.since() == k.since));
+        while (!standstills.isEmpty() && now - standstills.peekFirst().to() > 2 * KEEP) standstills.pollFirst();
+    }
+
+    /** A late beat is on its way to the judge: its looks stay until {@link #take}. */
+    public void await(final Beat.Late late) {
+        awaited.add(new Key(late.kind(), late.start()));
+    }
+
+    /** The looks at a late beat, handed out once. */
+    public List<Look> take(final Beat.Late late) {
+        final Key key = new Key(late.kind(), late.start());
+        awaited.remove(key);
+        final List<Look> seen = looks.remove(key);
+        if (seen == null) return List.of();
+        synchronized (seen) {
+            return List.copyOf(seen);
+        }
+    }
+
+    public List<Span> standstills(final long start, final long end) {
+        return standstills.stream().filter(s -> s.touches(start, end)).toList();
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "snag.count": "So far the picture stood still %s times and the world behind it %s times. The last ones:",
+  "snag.none": "No hitch so far.",
+  "snag.is_off": "Snag is off: it isn't looking for hitches. /snag on starts it again.",
+  "snag.on": "Snag looks for hitches.",
+  "snag.off": "Snag no longer looks for hitches until the next start of the game, or /snag on.",
+  "snag.costs.start": "Looking for %s seconds. Go on playing.",
+  "snag.costs.done": "Done: what each mod costs is on the page.",
+  "snag.page": "Open the page",
+  "snag.page.failed": "The page could not be written. The game's log says why."
+}

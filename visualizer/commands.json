@@ -39,6 +39,7 @@
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
+    "snag": { "src": ["suite/snag/src/main/java/dev/acemagex/snag/client/SnagCommand.java"] },
     "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
     "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
@@ -285,6 +286,16 @@
         { "cmd": "/tendon show on|off", "does": "Draws each fitted leg's bones and footholds (green planted, yellow in the swing, red where the leg is too short), and the arms, blue where one gives way.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/tendon record start|stop", "does": "Counts how the fitted creatures' feet stand, and writes it to `tendon-records/` in the game folder.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/tendon cost", "does": "The time Tendon takes in a frame, and for how many creatures.", "side": "client", "op": 0, "use": "check" }
+      ]
+    },
+    {
+      "id": "snag",
+      "title": "Find out why the game stuttered",
+      "blurb": "Snag, the hitch recorder. It isn't in the game yet.",
+      "commands": [
+        { "cmd": "/snag", "does": "Shows the last five hitches and what caused each, and a link to the page with all of them (`logs/snag/latest.html`).", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/snag costs [<seconds>]", "does": "Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick.", "side": "client", "op": 0, "use": "check", "example": "/snag costs 60" },
+        { "cmd": "/snag on|off", "does": "Looks for hitches, or stops until you restart the game.", "side": "client", "op": 0, "use": "check" }
       ]
     },
     {

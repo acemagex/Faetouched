@@ -23,6 +23,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
 | [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
 | [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
+| [Snag](snag/README.md) | `snag` | `0.1.0` | Standalone | [snag/docs/](snag/docs/index.md) | Client-side hitch recorder: says afterwards in plain words what stuttered and which mod caused it, and makes a table of what each mod costs. Not installed yet |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 

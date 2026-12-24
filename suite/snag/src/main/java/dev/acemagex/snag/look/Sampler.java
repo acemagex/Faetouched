@@ -1,0 +1,107 @@
+package dev.acemagex.snag.look;
+
+import java.lang.management.ThreadInfo;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
+import java.util.function.Consumer;
+
+/**
+ * Looks at the drawing thread and the world's thread again and again for some seconds, whether they are late or not, to
+ * see where their time goes. It runs on the watcher's thread and only while somebody asked for it.
+ */
+public final class Sampler {
+
+    /** What was seen of one thread. {@code worked} is the time it spent inside its beats, in nanoseconds. */
+    public record Part(List<Look> looks, long beats, long worked) {
+    }
+
+    /** @param helpers processor time in nanoseconds of all other threads, by name without numbers */
+    public record Result(double seconds, Part picture, Part world, Map<String, Long> helpers) {
+    }
+
+    private static final long EVERY = 8_000_000L;
+
+    private final Beat picture;
+    private final Beat world;
+    private final List<Look> ofPicture = new ArrayList<>();
+    private final List<Look> ofWorld = new ArrayList<>();
+    private final SplittableRandom random = new SplittableRandom();
+    private final Map<Long, Long> before;
+    private final long[] counts;
+    private final long began = System.nanoTime();
+    private final long until;
+    private final Watcher watcher;
+    private final Consumer<Result> done;
+
+    private Sampler(final Watcher watcher, final Beat picture, final Beat world, final long length, final Consumer<Result> done) {
+        this.watcher = watcher;
+        this.picture = picture;
+        this.world = world;
+        this.done = done;
+        until = began + length;
+        before = times();
+        counts = new long[] {picture.count(), picture.worked(), world.count(), world.worked()};
+    }
+
+    /** Starts at once; {@code done} is called on the watcher's thread. A second call while one runs replaces the first. */
+    public static void start(final Watcher watcher, final Beat picture, final Beat world, final long length, final Consumer<Result> done) {
+        final Sampler sampler = new Sampler(watcher, picture, world, length, done);
+        watcher.beside(sampler::look);
+    }
+
+    private long look(final long now) {
+        if (now >= until) {
+            watcher.beside(null);
+            done.accept(result(now));
+            return EVERY;
+        }
+        one(picture, ofPicture, now);
+        one(world, ofWorld, now);
+        // An even step could fall into the rhythm of the frames and always meet the same part of them.
+        return EVERY / 2 + random.nextLong(EVERY);
+    }
+
+    private static void one(final Beat beat, final List<Look> looks, final long now) {
+        final Thread thread = beat.thread();
+        final long since = beat.since();
+        if (since == 0 || thread == null) return;
+        final Look look = new Look(now, thread.getState(), thread.getStackTrace(), null);
+        if (beat.since() == since && look.stack().length > 0) looks.add(look);
+    }
+
+    private Result result(final long now) {
+        final Map<String, Long> helpers = new HashMap<>();
+        final Map<Long, String> names = names();
+        times().forEach((id, time) -> {
+            final long spent = time - before.getOrDefault(id, 0L);
+            if (spent > 0 && !isBeat(id) && names.containsKey(id)) helpers.merge(names.get(id), spent, Long::sum);
+        });
+        return new Result((now - began) / 1e9, new Part(ofPicture, picture.count() - counts[0], picture.worked() - counts[1]), new Part(ofWorld, world.count() - counts[2], world.worked() - counts[3]), helpers);
+    }
+
+    private boolean isBeat(final long id) {
+        return picture.thread() != null && picture.thread().threadId() == id || world.thread() != null && world.thread().threadId() == id;
+    }
+
+    private static Map<Long, Long> times() {
+        final Map<Long, Long> times = new HashMap<>();
+        for (final long id : Beat.THREADS.getAllThreadIds()) times.put(id, Beat.THREADS.getThreadCpuTime(id));
+        return times;
+    }
+
+    private static Map<Long, String> names() {
+        final Map<Long, String> names = new HashMap<>();
+        for (final ThreadInfo info : Beat.THREADS.getThreadInfo(Beat.THREADS.getAllThreadIds())) {
+            if (info != null) names.put(info.getThreadId(), kind(info.getThreadName()));
+        }
+        return names;
+    }
+
+    /** "Worker-Main-12" and "Worker-Main-3" are the same kind of thread. A number inside a name ("c2me") stays. */
+    static String kind(final String name) {
+        return name.replaceAll("[\\s#(\\[:@-]+\\d+[)\\]]*(?![A-Za-z0-9])|(?<=[a-z])\\d+$", "").trim();
+    }
+}

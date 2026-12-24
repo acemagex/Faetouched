@@ -1,0 +1,71 @@
+# What Snag can say in plain words. One rule a line: sort | class or package#part of a method's name | words
+#
+#   doing    what the owner was doing. The owner is the mod nearest to the top of the stack.
+#   asked    the same, but the owner is whoever called this place from below, not the place itself.
+#   place    where the game was. Said when nothing better is known.
+#   passes   a mod that only hands the game's own work on. It is never the owner of what runs above it.
+#   purpose  a wait somebody asked for. It is no hitch. A limit on frames above all.
+#
+# A name ending in a dot is a whole package. The first rule that fits counts, so special ones stand above general ones.
+# The words follow "Create was ..." or "Minecraft itself was ...".
+
+purpose | com.mojang.blaze3d.systems.RenderSystem#limitDisplayFPS | the frame limit
+purpose | dynamic_fps. | Dynamic FPS's limit
+purpose | net.minecraft.server.MinecraftServer#waitForTasks | the rest between two ticks
+
+passes | com.bawnorton.neruina.handler.TickHandler | it guards every creature's and block's tick against crashes
+passes | net.caffeinemc.mods.lithium.common.world.chunk.ChunkHelper | it is the game's own lookup, made faster
+
+# Mods of this pack whose hitches were seen and understood
+doing | dev.engine_room.flywheel.impl.task.ThreadGroupNotifier | waking its helper threads, which prepare models, and one of them held the door shut
+doing | dev.engine_room.flywheel.impl.task.WaitGroup#await | waiting for its helper threads to finish preparing models
+doing | journeymap.client.model.region. | saving pieces of the map to disk
+doing | journeymap.client.io.RegionImageHandler | reading or saving pieces of the map
+doing | qouteall.imm_ptl.core.chunk_loading. | sending land to the player
+doing | net.irisshaders.iris.pipeline. | setting up or running the shaders
+
+# Waits and work anyone can cause
+asked | net.minecraft.server.level.ServerChunkCache#getChunk | waiting for a piece of land that was not ready yet
+asked | cpw.mods.cl.ModuleClassLoader#loadClass | loading a part of its code for the first time
+asked | org.lwjgl.opengl.GL20C#glCompileShader | preparing a shader for the graphics card
+asked | org.lwjgl.opengl.GL20C#glLinkProgram | preparing a shader for the graphics card
+asked | com.mojang.blaze3d.platform.GlStateManager#_texImage2D | handing a picture to the graphics card
+asked | com.mojang.blaze3d.platform.NativeImage#upload | handing a picture to the graphics card
+asked | com.mojang.blaze3d.platform.NativeImage#read | reading a picture
+asked | com.mojang.blaze3d.platform.NativeImage#writeToFile | writing a picture to disk
+doing | net.minecraft.client.renderer.texture.TextureAtlas | putting textures together
+doing | net.minecraft.server.MinecraftServer#saveEverything | saving the world
+doing | net.minecraft.server.packs.resources. | loading textures, sounds and other resources
+doing | net.minecraft.world.level.storage. | reading or saving the world's files
+doing | net.minecraft.commands.Commands#performCommand | running a command
+
+# Mods in general
+doing | dev.engine_room.flywheel. | preparing models of moving parts
+doing | journeymap. | drawing or updating the map
+doing | qouteall.imm_ptl. | drawing or updating portals
+doing | net.irisshaders. | drawing with shaders
+doing | dev.streamsreflowing. | working out where rivers flow
+doing | dev.latvian.mods.kubejs.event. | running
+doing | dev.emi.emi. | building the item list or a recipe page
+
+# Where the game was
+place | net.minecraft.client.renderer.chunk. | preparing land to be drawn
+place | net.caffeinemc.mods.sodium.client.render.chunk. | preparing land to be drawn
+place | net.minecraft.client.renderer.entity. | drawing creatures
+place | net.minecraft.client.renderer.blockentity. | drawing chests, signs and machines
+place | net.minecraft.client.particle. | drawing particles
+place | net.minecraft.client.gui.screens. | drawing or building a menu
+place | net.minecraft.client.gui.Gui | drawing the bars and the hotbar
+place | net.minecraft.client.renderer.LevelRenderer#renderLevel | drawing the world
+place | net.minecraft.client.multiplayer.ClientPacketListener | taking in news from the world
+place | net.minecraft.client.sounds. | playing sounds
+place | net.minecraft.client.Minecraft#tick | moving things along on the player's side
+place | net.minecraft.server.level.ServerLevel#tickChunk | growing plants and spreading fire
+place | net.minecraft.world.level.NaturalSpawner | placing creatures in the world
+place | net.minecraft.world.ticks.LevelTicks | moving water, redstone and other blocks along
+place | net.minecraft.world.level.Level#tickBlockEntities | running machines and chests
+place | net.minecraft.world.entity. | moving creatures
+place | net.minecraft.server.level.ChunkMap | loading and saving land
+place | net.minecraft.server.level.ServerChunkCache | loading and saving land
+place | net.minecraft.server.network. | answering the player's actions
+place | net.minecraft.server.level.ServerLevel#tick | moving the world along

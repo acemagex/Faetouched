@@ -1,0 +1,74 @@
+package dev.acemagex.snag.client;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.snag.Recorder;
+import dev.acemagex.snag.judge.Costs;
+import dev.acemagex.snag.judge.Names;
+import dev.acemagex.snag.judge.Page;
+import dev.acemagex.snag.judge.Words;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+import net.neoforged.fml.loading.FMLPaths;
+import org.slf4j.Logger;
+
+/** The pages on disk: one for each start of the game, named after its time, and a copy of the newest called latest.html. */
+final class Pages {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final int KEPT = 30;
+    private static final String NAME = "\\d{4}-\\d{2}-\\d{2} \\d{4}\\.html";
+
+    private final Recorder recorder;
+    private final Words words;
+    private final Page page;
+    private final Path folder = FMLPaths.GAMEDIR.get().resolve("logs").resolve("snag");
+    private final Path mine = folder.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd HHmm").format(LocalDateTime.now()) + ".html");
+    private final Path latest = folder.resolve("latest.html");
+    private volatile Costs.Table costs;
+    private boolean swept;
+
+    Pages(final Recorder recorder, final Names names) {
+        this.recorder = recorder;
+        words = new Words(names, ZoneId.systemDefault());
+        page = new Page(words);
+    }
+
+    Words words() {
+        return words;
+    }
+
+    Path costs(final Costs.Table table) {
+        costs = table;
+        return write();
+    }
+
+    /** Writes the page and answers where it is, or null when that failed. */
+    synchronized Path write() {
+        try {
+            Files.createDirectories(folder);
+            final String text = page.write(recorder.diary(), costs, System.currentTimeMillis());
+            Files.writeString(mine, text);
+            Files.writeString(latest, text);
+            if (!swept) sweep();
+            return latest;
+        } catch (final IOException | RuntimeException e) {
+            LOG.error("Snag could not write its page into {}", folder, e);
+            return null;
+        }
+    }
+
+    private void sweep() throws IOException {
+        swept = true;
+        try (Stream<Path> files = Files.list(folder)) {
+            final List<Path> old = files.filter(f -> f.getFileName().toString().matches(NAME)).sorted(Comparator.reverseOrder()).skip(KEPT).toList();
+            for (final Path file : old) Files.deleteIfExists(file);
+        }
+    }
+}

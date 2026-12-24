@@ -178,6 +178,8 @@ const SUITE_MODS = [
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Snag: standalone, the hitch recorder. Client only, no mixins; held out of the game until the author wants it.
+  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, compileAgainst: [], notInstalled: 'the author decides when it goes into the game' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
@@ -196,6 +198,9 @@ const ALLOWED_PREFIXES = [
   'java/', 'javax/annotation/', 'net/minecraft/', 'com/mojang/', 'net/neoforged/', 'org/slf4j/', 'com/google/',
   'it/unimi/dsi/fastutil/', 'org/jetbrains/annotations/', 'org/joml/', 'io/netty/', 'org/apache/commons/lang3/',
   'org/apache/logging/log4j/', 'org/spongepowered/asm/', 'org/objectweb/asm/',
+  // The JDK's own words on its garbage collector, threads and processor load (modules java.management and
+  // jdk.management, in every full Java 21): Snag hears of Java's memory pauses through them.
+  'javax/management/', 'com/sun/management/',
   // FML's own API returns it (IModInfo.getVersion()), so FML puts it on every classpath.
   'org/apache/maven/artifact/versioning/',
   // MixinExtras ships inside NeoForge (jar-in-jar in neoforge-21.1.265-universal.jar, version 0.5.5), so it is no new
