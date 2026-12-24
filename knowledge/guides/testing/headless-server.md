@@ -36,6 +36,19 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 
 Nothing of ours starts while the author's Minecraft is open, nor for 5 minutes after; what runs already stops or finishes within minutes. Another heavy game does nothing until the author has chosen. Rules, exceptions and the switch: [While the Author Plays](while-the-author-plays.md).
 
+## Many Short Runs (`headless-test.js series`)
+
+For a set of short bare runs, such as planted faults: each run alone would wait behind every whole turn queued before it, and a series waits once.
+
+`node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>`
+
+- Every `run --bare` that the command starts uses the series' one bare slot, one after another, without queueing. Two at the same moment take turns.
+- **Limits:** 30 minutes, and two series at once over all sessions, so single runs always have a bare slot. When the time is up the command goes on: the run in progress finishes, later ones queue one by one. So give one series as many runs as fit.
+- **Build the jars first.** A Gradle call inside a series queues for a build slot while the series' minutes run.
+- A `whole` turn waits for a running series and lets no new one start. `--memory <GB>` books a larger heap for its runs (default 1).
+- When the author's game opens, the run in progress starts again after it has closed, and the minutes stand still.
+- Runs of a checkout without this command, started inside a series, queue as before. Test: `node tools/test-headless-series.js`.
+
 ## The Whole Computer (`headless-test.js whole`)
 
 Work that must run with nothing beside it (a timed run, a scripted client, a quiet gap) takes every slot in one turn:
