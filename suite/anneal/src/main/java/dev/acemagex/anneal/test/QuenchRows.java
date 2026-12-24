@@ -1,5 +1,6 @@
 package dev.acemagex.anneal.test;
 
+import com.mojang.authlib.GameProfile;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.BathFile;
 import dev.acemagex.anneal.data.Definitions;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -318,7 +320,7 @@ final class QuenchRows {
         s.ok("");
     }
 
-    /** A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one, whatever it holds. */
+    /** A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one, whatever it holds; and one that carries its owner's ID ends no visit of theirs. */
     private static void machine(final Scene s) {
         final FakePlayer m = s.smith("a_machine"); // no smith of the rows, by its name
         final HearthEntity hearth = s.hearth();
@@ -347,6 +349,13 @@ final class QuenchRows {
                 m.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 for (final BlockPos pos : List.of(s.hearthPos(), s.anvilPos(), s.troughPos())) s.use(m, pos, Direction.UP);
                 s.check(!hearth.held().isEmpty() && !s.anvil().held().isEmpty() && !s.trough().held().isEmpty(), "it lifted a piece off");
+                final FakePlayer p = s.smith("anneal_a");
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
+                final FakePlayer theirs = FakePlayerFactory.get(s.level, new GameProfile(p.getUUID(), "a_machine"));
+                theirs.moveTo(p.position());
+                s.attack(theirs, s.troughPos());
+                s.check(s.visited(s.troughPos()), "their own machine ended a smith's visit");
                 s.ok("");
             });
         });

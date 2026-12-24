@@ -341,6 +341,14 @@
       "to": "if (!may"
     },
     {
+      "name": "a machine's attack ends its owner's visit",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "!machine(server) && !Visit.drawing(server, pos)",
+      "to": "!Visit.drawing(server, pos)"
+    },
+    {
       "name": "a machine works a station as a player does",
       "key": "anneal/no-machine-at-a-station",
       "row": "anneal-machine",

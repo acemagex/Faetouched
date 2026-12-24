@@ -74,7 +74,7 @@ Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and temp
 
 **Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack. On the anvil, and on the hearth's top, a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
 
-**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The bloomery takes fuel from every side. The hearth of the first build is always lit and takes no fuel yet.
+**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The bloomery and the hearth take fuel from every side. The hearth uses it only while a piece lies there, and out of fuel the piece cools ([how it works](../../../suite/anneal/docs/hearth.md)).
 
 Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
 

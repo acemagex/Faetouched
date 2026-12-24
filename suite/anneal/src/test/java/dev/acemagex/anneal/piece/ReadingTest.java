@@ -83,6 +83,12 @@ class ReadingTest {
     }
 
     @Test
+    void noMetalGivesMoreThanItsBest() {
+        assertTrue(0.067 + (1 - 0.067) * 100 / 100 > 1, "the sum alone is over 1, or this shows nothing");
+        for (int poor = 0; poor <= 1000; poor++) assertEquals(1, new Metal.Best(poor / 1000.0, 1).at(100), 0, "from " + poor);
+    }
+
+    @Test
     void theSmithReadsWhatTheBladeCarriesAndWhatItsMetalGives() {
         assertEquals(List.of("anneal.forging.best", 72, 72), word(blade(50, 0)), "0.725 is stored as 72");
         assertEquals(List.of("anneal.forging.best", 33, 60), word(blade(0, 3)));

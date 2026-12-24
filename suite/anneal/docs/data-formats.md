@@ -15,7 +15,7 @@ covers:
 | Kind | Path | Says |
 |---|---|---|
 | Metal | `data/<namespace>/anneal/metal/<path>.json` | How a metal cools and hardens, and its colours |
-| Fire | `data/<namespace>/anneal/fire/<path>.json` | How hot one hearth burns, and its bellows |
+| Fire | `data/<namespace>/anneal/fire/<path>.json` | How hot one hearth burns, its bellows and its fuel |
 | Bath | `data/<namespace>/anneal/bath/<path>.json` | A fluid to quench in |
 | Work | `data/<namespace>/anneal/work/<path>.json` | One thing to forge |
 | Bloomery | `data/<namespace>/anneal/bloomery/<path>.json` | How one bloomery burns, and its bellows |
@@ -74,7 +74,7 @@ At least one band works, and the band of the air's own temperature neither works
 
 <!-- schema: anneal_fire -->
 ```json
-{ "format": 1, "steady": 980, "soak": 100, "pull": 60, "most": 300, "fade": 120, "stroke": 12,
+{ "format": 1, "steady": 980, "soak": 100, "pull": 60, "most": 300, "fade": 120, "stroke": 12, "fuel": 0.3333,
   "beside": { "steady": 900, "soak": 850 } }
 ```
 
@@ -87,6 +87,7 @@ At least one band works, and the band of the air's own temperature neither works
 | `fade` | The ticks in which about two thirds of what the pulls added is gone | 1 to 72000; required |
 | `stroke` | The ticks one pull takes; another before that does nothing | 0 to 1200; default 12 |
 | `beside` | Where a hard piece lies to be tempered: `steady`, the degrees its edge would come to in the end, and `soak`, the ticks in which it closes about two thirds of the gap. The bellows do not reach it, and it never comes to burning | Default as above |
+| `fuel` | How long a fuel burns here for each tick it burns in the game's furnace | 0.001 to 100; default 1 |
 
 The file's ID is the hearth block's ID, so the shipped hearth reads `anneal:forge_hearth`. **To change it,** put a file at `data/anneal/anneal/fire/forge_hearth.json` in a pack loaded after the mod. A second fire needs a second hearth block, which is code.
 
