@@ -46,6 +46,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -517,25 +518,28 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
             final int cell = cellOf(piece, m);
             if (cell >= 0 && (g.solid(cell) || cells.contains(cell))) stood[m] = ctx.level().getBlockState(piece.members().get(m));
         }
+        final boolean[] carved = new boolean[stood.length];
         for (int i = 0; i < cells.size(); i++) {
             final int cell = cells.getInt(i);
             final BlockPos pos = piece.origin().offset(g.x(cell), g.y(cell), g.z(cell));
             final int m = piece.members().indexOf(pos);
-            if (m < 0 || !stands(ctx.level(), pos, stood[m])) continue;
-            final BlockState was = stood[m];
+            if (m < 0 || stood[m] == null || gone(ctx.level(), pos, stood[m])) continue;
+            // as it is now: a break beside it may have made another block of it, as a vine's new tip is
+            final BlockState was = ctx.level().getBlockState(pos);
             if (player != null) {
                 final BreakResult r = HeddleApi.actions().breakBlock(player, pos, BreakRequest.of(BREAK_CAUSE).noTool().anyDistance().collectDrops());
                 if (ctx.level().getBlockState(pos).is(was.getBlock())) LOG.debug("Stint: carve could not break {} ({})", pos, r);
             } else {
                 ctx.level().destroyBlock(pos, false);
             }
+            // carved away once its own block no longer stands there, as standing() has it: a waterlogged one leaves its water, not air
+            carved[m] = !ctx.level().getBlockState(pos).is(was.getBlock());
         }
-        // carved away once its own block no longer stands there, as standing() has it: a waterlogged one leaves its water, not air
         final List<BlockPos> gone = new ArrayList<>();
         final IntArrayList along = new IntArrayList();
         for (int m = 0; m < stood.length; m++) {
             final BlockPos pos = piece.members().get(m);
-            if (stood[m] == null || stands(ctx.level(), pos, stood[m])) continue;
+            if (stood[m] == null || !carved[m] && !gone(ctx.level(), pos, stood[m])) continue;
             if (m < 64) removed |= 1L << m;
             gone.add(pos);
             if (!cells.contains(cellOf(piece, m))) along.add(cellOf(piece, m));
@@ -550,10 +554,10 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         return piece.grid().index(at.getX(), at.getY(), at.getZ());
     }
 
-    /** Whether the block that stood at a place stands there still. */
-    private static boolean stands(final ServerLevel level, final BlockPos pos, final BlockState stood) {
+    /** Whether nothing is left of the block that stood at a place: air there now, or the water it stood in. One that became another block is not gone. */
+    private static boolean gone(final ServerLevel level, final BlockPos pos, final BlockState stood) {
         final BlockState now = level.getBlockState(pos);
-        return !now.isAir() && now.is(stood.getBlock());
+        return now.isAir() || now.getBlock() instanceof LiquidBlock && !now.is(stood.getBlock());
     }
 
     /** What a chip's breaks took: the members gone, by their bits, and the cells that went along though the chip had not removed them. */

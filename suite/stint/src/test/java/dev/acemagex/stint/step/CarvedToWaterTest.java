@@ -87,6 +87,25 @@ class CarvedToWaterTest {
         door(Blocks.TALL_SEAGRASS.defaultBlockState(), Blocks.WATER, false);
     }
 
+    /** A vine whose tip is carved away has a new tip, another block: it still hangs there, so it is broken in its turn, or stays. */
+    @Test
+    void aBlockThatOnlyChangedIsNotGone() throws ReflectiveOperationException {
+        final BlockPos upper = DRY.above();
+        final List<BlockPos> members = List.of(DRY, upper);
+        for (final boolean both : new boolean[] {true, false}) {
+            final World level = (World) unsafe.allocateInstance(World.class);
+            level.blocks = new HashMap<>(Map.of(DRY, Blocks.CAVE_VINES.defaultBlockState(), upper, Blocks.CAVE_VINES_PLANT.defaultBlockState()));
+            final var grid = CarveStep.blocksGrid("test", members, 0, p -> true);
+            final List<BlockPos> dropped = new ArrayList<>();
+            final IntList cells = new IntArrayList(both ? new int[] {grid.index(0, 0, 0), grid.index(0, 1, 0)} : new int[] {grid.index(0, 0, 0)});
+            final CarveStep.Broken broken = CarveStep.breakBlocks(context(level, dropped), new CarveStep.Piece(grid, null, DRY, null, members), cells, 0);
+            assertEquals(both ? Blocks.AIR : Blocks.CAVE_VINES, level.getBlockState(upper).getBlock());
+            assertEquals(both ? members : List.of(DRY), dropped);
+            assertEquals(both ? 0b11 : 0b01, broken.removed());
+            assertEquals(IntList.of(), broken.along());
+        }
+    }
+
     /** A block of two halves beside a stair the chip leaves alone; the chip takes both halves, or the lower one. */
     private static void door(final BlockState lower, final Block leaves, final boolean both) throws ReflectiveOperationException {
         final World level = (World) unsafe.allocateInstance(World.class);
@@ -133,6 +152,7 @@ class CarvedToWaterTest {
             final BlockState was = getBlockState(pos);
             if (was.is(Blocks.BEDROCK)) return false;
             blocks.put(pos.immutable(), was.getFluidState().createLegacyBlock());
+            if (getBlockState(pos.above()).is(Blocks.CAVE_VINES_PLANT)) blocks.put(pos.above(), Blocks.CAVE_VINES.defaultBlockState());
             if (was.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
                 final BlockPos other = was.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
                 blocks.put(other.immutable(), getBlockState(other).getFluidState().createLegacyBlock());

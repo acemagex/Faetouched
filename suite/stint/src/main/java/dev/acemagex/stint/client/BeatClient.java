@@ -24,7 +24,6 @@ import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
-import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.ClientStepQuery;
 import dev.acemagex.stint.api.client.StepClient;
 import dev.acemagex.stint.step.BeatStep;
