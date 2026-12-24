@@ -51,6 +51,26 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
     },
     {
+      "name": "garden-pest-unseen",
+      "says": "a burrower under the ground takes no click, on the server or on a client, and one that eats does",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-pest-uncaught",
+      "says": "no lead holds a pest, and no boat takes it up",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-pest-pace",
+      "says": "a pest looks about once a second",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-ground-gone",
+      "says": "what grew in a garden falls once its ground is dug away, and never while a garden holds it",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileBlocks.java"
+    },
+    {
       "name": "garden-held-tiles",
       "says": "a player's own break of a garden's tile is cancelled while the garden is there",
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisEvents.java"

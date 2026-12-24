@@ -4,6 +4,7 @@ import dev.acemagex.trellis.core.rules.Defs.Species;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +13,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -73,6 +77,27 @@ public final class TileBlocks {
         }
     }
 
+    /**
+     * What grows on a tile. Afterwards it stands on its ground as vanilla's plants do, and goes with it; while a garden
+     * holds it, only the garden says when it goes.
+     */
+    public abstract static class Growing extends TileBlock {
+
+        Growing(final Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+            return state.getValue(HELD) || level.getBlockState(pos.below()).is(GardeningTool.PLOT_GROUND);
+        }
+
+        @Override
+        protected BlockState updateShape(final BlockState state, final Direction from, final BlockState other, final LevelAccessor level, final BlockPos pos, final BlockPos otherPos) {
+            return canSurvive(state, level, pos) ? state : Blocks.AIR.defaultBlockState();
+        }
+    }
+
     public static final class Soil extends TileBlock {
         public Soil(final Properties p) {
             super(p);
@@ -116,7 +141,7 @@ public final class TileBlocks {
         }
     }
 
-    public static final class Grass extends TileBlock {
+    public static final class Grass extends Growing {
         private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 12, 14);
 
         public Grass(final Properties p) {
@@ -167,7 +192,7 @@ public final class TileBlocks {
     }
 
     /** A plant: by stage, dry, pollinating, enchanted, defended; its species in its block entity. */
-    public static final class Plant extends TileBlock implements EntityBlock {
+    public static final class Plant extends Growing implements EntityBlock {
         private static final VoxelShape[] SHAPES = { Block.box(0, 0, 0, 16, 4, 16), Block.box(0, 0, 0, 16, 8, 16),
                 Block.box(0, 0, 0, 16, 12, 16), Block.box(0, 0, 0, 16, 16, 16) };
 

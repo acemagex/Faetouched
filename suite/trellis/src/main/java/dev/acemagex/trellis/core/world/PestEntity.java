@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -156,6 +157,18 @@ public abstract class PestEntity extends PathfinderMob {
         return false;
     }
 
+    /** A garden's pest stays in it: no lead holds it. */
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    /** Nor does a boat or a cart take it up as it walks into one. */
+    @Override
+    protected boolean canRide(final Entity vehicle) {
+        return false;
+    }
+
     /** The navigation modifier that makes this pest travel at its data's blocks a second, times factor. */
     double speedModifier(final double factor) {
         if (def == null) {
@@ -194,6 +207,8 @@ public abstract class PestEntity extends PathfinderMob {
 
     /** Goes for the nearest plant (a swarm: the plant nearest its centre) and reports; flees a near player first; stands still while the plot is unheld (C5). */
     static final class PestGoal extends Goal {
+        /** Game ticks between two looks about. A look may find a path, so it comes once a second and no more often. */
+        private static final int LOOK_EVERY = 20;
         private final PestEntity pest;
         private int wait;
 
@@ -218,7 +233,8 @@ public abstract class PestEntity extends PathfinderMob {
                 return;
             }
             if (--wait > 0) return;
-            wait = 10;
+            // vanilla ticks a running goal every other tick only
+            wait = adjustedTickDelay(LOOK_EVERY);
             final GardenSession s = play.get();
             final BoardWorld w = h.world();
             final BlockPos origin = w.origin();
@@ -351,7 +367,8 @@ public abstract class PestEntity extends PathfinderMob {
 
         @Override
         public boolean isPickable() {
-            return state().map(s -> !s.under()).orElse(true);
+            // a client's pest knows no garden, and it is there that a click picks what it hits: there the flag it is sent answers
+            return state().map(s -> !s.under()).orElseGet(() -> !isInvisible());
         }
 
         /**
