@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: Runtime, Startup & UI Patches"
-summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
+summary: "Active patches for Create, Caelus, Registrate, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signatures and NeoForge's hits."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
@@ -11,6 +11,7 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**
   - fixes/src/main/java/net/faetouched/fixes/fix/create/**
   - fixes/src/main/java/net/faetouched/fixes/fix/emi/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/neoforge/**
   - fixes/src/main/java/net/faetouched/fixes/fix/registrate/**
   - fixes/src/main/java/net/faetouched/fixes/fix/signature/**
   - fixes/src/main/java/net/faetouched/fixes/fix/zombieawareness/**
@@ -20,7 +21,7 @@ depends_on:
 
 # Runtime, Startup & UI Fixes
 
-All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix ID (`<id>=false` in `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`).
+All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix ID (`<id>=false` in `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`).
 
 ## `caelus_flight_gate` (client)
 
@@ -104,6 +105,14 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 - **Fix:** `SignatureRepairExtension` records each transformed class's original signature before mixins run and repairs lost/altered formals in `postApply` while keeping Mixin's merged superclass/interfaces (`Fix mixin_signature_repair mended <class>`). Verify mode (`-Dfaetouched.fixes.mixin_signature_repair.verify=true`) logs `would mend` without editing.
 - **Verified:** 7 JUnit tests (`SignatureRepairTest`, including `mixinsOwnMergeLosesTheFormal`), full 1,504-class Mixin export scan (confirming only those 2 classes were damaged), and headless Java 25 `--test-world F2` (0 LDLib2 `PLAYER_UI` errors).
 - **Remove when:** Upstream Mixin preserves inter-dependent formal bounds (detected automatically by `mixinsOwnMergeLosesTheFormal`) or no installed mod carries such a generic mixin.
+
+## `neoforge_cancelled_hits` (both sides)
+
+- **Targets:** `neoforge 21.1.265` and `21.1.268` (the same `LivingEntity.hurt` in both).
+- **Problem:** `LivingEntity.hurt` puts a `DamageContainer` on the creature's `damageContainers` stack and returns without taking it off when a mod cancels `LivingIncomingDamageEvent`. Each cancelled hit then stays, attacker included, until the creature unloads. Instinct (a creature stuck under a low roof) and Cantrip cancel hits; [NeoForge's issue 3793](https://github.com/neoforged/NeoForge/issues/3793) reports 5.9 GB after 62 hours on a server with another mod's cancels. NeoForge mended it for 26.1 only.
+- **Fix:** `CancelledHitMixin` wraps the call that posts the event in `hurt`. If the hit was cancelled and its container is still the newest, it comes off. Hits that go on, and hits around a cancelled one, are untouched.
+- **Tests:** `CancelledHitTest` covers hits inside hits and a stack somebody else already mended, and holds the place and the fault against NeoForge's own class.
+- **Remove when:** NeoForge takes it off itself (`neoForgeStillLeavesACancelledHitOnTheStack` fails then).
 
 ## Sources
 

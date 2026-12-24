@@ -245,11 +245,20 @@ public final class Fixes {
             "/flywheel_helpers changes Flywheel's helper threads while playing: as Flywheel has them (every start), at a "
                     + "higher priority, or not woken, so the drawing thread does their work");
 
+    /** NeoForge 21.1.268 leaves {@code LivingEntity.hurt} as 21.1.265 has it (their sources compared, 2026-12-24). */
+    public static final Fix NEOFORGE_CANCELLED_HITS = new Fix(
+            "neoforge_cancelled_hits",
+            Fix.Side.BOTH,
+            Map.of("neoforge", List.of("21.1.265", "21.1.268")),
+            List.of("neoforge.CancelledHitMixin"),
+            "A hit that a mod cancels no longer stays in the creature's memory until it unloads (NeoForge forgets to take "
+                    + "its record off the stack), so creatures that cancel many hits don't fill the heap");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
-            FLYWHEEL_HELPERS,
+            NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND);
