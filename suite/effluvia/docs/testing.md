@@ -44,7 +44,7 @@ depends_on:
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
 | `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
 | `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; the next build takes it away; a rig that is gone is left alone |
-| `throwing` | Gas is written beside a block that throws, and a listener throws at a vibration |
+| `throwing` | Gas is written beside a block that throws, also where some of it is taken first, and a listener throws at a vibration |
 | `between` | A cell woken between two ticks is saved before the next, and looking at resting gas saves nothing |
 | `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
 | `ticks` | Wheat grows by a reaction; full-grown wheat and lava are left alone |

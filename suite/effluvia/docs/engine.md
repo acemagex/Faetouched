@@ -65,7 +65,7 @@ A move writes its target before its source, and each write may tell the blocks b
 
 A reaction whose product goes to the partner needs room for all of it, so the cells it counted on, the emptied one among them, stay closed until the product is placed.
 
-**Two gaps are left,** both only where another mod's block acts on gas while it is told of a change. One that is told of the product itself can fill the cells the rest of it was to go into, and that rest is lost. And if one block takes gas from a new cloud and the next one throws, the write counts as refused, so the source keeps gas that was taken.
+**Two gaps are left,** both only where another mod's block acts on gas while it is told of a change. One that is told of the product itself can fill the cells the rest of it was to go into, and that rest is lost. And if one block takes just what was put into a cell and the next one throws, the cell looks as if the write was refused, so the source keeps its gas as well.
 
 ## Waking
 
