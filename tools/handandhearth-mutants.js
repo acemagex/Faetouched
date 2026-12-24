@@ -6,8 +6,8 @@
 //
 //   node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>]
 //
-// About 15 s a mutant on this machine, after the first build of the copy. A build slot is held for a few minutes at a time, not
-// for one mutant, since each turn in the queue can take far longer than the mutant; between two holds others get theirs.
+// About 15 s a mutant on this machine, after the first build of the copy. The tool keeps
+// its build slot for a few minutes of them (headless-slots.js, KEEP_MS), then lets others have their turn.
 
 const fs = require('fs');
 const os = require('os');
@@ -18,8 +18,6 @@ const { withBuildSlot } = require('./headless-slots.js');
 const { copySuite } = require('./suite.js');
 
 const ROOT = path.resolve(__dirname, '..');
-// How long a build slot is kept before others get their turn.
-const HOLD_MS = 4 * 60 * 1000;
 const JAVA = 'handandhearth/src/main/java/dev/acemagex/handandhearth/';
 
 const MUTANTS = [
@@ -324,7 +322,7 @@ function main() {
   let missed = 0;
   try {
     copySuite(path.join(ROOT, 'suite'), dir);
-    const clean = withBuildSlot('handandhearth mutants', (mark) => modTests(jdk, dir, mark), { wait: opts.wait });
+    const clean = withBuildSlot('handandhearth mutants', (mark) => modTests(jdk, dir, mark), { wait: opts.wait, keep: true });
     if (clean.status !== 0) {
       console.log(clean.out.split(/\r?\n/).slice(-40).join('\n'));
       throw new Error("handandhearth-mutants: the clean copy's tests fail; fix them first");
@@ -341,12 +339,7 @@ function main() {
       const why = r.status === 0 ? '; every test passed' : /error: /.test(r.out) ? '; it did not compile' : '';
       console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${caught ? '' : why})`);
     };
-    for (let i = 0; i < chosen.length;) {
-      withBuildSlot('handandhearth mutants', (mark) => {
-        const since = Date.now();
-        while (i < chosen.length && Date.now() - since < HOLD_MS) one(chosen[i++], mark);
-      }, { wait: opts.wait });
-    }
+    for (const m of chosen) withBuildSlot('handandhearth mutants', (mark) => one(m, mark), { wait: opts.wait, keep: true });
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

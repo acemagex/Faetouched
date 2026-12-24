@@ -331,6 +331,42 @@ function writeLock(scratch, slot, lock) {
     assert.deepStrictEqual([locks(), env], [[], {}]);
   });
 
+  await test('withBuildSlot, keep: many short builds share one place for as long as a full build takes, then queue again', () => {
+    const scratch = tmp();
+    fs.writeFileSync(path.join(scratch, '.faetouched-headless'), '');
+    const dir = path.join(scratch, 'slots');
+    const locks = () => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.build.json')) : []);
+    const env = {};
+    let t = 1e12;
+    let lists = 0;
+    const self = { ...builder, cmd: 'node C:/x/tools/test-headless-slots.js' };
+    const deps = { scratch, env, keep: true, now: () => t, processes: () => { lists++; return [self]; }, log: quiet, totalmem: () => 31, freemem: () => 20, sleepSync: () => {} };
+    s.withBuildSlot('x', () => {}, deps);
+    const asked = lists;
+    assert.deepStrictEqual([locks(), env], [['build-1.build.json'], {}], 'kept between two builds, and a child started then is told of no slot');
+    const first = fs.readFileSync(path.join(dir, 'build-1.build.json'), 'utf8');
+    t += s.KEEP_MS - 1;
+    assert.deepStrictEqual(s.withBuildSlot('x', (mark) => mark, deps), ['-Dfaetouched.build=build-1']);
+    assert.strictEqual(lists, asked, 'the second build asked for nothing');
+    t += 1;
+    s.withBuildSlot('x', () => assert.notStrictEqual(fs.readFileSync(path.join(dir, 'build-1.build.json'), 'utf8'), first), deps);
+    assert.ok(lists > asked, 'its time over, it took its place in the queue again');
+    s.withBuildSlot('x', () => { t += s.KEEP_MS; }, deps);
+    assert.deepStrictEqual(locks(), [], 'given back at once after the build in which its time ran out');
+    s.withBuildSlot('x', () => {}, deps);
+    assert.throws(() => s.withBuildSlot('x', () => { throw new Error('gradle broke'); }, deps), /gradle broke/);
+    assert.deepStrictEqual(locks(), []);
+    s.withBuildSlot('x', () => {}, deps);
+    s.withBuildSlot('x', () => {}, { ...deps, keep: false });
+    assert.deepStrictEqual(locks(), [], 'a call without keep ends it');
+    // The process ends with a slot still kept.
+    s.withBuildSlot('x', () => {}, deps);
+    const mine = process.listeners('exit').filter((f) => f.name === 'dropKept' || (f.listener && f.listener.name === 'dropKept'));
+    assert.strictEqual(mine.length, 1);
+    mine[0]();
+    assert.deepStrictEqual(locks(), []);
+  });
+
   await test('a slot folder: libraries hard-linked (or copied) from the install, the EULA line carried, nothing redone', () => {
     const scratch = tmp();
     const lib = path.join(scratch, 'server', 'libraries', 'net', 'neoforged', 'neoforge', '21.1.265');
