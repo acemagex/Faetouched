@@ -81,6 +81,13 @@ class HandsTest {
     }
 
     @Test
+    void whatNobodyCouldReadStaysAsItWas() {
+        final State lit = EMPTY.seeing(Map.of("sun", 15L, "rain", 1L));
+        assertEquals(Map.of("sun", 4L, "rain", 1L), lit.seeing(Map.of("sun", 4L)).seen());
+        assertEquals(lit, lit.seeing(Map.of()));
+    }
+
+    @Test
     void aDoseIsAddedToAndTakenFromWithinItsBounds() {
         final State s = with(on(15));
         assertEquals(with(on(18)), Hands.add(ENGINE, s, 0, "time", 3));
