@@ -747,6 +747,22 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
       "from": "        at = level.getGameTime();\n        changed();\n",
       "to": ""
+    },
+    {
+      "name": "a metal holds no smith back, whatever its file says",
+      "key": "anneal_metal.best",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
+      "from": "temper.orElse(Metal.Temper.NONE), best)",
+      "to": "temper.orElse(Metal.Temper.NONE), Metal.Best.ANY)"
+    },
+    {
+      "name": "nobody asks a piece for its Purity",
+      "key": "anneal/no-better-than-its-metal",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java",
+      "from": "new Reading(state, work, metal, AnnealItems.purity(stack),",
+      "to": "new Reading(state, work, metal, 0,"
     }
   ]
 }

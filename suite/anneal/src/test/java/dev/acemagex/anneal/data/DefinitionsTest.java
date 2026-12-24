@@ -109,7 +109,7 @@ class DefinitionsTest {
     void aBadMetalIsRefused() {
         metal(put("format", "2"), "format");
         metal(o -> o.remove("format"), "format");
-        metal(put("colour_of_money", "1"), "unknown key \"colour_of_money\"", "the keys are air, bands, blend");
+        metal(put("colour_of_money", "1"), "unknown key \"colour_of_money\"", "the keys are air, bands, best, blend");
         metal(o -> o.remove("bands"), "bands");
         metal(put("bands", "[]"));
         metal(band(1, "colour", "\"red\""), "\"red\" is not a colour (write \"#RRGGBB\")");
@@ -121,7 +121,17 @@ class DefinitionsTest {
         metal(put("air", "{ \"degrees\": 20, \"slow\": 0 }"), "0.0 is not from 1 to 72000");
         metal(put("air", "{ \"degrees\": 900, \"slow\": 600 }"), "air: at 900.0 degrees the metal is \"orange\"");
         metal(o -> o.getAsJsonArray("bands").forEach(b -> b.getAsJsonObject().addProperty("works", false)), "none has \"works\": true");
+        metal(put("best", "{ \"poor\": 0.9, \"pure\": 0.6 }"), "best: poor: 0.9 is above pure: 0.6");
+        metal(put("best", "{ \"poor\": 0.6 }"), "pure");
+        metal(put("best", "{ \"poor\": 0.6, \"pure\": 1.2 }"), "not from 0 to 1");
         metal(band(4, "burns", "true").andThen(band(5, "burns", "false")), "\"white\" is hotter than a band that burns");
+    }
+
+    @Test
+    void aMetalThatSaysNoBestHoldsNoSmithBack() {
+        final Loaded<String, JsonElement> l = read(with(o -> o.remove("best"), same(), same()));
+        assertEquals(List.of(), log);
+        assertEquals(1, l.definitions().metals().get(IRON).best().at(0));
     }
 
     private static Consumer<JsonObject> temper(final String json) {

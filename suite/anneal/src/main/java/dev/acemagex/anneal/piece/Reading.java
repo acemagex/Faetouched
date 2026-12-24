@@ -15,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * A piece as it is at one moment: worked out from its last stored reading, on either side, and never written back by being
- * asked for. {@code now} is the piece read again at that moment.
+ * asked for. {@code now} is the piece read again at that moment, {@code purity} what a bloomery made of its metal, 0 to 100.
  */
-public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece now) {
+public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int purity, Piece now) {
 
     /** Works a piece out at a time, on the course it is on; empty when the stack is no piece or its data has gone. */
     public static Optional<Reading> of(final Definitions<Item> defs, final ItemStack stack, final long time, final BiFunction<Metal, Piece, Course> course) {
@@ -25,7 +25,7 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         if (state == null) return Optional.empty();
         final WorkFile<Item> work = defs.works().get(state.work());
         if (work == null) return Optional.empty();
-        return defs.metalOf(work).map(metal -> new Reading(state, work, metal,
+        return defs.metalOf(work).map(metal -> new Reading(state, work, metal, AnnealItems.purity(stack),
                 state.piece().settled(course.apply(metal, state.piece()), metal, work.shaping(), time)));
     }
 
@@ -44,7 +44,23 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
 
     /** The same moment with its danger said: for whoever has just been shown {@link #danger}. */
     public Reading warned() {
-        return new Reading(state, work, metal, now.warned(work.shaping()));
+        return with(now.warned(work.shaping()));
+    }
+
+    /** The same moment with the piece as something just left it. */
+    public Reading with(final Piece after) {
+        return new Reading(state, work, metal, purity, after);
+    }
+
+    /** How well it is forged, 0 to 1: as well as it was worked, and no better than its metal lets it be. */
+    public double forging() {
+        return Math.min(work.shaping().score(now), metal.best().at(purity));
+    }
+
+    /** The same in words, and that it is the metal where that held the smith back. */
+    public Component forgingWord() {
+        final long percent = Math.round(forging() * 100);
+        return Component.translatable(Math.round(work.shaping().score(now) * 100) > percent ? "anneal.forging.best" : "anneal.forging", percent);
     }
 
     /** Burnt so far that the player is told how close the end is. */

@@ -95,7 +95,7 @@ How straight the line was drawn is the trace's own score, and the rest is warp. 
 
 ## When a Piece Is Finished
 
-A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the score. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
+A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the score. **The score is its Forging:** what the smith's faults left of it, and no more than the metal's `best` for its Purity (`Reading.forging`). When it was the metal that held it back, the line above the hotbar says so. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
 
 ## When Metal Is Lost
 

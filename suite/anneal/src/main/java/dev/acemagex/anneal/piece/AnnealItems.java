@@ -3,6 +3,7 @@ package dev.acemagex.anneal.piece;
 import com.mojang.serialization.Codec;
 import dev.acemagex.anneal.Anneal;
 import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import java.util.Optional;
@@ -105,6 +106,18 @@ public final class AnnealItems {
             piece.applyComponents(stack.getComponentsPatch());
             return piece;
         })).orElse(ItemStack.EMPTY);
+    }
+
+    /** How clean a bloomery made this metal, 0 to 100; 0 for metal that none did. */
+    public static int purity(final ItemStack stack) {
+        return stack.getOrDefault(PURITY.get(), 0);
+    }
+
+    /** The metal a piece or a blank is worked as; empty for anything else. */
+    public static Optional<Metal> metal(final Definitions<Item> defs, final ItemStack stack) {
+        final PieceState state = stack.get(PIECE_STATE.get());
+        final Optional<ResourceLocation> work = state != null ? Optional.of(state.work()) : defs.ofBlank(stack.getItem());
+        return work.map(defs.works()::get).flatMap(defs::metalOf);
     }
 
     /** The same stack with its piece as given: other mods' components on it stay. */

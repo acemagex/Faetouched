@@ -31,7 +31,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `ShippedStintsTest` | Stint's own reader takes every sequence the jar ships |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest`, `ChargeStateTest` | The piece and the half-smelted charge survive being saved and sent |
-| `ReadingTest` | Which danger is said after a line at the trough |
+| `ReadingTest` | Which danger is said after a line at the trough; a piece is forged no better than its metal's best for its Purity, and the smith is told when that was why |
 | `PlungesTest` | The line after a plunge begins with why the stroke was cut short, unless the piece broke |
 | `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing (`Visit.drawing`, which `Visit.guard` asks too) |
 | `PureTest` | No game class is named in `rules` |
@@ -60,6 +60,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `trough-broken` | The smith at the trough can break it while their line is not begun |
 | `walled` | With a block against every side of the trough no visit begins; with one side free it does; with that one blocked and another free, a click draws a new line |
 | `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
+| `best` | Three hard blades lifted off: a perfect one of poor iron, a perfect one of cleaner iron, and a warped one, each with the Forging the files say |
 | `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |
 | `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |
 | `leaves`, `logs-out`, `creative` | A smith walks off, logs out or turns creative: the piece is as it was and the anvil is free |

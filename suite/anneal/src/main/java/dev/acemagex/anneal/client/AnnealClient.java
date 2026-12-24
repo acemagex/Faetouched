@@ -56,7 +56,12 @@ public final class AnnealClient {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a hot piece in the hand", AnnealClient::tick));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
             final Integer purity = e.getItemStack().get(AnnealItems.PURITY.get());
-            if (purity != null) e.getToolTip().add(Component.translatable("anneal.purity", purity).withStyle(ChatFormatting.GRAY));
+            if (purity == null) return;
+            // what it is good for, on what is still to be forged
+            final Component line = AnnealItems.metal(AnnealData.client(), e.getItemStack())
+                    .map(m -> Component.translatable("anneal.purity.best", purity, Math.round(m.best().at(purity) * 100)))
+                    .orElseGet(() -> Component.translatable("anneal.purity", purity)).withStyle(ChatFormatting.GRAY);
+            e.getToolTip().add(line);
         });
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/annealc", () -> e.getDispatcher().register(Commands.literal("annealc")
                 .then(Commands.literal("look").executes(c -> {

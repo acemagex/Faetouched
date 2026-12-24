@@ -52,7 +52,7 @@ What the main hand holds decides. The off hand is not asked.
 
 When the last layer has formed or burnt away the fire goes out, and what fuel was still burning is kept for the next one. Where the charge's `result` is the blank of a work, each is a **hot piece**, as hot as the flame was. That heat is not counted among the piece's heats (`Piece.smelted`). Any other item comes out as itself. In the furnace pieces cool in air by the clock.
 
-- Each carries its Purity as the component `anneal:purity`. It stays through every station, on the blank that an unworked piece is again once cold, and shows in the tooltip.
+- Each carries its Purity as the component `anneal:purity`. It stays through every station, on the blank that an unworked piece is again once cold, and shows in the tooltip. It decides how well the piece can be forged at best, by the metal's [`best`](data-formats.md#a-metal).
 - `MadeEvent` is posted as a player lifts pieces out, with the charge file's ID and the Purity as its score, 0 to 1.
 - The Heddle quantity `{ "type": "anneal:purity" }` reads it from an item. The shipped blade's `finish` hands it to the quale `anneal:purity`.
 

@@ -35,6 +35,7 @@ Degrees are the mod's own scale. Times are in ticks, 20 a second. The schemas ar
   "format": 1,
   "air": { "degrees": 20, "slow": 600 },
   "blend": 20,
+  "best": { "poor": 0.6, "pure": 0.85 },
   "bands": [
     { "name": "black", "from": 0, "colour": "#8A8A8A" },
     { "name": "cherry", "from": 780, "colour": "#E03A24", "glow": 0.6, "hardens": true },
@@ -62,6 +63,7 @@ Degrees are the mod's own scale. Times are in ticks, 20 a second. The schemas ar
 | `burns` | The metal burns here. Every band above must burn too | Default false |
 | `hardens` | A quench from here hardens it; from a duller band it stays soft, from a brighter one it hardens and cracks | Default false; such bands lie side by side and do not burn |
 | `temper.colours` (`colors`) | The colours a hard piece runs through beside the fire, palest first: `name` (its text is `anneal.temper.<name>`), `from` (the heat of its edge) and `colour` | 1 to 16; needed when a band hardens, and only then |
+| `best.poor`, `best.pure` | The best Forging a piece of it can reach, however well it is worked: with no Purity, and with a Purity of 100. Between them it rises evenly. Metal that no bloomery made has no Purity | 0 to 1 each, `poor` no higher than `pure`; without `best` the metal holds no smith back |
 | `temper.gone` | The heat of the edge at which the hardness is gone | Above the last colour, and no hotter than where the first `hardens` band starts |
 
 At least one band works, and the band of the air's own temperature neither works nor burns.
@@ -140,7 +142,7 @@ A bath that names the fluid itself counts before one that names a tag. The shipp
 | `chill` | The degrees a blow takes | 0 to 2000; required |
 | `burn` | `limit`: the ticks it can burn for. `warn`: from here the player is told. They are told again at the limit, and from then have as many ticks as lie between the two before a pull or a blow takes the piece. `leaves`: what is left when it is lost | `limit` from 2, `warn` below it; `leaves` up to 9, default nothing; required |
 | `crack` | The same for cracks: the crack numbered `limit` breaks it | As above; required |
-| `forging` | What faults take from a score of 1: `per_heat` for each heat past `heats`, `per_crack`, and `burnt` for burning right up to the limit | 0 to 1 each, `heats` 1 to 64; required |
+| `forging` | What faults take from a score of 1, which then stops at the metal's `best`: `per_heat` for each heat past `heats`, `per_crack`, and `burnt` for burning right up to the limit | 0 to 1 each, `heats` 1 to 64; required |
 | `quench` | With it the last blow does not finish the piece: it is quenched, then tempered. What a poor quench takes from the score: `soft` for no hardness at all, `warp` for the worst warp, less for less | 0 to 1 each; optional; the metal must have a band that `hardens` |
 | `finish` | One Heddle outcome run on the result, with the piece as its item and the score in its context | Optional |
 

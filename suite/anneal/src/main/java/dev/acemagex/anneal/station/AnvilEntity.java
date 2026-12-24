@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class AnvilEntity extends StationEntity {
 
     /** A blow as it landed: the piece as it was struck, what the blow did, and for the last one how well the piece was forged. */
-    public record Landed(Reading struck, Piece after, Blow blow, double score) { }
+    public record Landed(Reading struck, Reading after, Blow blow) { }
 
     /** When the last blow landed; never saved, since it only holds blows apart. */
     private long lastBlow = Long.MIN_VALUE / 2;
@@ -40,17 +40,17 @@ public final class AnvilEntity extends StationEntity {
         if (reading.isEmpty()) return Optional.empty();
         final Reading r = reading.get();
         final Struck s = r.now().struck(r.metal(), r.work().shaping());
-        final double score = r.work().shaping().score(s.piece());
+        final Reading after = r.with(s.piece());
         lastBlow = now();
         switch (s.blow()) {
             case SHAPED, FORGED, CRACKED -> write(s.piece().warned(r.work().shaping()));
             case FINISHED -> {
                 write(s.piece());
-                lay(made(player, r.work(), r.state().work()));
+                lay(made(player, after));
             }
             case BROKEN -> lose(r.work().brokenLeaves());
             case CRUMBLED -> lose(r.work().burntLeaves());
         }
-        return Optional.of(new Landed(r, s.piece(), s.blow(), score));
+        return Optional.of(new Landed(r, after, s.blow()));
     }
 }

@@ -162,26 +162,26 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 level.sendParticles(ParticleTypes.LAVA, x, y, z, 2 + (int) (6 * heat), 0.1, 0.02, 0.1, 0);
                 if (l.blow() == Blow.FINISHED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
-                    StationBlock.say(smith, Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), Math.round(l.score() * 100)));
+                    StationBlock.say(smith, Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), l.after().forgingWord()));
                 } else if (l.blow() == Blow.FORGED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
-                    StationBlock.say(smith, withWord(Component.translatable("anneal.strike.forged"), new Reading(r.state(), r.work(), r.metal(), l.after())));
+                    StationBlock.say(smith, withWord(Component.translatable("anneal.strike.forged"), l.after()));
                 } else {
                     // the piece as the blow left it: a colour gone too cold is said before the next blow cracks it
-                    final Reading after = new Reading(r.state(), r.work(), r.metal(), l.after());
+                    final Reading after = l.after();
                     if (!after.band().works()) StationBlock.say(smith, withWord(Component.translatable("anneal.strike.gone_cold").withStyle(ChatFormatting.GOLD), after));
-                    else StationBlock.say(smith, after.danger().orElseGet(() -> Component.translatable("anneal.strike.shaped", l.after().blows(), r.work().shaping().blows())));
+                    else StationBlock.say(smith, after.danger().orElseGet(() -> Component.translatable("anneal.strike.shaped", after.now().blows(), r.work().shaping().blows())));
                 }
             }
             case CRACKED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
                 level.sendParticles(ParticleTypes.CRIT, x, y, z, 5, 0.15, 0.02, 0.15, 0.1);
-                final boolean near = l.after().cracks() >= r.work().shaping().crack().warn();
+                final boolean near = l.after().now().cracks() >= r.work().shaping().crack().warn();
                 final boolean hot = r.metal().tooHot(r.now().degrees());
                 final String why = hot ? (near ? "anneal.strike.cracked_hot.near" : "anneal.strike.cracked_hot") : (near ? "anneal.strike.cracked.near" : "anneal.strike.cracked");
-                final MutableComponent line = Component.translatable(why, l.after().cracks(), r.work().shaping().crack().most())
+                final MutableComponent line = Component.translatable(why, l.after().now().cracks(), r.work().shaping().crack().most())
                         .withStyle(near ? ChatFormatting.RED : ChatFormatting.GOLD);
-                StationBlock.say(smith, withWord(line, new Reading(r.state(), r.work(), r.metal(), l.after())));
+                StationBlock.say(smith, withWord(line, l.after()));
             }
             case BROKEN, CRUMBLED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, l.blow() == Blow.BROKEN ? 1 : 0.7f);

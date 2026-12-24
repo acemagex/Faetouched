@@ -136,7 +136,7 @@ public abstract class StationBlock extends BaseEntityBlock {
         final ItemStack out = station.take(player);
         was.filter(Reading::tempered).ifPresent(r -> {
             AnnealSounds.play(player.level(), pos, AnnealSounds.FINISHED, 1, 1);
-            say(player, Component.translatable("anneal.temper.finished", out.getHoverName(), Math.round(r.work().shaping().score(r.now()) * 100), r.temperName()));
+            say(player, Component.translatable("anneal.temper.finished", out.getHoverName(), r.forgingWord(), r.temperName()));
         });
         Hands.give(player, out);
         lifted(player, pos);

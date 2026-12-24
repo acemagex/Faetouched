@@ -214,6 +214,11 @@
       "name": "a-furnace-from-another-world",
       "says": "a lit furnace copied from a world whose clock is ahead burns on from the moment it is placed",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "no-better-than-its-metal",
+      "says": "a blade is forged no better than its metal lets it be for its Purity, and no better than its smith worked",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java"
     }
   ]
 }

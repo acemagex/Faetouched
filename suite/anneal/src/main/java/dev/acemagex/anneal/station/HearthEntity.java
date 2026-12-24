@@ -64,7 +64,7 @@ public final class HearthEntity extends StationEntity {
 
     @Override
     protected Reading taken(final Reading r) {
-        return new Reading(r.state(), r.work(), r.metal(), r.now().fromFire());
+        return r.with(r.now().fromFire());
     }
 
     /** One pull of the bellows (server). The piece is read again first, since the pull changes its course from here on. */

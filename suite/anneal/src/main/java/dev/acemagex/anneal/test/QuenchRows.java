@@ -18,6 +18,7 @@ import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.api.StrokeView;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -52,6 +53,7 @@ final class QuenchRows {
         rows.put("plunge-drawn", QuenchRows::plungeDrawn);
         rows.put("plunge-turned", QuenchRows::plungeTurned);
         rows.put("tempers", QuenchRows::tempers);
+        rows.put("best", QuenchRows::best);
         rows.put("temper-gone", QuenchRows::temperGone);
         rows.put("walled", QuenchRows::walled);
     }
@@ -320,7 +322,7 @@ final class QuenchRows {
                         s.until(400, () -> Rows.reading(s, s.hearth()).tempered(), "straw", () -> {
                             s.use(p, s.hearthPos(), Direction.UP);
                             s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.hearth().held().isEmpty(), "no blade was lifted off: " + p.getOffhandItem());
-                            s.check(Rows.score() >= 0.8, "the made notice carried " + Rows.score());
+                            s.check(Rows.score() >= 0.6 - 1e-9, "the made notice carried " + Rows.score());
                             final boolean qualia = ModList.get().isLoaded("qualia");
                             final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
                             s.check(!qualia || saved.contains("anneal:forging") && saved.contains("\"anneal:temper\":2"), "the blade does not carry its Forging and straw: " + saved);
@@ -337,7 +339,7 @@ final class QuenchRows {
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
         Rows.nothingMade();
-        p.setItemInHand(InteractionHand.OFF_HAND, quenched(s, 60, 0, new Quenched(0.1, 1, 60)));
+        p.setItemInHand(InteractionHand.OFF_HAND, quenched(s, 60, 1, new Quenched(1, 1, 60)));
         s.use(p, s.hearthPos(), Direction.SOUTH);
         final long from = s.level.getGameTime();
         final double start = Rows.stored(hearth).degrees();
@@ -355,7 +357,7 @@ final class QuenchRows {
                     s.until(400, () -> Rows.reading(s, hearth).temper() == 1, "bronze", () -> {
                         s.use(p, s.hearthPos(), Direction.UP);
                         s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && hearth.held().isEmpty(), "at bronze it was not lifted off as a blade: " + p.getOffhandItem());
-                        s.near(0.97, Rows.score(), 1e-6, "a warp of a tenth takes three hundredths");
+                        s.near(0.55, Rows.score(), 1e-6, "the worst warp takes three tenths and a crack half as much");
                         final boolean qualia = ModList.get().isLoaded("qualia");
                         final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
                         s.check(!qualia || saved.contains("\"anneal:temper\":3"), "the blade does not carry bronze: " + saved);
@@ -363,6 +365,36 @@ final class QuenchRows {
                     });
                 });
             });
+        });
+    }
+
+    /** A blade lifted off at a temper colour: its metal's Purity, its warp, and the Forging the shipped numbers give it. */
+    private record Lifted(int purity, double warp, double forging) { }
+
+    /** A perfect blade is as good as its metal lets it be, a warped one as good as its smith left it. */
+    private static void best(final Scene s) {
+        s.anvil();
+        lifts(s, s.smith("anneal_a"), List.of(new Lifted(0, 0, 0.6), new Lifted(80, 0, 0.8), new Lifted(80, 1, 0.7)));
+    }
+
+    private static void lifts(final Scene s, final FakePlayer p, final List<Lifted> left) {
+        final boolean qualia = ModList.get().isLoaded("qualia");
+        if (left.isEmpty()) {
+            s.ok(qualia ? "" : "Qualia is not here, so the Forging on the blade was not looked for");
+            return;
+        }
+        final Lifted is = left.getFirst();
+        Rows.nothingMade();
+        final ItemStack hard = quenched(s, 240, 0, new Quenched(is.warp(), 1, 240));
+        hard.set(AnnealItems.PURITY.get(), is.purity());
+        s.anvil().lay(hard);
+        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        s.later(8, () -> {
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.near(is.forging(), Rows.score(), 1e-6, "forged with a Purity of " + is.purity() + " and a warp of " + is.warp());
+            final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
+            s.check(!qualia || saved.contains("\"anneal:forging\":" + Math.round(is.forging() * 100)), "the blade does not carry its Forging: " + saved);
+            lifts(s, p, left.subList(1, left.size()));
         });
     }
 
