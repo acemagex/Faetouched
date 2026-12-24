@@ -2,6 +2,7 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.api.InstinctApi;
+import dev.acemagex.instinct.way.Share;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -49,7 +50,11 @@ import org.slf4j.Logger;
 public final class Minds {
     private static final Logger LOG = LogUtils.getLogger();
 
+    /** Looks for a way in one tick, by all creatures together: past that the next waits a tick. A placeholder. */
+    static final int WAYS = 5;
+
     private final Supplier<AttachmentType<Kept>> kept;
+    final Share ways = new Share(WAYS);
     public final Trees trees = new Trees(this::loaded);
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
@@ -96,6 +101,7 @@ public final class Minds {
         });
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
         bus.addListener(ServerTickEvent.Pre.class, e -> {
+            ways.turn();
             if (again) bind(e.getServer());
             if (!arrived.isEmpty()) {
                 final List<Mob> now = List.copyOf(arrived);
@@ -108,6 +114,7 @@ public final class Minds {
         bus.addListener(ServerStoppedEvent.class, e -> {
             again = false;
             arrived.clear();
+            ways.clear();
             trees.clear();
         });
     }
@@ -201,7 +208,7 @@ public final class Minds {
         }
         release(mob); // one that left a level and joined again still has the goals of its last life
         final Kept k = mob.getData(kept.get());
-        k.life = new Life(mob, k, grown, looks);
+        k.life = new Life(mob, k, grown, looks, ways);
         arrived.add(mob);
         first(mob.goalSelector, new Hush(k.life));
         mob.goalSelector.addGoal(Integer.MIN_VALUE, new MindGoal(k.life));

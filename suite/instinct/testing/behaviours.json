@@ -274,6 +274,11 @@
       "name": "cross-halt-ends",
       "says": "asking it to stand does not hold it for good",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "ways-shared",
+      "says": "a crowd that sets out at once looks for its ways a few in a tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     }
   ]
 }

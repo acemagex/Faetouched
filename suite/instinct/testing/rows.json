@@ -31,5 +31,6 @@
   {"id":"mind-closing","watches":["instinct/closing"],"cmd":"instinct test closing","waitFor":"\\[instinct-test\\] closing ok","failOn":"\\[instinct-test\\] closing FAIL","timeoutMin":2},
   {"id":"mind-hit","watches":["instinct/clip-carries","instinct/hit","instinct/hit-once", "instinct/hit-pushes","instinct/hit-then","instinct/since-struck"],"cmd":"instinct test hit","waitFor":"\\[instinct-test\\] hit ok","failOn":"\\[instinct-test\\] hit FAIL","timeoutMin":2},
   {"id":"mind-hit-not","watches":["instinct/hit-through-nothing","instinct/hit-wide","instinct/carries-no-further"],"cmd":"instinct test hit-not","waitFor":"\\[instinct-test\\] hit-not ok","failOn":"\\[instinct-test\\] hit-not FAIL","timeoutMin":2},
+  {"id":"mind-crowd","watches":["instinct/ways-shared"],"cmd":"instinct test crowd","waitFor":"\\[instinct-test\\] crowd ok","failOn":"\\[instinct-test\\] crowd FAIL","timeoutMin":2},
   {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
 ]
