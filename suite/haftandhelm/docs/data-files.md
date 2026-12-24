@@ -70,7 +70,7 @@ What a part does to its tool while it is in a state. A state without them does n
 | `protection` | How well a garment protects, against a sound one's 1, 0 to 10. The numbers of all its parts multiply ([What happens to a blow](armour.md#what-happens-to-a-blow)) |
 | `gap` | The `chance` (0 to 1) that a blow finds a way past the garment, and a `sound` as one does |
 | `attributes` | What it adds to the attributes of whoever holds the tool or wears the garment, by the attribute's ID. Added to the item's own number where it has one |
-| `works` | `false`: it digs and hits as an empty hand (its swing keeps its own speed, and a hit what enchantments add), has no abilities, and nothing wears it until it is mended. A garment stops nothing |
+| `works` | `false`: it digs and hits as an empty hand (its swing keeps its own speed, and a hit what enchantments add), has no abilities, and nothing wears it until it is mended. A garment gives no armour, and what it is made of stops nothing ([What happens to a blow](armour.md#what-happens-to-a-blow)) |
 | `rattle` | A sound at each block, hit and use, and at each blow on a garment |
 | `slips` | At each of the same, the `chance` (0 to 1) that it goes at once `to` a later state |
 | `flies` | As the state begins, the item it `shows` is seen to fly off, or of a tool put together from pieces the one at the place that `piece` names. The part goes `back_to` an earlier state when its owner walks into it. The tool stays in the hand, and what flies holds nothing, so nothing is lost with it. It lies for a minute |
@@ -178,8 +178,9 @@ They work in any rule Heddle reads, not only in a cause. Each answers on a clien
 | `haftandhelm:block_is` | condition | `block`: an ID or a `#tag` | whether the block is that one |
 | `haftandhelm:right_tool` | condition | none | whether the item is the right tool for the block, by its `minecraft:tool` component |
 | `haftandhelm:part_state` | condition | `part`: a place on the tool; `at_least`: a state's `id` | whether that part is in that state or past it. This is how one fault leads to another |
+| `haftandhelm:wet` | condition | none | whether whoever the rule is about is wet, as the game has it: in water, or where rain falls on them. Under a roof, in a desert and in snow it is dry in any weather |
 | `haftandhelm:hardness` | quantity | none | how hard the block is: stone 1.5, obsidian 50; 0 for one that nothing breaks |
 
 ## On a client
 
-The server sends the parts, tools, pieces and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server. An attribute that a changed file no longer gives stays with whoever holds the tool during the `/reload` until they join anew.
+The server sends the parts, tools, pieces and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server. After a `/reload` everybody's attributes are counted anew by the changed files, for what they hold and wear at the time.

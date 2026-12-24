@@ -17,6 +17,7 @@ import dev.acemagex.haftandhelm.mend.HandWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
 import dev.acemagex.heddle.api.RuleContext;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -284,7 +286,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         // the game keeps one modifier of a name on a body, so each slot's has a name of its own, as the game's own armour does
         final ArmorItem.Type worn = stack.getItem() instanceof WearingArmor armour ? armour.getType() : null;
         final Set<ResourceLocation> its = worn == null ? OWN : Set.of(ResourceLocation.withDefaultNamespace("armor." + worn.getName()));
-        final ResourceLocation ours = HaftAndHelm.id(worn == null ? "pieces" : "pieces/" + worn.getName());
+        final ResourceLocation ours = ours(worn);
         final EquipmentSlotGroup slot = worn == null ? EquipmentSlotGroup.MAINHAND : EquipmentSlotGroup.bySlot(worn.getSlot());
         sums.forEach((id, sum) -> BuiltInRegistries.ATTRIBUTE.getHolder(id).ifPresent(attribute -> {
             final AttributeModifier own = e.getModifiers().stream().filter(m -> m.attribute().equals(attribute)).map(ItemAttributeModifiers.Entry::modifier)
@@ -292,6 +294,20 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
                     .orElse(new AttributeModifier(ours, 0, AttributeModifier.Operation.ADD_VALUE));
             e.replaceModifier(attribute, new AttributeModifier(own.id(), own.amount() + sum, own.operation()), slot);
         }));
+    }
+
+    private static ResourceLocation ours(@Nullable final ArmorItem.Type worn) {
+        return HaftAndHelm.id(worn == null ? "pieces" : "pieces/" + worn.getName());
+    }
+
+    /** The names of all the modifiers that this stack may have given a body in that slot, whatever its files said of it then. */
+    static Set<ResourceLocation> names(final ItemStack stack, final EquipmentSlot slot) {
+        final Set<ResourceLocation> out = new HashSet<>();
+        final ArmorItem.Type worn = stack.getItem() instanceof WearingArmor armour ? armour.getType() : null;
+        if (slot == (worn == null ? EquipmentSlot.MAINHAND : worn.getSlot())) out.addAll(Set.of(ours(worn), HaftAndHelm.id("wear")));
+        final ItemAttributeModifiers own = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        (own.modifiers().isEmpty() ? stack.getItem().getDefaultAttributeModifiers(stack) : own).forEach(slot, (attribute, m) -> out.add(m.id()));
+        return out;
     }
 
     /** The modifiers that a tooltip shows as a tool's own numbers. */

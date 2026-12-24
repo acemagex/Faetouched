@@ -244,6 +244,46 @@
       "name": "bears-elsewhere",
       "says": "A piece gives its last tool's name and enchantments to the next at whatever place it has there.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "struck-stopped",
+      "says": "A blow that a garment stops altogether wears it as any other.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "struck-rattles",
+      "says": "A garment's loose part is heard as a blow lands, and may slip at it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/data/Cause.java"
+    },
+    {
+      "name": "piece-guards",
+      "says": "The armour and the toughness that a garment's pieces add are its own, and grow less as it protects less.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "against-both",
+      "says": "Each garment takes its share of a kind of damage off what the others leave.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "against-void",
+      "says": "Nothing a garment is made of stops what the game lets nothing stop.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "worn-dries",
+      "says": "What wears a garment by less than 0 mends it, so a soaked one dries.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wear.java"
+    },
+    {
+      "name": "wet",
+      "says": "Someone is wet in water and where rain falls on them, and not wherever the weather is bad.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/rule/HaftRules.java"
+    },
+    {
+      "name": "reload-attributes",
+      "says": "After a reload everybody's tools and garments count by the files as they are now.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Bodies.java"
     }
   ]
 }

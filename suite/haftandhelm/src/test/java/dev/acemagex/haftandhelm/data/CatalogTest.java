@@ -92,6 +92,7 @@ class CatalogTest {
         refuses("cause/bad", "{'format':1,'on':'hit','when':{'type':'haftandhelm:block_is'},'wear':{'edge':1}}", "block: some text");
         refuses("cause/bad", "{'format':1,'on':'hit','when':{'type':'haftandhelm:block_is','block':'minecraft:stone','blocks':1},'wear':{'edge':1}}", "unknown key \"blocks\"");
         refuses("cause/bad", "{'format':1,'on':'hit','when':{'type':'haftandhelm:part_state','part':'edge'},'wear':{'edge':1}}", "at_least: some text");
+        refuses("cause/bad", "{'format':1,'on':'hit','when':{'type':'haftandhelm:wet','in':'rain'},'wear':{'edge':1}}", "unknown key \"in\"; it takes no settings");
     }
 
     @Test
@@ -111,6 +112,8 @@ class CatalogTest {
         refuses("part/head", part("'speed':1"), "states[1].symptoms: unknown key \"speed\"");
         refuses("part/head", part("'mining_speed':-1"), "states[1].symptoms.mining_speed");
         refuses("part/head", part("'protection':11"), "states[1].symptoms.protection");
+        refuses("part/head", part(""), "states[1].symptoms: at least one entry");
+        refuses("part/head", part("'attributes':{}"), "states[1].symptoms.attributes: at least one entry");
         refuses("part/head", part("'gap':{'chance':1.5}"), "states[1].symptoms.gap.chance");
         refuses("part/head", part("'gap':{'chance':1,'to':'off'}"), "states[1].symptoms.gap: unknown key \"to\"");
         refuses("part/head", part("'attributes':{'minecraft:armour':1}"), "states[1].symptoms.attributes: no attribute minecraft:armour exists");
@@ -118,7 +121,7 @@ class CatalogTest {
         refuses("part/head", part("'slips':{'chance':1,'to':'tight'}"), "\"tight\" is no later state");
         refuses("part/head", part("'flies':{'shows':'my:stick','back_to':'off'}"), "\"off\" is no earlier state");
         refuses("part/head", part("'flies':{'shows':'my:gone','back_to':'tight'}"), "no item my:gone exists");
-        refuses("part/head", part("").replace("'most':12", "'most':12,'can_lose':1"), "can_lose");
+        refuses("part/head", part("'works':false").replace("'most':12", "'most':12,'can_lose':1"), "can_lose");
     }
 
     private static final String WHET = "{'format':1,'name':'Whetting','where':'hand','parts':'my:edge','with':'my:stone','to':'keen','takes':20}";
@@ -206,6 +209,8 @@ class CatalogTest {
         refuses("piece/bad", POLE.replace("my:stone", "my:gone"), "out_with: no item my:gone");
         refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{'minecraft:arow':1}"), "against: no damage type minecraft:arow exists");
         refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{'#minecraft:is_fire':1.5}"), "against.#minecraft:is_fire");
+        refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{}"), "against: at least one entry");
+        refuses("piece/bad", HEAD.replace("'minecraft:generic.attack_damage':3", ""), "attributes: at least one entry");
     }
 
     /** What is only worn is told apart from what is used: a cause for the other kind would never come. */

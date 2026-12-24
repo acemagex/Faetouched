@@ -66,7 +66,7 @@ The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool o
 | rabbit hide | some of an arrow, most of the frost, and packs down sooner |
 | `haft_mail` | some of an arrow |
 
-A blow wears every part a little, the lining most. Over a packed lining plate and mail take far more, and arrows tear cloth and mail. Rain and water soak a worn garment and rust its iron slowly, and dry air dries it.
+A blow wears every part a little, the lining most. Over a packed lining plate and mail take far more, and arrows tear cloth and mail. Water, and rain that falls on whoever wears it, soak a garment and rust its iron slowly; under a roof, in a desert and in snow it dries.
 
 ## Mending
 
@@ -94,7 +94,7 @@ A blow wears every part a little, the lining most. Over a packed lining plate an
 node tools/headless-test.js run --tier test --drop-mod immersive_portals_core --commands prototypes/haft/commands.json --wait 60
 ```
 
-While the main folder does not hold the two jars, add `--extra-mod` for each and `--drop-mod` for an older Heddle.
+An older jar refuses the files it does not know and logs a line for each (0.3 the garments', 0.2 the pieces' and builds' too): the tools go on working, but the data and the new jar belong together. While the main folder does not hold the two jars, add `--extra-mod` for each and `--drop-mod` for an older Heddle.
 
 ## Enchanting
 

@@ -8,8 +8,7 @@
   "when": {
     "type": "not",
     "condition": {
-      "type": "predicate",
-      "predicate": "faetouched:haft_wet"
+      "type": "haftandhelm:wet"
     }
   },
   "wear": {

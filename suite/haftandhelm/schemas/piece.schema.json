@@ -25,6 +25,7 @@
     "too_hard": { "type": "string", "pattern": "^#[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "A #tag of blocks that give nothing to a tool with this piece." },
     "attributes": {
       "type": "object",
+      "minProperties": 1,
       "description": "What it adds to the attributes of whoever holds the tool or wears the garment, by the attribute's ID.",
       "propertyNames": { "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
       "additionalProperties": { "type": "number", "minimum": -1024, "maximum": 1024 }

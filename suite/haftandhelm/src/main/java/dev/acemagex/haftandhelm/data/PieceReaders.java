@@ -43,7 +43,7 @@ final class PieceReaders {
         }
         final List<Piece.Against> against = new ArrayList<>();
         if (o.has("against")) {
-            for (final Map.Entry<String, JsonElement> e : Json.object(o.get("against"), "against").entrySet()) {
+            for (final Map.Entry<String, JsonElement> e : Json.some(o.get("against"), "against").entrySet()) {
                 against.add(new Piece.Against(Readers.damage(List.of(e.getKey()), "against", env), Json.within(e.getValue(), "against." + e.getKey(), 0, 1)));
             }
         }

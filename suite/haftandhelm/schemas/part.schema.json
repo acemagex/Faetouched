@@ -57,7 +57,7 @@
             "sound": { "$ref": "#/$defs/id", "description": "A sound as one does." }
           }
         },
-        "works": { "type": "boolean", "default": true, "description": "false: the tool digs and hits as an empty hand, has no abilities, and nothing wears it; a garment stops nothing." },
+        "works": { "type": "boolean", "default": true, "description": "false: the tool digs and hits as an empty hand, has no abilities, and nothing wears it; a garment gives no armour, and what it is made of stops nothing." },
         "rattle": { "$ref": "#/$defs/id", "description": "A sound at each block, hit and use, and at each blow on a garment." },
         "slips": {
           "type": "object",

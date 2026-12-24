@@ -62,19 +62,33 @@ public final class Garments {
         if (!(blow > 0)) return taken;
         final List<On> garments = on(who);
         final boolean stopped = !source.is(DamageTypeTags.BYPASSES_ARMOR);
-        float off = taken;
-        if (stopped) for (final On g : garments) if (finds(g, who)) off -= taken * share(g, who);
-        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) off = (float) (blow - (blow - off) * let(garments, who, source));
+        double past = 0;
+        if (stopped) for (final On g : garments) if (finds(g, who)) past += share(g, who);
+        final double by = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? 1 : let(garments, who, source);
+        final float off = off(blow, taken, past, by);
         if (stopped) {
             for (final On g : garments) wearing.wear(g.stack(), Cause.On.STRUCK, blow, who, about(who, source), cause -> cause.by().isEmpty() || cause.by().get().test(source));
         }
         return off;
     }
 
-    /** Whether this blow finds a gap in the garment. */
+    /**
+     * What is taken off a blow in all.
+     *
+     * @param taken what the game would have armour take off
+     * @param past the shares of that armour which the blow went past, together. They can come to more than the whole: something
+     *     else may lower the wearer's armour to less than what their garments give
+     * @param by how much of what is left the garments' pieces let by, 0 to 1
+     */
+    static float off(final float blow, final float taken, final double past, final double by) {
+        final double left = blow - taken * (1 - Math.min(1, past));
+        return (float) (blow - left * by);
+    }
+
+    /** Whether this blow finds a gap in the garment. In one that is of no use there is none to be heard. */
     private boolean finds(final On g, final LivingEntity who) {
         final Tool tool = wearing.toolOf(g.stack(), who.level()).orElse(null);
-        if (tool == null) return false;
+        if (tool == null || !wearing.symptoms(g.stack()).works()) return false;
         final Wear wear = wearing.wearOf(g.stack());
         for (final String place : tool.parts().keySet()) {
             final Symptoms.Gap gap = wear.state(tool, place).symptoms().gap().orElse(null);

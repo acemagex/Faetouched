@@ -27,6 +27,8 @@
     {"file":"haft_part/bad-gap-no-chance.json","kind":"haft_part","path":"$.states[1].symptoms.gap","keyword":"required","expect":"a gap that does not say how often"},
     {"file":"haft_part/bad-protection.json","kind":"haft_part","path":"$.states[1].symptoms.protection","keyword":"minimum","expect":"a protection below 0"},
     {"file":"haft_piece/bad-against-share.json","kind":"haft_piece","path":"$.against.minecraft:fall","keyword":"maximum","expect":"more than all of a kind of damage"},
-    {"file":"haft_cause/bad-by-not-struck.json","kind":"haft_cause","path":"$.on","keyword":"const","expect":"a kind of damage where there is no blow"}
+    {"file":"haft_cause/bad-by-not-struck.json","kind":"haft_cause","path":"$.on","keyword":"const","expect":"a kind of damage where there is no blow"},
+    {"file":"haft_piece/bad-attributes-nothing.json","kind":"haft_piece","path":"$.attributes","keyword":"minProperties","expect":"attributes that add to none"},
+    {"file":"haft_piece/bad-against-nothing.json","kind":"haft_piece","path":"$.against","keyword":"minProperties","expect":"an against that stops nothing"}
   ]
 }

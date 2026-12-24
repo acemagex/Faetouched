@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
+import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
@@ -365,6 +366,26 @@ final class Rows {
 
         Row wearTo(final String place, final double wear) {
             return setPart(place, wear().part(place).wornTo(wear));
+        }
+
+        /** Makes it of these, as a loot table may: each item by the place it goes. */
+        Row madeOf(final Map<String, Item> pieces) {
+            wearing.setMadeOf(stack, MadeOf.of(pieces.entrySet().stream().map(e -> new MadeOf.In(e.getKey(), new ItemStack(e.getValue()))).toList()));
+            return this;
+        }
+
+        /** This row goes on after its turn: it is asked every tick, till it says that it is done or a minute has gone by. */
+        void later(final String what, final BooleanSupplier done, final Runnable then) {
+            later = true;
+            final int[] ticks = {0};
+            going = () -> {
+                final boolean now = done.getAsBoolean();
+                if (!now && ticks[0]++ < 1200) return false;
+                if (!now) bad.add(what + " did not happen in 1200 ticks");
+                then.run();
+                report();
+                return true;
+            };
         }
 
         Row setPart(final String place, final PartWear own) {

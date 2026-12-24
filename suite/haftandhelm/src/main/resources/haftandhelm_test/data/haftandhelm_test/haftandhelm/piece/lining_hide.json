@@ -1,1 +1,1 @@
-{ "format": 1, "items": "minecraft:rabbit_hide", "place": "lining", "shape": "soft", "parts": { "lining": "haftandhelm_test:lining" }, "against": { "#minecraft:is_projectile": 0.5, "minecraft:fall": 0.25 } }
+{ "format": 1, "items": "minecraft:rabbit_hide", "place": "lining", "shape": "soft", "parts": { "lining": "haftandhelm_test:lining" }, "against": { "#minecraft:is_projectile": 0.5, "minecraft:fall": 0.25, "minecraft:cactus": 1, "minecraft:out_of_world": 0.5 } }

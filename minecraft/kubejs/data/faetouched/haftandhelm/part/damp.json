@@ -19,7 +19,7 @@
       "fault": true,
       "symptoms": {
         "attributes": {
-          "minecraft:generic.movement_speed": -0.01
+          "minecraft:generic.movement_speed": -0.005
         }
       }
     }

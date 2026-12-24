@@ -68,7 +68,7 @@ final class Readers {
             }
             if (states.stream().anyMatch(x -> x.id().equals(name))) throw new Json.Refusal(at + ".id: a second state named \"" + name + "\"");
             states.add(new Part.State(name, Json.text(s.get("name"), at + ".name"), from, Json.yes(s.get("fault"), at + ".fault", false),
-                    s.has("symptoms") ? symptoms(Json.object(s.get("symptoms"), at + ".symptoms"), at + ".symptoms", env) : Symptoms.NONE));
+                    s.has("symptoms") ? symptoms(Json.some(s.get("symptoms"), at + ".symptoms"), at + ".symptoms", env) : Symptoms.NONE));
         }
         if (states.isEmpty()) throw new Json.Refusal("states: a list of at least one state");
         for (int i = 0; i < states.size(); i++) {
@@ -125,7 +125,7 @@ final class Readers {
     static Map<ResourceLocation, Double> attributes(final JsonObject o, final String where, final ReadEnv env) {
         final Map<ResourceLocation, Double> out = new LinkedHashMap<>();
         if (!o.has("attributes")) return out;
-        for (final Map.Entry<String, JsonElement> e : Json.object(o.get("attributes"), where).entrySet()) {
+        for (final Map.Entry<String, JsonElement> e : Json.some(o.get("attributes"), where).entrySet()) {
             final ResourceLocation attribute = ResourceLocation.tryParse(e.getKey());
             if (attribute == null || !env.attributeExists().test(attribute)) throw new Json.Refusal(where + ": no attribute " + e.getKey() + " exists");
             out.put(attribute, Json.within(e.getValue(), where + "." + e.getKey(), -1024, 1024));

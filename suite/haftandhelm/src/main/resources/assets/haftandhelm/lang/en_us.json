@@ -23,5 +23,6 @@
   "haftandhelm.reason.block_is": "It is no %s",
   "haftandhelm.reason.part_state": "Its %s is not yet %s",
   "haftandhelm.reason.right_tool": "It is not the right tool for this block",
+  "haftandhelm.reason.wet": "Nobody there is wet",
   "haftandhelm.worn_line": "%s, %s"
 }

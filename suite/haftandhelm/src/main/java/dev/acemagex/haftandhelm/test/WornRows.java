@@ -6,13 +6,19 @@ import dev.acemagex.haftandhelm.HaftAndHelm;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Pillager;
@@ -20,7 +26,10 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * The rows about garments: what a blow does to them and they to it, on a pillager (24 health, no armour of its own), and how a
@@ -41,7 +50,10 @@ final class WornRows {
 
     Map<String, Consumer<Rows.Row>> rows() {
         return Map.ofEntries(
-                Map.entry("struck-once", on(WornRows::struckOnce)),
+                Map.entry("struck-once", joined(WornRows::struckOnce)),
+                Map.entry("garment-spared", joined(WornRows::spared)),
+                Map.entry("struck-stopped", on(WornRows::struckStopped)),
+                Map.entry("struck-rattles", on(this::struckRattles)),
                 Map.entry("struck", on(WornRows::struck)),
                 Map.entry("struck-by", on(WornRows::struckBy)),
                 Map.entry("struck-through", on(WornRows::struckThrough)),
@@ -49,13 +61,19 @@ final class WornRows {
                 Map.entry("guards-own", on(WornRows::guardsOwn)),
                 Map.entry("guards-not", on(WornRows::guardsNot)),
                 Map.entry("gap", on(this::gap)),
+                Map.entry("piece-guards", on(WornRows::pieceGuards)),
                 Map.entry("weighs", on(WornRows::weighs)),
                 Map.entry("weighs-both", on(WornRows::weighsBoth)),
                 Map.entry("garment-kept", on(WornRows::kept)),
                 Map.entry("against", joined(WornRows::against)),
                 Map.entry("against-worn", joined(WornRows::againstWorn)),
+                Map.entry("against-both", on(WornRows::againstBoth)),
+                Map.entry("against-void", on(WornRows::againstVoid)),
                 Map.entry("asks-of-a-piece", joined(WornRows::asksOfAPiece)),
                 Map.entry("worn", joined(WornRows::worn)),
+                Map.entry("worn-dries", joined(WornRows::wornDries)),
+                Map.entry("wet", joined(WornRows::wet)),
+                Map.entry("reload-attributes", WornRows::reloadAttributes),
                 Map.entry("told-whose", joined(WornRows::toldWhose)),
                 Map.entry("puts-on", joined(WornRows::putsOn)),
                 Map.entry("mends-first", joined(WornRows::mendsFirst)),
@@ -84,12 +102,8 @@ final class WornRows {
             return this;
         }
 
-        /** The health a blow costs them, in thousandths. */
         long costs(final DamageSource source, final float blow) {
-            who.setHealth(who.getMaxHealth());
-            who.invulnerableTime = 0;
-            who.hurt(source, blow);
-            return Math.round((who.getMaxHealth() - who.getHealth()) * 1000.0);
+            return WornRows.costs(who, source, blow);
         }
 
         long costs(final float blow) {
@@ -108,6 +122,14 @@ final class WornRows {
             who.discard();
             other.discard();
         }
+    }
+
+    /** The health a blow costs them, in thousandths. */
+    private static long costs(final LivingEntity who, final DamageSource source, final float blow) {
+        who.setHealth(who.getMaxHealth());
+        who.invulnerableTime = 0;
+        who.hurt(source, blow);
+        return Math.round((who.getMaxHealth() - who.getHealth()) * 1000.0);
     }
 
     private interface OnBody {
@@ -140,10 +162,52 @@ final class WornRows {
 
     // ---- what a blow does to a garment ----
 
-    /** The game would count a point of armour wear of its own for this blow, which the test's files give the plate. */
-    private static void struckOnce(final Rows.Row r, final Body body) {
-        body.wears(CHEST, garment(r, "test_coat")).costs(4);
+    /**
+     * A player, for whom alone the game counts a point of armour wear of its own at this blow, which the test's files give the
+     * plate. By a cactus, whose blow is as hard at any difficulty.
+     */
+    private static void struckOnce(final Rows.Row r, final StandIn who) {
+        who.player.setItemSlot(CHEST, garment(r, "test_coat"));
+        who.settles();
+        r.want("a blow costs", 3360L, costs(who.player, r.level.damageSources().cactus(), 4));
+        lining(r, 4);
         plate(r, 0);
+    }
+
+    /** In creative nothing wears it, nor what is unbreakable in survival, which protects no less. */
+    private static void spared(final Rows.Row r, final StandIn who) {
+        who.player.setGameMode(GameType.CREATIVE);
+        who.player.setItemSlot(CHEST, garment(r, "test_coat"));
+        seconds(who, 2);
+        lining(r, 0);
+        who.player.setGameMode(GameType.SURVIVAL);
+        r.stack.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+        who.settles();
+        r.want("a blow costs", 3360L, costs(who.player, r.level.damageSources().cactus(), 4));
+        lining(r, 0);
+        plate(r, 0);
+    }
+
+    /** The hide's file takes all that a cactus does. */
+    private static void struckStopped(final Rows.Row r, final Body body) {
+        garment(r, "test_cap");
+        body.wears(HEAD, r.madeOf(Map.of("lining", Items.RABBIT_HIDE)).stack);
+        r.want("a cactus costs", 0L, body.costs(r.level.damageSources().cactus(), 4));
+        lining(r, 4);
+    }
+
+    /** Slack cords are heard as a blow lands, and this one always pulls them undone. */
+    private void struckRattles(final Rows.Row r, final Body body) {
+        body.wears(HEAD, garment(r, "test_cap"));
+        sounds.clear();
+        body.costs(1);
+        r.want("tied cords heard", false, sounds.contains("minecraft:block.chain.hit"));
+        r.want("tied cords", "tied", r.state("cords"));
+        r.wearTo("cords", 5);
+        sounds.clear();
+        body.costs(1);
+        r.want("slack cords heard", true, sounds.contains("minecraft:block.chain.hit"));
+        r.want("slack cords", "undone", r.state("cords"));
     }
 
     /** By the blow itself, before armour; once the lining is packed the plate takes half of it too. */
@@ -220,6 +284,18 @@ final class WornRows {
         r.want("heard then", true, sounds.contains("minecraft:item.wolf_armor.crack"));
     }
 
+    /** What the wool adds is the garment's own, and grows less with it once packed. */
+    private static void pieceGuards(final Rows.Row r, final Body body) {
+        garment(r, "test_coat");
+        body.wears(CHEST, r.madeOf(Map.of("lining", Items.WHITE_WOOL)).stack);
+        r.want("armour", 8.0, body.has(Attributes.ARMOR));
+        r.want("toughness", 1.0, body.has(Attributes.ARMOR_TOUGHNESS));
+        garment(r, "test_coat");
+        body.wears(CHEST, r.madeOf(Map.of("lining", Items.WHITE_WOOL)).wearTo("lining", 10).stack);
+        r.want("armour once packed", 4.0, body.has(Attributes.ARMOR));
+        r.want("toughness once packed", 0.5, body.has(Attributes.ARMOR_TOUGHNESS));
+    }
+
     private static void weighs(final Rows.Row r, final Body body) {
         body.wears(CHEST, garment(r, "test_coat"));
         r.want("speed in a sound one", 0.35, body.has(Attributes.MOVEMENT_SPEED));
@@ -284,6 +360,22 @@ final class WornRows {
         }).accept(r);
     }
 
+    /** Two hides: the second takes its quarter of a fall off what the first leaves. */
+    private static void againstBoth(final Rows.Row r, final Body body) {
+        for (final Map.Entry<EquipmentSlot, String> e : Map.of(CHEST, "test_coat", HEAD, "test_cap").entrySet()) {
+            garment(r, e.getValue());
+            body.wears(e.getKey(), r.madeOf(Map.of("lining", Items.RABBIT_HIDE)).stack);
+        }
+        r.want("a fall costs", 2250L, body.costs(r.level.damageSources().fall(), 4));
+    }
+
+    /** The hide's file names the void as well, which nothing stops. */
+    private static void againstVoid(final Rows.Row r, final Body body) {
+        garment(r, "test_cap");
+        body.wears(HEAD, r.madeOf(Map.of("lining", Items.RABBIT_HIDE)).stack);
+        r.want("the void costs", 4000L, body.costs(r.level.damageSources().fellOutOfWorld(), 4));
+    }
+
     /** A cause asks what the lining is, by its place, and finds the item itself. */
     private static void asksOfAPiece(final Rows.Row r, final StandIn who) {
         for (final Map.Entry<Item, Double> e : Map.of(Items.RABBIT_HIDE, 0.0, Items.WHITE_WOOL, 4.0).entrySet()) {
@@ -314,6 +406,67 @@ final class WornRows {
         lining(r, 1.5);
     }
 
+    /** A cause whose wear is below 0 mends, once a second. */
+    private static void wornDries(final Rows.Row r, final StandIn who) {
+        who.player.setItemSlot(HEAD, garment(r, "test_cap"));
+        r.wearTo("lining", 3);
+        seconds(who, 2);
+        lining(r, 2);
+    }
+
+    /** By water, and by rain where it rains: bad weather over a desert wets nobody. */
+    private static void wet(final Rows.Row r, final StandIn who) {
+        final BlockPos feet = Rows.SPOT.above();
+        who.player.setItemSlot(HEAD, garment(r, "test_cap"));
+        seconds(who, 1);
+        cords(r, "in dry air", 0);
+        r.want("open sky", true, r.level.canSeeSky(feet));
+        final float rain = r.level.getRainLevel(1);
+        r.level.setRainLevel(1);
+        try {
+            final String here = "fillbiome 4 96 4 12 108 12 ";
+            r.console(here + "minecraft:desert");
+            seconds(who, 1);
+            cords(r, "in a desert while it rains", 0);
+            r.console(here + "minecraft:plains");
+            seconds(who, 1);
+            cords(r, "in the rain", 1);
+        } finally {
+            r.level.setRainLevel(rain);
+        }
+        r.level.setBlockAndUpdate(feet, Blocks.WATER.defaultBlockState());       // last: light is worked out beside the game's own thread
+        seconds(who, 1);
+        r.level.setBlockAndUpdate(feet, Blocks.AIR.defaultBlockState());
+        cords(r, "in water", 2);
+    }
+
+    private static void cords(final Rows.Row r, final String when, final double wanted) {
+        r.want("cords " + when, wanted, r.wear().part("cords").wear());
+    }
+
+    /**
+     * What a body has from files that were other then: here put on by hand, as an attribute that no file gives any more and as
+     * the coat's own armour with another number.
+     */
+    private static void reloadAttributes(final Rows.Row r) {
+        final StandIn who = StandIn.join(r.level, "HaftTester", Rows.SPOT.getX() + 0.5, Rows.SPOT.getY() + 1, Rows.SPOT.getZ() + 0.5);
+        who.player.setItemSlot(CHEST, garment(r, "test_coat"));
+        who.settles();
+        r.want("armour at first", 6.0, who.player.getAttributeValue(Attributes.ARMOR));
+        final AttributeInstance speed = who.player.getAttribute(Attributes.MOVEMENT_SPEED);
+        final double own = speed.getValue();
+        final ResourceLocation stale = HaftAndHelm.id("pieces/chestplate");
+        speed.addTransientModifier(new AttributeModifier(stale, 0.5, AttributeModifier.Operation.ADD_VALUE));
+        final AttributeInstance armour = who.player.getAttribute(Attributes.ARMOR);
+        armour.addOrUpdateTransientModifier(new AttributeModifier(ResourceLocation.withDefaultNamespace("armor.chestplate"), 9, AttributeModifier.Operation.ADD_VALUE));
+        r.console("reload");
+        r.later("the reload's count", () -> !speed.hasModifier(stale), () -> {
+            r.want("speed", own, speed.getValue());
+            r.want("armour", 6.0, armour.getValue());
+            who.leave();
+        });
+    }
+
     private static void toldWhose(final Rows.Row r, final StandIn who) {
         who.player.setItemSlot(CHEST, garment(r, "test_coat"));
         r.wearTo("lining", 9.75);
@@ -327,16 +480,36 @@ final class WornRows {
 
     private static void press(final Level level, final StandIn who) {
         who.player.tickCount += 20;
-        final ItemStack held = who.player.getMainHandItem();
-        final var used = held.use(level, who.player, InteractionHand.MAIN_HAND);
-        if (used.getObject() != held) who.player.setItemInHand(InteractionHand.MAIN_HAND, used.getObject());      // as the game does
+        holds(level, who, InteractionHand.MAIN_HAND);
+    }
+
+    /** One more use of a key that is down: at the same press where no time has gone by. */
+    private static void holds(final Level level, final StandIn who, final InteractionHand hand) {
+        final ItemStack held = who.player.getItemInHand(hand);
+        final var used = held.use(level, who.player, hand);
+        if (used.getObject() != held) who.player.setItemInHand(hand, used.getObject());                           // as the game does
     }
 
     private static void putsOn(final Rows.Row r, final StandIn who) {
         who.player.setItemInHand(InteractionHand.MAIN_HAND, garment(r, "test_coat"));
         press(r.level, who);
         r.want("on the body", "test_coat", MakeRows.id(who.player.getItemBySlot(CHEST)));
-        r.want("in the hand", true, who.player.getMainHandItem().isEmpty());
+        r.want("nothing left in the hand", true, who.player.getMainHandItem().isEmpty());
+
+        r.stack = who.player.getItemBySlot(CHEST);
+        r.wearTo("lining", 3);
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(r.stack.getItem()));
+        press(r.level, who);
+        r.stack = who.player.getMainHandItem();
+        lining(r, 3);                                                                      // the two have changed places
+        r.stack = who.player.getItemBySlot(CHEST);
+        r.want("on the body then", "test_coat", MakeRows.id(r.stack));
+        lining(r, 0);
+
+        who.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        who.player.setItemInHand(InteractionHand.OFF_HAND, garment(r, "test_cap"));
+        holds(r.level, who, InteractionHand.OFF_HAND);
+        r.want("on the head, from the other hand", "test_cap", MakeRows.id(who.player.getItemBySlot(HEAD)));
     }
 
     /** With thread in the other hand a packed lining is stitched first; the next press, with nothing left to mend, puts the coat on. */
@@ -345,10 +518,12 @@ final class WornRows {
         r.wearTo("lining", 10);
         who.player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STRING, 5));
         press(r.level, who);
-        r.want("on the body at once", true, who.player.getItemBySlot(CHEST).isEmpty());
+        r.want("nothing on the body at once", true, who.player.getItemBySlot(CHEST).isEmpty());
         who.tick(5);
         lining(r, 0);
         r.want("string left", 3, who.player.getOffhandItem().getCount());
+        holds(r.level, who, InteractionHand.MAIN_HAND);
+        r.want("nothing on the body while the key stays down", true, who.player.getItemBySlot(CHEST).isEmpty());
         press(r.level, who);
         r.want("on the body then", "test_coat", MakeRows.id(who.player.getItemBySlot(CHEST)));
     }
@@ -360,7 +535,7 @@ final class WornRows {
         who.told();
         press(r.level, who);
         r.want("told", List.of("That takes 2 of them"), who.told());
-        r.want("on the body", true, who.player.getItemBySlot(CHEST).isEmpty());
+        r.want("nothing on the body", true, who.player.getItemBySlot(CHEST).isEmpty());
     }
 
     /** A machine that uses what it holds would put it on itself, where nobody finds it. */

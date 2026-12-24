@@ -30,13 +30,13 @@ In this order, for a blow that got past a shield:
 
 | Step | What |
 |---|---|
-| 1. Armour | The game's own sum, over the wearer's whole armour. Each garment's share of armour and toughness is its own number times the `protection` of all its parts, so a tooltip and other mods see it too. Beside it stands what its pieces and its parts' states add as `attributes` |
+| 1. Armour | The game's own sum, over the wearer's whole armour. Each garment's share of armour and toughness is its own number, with what its pieces and its parts' states add to those two as `attributes`, all times the `protection` of its parts: a plate over a packed lining protects less too. A tooltip and other mods see it so. What `attributes` add to anything else is not weakened |
 | 2. A gap | Each part in a state with a `gap` draws its `chance`. If one does, the blow goes past this garment: its share of what armour took off is not taken off. The wearer's other garments still do their part |
 | 3. What it is made of | Each piece's `against` takes its share off what is left, times the garment's `protection`. Several pieces, and several garments, each take their share of what the others leave. It holds for damage that goes past armour as well (a fall, frost), but never for what nothing stops (the void, `/kill`) |
 | 4. The rest | The game's own effects and enchantments, on what is left |
 | 5. Wear | Every garment of the class on the body wears by its `struck` causes, for each point the blow had before armour, whichever step stopped it. A part with a `rattle` is heard, and one that `slips` may. Damage that goes past armour wears none |
 
-A garment with a part that does not work (`"works": false`) stops nothing in any of these steps, and nothing wears it until it is mended.
+A garment with a part that does not work (`"works": false`) stops nothing in steps 1 to 3, and nothing wears it until it is mended. Its Protection enchantments still count in step 4, and a helmet still takes its share of a falling anvil, which the game gives to whatever is on the head.
 
 A blow a garment stops altogether still wears it. A creature that wears one is treated as a player is, except in creative or with `minecraft:unbreakable`, where nothing wears.
 

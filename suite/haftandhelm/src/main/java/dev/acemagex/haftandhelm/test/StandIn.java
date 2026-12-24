@@ -60,6 +60,12 @@ final class StandIn {
         }
     }
 
+    /** Past the three seconds in which the game lets nothing hurt one who has just joined, and with what they wear counted. */
+    void settles() {
+        for (int i = 0; i < 60; i++) player.tick();
+        tick(1);
+    }
+
     /** The next look at what they have lying on benches, and one at which they are told of no room. */
     void looks() {
         player.tickCount = 99;

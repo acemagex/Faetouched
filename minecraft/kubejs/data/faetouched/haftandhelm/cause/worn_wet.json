@@ -6,8 +6,7 @@
     "faetouched:cap"
   ],
   "when": {
-    "type": "predicate",
-    "predicate": "faetouched:haft_wet"
+    "type": "haftandhelm:wet"
   },
   "wear": {
     "damp": 4,

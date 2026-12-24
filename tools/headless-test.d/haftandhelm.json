@@ -26,7 +26,8 @@
       ],
       "names": [
         "right_tool",
-        "part_state"
+        "part_state",
+        "wet"
       ]
     }
   }
