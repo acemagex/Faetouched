@@ -20,6 +20,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
+| `beside.js` | How busy the computer is while somebody plays: a light count from outside, with nothing added to the game. |
 | `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
 | `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
@@ -83,10 +84,13 @@ node prototypes/performance/alternate.js alt-ranks1 --a fly-low --b fly-high
 
 The jar sees only the game. `node prototypes/performance/run.js watch <label> <hours>`, started beforehand, logs free memory and the other programs beside it and then copies the recording to `<work>/runs/<label>`.
 
+Without the jar, `node prototypes/performance/beside.js <label> <hours>` waits for the game and writes one line every ten seconds until it closes: processors in use, the game's share, the largest others, free memory. It takes under 1% of one processor. `--read <label>` sums it up.
+
 ## Limits
 
 - Threads that share the processors decide much of what is measured here, so a run beside a build or a server is worth nothing.
 - Java's own figure for the whole machine's load (`all CPU %`) counts turbo speed as load and reads 100% too early: `machine.csv` has Windows' figures.
+- The clients are silent (`--sound on` leaves the volume alone). The game skips its sounds then, which is a little less work, so `conditions.js` calls a silent run and one with sound not alike. The runs of 2026-12-23 up to 20:36 had sound.
 - The window is hidden, so nothing is shown on the screen. Whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
 - A recording (JFR) and `sampler on` cost time of their own: take shares from those runs, never frame times.
 - JFR looks at no more than five Java threads at a time, so it undercounts when many work at once: compare only threads of the same kind.
