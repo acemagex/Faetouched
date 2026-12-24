@@ -253,7 +253,8 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         if (level == null || level.isClientSide()) return;
         // the block's tick is saved with the chunk; one that was lost begins again
         if (!level.getBlockTicks().hasScheduledTick(worldPosition, getBlockState().getBlock())) level.scheduleTick(worldPosition, getBlockState().getBlock(), (int) Engine.LOOK);
-        look();
+        // that tick shows it too: a change of the block here could load the chunk beside this one, on the server's thread
+        settle();
     }
 
     // ---- saved ---------------------------------------------------------------------------------------------------------

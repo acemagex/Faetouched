@@ -35,7 +35,8 @@ public record SlotsHandler(SlotsEntity here) implements IItemHandler {
     public ItemStack insertItem(final int slot, final ItemStack stack, final boolean simulate) {
         if (!server()) return stack;
         if (slot >= here.count()) return fill(slot - here.count(), stack, simulate);
-        if (!here.takes(slot, stack) || !here.mayTouch(MACHINE, TouchKind.INSERT).passed()) return stack;
+        final boolean fits = simulate ? here.wouldTake(slot, stack) : here.takes(slot, stack);
+        if (!fits || !here.mayTouch(MACHINE, TouchKind.INSERT).passed()) return stack;
         if (!simulate) here.lay(slot, stack);
         return stack.copyWithCount(stack.getCount() - 1);
     }

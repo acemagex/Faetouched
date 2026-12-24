@@ -131,7 +131,9 @@ public final class Acts {
     }
 
     /**
-     * Other files in the place of the server's until the row ends. A station a process names and nobody wrote is an empty one.
+     * Other files in the place of the server's until the row ends: these processes, and every station with nothing said of it
+     * but what the row says. With no process there is no station either, but the row's. What the rows before left standing
+     * looks too, so a row leaves it its station.
      *
      * @param outcome reads what a file runs as its work is lifted
      */
@@ -142,9 +144,7 @@ public final class Acts {
         processes.forEach((id, text) -> work.put(id, JsonParser.parseString(text)));
         final Map<ResourceLocation, JsonElement> places = new TreeMap<>();
         stations.forEach((id, text) -> places.put(id, JsonParser.parseString(text)));
-        for (final JsonElement file : work.values()) for (final JsonElement at : file.getAsJsonObject().getAsJsonArray("at")) {
-            places.putIfAbsent(ResourceLocation.parse(at.getAsString()), JsonParser.parseString("{ \"format\": 1 }"));
-        }
+        if (!work.isEmpty()) before.definitions().stations().keySet().forEach(id -> places.putIfAbsent(id, JsonParser.parseString("{ \"format\": 1 }")));
         final Loaded<Item, Quantity, Outcome, PropModel> now = Definitions.read(new Files(places, work, List.of()),
                 new Readers<>(HearthData.ITEM, json -> DataResult.error(() -> "no readings here"), outcome, json -> HearthData.look(s.level.registryAccess(), json), json -> true), wrong::add, wrong::add);
         s.check(wrong.isEmpty(), "the row's own files: " + wrong);
