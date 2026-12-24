@@ -1,0 +1,3 @@
+# MAG-1 (Cantrip 0.7.0): the item suite/cantrip registers in every game; no registry dump holds it until 0.7.0 is installed.
+# suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/CantripItems.java
+cantrip:broken_staff

@@ -3,7 +3,7 @@ title: InControl
 summary: Gives control over mob spawns.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/incontrol-server.toml
   - minecraft/config/incontrol/**
@@ -28,7 +28,7 @@ No pack-specific role decided yet.
 
 ## Config
 
-- [incontrol-server.toml](../../../../minecraft/config/incontrol-server.toml)
+- [incontrol-server.toml](../../../../minecraft/config/incontrol-server.toml): `cacheRetentionTicks` is at 10000 instead of 10, since every rule file is empty and the counting would serve nobody (the author, 2026-12-24). **Set it back to 10 before writing a rule that counts creatures**, or its counts may be off for minutes.
 - [incontrol/](../../../../minecraft/config/incontrol/), JSON rule files such as spawn.json, loot.json and phases.json
 
 ## Integration points
