@@ -119,6 +119,11 @@ public final class TestEnv {
         }
 
         @Override
+        public Map<String, Double> numbers(final Unit settings, final Integer state) {
+            return Map.of("told", (double) state);
+        }
+
+        @Override
         public Set<OnFail> offers() {
             return offered;
         }

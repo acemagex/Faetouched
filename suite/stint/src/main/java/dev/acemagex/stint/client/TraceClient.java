@@ -22,16 +22,19 @@ import dev.acemagex.heddle.api.client.OutlineWidth;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.stint.api.StepState;
+import dev.acemagex.stint.api.TraceSurface;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.ClientStepQuery;
 import dev.acemagex.stint.api.client.StepClient;
 import dev.acemagex.stint.step.CarveStep;
+import dev.acemagex.stint.step.SurfaceGrid;
 import dev.acemagex.stint.step.TracePicks;
 import dev.acemagex.stint.step.TraceStep;
 import dev.acemagex.stint.step.TraceStroke;
 import dev.acemagex.stint.step.Tracing;
 import dev.acemagex.stint.step.WebDrawing;
+import dev.acemagex.stint.work.HalfWorked;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -94,12 +97,16 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         float width;
         boolean mine;
         Vec3 builtAt;
+        /** 0.14.0: whether the player's click would have lifted a piece when this was put, so its picks were left out. */
+        boolean lifting;
         /** The held stroke and its ribbon (0.7.3: stamped, never put with the scene). */
         final TraceStroke drawn = new TraceStroke();
         TraceView view = TraceView.WORLD;
         List<PickVolume> volumes = List.of();
         /** 0.8.0: whether the faces to trace are outlined (not on a vein, which its own outline shows). */
         boolean outlined = true;
+        /** 0.17.0: the source's own surface, in place of the faces. */
+        Optional<TraceSurface> surface = Optional.empty();
         /** 0.7.3: the outline round the faces the paths lie on (a wall; none on a workpiece), shown to the holder. */
         FaceOutlineHandle area;
     }
@@ -140,7 +147,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         o.guide = look.getInt("guide");
         o.stroke = look.getInt("stroke");
         o.width = look.contains("width") ? look.getFloat("width") : 0.04F;
-        o.outlined = !look.contains("area") || look.getBoolean("area");
+        o.surface = t.contains("surface") ? TraceSurface.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, t.get("surface")).result() : Optional.empty();
+        o.outlined = o.surface.isEmpty() && (!look.contains("area") || look.getBoolean("area"));
         o.builtAt = null;
         put(o);
     }
@@ -166,7 +174,7 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         for (final Open o : open.values()) {
-            if (o.mine && !o.drawn.holding() && (o.builtAt == null || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
+            if (o.mine && !o.drawn.holding() && (o.builtAt == null || o.lifting != HalfWorked.lifting(mc.player) || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
         }
     }
 
@@ -180,9 +188,12 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
             final List<RibbonPoint> pts = points(o.paths.get(p), o.faces.get(p));
             drawings.add(new Drawing.Ribbon("path." + p, pts, o.width, o.guide, marks(layout, covered, p, o.stroke), Layer.RIBBON));
         }
-        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = volumes(o.record, o.paths, HOLD_USE);
+        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) {
+            o.volumes = o.surface.isPresent() ? List.of(SurfaceGrid.volume(o.surface.get(), HOLD_USE)) : volumes(o.record, o.paths, HOLD_USE);
+        }
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
+        o.lifting = HalfWorked.lifting(mc.player);
         outline(o);
     }
 
@@ -265,6 +276,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         final Minecraft mc = Minecraft.getInstance();
         final List<BlockPos> members = record.members();
         if (members.size() == 1 && mc.level.getBlockEntity(members.get(0)) instanceof Workpiece.Entity e) {
+            // 0.14.0: a sneaking player's click with an empty hand lifts the piece, so nothing here takes it
+            if (e.liftable() && HalfWorked.lifting(mc.player)) return List.of();
             return List.of(new PickVolume(TracePicks.CELLS, CarveStep.at(members.get(0)), CarveStep.POSE, new PickShape.Cells(e.grid().snapshot()), input));
         }
         final Vec3 eye = mc.player.getEyePosition();
@@ -358,7 +371,9 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
             for (int i = 0; i < p.samples().size(); i++) {
                 final PickSample s = p.samples().get(i);
                 Vec3 at = null;
-                if (p.volume().equals(TracePicks.CELLS) && o.record.members().size() == 1) {
+                if (p.volume().equals(SurfaceGrid.KEY)) {
+                    if (s.on() && o.surface.isPresent()) at = SurfaceGrid.world(o.surface.get(), p.locals().get(i));
+                } else if (p.volume().equals(TracePicks.CELLS) && o.record.members().size() == 1) {
                     at = Vec3.atLowerCornerOf(o.record.members().get(0)).add(p.locals().get(i));
                 } else if (s.at().isPresent() && s.at().get() instanceof Anchor.Face f) {
                     at = f.world();

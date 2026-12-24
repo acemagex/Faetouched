@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.13.2`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.17.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -67,7 +67,7 @@ The server owns the record; every watching client renders identical props, outli
 ## World Clock, Sessions & Input Priority
 
 - **World clock:** Step deadlines and live-session outer timers run on **overworld game time** (shared across dimensions; immune to sleeping and `/time set`; stops when the server stops or single-player pauses; obeys `/tick freeze` and `/tick rate`). Deadlines advance while chunks are unloaded and resolve on next touch or chunk load. Timed beats (`stint:beat`) use Heddle's real-time window instead.
-- **Sessions:** Act-driven stints hold one player via Heddle activity `stint:session` at **priority 20**, claiming `heddle:attack`, `heddle:beat`, and `heddle:use` (ending lower-priority spell channels). Sessions end on idle (`1,200` ticks), distance (`8` blocks), death, logout, dimension change, or leaving survival. Live sessions (`stint:live`) support a capped party of holders, each running an activity anchored around the zone.
+- **Sessions:** Act-driven stints hold one player via Heddle activity `stint:session` at **priority 20**, claiming `heddle:attack`, `heddle:beat`, and `heddle:use` (ending lower-priority spell channels). Sessions end on idle (`1,200` ticks), distance (`8` blocks; a target file's `session` sets its own), death, logout, dimension change, or leaving survival. Live sessions (`stint:live`) support a capped party of holders, each running an activity anchored around the zone.
 - **Input priority:** Stint registers input claims with Heddle (`stint:mark` at `HIGH` on unused right-click) for target-starting blocks and active record footprints. A touch aimed at a stint target goes to Stint ahead of Knack and ahead of spells; non-target blocks and air clicks pass through untouched.
 - **Zone disturbance rule:** Held zones register a Heddle zone watch (no mixins). A block change differing from `expected` (whether live or detected across chunk unload / server restart) fails the stint immediately, consuming inputs and lifting guards. A change without a known cause counts only when it replaces an expected block or its fluid: one in expected air, or of a block's properties alone, does not ([change rules](data-formats-targets-and-sequences.md)). Players or entities walking through the zone do not count as a disturbance.
 
@@ -86,6 +86,9 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 | Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S, T, A>`, `TracePathSource`, `LiveMechanic<M, C, A, L>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
 | Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
 | Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. |
+| Tell others how a step went (`0.17.0`) | `StepType.numbers(settings, state)`, `StepView.numbers()` | Small named figures beside the score, for an outcome or another mod to read from the record. `stint:trace` tells `face`, the one side its paths lie on (the game's 3D data value). |
+| Trace on what is no block face (`0.17.0`) | `TracePathSource.surface`, `TraceSurface` | A flat rectangle anywhere, up to 4 by 4 blocks (a round trunk's side), picked in cells of 1/32 block. `Stints.trace` gives a sample from the server. |
+| Pay with the target itself (`0.17.0`) | A sequence with `"harvest": false` | While the stint pays, its yield's outcome may break the target for the player paid; Stint's guard refuses everyone else, and refuses it before then. |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
 | Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats-targets-and-sequences.md). |
 

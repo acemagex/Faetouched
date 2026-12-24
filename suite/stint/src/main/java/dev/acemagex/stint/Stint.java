@@ -102,6 +102,8 @@ public final class Stint {
         StintApi.install(new Services());
         // 0.7.0: the workpiece block, always; the test remains item only under the test switch
         dev.acemagex.stint.work.Workpiece.register(modBus);
+        dev.acemagex.stint.step.VeinSounds.register(modBus);
+        dev.acemagex.stint.work.HalfWorked.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         if (TEST) {
             dev.acemagex.stint.test.TestRemains.register(modBus);
@@ -139,6 +141,7 @@ public final class Stint {
             ACTS.refill();
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UnusedUseEvent.class, Stint::onUnusedUse);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.work.HalfWorked::onRightClick);
         NeoForge.EVENT_BUS.addListener(ChunkWatchEvent.Sent.class, e -> {
             final Sender s = sender;
             if (s != null) s.chunkSent(e.getPlayer(), e.getLevel(), e.getPos());
@@ -201,7 +204,8 @@ public final class Stint {
     }
 
     private static Readers.Env env(final HolderLookup.Provider registries) {
-        return new Readers.Env(HeddleApi.rules(registries), REGISTRY::type, (json, keys, rules) -> HeddleApi.targets().read(json, keys, rules));
+        return new Readers.Env(HeddleApi.rules(registries), REGISTRY::type, (json, keys, rules) -> HeddleApi.targets().read(json, keys, rules),
+                id -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).filter(i -> i != net.minecraft.world.item.Items.AIR).isPresent());
     }
 
     private static void registerOwn(final RegisterStintEvent e) {
@@ -254,6 +258,7 @@ public final class Stint {
         // the remains row's outcome, under the test switch only
         if (TEST) e.outcome(dev.acemagex.stint.test.TestDouble.ID, new dev.acemagex.stint.test.TestDouble());
         if (TEST) e.outcome(dev.acemagex.stint.test.TestScore.ID, new dev.acemagex.stint.test.TestScore());
+        if (TEST) e.outcome(dev.acemagex.stint.test.TestName.ID, new dev.acemagex.stint.test.TestName());
     }
 
     /** Carving's pick handler (the rows hand it samples under the test switch). */
@@ -315,6 +320,8 @@ public final class Stint {
         ACTS.clear();
         final Engine en = engine;
         if (en != null) {
+            // 0.14.0: what was broken in the last tick, so that no record is saved whose inputs went with its piece
+            en.recheckAll();
             // 0.9.0: the server saves after this event, with no engine left to ask: live states go into their records now
             en.lives().stopAll();
             en.file().beforeSave(null);

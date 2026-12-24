@@ -137,10 +137,13 @@ public final class Sender implements Engine.Listener {
                 for (final Summary x : back.summaries()) {
                     out.append(' ').append(x.identity().asKey());
                     int props = 0;
+                    final StringBuilder keys = new StringBuilder();
                     int hits = 0;
                     for (final Summary.StepLine l : x.steps()) {
                         out.append(' ').append(l.id()).append('=').append(l.state().name().toLowerCase(java.util.Locale.ROOT));
                         if (l.shown().isEmpty()) continue;
+                        // 0.15.0: every key shown, so a row can hold them against the ones it allows
+                        keys.append(" keys:").append(l.id()).append('=').append(String.join(",", new java.util.TreeSet<>(l.shown().get().getAllKeys())));
                         props += l.shown().get().getList(dev.acemagex.stint.api.StintProp.SHOWN_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND).size();
                         for (final byte h : l.shown().get().getByteArray("hits")) if (h == 1) hits++;
                         // 0.3.0: a recall's flashes and answers, set_props' ideal places and accuracies
@@ -158,6 +161,7 @@ public final class Sender implements Engine.Listener {
                     // 0.5.0: the tint's colour; 0.8.0: an outline's look after it
                     out.append(" reveal=").append(x.reveal().map(l -> String.format("%08X", l.colour()) + (l.style() == dev.acemagex.stint.step.Reveal.Style.TINT ? ""
                             : "/" + l.style() + "/" + l.edges() + "/" + (l.flatJoins() ? "flat" : "shape") + "/" + l.width())).orElse("-"));
+                    out.append(keys);
                 }
                 return out.toString();
             }

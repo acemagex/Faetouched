@@ -272,6 +272,8 @@
     "faetouched:vein/deepslate_tin": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/target/vein/deepslate_tin.json); held by no registry, and N4 checks it loads",
     "faetouched:vein/tier1_plain": "a file ID of the tin veins' Stint files (issue 51; kubejs/data/faetouched/stint/sequence/vein/tier1_plain.json); held by Stint's data, not a registry",
     "faetouched:vein/tier2_plain": "a file ID of the tin veins' Stint files (issue 51; kubejs/data/faetouched/stint/sequence/vein/tier2_plain.json); held by Stint's data, not a registry",
+    "faetouched:vein/deep_by_ear": "a file ID of the tin veins' Stint files (issue 51; kubejs/data/faetouched/stint/sequence/vein/deep_by_ear.json); held by Stint's data, not a registry",
+    "faetouched:vein/deepslate_tin_by_ear": "a file ID of the tin veins' Stint files (issue 51; kubejs/data/faetouched/stint/target/vein/deepslate_tin_by_ear.json); held by Stint's data, not a registry",
     "faetouched:vein/": "the start of the tin veins' file IDs, put together in n4_tin_vein_stints.js (issue 51)",
     "faetouched:vein/tier1": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/sequence/vein/tier1.json); held by no registry, and N4 checks it loads",
     "faetouched:vein/tier2": "a file ID of the tin veins' Stint files (B-150; kubejs/data/faetouched/stint/sequence/vein/tier2.json); held by no registry, and N4 checks it loads",

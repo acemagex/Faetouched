@@ -1,8 +1,12 @@
 package dev.acemagex.stint.client;
 
+import dev.acemagex.heddle.api.Blend;
+import dev.acemagex.heddle.api.Drawing;
+import dev.acemagex.heddle.api.Layer;
 import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickInput;
 import dev.acemagex.heddle.api.PickShape;
+import dev.acemagex.heddle.api.PickSpec;
 import dev.acemagex.heddle.api.PickVolume;
 import dev.acemagex.heddle.api.PropLine;
 import dev.acemagex.heddle.api.PropPose;
@@ -25,8 +29,8 @@ import net.minecraft.world.phys.AABB;
 /**
  * {@code stint:hammer}'s client half (0.8.0, docs/api-sketch-0.8.md, section 4): for the holder, a volume to strike (the
  * attack button) on each prop not yet home, while the hammer step is open or while the open step is one that a later
- * step's act ends ({@link #ENDED_BY} in its shown data, written by the engine). It draws nothing: the props are
- * {@link PropScene}'s. Worked out from each record as it arrives, since the hammer step shows nothing before it begins.
+ * step's act ends ({@link #ENDED_BY} in its shown data, written by the engine). It draws only the cracks of a strained wedge (0.15.0): the
+ * props are {@link PropScene}'s. Worked out from each record as it arrives, since the hammer step shows nothing before it begins.
  * Client only.
  */
 public final class HammerClient implements SceneListener {
@@ -50,16 +54,38 @@ public final class HammerClient implements SceneListener {
         final Minecraft mc = Minecraft.getInstance();
         final boolean mine = mc.player != null && r.holders().contains(mc.player.getUUID());
         final List<PickVolume> volumes = mine ? volumes(r) : List.of();
-        if (volumes.isEmpty()) {
+        final List<Drawing> strains = strains(r);
+        if (volumes.isEmpty() && strains.isEmpty()) {
             remove(r.identity());
             return;
         }
-        HeddleClientApi.scenes().put(HammerPicks.SCENE, Scene.of(r.identity()).withPicks(volumes));
+        HeddleClientApi.scenes().put(HammerPicks.SCENE, Scene.of(r.identity()).withPicks(volumes).withDrawings(strains));
     }
 
     void remove(final TargetIdentity identity) {
         HeddleClientApi.scenes().remove(HammerPicks.SCENE, identity);
     }
+
+    /** 0.15.0: a short crack under each wedge the rock strained at, the same on every client. */
+    static List<Drawing> strains(final ClientRecord r) {
+        final List<Drawing> out = new ArrayList<>();
+        for (final ClientStep h : r.steps()) {
+            if (!h.type().equals(HammerStep.ID) || h.shown().isEmpty()) continue;
+            final net.minecraft.nbt.ListTag strained = h.shown().get().getList("strained", net.minecraft.nbt.Tag.TAG_STRING);
+            final String props = h.shown().get().getString("props");
+            for (final ClientStep s : r.steps()) {
+                if (!s.id().equals(props)) continue;
+                for (final PropLine l : ClientProps.of(s)) {
+                    if (out.size() < Scene.MAX_DRAWINGS && strained.contains(net.minecraft.nbt.StringTag.valueOf(l.key()))) {
+                        out.add(new Drawing.Decal("strain." + l.key(), l.at(), STRAIN_TEXTURE, 0.7F, 0, 0xFFFFFFFF, Layer.MARK, Blend.DARKEN));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    static final net.minecraft.resources.ResourceLocation STRAIN_TEXTURE = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/destroy_stage_4.png");
 
     /** A volume for each prop a blow may strike now. */
     static List<PickVolume> volumes(final ClientRecord r) {
@@ -68,16 +94,24 @@ public final class HammerClient implements SceneListener {
         final Optional<String> props = hammer.get().shown().map(t -> t.getString("props"));
         if (props.isEmpty() && !endedBy(r, hammer.get().id())) return List.of();
         final List<PickVolume> out = new ArrayList<>();
+        // 0.15.0: a wedge may be tapped too, home ones included, for how they ring
+        final boolean wedge = hammer.get().shown().map(t -> t.getBoolean("wedge")).orElse(false);
+        final PickInput input = wedge ? PickInput.click(PickButton.ATTACK, PickButton.USE) : PickInput.click(PickButton.ATTACK);
         for (final ClientStep s : r.steps()) {
             // before the hammer step begins it names no props' step yet: every prop offers itself, and the server's step says no to others
             if (props.isPresent() && !s.id().equals(props.get())) continue;
             for (final PropLine l : ClientProps.of(s)) {
-                if (l.state().equals(HammerStep.HOME) || out.size() >= Scene.MAX_PICKS) continue;
+                if (l.state().equals(HammerStep.HOME) && !wedge || out.size() >= Scene.MAX_PICKS) continue;
                 if (out.stream().anyMatch(v -> v.key().equals(l.key()))) continue;
-                out.add(new PickVolume(l.key(), l.at(), PropPose.DEFAULT, new PickShape.Box(BOX), PickInput.click(PickButton.ATTACK)));
+                out.add(new PickVolume(l.key(), l.at(), PropPose.DEFAULT, shape(l), input));
             }
         }
         return out;
+    }
+
+    /** 0.17.0: a prop with a shape of its own is struck there (a wedge in a trunk's bark, off its block's face); any other close round where it stands. */
+    static PickShape shape(final PropLine l) {
+        return l.pick().map(PickSpec::shape).orElse(new PickShape.Box(BOX));
     }
 
     /** Whether an open, begun step of the record is one an act on {@code step} ends. */

@@ -26,6 +26,12 @@ public interface Stints {
     ActResult act(ServerPlayer player, TargetIdentity target, String step, Object act);
 
     /**
+     * One point of a stroke along an open {@code stint:trace} step's paths, from the server (a machine that traces, a test):
+     * judged as a player's own sample is. Samples with one {@code stroke} number belong together (since 0.17.0).
+     */
+    ActResult trace(ServerPlayer player, TargetIdentity target, String step, int stroke, net.minecraft.world.phys.Vec3 at);
+
+    /**
      * An act on an open live step with no player, from the mechanic's own world side (an entity of its own reporting;
      * Stint 0.9.0): its source is {@link ActSource#WORLD}. Refused while nobody holds the session (its simulation stands
      * still), while the zone is not wholly loaded, and from inside another call on the same record.

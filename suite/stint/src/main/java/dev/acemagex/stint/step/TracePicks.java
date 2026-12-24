@@ -29,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * act on the record's open trace step, with its point worked out here, never taken from the client beyond the face it
  * names: on a face volume ({@code f.<n>}) the face anchor's point; on the workpiece's cells volume ({@code cells}) the
  * centre of the hit cell's face, placed by Heddle's {@link CellWorld} at the workpiece (exact to a cell: Heddle's sample
- * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1).
+ * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1). On a source's own surface (0.17.0, {@link SurfaceGrid})
+ * the act names the cell, and the step places it.
  */
 public final class TracePicks implements PickHandler {
 
@@ -48,9 +49,11 @@ public final class TracePicks implements PickHandler {
         final Optional<String> step = openStep(rec.get());
         if (step.isEmpty()) return;
         for (final PickSample s : r.samples()) {
-            final Optional<Vec3> at = point(player, rec.get(), r.volume(), s);
-            if (at.isEmpty()) continue;
-            final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), new TraceStep.Sample(r.stroke(), at.get()));
+            final Optional<TraceStep.Sample> sample = r.volume().equals(SurfaceGrid.KEY)
+                    ? s.on() ? Optional.of(TraceStep.Sample.on(r.stroke(), s.part())) : Optional.empty()
+                    : point(player, rec.get(), r.volume(), s).map(at -> new TraceStep.Sample(r.stroke(), at));
+            if (sample.isEmpty()) continue;
+            final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), sample.get());
             if (res instanceof ActResult.Refused) return;
         }
     }
