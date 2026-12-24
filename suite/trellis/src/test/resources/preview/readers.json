@@ -457,6 +457,18 @@
       "since": "0.5.1",
       "change": {"settings/settings":{"refill":1000001}},
       "expect": {"refused":["settings trellis_test:settings: refill must be at most 1000000"],"warnings":[]}
+    },
+    {
+      "name": "tiers: numbers for a mix that is not there, a list in a list; a format that is no number",
+      "drop": ["tier/tier5.weeds","tier/tier6.pests","tier/tier7.pests"],
+      "change": {
+        "tier/tier3": {"introduces":[["trowel"]]},
+        "tier/tier5": {"weed_interval":0},
+        "tier/tier6": {"pest_cap":65},
+        "tier/tier7": {"pest_interval":"soon"},
+        "species/dewcap": {"format":true}
+      },
+      "expect": {"refused":[],"warnings":[]}
     }
   ]
 }
