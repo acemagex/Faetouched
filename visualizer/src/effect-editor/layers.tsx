@@ -28,7 +28,9 @@ export function LayerFields({ path, from, value, world }: { path: Path; from: re
   const { files, onChange, disabled } = useForm()
   const shape = shapeAt(files, from, value)
   const all = [...shape.fields.keys()]
-  const used = all.filter((k) => value[k] !== undefined)
+  // A box that is emptied to type something else stays while the cursor is in it.
+  const [typing, setTyping] = useState<string | null>(null)
+  const used = all.filter((k) => value[k] !== undefined || (k === typing && !shape.banned.has(k)))
   const base = typeof value.from === 'string' ? settle(world, { from: value.from }) : undefined
   const free = (k: string) => value[k] === undefined && !shape.banned.has(k) && !(k === 'color' || (k === 'colour' && value.color !== undefined))
   const add = (key: string) => {
@@ -70,7 +72,9 @@ export function LayerFields({ path, from, value, world }: { path: Path; from: re
             </div>
             <div className="grid gap-x-6 gap-y-4 *:min-w-0 sm:grid-cols-2">
               {here.map((k) => (
-                <Fields key={k} path={path} from={from} value={value} only={[k]} />
+                <div key={k} onFocus={(e) => setTyping(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement ? k : null)} onBlur={(e) => e.currentTarget.contains(e.relatedTarget) || setTyping(null)}>
+                  <Fields path={path} from={from} value={value} only={[k]} />
+                </div>
               ))}
             </div>
           </section>

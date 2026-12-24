@@ -49,15 +49,26 @@ export function readDisk(root: string): DiskState {
   return state
 }
 
-export type SaveAnswer = { ok: true } | { ok: false; status: number; error: string; /** Files that are not as they were when they were opened. */ stale?: string[] }
+export type SaveAnswer = { ok: true } | { ok: false; status: number; error: string; /** Files that are not as they were when they were opened. */ stale?: string[]; /** Some of the files were written before it went wrong. */ partly?: boolean }
 
 /** Whether a request's body is a list of changes; anything else is refused before a file is touched. */
 export const isChanges = (v: unknown): v is Change[] =>
   Array.isArray(v) && v.length > 0 && v.length <= 200 && v.every((c) => isObject(c) && typeof c.file === 'string' && (c.before === null || typeof c.before === 'string') && (c.after === null || typeof c.after === 'string'))
 
+/** Puts a file in its place. Windows refuses that while a program has the old one open, as the game has for a moment. */
+export function putInPlace(from: string, to: string, rename = renameSync): void {
+  for (let left = 25; ; left--)
+    try {
+      return rename(from, to)
+    } catch (e) {
+      if (left === 0 || !['EPERM', 'EACCES', 'EBUSY'].includes((e as NodeJS.ErrnoException).code ?? '')) throw e
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+    }
+}
+
 let temp = 0
 export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer {
-  const no = (status: number, error: string, stale?: string[]): SaveAnswer => ({ ok: false, status, error, ...(stale && { stale }) })
+  const no = (status: number, error: string, stale?: string[]) => ({ ok: false as const, status, error, ...(stale && { stale }) })
   const outside = changes.filter((c) => writable(c.file) === null)
   if (outside.length > 0) return no(400, `The editor does not write ${outside.map((c) => c.file).join(', ')}.`)
   if (new Set(changes.map((c) => c.file)).size < changes.length) return no(400, 'A file stands twice in one save.')
@@ -84,6 +95,7 @@ export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer
 
   // All texts lie beside their files before the first one takes its place; the game looks at .json files only.
   const moves: [string, string][] = []
+  let done = 0
   try {
     for (const c of changes) {
       if (c.after === null) continue
@@ -93,11 +105,19 @@ export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer
       moves.push([beside, file])
       writeFileSync(beside, c.after, 'utf8')
     }
-    for (const [from, to] of moves) renameSync(from, to)
-    for (const c of changes) if (c.after === null && c.before !== null) rmSync(join(root, c.file))
+    for (const [from, to] of moves) {
+      putInPlace(from, to)
+      done++
+    }
+    for (const c of changes)
+      if (c.after === null && c.before !== null) {
+        rmSync(join(root, c.file))
+        done++
+      }
   } catch (e) {
     for (const [from] of moves) rmSync(from, { force: true })
-    return no(500, `Could not write: ${e instanceof Error ? e.message : String(e)}. Look at git status before going on.`)
+    const why = `Could not write: ${e instanceof Error ? e.message : String(e)}.`
+    return done === 0 ? no(500, why) : { ...no(500, `${why} ${done} of ${changes.length} files were saved before it.`), partly: true }
   }
   return { ok: true }
 }

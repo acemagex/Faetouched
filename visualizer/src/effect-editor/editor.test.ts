@@ -5,13 +5,14 @@ import assert from 'node:assert/strict'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { change, startHistory } from '../components/editor/history.ts'
+import { change, redo, startHistory, undo, type History } from '../components/editor/history.ts'
 import type { Json } from '../components/editor/pointer.ts'
 import { toCss } from './colour.ts'
-import { isChanges, readDisk, saveToDisk } from './disk.ts'
+import { isChanges, putInPlace, readDisk, saveToDisk } from './disk.ts'
 import { record, RECORDED, recordedText, ROOT } from './record.ts'
 import { costOf, curve, notesOf, problemsOf, settle, type World } from './rules.ts'
-import { changedOf, changeOf, forget, fromAssetPath, isChanged, madeFrom, packPath, uidOf, valueOf, worldOf, writable, type Drafts } from './state.ts'
+import { afterSave, changedOf, changeOf, follow, fromAssetPath, isChanged, isStale, keepOver, madeFrom, newlyRefused, packPath, putDraft, touched, uidOf, valueOf, worldOf, writable, type Drafts, type Work } from './state.ts'
+import { fromOwnPage } from './server.ts'
 
 const disk = readDisk(ROOT)
 const world = (layers: Record<string, Json> = {}): World => ({ schemas: disk.schemas, effects: new Map(), layers: new Map(Object.entries(layers)) })
@@ -48,6 +49,16 @@ test('what no schema says is a problem at its field', () => {
     notesOf(w, 'effect', { format: 2, moments: { linger: [{ burst: 3, sprite: 'x:p' }] } }, has).map((p) => p.path.join('/')),
     ['moments/linger/0/sprite', 'moments/linger/0/burst'],
   )
+})
+
+test('a layer is judged as it is once it lies over what it is made from', () => {
+  const w = world({ 'x:bad': { burst: 2, life: 0 }, 'x:odd': { burst: 2, brightness: 1 } })
+  assert.deepEqual(said(w, plain({ from: 'x:bad' }, { from: 'x:bad', life: 4 }, { from: 'x:odd' })), ['layers/0/from from', 'layers/2/from from'])
+  assert.deepEqual(said(w, plain({ burst: 1, shape: 'Ring', size: { points: [[0, 1], [1, 2]], ease: 'OUT_CUBIC' } })), [], 'words in any case')
+  assert.deepEqual(said(w, { moments: { impact: [{ burst: 1 }] } }), ['format format'])
+  const has = { sprite: () => true, particle: () => true, photon: () => true }
+  const capped = (l: Json) => notesOf(w, 'effect', plain(l), has).length
+  assert.deepEqual([capped({ burst: 512, sprite: 'x:p' }), capped({ burst: 512, particle: { type: 'x:p' } })], [1, 0])
 })
 
 test('costs are the game’s: overlapping bursts, the steady rate, the size of a sprite', () => {
@@ -99,14 +110,56 @@ test('a save writes, an undo after it is a change again, and a file changed outs
   assert.deepEqual(readdirSync(join(root, 'minecraft'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tmp')), [])
 })
 
-test('a file changed outside is taken out of the undo history, and the other files’ steps stay', () => {
-  const v = (n: number) => ({ value: n })
-  let h = startHistory<Drafts>({})
-  h = change(h, { a: v(1) }, 'a1')
-  h = change(h, { a: v(1), b: v(1) }, 'b1')
-  h = change(h, { a: v(2), b: v(1) }, 'a2')
-  const after = forget(h, 'a')
-  assert.deepEqual([after.now, after.past], [{ b: v(1) }, [{ value: {}, what: 'b1' }]])
+test('undo leads back across saves, and never over a file that changed outside', () => {
+  const uid = uidOf('effect', 'x:a')
+  const on = (burst: number | null) => ({ ...disk, files: burst === null ? [] : [{ path: packPath('effect', 'x:a'), kind: 'effect' as const, id: 'x:a', text: JSON.stringify(plain({ burst })), own: false }] })
+  const burst = (h: History<Work>) => { const d = h.now.drafts[uid]; return d && (d.value as { layers: { burst: number }[] }).layers[0]!.burst }
+  const put = (h: History<Work>, state: typeof disk, n: number | null | undefined) => change(h, putDraft(state, h.now, uid, typeof n === 'number' ? plain({ burst: n }) : n), 'it')
+  const none = startHistory<Work>({ drafts: {}, bases: {} })
+
+  // The first edit of a file, saved: the undo is a change that can be saved, and so is the redo after it.
+  let h = afterSave(put(none, on(1), 2), on(1), on(2), [uid])
+  assert.ok(!isChanged(on(2), h.now.drafts, uid))
+  h = undo(h)
+  assert.deepEqual([burst(h), isChanged(on(2), h.now.drafts, uid), isStale(on(2), h.now, uid)], [1, true, false])
+  h = redo(afterSave(h, on(2), on(1), [uid]))
+  assert.deepEqual([burst(h), isChanged(on(1), h.now.drafts, uid), isStale(on(1), h.now, uid)], [2, true, false])
+
+  // A file that was taken out comes back; one that was new goes again.
+  h = undo(afterSave(put(none, on(1), null), on(1), on(null), [uid]))
+  assert.deepEqual([burst(h), isStale(on(null), h.now, uid)], [1, false])
+  h = undo(afterSave(put(none, on(null), 5), on(null), on(5), [uid]))
+  assert.deepEqual([burst(h), isChanged(on(5), h.now.drafts, uid)], [null, true])
+
+  // Changed outside, the file's text taken, and that undone: the draft is back, and known to be out of date.
+  h = undo(put(follow(put(none, on(1), 2), on(9)), on(9), undefined))
+  assert.deepEqual([burst(h), isStale(on(9), h.now, uid)], [2, true])
+  assert.ok(!isStale(on(9), keepOver(on(9), h.now, uid), uid))
+  // The same after another file was saved in between, and a draft of nothing new follows its file.
+  assert.ok(isStale(on(9), afterSave(h, on(9), on(8), ['effect x:b']).now, uid))
+  assert.deepEqual(follow(afterSave(put(none, on(1), 2), on(1), on(2), [uid]), on(7)).now.drafts, {})
+  // Two texts further on, that draft still is what it was: a save of later work does not make it a fresh one.
+  h = afterSave(put(put(follow(put(none, on(1), 2), on(9)), on(9), undefined), on(9), 3), on(9), on(3), [uid])
+  h = undo(h)
+  assert.deepEqual([burst(h), isStale(on(3), h.now, uid)], [9, false])
+  h = undo(h)
+  assert.deepEqual([burst(h), isStale(on(3), h.now, uid)], [2, true])
+  assert.equal(touched(none.now, h.now), uid)
+})
+
+test('a shared layer that would break an effect made from it is known before it is saved', () => {
+  const uid = uidOf('layer', 'heddle:example_ring')
+  assert.ok(newlyRefused(disk, { [uid]: { value: { size: 1 } } }, [uid]).some(([e]) => e === 'effect heddle:example_bolt'))
+  assert.deepEqual(newlyRefused(disk, { [uid]: { value: { burst: 1 } } }, [uid]), [])
+})
+
+test('a file another program holds for a moment is tried again, and only the own page may save', () => {
+  let tries = 0
+  putInPlace('a', 'b', () => { if (++tries < 3) throw Object.assign(new Error('held'), { code: 'EPERM' }) })
+  assert.equal(tries, 3)
+  assert.throws(() => putInPlace('a', 'b', () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) }), /gone/)
+  assert.ok(fromOwnPage('http://localhost:5173', 'localhost:5173'))
+  for (const bad of ['http://localhost:5174', 'https://example.com', undefined, 'null']) assert.ok(!fromOwnPage(bad, 'localhost:5173'), bad)
 })
 
 test('the pack’s file goes before a mod’s, and the mod’s comes back when it goes', () => {

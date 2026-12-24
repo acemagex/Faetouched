@@ -2,7 +2,7 @@
 // is one number or a curve, a least and a most, colours, a vanilla particle.
 // What each may hold is the schema's word; here is only how it is drawn, and
 // what a change of form keeps of the old value.
-import { type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { ChoiceInput, ClearButton, Errors, Field, IconButton, JsonInput, NumberInput, placeId, SuggestInput, TextInput } from '@/components/editor/controls'
 import { Place, useForm, type PlaceProps } from '@/components/editor/form'
@@ -195,6 +195,7 @@ function Particle({ path, value, label, name, help }: PlaceProps & { help?: stri
   const { onChange, onBroken, problems, disabled } = useForm()
   const now = isObject(value) ? value : {}
   const { type, ...options } = now
+  const [odd, setOdd] = useState(false)
   const at = (key?: string) => problems.filter((p) => samePath(p.path, key ? [...path, key] : path))
   const clear = value !== undefined && !disabled && <ClearButton label={name} onClear={() => onChange(path, undefined, name)} />
   return (
@@ -202,8 +203,11 @@ function Particle({ path, value, label, name, help }: PlaceProps & { help?: stri
       <Field path={[...path, 'type']} label={label} help={help} problems={[...at(), ...at('type')]} aside={clear}>
         {(tied) => <SuggestInput {...tied} value={type} disabled={disabled} suggestions={VANILLA_PARTICLES.map((v) => ({ value: v }))} onChange={(v) => onChange(path, { type: v ?? '', ...options }, name)} />}
       </Field>
-      <Field path={[...path, 'options']} label="Its options" help="Only some particles have any. A dust: {&quot;color&quot;: [1, 0.5, 0], &quot;scale&quot;: 1}.">
-        {(tied) => <JsonInput {...tied} value={Object.keys(options).length > 0 ? options : undefined} disabled={disabled} onBroken={(m) => onBroken?.([...path, 'options'], m)} onChange={(v) => (v === undefined || isObject(v)) && onChange(path, { ...(type !== undefined && { type }), ...v }, name)} />}
+      <Field path={[...path, 'options']} label="Its options" help="Only some particles have any. A dust: {&quot;color&quot;: [1, 0.5, 0], &quot;scale&quot;: 1}." problems={odd ? [{ path, rule: 'json', message: 'The options are an object, { ... }: what you typed was left out.' }] : []}>
+        {(tied) => <JsonInput {...tied} value={Object.keys(options).length > 0 ? options : undefined} disabled={disabled} onBroken={(m) => onBroken?.([...path, 'options'], m)} onChange={(v) => {
+              setOdd(v !== undefined && !isObject(v))
+              if (v === undefined || isObject(v)) onChange(path, { ...(type !== undefined && { type }), ...v }, name)
+            }} />}
       </Field>
     </section>
   )

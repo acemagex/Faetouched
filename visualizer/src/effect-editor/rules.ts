@@ -66,6 +66,23 @@ export const full = (id: string): string => (id.includes(':') ? id : `minecraft:
 
 const oneSpelling = (o: JsonObject): JsonObject => ('color' in o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k === 'color' ? 'colour' : k, v])) : o)
 
+const told = (p: Problem) => `${p.path.length > 0 ? `${p.path.join(' / ')}: ` : ''}${p.message}`
+const kept = new WeakMap<object, Json>()
+/**
+ * What of a base layer must be right whatever is laid over it: its remark, its own base, no key in both spellings.
+ * Heddle looks at its other values only once all layers lie over one another.
+ */
+function bones(base: Json): Json {
+  if (!isObject(base)) return base
+  let out = kept.get(base)
+  if (!out) {
+    const twice = 'color' in base && 'colour' in base
+    out = Object.fromEntries(Object.entries(base).flatMap(([k, v]) => (k === 'note' || k === 'from' ? [[k, v]] : twice && /^colou?r$/.test(k) ? [[k, 'gem']] : [])))
+    kept.set(base, out)
+  }
+  return out
+}
+
 export type Settled = { ok: true; value: JsonObject } | { ok: false; error: string }
 
 /** The layer's keys over those of the layer it is made `from`, and so on down. */
@@ -79,8 +96,8 @@ export function settle(world: World, layer: Json, seen: readonly string[] = []):
   if (seen.length >= MAX_DEPTH) return { ok: false, error: `A layer is made from a layer at most ${MAX_DEPTH} deep.` }
   const base = world.layers.get(id)
   if (base === undefined) return { ok: false, error: `There is no layer ${id}.` }
-  const wrong = valueProblems(world, 'layer', base)[0]
-  if (wrong) return { ok: false, error: `The layer ${id} has something to put right: ${wrong.path.length > 0 ? `${wrong.path.join(' / ')}: ` : ''}${wrong.message}` }
+  const wrong = valueProblems(world, 'layer', bones(base))[0]
+  if (wrong) return { ok: false, error: `The layer ${id} has something to put right: ${told(wrong)}` }
   const under = settle(world, base, [...seen, id])
   if (!under.ok) return { ok: false, error: `In the layer ${id}: ${under.error}` }
   const kept = { ...under.value }
@@ -91,10 +108,17 @@ export function settle(world: World, layer: Json, seen: readonly string[] = []):
 
 // ---------- Problems ----------
 
+/** The words of a layer in small letters: Heddle takes "Ring" as it takes "ring". */
+function inSmall(v: Json): Json {
+  if (Array.isArray(v)) return v.map(inSmall)
+  if (!isObject(v)) return v
+  return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, typeof e === 'string' && (k === 'shape' || k === 'facing' || k === 'ease') ? e.toLowerCase() : inSmall(e)]))
+}
+
 const asked = new WeakMap<SchemaFiles, Record<Kind, WeakMap<object, Problem[]>>>()
 /** What is wrong with a value whatever else there is. Kept for each value: shared layers are asked for again and again. */
 function valueProblems(world: World, kind: Kind, value: Json): Problem[] {
-  const find = () => [...validate(world.schemas, schemaOf(world.schemas, kind), value), ...ordered(kind, value)]
+  const find = () => [...validate(world.schemas, schemaOf(world.schemas, kind), inSmall(value)), ...ordered(kind, value)]
   if (typeof value !== 'object' || value === null) return find()
   let of = asked.get(world.schemas)
   if (!of) asked.set(world.schemas, (of = { effect: new WeakMap(), layer: new WeakMap() }))
@@ -125,8 +149,20 @@ function ordered(kind: Kind, value: Json): Problem[] {
   })
 }
 
+const merged = new WeakMap<World, WeakMap<object, Problem | null>>()
+/** The first thing wrong with a layer once it lies over what it is made from. */
+function mergedProblem(world: World, layer: JsonObject, whole: JsonObject): Problem | null {
+  let of = merged.get(world)
+  if (!of) merged.set(world, (of = new WeakMap()))
+  let found = of.get(layer)
+  if (found === undefined) of.set(layer, (found = valueProblems(world, 'layer', whole)[0] ?? null))
+  return found
+}
+
 /** Everything Heddle would refuse the file for, each at its field. */
 export function problemsOf(world: World, kind: Kind, value: Json, id?: string): Problem[] {
+  // Read as the older form it would only be told that its moments have no place there.
+  if (kind === 'effect' && isLayered(value) && value.format !== 2) return [{ path: ['format'], rule: 'format', message: 'A file with moments or layers says "format": 2.' }]
   const out = [...valueProblems(world, kind, value)]
   if (kind === 'effect' && !isLayered(value)) return out
   for (const { path, layer } of layersIn(kind, value)) {
@@ -136,6 +172,11 @@ export function problemsOf(world: World, kind: Kind, value: Json, id?: string): 
     const whole = settle(world, layer, kind === 'layer' && id ? [id] : [])
     if (!whole.ok) {
       add('from', whole.error, 'from')
+      continue
+    }
+    const wrong = layer.from === undefined ? null : mergedProblem(world, layer, whole.value)
+    if (wrong) {
+      add('from', `The layer ${full(String(layer.from))} brings something to put right, there or by writing over it here: ${told(wrong)}`, 'from')
       continue
     }
     // A layer file may leave what lets it go to the effects made from it.
@@ -171,7 +212,12 @@ export function notesOf(world: World, kind: Kind, value: Json, has: Has): Proble
       const whole = list.held ? settle(world, layer) : undefined
       if (whole?.ok && !('photon' in whole.value) && most(whole.value.rate, 0) <= 0 && !whole.value.every) note('burst', `Shows once and is gone, while the ${list.name} goes on: give it a rate, or “every”.`)
     })
-    const cost = kind === 'effect' ? costOf(world, list.layers, list.held ? HELD_TICKS : 0) : null
+    // Vanilla's own particles do not count towards the cap.
+    const counted = list.layers.filter((l) => {
+      const s = settle(world, l)
+      return !s.ok || !('particle' in s.value)
+    })
+    const cost = kind === 'effect' ? costOf(world, counted, list.held ? HELD_TICKS : 0) : null
     if (cost && cost.sprites > CAP / 8) out.push({ path: list.path, rule: 'note', message: `Up to ${cost.sprites} sprites: eight of these at once pass the cap of ${CAP}, and sprites then thin out.` })
   }
   return out
@@ -196,7 +242,7 @@ export function curve(v: Json | undefined, usual: number): number[] | null {
     if (!Array.isArray(p) || typeof p[0] !== 'number' || typeof p[1] !== 'number') return null
     points.push([p[0], p[1]])
   }
-  const ease = (isObject(v) && typeof v.ease === 'string' && EASE[v.ease]) || ((x: number) => x)
+  const ease = (isObject(v) && typeof v.ease === 'string' && EASE[v.ease.toLowerCase()]) || ((x: number) => x)
   let next = 0
   return Array.from({ length: STEPS + 1 }, (_, i) => {
     const x = i / STEPS
@@ -227,7 +273,7 @@ function peak(l: JsonObject, run: number): number {
   const span = Math.min(lets, Math.ceil(life))
   const every = number(l.every, 0)
   const bursts = every > 0 ? 1 + Math.trunc((span - 1) / every) : 1
-  return Math.trunc(Math.min(MAX_SPRITES, number(l.burst, 0) * bursts + Math.ceil((most(l.rate, 0) / 20) * span)))
+  return Math.trunc(Math.min(MAX_SPRITES, number(l.burst, 0) * bursts + Math.ceil((Math.fround(most(l.rate, 0)) / 20) * span)))
 }
 
 export interface Cost {

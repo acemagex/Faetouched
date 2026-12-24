@@ -6,11 +6,11 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { change, redo, startHistory, undo, type History } from '@/components/editor/history'
-import { isObject, toPointer, type Json, type Path } from '@/components/editor/pointer'
+import { getAt, isObject, sameJson, toPointer, type Json, type Path } from '@/components/editor/pointer'
 import type { Problem } from '@/components/editor/schema'
 import { notesOf, problemsOf, type Has, type Kind, type World } from './rules'
 import type { LoadAnswer, SaveReply } from './server'
-import { changeOf, forget, fromUid, isChanged, packFile, saysTheSame, worldOf, type DiskState, type Drafts, type Uid } from './state'
+import { afterSave, changeOf, follow, fromUid, isStale, keepOver, putDraft, worldOf, type DiskState, type Drafts, type Uid, type Work } from './state'
 import { VANILLA_PARTICLES, VANILLA_SPRITES } from './vanilla'
 
 const KEPT = 'faetouched-visualizer-effect-editor'
@@ -24,16 +24,12 @@ async function ask<T extends { ok: boolean }>(url: string, body?: unknown): Prom
 const askForFiles = () => ask<LoadAnswer>('/__effect-editor')
 const askToSave = (state: DiskState, drafts: Drafts, uids: readonly Uid[]) => ask<SaveReply>('/__effect-editor/save', { changes: uids.map((uid) => changeOf(state, drafts, uid)) })
 
-/** The text each draft began from, or was last saved as; null: there was no file. */
-type Bases = Readonly<Record<Uid, string | null>>
-
 interface EffectStore {
   /** `absent`: the page runs without the dev server, which alone can read the files. */
   status: 'loading' | 'ready' | 'absent' | 'error'
   error?: string
   state: DiskState | null
-  history: History<Drafts>
-  bases: Bases
+  history: History<Work>
   /** Boxes whose text is no JSON yet, by draft: such text is in no value. */
   broken: Record<Uid, Problem[]>
   /** The open file is saved at each good change, so the game shows it at once. */
@@ -46,7 +42,7 @@ interface EffectStore {
   put(uid: Uid, value: Json | null | undefined, what: string, key?: string): void
   undo(): void
   redo(): void
-  /** After the file changed outside: the draft goes over what is there now. */
+  /** After the file changed outside: the draft goes over what is there now, by hand, so that the comparison is seen. */
   keepMine(uid: Uid): void
   setBroken(uid: Uid, path: Path, message: string | null): void
   setLive(live: boolean): void
@@ -54,12 +50,12 @@ interface EffectStore {
   clearSaveError(): void
 }
 
-function kept(): { drafts: Drafts; bases: Bases } {
+function kept(): Work {
   try {
     const was = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Json
     if (isObject(was) && isObject(was.drafts) && isObject(was.bases)) {
       const drafts = Object.entries(was.drafts).filter(([uid, d]) => fromUid(uid) && (d === null || (isObject(d) && 'value' in d)))
-      return { drafts: Object.fromEntries(drafts) as Drafts, bases: was.bases as Bases }
+      return { drafts: Object.fromEntries(drafts) as Drafts, bases: was.bases as Work['bases'] }
     }
   } catch {
     // Nothing kept, or not readable: start with the files.
@@ -67,54 +63,52 @@ function kept(): { drafts: Drafts; bases: Bases } {
   return { drafts: {}, bases: {} }
 }
 
-const began = kept()
+/** What a box that holds no JSON yet stands for; a particle's options have no place of their own. */
+function under(work: Work, uid: Uid, path: Path): Json | undefined {
+  const value = work.drafts[uid]?.value
+  if (path.at(-1) !== 'options') return getAt(value, path)
+  const particle = getAt(value, path.slice(0, -1))
+  return isObject(particle) ? { ...particle, type: '' } : particle
+}
+
 export const useEffects = create<EffectStore>((set, get) => {
-  const keep = (history: History<Drafts>, bases: Bases) => {
-    set({ history, bases })
+  const keep = (history: History<Work>) => {
+    set({ history })
     try {
-      localStorage.setItem(KEPT, JSON.stringify({ drafts: history.now, bases }))
+      localStorage.setItem(KEPT, JSON.stringify(history.now))
     } catch {
       // The drafts then last as long as this page.
     }
   }
-  const textOf = (state: DiskState | null, uid: Uid) => (state && packFile(state, uid)?.text) ?? null
-
-  /** New files from the server. A draft that says nothing of its own follows its file. */
-  const take = (state: DiskState, saved: readonly Uid[] = []) => {
-    if (JSON.stringify(state) === JSON.stringify(get().state)) return
-    const { bases } = get()
-    let { history } = get()
-    const next = { ...bases }
-    // The history may still hold a file that is no draft now: whatever was once begun is looked at.
-    for (const uid of Object.keys(bases)) {
-      const text = textOf(state, uid)
-      if (text === (bases[uid] ?? null)) continue
-      if (saved.includes(uid)) next[uid] = text
-      else if (!(uid in history.now) || saysTheSame(history.now[uid]!, bases[uid] ?? null)) {
-        history = forget(history, uid)
-        next[uid] = text
-      }
-    }
-    set({ state })
-    keep(history, next)
+  const step = (to: (h: History<Work>) => History<Work>) => {
+    const { history, broken } = get()
+    const next = to(history)
+    // A box whose value the step has changed shows that value again, not the text typed before.
+    set({ broken: Object.fromEntries(Object.entries(broken).map(([uid, all]) => [uid, all.filter((p) => sameJson(under(history.now, uid, p.path) as Json, under(next.now, uid, p.path) as Json))])) })
+    keep(next)
   }
+  /** Counts the saves begun and ended: files read before one of them are old news. */
+  let turn = 0
 
   return {
     status: 'loading',
     state: null,
-    history: startHistory(began.drafts),
-    bases: began.bases,
+    history: startHistory(kept()),
     broken: {},
     live: false,
     saving: false,
 
     async load() {
+      const asked = turn
       try {
         const got = await askForFiles()
         if (!got) set({ status: 'absent' })
         else if (!got.ok) set({ status: 'error', error: got.error })
         else {
-          if (!get().saving) take(got.state)
+          if (turn === asked && !get().saving && JSON.stringify(got.state) !== JSON.stringify(get().state)) {
+            set({ state: got.state })
+            keep(follow(get().history, got.state))
+          }
           set({ status: 'ready', error: undefined })
         }
       } catch (e) {
@@ -124,16 +118,16 @@ export const useEffects = create<EffectStore>((set, get) => {
     },
 
     put(uid, value, what, key) {
-      const { history, bases, state } = get()
-      const { [uid]: _, ...others } = history.now
-      const next = value === undefined ? others : { ...history.now, [uid]: value === null ? null : { value } }
-      // A file with no work of its own is taken up as it is now.
-      const fresh = !(uid in bases) || value === undefined || (state !== null && !isChanged(state, history.now, uid))
-      keep(change(history, next, what, key && `${uid} ${key}`), fresh ? { ...bases, [uid]: textOf(state, uid) } : bases)
+      const { history, state } = get()
+      keep(change(history, putDraft(state, history.now, uid, value), what, key && `${uid} ${key}`))
     },
-    undo: () => keep(undo(get().history), get().bases),
-    redo: () => keep(redo(get().history), get().bases),
-    keepMine: (uid) => keep(get().history, { ...get().bases, [uid]: textOf(get().state, uid) }),
+    undo: () => step(undo),
+    redo: () => step(redo),
+    keepMine(uid) {
+      const { history, state } = get()
+      set({ live: false })
+      keep({ ...history, now: keepOver(state, history.now, uid) })
+    },
 
     setBroken(uid, path, message) {
       const at = toPointer(path)
@@ -147,18 +141,20 @@ export const useEffects = create<EffectStore>((set, get) => {
     async save(uids) {
       const { state, saving, history } = get()
       if (!state || saving || uids.length === 0) return false
+      turn++
       set({ saving: true, saveError: undefined })
       try {
-        const got = await askToSave(state, history.now, uids)
+        const got = await askToSave(state, history.now.drafts, uids)
         if (!got) throw new Error('No dev server answers here, so nothing was saved.')
         if (!got.ok) {
           // Live saving stops at the first refusal: it would only be refused again.
-          set({ saving: false, live: false, saveError: `${got.error} Nothing was saved.` })
-          if (got.stale) await get().load()
+          set({ saving: false, live: false, saveError: got.partly ? got.error : `${got.error} Nothing was saved.` })
+          await get().load()
           return false
         }
-        take(got.state, uids)
-        set({ saving: false, savedAt: Date.now() })
+        turn++
+        set({ state: got.state, saving: false, savedAt: Date.now() })
+        keep(afterSave(get().history, state, got.state, uids))
         return true
       } catch (e) {
         set({ saving: false, live: false, saveError: e instanceof Error ? e.message : String(e) })
@@ -181,7 +177,7 @@ export interface Known {
 /** For the parts of the page that are drawn once the files are here. */
 export function useKnown(): Known {
   const state = useEffects((s) => s.state)
-  const drafts = useEffects((s) => s.history.now)
+  const drafts = useEffects((s) => s.history.now.drafts)
   if (!state) throw new Error('The files are not here yet')
   const things = useMemo(() => {
     const sprites = [...state.sprites, ...VANILLA_SPRITES]
@@ -193,11 +189,10 @@ export function useKnown(): Known {
 }
 
 /** Why a draft can't be saved now, in a few words; undefined: it can. */
-export function stopsSaving(known: Pick<Known, 'state' | 'drafts' | 'world'>, bases: Bases, broken: Record<Uid, Problem[]>, uid: Uid): string | undefined {
-  const { state, drafts, world } = known
-  if ((packFile(state, uid)?.text ?? null) !== (bases[uid] ?? null)) return 'the file changed since you began: open it and say which one holds'
+export function stopsSaving({ state, world }: Pick<Known, 'state' | 'world'>, work: Work, broken: Record<Uid, Problem[]>, uid: Uid): string | undefined {
+  if (isStale(state, work, uid)) return 'the file changed since you began: open it and say which one holds'
   if ((broken[uid]?.length ?? 0) > 0) return 'a box in it holds no JSON yet'
-  const draft = drafts[uid]
+  const draft = work.drafts[uid]
   const { kind, id } = fromUid(uid)!
   const n = draft ? problemsOf(world, kind, draft.value, id).length : 0
   return n === 0 ? undefined : `${n === 1 ? 'one thing' : `${n} things`} to put right in it`

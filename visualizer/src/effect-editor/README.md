@@ -9,14 +9,14 @@ The fields, their limits and the words under them come from `suite/heddle/schema
 | File | What |
 |---|---|
 | `rules.ts` | What no schema says (`from`, order, a layer that lets nothing go) and what a moment costs: Heddle's reader written again |
-| `state.ts` | The files, the drafts over them, which paths may be written |
+| `state.ts` | The files, the drafts over them with the text each began from, what a save does to the undo history, which paths may be written |
 | `disk.ts`, `server.ts` | Reading and saving; `/__effect-editor`, the dev server's part |
 | `store.ts` | Drafts, undo, live saving. **Every call to the dev server is here**, in `askForFiles` and `askToSave` |
 | `fields.tsx`, `layers.tsx`, `file-view.tsx`, `tab.tsx` | The screens, on [the shared pieces](../components/editor/README.md) |
 | `vanilla.ts` | Names of vanilla's particles and their pictures, to suggest |
 | `record.ts` | The recording below |
 
-A save is refused whole where a file changed since it was opened or Heddle would refuse one of its files, and only from the visualizer's own page. A file changed outside while the editor has no work of its own on it is taken over, and leaves the undo history.
+A save is refused whole where a file changed since it was opened or Heddle would refuse one of its files, and only from the visualizer's own page. A file that changes outside while the editor has no work of its own on it is taken over. A draft begun from a text that is gone, an old one brought back by undo included, is marked and saved only once the author has said which one holds. Live saving also stops at a shared layer whose change would break an effect made from it.
 
 ## What holds it to Heddle
 

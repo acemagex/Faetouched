@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
- * The visualizer's effect editor says of an effect what Heddle says of it. {@code editor/effects.json} holds a few hundred
+ * The visualizer's effect editor says of an effect what Heddle says of it. {@code editor/effects.json} holds a few thousand
  * altered effects with the editor's verdict and costs; {@code node visualizer/src/effect-editor/record.ts} writes it.
  */
 class EditorAgreesTest {

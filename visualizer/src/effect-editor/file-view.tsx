@@ -14,7 +14,7 @@ import { GEM, WOOD } from './colour'
 import { drawField } from './fields'
 import { LayerFields, Layers } from './layers'
 import { CAP, costOf, costWords, HELD_TICKS, isLayered, listsOf, schemaOf } from './rules'
-import { fileAt, fromUid, isChanged, madeFrom, packFile, packPath, saysTheSame, uidOf, valueOf, type Uid } from './state'
+import { fileAt, fromUid, isChanged, isStale, madeFrom, packFile, packPath, uidOf, valueOf, type Uid } from './state'
 import { readingOf, useEffects, useKnown, type Known } from './store'
 
 export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void }) {
@@ -22,7 +22,7 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
   const { state, drafts, world } = known
   const { kind, id } = fromUid(uid)!
   const broken = useEffects((s) => s.broken[uid])
-  const base = useEffects((s) => s.bases[uid])
+  const work = useEffects((s) => s.history.now)
   const { put, setBroken, keepMine } = useEffects.getState()
   const draft = drafts[uid]
   const file = fileAt(state, uid)
@@ -48,7 +48,7 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
 
   const locked = !draft && !mine
   const changed = isChanged(state, drafts, uid)
-  const stale = changed && (mine?.text ?? null) !== (base ?? null) && !saysTheSame(draft!, mine?.text ?? null)
+  const stale = changed && isStale(state, work, uid)
   const reading = readingOf(known, kind, id, value)
   const problems = [...(broken ?? []), ...reading.problems]
   const copy = () => {
@@ -103,7 +103,7 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
         {stale && (
           <div role="alert" className="rounded-lg border border-hl/50 bg-hl/10 p-3 text-sm">
             <p className="font-medium">The file on disk is no longer the one this draft began from.</p>
-            <p className="mt-0.5 text-muted-foreground">Another program changed it. The comparison before saving shows what your draft would undo.</p>
+            <p className="mt-0.5 text-muted-foreground">Another program changed it. If you keep your draft, “Save as I edit” goes off, and the comparison before saving shows what the draft undoes.</p>
             <div className="mt-2 flex gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => keepMine(uid)}>
                 Keep my draft
@@ -128,7 +128,7 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
           onBroken={(path, message) => setBroken(uid, path, message)}
           onChange={(path, next, what) => {
             // The drafts as they are now: two boxes may change in one go.
-            const now = useEffects.getState().history.now[uid]?.value ?? value
+            const now = useEffects.getState().history.now.drafts[uid]?.value ?? value
             const after = setAt(now, path, next)
             put(uid, after, what, typeof getAt(after, path) === 'object' ? undefined : toPointer(path))
           }}
@@ -158,6 +158,7 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
 }
 
 function InGame({ known, id, value }: { known: Known; id: string; value: Parameters<typeof listsOf>[0] }) {
+  if (!isObject(value)) return <p className="text-muted-foreground">An effect file holds an object, {'{ … }'}; this one holds something else.</p>
   if (!isLayered(value))
     return (
       <p className="text-muted-foreground">

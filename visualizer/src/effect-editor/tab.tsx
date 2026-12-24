@@ -6,13 +6,13 @@ import { Plus, Save, TriangleAlert } from 'lucide-react'
 import { SaveDialog } from '@/components/editor/compare'
 import { ChoiceInput, Field, TextInput } from '@/components/editor/controls'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
-import type { Json } from '@/components/editor/pointer'
+import { isObject, type Json } from '@/components/editor/pointer'
 import { EmptyState, ErrorState, Loading } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { FileView } from './file-view'
 import { isLayered, problemsOf, type Kind } from './rules'
-import { changedOf, changeOf, fromAssetPath, fromUid, assetPath, uidOf, worldOf, type Uid } from './state'
+import { assetPath, changedOf, changeOf, fileAt, fromAssetPath, fromUid, newlyRefused, touched, uidOf, type Uid } from './state'
 import { stopsSaving, useEffects, useKnown } from './store'
 
 const route = getRouteApi('/effect-editor')
@@ -42,25 +42,40 @@ export function EffectEditorTab() {
 function Editor() {
   const known = useKnown()
   const { state, drafts } = known
-  const { history, bases, broken, live, saving, saveError, savedAt } = useEffects()
+  const { history, broken, live, saving, saveError, savedAt } = useEffects()
   const { open } = route.useSearch()
   const navigate = route.useNavigate()
   const show = useCallback((uid?: string) => void navigate({ search: { open: uid } }), [navigate])
   const [comparing, setComparing] = useState(false)
   const [making, setMaking] = useState<Kind | null>(null)
-  const { undo, redo, save, setLive, clearSaveError } = useEffects.getState()
+  const { save, setLive, clearSaveError } = useEffects.getState()
+
+  /** One step, and the file it changed is shown: a step must not happen out of sight. */
+  const step = useCallback(
+    (which: 'undo' | 'redo') => {
+      const was = useEffects.getState().history.now
+      useEffects.getState()[which]()
+      const { state, history } = useEffects.getState()
+      const uid = touched(was, history.now)
+      if (!uid || !state || !(history.now.drafts[uid] || fileAt(state, uid))) return
+      setMaking(null)
+      show(uid)
+    },
+    [show],
+  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return
-      undoKeys({ undo, redo })(e as unknown as React.KeyboardEvent)
+      // In a dialog and in the form for a new file the keys are the box's own.
+      if (making || (e.target instanceof Element && e.target.closest('[role="dialog"]'))) return
+      undoKeys({ undo: () => step('undo'), redo: () => step('redo') })(e as unknown as React.KeyboardEvent)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo])
+  }, [step, making])
 
   const changed = changedOf(state, drafts)
-  const why = open && changed.includes(open) ? stopsSaving(known, bases, broken, open) : undefined
+  const why = open && changed.includes(open) ? (stopsSaving(known, history.now, broken, open) ?? (live && open.startsWith('layer ') ? breaks(newlyRefused(state, drafts, [open]).length) : undefined)) : undefined
   // A file is never made or taken out by itself: only what is on disk is saved along.
   const goes = live && !saving && open !== undefined && changed.includes(open) && !why && drafts[open] !== null && state.files.some((f) => !f.own && uidOf(f.kind, f.id) === open)
   useEffect(() => {
@@ -81,7 +96,7 @@ function Editor() {
             <input type="checkbox" className="size-4 accent-primary" checked={live} onChange={(e) => setLive(e.target.checked)} />
             Save as I edit
           </label>
-          <UndoButtons history={history} undo={undo} redo={redo} />
+          <UndoButtons history={history} undo={() => step('undo')} redo={() => step('redo')} />
           <Button
             type="button"
             size="sm"
@@ -132,20 +147,18 @@ function Editor() {
   )
 }
 
+const breaks = (n: number) => (n === 0 ? undefined : `${n === 1 ? 'an effect' : `${n} effects`} made from it would be refused: save it by hand if you mean it`)
+
 /** Before a save: which files go, every line they change, and what Heddle would make of the rest. */
 function SaveView({ changed, onClose }: { changed: Uid[]; onClose(): void }) {
   const known = useKnown()
   const { state, drafts } = known
-  const { bases, broken, saving, saveError, save } = useEffects()
+  const { history, broken, saving, saveError, save } = useEffects()
   const [left, setLeft] = useState<ReadonlySet<Uid>>(new Set())
-  const stops = (uid: Uid) => stopsSaving(known, bases, broken, uid)
+  const stops = (uid: Uid) => stopsSaving(known, history.now, broken, uid)
   const chosen = changed.filter((uid) => !left.has(uid) && !stops(uid))
   // What Heddle would make of all files once just these have gone in.
-  const after = worldOf(state, drafts, new Set(chosen))
-  const before = worldOf(state)
-  const refused = (w: ReturnType<typeof worldOf>) => new Map([...w.effects].flatMap(([id, v]) => problemsOf(w, 'effect', v, id).slice(0, 1).map((p) => [uidOf('effect', id), p.message] as const)))
-  const was = refused(before)
-  const worse = [...refused(after)].filter(([uid]) => !was.has(uid))
+  const worse = newlyRefused(state, drafts, chosen)
   const own = worse.filter(([uid]) => chosen.includes(uid))
   return (
     <SaveDialog
@@ -213,7 +226,7 @@ function FileList({ open, onOpen, onNew }: { open?: string; onOpen(uid: Uid): vo
               {rows.map(({ uid, id, own }) => {
                 const value = values.get(id)
                 const wrong = drafts[uid] !== null && (value === undefined || problemsOf(world, kind, value, id).length > 0)
-                const mark = drafts[uid] === null ? 'goes' : changedOf(state, { [uid]: drafts[uid] ?? null }).length > 0 && drafts[uid] ? (mine.has(uid) ? 'changed' : 'new') : own ? 'a mod’s' : kind === 'effect' && value !== undefined && !isLayered(value) ? 'older form' : ''
+                const mark = drafts[uid] === null && mine.has(uid) ? 'goes' : changedOf(state, { [uid]: drafts[uid] ?? null }).length > 0 && drafts[uid] ? (mine.has(uid) ? 'changed' : 'new') : own ? 'a mod’s' : kind === 'effect' && isObject(value) && !isLayered(value) ? 'older form' : ''
                 return (
                   <li key={uid}>
                     <button type="button" aria-current={open === uid ? 'page' : undefined} onClick={() => onOpen(uid)} className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-secondary', own && 'text-muted-foreground')}>

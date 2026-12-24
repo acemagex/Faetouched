@@ -1,4 +1,4 @@
-// What the editor says of a few hundred altered effects: whether Heddle takes
+// What the editor says of a few thousand altered effects: whether Heddle takes
 // each, and what it costs. Heddle's EditorAgreesTest puts the same ones through
 // the real reader.
 //
@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getAt, setAt, type Json, type Path } from '../components/editor/pointer.ts'
+import { getAt, setAt, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
 import { readDisk } from './disk.ts'
 import { costOf, HELD_TICKS, listsOf, problemsOf, type World } from './rules.ts'
 import { valueOf } from './state.ts'
@@ -38,12 +38,17 @@ const LAYERS: Record<string, Json> = {
   'x:round': { from: 'x:about', burst: 1 },
   'x:about': { from: 'x:round' },
   'x:wrong': { from: 'x:a', life: 0 },
+  'x:both': { sprite: 'minecraft:glow', photon: 'x:boom', burst: 2 },
+  'x:twice': { burst: 2, color: 'gem', colour: 'wood' },
+  'x:odd': { burst: 2, brightness: 3 },
+  'x:noted': { burst: 2, note: 4 },
+  'x:loud': { burst: 2, shape: 'BALL', facing: 'Flat', size: { points: [[0, 1], [1, 0]], ease: 'Out_Cubic' } },
   'x:d1': { from: 'x:a' },
   'x:d2': { from: 'x:d1' },
   'x:d3': { from: 'x:d2' },
   'x:d4': { from: 'x:d3' },
 }
-const VALUES: Json[] = [null, true, 'x', 'gem', 'ring', 'flat', '#12ab9F', -1, 0, 0.5, 1, 3, 25, 700, 50000, [], [1, 2], [2, 1], [0, 1, 0], ['gem', 'wood'], {}, { points: [[0, 1], [1, 0]] }, { points: [[0, 1], [0, 2]] }, { points: [[0, 1], [0.5, 3]], ease: 'in_cubic' }, { of: 'wood', towards: '#000000' }, ...Object.keys(LAYERS), 'x:none']
+const VALUES: Json[] = [null, true, 'x', 'gem', 'GEM', 'ring', 'Ring', 'flat', 'FLAT', '#12ab9F', -1, 0, 0.5, 1, 3, 25, 700, 50000, [], [1, 2], [2, 1], [0, 1, 0], ['gem', 'wood'], {}, { points: [[0, 1], [1, 0]] }, { points: [[0, 1], [0, 2]] }, { points: [[0, 1], [0.5, 3]], ease: 'in_cubic' }, { points: [[0, 1], [0.5, 3]], ease: 'IN_CUBIC' }, { of: 'wood', towards: '#000000' }, ...Object.keys(LAYERS), 'x:none']
 
 /** Every place in a value, but what is inside a particle: its options are the game's own to judge. */
 function places(v: Json, path: Path = []): Path[] {
@@ -88,6 +93,10 @@ export function record(): Recorded {
   // Every key a layer may have, where it has none.
   const at: Path = ['layers', 0]
   for (const key of keys) if (key !== 'particle' && getAt(PLAIN, [...at, key]) === undefined) for (const v of VALUES) add(1, [...at, key], v)
+  // What is wrong below and written over above, or the other way round.
+  for (const from of Object.keys(LAYERS)) for (const over of [{ life: 7 }, { life: 0 }, { burst: 3 }, { sprite: 'minecraft:flash' }, { photon: 'x:boom' }, { colour: 'gem' }, { color: 'wood' }, { note: 'mine' }, { size: 1, life: [2, 4], sprite: 'minecraft:glow' }] as JsonObject[]) add(1, at, { from, ...over })
+  // Counts at the edge of a whole number, where the game's floats decide.
+  for (const life of [7, 40, 100, 390]) for (let tenths = 1; tenths < 40; tenths++) add(1, at, { rate: tenths / 10, life, length: life })
   add(1, [...at, 'whatever'], 1)
   add(1, ['format'], 1)
   return { layers, bases, cases }

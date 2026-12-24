@@ -1,15 +1,15 @@
 // The files as the dev server hands them over, and what the author has made of
 // them. No Node module here: the browser, the server and the tests use it.
 //
-// The undo history holds values only; the text a draft began from stands beside
-// it (store.ts). So "changed" always means "not what is on disk", and an undo
-// after a save is a change like any other: save, look in the game, take it
-// back, save.
+// Each step of the undo history holds values and, beside each, the text it was
+// begun from. After a save every earlier step says outright what the saved
+// files held then (afterSave): so an undo leads back to it, as a change like
+// any other, and a step begun from a text that is gone shows itself as such.
 import { isObject, sameJson, type Json } from '../components/editor/pointer.ts'
 import type { History } from '../components/editor/history.ts'
 import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
 import type { SchemaFiles } from '../components/editor/schema.ts'
-import { full, type Kind, type World } from './rules.ts'
+import { full, problemsOf, type Kind, type World } from './rules.ts'
 
 export const PACK_ASSETS = 'minecraft/kubejs/assets'
 const FOLDER: Record<Kind, string> = { effect: 'heddle_effects', layer: 'heddle_layers' }
@@ -76,19 +76,66 @@ export function valueOf(file: DiskFile): Parsed {
 /** Each file the author has touched: its value, or null for one that goes. */
 export type Drafts = Readonly<Record<Uid, { value: Json } | null>>
 
-/**
- * The history without a file that changed outside: an undo would otherwise put
- * an old text over the new one unseen. Steps that touched nothing else go.
- */
-export function forget(h: History<Drafts>, uid: Uid): History<Drafts> {
-  const without = (d: Drafts): Drafts => {
-    const { [uid]: _, ...rest } = d
-    return rest
+/** The drafts, and the text each began from or was last saved as (null: there was no file). */
+export interface Work {
+  readonly drafts: Drafts
+  readonly bases: Readonly<Record<Uid, string | null>>
+}
+
+const without = <T>(o: Readonly<Record<string, T>>, key: string): Record<string, T> => {
+  const { [key]: _, ...rest } = o
+  return rest
+}
+const textOf = (state: DiskState | null, uid: Uid): string | null => (state && packFile(state, uid)?.text) ?? null
+
+/** Puts a file's value; null: the file goes; undefined: as it is on disk. */
+export function putDraft(state: DiskState | null, work: Work, uid: Uid, value: Json | null | undefined): Work {
+  if (value === undefined) return { drafts: without(work.drafts, uid), bases: without(work.bases, uid) }
+  // A file with no work of its own is taken up as it is now.
+  const fresh = !(uid in work.drafts) || (state !== null && !isChanged(state, work.drafts, uid))
+  return { drafts: { ...work.drafts, [uid]: value === null ? null : { value } }, bases: fresh ? { ...work.bases, [uid]: textOf(state, uid) } : work.bases }
+}
+/** Whether a file is no longer what its draft began from. */
+export const isStale = (state: DiskState, work: Work, uid: Uid): boolean => uid in work.drafts && textOf(state, uid) !== (work.bases[uid] ?? null)
+/** Keeps the draft, over what is on disk now. */
+export const keepOver = (state: DiskState | null, work: Work, uid: Uid): Work => ({ ...work, bases: { ...work.bases, [uid]: textOf(state, uid) } })
+
+/** The history once these files are saved: earlier steps say what the files held, later ones too. */
+export function afterSave(h: History<Work>, before: DiskState, after: DiskState, saved: readonly Uid[]): History<Work> {
+  const then = (work: Work): Work => {
+    const drafts = { ...work.drafts }
+    const bases = { ...work.bases }
+    for (const uid of saved) {
+      const was = packFile(before, uid)
+      if (uid in drafts) {
+        // One begun from another text stays what it is: out of date.
+        if ((bases[uid] ?? null) !== textOf(before, uid)) continue
+      } else {
+        const is = was && valueOf(was)
+        if (is && 'broken' in is) continue
+        drafts[uid] = is ? { value: is.value } : null
+      }
+      bases[uid] = textOf(after, uid)
+    }
+    return { drafts, bases }
   }
-  const now = without(h.now)
-  const same = (a: Drafts, b: Drafts) => sameJson(a as Json, b as Json)
-  const past = h.past.map((s) => ({ ...s, value: without(s.value) }))
-  const future = h.future.map((s) => ({ ...s, value: without(s.value) }))
+  const steps = (list: History<Work>['past']) => list.map((s) => ({ ...s, value: then(s.value) }))
+  return { ...h, past: steps(h.past), now: then(h.now), future: steps(h.future) }
+}
+
+/** The history over files that changed outside: a draft that says nothing of its own goes, with its steps. */
+export function follow(h: History<Work>, state: DiskState): History<Work> {
+  let out = h
+  for (const [uid, draft] of Object.entries(h.now.drafts)) if (isStale(state, h.now, uid) && saysTheSame(draft, h.now.bases[uid] ?? null)) out = forget(out, uid)
+  return out
+}
+/** The history without a file. Steps that touched nothing else go. */
+export function forget(h: History<Work>, uid: Uid): History<Work> {
+  const less = (w: Work): Work => ({ drafts: without(w.drafts, uid), bases: without(w.bases, uid) })
+  const now = less(h.now)
+  const same = (a: Work, b: Work) => sameJson(a.drafts as Json, b.drafts as Json)
+  const past = h.past.map((s) => ({ ...s, value: less(s.value) }))
+  const future = h.future.map((s) => ({ ...s, value: less(s.value) }))
   return {
     past: past.filter((s, i) => !same(s.value, past[i + 1]?.value ?? now)),
     now,
@@ -97,6 +144,9 @@ export function forget(h: History<Drafts>, uid: Uid): History<Drafts> {
     group: null,
   }
 }
+
+/** The file an undo or redo has changed. */
+export const touched = (was: Work, now: Work): Uid | undefined => [...new Set([...Object.keys(now.drafts), ...Object.keys(was.drafts)])].find((uid) => uid in was.drafts !== uid in now.drafts || !sameJson(was.drafts[uid] as Json, now.drafts[uid] as Json))
 
 export const packFile = (state: DiskState, uid: Uid): DiskFile | undefined => state.files.find((f) => !f.own && uidOf(f.kind, f.id) === uid)
 /** The file the game reads under an ID: the pack's goes before a mod's. */
@@ -140,6 +190,13 @@ export function worldOf(state: DiskState, drafts: Drafts = {}, only?: ReadonlySe
     else maps[kind].delete(id)
   }
   return { schemas: state.schemas, effects: maps.effect, layers: maps.layer }
+}
+
+/** The effects Heddle reads now and would refuse once just these drafts are saved, each with its first problem. */
+export function newlyRefused(state: DiskState, drafts: Drafts, saved: readonly Uid[]): [Uid, string][] {
+  const refused = (w: World) => new Map([...w.effects].flatMap(([id, v]) => problemsOf(w, 'effect', v, id).slice(0, 1).map((p) => [uidOf('effect', id), p.message] as const)))
+  const was = refused(worldOf(state))
+  return [...refused(worldOf(state, drafts, new Set(saved)))].filter(([uid]) => !was.has(uid))
 }
 
 /** The effects and layers made from a layer, directly or through another. */
