@@ -54,7 +54,8 @@ final class TestData {
         final Definitions d = l.definitions();
         require(d.gasIndex("effluvia_test:rising") >= 0 && d.gasIndex("effluvia_test:sinking") >= 0, "a test gas is not loaded: " + l.refused());
         require(d.reactions().stream().anyMatch(r -> r.id().equals("effluvia_test:freeze")), "the test reaction is not loaded: " + l.refused());
-        require(d.sensors().size() == 1, "a sensor whose block has the property is not loaded: " + l.refused());
+        final List<String> sensors = d.sensors().stream().map(Definitions.Sensor::id).sorted().toList();
+        require(sensors.equals(List.of("effluvia_test:lit", "effluvia_test:spends")), "the sensors loaded are " + sensors + ": " + l.refused());
         WRONG.forEach((file, faults) -> {
             final List<String> told = l.refused().getOrDefault(file.replace(" ", " effluvia_test:"), List.of());
             faults.forEach(f -> require(told.stream().anyMatch(t -> t.startsWith(f)), file + " should say \"" + f + "\", and says " + told));
