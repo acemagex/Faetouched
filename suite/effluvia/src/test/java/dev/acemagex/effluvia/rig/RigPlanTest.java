@@ -20,6 +20,7 @@ import dev.acemagex.effluvia.rig.RigPlan.Box;
 import dev.acemagex.effluvia.rig.RigPlan.Focus;
 import dev.acemagex.effluvia.rig.RigPlan.Section;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -142,18 +143,29 @@ class RigPlanTest {
 
     @Test
     void breakingItSetsOffTheRule() {
+        final List<String> missed = new ArrayList<>();
         for (final Reaction r : pack.reactions()) {
             for (final Chamber c : plan(new Focus("", r.id())).chambers()) {
-                final Room room = new Room(c, true);
+                Room room = new Room(c, true);
                 final int gas = pack.gasIndex(r.gas());
                 final int had = room.layers(gas);
-                room.open();
-                for (int i = 0; i < 40 && !room.shows(r, gas, had); i++) {
-                    room.run(100);
+                // A gas that may change by itself first, as its sign warns, gets another draw.
+                final int tries = room.selfStarting ? 5 : 1;
+                for (int t = 0; t < tries && !room.shows(r, gas, had); t++) {
+                    room = new Room(c, true);
+                    room.draws = t;
+                    room.open();
+                    for (int i = 0; i < 40 && !room.shows(r, gas, had); i++) {
+                        room.run(100);
+                    }
                 }
-                assertTrue(room.shows(r, gas, had), r.id() + " did not happen in: " + c.sign.what() + "; " + room.said);
+                assertTrue(!room.selfStarting || r.with().isEmpty() || c.sign.beware().stream().anyMatch(b -> b.contains("changes by itself first")), c.sign.toString());
+                if (!room.shows(r, gas, had)) {
+                    missed.add(r.id() + " did not happen in: " + c.sign.what() + "; " + room.said);
+                }
             }
         }
+        assertEquals(List.of(), missed);
     }
 
     @Test
@@ -209,7 +221,7 @@ class RigPlanTest {
             level = new GasLevel(this, this, Rules.of(pack), "a:world", -64, 320, false);
             // Every part of the range comes up, the lowest too, which a chance of 2% waits for.
             engine = new GasEngine(() -> (draws++ * 37 % 101) / 101.0);
-            selfStarting = pack.reactions().stream().anyMatch(r -> r.with().isEmpty() && r.when().equals(List.of(Condition.ALWAYS))
+            selfStarting = pack.reactions().stream().anyMatch(r -> RigPlan.byItself(r)
                     && c.gases.stream().anyMatch(f -> f.gas() == pack.gasIndex(r.gas())));
         }
 

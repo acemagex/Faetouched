@@ -324,6 +324,11 @@ final class RigPlan {
         row(Section.BLASTS, Stream.concat(blasts.stream(), chains.stream()));
     }
 
+    /** Whether it needs neither a partner nor a place nor a time. */
+    static boolean byItself(final Reaction r) {
+        return r.with().isEmpty() && r.when().equals(List.of(Condition.ALWAYS));
+    }
+
     /** What stands for the partner; null if nothing can. */
     private static Reaction.Partner partner(final Reaction r) {
         if (r.rig() != null && r.rig().partner() != null) {
@@ -404,7 +409,10 @@ final class RigPlan {
         // Every other gas the rule takes is named as well.
         final String partners = Stream.concat(Stream.of(partner), r.with().stream().filter(p -> p instanceof Reaction.OfGas && !p.equals(partner)))
                 .map(this::name).collect(Collectors.joining(" or "));
-        c.sign = new Sign(names.gas(g) + " and " + partners + " (" + title(r.id()) + ")", expect(r, name(partner)), START, beware(r));
+        final List<String> beware = beware(r);
+        all.reactions().stream().filter(o -> byItself(o) && c.gases.stream().anyMatch(f -> f.gas() == all.gasIndex(o.gas()))).forEach(o -> beware.add("now and then the "
+                + names.gas(gas(o.gas())) + " changes by itself first (" + title(o.id()) + "): then build it again"));
+        c.sign = new Sign(names.gas(g) + " and " + partners + " (" + title(r.id()) + ")", expect(r, name(partner)), START, beware);
         return c;
     }
 
