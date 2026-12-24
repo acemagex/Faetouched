@@ -364,8 +364,8 @@ class TickTest {
         toldSoon(b, "a raised cap");
         b.s.bestRound++;
         toldSoon(b, "a better round");
-        for (final GardenSession.Seed only : List.of(new GardenSession.Seed(id("dewcap"), false, 0), new GardenSession.Seed(id("moonbell"), false, 0),
-                new GardenSession.Seed(id("moonbell"), true, 0), new GardenSession.Seed(id("moonbell"), true, 1))) {
+        for (final GardenSession.Seed only : List.of(new GardenSession.Seed(TestData.id("dewcap"), false, 0), new GardenSession.Seed(TestData.id("moonbell"), false, 0),
+                new GardenSession.Seed(TestData.id("moonbell"), true, 0), new GardenSession.Seed(TestData.id("moonbell"), true, 1))) {
             b.s.hand.clear();
             b.s.hand.put(only, 1);
             toldSoon(b, "one seed, " + only);
