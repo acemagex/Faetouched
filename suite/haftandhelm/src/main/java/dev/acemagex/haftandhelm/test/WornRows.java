@@ -10,7 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -29,6 +32,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -424,11 +429,10 @@ final class WornRows {
         final float rain = r.level.getRainLevel(1);
         r.level.setRainLevel(1);
         try {
-            final String here = "fillbiome 4 96 4 12 108 12 ";
-            r.console(here + "minecraft:desert");
+            land(r, Biomes.DESERT);
             seconds(who, 1);
             cords(r, "in a desert while it rains", 0);
-            r.console(here + "minecraft:plains");
+            land(r, Biomes.PLAINS);
             seconds(who, 1);
             cords(r, "in the rain", 1);
         } finally {
@@ -438,6 +442,14 @@ final class WornRows {
         seconds(who, 1);
         r.level.setBlockAndUpdate(feet, Blocks.AIR.defaultBlockState());
         cords(r, "in water", 2);
+    }
+
+    /** Now, where a command would wait until the one that runs this row is done. */
+    private static void land(final Rows.Row r, final ResourceKey<Biome> biome) {
+        final BlockPos feet = Rows.SPOT.above();
+        r.want("land made " + biome.location(), true, FillBiomeCommand.fill(r.level, feet.offset(-4, -8, -4), feet.offset(4, 8, 4),
+                r.level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(biome)).left().isPresent());
+        r.want("land", biome.location(), r.level.getBiome(feet).unwrapKey().orElseThrow().location());
     }
 
     private static void cords(final Rows.Row r, final String when, final double wanted) {

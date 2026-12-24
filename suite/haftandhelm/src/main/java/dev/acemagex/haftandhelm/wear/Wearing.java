@@ -17,7 +17,6 @@ import dev.acemagex.haftandhelm.mend.HandWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
 import dev.acemagex.heddle.api.RuleContext;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,6 +24,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -300,14 +300,14 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         return HaftAndHelm.id(worn == null ? "pieces" : "pieces/" + worn.getName());
     }
 
-    /** The names of all the modifiers that this stack may have given a body in that slot, whatever its files said of it then. */
-    static Set<ResourceLocation> names(final ItemStack stack, final EquipmentSlot slot) {
-        final Set<ResourceLocation> out = new HashSet<>();
-        final ArmorItem.Type worn = stack.getItem() instanceof WearingArmor armour ? armour.getType() : null;
-        if (slot == (worn == null ? EquipmentSlot.MAINHAND : worn.getSlot())) out.addAll(Set.of(ours(worn), HaftAndHelm.id("wear")));
+    /** The names of all the modifiers that are ours alone, whatever stack gave them and whatever the files said of it then. */
+    static final Set<ResourceLocation> GIVEN = Stream.concat(Stream.of(HaftAndHelm.id("wear"), ours(null)), Stream.of(ArmorItem.Type.values()).map(Wearing::ours))
+            .collect(Collectors.toUnmodifiableSet());
+
+    /** A stack's own modifiers, before we add to them. Ours to an attribute that has one is told by that one's name. */
+    static ItemAttributeModifiers own(final ItemStack stack) {
         final ItemAttributeModifiers own = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        (own.modifiers().isEmpty() ? stack.getItem().getDefaultAttributeModifiers(stack) : own).forEach(slot, (attribute, m) -> out.add(m.id()));
-        return out;
+        return own.modifiers().isEmpty() ? stack.getItem().getDefaultAttributeModifiers(stack) : own;
     }
 
     /** The modifiers that a tooltip shows as a tool's own numbers. */

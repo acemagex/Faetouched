@@ -3,8 +3,6 @@ package dev.acemagex.haftandhelm.wear;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import dev.acemagex.haftandhelm.api.item.PartedItem;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -36,22 +34,30 @@ public final class Bodies {
     }
 
     private static void anew(final LivingEntity who) {
-        final Set<ResourceLocation> names = new HashSet<>();
+        final Multimap<Holder<Attribute>, ResourceLocation> own = LinkedHashMultimap.create();
         final Multimap<Holder<Attribute>, AttributeModifier> now = LinkedHashMultimap.create();
         for (final EquipmentSlot slot : EquipmentSlot.values()) {
             final ItemStack stack = who.getItemBySlot(slot);
             if (!(stack.getItem() instanceof PartedItem)) continue;
-            names.addAll(Wearing.names(stack, slot));
+            Wearing.own(stack).forEach(slot, (attribute, m) -> own.put(attribute, m.id()));
             stack.forEachModifier(slot, now::put);
         }
-        if (!names.isEmpty()) anew(who.getAttributes(), names, now);
+        // one with nothing of the kind too: they may have laid it off in this very tick, before the game has counted that
+        anew(who.getAttributes(), own, now);
     }
 
-    /** Takes off every modifier with one of these names, and gives these. */
-    static void anew(final AttributeMap body, final Set<ResourceLocation> names, final Multimap<Holder<Attribute>, AttributeModifier> now) {
-        BuiltInRegistries.ATTRIBUTE.holders().forEach(attribute -> {
-            for (final ResourceLocation name : names) if (body.hasModifier(attribute, name)) body.getInstance(attribute).removeModifier(name);
-        });
+    /**
+     * Takes off all that is ours, and gives these.
+     *
+     * @param own the names of the stacks' own modifiers, each on its attribute alone: elsewhere the name may be another's
+     */
+    static void anew(final AttributeMap body, final Multimap<Holder<Attribute>, ResourceLocation> own, final Multimap<Holder<Attribute>, AttributeModifier> now) {
+        BuiltInRegistries.ATTRIBUTE.holders().forEach(attribute -> Wearing.GIVEN.forEach(name -> without(body, attribute, name)));
+        own.forEach((attribute, name) -> without(body, attribute, name));
         body.addTransientAttributeModifiers(now);
+    }
+
+    private static void without(final AttributeMap body, final Holder<Attribute> attribute, final ResourceLocation name) {
+        if (body.hasModifier(attribute, name)) body.getInstance(attribute).removeModifier(name);
     }
 }

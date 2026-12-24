@@ -60,9 +60,10 @@ final class StandIn {
         }
     }
 
-    /** Past the three seconds in which the game lets nothing hurt one who has just joined, and with what they wear counted. */
+    /** Past the three seconds in which the game lets nothing hurt one who has just joined, and with what they wear counted, but not worn by a second gone by. */
     void settles() {
         for (int i = 0; i < 60; i++) player.tick();
+        player.tickCount = 1;                                                              // the level counts, not the player: it stands at 0, as at each full second
         tick(1);
     }
 
