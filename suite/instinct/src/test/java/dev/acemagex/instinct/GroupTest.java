@@ -456,7 +456,11 @@ class GroupTest {
 
     /** A prey at 0, 0 that looks along +x, a warden 10 blocks off at +z, and hounds all round it. */
     private static Pack pack(final int hounds, final Turns t) {
-        final Pack p = new Pack(group(), t, () -> 0, 0);
+        return pack(group(), hounds, t);
+    }
+
+    private static Pack pack(final Group group, final int hounds, final Turns t) {
+        final Pack p = new Pack(group, t, () -> 0, 0);
         assertTrue(p.join(id(1), HOUND, new Pack.Spot(3, 3)));
         assertTrue(p.join(id(100), WARDEN, new Pack.Spot(0, 10)));
         for (int i = 2; i <= hounds; i++) assertTrue(p.join(id(i), HOUND, new Pack.Spot(6 * Math.cos(i), 6 * Math.sin(i))));
@@ -607,14 +611,23 @@ class GroupTest {
 
     @Test
     void thoseFurtherOffComeInWhenThereIsRoom() {
-        final Pack p = pack(7, new Turns(() -> 0));
+        final Json.Obj g = (Json.Obj) Json.parse(text());
+        in(g, "parts").remove("feint"); // whoever feints and whoever goes round change places, which hides who came in
+        final Pack p = pack(Group.check(Json.write(g), GroupTest::body).group(), 7, new Turns(() -> 0));
         p.tick(0);
         p.look(prey(0, 0), OPEN);
         final List<Integer> outer = new ArrayList<>();
         for (int i = 1; i <= 7; i++) if (p.part(id(i)).at().to(new Pack.Spot(0, 0)) > 7) outer.add(i);
         assertEquals(2, outer.size());
-        for (int i = 1; i <= 7; i++) if (!outer.contains(i)) p.leave(id(i), true);
-        p.tick(40);
+        int gone = 0;
+        for (int i = 1; i <= 7; i++) if (!outer.contains(i) && p.part(id(i)).name().equals("circle")) gone = i;
+        p.leave(id(gone), true);
+        for (int i = 1; i <= 7; i++) if (i != gone) p.at(id(i), p.part(id(i)).at());
+        p.tick(30);
+        p.look(prey(0, 0), OPEN);
+        assertEquals(1, outer.stream().filter(i -> p.part(id(i)).at().to(new Pack.Spot(0, 0)) > 7).count(), "one comes in to the place that is free");
+        for (int i = 1; i <= 7; i++) if (i != gone && !outer.contains(i)) p.leave(id(i), true);
+        p.tick(60);
         p.look(prey(0, 0), OPEN);
         for (final int i : outer) assertTrue(p.part(id(i)).at().to(new Pack.Spot(0, 0)) < 7);
     }
@@ -1062,7 +1075,8 @@ class GroupTest {
                 final UUID gone = id(1 + r.nextInt(6));
                 p.leave(gone, true);
                 at.remove(gone);
-                begun.remove(gone);
+                final Integer since = begun.remove(gone);
+                if (since != null && now - since < 12) blows.add(new int[] {now - 1, 2, 0}); // who leaves breaks off too, before this tick
             }
             if (now == 2100) {
                 p.leave(id(100), true);
