@@ -17,6 +17,7 @@ if (!argv.length || !a || !b) env.fail('alternate.js <run> [run ...] --a <phase>
 function table(dir, line, file) {
   const names = fs.readFileSync(path.join(dir, 'columns.txt'), 'utf8').split(/\r?\n/)[line].split(' ')[1].split(',');
   const buf = fs.readFileSync(path.join(dir, file)), w = names.length * 8;
+  if (buf.length < w) env.fail(path.basename(dir) + ' has no rows in ' + file + ': the game did not get that far');
   const little = buf.readBigInt64LE(0) > 0n && buf.readBigInt64LE(0) < 1n << 60n;
   const at = (i, c) => Number(little ? buf.readBigInt64LE(i * w + c * 8) : buf.readBigInt64BE(i * w + c * 8));
   return { n: Math.floor(buf.length / w), at: (i, name) => at(i, names.indexOf(name)) };

@@ -10,15 +10,18 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `build-probe.js` | Compiles both, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
 | `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
+| `scenes/make-switch.js` | Writes the four `switch-*.txt` scenes, balanced. |
 | `scenes/make-commands.js` | Writes the Create base, the creatures and the gas hall as command files. |
 | `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
 | `conditions.js` | How the computer stood during each part of a run, whether that part counts, whether two runs may be compared, and whether a run may start now. |
 | `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
 | `threads.js` | Which kinds of thread took the processor, phase by phase. |
 | `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
+| `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
 | `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
+| `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
 | `JfrReport.java` | Shares of a flight recording by mod: processor, memory, world generation. |
 | `startup.js` | The start of the game and of a world, from a log. |
@@ -51,6 +54,9 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 |---|---|
 | `ranks.txt`, `ranks-fly.txt` | the priority of Flywheel's helper threads; the first also the server thread's |
 | `steps.txt` | Flywheel's helper threads at four priorities (3, 5, 7, 10) |
+| `levels.txt` | how much load it takes: 0, 2, 4 and 8 busy threads (`load.js`) |
+| `load.txt` | the four priorities again, beside eight busy threads |
+| `switch-fly.txt`, `switch-base.txt`, `switch-portal.txt`, `switch-shaders.txt` | `/flywheel_helpers` in every state: new land, the Create base, a portal in view, shaders |
 | `ranks2.txt` | the priority of KubeJS's web server, then of C2ME's workers |
 | `flywheel.txt` | Flywheel's backend on and off |
 | `crowd.txt` | the load of sessions waiting in the queue, made by `pollers.js` |
