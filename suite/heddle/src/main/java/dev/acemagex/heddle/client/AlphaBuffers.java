@@ -16,7 +16,7 @@ final class AlphaBuffers {
 
     static MultiBufferSource ghost(final MultiBufferSource base, final float alpha) {
         return type -> {
-            if (type.toString().contains("glint")) return NOTHING;
+            if (type.toString().contains("glint")) return new Nothing();
             final RenderType to = type == Sheets.translucentCullBlockSheet() ? type : Sheets.translucentItemSheet();
             return new Alpha(base.getBuffer(to), alpha);
         };
@@ -61,8 +61,14 @@ final class AlphaBuffers {
         }
     }
 
+    /**
+     * Draws nothing at all: a prop's first drawing, to see whether it throws (0.24.1). Each buffer is an object of its own:
+     * an enchanted item joins the glint's with its own, and the game refuses to join one with itself.
+     */
+    static final MultiBufferSource NOWHERE = type -> new Nothing();
+
     /** Takes vertices and draws nothing (glint on a ghost). */
-    private static final VertexConsumer NOTHING = new VertexConsumer() {
+    private static final class Nothing implements VertexConsumer {
         @Override
         public VertexConsumer addVertex(final float x, final float y, final float z) {
             return this;
@@ -92,5 +98,5 @@ final class AlphaBuffers {
         public VertexConsumer setNormal(final float x, final float y, final float z) {
             return this;
         }
-    };
+    }
 }
