@@ -122,7 +122,7 @@ const MUTANTS = [
   { name: 'there may be any number of names', file: JAVA + 'data/Strict.java',
     from: 'm.size() <= most ?', to: 'true ?', expect: 'DefinitionsTest' },
   { name: 'the first turn is looked for without an end', file: JAVA + 'rules/Engine.java',
-    from: 'Math.min(within, LONGEST)', to: 'within', expect: 'EngineTest' },
+    from: 'Math.min(within, LONGEST), () -> !run.turns', to: 'within, () -> !run.turns', expect: 'EngineTest' },
   { name: 'null passes for a key left out', file: JAVA + 'data/Strict.java',
     from: 'if (!none.isEmpty())', to: 'if (false)', expect: 'DefinitionsTest' },
   { name: 'a fourth decimal is dropped without a word', file: JAVA + 'data/Strict.java',
