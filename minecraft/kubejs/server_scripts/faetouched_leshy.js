@@ -272,7 +272,8 @@ function leshyFly(mob, flight) {
 // A climb broken off with its body in the ledge: it is put where it can stand, up there once it is over the edge, else at the foot.
 function leshyLetGo(mob, flight) {
   var p = flight.plan, on = (Number(mob.getX()) - p.x) * p.dx + (Number(mob.getZ()) - p.z) * p.dz, up = Number(mob.getY()) - p.y
-  if (p.kind != 'climb' || on < 0.1 || on > 2.3 || up < 0 || up >= p.up - 0.01) return
+  var aside = (Number(mob.getZ()) - p.z) * p.dx - (Number(mob.getX()) - p.x) * p.dz
+  if (p.kind != 'climb' || Math.abs(aside) > 1.5 || on < 0.1 || on > 2.3 || up < 0 || up >= p.up - 0.01) return
   var at = global.leshyPlan.place(p, on > Number(p.rises.ledge.from) ? p.end : p.lead)
   mob.setPosition(at.x, on > Number(p.rises.ledge.from) ? at.y : Number(mob.getY()), at.z)
 }
@@ -284,6 +285,7 @@ function leshyLetGo(mob, flight) {
 // gap they count until its whole box is over the edge, and it needs 1.2 of ground before its middle for the leap.
 var LESHY_NEAR_EDGE = 5
 var LESHY_NEAR_LEDGE = 1.5 // clear blocks before a ledge at which it stops to climb: until then it comes on as it was
+var LESHY_FROM_REST = 3    // and from as far as this it climbs if it stands already
 var LESHY_LEAPT_FOR = 100 // ticks it keeps from the place it last leapt from, so that it does not leap to and fro
 var leshyLeapt = {}      // by UUID: { x, y, z, time }, and where a climb brought it
 function leshyAsk(mob, ask) {
@@ -291,21 +293,21 @@ function leshyAsk(mob, ask) {
   var moving = Number(ask.paced()) >= LESHY_IN_STRIDE && speed > Number(LeshyPaces.sprint.blocksPerTick) * 0.97
   var goal = { x: Number(ask.x()), y: Number(ask.y()), z: Number(ask.z()) }
   var past = last != null && now >= last.time && now - last.time < LESHY_LEAPT_FOR ? [last] : []
+  var world = leshyWorld(mob) // it remembers what it has read: one for both looks
   if (clear <= LESHY_NEAR_EDGE) {
     if (ask.allows('climb')) {
-      var up = leshyClimb(leshyWorld(mob), { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), yaw: Number(mob.getYaw()), past: past }, goal)
+      var up = leshyClimb(world, { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), yaw: Number(mob.getYaw()), past: past }, goal)
       if (up.ok) {
         mob.persistentData.putString('leshy_leapt', 'on its way up')
-        if (clear > LESHY_NEAR_LEDGE && speed > 0.02) return
+        if (clear > LESHY_NEAR_LEDGE && (speed > 0.02 || clear > LESHY_FROM_REST)) return
         if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return }
-        ask.offer('climb', Number(up.yaw).toFixed(3) + ' ' + up.plan, up.land.x, up.land.y, up.land.z)
-        return
+        if (ask.offer('climb', Number(up.yaw).toFixed(3) + ' ' + up.plan, up.land.x, up.land.y, up.land.z)) return
       }
     }
     if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return }
     if (leshyOff(mob, goal.x, goal.z) > LESHY_LEAP.turnMost.stand) return
   } else if (!moving || clear > global.leshyPlan.runUp('run') + LESHY_LEAP.reach[1] - 1) return
-  var got = leshyLeap(leshyWorld(mob), { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), yaw: Number(mob.getYaw()), moving: moving, past: past, clear: clear }, goal)
+  var got = leshyLeap(world, { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), yaw: Number(mob.getYaw()), moving: moving, past: past, clear: clear }, goal)
   mob.persistentData.putString('leshy_leapt', got.ok ? 'on its way' : got.why)
   if (got.ok) ask.offer('leap', Number(got.yaw).toFixed(3) + ' ' + got.plan, got.land.x, got.land.y, got.land.z)
 }
@@ -316,7 +318,7 @@ function leshyCross(mob, leg) {
     // broken off by something: the clients are told, or they would carry it on along the arc
     delete global.leshyFlights[id]
     mob.setSyncedData('leshy_plan', '')
-    leshyLetGo(mob, flight)
+    if (mob.isAddedToLevel()) leshyLetGo(mob, flight) // moved while the game takes it out, it could stay behind as a ghost
     return
   }
   if (Number(leg.age()) == 0) {
@@ -325,8 +327,8 @@ function leshyCross(mob, leg) {
     flight = global.leshyFlights[id]
     flight.tree = true
     if (Object.keys(leshyLeapt).length > 200) leshyLeapt = {}
-    var kept = flight.plan.kind == 'climb' ? global.leshyPlan.place(flight.plan, flight.plan.end) : flight.plan
-    leshyLeapt[id] = { x: kept.x, y: kept.y, z: kept.z, time: Number(mob.level.getTime()) }
+    var from = flight.plan
+    if (from.kind != 'climb') leshyLeapt[id] = { x: from.x, y: from.y, z: from.z, time: Number(mob.level.getTime()) }
   }
   if (flight == null) { leg.fail('its flight is gone'); return }
   var p = flight.plan
@@ -339,6 +341,8 @@ function leshyCross(mob, leg) {
   if (flight.t < p.end) return
   // its last tick: what comes next moves it from the next one on, without a stop between
   delete global.leshyFlights[id]
+  // a climb counts only once it is up: one broken off may be tried again at once
+  if (p.kind == 'climb') leshyLeapt[id] = { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), time: Number(mob.level.getTime()) }
   mob.persistentData.putString('leshy_leapt', p.kind == 'climb' ? 'climbed ' + Math.round(p.up) + ' blocks' : 'landed on its ' + p.land)
   leg.done(String(p.land))
 }

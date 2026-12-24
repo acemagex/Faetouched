@@ -4,9 +4,11 @@
 //   three up       three blocks, the player farther in: it hunts on up there
 //   slantwise      the ledge lies across its way: it turns square to it first
 //   called         its caller on a ledge three high: /leshy come climbs too
+//   turned away    it stands at the foot with its back to the ledge: it turns to it and climbs
 //   let go         pushed off its plan with its body in the ledge's corner: it is put where it can stand, and hunts on
+//   taken away     removed while it hangs: nothing of it stays behind
 // In all of them it is never hurt, never in a block once it stands, and goes no faster than its clip.
-// Stone at y 150 in the overworld, its chunks held loaded and let go at the end. About a minute and a half.
+// Stone at y 150 in the overworld, its chunks held loaded and let go at the end. About two minutes.
 // Needs Instinct 0.6.0, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
@@ -19,8 +21,8 @@ TEST_WORLD_TESTS['M10'] = {
   title: 'The Leshy climbs ledges two and three blocks up by itself',
   from: 'Instinct (issue 45)',
   where: 'overworld',
-  timeout: 20 * 60 * 4,
-  expect: 90,
+  timeout: 20 * 60 * 5,
+  expect: 120,
   run: function (t) {
     if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
     var StandIn, testRun = false
@@ -73,7 +75,9 @@ TEST_WORLD_TESTS['M10'] = {
       { name: 'three up', high: 3, at: [34.5, 16.5], says: 'three blocks up, the player ten blocks in: it climbs and hunts on' },
       { name: 'slantwise', high: 3, at: [30.5, 26.5], from: [14.5, 8.5], says: 'the ledge across its way: it turns square to it and climbs' },
       { name: 'called', high: 3, at: [32.5, 16.5], called: true, says: 'its caller on a ledge: it climbs to them' },
-      { name: 'let go', high: 3, at: [34.5, 16.5], push: true, says: 'pushed off its climb with its body in the ledge: it is put where it can stand' }
+      { name: 'let go', high: 3, at: [34.5, 16.5], push: true, says: 'pushed off its climb with its body in the ledge: it is put where it can stand' },
+      { name: 'turned away', high: 2, at: [32.5, 16.5], from: [21.5, 16.5], yaw: 90, called: true, says: 'its back to the ledge at its foot: it turns to it and climbs' },
+      { name: 'taken away', high: 3, at: [34.5, 16.5], gone: true, says: 'removed while it hangs by its hands: nothing of it stays' }
     ]
     var at = -1
 
@@ -103,9 +107,10 @@ TEST_WORLD_TESTS['M10'] = {
       t.cmd('tp ' + name() + ' ' + (X + c.at[0]) + ' ' + (151 + c.high) + ' ' + c.at[1])
       mob = level.createEntity('faetouched:leshy')
       mob.setPosition(X + (c.from == null ? 12.5 : c.from[0]), 151, c.from == null ? 16.5 : c.from[1])
-      mob.setYaw(-90)
-      mob.setBodyYaw(-90)
-      mob.setYHeadRot(-90)
+      var yaw = c.yaw == null ? -90 : c.yaw
+      mob.setYaw(yaw)
+      mob.setBodyYaw(yaw)
+      mob.setYHeadRot(yaw)
       level.addFreshEntity(mob)
       var order = [], climbs = [], plan = null, health = -1, fast = 0, was = null, hung = 0, pushed = false, inside = '', top = 151 + c.high
       watch(500, function (n) {
@@ -120,16 +125,19 @@ TEST_WORLD_TESTS['M10'] = {
         var up = y - f.plan.y, on = (x - f.plan.x) * f.plan.dx
         if (up > 0.2 && up < c.high - 0.1 && on > 0.3) {
           hung++
+          if (c.gone) { mob.discard(); return }
           if (c.push && !pushed) { pushed = true; mob.setPosition(x, y, z + 0.6) }
         }
       }, function () {
         if (pushed && flight() == null && inside == '') inside = level.noCollision(mob, mob.getBoundingBox()) ? 'stands free' : 'is in a block'
+        if (c.gone) return mob.isRemoved()
         return c.push ? pushed && flight() == null && Number(mob.getY()) > top - 0.1 : climbs.length > 0 && flight() == null && Number(mob.getY()) > top - 0.1
       }, function (there, n) {
         data[c.name] = { ticks: n, order: order.join(' '), climbs: climbs, fast: fast, hung: hung, inside: inside, end: String(mob.persistentData.getString('leshy_leapt')) }
         check(c.name, function () {
           var told = order.join(' ') + '; ' + climbs.join(', ') + '; ' + data[c.name].end + '; at height ' + (Number(mob.getY()) - 151).toFixed(2)
           if (!there || climbs[0] != 'climb ' + c.high) return told
+          if (c.gone) return flight() == null && leshyNear(level, t.pos(X + 24, 152, 16).getCenter()).length == 0 ? true : told + '; something of it is left'
           if (Number(mob.getHealth()) < health) return told + '; hurt'
           if (order.indexOf(c.called ? 'called.climb' : 'hunt.climb') < 0 || hung < 3) return told + '; carried by its hands for ' + hung + ' ticks'
           if (c.push) return inside == 'stands free' ? true : told + '; let go it ' + inside

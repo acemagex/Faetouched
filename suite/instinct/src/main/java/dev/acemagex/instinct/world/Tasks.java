@@ -206,8 +206,8 @@ final class Tasks {
         private boolean across(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
             life.offer = Crossings.look(life, to, clear);
-            // one that is offered and not taken is in vain too
-            if (clear < 1.5 && ++vain > TRIES) {
+            // one that is offered and not taken is in vain too, and so is a look from where its last steps ended short of the edge
+            if ((clear < 1.5 || mob.getNavigation().isDone()) && ++vain > TRIES) {
                 crosses = false;
                 gaveUp = true;
                 gaveUpAt = mob.position();
