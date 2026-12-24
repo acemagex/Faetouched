@@ -101,6 +101,7 @@ final class Rows {
         rows.put("closing", this::closing);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
+        rows.put("crowd", this::crowd);
         rows.put("pack-first", this::packFirst);
         rows.put("pack", this::pack);
         rows.put("pack-still", this::packStill);
@@ -1153,6 +1154,29 @@ final class Rows {
             check(from[0] < 19.2 && from[0] > 15, () -> "it stands at " + from[0] + " for its leap");
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
+    }
+
+    /** Forty who begin to hunt in one tick look for their ways a few at a time, and none waits long. */
+    private void crowd(final Script s) {
+        final Plot plot = s.plot;
+        final List<Mob> husks = new ArrayList<>();
+        final int[] had = new int[1];
+        final int[] most = new int[1];
+        s.run(() -> {
+            for (int i = 0; i < 40; i++) husks.add(plot.put(EntityType.HUSK, 2 + i % 10));
+        }).after(20, () -> {
+            check(looks(husks) == 0, () -> "before anyone was there they looked " + looks(husks) + " times");
+            plot.join("mobbed", 25);
+        }).when("all of them to look for a way", 40, () -> {
+            final int n = looks(husks);
+            most[0] = Math.max(most[0], n - had[0]);
+            had[0] = n;
+            return husks.stream().allMatch(h -> life(h).looks > 0);
+        }, () -> check(most[0] <= Minds.WAYS, () -> "they looked " + most[0] + " times in one tick"));
+    }
+
+    private int looks(final List<Mob> of) {
+        return of.stream().mapToInt(m -> life(m).looks).sum();
     }
 
     /** A bear that leads, four ocelots behind it, and a player whom only the bear can sense. */

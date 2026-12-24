@@ -276,6 +276,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "ways-shared",
+      "says": "a crowd that sets out at once looks for its ways a few in a tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
       "name": "pack-turns",
       "says": "members of a group strike one at a time, no more in a round than fit",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"

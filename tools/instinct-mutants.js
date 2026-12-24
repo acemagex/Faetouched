@@ -23,6 +23,7 @@ const T = 'dev/acemagex/instinct/tool/';
 const MIND = C + 'Mind.java';
 const CHECK = C + 'Checker.java';
 const LINE = 'dev/acemagex/instinct/way/Line.java';
+const SHARE = 'dev/acemagex/instinct/way/Share.java';
 const GROUP = C + 'group/Group.java';
 const TURNS = C + 'group/Turns.java';
 const PACK = C + 'group/Pack.java';
@@ -142,6 +143,14 @@ const MUTANTS = [
     from: 'if (Math.abs(at - back[1]) >= steep.rise())', to: 'if (Math.abs(at - back[1]) >= 2)', expect: 'LineTest' },
   { name: 'the climb before it is not told', file: LINE,
     from: 'if (b[0] <= steep.within() + 0.01) begins = b[1];', to: 'if (b[0] < 0) begins = b[1];', expect: 'LineTest' },
+  { name: 'a crowd looks for its ways at once', file: SHARE,
+    from: ' || left <= first.size()) {', to: ') {', expect: 'ShareTest' },
+  { name: 'whoever asks first looks first, however long another waits', file: SHARE,
+    from: 'while (first.size() < most && next.hasNext()) first.add(next.next());', to: '', expect: 'ShareTest' },
+  { name: 'whoever asks no more is waited for', file: SHARE,
+    from: '        waits.values().removeIf(asked -> asked < tick);\n', to: '', expect: 'ShareTest' },
+  { name: 'a group takes the look of one that waits', file: SHARE,
+    from: 'if (left <= first.size()) return false;', to: 'if (left <= 0) return false;', expect: 'ShareTest' },
   // ---- creatures that hunt together ----
   { name: 'group: a begun turn may be taken', file: TURNS,
     from: 'if (x.blow < 0) waiting = x;', to: 'waiting = x;', expect: 'GroupTest' },
