@@ -5,7 +5,7 @@
 ## The answer in short
 
 - **spark's background profiler is the first thing to switch off.** It stops the whole game 100 times a second, and the recordings show those stops growing long on a busy computer.
-- **No other mod stands out alone.** Of 283 enabled jars, 6 are marked heavy (expected to show in a recording), 28 are worth watching in one kind of scene, 152 do a little, 95 do nothing worth a word, and 2 were not read.
+- **No other mod stands out alone.** Of 283 enabled jars, 7 are marked heavy (expected to show in a recording), 27 are worth watching in one kind of scene, 152 do a little, 95 do nothing worth a word, and 2 were not read.
 - **The dearest work belongs to features this pack does not use:** a loading screen mod that asks the same question for every picture on the HUD, a menu mod that hooks all drawing, a profiler that never sleeps, a search for clouds that are not there.
 - **Most of it can be mended without changing play,** because the same answer is worked out again and again. A few settings are free.
 - **Our own mods are quiet when idle.** Our own gas script has one regular burst (row 16).
@@ -125,6 +125,7 @@ JourneyMap, unread here, is 2.3% of the looks at the drawing thread and fills 61
 | FancyMenu | heavy | frame | code | It hooks pushPose, popPose, scale, mulPose and translate of the game's pose stack for all drawing, not only menus. |
 | Smooth Loading Screen | heavy | frame | code | Before every interface sprite is drawn, its nested JuxtUI library asks whether the full JuxtUI mod is installed. |
 | Sound Physics Remastered | heavy | now and then | code | For every sound that starts, it casts rays through the blocks around it on the sound thread: with this pack's settings up to 48 rays with 8 bounces each, 864 ray casts of up to 256 blocks, plus up to 9 blocking checks. |
+| spark | heavy | now and then | code | The background profiler samples ALL the time, in singleplayer too. |
 | The Twilight Forest | heavy | tick | code | Twice a second, in one client tick and in every dimension, it looks through 21 x 21 columns of 52 blocks around the camera for its own cloud blocks, up to about 45,900 block lookups in open air, so a regular small hitch can be expected. |
 | Zombie Awareness | heavy | tick | code | Every 5 ticks each listed monster (22 types) that has no target and stands without a path lists ALL entities in a box reaching 64 blocks to every side, and only then rolls a 10 percent chance to use the list, so 9 of 10 lists are thrown away. |
 | AgriCraft | watch | frame | code | Every crop is a block entity drawn anew each frame instead of being part of the chunk mesh, and each draw builds and parses the model names (sticks, plant, weeds) again. |
@@ -151,7 +152,6 @@ JourneyMap, unread here, is 2.3% of the looks at the drawing thread and fills 61
 | No Villager Trades | watch | every second | files | A data pack, no code. Once a second its function asks every loaded villager whether its saved data holds trades. |
 | Oh The Biomes We've Gone | watch | chunk | code | For every new chunk, on the world worker, two extra steps ask the biome source for the biome of 256 columns and build new noise tables, only to find two rare biomes (crag gardens and basalt barrera). |
 | Particle Rain | watch | tick | code | The game tries 1,334 random positions per client tick, and at each one in open air this mod loops over its particle kinds and looks up the biome again for every kind the weather allows (12 of its 16 in plain rain) before asking whether that kind belongs on blocks at all: up to about 16,000 biome lookups in one tick. |
-| spark | watch | now and then | code | The background profiler samples ALL the time, in singleplayer too. |
 | Structure Generation Improver | watch | chunk | code | Every new chunk looks through the structure starts of 17 x 17 = 289 chunks around it. |
 | What Are They Up To (Watut) | watch | now and then | code | Each time a new screen other than chat is opened, it draws the whole screen a second time to an off-screen picture, blurs it twice and reads it back from the graphics card, which makes the drawing thread wait for the card. |
 | YUNG's Cave Biomes | watch | chunk | code | Each time the game works out the fluid of an underground water cell, it asks the biome source for the biome there, only to turn lava into water in Frosted Caves. |
