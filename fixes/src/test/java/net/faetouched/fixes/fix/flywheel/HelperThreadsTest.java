@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.function.BooleanSupplier;
@@ -25,6 +27,7 @@ import net.faetouched.fixes.mixin.flywheel.ParallelTaskExecutorMixin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -43,21 +46,27 @@ import org.objectweb.asm.tree.VarInsnNode;
  * puts the mixin's three calls into Flywheel's class at the places the mixin names, and
  * {@link #theMixinNamesPlacesFlywheelHas} holds those names against the jar.
  */
-@Timeout(60)
+@Timeout(value = 60, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 public class HelperThreadsTest { // public: the woven class lives in another package and calls wake()
 
     private static final int HELPERS = 4;
     private static final int FLYWHEELS_PRIORITY = 3;
     private static final String EXECUTOR = "dev.engine_room.flywheel.impl.task.ParallelTaskExecutor";
 
-    private final List<Runnable> cleanUp = new ArrayList<>();
+    private final List<Executable> cleanUp = new ArrayList<>();
     private final AtomicBoolean executeCameBack = new AtomicBoolean();
 
     @AfterEach
-    void putBack() {
-        cleanUp.forEach(Runnable::run);
-        HelperThreads.started(List.of());
-        HelperThreads.use(HelperThreads.State.FLYWHEEL);
+    @Timeout(value = 60, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD) // the class's counts for tests only
+    void putBack() throws Throwable {
+        try {
+            for (Executable step : cleanUp) {
+                step.execute();
+            }
+        } finally {
+            HelperThreads.started(List.of());
+            HelperThreads.use(HelperThreads.State.FLYWHEEL);
+        }
     }
 
     // ---- The cause, and that the switch takes it away ----
@@ -75,7 +84,7 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
     void withoutTheSwitchFlywheelDoesTheSame() throws Exception {
         final ParallelTaskExecutor flywheels = new ParallelTaskExecutor("Test", HELPERS);
         flywheels.startWorkers();
-        cleanUp.add(flywheels::stopWorkers);
+        cleanUp.add(() -> stop(flywheels, flywheels::stopWorkers));
         final Thread drawing = executeWhileALockIsHeld(flywheels);
         until("the drawing thread is blocked", () -> drawing.getState() == Thread.State.BLOCKED);
         assertFalse(executeCameBack.get());
@@ -243,19 +252,33 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
         }, "stands in for the drawing thread");
         cleanUp.addFirst(() -> {
             letGo.countDown();
-            join(holder);
-            join(drawing);
+            until("both stand-ins have ended", () -> !holder.isAlive() && !drawing.isAlive());
         });
         drawing.start();
         return drawing;
     }
 
-    private static void join(Thread thread) {
-        try {
-            thread.join();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+    /**
+     * Flywheel's {@code stopWorkers} wakes the helpers once and then waits for each to end. A helper that saw the
+     * executor running just before that call and falls asleep just after it never wakes, so this goes on waking them.
+     * The game never comes there: Flywheel starts its helpers once and stops them nowhere.
+     */
+    private static void stop(TaskExecutorImpl executor, Executable stopWorkers) throws Exception {
+        final ThreadGroupNotifier helpers = (ThreadGroupNotifier) field(executor, "taskNotifier");
+        final FutureTask<Void> stopping = new FutureTask<>(() -> {
+            try {
+                stopWorkers.execute();
+            } catch (Throwable e) {
+                throw new AssertionError(e);
+            }
+            return null;
+        });
+        new Thread(stopping, "stops the helpers").start();
+        until("the helpers have ended", () -> {
+            helpers.postNotification();
+            return stopping.isDone();
+        });
+        stopping.get();
     }
 
     private static void until(String what, BooleanSupplier isSo) throws InterruptedException {
@@ -285,13 +308,7 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
         final Class<?> type = new Woven().loadClass(EXECUTOR);
         final Object executor = type.getConstructor(String.class, int.class).newInstance("Test", HELPERS);
         type.getMethod("startWorkers").invoke(executor);
-        cleanUp.add(() -> {
-            try {
-                type.getMethod("stopWorkers").invoke(executor);
-            } catch (ReflectiveOperationException e) {
-                throw new AssertionError(e);
-            }
-        });
+        cleanUp.add(() -> stop((TaskExecutorImpl) executor, () -> type.getMethod("stopWorkers").invoke(executor)));
         for (Object thread : (List<?>) field(executor, "threads")) {
             until("a helper is asleep", () -> ((Thread) thread).getState() == Thread.State.WAITING);
         }
