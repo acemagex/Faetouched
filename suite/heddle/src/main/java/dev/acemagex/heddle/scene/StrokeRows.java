@@ -152,7 +152,7 @@ public final class StrokeRows implements PickHandler {
                 List.of(PickSample.hit(new Anchor.Face(floor, Direction.UP, 0.5F, 0.5F), Direction.UP, 0, millis))));
     }
 
-    /** Lets go a minute ahead of the server's count, as after a jump of the client's clock: the gate refuses that report, and the key is up all the same. */
+    /** Lets go a minute ahead of the server's count, as when the server stood still before it read the press: the gate refuses that report, and the stroke is over all the same. */
     private boolean refused(final MinecraftServer server) {
         final FakePlayer p = standInAt(server, server.overworld());
         open(p);

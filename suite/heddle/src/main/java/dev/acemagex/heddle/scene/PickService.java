@@ -25,8 +25,8 @@ import org.slf4j.Logger;
 /**
  * The server side of picking (H5; api-sketch-0.10.md, section 4): the registered pick handlers, one {@link PickGate}
  * per player, the {@code heddle:pick} payload's handling on the server thread, and the strokes Heddle ends itself (a
- * player logging out, dying, changing dimension, or pressing again) with a {@code CANCEL} to the handler. A report that
- * fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is
+ * player logging out, dying, changing dimension or pressing again, or a stroke's own end that the gate refused) with a
+ * {@code CANCEL} to the handler. A report that fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is
  * logged once per ID and the game goes on. Internal.
  */
 public final class PickService {

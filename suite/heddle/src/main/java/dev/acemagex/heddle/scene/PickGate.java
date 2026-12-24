@@ -58,7 +58,7 @@ public final class PickGate {
 
     public Result check(final PickReport r, final World w) {
         final Result result = judge(r, w);
-        // an end that is refused is an end all the same (0.26.2): the key is up, and nothing more of the stroke comes
+        // an end that is refused is an end all the same (0.26.2): the client has ended the stroke, and nothing more of it comes
         if (result.refused().isEmpty() || !ends(r.phase()) || !ofOpen(r)) return result;
         return new Result(result.kind(), result.refused(), cancelOpen());
     }
