@@ -162,6 +162,12 @@ class ShapesTest {
             final var e = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(2), () -> s.parse(new JsonPrimitive(n)), n + " is refused without being written out");
             assertTrue(e.error().orElseThrow().message().endsWith(" is too large"), n);
         }
+        // the largest exponents there are: a nought taken off the end would take the exponent past an int, and Java throws
+        for (final String n : new String[] {"100e2147483647", "-100e2147483647", "10e2147483648"}) {
+            assertTrue(s.parse(new JsonPrimitive(n)).error().orElseThrow().message().endsWith(" is too large"), n);
+            assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":" + n + "}")).error().isPresent(), "a bound of " + n);
+            assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":10,\"decimals\":" + n + "}")).error().isPresent(), n + " decimals");
+        }
         assertEquals(0, s.parse(new JsonPrimitive("0e400000000")).getOrThrow(), "nought is nought, however it is written");
         assertEquals("2.55 has more than 1 decimal places", s.parse(new JsonPrimitive(2.55)).error().orElseThrow().message());
         assertEquals("10.1 is outside 0.0 to 10.0", s.parse(new JsonPrimitive(10.1)).error().orElseThrow().message());

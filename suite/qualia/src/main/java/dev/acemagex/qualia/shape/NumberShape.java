@@ -42,9 +42,10 @@ public final class NumberShape extends OrderedShape {
         final JsonElement d = settings.get("decimals");
         if (d != null) {
             final BigDecimal dn = Landing.number(d);
-            if (dn == null || !d.getAsJsonPrimitive().isNumber() || dn.stripTrailingZeros().scale() > 0) return DataResult.error(() -> "shape number: \"decimals\" is a whole number from 0 to " + MAX_DECIMALS + ", not " + d);
-            // compared before it is narrowed: 4294967298 as an int is 2
+            if (dn == null || !d.getAsJsonPrimitive().isNumber()) return DataResult.error(() -> "shape number: \"decimals\" is a whole number from 0 to " + MAX_DECIMALS + ", not " + d);
+            // compared before it is narrowed (4294967298 as an int is 2), and before its noughts are taken off (see stored)
             if (dn.signum() < 0 || dn.compareTo(BigDecimal.valueOf(MAX_DECIMALS)) > 0) return DataResult.error(() -> "shape number: \"decimals\" is from 0 to " + MAX_DECIMALS + ", not " + d);
+            if (dn.stripTrailingZeros().scale() > 0) return DataResult.error(() -> "shape number: \"decimals\" is a whole number from 0 to " + MAX_DECIMALS + ", not " + d);
             decimals = dn.intValue();
         }
         final int places = decimals;
@@ -68,10 +69,11 @@ public final class NumberShape extends OrderedShape {
 
     /** A written number as stored units: exact, or refused. The refusal names it as {@code toString} does: in full, 1e999999999 is a billion digits. */
     private static DataResult<Integer> stored(final BigDecimal n, final int decimals) {
+        // an int has no more than ten digits. First of all: moving the point writes every nought out, and taking noughts off throws
+        // where the exponent is as large as Java has them
+        if (n.signum() != 0 && (long) n.precision() - n.scale() > 10) return DataResult.error(() -> n + " is too large");
         final BigDecimal s = n.stripTrailingZeros();
         if (s.scale() > decimals) return DataResult.error(() -> n + " has more than " + decimals + " decimal places");
-        // before the point is moved, which writes every nought out: an int has no more than ten digits
-        if ((long) s.precision() - s.scale() > 10) return DataResult.error(() -> n + " is too large");
         try {
             return DataResult.success(s.movePointRight(decimals).intValueExact());
         } catch (final ArithmeticException tooBig) {
