@@ -37,16 +37,20 @@ public final class Detecting {
         if (player.tickCount % EVERY != 0) {
             return;
         }
+        final Map<String, Set<Integer>> all = new LinkedHashMap<>();
         for (final InteractionHand hand : InteractionHand.values()) {
-            if (gear.detectors().containsKey(player.getItemInHand(hand).getItem())) {
-                show(player, player.getItemInHand(hand), look(player.blockPosition(), gas, gear.detectors().get(player.getItemInHand(hand).getItem())), gear);
-                return;
+            final ItemStack held = player.getItemInHand(hand);
+            if (gear.detectors().containsKey(held.getItem())) {
+                final Map<String, Set<Integer>> given = look(player.blockPosition(), gas, gear.detectors().get(held.getItem()));
+                colour(held, given.containsKey(BLUE));
+                given.forEach((signal, gases) -> all.computeIfAbsent(signal, s -> new LinkedHashSet<>()).addAll(gases));
             }
         }
+        tell(player, all, gear);
     }
 
     /** Each signal given here, with the gases that give it, both in the order they were met. */
-    static Map<String, Set<Integer>> look(final BlockPos feet, final GasLevel gas, final Map<Integer, String> signals) {
+    public static Map<String, Set<Integer>> look(final BlockPos feet, final GasLevel gas, final Map<Integer, String> signals) {
         final Map<String, Set<Integer>> given = new LinkedHashMap<>();
         for (final BlockPos p : BlockPos.betweenClosed(feet.offset(-1, -DOWN, -1), feet.offset(1, UP, 1))) {
             final int number = CellAccess.gasOf(gas.cellAt(p.getX(), p.getY(), p.getZ()));
@@ -58,13 +62,16 @@ public final class Detecting {
         return given;
     }
 
-    static void show(final ServerPlayer player, final ItemStack held, final Map<String, Set<Integer>> given, final Gear gear) {
+    private static void colour(final ItemStack held, final boolean toBlue) {
         final boolean blue = BLUE_MODEL.equals(held.get(DataComponents.CUSTOM_MODEL_DATA));
-        if (given.containsKey(BLUE) && !blue) {
+        if (toBlue && !blue) {
             held.set(DataComponents.CUSTOM_MODEL_DATA, BLUE_MODEL);
-        } else if (!given.containsKey(BLUE) && blue) {
+        } else if (!toBlue && blue) {
             held.remove(DataComponents.CUSTOM_MODEL_DATA);
         }
+    }
+
+    private static void tell(final ServerPlayer player, final Map<String, Set<Integer>> given, final Gear gear) {
         if (given.containsKey(GUTTER)) {
             player.serverLevel().sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1, player.getZ(), 3, 0.15, 0.15, 0.15, 0.01);
         }

@@ -93,6 +93,8 @@ class GearTest {
         turn(tank, Collecting.ANY, rime, () -> 0.01);
         assertEquals(List.of(), tank.held, "read at the collector, not at the ice");
         snowy.add(north);
+        // It snows below as well, where no ice is.
+        snowy.add(Pos.of(0, 9, 0));
         turn(tank, Collecting.ANY, rime, () -> 0.05);
         assertEquals(List.of(), tank.held, "the roll was lost");
         turn(tank, Collecting.ANY, rime, () -> 0.049);
@@ -183,8 +185,17 @@ class GearTest {
         gas(4, 10, 0, STEAM, 8);
         assertEquals(new Sight(3, 10, 0, CellAccess.gas(STEAM, 2)), look(1, 0, 0, 4.5));
         assertNull(look(1, 0, 0, 2.4), "it is 2.5 blocks away");
+        assertNull(look(10, 0, 0, 2.4), "a longer arrow reaches no farther");
         assertNull(look(-1, 0, 0, 4.5));
         assertNull(look(0, 0, 0, 4.5), "a look with no direction");
+    }
+
+    @Test
+    void aLookBackIsMeasuredFromTheEye() {
+        gas(-2, 10, 0, STEAM, 2);
+        final double[] eye = {0.2, 10.5, 0.5};
+        assertEquals(-2, Sight.along(level, eye, new double[] {-1, 0, 0}, 1.3).x(), "it is 1.2 blocks away");
+        assertNull(Sight.along(level, eye, new double[] {-1, 0, 0}, 1.1));
     }
 
     @Test

@@ -35,21 +35,21 @@ Models, names, recipes and loot tables are the pack's. A mask, a detector and a 
 |---|---|
 | With an imprinted filter | Puts it in, and gives back the one that was there |
 | With a blank filter | Imprints it if a gas is in sight, else opens the screen |
-| Sneaking, with empty hands | Takes the filter out |
+| Sneaking, with nothing in the hand | Takes the filter out |
 | Otherwise | Opens the screen: the gas, the amount, and the filter slot |
 
 A machine's stand-in for a player can do all of it but open the screen.
 
 ## Filters
 
-A blank filter used on a gas in reach becomes an imprinted one, and the cloud loses a layer. The look passes air, clouds have no shape for it to hit, and it goes through the blocks gas goes through. The first gas on the way counts.
+A blank filter used from either hand on a gas in reach becomes an imprinted one, and the cloud loses a layer. The look passes air, clouds have no shape for it to hit, and it goes through the blocks gas goes through. The first gas on the way counts. A chest, door or lever behind the gas is used instead, as with any item.
 
 The component `effluvia:filters` on the item holds the **fluid** of the gas, not the gas's id: a client has no gas files, and the tooltip must name it. A filter for a gas that is not run draws nothing.
 
 ## Masks and Detectors
 
 - **A mask** counts on the head or in any Curios slot, which Heddle is asked for. It keeps off all that its gases do. An effect that is already there runs out by itself. What is worn is looked at again after 10 ticks.
-- **A detector** in either hand looks every 20 ticks at the three by three columns round its holder, from the block under the feet to the third above them. The main hand comes first. It never lights a gas.
+- **A detector** in either hand looks every 20 ticks at the three by three columns round its holder, from the block under the feet to the third above them. One in each hand both work, and what they say is said as one. It never lights a gas.
 
 | Signal | Does |
 |---|---|
@@ -63,4 +63,4 @@ One put away while blue stays blue until it is held again.
 
 Any block with a block entity can be a sensor. Its reading goes into the block entity's persistent data, as `effluvia:met/<file id>` (yes or no) and `effluvia:layers/<file id>`, and into the block's `property` if the file names one. A block without a block entity is never read.
 
-Such a block has no tick for this, so `Sensing` keeps the loaded chunks of each level in 20 groups and looks through the block entities of one group a tick, only where a sensor file is loaded. `every` is therefore rounded up to a multiple of 20.
+Such a block has no tick for this, so `Sensing` keeps the loaded chunks of each level in 20 groups and looks through the block entities of one group a tick, only where a sensor file is loaded. `every` is therefore rounded up to a multiple of 20. While `/tick freeze` holds the game, no sensor is read.

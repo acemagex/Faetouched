@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -54,6 +55,10 @@ public final class Sensing {
 
     public void forget(final Object level) {
         chunks.remove(level);
+    }
+
+    public void keepOnly(final Set<ServerLevel> levels) {
+        chunks.keySet().retainAll(levels);
     }
 
     public void clear() {

@@ -1,18 +1,16 @@
 package dev.acemagex.effluvia.gear;
 
 import dev.acemagex.effluvia.engine.GasLevel;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
@@ -31,19 +29,17 @@ public final class CollectorMenu extends AbstractContainerMenu {
     private static final int CELL = 18;
 
     private final ContainerData shown;
-    private final ContainerLevelAccess access;
-    private final Block block;
+    private final Predicate<Player> valid;
 
     /** The client's: the server fills it in. */
     CollectorMenu(final int id, final Inventory inventory) {
-        this(id, inventory, new CollectorEntity.FilterSlot(), new SimpleContainerData(SHOWN), ContainerLevelAccess.NULL, Blocks.AIR);
+        this(id, inventory, new CollectorEntity.FilterSlot(), new SimpleContainerData(SHOWN), p -> true);
     }
 
-    CollectorMenu(final int id, final Inventory inventory, final IItemHandler filter, final ContainerData shown, final ContainerLevelAccess access, final Block block) {
+    CollectorMenu(final int id, final Inventory inventory, final IItemHandler filter, final ContainerData shown, final Predicate<Player> valid) {
         super(GearTypes.COLLECTOR_MENU.get(), id);
         this.shown = shown;
-        this.access = access;
-        this.block = block;
+        this.valid = valid;
         addSlot(new SlotItemHandler(filter, 0, FILTER_X, FILTER_Y));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
@@ -83,7 +79,7 @@ public final class CollectorMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(final Player player) {
-        return stillValid(access, player, block);
+        return valid.test(player);
     }
 
     /** A filter goes to the collector, and back to the player. Nothing else has anywhere to go. */

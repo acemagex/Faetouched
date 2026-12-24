@@ -188,6 +188,7 @@ public final class GasService {
         // Another mod's stand-in for a level never ticks, and must not be kept for having been seen once.
         if (levels.size() > all.size()) {
             levels.values().retainAll(all);
+            sensing.keepOnly(levels.keySet());
         }
         saveAll();
     }
@@ -195,8 +196,11 @@ public final class GasService {
     /** After the engine and before the tables are written, so that what this wakes is saved too. */
     private void gearTick(final MinecraftServer server, final long now) {
         final Gear gear = running.gear;
-        for (final ServerLevel level : server.getAllLevels()) {
-            sensing.tick(level, of(level), gear, now);
+        // While the game stands still this is called all the same, and a sensor would have the same turn again and again.
+        if (server.tickRateManager().runsNormally()) {
+            for (final ServerLevel level : server.getAllLevels()) {
+                sensing.tick(level, of(level), gear, now);
+            }
         }
         for (final ServerPlayer player : server.getPlayerList().getPlayers()) {
             Detecting.tick(player, of(player.serverLevel()), gear);
