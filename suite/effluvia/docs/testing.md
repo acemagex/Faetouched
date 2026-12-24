@@ -48,10 +48,10 @@ depends_on:
 | `mask` | A pig in the cloud of `inside` is not touched with the mask on, and is with it off |
 | `lamp` | A lantern turns blue for a gas at the edge of what it sees, and back when the gas is a block farther |
 | `sensor` | A furnace is lit while its gas is against it, and keeps the reading |
-| `values` | Gas put in through Heddle brings its [value](values.md), mixes, and takes it into a tank, which mixes and is saved to the fraction |
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
+| `values` | Gas put in through Heddle brings its [value](values.md), mixes, and takes it into a tank, which mixes and is saved to the fraction |
 | `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
 | `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; the next build takes it away; a rig that is gone is left alone |
 | `throwing` | Gas is written beside a block that throws, also where some of it is taken first, and a listener throws at a vibration |

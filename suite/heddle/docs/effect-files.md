@@ -23,6 +23,8 @@ An effect is a small text file. Save it while the game runs and the new form pla
 3. Change the file and save. The preview starts again with what you wrote. A file that can't be read is explained in chat, and the last good form plays on. No `//` remarks: use `note`. File names have small letters only.
 4. `/heddle effects stop` ends it.
 
+The visualizer's **Effect editor** tab does the same with forms: it copies an example, says what is wrong at the field, shows each moment's cost, and with "Save as I edit" writes every good change at once, undo included.
+
 | Command (client, no rights needed) | Does |
 |---|---|
 | `/heddle effects preview <effect> [<gem> [<wood>]]` | Shows it over and over, in two colours of six hex digits (`9b4dff c98a4b`). `<effect>/<moment>` shows one moment. Saved files are read live from here on |
@@ -113,6 +115,15 @@ The preview's line above the hotbar: sprites now and at most since the last save
 ## With shader packs
 
 Layers are drawn in the game's own particle pass with its own shader, which Iris replaces with the pack's; Heddle brings no shader. How bright a glowing layer looks is then the pack's choice. A Photon layer goes by Photon's own Iris settings.
+
+**Complementary Reimagined (r5.6.1) knows some of the game's particles by their colour alone,** and takes a layer's sprites for them. What counts is the sprite's colour times the layer's, each part from 0 to 1:
+
+| Taken for | When | Then |
+|---|---|---|
+| Water | blue over 0.75 and well over red and green together, green under 0.425 and a quarter more than red | Grey, with more than half of its dots left out |
+| Smoke | any opacity below 1, and a colour that isn't bright (the squares of its parts sum to less than 1) | Half as opaque |
+
+So a turquoise sprite in a violet gem's colour loses that colour: the ring of `heddle:example_zone` in the preview's own violet is a faint grey at night, and can't be made out on grass at noon. White or grey sprites keep a violet, since it holds more red than green. **Look at an effect with the pack on, by night and by day, in more than one gem colour.** Other packs have rules of their own.
 
 ## For code
 
