@@ -106,9 +106,8 @@ public final class VesselBlock extends HostBlock implements Stationed {
     protected ItemInteractionResult useItemOn(final ItemStack stack, final BlockState state, final Level level, final BlockPos pos, final Player player,
             final InteractionHand hand, final BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND || stack.isEmpty() || player.isSecondaryUseActive()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        // the key that took this out is still down: it does not eat or place it
-        if (lifting(player)) return ItemInteractionResult.CONSUME;
-        if (!works(level, state, stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        // while the key that took this out is still down it does not eat or place it
+        if (!works(level, state, stack)) return lifting(player) ? ItemInteractionResult.CONSUME : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         return player instanceof final ServerPlayer server && level.getBlockEntity(pos) instanceof final VesselEntity here && used(server, here, stack, act -> pressed(server, act))
                 ? ItemInteractionResult.SUCCESS : ItemInteractionResult.CONSUME;
     }

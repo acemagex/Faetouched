@@ -657,8 +657,16 @@
       "key": "handandhearth/sends-on",
       "row": "handandhearth-sends",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
-      "from": "        if (!rest.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, rest);\n",
+      "from": "        HostBlock.stow(player, rest);\n",
       "to": ""
+    },
+    {
+      "name": "what finds no place is given as one stack, whatever its size",
+      "key": "handandhearth/sends-on",
+      "row": "handandhearth-sends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "HostBlock.stow(player, rest);",
+      "to": "net.neoforged.neoforge.items.ItemHandlerHelper.giveItemToPlayer(player, rest);"
     },
     {
       "name": "a full station does not say so",
@@ -953,8 +961,8 @@
       "key": "handandhearth/vessel-sends",
       "row": "handandhearth-passes",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
-      "from": "if (goes < thing.getCount()) ItemHandlerHelper",
-      "to": "if (false) ItemHandlerHelper"
+      "from": "        HostBlock.stow(player, thing.copyWithCount(thing.getCount() - goes));\n",
+      "to": ""
     },
     {
       "name": "a shut vessel says that it is full",
@@ -1113,8 +1121,16 @@
       "key": "handandhearth/vessel-hand",
       "row": "handandhearth-cans",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
-      "from": "if (lifting(player)) return ItemInteractionResult.CONSUME;",
-      "to": ""
+      "from": "return lifting(player) ? ItemInteractionResult.CONSUME : ",
+      "to": "return "
+    },
+    {
+      "name": "a key held down draws one bucket alone",
+      "key": "handandhearth/vessel-hand",
+      "row": "handandhearth-cans",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "if (!works(level, state, stack)) return lifting",
+      "to": "if (lifting(player) || !works(level, state, stack)) return lifting"
     },
     {
       "name": "a tap turns a handle",
