@@ -29,7 +29,7 @@ export function PlantList({ saved, taken }: { saved: Garden; taken: readonly str
   return (
     <div className="flex min-h-0 flex-col">
       <div className="space-y-2 border-b p-3">
-        <div className="relative">
+        <div className="relative" data-own-undo>
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input data-search type="search" aria-label="Find a plant" placeholder={`Find among ${all.length} plants`} className={cn(CONTROL, 'h-8 pl-8')} value={filter} onChange={(e) => setFilter(e.target.value)} />
         </div>
@@ -60,7 +60,7 @@ export function PlantList({ saved, taken }: { saved: Garden; taken: readonly str
                 .toSorted((a, b) => a.shown.localeCompare(b.shown))
                 .map((p) => (
                   <li key={p.name}>
-                    <PlantRow name={p.name} shown={p.shown} open={opened === p.name} wrong={under(checked.problems, ['species', p.name]).length + under(checked.problems, ['names', p.name]).length} isNew={!(p.name in saved.species)} changed={!sameJson(saved.species[p.name], garden.species[p.name]) || saved.names[p.name] !== garden.names[p.name]} />
+                    <PlantRow name={p.name} shown={p.shown} open={opened === p.name} wrong={under(checked.problems, ['species', p.name]).length + under(checked.problems, ['names', p.name]).length} isNew={!(p.name in saved.species)} changed={!sameJson(saved.species[p.name], garden.species[p.name]) || shownName(PACK, saved, p.name) !== p.shown} />
                   </li>
                 ))}
             </ul>
@@ -109,12 +109,13 @@ function NewPlant({ taken, onDone }: { taken: readonly string[]; onDone(): void 
     if (wrong || name.trim() === '') return
     const [kind, from] = like.split(' ')
     const traits = kind === 'plant' ? garden.species[from] : EXAMPLES.find((e) => e.file === from)!.traits
-    change((g) => addPlant(PACK, g, file, name.trim(), traits as JsonObject), `Add ${name.trim()}`)
+    change((g) => addPlant(g, file, name.trim(), traits as JsonObject), `Add ${name.trim()}`)
     open(file)
     onDone()
   }
   return (
     <form
+      data-own-undo
       className="space-y-2 rounded-lg border bg-card p-2.5"
       onSubmit={(e) => {
         e.preventDefault()

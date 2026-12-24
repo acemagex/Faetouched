@@ -69,7 +69,7 @@ export function PlantForm({ name }: { name: string }) {
       <ProblemList tone="note" title="Worth a look" problems={checked.notes.filter(mine).map((p) => ({ ...p, path: [] }))} onGo={() => goTo(nameAt)} />
       <Section title="Name">
         <Field path={nameAt} label="What players read" problems={at(checked.problems, nameAt)} help={`On its seeds and in the garden. Left empty, it is called ${spelled(id)}, from its file's name. Trellis has one name for a plant, none for its stages.`}>
-          {(tied) => <TextInput {...tied} value={typeof typed === 'string' ? typed : undefined} placeholder={spelled(id)} onChange={(v) => change((g) => setName(PACK, g, name, typeof v === 'string' ? v : ''), 'Name', `${toPointer(nameAt)}`)} />}
+          {(tied) => <TextInput {...tied} value={typeof typed === 'string' ? typed : undefined} placeholder={spelled(id)} onChange={(v) => change((g) => setName(g, name, typeof v === 'string' ? v : ''), 'Name', `${toPointer(nameAt)}`)} />}
         </Field>
         <p className="mt-1 font-mono text-[11px] text-muted-foreground">{nameKey(id)}</p>
       </Section>
@@ -273,6 +273,7 @@ function Neighbours({ name }: { name: string }) {
 function Beside({ kind }: { kind: Species }) {
   const { checked, words } = useDesk()
   const { settings, weeds, pests } = checked.data
+  const by = (n: number) => groupMultiplier(settings, n)
   const most = Math.ceil((settings.harvestMax - 1) / settings.harvestStep) + 1
   return (
     <>
@@ -281,7 +282,8 @@ function Beside({ kind }: { kind: Species }) {
         <div>
           <dt>Its own kind helps</dt>
           <dd>
-            Fully grown plants of one kind, joined side by side, are harvested as one: two give {round(groupMultiplier(settings, 2))} times the mana each, three {round(groupMultiplier(settings, 3))} times, and {most} or more {round(settings.harvestMax)} times.
+            Fully grown plants of one kind, joined side by side, are harvested as one
+            {by(2) > 1 ? `: two give ${round(by(2))} times the mana each, three ${round(by(3))} times${most > 3 ? `, and ${most} or more ${round(settings.harvestMax)} times` : ''}` : ', but the garden\'s settings give no more mana for it'}.
           </dd>
         </div>
         <div>

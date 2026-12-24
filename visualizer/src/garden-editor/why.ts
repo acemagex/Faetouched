@@ -30,8 +30,8 @@ export function tiesOn(f: Frame, i: number, words: Words): Tie[] {
 
   const patch = patchOf(f, i)
   const joined = neighbours(f, i).filter((n) => patch.includes(n))
-  if (joined.length > 0) {
-    const by = groupMultiplier(data.settings, patch.length)
+  const by = groupMultiplier(data.settings, patch.length)
+  if (by > 1) {
     for (const n of joined) put(n, 'helps', `The ${me} beside it is harvested with it: all ${patch.length} joined ones ripe give ${times(by)} the mana each.`)
   }
   if (p.enchanted) put(i, 'helps', `It grew from a fairy ring: a harvest counts its ${kind.mana} mana twice.`)
@@ -53,7 +53,9 @@ export function tiesOn(f: Frame, i: number, words: Words): Tie[] {
     if (w) {
       const damage = data.weeds.get(w.type)!.damage
       const d = drain(f, i)
-      put(n, 'hinders', damage === 0 ? `${words.weed(w.type)} beside it takes no water.` : `${words.weed(w.type)} beside it drinks ${damage} more second${damage === 1 ? '' : 's'} of its water every second: a full ${me} lasts ${round(kind.water / d)} s in place of ${kind.water}.`)
+      // more weeds than this one, or a crossbreed, drink too: the time is all of theirs together
+      const all = d === 1 + damage ? '' : 'with everything that drinks here, '
+      put(n, 'hinders', damage === 0 ? `${words.weed(w.type)} beside it takes no water.` : `${words.weed(w.type)} beside it drinks ${damage} more second${damage === 1 ? '' : 's'} of its water every second: ${all}a full ${me} lasts ${round(kind.water / d)} s in place of ${kind.water}.`)
     }
   }
   for (const q of f.pests) {

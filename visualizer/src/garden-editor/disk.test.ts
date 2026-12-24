@@ -1,7 +1,8 @@
 // One save of the plant editor, on a copy of the garden's files: what is written, and what is refused.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import fs, { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,8 +30,8 @@ test('a save writes the files of its comparison, to the letter, and leaves nothi
   const { texts, garden } = copy()
   // plants of the test's own: the pack may well hold the examples
   const [first] = Object.keys(garden.species)
-  let made = addPlant(PACK, garden, 'test_reed', 'Reed of Mine', garden.species[first] as JsonObject)
-  made = addPlant(PACK, made, 'test_crown', 'Test Crown', garden.species[first] as JsonObject)
+  let made = addPlant(garden, 'test_reed', 'Reed of Mine', garden.species[first] as JsonObject)
+  made = addPlant(made, 'test_crown', 'Test Crown', garden.species[first] as JsonObject)
   made = addPair(made, `faetouched:${first}`, 'faetouched:test_reed', 'faetouched:test_crown')
   const changes = written(PACK, texts, made)
   assert.equal(changes.length, 5)
@@ -83,9 +84,51 @@ test('what is no garden, or no change of the garden\'s, is refused whole', () =>
   assert.ok(save(root, PACK, { changes: good }).ok, 'the good change alone is taken')
 })
 
+test('a file that can\'t be read and that the save leaves alone stops nothing; one that can\'t be written brings all back', () => {
+  const { texts, garden } = copy()
+  const [first, second] = Object.keys(garden.species)
+  const tier = Object.keys(texts).find((f) => f.includes('/weed/'))!
+  writeFileSync(join(root, tier), `// a note\n${texts[tier]}`)
+  const at = files()
+  const change = (g: Garden) => written(PACK, at, edited(g, ['species', first, 'water'], 99))
+  assert.ok(save(root, PACK, { changes: change(openGarden(PACK, at).garden) }).ok)
+
+  // the second file's place is taken by a folder that holds something: the first is written already
+  const now = files()
+  const both = written(PACK, now, edited(edited(openGarden(PACK, now).garden, ['species', first, 'water'], 98), ['species', second, 'water'], 98))
+  const last = both.at(-1)!.file
+  const real = { rename: fs.renameSync }
+  fs.renameSync = ((from: string, to: string) => {
+    if (to === join(root, last)) throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' })
+    real.rename(from, to)
+  }) as typeof fs.renameSync
+  syncBuiltinESMExports()
+  try {
+    const saved = save(root, PACK, { changes: both })
+    assert.ok(!saved.ok)
+    assert.ok(saved.error.startsWith(`Nothing was saved: ${last} can't be written; perhaps another program`), saved.error)
+  } finally {
+    fs.renameSync = real.rename
+    syncBuiltinESMExports()
+  }
+  assert.deepEqual(files(), now)
+  assert.ok(!readdirSync(root, { recursive: true, encoding: 'utf8' }).some((f) => f.endsWith('.tmp')))
+})
+
+test('a plant file with a dot or a dash in its name, which the game takes, can be changed too', () => {
+  const { texts, garden } = copy()
+  const [first] = Object.keys(garden.species)
+  const file = speciesFile(PACK, 'dew-cap.old')
+  writeFileSync(join(root, file), texts[speciesFile(PACK, first)])
+  const now = files()
+  const saved = save(root, PACK, { changes: written(PACK, now, edited(openGarden(PACK, now).garden, ['species', 'dew-cap.old', 'water'], 99)) })
+  assert.ok(saved.ok, saved.ok ? '' : saved.error)
+})
+
 test('the tab is given the stand-ins, the schemas and the items; a texture only from the pack\'s own art', () => {
   const l = load(REPO, PACK)
   for (const stage of ['stage_0', 'stage_1', 'bell_2', 'spike_3', 'cap_3', 'buds_2']) assert.ok(l.models[`trellis:trellis/plant/placeholder/${stage}`], stage)
   assert.ok(l.schemas['trellis/schemas/species.schema.json'] && l.items.includes('minecraft:wheat'))
+  assert.ok(!l.items.includes('minecraft:air'), 'air is nothing a plant can leave')
   for (const id of ['minecraft:block/fern', '../../secret:x', '..:x', 'a:../../x', '']) assert.equal(textureFile(REPO, id), null, id)
 })

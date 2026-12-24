@@ -31,11 +31,11 @@ export function makePlants(garden: Garden): Garden {
   // the three examples, with the pair that breeds the third
   let g = addExamples(STARTING, garden)
   // one of the author's own, from another plant, every field typed over
-  g = addPlant(STARTING, g, 'made_in_the_editor', 'Made in the Editor', garden.species.dewcap as { [key: string]: Json })
+  g = addPlant(g, 'made_in_the_editor', 'Made in the Editor', garden.species.dewcap as { [key: string]: Json })
   const typed: [string, Json][] = [['tier', 4], ['difficulty', 7], ['plot', 6], ['water', 42.5], ['growth', 0.05], ['hardiness', 1.25], ['fertility', 33.3], ['mana', 0], ['wilt', 12], ['produce', 'minecraft:wheat']]
   for (const [key, value] of typed) g = edited(g, ['species', 'made_in_the_editor', key], value)
   g = edited(g, ['species', 'made_in_the_editor', 'model'], 'shared/tall_stem')
-  g = setName(STARTING, g, 'made_in_the_editor', 'Something else')
+  g = setName(g, 'made_in_the_editor', 'Something else')
   return addPair(g, id('emberpod'), id('dewcap'), id('made_in_the_editor'))
 }
 

@@ -2,9 +2,9 @@
 // writes minecraft/kubejs/data/faetouched/trellis/ through the dev server (server.ts); nothing is written until the
 // comparison is confirmed. The author's guide: knowledge/guides/garden-editor.md.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { CatchBoundary, useNavigate, useSearch, type ErrorComponentProps } from '@tanstack/react-router'
 import { CircleHelp, RefreshCw, Save } from 'lucide-react'
-import { goTo, IconButton } from '@/components/editor/controls'
+import { goTo, IconButton, placeId } from '@/components/editor/controls'
 import { SaveDialog } from '@/components/editor/compare'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
 import type { Path } from '@/components/editor/pointer'
@@ -66,7 +66,7 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
   const open = useCallback((plant: string | undefined) => void navigate({ search: (prev: GardenSearch) => ({ ...prev, plant }) }), [navigate])
 
   const items = useMemo(() => new Set(loaded.items), [loaded.items])
-  const checked = useMemo(() => check(PACK, loaded.schemas, garden, rest, (i) => items.has(i)), [loaded.schemas, garden, rest, items])
+  const checked = useMemo(() => check(PACK, loaded.schemas, garden, rest, (i) => items.has(i), broken.map((b) => b.file)), [loaded.schemas, garden, rest, items, broken])
   const words = useMemo(() => wordsOf(garden), [garden])
   const { changes, stuck } = useMemo((): { changes: FileChange[]; stuck?: string } => {
     try {
@@ -79,7 +79,8 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
   // to a field of another plant: its form has to be there first
   const [goal, setGoal] = useState<{ path: Path; plant: string | undefined }>()
   const go = (path: Path) => {
-    const plant = plantAt(garden, path, name)
+    // what belongs to no plant is said above the form, whichever is open
+    const plant = path.length === 0 ? name : plantAt(garden, path, name)
     if (plant !== name) open(plant)
     setGoal({ path, plant })
   }
@@ -91,17 +92,11 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
 
   const [comparing, setComparing] = useState(false)
   const unsaved = changes.length > 0
-  useEffect(() => {
-    if (!unsaved) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [unsaved])
-  // undo wherever the cursor is, unless a dialog is open
+  // undo wherever the cursor is, unless a dialog is open or the text there is no part of the garden (the search, a new name)
   useEffect(() => {
     const keys = undoKeys({ undo, redo })
     const onKey = (e: KeyboardEvent) => {
-      if (!document.querySelector('[role="dialog"]')) keys(e as unknown as Parameters<typeof keys>[0])
+      if (!document.querySelector('[role="dialog"]') && !(e.target instanceof Element && e.target.closest('[data-own-undo]'))) keys(e as unknown as Parameters<typeof keys>[0])
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -112,7 +107,9 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
     change: (next, what, key) => set((w) => ({ ...w, garden: next(w.garden) }), what, key),
     changePlot: (next, what, key) => set((w) => ({ ...w, plot: next(w.plot) }), what, key),
   }
-  const elsewhere = checked.problems.filter((p) => plantAt(garden, p.path, name) !== name)
+  const elsewhere = checked.problems.filter((p) => p.path.length === 0 || plantAt(garden, p.path, name) !== name)
+  // a new step, or another plant, is a new try
+  const step = `${name} ${history?.past.length} ${history?.future.length}`
   return (
     <DeskProvider desk={desk}>
       <div className="flex h-full flex-col">
@@ -154,13 +151,21 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
               <ErrorState key={b.file} title={`${b.file} can't be read, and is left as it is`} message={b.message} />
             ))}
             {stuck && <ErrorState title="Not to be saved now" message={stuck} />}
-            {saveError && !comparing && <ErrorState title="The last save" message={saveError.text} />}
-            <ProblemList problems={elsewhere} title={`${plural(elsewhere.length, 'thing')} to put right elsewhere`} onGo={go} />
-            {name ? <PlantForm name={name} /> : <Start />}
+            {saveError && !comparing && <ErrorState title={saveError.title} message={saveError.text} />}
+            {elsewhere.length > 0 && (
+              <div id={placeId([])}>
+                <ProblemList problems={elsewhere} title={`${plural(elsewhere.length, 'thing')} to put right elsewhere`} onGo={go} />
+              </div>
+            )}
+            <CatchBoundary getResetKey={() => step} errorComponent={Broke}>
+              {name ? <PlantForm name={name} /> : <Start />}
+            </CatchBoundary>
           </div>
           <div className="relative min-h-0 border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l">
             <h2 className="mb-2 font-heading text-base font-semibold">Try it on a plot</h2>
-            <PlotView />
+            <CatchBoundary getResetKey={() => step} errorComponent={Broke}>
+              <PlotView />
+            </CatchBoundary>
           </div>
         </div>
       </div>
@@ -194,6 +199,18 @@ function SaveNotes({ garden, saved, notes }: { garden: Garden; saved: Garden; no
       ))}
       <li>Git still has the old files: this save is not committed.</li>
     </ul>
+  )
+}
+
+/** One half of the tab failed: the other, undo and the save are still there. */
+function Broke({ error, reset }: ErrorComponentProps) {
+  return (
+    <div className="space-y-3">
+      <ErrorState title="This part of the tab failed" message={`${error instanceof Error ? error.message : String(error)}. Your changes are kept: undo the last one, or save them.`} />
+      <Button size="sm" variant="outline" onClick={reset}>
+        Try again
+      </Button>
+    </div>
   )
 }
 

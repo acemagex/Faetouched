@@ -44,7 +44,8 @@ export interface Plot {
   /** Where weeds come and spread is chance: another number, other luck. */
   luck: number
 }
-export const LEAST = 2
+/** The least a side may have in the game (BeginCheck.MIN_INTERIOR), and the most that is easily seen here: the game goes to 24. */
+export const LEAST = 4
 export const MOST = 9
 export const EMPTY_PLOT: Plot = {
   width: 5,

@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url'
 import { parseJsonText } from '../components/editor/json-text.ts'
 import { toPointer, type Json, type JsonObject } from '../components/editor/pointer.ts'
 import type { SchemaFiles, SchemaNode } from '../components/editor/schema.ts'
-import { change, startHistory, undo } from '../components/editor/history.ts'
+import { change, redo, startHistory, undo, type History } from '../components/editor/history.ts'
 import { addExamples, EXAMPLES } from './examples.ts'
-import { addPair, addPlant, edited, fileNameFrom, fileNameProblem, filesOf, openGarden, pairsOf, PACK, rebased, removePairs, removePlant, setName, shownName, speciesFile, written, type Garden } from './garden.ts'
+import { addPair, addPlant, edited, fileNameFrom, fileNameProblem, filesOf, openGarden, pairsOf, PACK, rebased, rebasedHistory, removePairs, removePlant, setName, shownName, speciesFile, written, type Garden } from './garden.ts'
 import { MADE, madeFile, STARTING, textsOf } from './made.ts'
 import { check } from './problems.ts'
 import { read } from './readers.ts'
@@ -39,7 +39,7 @@ test('the pack\'s own garden opens whole, has nothing wrong, and is not touched 
 
 test('a new plant is one file, its pair a line, its name a language line, its ID on the headless list, and nothing else', () => {
   const pairs = Object.keys(pack.garden.pairs)[0]
-  let g = addPlant(PACK, pack.garden, 'test_bloom', 'Tést Bloom!', pack.garden.species[first] as JsonObject)
+  let g = addPlant(pack.garden, 'test_bloom', 'Tést Bloom!', pack.garden.species[first] as JsonObject)
   g = addPair(g, id(first), id('test_bloom'), id(second))
   assert.deepEqual(said(g).filter((l) => !l.includes('already give')), [])
   const out = written(PACK, texts, g)
@@ -59,13 +59,21 @@ test('a new plant is one file, its pair a line, its name a language line, its ID
 })
 
 test('a name that is only the file\'s name spelled out needs no language line; another gets one, and an emptied one loses it', () => {
-  const g = addPlant(PACK, pack.garden, 'test_bloom', 'Test Bloom', pack.garden.species[first] as JsonObject)
+  const g = addPlant(pack.garden, 'test_bloom', 'Test Bloom', pack.garden.species[first] as JsonObject)
   assert.equal(shownName(PACK, g, 'test_bloom'), 'Test Bloom')
   assert.ok(!written(PACK, texts, g).some((c) => c.file === PACK.lang))
-  const named = setName(PACK, pack.garden, first, 'Another Name')
+  const named = setName(pack.garden, first, 'Another Name')
   assert.equal(shownName(PACK, named, first), 'Another Name')
   assert.deepEqual(written(PACK, texts, named).map((c) => c.file), [PACK.lang])
-  assert.deepEqual(setName(PACK, named, first, '').names, pack.garden.names)
+  assert.deepEqual(setName(named, first, '').names, pack.garden.names)
+  // the field holds what is typed, on the way through the plant's own name too
+  const own = shownName(PACK, pack.garden, first)
+  assert.equal(setName(pack.garden, first, own).names[first], own)
+  assert.deepEqual(written(PACK, texts, setName(pack.garden, first, own)), [])
+  // a line that stands in the file with a space at its end is no change
+  const spaced = { ...texts, [PACK.lang!]: JSON.stringify({ [`trellis.species.${PACK.ns}.${first}`]: 'Dew ' }) }
+  assert.deepEqual(written(PACK, spaced, openGarden(PACK, spaced).garden), [])
+  assert.match(fileNameProblem(pack.garden, 'nul')!, /Windows/)
   assert.equal(fileNameFrom(' Crème  brûlée 2! '), 'creme_brulee_2')
   assert.match(fileNameProblem(pack.garden, first)!, /already/)
   assert.match(fileNameProblem(pack.garden, 'Two Words')!, /small letters/)
@@ -73,13 +81,36 @@ test('a name that is only the file\'s name spelled out needs no language line; a
 })
 
 test('a plant taken out takes its file, its pairs and its lines with it', () => {
-  const g = addPair(addPlant(PACK, pack.garden, 'test_bloom', 'Bloom', pack.garden.species[first] as JsonObject), id(first), id('test_bloom'), id(second))
+  const g = addPair(addPlant(pack.garden, 'test_bloom', 'Bloom', pack.garden.species[first] as JsonObject), id(first), id('test_bloom'), id(second))
   assert.deepEqual(removePlant(PACK, g, 'test_bloom'), pack.garden)
   const p = pairsOf(pack.garden)[0]
   const gone = p.child.slice(PACK.ns.length + 1)
   const out = written(PACK, texts, removePlant(PACK, pack.garden, gone))
   assert.deepEqual(out.find((c) => c.file === speciesFile(PACK, gone))?.after, null)
   for (const c of out) if (c.after !== null) assert.ok(!c.after.includes(`"${p.child}"`) || c.after.includes(`as ${p.child}`), `${c.file} still names ${p.child}`)
+})
+
+test('a plant that shares its name with a weed leaves the weed its line in the list of IDs', () => {
+  const weed = Object.keys(pack.rest.weeds)[0].slice(PACK.ns.length + 1)
+  const g = addPlant(pack.garden, weed, 'Twin', pack.garden.species[first] as JsonObject)
+  const saved = { ...texts, ...Object.fromEntries(written(PACK, texts, g).map((c) => [c.file, c.after!])) }
+  const out = written(PACK, saved, removePlant(PACK, openGarden(PACK, saved).garden, weed))
+  assert.deepEqual(out.map((c) => c.file).sort(), [PACK.lang, speciesFile(PACK, weed)].sort())
+})
+
+test('what stands in the way in a file the editor does not write is told with that file', () => {
+  const [tier, value] = Object.entries(pack.rest.tiers)[0]
+  const rest = { ...pack.rest, tiers: { ...pack.rest.tiers, [tier]: { ...(value as JsonObject), strange: 1 } } }
+  const { problems } = check(PACK, schemas, pack.garden, rest, (i) => items.has(i))
+  assert.equal(problems.length, 1)
+  assert.deepEqual(problems[0].path, [])
+  assert.match(problems[0].message, new RegExp(`trellis/tier/${tier.split(':')[1]}\\.json: .*strange.*by hand`))
+  // and a pair whose plant can't be read says so, where "no such plant" would be untrue
+  const p = pairsOf(pack.garden)[0]
+  const name = p.child.split(':')[1]
+  const open = openGarden(PACK, { ...texts, [speciesFile(PACK, name)]: '// a note\n{}' })
+  const lines = check(PACK, schemas, open.garden, open.rest, (i) => items.has(i), open.broken.map((b) => b.file)).problems
+  assert.ok(lines.length > 0 && lines.every((l) => /can't be read/.test(l.message)))
 })
 
 test('mistakes are told at their field, in plain words', () => {
@@ -127,10 +158,10 @@ test('what the mod only warns of is a note, and stops nothing', () => {
   assert.deepEqual(problems, [])
   assert.ok(notes.some((n) => n.rule === 'tier' && /below a parent/.test(n.message)))
   assert.equal(notes.filter((n) => n.rule === 'example').length, EXAMPLES.length)
-  const twins = checked(setName(PACK, pack.garden, first, shownName(PACK, pack.garden, second))).notes
+  const twins = checked(setName(pack.garden, first, shownName(PACK, pack.garden, second))).notes
   assert.equal(twins.filter((n) => n.rule === 'twin').length, 2)
   const alone = checked(removePairs(pack.garden, () => true))
-  assert.ok(alone.notes.some((n) => /can't be won/.test(n.message)))
+  assert.ok(alone.notes.some((n) => /can't be won.*whose two parents are/.test(n.message)))
 })
 
 test('the editor finds nothing wrong exactly where the mod\'s load refuses nothing', () => {
@@ -165,12 +196,12 @@ test('undo goes back over a change, and a save after it writes nothing', () => {
 
 test('files that changed on disk meanwhile keep what is new in them, under the author\'s own changes', () => {
   let mine = edited(pack.garden, ['species', first, 'water'], 99)
-  mine = addPlant(PACK, mine, 'test_bloom', 'Tést', pack.garden.species[first] as JsonObject)
+  mine = addPlant(mine, 'test_bloom', 'Tést', pack.garden.species[first] as JsonObject)
   mine = addPair(mine, id(first), id('test_bloom'), id(second))
   const p = pairsOf(pack.garden)[0]
   mine = removePairs(mine, (q) => q.child === p.child && q.parents.join() === p.parents.join())
   let disk = edited(pack.garden, ['species', first, 'mana'], 77)
-  disk = addPlant(PACK, disk, 'theirs', 'Theirs', pack.garden.species[first] as JsonObject)
+  disk = addPlant(disk, 'theirs', 'Theirs', pack.garden.species[first] as JsonObject)
   disk = addPair(disk, id(second), id('theirs'), id(first))
   const out = rebased(pack.garden, mine, disk)
   assert.equal((out.species[first] as JsonObject).water, 99)
@@ -180,6 +211,27 @@ test('files that changed on disk meanwhile keep what is new in them, under the a
   const has = (a: string, b: string) => pairsOf(out).some((q) => q.parents.join() === [a, b].join())
   assert.ok(has(id(first), id('test_bloom')) && has(id(second), id('theirs')) && !has(...p.parents))
   assert.deepEqual(rebased(pack.garden, pack.garden, disk), disk)
+})
+
+test('a name given to a plant that is gone from the files goes with it', () => {
+  const mine = setName(pack.garden, first, 'Mine')
+  const out = rebased(pack.garden, mine, removePlant(PACK, pack.garden, first))
+  assert.ok(!(first in out.species) && !(first in out.names))
+})
+
+test('undo past newer files takes back the author\'s own changes, and never what is new in the files', () => {
+  const step = (h: History<{ garden: Garden }>, g: Garden, what: string) => change(h, { garden: g }, what)
+  let h = startHistory({ garden: pack.garden })
+  h = step(h, edited(h.now.garden, ['species', first, 'water'], 98), 'Water')
+  h = step(h, edited(h.now.garden, ['species', first, 'growth'], 97), 'Growth')
+  h = undo(h)
+  const file = speciesFile(PACK, second)
+  const newer = { ...texts, [file]: JSON.stringify({ ...(pack.garden.species[second] as JsonObject), mana: 77 }) }
+  h = rebasedHistory(h, pack.garden, openGarden(PACK, newer).garden)
+  assert.deepEqual(written(PACK, newer, h.now.garden).map((c) => c.file), [speciesFile(PACK, first)])
+  const on = redo(h).now.garden.species
+  assert.deepEqual([(on[first] as JsonObject).water, (on[first] as JsonObject).growth, (on[second] as JsonObject).mana], [98, 97, 77])
+  assert.deepEqual(written(PACK, newer, undo(h).now.garden), [])
 })
 
 test('a file that is no JSON is named, and the rest opens', () => {
@@ -250,6 +302,10 @@ test('weeds and pests hinder, with the numbers the rules give', () => {
   assert.match(ties[0].text, /strangleroot .* 3 more seconds .* lasts 20 s in place of 80/)
   assert.match(ties[1].text, /nibbler eats it: 15% gone, 27\.1 s left\. A whole meal takes 32 s/)
   assert.deepEqual(run.events.map((e) => [e.second, e.kind]), [[5, 'pest'], [20, 'dry'], [37, 'eaten']])
+  // two weeds at one plant: each its own share, and the time is said to be of both
+  const two = runPlot(data, plot({ '1,1': { plant: { id: t('dewcap'), bred: 0 } }, '2,1': { weed: t('strangleroot') }, '0,1': { weed: t('creepvine') } }, { care: care({ water: 'never' }) }), words)
+  const said = allTies(two.frames[0], words).map((x) => x.text)
+  assert.ok(said.length === 2 && said.every((x) => /with everything that drinks here, a full dewcap lasts 10 s in place of 50/.test(x)), said.join('\n'))
   // cut away, it is gone; the thornrush across the corner never mattered
   const cut = runPlot(data, { ...p, care: care({ water: 'never', weeds: true }) }, words)
   assert.equal(cut.events.filter((e) => e.kind === 'cut').length, 2)

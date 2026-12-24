@@ -36,6 +36,8 @@ Undo still goes back after a save; save again to write that. In a running game, 
 - **Neighbours:** Trellis's plants have no likes or dislikes. A neighbour matters because the two can breed, because it is the same kind (harvested together, they give more), because it is a weed that drinks along, or because a pest eats. Only the breeding pairs are yours to set here.
 - **What a harvest leaves:** mana in the garden; afterwards, by hand, seeds and one item if you name one.
 
+Files that changed on disk meanwhile are never written over: the save says so, and **Read the files again** puts your changes on top of the new ones. Only changes to a plant whose file is gone are lost with it.
+
 Take a plant out only before anyone plays: its seeds in a world stop working, and a running garden that holds it does not go on.
 
 ## The Plot

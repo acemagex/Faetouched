@@ -1,6 +1,6 @@
 // The plot: plants set on tiles, a slider through the garden's time, who helps or hinders whom, and the harvest. All of it
 // is a run of the garden's own rules (plot.ts, rules.ts) that starts again at each change; the slider picks a second of it.
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Bug, CircleDashed, Droplet, Droplets, Eraser, Flag, Heart, Minus, MousePointer2, Pause, Play, Plus, Scissors, SkipForward, Sparkles, Sprout, Wheat, type LucideIcon } from 'lucide-react'
 import { CONTROL, IconButton } from '@/components/editor/controls'
 import { Button } from '@/components/ui/button'
@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { LookPicture, lookOf, lookOfWeed, useDesk } from './desk'
 import { idOf, nameOf, PACK } from './garden'
-import { boardIndex, harvestAt, LEAST, MOST, round, runPlot, shownMana, startPlot, tileKey, type EventKind, type Frame, type Harvest, type Plot, type Run, type Tile } from './plot'
+import { boardIndex, harvestAt, LEAST, MOST, round, runPlot, shownMana, startPlot, tierOf, tileKey, type EventKind, type Frame, type Harvest, type Plot, type Run, type Tile } from './plot'
 import { CAN, drain, ripe, stageOf, TPS, type Cell } from './rules'
 import { allTies, tiesOn, type Tie, type Tone } from './why'
 
@@ -67,7 +67,8 @@ export function PlotView() {
     if (brush === 'pest' && pest && tile.plant) put({ ...tile, pest: { type: pest, at: Math.max(1, now) } }, `Pest ${words.pest(pest)}`)
     if (brush === 'clear') put({}, 'Clear a tile')
   }
-  const tile = at && at.x < plot.width && at.z < plot.depth && frame.width === plot.width + 2 ? boardIndex(plot, at.x, at.z) : null
+  // of the plot that was played: after a change of its size, that is for a moment still the one before
+  const tile = at && at.x < later.plot.width && at.z < later.plot.depth ? boardIndex(later.plot, at.x, at.z) : null
 
   const brushes: { id: Brush; icon: LucideIcon; label: string; about: string }[] = [
     { id: 'look', icon: MousePointer2, label: 'Look', about: 'Click a tile to see what acts on it' },
@@ -248,7 +249,7 @@ function useTileWords(frame: Frame, i: number): { title: string; lines: string[]
     const kind = data.species.get(p.species)!
     const stage = stageOf(data, p)
     const stands = p.poll ? 'crossbreeding' : p.dry ? 'dry' : stage === 3 ? 'fully grown' : `${percent(p.prog / ripe(data, p.species))}% grown`
-    lines.push(p.dry ? `Dry for ${round(p.dryTicks / TPS)} of ${round(kind.wilt)} s.` : p.magical && stage === 3 ? 'Bred here and fully grown.' : `Water for ${round(p.water / TPS / drain(frame, i))} s more.`)
+    lines.push(p.dry ? `Dry for ${round(p.dryTicks / TPS)} of ${round(kind.wilt)} s.` : `Water for ${round(p.water / TPS / drain(frame, i))} s more.`)
     if (p.magical) lines.push(`From a seed bred in this garden, round ${p.round}.`)
     if (p.defended) lines.push('Defended: it can be neither harvested nor crossbred until it is grown.')
     return { title: `${words.plant(p.species)}, stage ${stage + 1} of 4, ${stands}`, lines }
@@ -285,7 +286,7 @@ function TileButton({ frame, cell, x, z, selected, onUse }: { frame: Frame; cell
       {p && kind && (
         <span className="absolute inset-x-1 bottom-1 space-y-0.5" aria-hidden>
           {pest && <Bar share={1 - pest.meal} className="bg-destructive" />}
-          {!p.dry && !(p.magical && stageOf(frame.data, p) === 3) && <Bar share={p.water / (kind.water * TPS)} className="bg-fluid" />}
+          {!p.dry && <Bar share={p.water / (kind.water * TPS)} className="bg-fluid" />}
         </span>
       )}
       <span className="absolute top-0.5 right-0.5 flex flex-col items-end gap-0.5 [&_svg]:size-3.5" aria-hidden>
@@ -467,27 +468,50 @@ function Events({ run, now: second, onGo }: { run: Run; now: number; onGo(e: Run
 
 // ---- how it is tended ------------------------------------------------------------------------------------------------------
 
+/** A number of the plot. What is typed stays as typed, and counts as soon as it is one the plot can have. */
+function PlotNumber({ label, value, from, to, auto, whole, onSet }: { label: string; value: number | null; from: number; to: number; auto: number | null; whole: boolean; onSet(v: number | null): void }) {
+  const id = useId()
+  const [draft, setDraft] = useState<{ text: string; of: number | null } | null>(null)
+  // undone meanwhile: what was typed is gone too
+  const typed = draft && draft.of === value ? draft.text : null
+  const fits = (n: number) => Number.isFinite(n) && n >= from && n <= to && (!whole || Number.isInteger(n))
+  const wrong = typed !== null && (typed.trim() === '' ? auto === null : !fits(Number(typed)))
+  const says = `From ${from} to ${to}${auto === null ? '' : '; empty for the garden\'s own'}`
+  return (
+    <div className="flex items-center justify-between gap-2" title={says}>
+      <div>
+        <label htmlFor={id}>{label}</label>
+        {wrong && <p id={`${id}-wrong`} role="alert" className="text-xs text-destructive">{says}.</p>}
+      </div>
+      <input
+        id={id}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        aria-invalid={wrong || undefined}
+        aria-describedby={wrong ? `${id}-wrong` : undefined}
+        className={cn(CONTROL, 'h-7 w-20 text-right text-xs tabular-nums')}
+        value={typed ?? value ?? ''}
+        placeholder={auto === null ? undefined : String(auto)}
+        onBlur={() => setDraft(null)}
+        onChange={(e) => {
+          const text = e.target.value
+          const n = text.trim() === '' ? null : Number(text)
+          const counts = n === null ? auto !== null : fits(n)
+          setDraft({ text, of: counts ? n : value })
+          if (counts && n !== value) onSet(n)
+        }}
+      />
+    </div>
+  )
+}
+
 function Tending({ plot, run, onSet, onStart }: { plot: Plot; run: Run; onSet(next: Partial<Plot>, what: string, key?: string): void; onStart(): void }) {
   const { checked } = useDesk()
   const { care } = plot
   const tiers = [...checked.data.tiers.keys()]
-  const number = (label: string, value: number | null, from: number, to: number, auto: number | null, set: (v: number | null) => Partial<Plot>, step = 1) => (
-    <label className="flex items-center justify-between gap-2">
-      {label}
-      <input
-        type="number"
-        min={from}
-        max={to}
-        step={step}
-        className={cn(CONTROL, 'h-7 w-20 text-right text-xs tabular-nums')}
-        value={value ?? ''}
-        placeholder={auto === null ? undefined : String(auto)}
-        onChange={(e) => {
-          const v = e.target.value === '' ? null : Number(e.target.value)
-          if (v === null ? auto !== null : Number.isFinite(v)) onSet(set(v === null ? null : Math.min(to, Math.max(from, v))), label, `plot ${label}`)
-        }}
-      />
-    </label>
+  const number = (label: string, value: number | null, from: number, to: number, auto: number | null, set: (v: number | null) => Partial<Plot>, whole = true) => (
+    <PlotNumber key={label} {...{ label, value, from, to, auto, whole }} onSet={(v) => onSet(set(v), label, `plot ${label}`)} />
   )
   const yesNo = (label: string, value: boolean, set: (v: boolean) => Partial<Plot>) => (
     <label className="flex items-center justify-between gap-2">
@@ -511,13 +535,13 @@ function Tending({ plot, run, onSet, onStart }: { plot: Plot; run: Run; onSet(ne
         {yesNo('Ripe plants are harvested', care.harvest, (harvest) => ({ care: { ...care, harvest } }))}
         {yesNo('Weeds are cut', care.weeds, (weeds) => ({ care: { ...care, weeds } }))}
         {yesNo('New weeds come', plot.weedsCome, (weedsCome) => ({ weedsCome }))}
-        {number('Luck (another number, other weeds)', plot.luck, 1, 9999, null, (v) => ({ luck: Math.round(v!) }))}
-        {number('Tiles across', plot.width, LEAST, MOST, null, (v) => ({ width: Math.round(v!) }))}
-        {number('Tiles down', plot.depth, LEAST, MOST, null, (v) => ({ depth: Math.round(v!) }))}
+        {number('Luck (another number, other weeds)', plot.luck, 1, 9999, null, (v) => ({ luck: v! }))}
+        {number('Tiles across', plot.width, LEAST, MOST, null, (v) => ({ width: v! }))}
+        {number('Tiles down', plot.depth, LEAST, MOST, null, (v) => ({ depth: v! }))}
         <label className="flex items-center justify-between gap-2">
           Tier of the garden
           <select className={SELECT} value={plot.tier ?? ''} onChange={(e) => onSet({ tier: e.target.value === '' ? null : Number(e.target.value) }, 'Tier of the garden')}>
-            <option value="">its plants' ({run.tier.tier})</option>
+            <option value="">its plants' ({tierOf(checked.data, { ...plot, tier: null })})</option>
             {tiers.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -526,7 +550,7 @@ function Tending({ plot, run, onSet, onStart }: { plot: Plot; run: Run; onSet(ne
           </select>
         </label>
         {number('Mana at the start', plot.mana, 0, 9999, checked.data.settings.startMana, (mana) => ({ mana }))}
-        {number('Minutes', plot.minutes, 1, 60, round(run.tier.timer / 60), (minutes) => ({ minutes }), 0.5)}
+        {number('Minutes', plot.minutes, 1, 60, round(run.tier.timer / 60), (minutes) => ({ minutes }), false)}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
         A garden of tier {run.tier.tier} is won by a plant bred through {run.tier.rounds} round{run.tier.rounds === 1 ? '' : 's'}; the plants here can breed through {run.reach}. Every rule and number is Trellis's own. The preview's part is only who tends the plants, and when a pest comes: in the game pests walk to a plant, here they reach it when you say.

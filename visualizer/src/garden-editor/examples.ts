@@ -36,7 +36,7 @@ export const isExample = (file: string) => EXAMPLES.some((e) => e.file === file)
 /** All three, and the pair that breeds the third; those already there stay as they are. */
 export function addExamples(place: Place, garden: Garden): Garden {
   let out = garden
-  for (const e of EXAMPLES) if (!(e.file in out.species)) out = addPlant(place, out, e.file, e.name, e.traits)
+  for (const e of EXAMPLES) if (!(e.file in out.species)) out = addPlant(out, e.file, e.name, e.traits)
   if (out === garden) return garden
   const [a, b, child] = EXAMPLES.map((e) => idOf(place, e.file))
   return addPair(out, a, b, child)

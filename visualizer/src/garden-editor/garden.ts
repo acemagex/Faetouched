@@ -5,6 +5,7 @@
 // Plain TypeScript with nothing from npm: garden.test.ts runs it as it is.
 import { diffValues } from '../components/editor/diff.ts'
 import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
+import type { History } from '../components/editor/history.ts'
 import { insertKey, isObject, sameJson, setAt, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
 import { nameKey, spelled } from './looks.ts'
 import type { Files } from './readers.ts'
@@ -163,21 +164,22 @@ export const fileNameFrom = (name: string) =>
 export function fileNameProblem(garden: Garden, name: string): string | null {
   if (name === '') return 'Needs a file name of small letters and digits.'
   if (!/^[a-z0-9_]{1,64}$/.test(name)) return 'Only small letters, digits and _, at most 64.'
+  if (/^(con|prn|aux|nul|com\d|lpt\d)$/.test(name)) return 'Windows keeps this name for itself: no file can have it.'
   if (name in garden.species) return 'There is a plant with this file name already.'
   return null
 }
 
-/** A new plant with the traits of `like`, art of its own, and a language line where its name is not its ID spelled out. */
-export function addPlant(place: Place, garden: Garden, file: string, name: string, like: JsonObject): Garden {
+/** A new plant with the traits of `like`, art of its own, and a name. */
+export function addPlant(garden: Garden, file: string, name: string, like: JsonObject): Garden {
   const made: JsonObject = { ...like, model: file }
   const sorted = Object.fromEntries([...SPECIES_KEYS.filter((k) => k in made), ...Object.keys(made).filter((k) => !(SPECIES_KEYS as readonly string[]).includes(k))].map((k) => [k, made[k]]))
-  return setName(place, { ...garden, species: { ...garden.species, [file]: sorted } }, file, name)
+  return setName({ ...garden, species: { ...garden.species, [file]: sorted } }, file, name)
 }
 
-/** A name that is only the ID spelled out needs no line: the game says it anyway. */
-export function setName(place: Place, garden: Garden, file: string, name: string): Garden {
+/** The name as it is typed, letter by letter; what its line in the file becomes is `written`'s. */
+export function setName(garden: Garden, file: string, name: string): Garden {
   const { [file]: _, ...others } = garden.names
-  return { ...garden, names: name.trim() === '' || name === spelled(idOf(place, file)) ? others : { ...others, [file]: name } }
+  return { ...garden, names: name === '' ? others : { ...others, [file]: name } }
 }
 
 /** Takes a plant out, with its name and every pair it is in. */
@@ -226,13 +228,15 @@ export function written(place: Place, texts: Texts, garden: Garden): FileChange[
   if (place.lang) {
     const file = place.lang
     let lines = texts[file] === undefined ? {} : (parseJsonText(texts[file]) as JsonObject)
-    const plants = namesOfBoth(was.names, garden.names)
+    const plants = namesOfBoth(was.names, garden.names).filter((n) => garden.names[n] !== was.names[n])
     for (const n of plants) {
       const key = nameKey(idOf(place, n))
-      const name = garden.names[n]
-      if (typeof name !== 'string') lines = without(lines, key)
-      else if (key in lines) lines = { ...lines, [key]: name.trim() }
-      else lines = afterLast(lines, 'trellis.species.', key, name.trim())
+      const typed = garden.names[n]
+      const name = typeof typed === 'string' && n in garden.species ? typed.trim() : ''
+      // a name that is only the ID spelled out needs no line: the game says it anyway
+      if (name === '' || name === spelled(idOf(place, n))) lines = without(lines, key)
+      else if (key in lines) lines = { ...lines, [key]: name }
+      else lines = afterLast(lines, 'trellis.species.', key, name)
     }
     if (plants.length > 0) put(file, lines)
   }
@@ -242,7 +246,9 @@ export function written(place: Place, texts: Texts, garden: Garden): FileChange[
     for (const n of namesOfBoth(was.species, garden.species)) {
       const id = idOf(place, n)
       if (n in garden.species && !(n in was.species) && !(id in ids)) ids = insertKey(ids, id, `a garden plant, as ${KNOWN_AS}`, [...Object.keys(ids), id].sort())
-      if (!(n in garden.species) && n in was.species && id !== KNOWN_AS) ids = without(ids, id)
+      // a weed or a pest of the same name still needs the line
+      const other = [REST.weeds, REST.pests].some((kind) => texts[`${place.data}${kind}/${n}.json`] !== undefined)
+      if (!(n in garden.species) && n in was.species && id !== KNOWN_AS && !other) ids = without(ids, id)
     }
     put(place.known, { ...list, ignoreIds: ids })
   }
@@ -271,6 +277,8 @@ export function rebased(was: Garden, mine: Garden, now: Garden): Garden {
       if (c.path.length > 1 && !(c.path[0] in out[kind])) continue
       out = { ...out, [kind]: setAt(out[kind], c.path, c.after, SPECIES_KEYS) as JsonObject }
     }
+  // and so is the name of one
+  out = { ...out, names: Object.fromEntries(Object.entries(out.names).filter(([n]) => n in out.species)) }
   const key = (p: PairAt) => [[...p.parents].sort().join(' '), p.child].join(' ')
   const keys = (g: Garden) => new Set(pairsOf(g).map(key))
   const [before, after] = [keys(was), keys(mine)]
@@ -278,4 +286,15 @@ export function rebased(was: Garden, mine: Garden, now: Garden): Garden {
   const there = keys(out)
   for (const p of pairsOf(mine)) if (!before.has(key(p)) && !there.has(key(p))) out = addPair(out, ...p.parents, p.child)
   return out
+}
+
+/**
+ * The same for every step of the history. Undo then takes back the author's own changes and nothing else: a step that kept
+ * the old files' state would put what is new in them back to what it was.
+ */
+export function rebasedHistory<W extends { garden: Garden }>(h: History<W>, was: Garden, now: Garden): History<W> {
+  if (sameJson(was, now)) return h
+  const onto = (w: W): W => ({ ...w, garden: rebased(was, w.garden, now) })
+  const step = (s: { value: W; what: string }) => ({ ...s, value: onto(s.value) })
+  return { ...h, past: h.past.map(step), now: onto(h.now), future: h.future.map(step), group: null }
 }

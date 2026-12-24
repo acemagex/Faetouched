@@ -48,7 +48,8 @@ export const readItems = (root: string): string[] =>
   existsSync(join(root, ITEMS))
     ? text(root, ITEMS)
         .split(/\r?\n/)
-        .filter((l) => l.includes(':'))
+        // air is in the dump, and to Trellis no item (TrellisData.isItem)
+        .filter((l) => l.includes(':') && l !== 'minecraft:air')
     : []
 
 /** `faetouched:trellis/plant/dewcap_0` and its JSON, from every namespace of an assets folder; one that is no JSON is no model. */
@@ -73,11 +74,12 @@ export const load = (root: string, place: Place): Loaded => ({
   items: readItems(root),
 })
 
-/** A garden file the editor may write: a plant's or a pairs file, of a plain name; the two lists only where they are. */
+/** A garden file the editor may write: a plant's or a pairs file, of a name the game can load; the two lists only where they are. */
 function mayWrite(place: Place, file: string): boolean {
   if (file === place.lang || file === place.known) return true
   const inside = file.startsWith(place.data) ? file.slice(place.data.length) : ''
-  return /^(species|pairs)\/[a-z0-9_]+(\/[a-z0-9_]+)*\.json$/.test(inside)
+  // no part begins with a dot, so none leads out of the folder
+  return /^(species|pairs)(\/[a-z0-9_-][a-z0-9_.-]*)+\.json$/.test(inside)
 }
 
 const isChange = (v: unknown): v is FileChange => isObject(v) && typeof v.file === 'string' && [v.before, v.after].every((t) => t === null || typeof t === 'string')
@@ -102,7 +104,9 @@ export function save(root: string, place: Place, sent: unknown): Saved {
     else next[c.file] = c.after
   }
   const opened = openGarden(place, next)
-  if (opened.broken.length > 0) return no(`Nothing was saved: ${opened.broken[0].file} would be no JSON (${opened.broken[0].message}).`)
+  // a file that can't be read already, and that this save leaves alone, is no reason to refuse it
+  const bad = opened.broken.find((b) => changes.some((c) => c.file === b.file))
+  if (bad) return no(`Nothing was saved: ${bad.file} would be no JSON (${bad.message}).`)
   const again = written(place, texts, opened.garden)
   const other = changes.find((c) => {
     const a = again.find((x) => x.file === c.file)
@@ -110,15 +114,17 @@ export function save(root: string, place: Place, sent: unknown): Saved {
   })
   if (other || again.length !== changes.length) return no(`Nothing was saved: ${(other ?? again.find((a) => !changes.some((c) => c.file === a.file)))!.file} would change in a way that is not the garden's.`)
   const items = new Set(readItems(root))
-  const { problems } = check(place, readSchemas(root), opened.garden, opened.rest, (i) => items.has(i))
+  const { problems } = check(place, readSchemas(root), opened.garden, opened.rest, (i) => items.has(i), opened.broken.map((b) => b.file))
   if (problems.length > 0) return no(`Nothing was saved: ${problems[0].path.join(' / ')}: ${problems[0].message}`)
 
   // every new text first beside its file, then all in place; whatever fails, what was there comes back
   const laid: { from: string; to: string }[] = []
+  let at = ''
   const done: FileChange[] = []
   try {
     for (const c of changes) {
       if (c.after === null) continue
+      at = c.file
       const to = join(root, c.file)
       const from = `${to}.${process.pid}.${++temp}.tmp`
       mkdirSync(dirname(to), { recursive: true })
@@ -126,21 +132,37 @@ export function save(root: string, place: Place, sent: unknown): Saved {
       writeFileSync(from, c.after)
     }
     for (const c of changes) {
+      at = c.file
       const to = join(root, c.file)
-      done.push(c)
       if (c.after === null) rmSync(to)
       else renameSync(laid.find((l) => l.to === to)!.from, to)
+      done.push(c)
     }
   } catch (e) {
-    for (const c of done) {
-      if (c.before === null) rmSync(join(root, c.file), { force: true })
-      else writeFileSync(join(root, c.file), c.before)
-    }
-    return no(`Nothing was saved: ${e instanceof Error ? e.message : String(e)}`)
+    const stuck = done.filter((c) => !putBack(root, c)).map((c) => c.file)
+    const why = `${at} can't be written; perhaps another program holds it open (${e instanceof Error ? e.message : String(e)}).`
+    return no(stuck.length === 0 ? `Nothing was saved: ${why}` : `The save stopped half way: ${why} These files already have their new text and could not be put back: ${stuck.join(', ')}. Git has them as they were committed.`)
   } finally {
-    for (const l of laid) rmSync(l.from, { force: true })
+    for (const l of laid) {
+      try {
+        rmSync(l.from, { force: true })
+      } catch {
+        // left behind beside the file: the game reads only names that end in .json
+      }
+    }
   }
   return { ok: true, texts: readTexts(root, place) }
+}
+
+/** One file as it was before the save; false where that fails too. */
+function putBack(root: string, c: FileChange): boolean {
+  try {
+    if (c.before === null) rmSync(join(root, c.file), { force: true })
+    else writeFileSync(join(root, c.file), c.before)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** The pack's own texture of a model (`faetouched:block/dewcap`), or null: Minecraft's are not in the repository. */
