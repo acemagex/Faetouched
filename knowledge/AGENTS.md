@@ -21,7 +21,7 @@ node tools/doc-health.js               # Wiki lint report (oversized docs, stale
 | `world/` | Worldgen, dimensions, structures, creatures, boss guardians, folklore | Living v2 (`covers:` drift-bound) | ≤ 12 KB (cap 16 KB) |
 | `decisions/` | Active Architectural Decision Records (**why**) | **Immutable** (superseded ADRs move to `archive/decisions/`) | 1–5 KB (cap 6.5 KB) |
 | `lessons/` | Categorized core & path-scoped agent traps (source of `.agents/rules/` + `.claude/rules/`) | Living v2 (`tools/agents-rules.js`) | ≤ 12 KB (cap 16 KB) |
-| `technical/` | Scripting APIs (`scripting/`), Multiblocked2 (`mbd2/`), suite pack bridges (`suite-bridges/`), and 51 curated third-party mods (`mods/<group>/`) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 2–12 KB |
+| `technical/` | Scripting APIs (`scripting/`), Multiblocked2 (`mbd2/`), suite pack bridges (`suite-bridges/`), and curated third-party mods (`mods/<group>/`) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 2–12 KB |
 | `generated/` | Auto-generated manifests (`mod-catalog.md`, `testpack-drop-lists.md`) written by `gen-docs-index.js` / `testpack-list.ps1` | Generated (`kind: generated`) | Generated |
 | `guides/` | Contributor & workflow how-to guides (git/PRs, testing, Blockbench, Cascadeur, NPCs, Structure Dev, Visualizer, refreshes, jars) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 3–12 KB |
 | `maintainer/` | Maintainer-local multi-agent tooling, agents and models, delegation, job board, mod scout (portable, excluded from Pages) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB) | 3–12 KB |

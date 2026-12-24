@@ -3,7 +3,7 @@ title: Textiles (Fibre to Magical Cloth)
 summary: Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - prototypes/textiles/plan.md
 depends_on:
@@ -71,7 +71,7 @@ Variety lives in Qualia/item data rather than thousands of registry IDs:
 Reconciles the pre-Suite `prototypes/textiles/plan.md` (2026-11-29) with settled Systems Suite decisions (2026-11-30+):
 
 - **Qualia (`0.9.1`, built):** Replaces `minecraft:custom_data` hacks for grade/quality storage, tooltips, Jade, EMI display, and MBD2 carry rules.
-- **Hand and Hearth (Phase 3b, Tailor is first client):** Owns real-shape 8-layer blocks, sealed/settled retting vats, 16-slot moon-moth bamboo frames with visible silkworms/cocoons, underwater clam hosts, and the hand spinning wheel — eliminating KubeJS `noCollision` / no-BER workarounds.
+- **Hand and Hearth (Phase 3b, Tailor is first client):** Owns real-shape 8-layer blocks, retting vats that vent their gas (its `live` mode), 16-slot moon-moth bamboo frames with visible silkworms/cocoons, underwater clam hosts, and the hand spinning wheel — eliminating KubeJS `noCollision` / no-BER workarounds.
 - **Multiblocked2 (`21.1.3`, built):** Owns recipe-shaped animated kinetic machines (scutchers, hacklers, spinning frame, rope plyer, fulling mill, Jacquard loom, magical woad vat; [ADR 0013](../decisions/0013-factories-use-mbd2.md)).
 - **Create Compatibility Mod (Phase 3b):** Supplies Qualia carry hooks on Create washing, heated basin mixing, sequenced assembly, and spout filling — **no 3×3 generated recipe variants** (rejected 2026-11-30).
 - **Effluvia (Phase 3a):** Supplies the 18th gas (`thistledown`), gas-coupled chunk-hold ticking for retting/clams/moths, steam cocoon-drop sensing, and glimmermist + sky/day Qualia-preserving cloth bleaching.
