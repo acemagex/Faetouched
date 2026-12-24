@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -107,6 +108,13 @@ final class StaveRows {
             click(p, pos, ItemStack.EMPTY);
             s.check(record(s, pos).isEmpty(), "an empty hand begins nothing: " + record(s, pos));
         }
+        final WorldBorder border = s.level.getWorldBorder();
+        final WorldBorder.Settings was = border.createSettings();
+        border.setCenter(s.at.getX() + 1000, s.at.getZ());
+        border.setSize(16);
+        click(p, s.at, knife());
+        border.applySettings(was);
+        s.check(record(s, s.at).isEmpty(), "where nobody may touch anything, here past the world's border, a knife begins nothing either: " + record(s, s.at));
         final ItemStack whole = take(s, p, s.at.above());
         s.check(ItemStack.isSameItemSameComponents(whole, stave()), "nobody worked it, so it is the stave it was: " + whole + " " + whole.getComponentsPatch());
         place(s, p, s.at, whole);

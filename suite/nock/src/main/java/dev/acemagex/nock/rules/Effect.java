@@ -21,8 +21,8 @@ public record Effect(String key, int percent, boolean plain) {
     /** @param speed a share of the game's own
      *  @param lasts how often the arrow is whole after a wall, from 0 to 1 */
     public static List<Effect> wood(final double speed, final double lasts) {
-        final int survives = (int) Math.round(lasts * 100);
-        // the game's own never breaks
+        // the game's own never breaks, so a wood that now and then does is never told as one that does not
+        final int survives = lasts < 1 ? Math.min(99, (int) Math.round(lasts * 100)) : 100;
         return List.of(beside(speed, "nock.part.flies_faster", "nock.part.flies_slower", "nock.part.flies_plain"), new Effect("nock.part.survives", survives, survives == 100));
     }
 

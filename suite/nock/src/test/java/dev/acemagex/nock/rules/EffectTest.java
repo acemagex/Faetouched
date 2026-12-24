@@ -33,5 +33,6 @@ class EffectTest {
         assertEquals(new Effect("nock.part.survives", 75, false), Effect.wood(1.1, 0.75).get(1));
         assertEquals(new Effect("nock.part.survives", 0, false), Effect.wood(1, 0).get(1));
         assertEquals(new Effect("nock.part.survives", 100, true), Effect.wood(1, 1).get(1));
+        assertEquals(new Effect("nock.part.survives", 99, false), Effect.wood(1, 0.998).get(1));
     }
 }
