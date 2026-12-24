@@ -227,8 +227,11 @@ test('a jar with a notice against reading its code stays closed, and is named', 
   const code = ['l/L.class', classFile({ name: 'l/L', methods: [{ name: 'onTick', desc: TICK, annotations: [[SUB, {}]], code: (c) => [scan(c), RET] }] })];
   fs.writeFileSync(path.join(dir, 'shut.jar'), zip([code, ['META-INF/NOTICE-AI.txt', Buffer.from('no')]]));
   fs.writeFileSync(path.join(dir, 'open.jar'), zip([code, ['META-INF/NOTICE.txt', Buffer.from('thanks')]]));
+  fs.writeFileSync(path.join(dir, 'licence.jar'), zip([code, ['license.txt', Buffer.from('This mod may not be altered, re-packaged, reverse-engineered, or sold.')]]));
+  // the library licences speak of it too, to allow it; and a ban on something else is no ban on reading
+  fs.writeFileSync(path.join(dir, 'lgpl.jar'), zip([code, ['LICENSE', Buffer.from('You may not sell it. You may modify it for yourself and do reverse engineering for debugging.')]]));
   const r = run({ mods: dir, game: null });
-  assert.deepStrictEqual([r.files, r.notRead, r.mods.map((m) => m.file)], [2, ['shut.jar'], ['open.jar']]);
+  assert.deepStrictEqual([r.files, r.notRead, r.mods.map((m) => m.file)], [4, ['licence.jar', 'shut.jar'], ['lgpl.jar', 'open.jar']]);
 });
 
 if (!process.exitCode) console.log(`test-hot-paths: ${done} tests passed`);

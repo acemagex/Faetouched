@@ -11,7 +11,7 @@
 // renderers, goals, items and blocks the game calls by itself. 2. From each, the calls inside the same jar (nested jars
 // included) are followed, counting the loops passed. 3. What is reached is compared with a list of known costs (SMELLS).
 // Not seen: calls into other mods, code behind a setting that is off, reflection, and how often something really runs.
-// A jar that carries a notice against reading its code (META-INF/NOTICE-AI.txt) is left closed and named as such.
+// A jar whose notice to AI (META-INF/NOTICE-AI.txt) or licence text forbids reading its code is left closed and named as such.
 // Exit 0: every jar was read or left closed. 2: a jar or class could not be read (named at the end), so a mod without findings proves nothing.
 'use strict';
 const fs = require('fs');
@@ -186,8 +186,10 @@ const THREADS = [
 
 // ---- reading
 
-/** Whether the jar's developer says in the jar that its code must not be read. Only the list of names is looked at. */
-const closed = (buf) => jar.readEntries(buf).some((e) => /^META-INF\/NOTICE-AI(\.\w+)?$/i.test(e.name));
+const FORBIDS = /(may not|shall not|must not|not permit|not allowed|prohibit|forbid)[^.]{0,200}(revers[a-z]*[ -]?engineer|decompil|disassembl)/i;
+/** Whether the jar's developer says in the jar that its code must not be read: a notice to AI, or a licence at the top that forbids it. */
+const closed = (buf) => jar.readEntries(buf).some((e) => /^META-INF[/]NOTICE-AI([.][a-z]+)?$/i.test(e.name)
+  || (/^(META-INF[/])?[^/]*(licen[sc]e|terms|eula|copying)[^/]*$/i.test(e.name) && !/[.](class|jar|png)$/i.test(e.name) && FORBIDS.test(jar.readEntry(buf, e).toString('utf8'))));
 
 /** The classes, mixin lists and nested jars of one jar, by nested jar ('' = the jar itself). */
 function openJar(buf, label = '', out = { units: [], problems: [] }) {
@@ -439,7 +441,7 @@ function main(argv) {
     console.log('score  entries  frame  tick  chunk  mod');
     for (const m of r.mods) { const n = (...f) => String(m.entries.filter((e) => f.includes(e.freq)).length).padStart(5); console.log(`${String(m.score).padStart(6)} ${String(m.entries.length).padStart(7)} ${n('frame', 'frameEach')} ${n('tick', 'tickEach', 'often')} ${n('chunk', 'block')}  ${m.file}`); }
   }
-  for (const f of r.notRead) console.log(`LEFT CLOSED ${f}: a notice in it says that its licence forbids reading the code`);
+  for (const f of r.notRead) console.log(`LEFT CLOSED ${f}: its licence, or a notice in it, forbids reading the code`);
   for (const p of r.problems) console.log(`NOT READ ${p}`);
   console.log(`${r.mods.length} of ${r.files} jars, ${r.problems.length} things not read${r.game ? '' : '; the game\'s own jar was not found, so tickers, renderers and goals are missed'}`);
   return r.problems.length || !r.game ? 2 : 0;
