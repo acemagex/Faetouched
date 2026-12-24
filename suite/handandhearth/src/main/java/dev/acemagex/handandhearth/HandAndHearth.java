@@ -8,6 +8,7 @@ import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.stack.Heaps;
 import dev.acemagex.handandhearth.stack.StackRows;
 import dev.acemagex.handandhearth.test.Acts;
+import dev.acemagex.handandhearth.vessel.Lid;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.TestSwitch;
 import net.neoforged.bus.api.IEventBus;
@@ -29,6 +30,7 @@ public final class HandAndHearth {
 
     public HandAndHearth(final IEventBus modBus, final ModContainer container) {
         modBus.addListener(RegisterHeddleEvent.class, HearthData::register);
+        modBus.addListener(RegisterHeddleEvent.class, Lid::register);
         Pieces.register(modBus);
         HearthBlocks.register(modBus);
         NeoForge.EVENT_BUS.addListener(UseItemOnBlockEvent.class, Heaps::used);

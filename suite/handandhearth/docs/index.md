@@ -1,6 +1,6 @@
 ---
 title: "Hand and Hearth Documentation"
-summary: "Standalone technical documentation for Hand and Hearth (0.3.0): the core that works out what went on while nobody looked, and stacks and surfaces worked by hand."
+summary: "Standalone technical documentation for Hand and Hearth (0.4.0): the core that works out what went on while nobody looked, and stacks, surfaces and vessels worked by hand."
 kind: router
 status: active
 updated: 2026-12-23
@@ -9,11 +9,11 @@ covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/**
 ---
 
-# Hand and Hearth (`0.3.0`)
+# Hand and Hearth (`0.4.0`)
 
 Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.
 
-**Built:** the core, its data files, the layered stack and the slotted surface, with three placeholder blocks. **Not built:** vessels and process sites. The mod requires Heddle `>= 0.23.0` and Helve `>= 0.4.0`, loads on both sides, and adds one command.
+**Built:** the core, its data files, the layered stack, the slotted surface and the vessel, with four placeholder blocks. **Not built:** process sites. The mod requires Heddle `>= 0.23.0` and Helve `>= 0.4.0`, loads on both sides, and adds one command.
 
 | Page | Holds |
 |---|---|
@@ -21,6 +21,7 @@ Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels
 | [data-formats.md](data-formats.md) | Station and process files: every key |
 | [stack.md](stack.md) | The layered stack: clicks, machines, half-worked pieces, and how to add one |
 | [surface.md](surface.md) | The slotted surface: places, what is read there, pools, sending on, and how to add one |
+| [vessel.md](vessel.md) | The vessel: batches, buckets, the lid, colours, and how to add one |
 | [testing.md](testing.md) | The tests, the planted faults and the server rows |
 
 ## Where Things Stand
@@ -33,6 +34,7 @@ Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels
 | `host` | What every station's block does: time, saving, pools, the use key, machines, and the parts that Helve draws |
 | `stack` | The layered stack and its heaps |
 | `surface` | The slotted surface |
+| `vessel` | The vessel, its lid and its fluid |
 | `api` | What other mods and scripts may call: `Stacks` |
-| `client` | The tooltip of a half-worked piece |
+| `client` | The tooltip of a half-worked piece, and the colour of what is in a vessel |
 | `command`, `test` | `/handandhearth`, and the server rows |

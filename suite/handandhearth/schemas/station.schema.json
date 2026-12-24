@@ -28,6 +28,11 @@
       "default": {},
       "description": "Numbers taken from the surroundings at each look, by name."
     },
+    "colour": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "What a vessel's contents are drawn in while no stage says otherwise. Default: the fluid's own."
+    },
     "pools": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },

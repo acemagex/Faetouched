@@ -149,6 +149,66 @@
       "name": "sends-door",
       "says": "behind a guard nothing is laid, lifted, filled or sent",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java"
+    },
+    {
+      "name": "vessel-mixes",
+      "says": "things and a fluid go into a vessel click by click, and are worked as one batch as soon as all of it is just what a process takes, so many times over, and no longer; a comparator reads how full it is",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-thins",
+      "says": "what is added while the work is young thins what was done to the rest; once it is well on, nothing raw goes in",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-changes",
+      "says": "work that hardly began gives way to another process whose batch it becomes; what is refused stays in",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-remembers",
+      "says": "what comes out half worked remembers what was done to it, each piece by itself, and goes on from there once it is back in a batch",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-lid",
+      "says": "under its lid nothing goes in or out of a vessel but what fills a pool, and what a process reads of the lid counts from the tick in which it is turned",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java"
+    },
+    {
+      "name": "vessel-made-once",
+      "says": "what a batch becomes is made once, for whoever asks first; nothing begins on it until something is added, and what is more than the vessel holds is the taker's",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-fluids",
+      "says": "a bucket pours in and draws off whole what is not at work; a pipe draws off only what was made, and pours in no more than some batch takes with what is there",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselFluids.java"
+    },
+    {
+      "name": "vessel-machines",
+      "says": "hoppers and pipes put into a vessel only what some batch takes with all that is there, and take only what is finished",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java"
+    },
+    {
+      "name": "vessel-falls",
+      "says": "whatever takes a vessel away, what is in it falls as it stands, and its parts go with it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-sends",
+      "says": "one click sends what a vessel has finished on, and brings into one no more than a batch takes; the rest is the player's, and a full or a shut one says so",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java"
+    },
+    {
+      "name": "vessel-saved",
+      "says": "all that is in a vessel is there again after a save, with what was done to each part; a client is told the colour of it; and one that is turned takes its parts along",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-door",
+      "says": "every hand, bucket, hopper and pipe asks Heddle before it moves anything in a vessel or turns its lid",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java"
     }
   ]
 }

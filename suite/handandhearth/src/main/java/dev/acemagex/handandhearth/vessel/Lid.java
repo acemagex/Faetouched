@@ -13,9 +13,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** {@code handandhearth:lid}: 1 at a vessel whose lid is on it, 0 anywhere else. A vessel's station takes its readings at the vessel itself. */
-record Lid(JsonElement source) implements Quantity {
+public record Lid(JsonElement source) implements Quantity {
 
-    static void register(final RegisterHeddleEvent e) {
+    public static void register(final RegisterHeddleEvent e) {
         e.quantity(ResourceLocation.fromNamespaceAndPath("handandhearth", "lid"), new QuantityType() {
             @Override
             public DataResult<Quantity> parse(final JsonObject settings, final RuleReader reader) {

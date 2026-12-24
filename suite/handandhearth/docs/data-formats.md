@@ -19,7 +19,7 @@ depends_on:
 | Station | `data/<namespace>/handandhearth/station/<path>.json` | What the slots of one block share. Its ID is the block's own |
 | Process | `data/<namespace>/handandhearth/process/<path>.json` | What happens to one kind of work, and at which stations |
 
-They load with the server's data packs and again at `/reload`, and Heddle sends them to every client, without what only the server uses (`is`, `run` and `look`). The log says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Hand and Hearth: process file mypack:moth refused: at: no station file mypack:frame has loaded`. A key that is not in these tables is refused, and so is a `null`. Write IDs with their namespace.
+They load with the server's data packs and again at `/reload`, and Heddle sends them to every client, without what only the server uses (`is`, `run`, `look` and `colour`). The log says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Hand and Hearth: process file mypack:moth refused: at: no station file mypack:frame has loaded`. A key that is not in these tables is refused, and so is a `null`. Write IDs with their namespace.
 
 **Numbers** have up to three decimals and are at most 1,000,000,000 either way. Changes are per tick of the station's clock, 20 a second. What the words mean and the order of a tick are in [the core](core.md).
 
@@ -78,6 +78,7 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 | `towards` | Where it goes: the first line that holds | 1 to 16 lines; required |
 | `to` | A number, or the name of a reading | Required |
 | `when` | What must hold for the line: see below | Readings and pools only |
+| `colour` | What the contents of a [vessel](vessel.md) are drawn in while no stage says otherwise | `#rrggbb`; default: the fluid's own |
 
 **A `when`** names readings, levels or pools, up to 16, and says where each must stand: `any` is more than 0, `none` is exactly 0, and `{ "min": 3, "max": 9 }` is from the one to the other, both included; either may be left out. All of them must hold.
 
@@ -119,12 +120,47 @@ A line after one with no `when` is never reached, and is refused.
 |---|---|---|
 | `format` | The format the file is written in | 1; required |
 | `at` | The stations it runs on | 1 to 64 IDs; required |
-| `takes` | What a hand lays down to start it: an item, or `#` and a tag. Without it, the process starts by itself in every empty slot, and is the only one its stations have | Optional |
+| `takes` | What a hand lays down to start it: an item, or `#` and a tag; at a vessel, a batch (below). Without it, the process starts by itself in every empty slot, and is the only one its stations have | Optional |
 | `away` | With nobody there it goes on, or stands still, or goes on for so many ticks | `goes_on` (default), `waits`, or 1 to 6,307,200,000 |
 | `spoils_away` | With nobody there a dose may go over its window. Otherwise it stops halfway through it | Default false |
 | `stages` | What the work goes through; it starts in the first | 1 to 64; required |
 
 An item starts the process that names it, before one that names a tag it is in. Two tags may overlap: the first process by ID goes. Two processes that take the same at one station are refused.
+
+### A Batch
+
+What is worked in a [vessel](vessel.md) `takes` an object, and nothing else does. All that is in the vessel has to be just this, one or more times over.
+
+<!-- schema: hearth_process -->
+```json
+{
+  "format": 1,
+  "at": ["mypack:vat"],
+  "takes": {
+    "items": [{ "item": "#mypack:stalks", "count": 2 }, { "item": "mypack:ash" }],
+    "fluid": { "fluid": "minecraft:water", "amount": 250 },
+    "most": 8
+  },
+  "stages": [
+    {
+      "name": "wet",
+      "doses": [{ "name": "age", "gains": 1, "right": { "min": 24000, "max": 48000 } }],
+      "goes": { "too_much": "rotten" },
+      "colour": "#6b7a3a",
+      "lift": { "right": { "gives": [{ "item": "mypack:fibre", "count": 3 }], "fluid": { "fluid": "mypack:lye", "amount": 100 } } }
+    },
+    { "name": "rotten", "colour": "#2c2416", "lift": { "right": { "item": "minecraft:bone_meal" } } }
+  ]
+}
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `items` | Its things, once over: an `item` (or `#` and a tag), and a `count` of 1 to 64 (default 1) | 1 to 8, no two alike |
+| `fluid` | Its fluid, once over: a `fluid` (or `#` and a tag), and an `amount` in thousandths of a bucket | 1 to 1,000,000 |
+| `most` | How many times over it may be there | 1 to 64; default 1 |
+
+It takes `items`, a `fluid` or both. `most` times over it has to find room in every vessel in `at`: eight stacks, and as much fluid as the block holds. A tag counts as what lies 64 to a stack. So does what lifting gives.
 
 ### A Stage
 
@@ -135,6 +171,7 @@ An item starts the process that names it, before one that names a tag it is in. 
 | `goes` | The stage it enters by itself once its doses are `right`, or `too_much` | A later stage |
 | `shows` | As what its block shows it, however its doses stand: `too_much` for a stage in which it is spoilt | `too_little`, `right`, `too_much`; default: as it stands |
 | `look` | What is drawn in its place during this stage, where a station draws its work: exactly one of `{ "item": { "id": ... } }`, `{ "block": { "Name": ... } }` and `{ "model": "<namespace>:heddle_prop/<path>" }` | Default: what a hand would get |
+| `colour` | What the contents of a vessel are drawn in during this stage | `#rrggbb`; default: the station's |
 | `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |
 
 ### A Dose
@@ -158,6 +195,7 @@ An item starts the process that names it, before one that names a tag it is in. 
 | `"piece"` | The half-worked piece, which remembers its stage and its doses |
 | `"refused"` | It cannot be taken now |
 | `{ "item": ..., "count": ..., "then": ..., "run": ... }` | That item, 1 to 64 of it (default 1). With `then`, the slot stays and starts over from that stage. `run` is what Heddle does with the item: any outcome |
+| `{ "gives": [{ "item": ..., "count": ... }], "fluid": { "fluid": ..., "amount": ... }, "run": ... }` | For a batch: 1 to 8 things, a fluid or both, each as many times over as the batch was there. The form with one `item` does too, without `then` |
 
 A key of `lift` or `goes` for a way the stage can never stand is refused: `too_little` needs a dose with a `min` above 0, and `too_much` one with a `max` below its `most`. So is a `goes` by `right` where the stage is right from the start: no dose has a `min` above 0, and none that `carries` has a `max`.
 
@@ -165,4 +203,4 @@ A key of `lift` or `goes` for a way the stage can never stand is refused: `too_l
 
 **A station:** give the block's ID a station file. **A process:** write the file, name its stations in `at`, and use only the readings, levels and pools those stations have. Run `/reload` and read the log.
 
-The jar ships five stations and eight processes, `trial_*`. The [stack](stack.md)'s rack and heap and the [surface](surface.md)'s table use three of the stations, and the server rows the others. All are placeholders.
+The jar ships five stations and ten processes, `trial_*`. The [stack](stack.md)'s rack and heap, the [surface](surface.md)'s table and the [vessel](vessel.md)'s pot use four of the stations, and the server rows the other. All are placeholders.

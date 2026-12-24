@@ -6,6 +6,8 @@ import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.surface.SurfaceBlock;
 import dev.acemagex.handandhearth.surface.SurfaceEntity;
+import dev.acemagex.handandhearth.vessel.VesselBlock;
+import dev.acemagex.handandhearth.vessel.VesselEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,8 +23,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** What a station tells of itself, and places to try one without waiting for it. */
@@ -35,6 +39,8 @@ public final class Trial {
     private static final long ALMOST_CRACKED = 5900;
     /** The clay of the trial's rack is hard after this. */
     private static final long HARD = 700;
+    /** The trial's potatoes are done some ten seconds after this, under the lid. */
+    private static final long SIMMERED = 1100;
 
     private Trial() {
     }
@@ -110,6 +116,28 @@ public final class Trial {
             here.look();
         }
         give(player, new ItemStack(Items.BEEF, 10), new ItemStack(Items.SUGAR, 10), new ItemStack(Items.HONEY_BOTTLE, 2), new ItemStack(Items.CLAY_BALL, 10));
+        return true;
+    }
+
+    /** A shut pot in which potatoes are nearly done, an empty one beside it, and what to try them with; false, and nothing set, where they have no room. */
+    public static boolean vessel(final ServerPlayer player) {
+        final ServerLevel level = player.serverLevel();
+        final Direction ahead = player.getDirection();
+        final BlockPos full = player.blockPosition().relative(ahead, 2);
+        final BlockPos empty = full.relative(ahead.getClockWise(), 2);
+        if (!Stream.of(full, empty).allMatch(p -> level.isInWorldBounds(p) && level.getBlockState(p).canBeReplaced())) return false;
+        for (final BlockPos p : List.of(full, empty)) level.setBlock(p, HearthBlocks.TRIAL_VESSEL.get().defaultBlockState().setValue(VesselBlock.FACING, ahead.getOpposite()), Block.UPDATE_ALL);
+        final ItemStack potatoes = new ItemStack(Items.POTATO, 4);
+        final FluidStack water = new FluidStack(Fluids.WATER, 1000);
+        if (level.getBlockEntity(full) instanceof final VesselEntity here && here.fits(potatoes, true) == potatoes.getCount()) {
+            here.add(potatoes, potatoes.getCount());
+            here.pour(water, here.pours(water, true));
+            here.feed(0, new ItemStack(Items.COAL, 4), false);
+            here.turn();
+            here.older(SIMMERED);
+            here.look();
+        }
+        give(player, new ItemStack(Items.POTATO, 12), new ItemStack(Items.CARROT, 16), new ItemStack(Items.ICE, 4), new ItemStack(Items.COAL, 8), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET, 3));
         return true;
     }
 }

@@ -6,6 +6,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.handandhearth.data.Definitions.Files;
+import dev.acemagex.handandhearth.data.Definitions.Game;
+import dev.acemagex.handandhearth.data.Definitions.Kind;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.Definitions.Readers;
 import java.io.IOException;
@@ -14,8 +16,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 /** Reads files as the server does, with an item being its name and stand-ins for what Heddle and NeoForge read. */
@@ -25,8 +30,25 @@ final class Read {
     final List<String> warnings = new ArrayList<>();
     final Loaded<String, JsonElement, JsonElement, JsonElement> loaded;
 
-    Read(final Files files) {
-        this.loaded = Definitions.read(files, new Readers<>(Codec.STRING, json -> rule(json, "a quantity"), json -> rule(json, "an outcome"), Read::look, Read::holds), errors::add, warnings::add);
+    /** @param block what the block of a station is */
+    Read(final Files files, final Function<ResourceLocation, Optional<Kind>> block) {
+        this.loaded = Definitions.read(files, new Readers<>(Codec.STRING, json -> rule(json, "a quantity"), json -> rule(json, "an outcome"), Read::look, Read::holds, new Game<>() {
+            /** A cake or a stew lies alone, an egg with fifteen others. */
+            @Override
+            public int stack(final String item) {
+                return item.endsWith("cake") || item.endsWith("stew") ? 1 : item.equals("egg") ? 16 : 64;
+            }
+
+            @Override
+            public boolean fluid(final ResourceLocation id) {
+                return !id.getPath().equals("dry");
+            }
+
+            @Override
+            public Optional<Kind> block(final ResourceLocation station) {
+                return block.apply(station);
+            }
+        }), errors::add, warnings::add);
     }
 
     Definitions<String> data() {
@@ -50,14 +72,19 @@ final class Read {
 
     /** One station, {@code test:station}, and processes {@code test:p0}, {@code test:p1} and so on. */
     static Read of(final String station, final String... processes) {
-        final Map<ResourceLocation, JsonElement> all = new TreeMap<>();
-        for (int i = 0; i < processes.length; i++) all.put(ResourceLocation.parse("test:p" + i), JsonParser.parseString(processes[i]));
-        return new Read(new Files(Map.of(ResourceLocation.parse("test:station"), JsonParser.parseString(station)), all, List.of()));
+        return at(null, station, processes);
     }
 
-    /** The files the jar ships. */
-    static Files shipped() {
-        return new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of());
+    /** The same with a block of this kind for the station; null for none that is there. */
+    static Read at(@Nullable final Kind kind, final String station, final String... processes) {
+        final Map<ResourceLocation, JsonElement> all = new TreeMap<>();
+        for (int i = 0; i < processes.length; i++) all.put(ResourceLocation.parse("test:p" + i), JsonParser.parseString(processes[i]));
+        return new Read(new Files(Map.of(ResourceLocation.parse("test:station"), JsonParser.parseString(station)), all, List.of()), id -> Optional.ofNullable(kind));
+    }
+
+    /** The files the jar ships, with the one vessel among their blocks. */
+    static Read shipped() {
+        return new Read(new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of()), id -> Optional.of(id.getPath().equals("trial_vessel") ? new Kind(true, 4000) : new Kind(false, 0)));
     }
 
     private static Map<ResourceLocation, JsonElement> folder(final String folder) {

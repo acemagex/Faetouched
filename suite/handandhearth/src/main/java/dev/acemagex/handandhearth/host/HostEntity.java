@@ -293,7 +293,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     }
 
     /** The same, unless somebody did within the last second. */
-    final void glance() {
+    public final void glance() {
         if (state == null || Math.abs(level.getGameTime() - state.looked()) >= GLANCE) look();
     }
 

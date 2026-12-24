@@ -187,6 +187,16 @@ public final class VesselEntity extends HostEntity {
         return !stack.isEmpty() && data.wants(station, there(stack, 1));
     }
 
+    /** Whether a batch here has any use for such a thing. */
+    boolean wants(final ItemStack stack) {
+        return wants(data(), station(), stack);
+    }
+
+    /** Whether a batch here has any use for such a fluid. */
+    boolean wants(final FluidStack stack) {
+        return !stack.isEmpty() && data().pours(station(), there(stack, 1));
+    }
+
     // ---- the lid -------------------------------------------------------------------------------------------------------
 
     /** Whether hands and machines reach what is in it. */
@@ -215,17 +225,18 @@ public final class VesselEntity extends HostEntity {
         return first.name().equals(work.stage()) && first.fit(work) == Fit.TOO_LITTLE;
     }
 
-    /** Whether the work that is going on lets anything in. */
+    /** Whether the work that is going on lets a fluid in, which is always new. */
     private boolean loose() {
         return Stream.concat(work(0).stream(), soaked.stream()).allMatch(this::young);
     }
 
-    /** Whether what was done to all these is the same: one stage of one process, and hardly begun where something new is among them. */
+    /** Whether all these stand alike: in one stage of one process, and as well there; and hardly begun where something new is among them. */
     private boolean one(final List<Optional<Work>> all) {
         final List<Work> begun = all.stream().flatMap(Optional::stream).toList();
         if (begun.isEmpty()) return true;
         final Work first = begun.getFirst();
-        return engine().stage(first).isPresent() && begun.stream().allMatch(w -> w.process().equals(first.process()) && w.stage().equals(first.stage()))
+        final Stage<Yield<Item>> stage = engine().stage(first).orElse(null);
+        return stage != null && begun.stream().allMatch(w -> w.process().equals(first.process()) && w.stage().equals(first.stage()) && stage.fit(w) == stage.fit(first))
                 && (begun.size() == all.size() || begun.stream().allMatch(this::young));
     }
 
@@ -280,9 +291,9 @@ public final class VesselEntity extends HostEntity {
      * begins. A machine puts in no more than some batch takes together with all that is there, and so never makes a wrong one.
      */
     public int fits(final ItemStack stack, final boolean hand) {
-        if (!open() || !wants(data(), station(), stack)) return 0;
+        if (!open() || !wants(stack)) return 0;
         settle();
-        if (state == null || !loose()) return 0;
+        if (state == null) return 0;
         final List<Optional<Work>> all = new ArrayList<>(begun());
         all.add(Optional.ofNullable(stack.get(Pieces.WORK.get())));
         if (!one(all)) return 0;
@@ -337,7 +348,7 @@ public final class VesselEntity extends HostEntity {
 
     /** How much of this may be poured in now (server); as {@link #fits}. */
     public int pours(final FluidStack in, final boolean hand) {
-        if (in.isEmpty() || !open() || !poured.isEmpty() && !FluidStack.isSameFluidSameComponents(poured, in) || !data().pours(station(), there(in, 1))) return 0;
+        if (in.isEmpty() || !open() || !poured.isEmpty() && !FluidStack.isSameFluidSameComponents(poured, in) || !wants(in)) return 0;
         settle();
         if (state == null || !loose()) return 0;
         final int most = Math.min(in.getAmount(), block().holds() - poured.getAmount());

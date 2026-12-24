@@ -368,7 +368,7 @@
       "name": "a listener that fails costs the thing",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": "catch (final RuntimeException ex) {\n            LOG.error(\"Hand and Hearth: a listener",
       "to": "catch (final ArithmeticException ex) {\n            LOG.error(\"Hand and Hearth: a listener"
     },
@@ -568,7 +568,7 @@
       "name": "a machine loses what is left of a thing",
       "key": "handandhearth/pools-by-machines",
       "row": "handandhearth-feeds",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": " && f.fill().leaves().isEmpty();",
       "to": ";"
     },
@@ -576,16 +576,16 @@
       "name": "a machine that asks fills a pool",
       "key": "handandhearth/pools-by-machines",
       "row": "handandhearth-feeds",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
-      "from": "if (!simulate) here.fill(f, goes);",
-      "to": "here.fill(f, goes);"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "if (!simulate) fill(f, goes);",
+      "to": "fill(f, goes);"
     },
     {
       "name": "a machine puts in more than there is room for",
       "key": "handandhearth/pools-by-machines",
       "row": "handandhearth-feeds",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
-      "from": "Math.min(stack.getCount(), here.room(f))",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "Math.min(stack.getCount(), room(f))",
       "to": "stack.getCount()"
     },
     {
@@ -649,7 +649,7 @@
       "key": "handandhearth/sends-door",
       "row": "handandhearth-guards",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
-      "from": "return answer(here.mayTouch(new TouchActor.Player(use.player()), TouchKind.EXTRACT));",
+      "from": "return here.answer(use.player(), TouchKind.EXTRACT);",
       "to": "return Answer.YES;"
     },
     {
@@ -657,7 +657,7 @@
       "key": "handandhearth/sends-door",
       "row": "handandhearth-guards",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
-      "from": "return answer(here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT));",
+      "from": "return here.answer(player, TouchKind.INSERT);",
       "to": "return Answer.YES;"
     },
     {
@@ -672,9 +672,361 @@
       "name": "a machine fills a pool behind a guard",
       "key": "handandhearth/sends-door",
       "row": "handandhearth-guards",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
-      "from": "!feeds(pool, f) || !here.mayTouch(MACHINE, TouchKind.INSERT).passed()",
-      "to": "!feeds(pool, f)"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": " || !mayTouch(MACHINE, TouchKind.INSERT).passed()) return stack;\n        final int goes = Math.min(stack.getCount(), room(f));",
+      "to": ") return stack;\n        final int goes = Math.min(stack.getCount(), room(f));"
+    },
+    {
+      "name": "a vessel works on whatever is added",
+      "key": "handandhearth/vessel-mixes",
+      "row": "handandhearth-mixes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "settle();\n        apart();\n        rests = false;\n        final Optional<Work> half",
+      "to": "settle();\n        rests = false;\n        final Optional<Work> half"
+    },
+    {
+      "name": "a vessel takes whatever it is given",
+      "key": "handandhearth/vessel-mixes",
+      "row": "handandhearth-mixes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (!open() || !wants(stack)) return 0;",
+      "to": "if (!open()) return 0;"
+    },
+    {
+      "name": "a comparator does not see how full a vessel is",
+      "key": "handandhearth/vessel-mixes",
+      "row": "handandhearth-mixes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "1 + (int) (14 * here.full())",
+      "to": "1"
+    },
+    {
+      "name": "a vessel puts no parts into the world",
+      "key": "handandhearth/vessel-mixes",
+      "row": "handandhearth-mixes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (level != null && !level.isClientSide() && !isRemoved()) parts.put();",
+      "to": ""
+    },
+    {
+      "name": "what is added has all that was done to the rest",
+      "key": "handandhearth/vessel-thins",
+      "row": "handandhearth-thins",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "new Share(half, goes)",
+      "to": "new Share(half, 0)"
+    },
+    {
+      "name": "raw things go to what is done",
+      "key": "handandhearth/vessel-thins",
+      "row": "handandhearth-thins",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "(begun.size() == all.size() || begun.stream().allMatch(this::young))",
+      "to": "true"
+    },
+    {
+      "name": "cold water goes to what is done",
+      "key": "handandhearth/vessel-thins",
+      "row": "handandhearth-thins",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (state == null || !loose()) return 0;",
+      "to": "if (state == null) return 0;"
+    },
+    {
+      "name": "work that hardly began keeps another from beginning",
+      "key": "handandhearth/vessel-changes",
+      "row": "handandhearth-changes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (!its && before.filter(w -> !young(w)).isPresent()) continue;",
+      "to": "if (!its && before.isPresent()) continue;"
+    },
+    {
+      "name": "what a vessel refuses comes out",
+      "key": "handandhearth/vessel-changes",
+      "row": "handandhearth-changes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "case Lifted.Nothing<Yield<Item>> n -> {\n                    return Optional.empty();\n                }",
+      "to": "case Lifted.Nothing<Yield<Item>> n -> { }"
+    },
+    {
+      "name": "what comes out of a vessel has forgotten",
+      "key": "handandhearth/vessel-remembers",
+      "row": "handandhearth-recalls",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "done.get(place).map(w -> Pieces.half(data(), out, w)).orElse(out)",
+      "to": "out"
+    },
+    {
+      "name": "what goes back into a vessel has forgotten",
+      "key": "handandhearth/vessel-remembers",
+      "row": "handandhearth-recalls",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "final Optional<Work> half = Optional.ofNullable(stack.get(Pieces.WORK.get()));",
+      "to": "final Optional<Work> half = Optional.empty();"
+    },
+    {
+      "name": "a machine puts things in through the lid",
+      "key": "handandhearth/vessel-lid",
+      "row": "handandhearth-covers",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (!open() || !wants(stack)) return 0;",
+      "to": "if (!wants(stack)) return 0;"
+    },
+    {
+      "name": "a pipe pours through the lid",
+      "key": "handandhearth/vessel-lid",
+      "row": "handandhearth-covers",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (in.isEmpty() || !open() || ",
+      "to": "if (in.isEmpty() || "
+    },
+    {
+      "name": "a machine takes through the lid",
+      "key": "handandhearth/vessel-lid",
+      "row": "handandhearth-covers",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (state == null || !open()) return false;",
+      "to": "if (state == null) return false;"
+    },
+    {
+      "name": "the lid counts from the next look",
+      "key": "handandhearth/vessel-lid",
+      "row": "handandhearth-covers",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "reread();\n        parts.turned();",
+      "to": "parts.turned();"
+    },
+    {
+      "name": "nothing reads the lid",
+      "key": "handandhearth/vessel-lid",
+      "row": "handandhearth-covers",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/Lid.java",
+      "from": ".isPresent() ? 1 : 0;",
+      "to": ".isPresent() ? 0 : 0;"
+    },
+    {
+      "name": "fuel turns the lid",
+      "key": "handandhearth/vessel-lid",
+      "row": "handandhearth-covers",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "if (here.fills(held).isPresent()) {\n            fill(",
+      "to": "if (false) {\n            fill("
+    },
+    {
+      "name": "a vessel makes it anew for whoever asks",
+      "key": "handandhearth/vessel-made-once",
+      "row": "handandhearth-brews",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (made != null && made.end().equals(end(t))) return made;",
+      "to": ""
+    },
+    {
+      "name": "work begins on what a vessel made",
+      "key": "handandhearth/vessel-made-once",
+      "row": "handandhearth-brews",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (state == null || rests || isEmpty()) return;",
+      "to": "if (state == null || isEmpty()) return;"
+    },
+    {
+      "name": "what is more than a vessel holds is lost",
+      "key": "handandhearth/vessel-made-once",
+      "row": "handandhearth-brews",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "else if (by != null) ItemHandlerHelper.giveItemToPlayer(by, one);",
+      "to": "else if (by != null) continue;"
+    },
+    {
+      "name": "what a vessel made is not saved",
+      "key": "handandhearth/vessel-made-once",
+      "row": "handandhearth-brews",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "tag.put(\"made\", what);",
+      "to": ""
+    },
+    {
+      "name": "a pipe draws off what was poured in",
+      "key": "handandhearth/vessel-fluids",
+      "row": "handandhearth-pours",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "lifted() instanceof Lifted.Thing : rests;",
+      "to": "lifted() instanceof Lifted.Thing : true;"
+    },
+    {
+      "name": "a pipe pours in more than a batch takes",
+      "key": "handandhearth/vessel-fluids",
+      "row": "handandhearth-pours",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "return hand ? Math.max(0, most)",
+      "to": "return true ? Math.max(0, most)"
+    },
+    {
+      "name": "a bucket draws off what is at work",
+      "key": "handandhearth/vessel-fluids",
+      "row": "handandhearth-pours",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (work(0).isEmpty()) return poured;",
+      "to": "if (work(0).isEmpty() || hand) return poured;"
+    },
+    {
+      "name": "a machine puts in more than a batch takes",
+      "key": "handandhearth/vessel-machines",
+      "row": "handandhearth-tends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "return hand ? most : most(most,",
+      "to": "return true ? most : most(most,"
+    },
+    {
+      "name": "a machine that asks puts things in",
+      "key": "handandhearth/vessel-machines",
+      "row": "handandhearth-tends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java",
+      "from": "if (!simulate) here.add(stack, goes);",
+      "to": "here.add(stack, goes);"
+    },
+    {
+      "name": "a machine begins at any place",
+      "key": "handandhearth/vessel-machines",
+      "row": "handandhearth-tends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java",
+      "from": "if (here.place(stack) != slot || here.fills(stack).isPresent()) return stack;",
+      "to": "if (here.fills(stack).isPresent()) return stack;"
+    },
+    {
+      "name": "what was begun falls without its work",
+      "key": "handandhearth/vessel-falls",
+      "row": "handandhearth-spills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "out.add(done.get(k).map(w -> Pieces.half(data(), one, w)).orElse(one));",
+      "to": "out.add(one);"
+    },
+    {
+      "name": "what is done falls raw",
+      "key": "handandhearth/vessel-falls",
+      "row": "handandhearth-spills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (t != null) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "the parts of a vessel outlive it",
+      "key": "handandhearth/vessel-falls",
+      "row": "handandhearth-spills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "super.setRemoved();\n        parts.remove();",
+      "to": "super.setRemoved();"
+    },
+    {
+      "name": "a send brings in more than a batch takes",
+      "key": "handandhearth/vessel-sends",
+      "row": "handandhearth-passes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
+      "from": "final int goes = here.fits(thing, false);",
+      "to": "final int goes = here.fits(thing, true);"
+    },
+    {
+      "name": "what a send finds no room for is lost",
+      "key": "handandhearth/vessel-sends",
+      "row": "handandhearth-passes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
+      "from": "if (goes < thing.getCount()) ItemHandlerHelper",
+      "to": "if (false) ItemHandlerHelper"
+    },
+    {
+      "name": "a shut vessel says that it is full",
+      "key": "handandhearth/vessel-sends",
+      "row": "handandhearth-passes",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
+      "from": "here.open() ? \"handandhearth.send.no_room\" : \"handandhearth.send.shut\"",
+      "to": "\"handandhearth.send.no_room\""
+    },
+    {
+      "name": "what was done to its parts is not saved",
+      "key": "handandhearth/vessel-saved",
+      "row": "handandhearth-keeps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "written(done.get(k), one, \"done\");",
+      "to": ""
+    },
+    {
+      "name": "a client is not told the colour of a stage",
+      "key": "handandhearth/vessel-saved",
+      "row": "handandhearth-keeps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (colour.isPresent()) out.putInt(\"colour\", colour.get());",
+      "to": "if (false) out.putInt(\"colour\", colour.get());"
+    },
+    {
+      "name": "a vessel that is turned leaves its parts behind",
+      "key": "handandhearth/vessel-saved",
+      "row": "handandhearth-keeps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (before != front() && parts.there()) parts.put();",
+      "to": ""
+    },
+    {
+      "name": "a hand puts things in behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "if (!may.test(Presses.Act.LAY) || !told(player, here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT))) return false;",
+      "to": "if (!may.test(Presses.Act.LAY)) return false;"
+    },
+    {
+      "name": "a machine puts things in behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java",
+      "from": "if (goes <= 0 || !here.mayTouch(HostEntity.MACHINE, TouchKind.INSERT).passed()) return stack;",
+      "to": "if (goes <= 0) return stack;"
+    },
+    {
+      "name": "a pipe pours behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselFluids.java",
+      "from": " && here.mayTouch(by == null ? HostEntity.MACHINE : new TouchActor.Player(by), kind).passed();",
+      "to": ";"
+    },
+    {
+      "name": "a hand takes things out behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "if (!told(player, here.mayTouch(new TouchActor.Player(player), TouchKind.EXTRACT))) return false;",
+      "to": ""
+    },
+    {
+      "name": "a machine takes things out behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java",
+      "from": " || !here.mayTouch(HostEntity.MACHINE, TouchKind.EXTRACT).passed()) return ItemStack.EMPTY;",
+      "to": ") return ItemStack.EMPTY;"
+    },
+    {
+      "name": "a vessel sends on behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
+      "from": "return here.answer(use.player(), TouchKind.EXTRACT);",
+      "to": "return Answer.YES;"
+    },
+    {
+      "name": "a vessel is sent things behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
+      "from": "return here.answer(player, TouchKind.INSERT);",
+      "to": "return Answer.YES;"
+    },
+    {
+      "name": "the lid is turned behind a guard",
+      "key": "handandhearth/vessel-door",
+      "row": "handandhearth-bars",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
+      "from": "return here.answer(use.player(), TouchKind.INTERACT);",
+      "to": "return Answer.YES;"
     }
   ]
 }

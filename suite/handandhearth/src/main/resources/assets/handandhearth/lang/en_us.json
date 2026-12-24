@@ -2,6 +2,7 @@
   "block.handandhearth.trial_heap": "Trial Heap",
   "block.handandhearth.trial_rack": "Trial Rack",
   "block.handandhearth.trial_table": "Trial Table",
+  "block.handandhearth.trial_vessel": "Trial Vessel",
   "handandhearth.command.list": "%s station(s), %s process(es), %s file(s) refused",
   "handandhearth.command.list.none": "nothing",
   "handandhearth.command.list.station": "%s, by the %s clock: %s",
@@ -14,8 +15,11 @@
   "handandhearth.command.trial.no_room": "The three racks need free ground two blocks ahead of you",
   "handandhearth.command.trial.surface": "A table with beef that wants salt, and beside it a rack of hard clay whose bricks one click sends over. Sugar and honey fill the table's salt",
   "handandhearth.command.trial.surface.no_room": "The table and the rack need free ground two blocks ahead of you",
+  "handandhearth.command.trial.vessel": "A shut pot whose potatoes are done in about ten seconds, and an empty one. Coal keeps them hot. Potatoes and a quarter bucket of water each make one batch, two carrots with each another, and ice melts",
+  "handandhearth.command.trial.vessel.no_room": "The two pots need free ground two blocks ahead of you",
   "handandhearth.piece.half_worked": "Half worked",
   "handandhearth.send.no_room": "%s has no free place",
+  "handandhearth.send.shut": "%s has its lid on",
   "handandhearth.station.full": "There is no room for more of this",
   "handandhearth.station.needs_tool": "This does not come off by hand",
   "handandhearth.station.not_here": "This was begun at another kind of station",
@@ -37,5 +41,11 @@
   "handandhearth.telling.when.night": "in the night",
   "handandhearth.telling.when.noon": "around noon",
   "handandhearth.telling.when.seconds": "in about %s s",
-  "handandhearth.telling.when.soon": "in a moment"
+  "handandhearth.telling.when.soon": "in a moment",
+  "handandhearth.vessel.a_fluid": "This takes a bucket",
+  "handandhearth.vessel.and": "%s, %s",
+  "handandhearth.vessel.more": "%s and %s more",
+  "handandhearth.vessel.no_fluid": "There is nothing to draw off now",
+  "handandhearth.vessel.no_more": "Nothing more of this goes in now",
+  "handandhearth.vessel.shut": "The lid is on it"
 }

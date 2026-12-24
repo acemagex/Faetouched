@@ -10,7 +10,10 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Files;
+import dev.acemagex.handandhearth.data.Definitions.Kind;
+import dev.acemagex.handandhearth.data.Definitions.Mixed;
 import dev.acemagex.handandhearth.data.Definitions.Seen;
+import dev.acemagex.handandhearth.data.Mix.There;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Lift;
@@ -20,6 +23,7 @@ import dev.acemagex.heddle.api.TimeClock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -86,11 +90,11 @@ class DefinitionsTest {
 
     @Test
     void theShippedFilesLoad() {
-        final Read read = new Read(Read.shipped());
+        final Read read = Read.shipped();
         assertEquals(List.of(), read.errors);
         assertEquals(List.of(), read.warnings);
         assertEquals(5, read.data().stations().size());
-        assertEquals(8, read.data().processes().size());
+        assertEquals(10, read.data().processes().size());
     }
 
     @Test
@@ -177,7 +181,7 @@ class DefinitionsTest {
     /** A client gets everything it works a station out with, and none of the rules only the server runs. */
     @Test
     void aClientReadsTheSame() {
-        for (final Read read : List.of(Read.of(FULL, USES), new Read(Read.shipped()), Read.of("{ \"format\": 1 }", plain("{ \"name\": \"one\" }").replace("\"takes\": \"egg\", ", "")))) {
+        for (final Read read : List.of(Read.of(FULL, USES), Read.shipped(), mixes(MIXES), Read.of("{ \"format\": 1 }", plain("{ \"name\": \"one\" }").replace("\"takes\": \"egg\", ", "")))) {
             same(read.data(), JsonOps.INSTANCE);
             same(read.data(), NbtOps.INSTANCE);
         }
@@ -193,6 +197,8 @@ class DefinitionsTest {
             final ProcessFile<String> got = sent.processes().get(id);
             assertEquals(p.at(), got.at());
             assertEquals(p.takes(), got.takes());
+            assertEquals(p.mix(), got.mix());
+            assertEquals(Map.of(), got.colours());
             assertEquals(p.process().away(), got.process().away());
             assertEquals(p.process().spoils(), got.process().spoils());
             assertEquals(p.process().byItself(), got.process().byItself());
@@ -204,7 +210,7 @@ class DefinitionsTest {
                 assertEquals(a.goes(), b.goes());
                 assertEquals(a.lift().keySet(), b.lift().keySet());
                 a.lift().forEach((fit, lift) -> assertEquals(lift instanceof Lift.Gives<ProcessFile.Yield<String>> g
-                        ? new Lift.Gives<>(new ProcessFile.Yield<>(g.thing().item(), g.thing().count(), Optional.empty()), g.then()) : lift, b.lift().get(fit)));
+                        ? new Lift.Gives<>(new ProcessFile.Yield<>(g.thing().things(), g.thing().pour(), Optional.empty()), g.then()) : lift, b.lift().get(fit)));
             }
         });
     }
@@ -248,6 +254,123 @@ class DefinitionsTest {
         assertTrue(read.warnings.get(0).contains("pool \"fuel\" drains by the day clock"), read.warnings.get(0));
         assertTrue(read.warnings.get(1).contains("test:p0 goes short by the day clock"), read.warnings.get(1));
         assertEquals(List.of(), Read.of(FULL.replace("\"clock\": \"day\"", "\"clock\": \"game\"").replace(", \"only\": \"day\"", ""), USES).warnings);
+    }
+
+    // ---- batches -------------------------------------------------------------------------------------------------------------
+
+    /** A batch with one of each. */
+    private static final String MIXES = """
+            {
+              "format": 1, "at": ["test:station"],
+              "takes": { "items": [{ "item": "egg", "count": 2 }, { "item": "#test:logs" }], "fluid": { "fluid": "test:water", "amount": 250 }, "most": 4 },
+              "stages": [
+                { "name": "one", "doses": [{ "name": "t", "gains": 1, "right": { "min": 5, "max": 9 } }], "goes": { "too_much": "two" }, "colour": "#a0b1c2",
+                  "lift": { "too_little": "refused", "right": { "gives": [{ "item": "cake" }, { "item": "ash", "count": 3 }], "fluid": { "fluid": "test:broth", "amount": 100 }, "run": { "type": "x" } } } },
+                { "name": "two", "lift": { "right": { "item": "coal" } } } ]
+            }""";
+    private static final Kind VESSEL = new Kind(true, 1000);
+
+    private static Read mixes(final String... processes) {
+        return Read.at(VESSEL, "{ \"format\": 1, \"colour\": \"#010203\" }", processes);
+    }
+
+    private static void mix(final String from, final String to, final String why) {
+        assertEquals(1, MIXES.split(java.util.regex.Pattern.quote(from), -1).length - 1, from);
+        refused(mixes(MIXES.replace(from, to)), "process file test:p0", why);
+    }
+
+    private static There<String> there(final String item, final int amount, final String... tags) {
+        return new There<>(item, tag -> List.of(tags).contains(tag.toString()), amount);
+    }
+
+    private static Optional<There<ResourceLocation>> poured(final String fluid, final int amount) {
+        return Optional.of(new There<>(ResourceLocation.parse(fluid), tag -> false, amount));
+    }
+
+    @Test
+    void aBatchIsRead() {
+        final Read read = mixes(MIXES);
+        assertEquals(List.of(), read.errors);
+        final ProcessFile<String> p = read.data().processes().get(P0);
+        assertTrue(p.takes().isEmpty() && !p.process().byItself());
+        final Mix<String> mix = p.mix().orElseThrow();
+        assertEquals(List.of(new Mix.Some<>(new What<>(Either.left("egg")), 2), new Mix.Some<>(new What<String>(Either.right(ResourceLocation.parse("test:logs"))), 1)), mix.items());
+        assertEquals(250, mix.fluid().orElseThrow().amount());
+        assertEquals(4, mix.most());
+        final var one = p.process().stages().getFirst();
+        final var yield = ((Lift.Gives<ProcessFile.Yield<String>>) one.lift().get(Fit.RIGHT)).thing();
+        assertEquals(List.of(new ProcessFile.Thing<>("cake", 1), new ProcessFile.Thing<>("ash", 3)), yield.things());
+        assertEquals(Optional.of(new ProcessFile.Pour(ResourceLocation.parse("test:broth"), 100)), yield.pour());
+        assertEquals(JsonParser.parseString("{ \"type\": \"x\" }"), read.loaded.runs().get(new End(P0, "one", Fit.RIGHT)));
+        assertEquals(new Lift.Refused<>(), one.lift().get(Fit.TOO_LITTLE));
+        assertEquals(Optional.empty(), read.data().startedBy(STATION, "egg", tag -> true));
+        // a fluid alone is a batch too, and once over where nothing is said
+        final Read wet = mixes(MIXES.replace("\"items\": [{ \"item\": \"egg\", \"count\": 2 }, { \"item\": \"#test:logs\" }], ", "").replace(", \"most\": 4", ""));
+        assertEquals(List.of(), wet.errors);
+        assertEquals(List.of(new Mixed(P0, 1)), wet.data().mixed(STATION, List.of(), poured("test:water", 250)));
+        assertEquals(List.of(), wet.data().mixed(STATION, List.of(), poured("test:water", 500)));
+    }
+
+    /** All of it together and in the right shares is the batch; less of it has room, and nothing else has. */
+    @Test
+    void theBatchThatIsThereIsFound() {
+        final Definitions<String> data = mixes(MIXES).data();
+        final There<String> logs = there("oak", 2, "test:logs");
+        assertEquals(List.of(new Mixed(P0, 2)), data.mixed(STATION, List.of(there("egg", 4), logs), poured("test:water", 500)));
+        assertEquals(List.of(new Mixed(P0, 2)), data.mixed(STATION, List.of(there("egg", 3), there("oak", 1, "test:logs"), there("egg", 1), there("fir", 1, "test:logs")), poured("test:water", 500)));
+        assertEquals(List.of(), data.mixed(STATION, List.of(there("egg", 4), logs), Optional.empty()));
+        assertEquals(List.of(), data.mixed(STATION, List.of(there("egg", 4), logs), poured("test:lava", 500)));
+        assertEquals(List.of(), data.mixed(STATION, List.of(there("egg", 10), there("oak", 5, "test:logs")), poured("test:water", 1250)));
+        assertEquals(List.of(), data.mixed(P0, List.of(there("egg", 4), logs), poured("test:water", 500)));
+
+        assertTrue(data.room(STATION, List.of(there("egg", 8)), Optional.empty()));
+        assertTrue(!data.room(STATION, List.of(there("egg", 9)), Optional.empty()));
+        assertTrue(!data.room(STATION, List.of(there("egg", 1), there("dirt", 1)), Optional.empty()));
+        assertTrue(data.room(STATION, List.of(), poured("test:water", 1000)) && !data.room(STATION, List.of(), poured("test:lava", 1)));
+        assertTrue(data.wants(STATION, there("egg", 1)) && data.wants(STATION, logs) && !data.wants(STATION, there("oak", 1)));
+        assertTrue(data.pours(STATION, poured("test:water", 1).orElseThrow()) && !data.pours(STATION, poured("test:lava", 1).orElseThrow()));
+    }
+
+    /** What names a thing goes before what names a tag, then what takes more of it, then the first by ID. */
+    @Test
+    void theClosestBatchGoesFirst() {
+        final String eggs = plain("{ \"name\": \"one\" }");
+        final Read read = mixes(eggs.replace("\"egg\"", "{ \"items\": [{ \"item\": \"#test:eggs\" }], \"most\": 64 }"), eggs.replace("\"egg\"", "{ \"items\": [{ \"item\": \"egg\" }], \"most\": 8 }"),
+                eggs.replace("\"egg\"", "{ \"items\": [{ \"item\": \"egg\", \"count\": 2 }], \"most\": 8 }"), eggs.replace("\"egg\"", "{ \"items\": [{ \"item\": \"#test:all\" }], \"most\": 64 }"));
+        assertEquals(List.of(), read.errors);
+        final Function<Integer, List<String>> of = n -> read.data().mixed(STATION, List.of(there("egg", n, "test:eggs", "test:all")), Optional.empty()).stream().map(m -> m.process().getPath() + " " + m.times()).toList();
+        assertEquals(List.of("p2 2", "p1 4", "p0 4", "p3 4"), of.apply(4));
+        assertEquals(List.of("p1 3", "p0 3", "p3 3"), of.apply(3));
+        assertEquals(List.of("p0 20", "p3 20"), of.apply(20));
+    }
+
+    @Test
+    void aStageHasItsColourOrTheStations() {
+        final Definitions<String> data = mixes(MIXES).data();
+        assertEquals(Optional.of(0xa0b1c2), data.colour(STATION, Optional.of(new Seen(P0, "one"))));
+        assertEquals(Optional.of(0x010203), data.colour(STATION, Optional.of(new Seen(P0, "two"))));
+        assertEquals(Optional.of(0x010203), data.colour(STATION, Optional.empty()));
+        assertEquals(Optional.empty(), data.colour(P0, Optional.empty()));
+    }
+
+    @Test
+    void aWrongBatchIsRefused() {
+        mix("\"#test:logs\"", "\"egg\"", "takes: items: one of them is named twice");
+        mix("\"most\": 4", "\"most\": 65", "takes: most: 65 is not from 1 to 64");
+        mix("\"most\": 4", "\"least\": 4", "takes: unknown key \"least\"");
+        mix("\"amount\": 250", "\"amount\": 251", "takes: fluid: \"most\" times over it is 1004, and test:station holds 1000");
+        mix("\"count\": 2", "\"count\": 32", "takes: \"most\" times over it is 9 stacks, and a vessel holds 8");
+        mix("test:water", "test:dry", "takes: fluid: there is no fluid test:dry");
+        mix("{ \"item\": \"cake\" }", "{ \"item\": \"cake\", \"count\": 2 }", "stage one: lift: \"most\" times over it is 9 stacks, and a vessel holds 8");
+        mix("\"amount\": 100", "\"amount\": 251", "stage one: lift: fluid: \"most\" times over it is 1004, and test:station holds 1000");
+        mix("test:broth", "test:dry", "stage one: lift: fluid: there is no fluid test:dry");
+        mix("{ \"item\": \"coal\" }", "{ \"item\": \"coal\", \"then\": \"two\" }", "stage two: lift: then: a batch does not start over");
+        mix("#a0b1c2", "red", "colour: \"red\" is no colour (#rrggbb)");
+        refused(mixes(plain("{ \"name\": \"one\" }").replace("\"egg\"", "{}")), "process file test:p0", "takes: a batch takes \"items\", a \"fluid\" or both");
+        refused(mixes(MIXES, MIXES), "process file test:p1", "takes: the same batch starts test:p0 at test:station already");
+        refused(mixes(plain("{ \"name\": \"one\" }")), "process file test:p0", "takes: test:station is a vessel, and works what takes a batch");
+        refused(Read.at(new Kind(false, 0), "{ \"format\": 1 }", MIXES), "process file test:p0", "takes: test:station is no vessel, and works no batch");
+        refusedStage("\"lift\": { \"right\": { \"gives\": [{ \"item\": \"a\" }, { \"item\": \"b\" }] } }", "stage one: lift: only what takes a batch gives a list of things, or a fluid");
     }
 
     // ---- what is refused ----------------------------------------------------------------------------------------------------
@@ -340,7 +463,7 @@ class DefinitionsTest {
 
     @Test
     void whatIsNoJsonIsRefusedToo() {
-        final Read read = new Read(new Files(Map.of(), Map.of(), List.of("test:x refused: it could not be read")));
+        final Read read = new Read(new Files(Map.of(), Map.of(), List.of("test:x refused: it could not be read")), id -> Optional.empty());
         refused(read, "test:x", "could not be read");
     }
 }

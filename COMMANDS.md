@@ -241,7 +241,7 @@ The forge hearth and the smith's anvil, with one test blade.
 
 ## Hand and Hearth: stations
 
-Blocks worked by hand and left to go on alone. Being built: the layered stack and the slotted surface are there, with placeholders to try them.
+Blocks worked by hand and left to go on alone. Being built: the layered stack, the slotted surface and the vessel are there, with placeholders to try them.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -249,6 +249,7 @@ Blocks worked by hand and left to go on alone. Being built: the layered stack an
 | `/handandhearth look` | Of each thing on the station you look at: what it is, its stage and how far along it is; and what its pools hold. | op 2 |
 | `/handandhearth trial` | Sets three racks before you, one with a finished hide and one whose hide soon cracks, and hands you hides, string and shears. | op 2 |
 | `/handandhearth trial surface` | Sets a table before you with beef that wants salt, and beside it a rack whose bricks one click sends over, and hands you beef, sugar, honey and clay. | op 2 |
+| `/handandhearth trial vessel` | Sets two pots before you, one shut over potatoes that are nearly done, and hands you potatoes, carrots, ice, coal and buckets. | op 2 |
 
 ## Check how creatures stand
 
@@ -317,7 +318,7 @@ The author never types these; the test scripts do.
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
-| `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack and a surface. | test switch: heddle, op 2 |
+| `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface and a vessel. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |

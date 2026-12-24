@@ -52,7 +52,7 @@ NeoForge's item handler on every side: a slot for each place, and after those on
 - **In:** one thing to a free place; to a pool as many as there is room for. A thing that `leaves` something is for hands alone, since a hopper would lose the empty bucket.
 - **Out:** only what is finished, from any place.
 
-Everything else a machine meets is as at a stack.
+Everything else a machine meets is as at a [stack](stack.md).
 
 ## Sending On
 

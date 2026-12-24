@@ -17,6 +17,7 @@ import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
 import dev.acemagex.handandhearth.stack.StackRows;
 import dev.acemagex.handandhearth.surface.SurfaceRows;
+import dev.acemagex.handandhearth.vessel.VesselRows;
 import dev.acemagex.handandhearth.world.Looks;
 import dev.acemagex.handandhearth.world.WorldClock;
 import dev.acemagex.heddle.api.Outcome;
@@ -54,6 +55,7 @@ public final class Rows {
         ROWS.put("alone", Rows::alone);
         StackRows.all(ROWS);
         SurfaceRows.all(ROWS);
+        VesselRows.all(ROWS);
     }
 
     private Rows() {
@@ -100,8 +102,8 @@ public final class Rows {
         s.check(sent.processes().keySet().equals(data.processes().keySet()), "a client is sent other processes");
         data.processes().forEach((id, p) -> {
             final ProcessFile<Item> got = sent.processes().get(id);
-            s.check(got.at().equals(p.at()) && got.takes().equals(p.takes()) && got.process().equals(p.process()), "a client is sent another " + id);
-            s.check(got.looks().isEmpty(), "a client is sent what only the server hands out to be drawn");
+            s.check(got.at().equals(p.at()) && got.takes().equals(p.takes()) && got.mix().equals(p.mix()) && got.process().equals(p.process()), "a client is sent another " + id);
+            s.check(got.looks().isEmpty() && got.colours().isEmpty(), "a client is sent what only the server hands out to be drawn");
         });
         for (final ResourceLocation station : data.stations().keySet()) {
             s.check(sent.stations().get(station).station().equals(data.stations().get(station).station()), "a client is sent another " + station);

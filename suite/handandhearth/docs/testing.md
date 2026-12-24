@@ -26,6 +26,8 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 | `SlotsTest` | A station that gains and loses slots at the top, and what a stage shows |
 | `AboutTest` | How roughly a player is told of a time, by each clock |
 | `GridTest` | Where a surface's places are, from every side; none meet, and all lie on the block |
+| `BatchTest` | When things in many lots are a batch, how many times over, and when they may still become one, held against trying every way to share them out; what adding does to the doses |
+| `BodyTest` | Where a vessel's mouth, lid and arrow are, from every side |
 | `PressesTest` | What a use key held down goes on with |
 | `ClientsTest` | Each client of [the core](core.md) as a small file, with answers worked out by hand |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; what a client is sent; conditions |
@@ -75,6 +77,18 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `shrinks` | What a save has at a place the block no longer has falls beside it |
 | `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, and a full table's word |
 | `guards` | Behind a touch guard nothing is laid, lifted, filled or sent |
+| `mixes` | Things and a bucket go into a vessel one click at a time; work begins once it is a batch and is off again with one too many; the words, the ghost and a comparator |
+| `thins` | What is added to young work thins it; what is done takes nothing raw |
+| `changes` | Potatoes that simmer become a stew as carrots are added; a stew that is not done stays in |
+| `recalls` | Pieces out and back in, by the gesture too, beside new ones and without |
+| `covers` | The lid: hands, hoppers and pipes are kept out, fuel is not, and what its process reads of the lid counts at once |
+| `brews` | What a batch becomes is made once, saved or not; it rests; ten stacks from a vessel of eight |
+| `pours` | Buckets and pipes: what each draws off and pours in, and what not |
+| `tends` | A machine's places, how much of what it may put in, and real hoppers above and below |
+| `spills` | A vessel taken away, with what was begun and with what was done |
+| `passes` | What a vessel offers, what it is sent, and the words of a full and of a shut one |
+| `keeps` | A vessel saved and loaded, at work and between; what a client is told of its colour; a vessel turned round |
+| `bars` | Behind a touch guard nothing goes in, comes out, is poured, drawn off or sent, and the lid stays |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 
@@ -84,4 +98,4 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 
 ## Not Covered by a Server
 
-A kill of the server in the middle of work: what was not written yet is as old as the last save, for the block and its chunk alike. Nor does any row have a real client: how a station looks, sounds and swings is for eyes. Helve takes no click from a stand-in player, so the rows of the surface ask it what Helve would, in Helve's order; the click itself and the arrow's search for a station are Helve's to test.
+A kill of the server in the middle of work: what was not written yet is as old as the last save, for the block and its chunk alike. Nor does any row have a real client: how a station looks, sounds and swings is for eyes. Helve takes no click from a stand-in player, so the rows of the surface and the vessel ask them what Helve would, in Helve's order; the click itself and the arrow's search for a station are Helve's to test.
