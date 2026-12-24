@@ -310,7 +310,7 @@ public sealed interface Drawing {
             FormCodecs.KEY_CODEC.fieldOf("key").forGetter(Decal::key),
             Anchor.CODEC.fieldOf("at").forGetter(Decal::at),
             ResourceLocation.CODEC.fieldOf("texture").forGetter(Decal::texture),
-            Codec.floatRange(0.001F, 16F).fieldOf("size").forGetter(Decal::size),
+            Codec.floatRange(Float.MIN_VALUE, 16F).fieldOf("size").forGetter(Decal::size),
             Codec.FLOAT.optionalFieldOf("spin", 0F).forGetter(Decal::spin),
             Codec.INT.optionalFieldOf("argb", 0xFFFFFFFF).forGetter(Decal::argb),
             Layer.CODEC.optionalFieldOf("layer", Layer.DECAL).forGetter(Decal::layer),
@@ -318,7 +318,7 @@ public sealed interface Drawing {
     MapCodec<Ribbon> RIBBON_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             FormCodecs.KEY_CODEC.fieldOf("key").forGetter(Ribbon::key),
             FormCodecs.capped(RibbonPoint.CODEC, Ribbon.MAX_POINTS, "points").fieldOf("points").forGetter(Ribbon::points),
-            Codec.floatRange(0.001F, 2F).fieldOf("width").forGetter(Ribbon::width),
+            Codec.floatRange(Float.MIN_VALUE, 2F).fieldOf("width").forGetter(Ribbon::width),
             Codec.INT.fieldOf("argb").forGetter(Ribbon::argb),
             FormCodecs.capped(Mark.CODEC, Ribbon.MAX_MARKS, "marks").optionalFieldOf("marks", List.of()).forGetter(Ribbon::marks),
             Layer.CODEC.optionalFieldOf("layer", Layer.RIBBON).forGetter(Ribbon::layer),
@@ -326,8 +326,8 @@ public sealed interface Drawing {
     MapCodec<Meter> METER_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             FormCodecs.KEY_CODEC.fieldOf("key").forGetter(Meter::key),
             Anchor.CODEC.fieldOf("at").forGetter(Meter::at),
-            Codec.floatRange(0.001F, 16F).fieldOf("width").forGetter(Meter::width),
-            Codec.floatRange(0.001F, 16F).fieldOf("height").forGetter(Meter::height),
+            Codec.floatRange(Float.MIN_VALUE, 16F).fieldOf("width").forGetter(Meter::width),
+            Codec.floatRange(Float.MIN_VALUE, 16F).fieldOf("height").forGetter(Meter::height),
             Codec.FLOAT.listOf().comapFlatMap(l -> l.size() == 2 ? DataResult.success(new Vector2f(l.get(0), l.get(1)))
                     : DataResult.error(() -> "a meter's direction is two numbers"), v -> List.of(v.x, v.y)).optionalFieldOf("along", new Vector2f(1, 0)).forGetter(Meter::along),
             MeterFill.CODEC.fieldOf("fill").forGetter(Meter::fill),
@@ -348,8 +348,8 @@ public sealed interface Drawing {
             Anchor.CODEC.fieldOf("at").forGetter(Text::at),
             PropPose.CODEC.optionalFieldOf("pose", PropPose.DEFAULT).forGetter(Text::pose),
             FormCodecs.capped(ComponentSerialization.CODEC, Text.MAX_LINES, "lines").fieldOf("lines").forGetter(Text::lines),
-            Codec.floatRange(0.001F, 16F).fieldOf("width").forGetter(Text::width),
-            Codec.floatRange(0.001F, Text.MAX_ROW).fieldOf("row").forGetter(Text::row),
+            Codec.floatRange(Float.MIN_VALUE, 16F).fieldOf("width").forGetter(Text::width),
+            Codec.floatRange(Float.MIN_VALUE, Text.MAX_ROW).fieldOf("row").forGetter(Text::row),
             Codec.BOOL.optionalFieldOf("centred", false).forGetter(Text::centred),
             Codec.INT.optionalFieldOf("argb", 0xFFFFFFFF).forGetter(Text::argb),
             Codec.INT.optionalFieldOf("backing", 0).forGetter(Text::backing)).apply(i, Text::new));

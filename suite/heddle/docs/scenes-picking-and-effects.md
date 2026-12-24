@@ -3,7 +3,7 @@ title: "Heddle Scenes: Picking & Effect Slot"
 summary: "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla)."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/heddle/schemas/effect.schema.json
   - suite/heddle/src/main/java/dev/acemagex/heddle/scene/**
@@ -29,7 +29,7 @@ Each frame Heddle's picker tests the crosshair against every pick volume, agains
 
 **Planing (0.14.0).** A plane is the layer through the aimed cell at right angles to the face's normal, across the whole grid: `CellGrid.layer(face.getAxis(), coordinate)` gives its solid cells. Send it as one chip whose tag your own rule reads as "plane" (Heddle's test handler: `CarveCube.PLANE`) and let your `take` expand it, so it is replayed with every check a chip gets, and outline it with a `ChipOutline` with no cells, which is drawn as its box whatever `chip_outline` says. A layer holds at most 16,384 cells (128 by 128), the change cap, so one plane always fits a change; a second plane in the same sample may not, and is refused `LIMIT`.
 
-**What the server checks before your handler hears a pick:** at most 40 reports a second; your handler is registered; the player is alive and not a spectator; the target is in the player's level; a stroke's later reports match its press (number, scene, target, volume, button); times never go back nor run more than half a second ahead of the server's own count; every sample's place is loaded and within your reach plus 1 block (plus six ticks of an entity's movement for an entity point).
+**What the server checks before your handler hears a pick:** at most 40 reports a second; your handler is registered; the player is alive and not a spectator; the target is in the player's level; a stroke's later reports match its press (number, scene, target, volume, button); times never go back nor run more than half a second ahead of the server's own count; every sample's place is loaded and within your reach plus 1 block (plus six ticks of an entity's movement for an entity point); a click or a press names the point it hit (only a held ray may be off the volume). Rate and times go by when a report arrived, not when the server got to it, so a hitch refuses no honest stroke. A stroke whose release is refused still ends: your handler hears `CANCEL`.
 
 ## Effects
 
