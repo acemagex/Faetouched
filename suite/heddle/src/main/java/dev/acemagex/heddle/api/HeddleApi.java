@@ -30,7 +30,8 @@ public final class HeddleApi {
      *
      * @param registries in {@code AddReloadListenerEvent}, {@code event.getServerResources().getRegistryLookup()}: the lookup the
      *        game reads its recipes with, which takes a tag's name before the tag is filled. With {@code event.getRegistryAccess()}
-     *        a rule that names a tag inline is refused at a server's first start ({@code Missing tag})
+     *        a rule that names a tag inline is refused at a server's first start ({@code Missing tag}), unless another file
+     *        of the same load happened to name that tag before it
      */
     public static RuleReader rules(final HolderLookup.Provider registries) {
         return services().rules(Objects.requireNonNull(registries, "registries"));
