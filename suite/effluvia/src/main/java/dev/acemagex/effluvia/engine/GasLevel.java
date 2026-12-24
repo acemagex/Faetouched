@@ -50,6 +50,8 @@ public final class GasLevel {
     private final Long2LongOpenHashMap heldUntil;
     /** Cells a blast has set alight: each goes off at its next update. */
     private final LongOpenHashSet primed;
+    /** The cells the update under way has read and has yet to write: see {@link #claim}. */
+    private final LongArrayList claimed = new LongArrayList(3);
     /** Gas poured in that has not made a whole layer yet, or found no room: position, then gas, then mB. */
     private final Map<Long, Int2IntLinkedOpenHashMap> poured = new LinkedHashMap<>();
 
@@ -134,7 +136,7 @@ public final class GasLevel {
         final LongArrayList cells = cellsToFill(Pos.of(x, y, z), gas);
         int sum = 0;
         for (int i = 0; i < cells.size(); i++) {
-            sum += Math.max(0, room(read(cells.getLong(i)), gas));
+            sum += Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas));
         }
         return sum;
     }
@@ -160,7 +162,7 @@ public final class GasLevel {
             return layers;
         }
         final int cell = read(pos);
-        final int fits = Math.min(layers, room(cell, gas));
+        final int fits = Math.min(layers, roomFor(pos, cell, gas));
         if (fits <= 0 || !write(pos, gas, CellAccess.layersOf(cell) + fits, cell)) {
             return layers;
         }
@@ -177,7 +179,7 @@ public final class GasLevel {
         final long pos = Pos.of(x, y, z);
         final int cell = read(pos);
         final int had = CellAccess.layersOf(cell);
-        final int taken = Math.min(had, layers);
+        final int taken = claimed.contains(pos) ? 0 : Math.min(had, layers);
         if (taken <= 0 || !write(pos, CellAccess.gasOf(cell), had - taken, cell)) {
             return 0;
         }
@@ -221,6 +223,24 @@ public final class GasLevel {
                 poured.remove(pos);
             }
         }
+    }
+
+    /**
+     * Closes a cell to {@link #add} and {@link #take} until {@link #letGo}. An update writes several cells, and each write
+     * may tell the blocks beside it. If one of those took gas from a cell the update has read and not yet written, that gas
+     * would be there twice; what it put in there would be lost.
+     */
+    void claim(final long pos) {
+        claimed.add(pos);
+    }
+
+    /** The update under way counts on no cell any more. */
+    void letGo() {
+        claimed.clear();
+    }
+
+    private int roomFor(final long pos, final int cell, final int gas) {
+        return claimed.contains(pos) ? 0 : room(cell, gas);
     }
 
     // --- Waking ---
