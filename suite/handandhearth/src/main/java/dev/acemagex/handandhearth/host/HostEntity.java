@@ -7,10 +7,12 @@ import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.data.Saved;
 import dev.acemagex.handandhearth.data.StationFile;
+import dev.acemagex.handandhearth.data.StationFile.Handle;
 import dev.acemagex.handandhearth.rules.About;
 import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Hands;
+import dev.acemagex.handandhearth.rules.Hands.Filled;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
 import dev.acemagex.handandhearth.rules.Pool;
 import dev.acemagex.handandhearth.rules.Ran;
@@ -35,6 +37,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -77,6 +80,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** How far ahead a slot's next change is worked out for the words about it, in the engine's looks: some, and more for a station full of other work. */
     private static final int AHEAD = 64;
     private static final int AHEAD_SLOT = 4;
+    private static final Component WANTS = Component.translatable("handandhearth.turning.wants");
     /** Works for a station whose file is gone: it knows no process, so everything lifts as it is. */
     private static final Engine<Yield<Item>> NONE = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of());
 
@@ -204,10 +208,10 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         return taken(slot);
     }
 
-    /** The words about what lies in a slot, which is called so. */
-    protected final List<Component> telling(final int slot, final Component thing) {
+    /** The words about what lies in a slot, which is called so; null where nothing lies and something only grows. */
+    protected final List<Component> telling(final int slot, @Nullable final Component thing) {
         final Work work = work(slot).orElse(null);
-        if (work == null) return List.of(thing);
+        if (work == null) return thing == null ? List.of() : List.of(thing);
         final Engine<Yield<Item>> engine = engine();
         final Optional<Next> next = engine.next(state, slot, Engine.LONGEST, AHEAD + AHEAD_SLOT * count());
         final boolean day = file().filter(f -> f.clock() == TimeClock.DAY).isPresent();
@@ -282,6 +286,44 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** How much is in a pool. */
     public final long in(final String pool) {
         return state == null ? 0 : state.pools().getOrDefault(pool, 0L);
+    }
+
+    // ---- its handles ---------------------------------------------------------------------------------------------------
+
+    /** What working a handle does, if the station's file says. */
+    public final Optional<Handle<Item>> handle(final String name) {
+        return file().map(f -> f.handles().get(name));
+    }
+
+    /** Whether this player may work a handle with what they hold; Helve asks before every turn. */
+    public final Answer mayTurn(final ServerPlayer player, final String name) {
+        final Handle<Item> handle = handle(name).orElse(null);
+        if (handle == null) return Answer.NO;
+        return takes(handle, player.getMainHandItem()) ? answer(player, TouchKind.INTERACT) : Answer.no(WANTS);
+    }
+
+    private static boolean takes(final Handle<Item> handle, final ItemStack held) {
+        return handle.takes(held.getItem(), tag -> held.is(TagKey.create(Registries.ITEM, tag)));
+    }
+
+    /** One turn (server): as much goes into its pool as there is room for. Whether anything did. */
+    public final boolean turned(final Handle<Item> handle) {
+        settle();
+        final Filled filled = Hands.fill(state, handle.fills(), pool(handle.fills()), handle.gives());
+        if (filled.took() == 0) return false;
+        state = filled.after();
+        write();
+        show();
+        return true;
+    }
+
+    /** What a player with this in the hand reads at a handle: its name, how full its pool is, and whether it wants something else in the hand. */
+    public final List<Component> telling(final String name, final ItemStack held) {
+        final Component called = Telling.handle(name);
+        final Handle<Item> handle = handle(name).orElse(null);
+        if (handle == null) return List.of(called);
+        final Component full = Component.translatable("handandhearth.turning.full", 100 * in(handle.fills()) / pool(handle.fills()).holds()).withStyle(ChatFormatting.GRAY);
+        return takes(handle, held) ? List.of(called, full) : List.of(called, full, WANTS.copy().withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // ---- time ----------------------------------------------------------------------------------------------------------

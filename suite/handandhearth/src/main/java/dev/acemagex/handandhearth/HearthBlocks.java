@@ -2,6 +2,10 @@ package dev.acemagex.handandhearth;
 
 import dev.acemagex.handandhearth.host.HostEntity;
 import dev.acemagex.handandhearth.host.SlotsHandler;
+import dev.acemagex.handandhearth.site.Layout;
+import dev.acemagex.handandhearth.site.Layout.Spot;
+import dev.acemagex.handandhearth.site.SiteBlock;
+import dev.acemagex.handandhearth.site.SiteEntity;
 import dev.acemagex.handandhearth.stack.StackBlock;
 import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.surface.Grid;
@@ -12,6 +16,8 @@ import dev.acemagex.handandhearth.vessel.VesselBlock;
 import dev.acemagex.handandhearth.vessel.VesselEntity;
 import dev.acemagex.handandhearth.vessel.VesselFluids;
 import dev.acemagex.handandhearth.vessel.VesselHandler;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -55,7 +61,18 @@ public final class HearthBlocks {
     public static final DeferredBlock<VesselBlock> TRIAL_VESSEL = BLOCKS.registerBlock("trial_vessel", p -> new VesselBlock(p, new Body(0.75, 0.125, 4000, true)),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.COPPER));
 
+    /** A place to the right of a wheel that is spun by hand. */
+    public static final DeferredBlock<SiteBlock> TRIAL_WHEEL = BLOCKS.registerBlock("trial_wheel", p -> new SiteBlock(p, null, new Layout(new Spot(0, 0, 0, 1, 0.5, 0.75),
+                    List.of(new Spot(0.25, 0.5, 0, 0.375, 0.25, 0.375)), Map.of("wheel", new Spot(-0.25, 0.5, 0, 0.25, 0.625, 0.625)), new Spot(0.25, 0.5, 0.3, 0.3, 0.0625, 0.125))),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD));
+
+    /** What grows in it takes water. An anchor: the world would set it, so it has no item and drops nothing. */
+    public static final DeferredBlock<SiteBlock> TRIAL_CLAM = BLOCKS.registerBlock("trial_clam", p -> new SiteBlock(p, null, new Layout(new Spot(0, 0, 0, 0.75, 0.25, 0.75),
+                    List.of(new Spot(0, 0.25, -0.0625, 0.375, 0.25, 0.375)), Map.of(), new Spot(0, 0.25, 0.25, 0.3, 0.0625, 0.125))),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(1.5F).sound(SoundType.CORAL_BLOCK).noLootTable());
+
     static {
+        ITEMS.registerSimpleBlockItem(TRIAL_WHEEL);
         ITEMS.registerSimpleBlockItem(TRIAL_VESSEL);
         ITEMS.registerSimpleBlockItem(TRIAL_RACK);
         ITEMS.registerSimpleBlockItem(TRIAL_TABLE);
@@ -64,6 +81,7 @@ public final class HearthBlocks {
     /** These know their blocks only once every mod's are there. */
     public static final Supplier<BlockEntityType<StackEntity>> STACK = ENTITIES.register("stack", () -> BlockEntityType.Builder.of(StackEntity::new).build(null));
     public static final Supplier<BlockEntityType<SurfaceEntity>> SURFACE = ENTITIES.register("surface", () -> BlockEntityType.Builder.of(SurfaceEntity::new).build(null));
+    public static final Supplier<BlockEntityType<SiteEntity>> SITE = ENTITIES.register("site", () -> BlockEntityType.Builder.of(SiteEntity::new).build(null));
     public static final Supplier<BlockEntityType<VesselEntity>> VESSEL = ENTITIES.register("vessel", () -> BlockEntityType.Builder.of(VesselEntity::new).build(null));
 
     private HearthBlocks() {
@@ -78,11 +96,13 @@ public final class HearthBlocks {
         modBus.addListener(BlockEntityTypeAddBlocksEvent.class, e -> {
             e.modify(STACK.get(), all(StackBlock.class));
             e.modify(SURFACE.get(), all(SurfaceBlock.class));
+            e.modify(SITE.get(), all(SiteBlock.class));
             e.modify(VESSEL.get(), all(VesselBlock.class));
         });
         modBus.addListener(RegisterCapabilitiesEvent.class, e -> {
             e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STACK.get(), (here, side) -> new SlotsHandler(here));
             e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SURFACE.get(), (here, side) -> new SlotsHandler(here));
+            e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SITE.get(), (here, side) -> new SlotsHandler(here));
             e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, VESSEL.get(), (here, side) -> new VesselHandler(here));
             e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, VESSEL.get(), (here, side) -> new VesselFluids(here, null));
         });
@@ -91,6 +111,7 @@ public final class HearthBlocks {
             e.accept(TRIAL_RACK);
             e.accept(TRIAL_TABLE);
             e.accept(TRIAL_VESSEL);
+            e.accept(TRIAL_WHEEL);
         });
     }
 

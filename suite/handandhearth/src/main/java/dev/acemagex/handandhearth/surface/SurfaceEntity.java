@@ -6,34 +6,40 @@ import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.helve.api.Part;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /** What a surface keeps: things in places of their own, each worked by itself. All of it is drawn and worked as Helve's parts. */
-public final class SurfaceEntity extends SlotsEntity {
+public class SurfaceEntity extends SlotsEntity {
 
     /** Who asks, in Heddle's touch questions; and the kind of Helve's surface. */
     public static final ResourceLocation ASKER = ResourceLocation.fromNamespaceAndPath("handandhearth", "surface");
     private static final String SLOT = "slot_";
-    /** How high a place reaches above the top, for the crosshair. */
-    private static final double HIGH = 0.125;
     /** How much of its place a thing takes. */
     private static final double FILLS = 0.9;
-    private static final double ARROW = 0.3;
+
+    /** How many there were to take when a comparator was last told; less than 0 before the first look. */
+    private int told = -1;
 
     public SurfaceEntity(final BlockPos pos, final BlockState state) {
-        super(HearthBlocks.SURFACE.get(), pos, state, ASKER, ((SurfaceBlock) state.getBlock()).grid().count());
+        this(HearthBlocks.SURFACE.get(), pos, state, ASKER);
     }
 
-    private Grid grid() {
-        return ((SurfaceBlock) getBlockState().getBlock()).grid();
+    protected SurfaceEntity(final BlockEntityType<?> type, final BlockPos pos, final BlockState state, final ResourceLocation asker) {
+        super(type, pos, state, asker, ((SurfaceBlock) state.getBlock()).spots().count());
+    }
+
+    private Spots spots() {
+        return ((SurfaceBlock) getBlockState().getBlock()).spots();
     }
 
     private Direction front() {
@@ -48,6 +54,21 @@ public final class SurfaceEntity extends SlotsEntity {
     @Override
     protected boolean reaches(final int slot) {
         return true;
+    }
+
+    /** What starts by itself grows in every free place. */
+    @Override
+    protected final boolean begins(final int slot) {
+        return true;
+    }
+
+    /** What has grown is there to take without a turn of its stage, so a comparator has to be told. */
+    @Override
+    protected void show() {
+        super.show();
+        final int now = lying();
+        if (now != told && told >= 0) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        told = now;
     }
 
     /** Its readings are taken above it: a full block would shade itself. */
@@ -84,12 +105,10 @@ public final class SurfaceEntity extends SlotsEntity {
     }
 
     @Override
-    protected Part part(final int slot) {
-        final Grid grid = grid();
+    public Part part(final int slot) {
+        final Spots spots = spots();
         final PropModel model = model(slot).orElse(null);
-        final double size = Math.min(grid.wide(), grid.back()) * FILLS;
-        final Part bare = Part.at(key(slot), grid.at(slot, front()), size, HIGH);
-        final Part part = new Part(bare.key(), grid.box(slot, front(), HIGH), bare.model(), pose(model, grid.at(slot, front()), size), bare.alpha(), false);
+        final Part part = new Part(key(slot), spots.box(slot, front()), Optional.empty(), pose(model, spots.at(slot, front()), spots.size(slot) * FILLS), 1, false);
         return model == null ? part : part.showing(model);
     }
 
@@ -101,14 +120,10 @@ public final class SurfaceEntity extends SlotsEntity {
         return PropPose.DEFAULT.withOffset(at).withTurn(new Vector3f(0, yaw, 0)).withScale((float) size);
     }
 
-    /** On the free edge of the top before the first row, or before the block itself where there is none. */
     @Override
     protected Part arrow() {
-        final Grid grid = grid();
-        final double back = Math.max(grid.margin(), 0.1);
-        final Vec3 middle = Grid.turned(0, grid.height(), 0.5 - grid.margin() + back / 2, front());
-        final Part arrow = Part.at(SlotsParts.SEND, middle, ARROW, HIGH / 2).asArrow();
-        return new Part(arrow.key(), Grid.box(middle, ARROW, back, HIGH / 2, front()), arrow.model(), arrow.pose(), arrow.alpha(), true);
+        final Spots spots = spots();
+        return new Part(SlotsParts.SEND, spots.arrowBox(front()), Optional.empty(), new PropPose(spots.arrow(front()), new Vector3f(), 1, Vec3.ZERO), 1, true);
     }
 
     /** A block that is turned has its places elsewhere. */

@@ -17,8 +17,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -83,6 +85,11 @@ public abstract class SlotsEntity extends HostEntity {
     /** The part of a slot as it is now. */
     protected abstract Part part(int slot);
 
+    /** What a hand works besides, by the names the station's file has for them. */
+    protected Map<String, Part> handles() {
+        return Map.of();
+    }
+
     /** Where the arrow is that sends what is finished on: beside the things, on none of them. */
     protected abstract Part arrow();
 
@@ -97,9 +104,9 @@ public abstract class SlotsEntity extends HostEntity {
         return block().tool().isPresent();
     }
 
-    /** Nothing begins where nothing was laid: there would be no thing to lift. */
+    /** Nothing begins where nothing was laid, unless a kind says so. */
     @Override
-    protected final boolean begins(final int slot) {
+    protected boolean begins(final int slot) {
         return false;
     }
 
@@ -130,13 +137,19 @@ public abstract class SlotsEntity extends HostEntity {
         return !free(slot);
     }
 
+    /** Whether nothing lies in a slot, and nothing grows there. */
     public final boolean free(final int slot) {
-        return slots.get(slot) == Slot.FREE;
+        return slots.get(slot) == Slot.FREE && work(slot).isEmpty();
     }
 
-    /** How many things lie here. */
+    /** Whether something goes on in a slot where nothing was laid. */
+    private boolean grows(final int slot) {
+        return slots.get(slot).thing().isEmpty() && work(slot).isPresent();
+    }
+
+    /** How many things there are to take, or were laid: what still grows is none yet. */
     public final int lying() {
-        return (int) slots.stream().filter(s -> s != Slot.FREE).count();
+        return (int) IntStream.range(0, count()).filter(k -> !free(k) && (!grows(k) || gives(k))).count();
     }
 
     final ItemStack thing(final int slot) {
@@ -184,7 +197,7 @@ public abstract class SlotsEntity extends HostEntity {
     /** A slot after its thing was taken: free, or starting over. What it was made by may have changed the others meanwhile. */
     private void done(final int slot) {
         final State after = Hands.lift(engine(), state, slot).after();
-        acted(slot, after.slots().get(slot).isEmpty() ? Slot.FREE : new Slot(slots.get(slot).thing(), null), after);
+        acted(slot, after.slots().get(slot).isEmpty() || grows(slot) ? Slot.FREE : new Slot(slots.get(slot).thing(), null), after);
     }
 
     private void acted(final int slot, final Slot now, final State after) {
@@ -210,7 +223,7 @@ public abstract class SlotsEntity extends HostEntity {
 
     private ItemStack make(final ItemStack from, final Lifted.Thing<Yield<Item>> t, @Nullable final ServerPlayer by) {
         final Outputs out = Outputs.ofItems(List.of(plain(t)));
-        make(end(t), List.of(from), List.of(), out, by);
+        make(end(t), from.isEmpty() ? List.of() : List.of(from), List.of(), out, by);
         return out.items().getFirst();
     }
 
@@ -218,7 +231,7 @@ public abstract class SlotsEntity extends HostEntity {
         return new ItemStack(t.thing().item(), t.thing().count());
     }
 
-    /** The last slot's thing first. What could not be lifted yet falls half worked. */
+    /** The last slot's thing first. What could not be lifted yet falls half worked, and what still grew is gone. */
     @Override
     public final List<ItemStack> fall() {
         settle();
@@ -231,12 +244,12 @@ public abstract class SlotsEntity extends HostEntity {
         over.clear();
         for (int k = lay.size() - 1; k >= 0; k--) {
             final Slot slot = lay.get(k);
-            if (slot == Slot.FREE) continue;
             final Work work = last == null ? null : last.slots().get(k).orElse(null);
             if (work == null) out.add(slot.thing());
             else if (!(Hands.lift(engine(), last, k) instanceof final Lifted.Thing<Yield<Item>> t)) out.add(Pieces.half(HearthData.of(level), slot.thing(), work));
             else out.add(slot.made() != null && slot.made().end().equals(end(t)) ? slot.made().stack() : make(slot.thing(), t, null));
         }
+        out.removeIf(ItemStack::isEmpty);
         return out;
     }
 
@@ -312,7 +325,7 @@ public abstract class SlotsEntity extends HostEntity {
 
     @Override
     public final List<Component> telling(final int slot) {
-        return slot < 0 || slot >= count() || free(slot) ? List.of() : telling(slot, became(slot).getHoverName());
+        return slot < 0 || slot >= count() || free(slot) ? List.of() : telling(slot, became(slot).isEmpty() ? null : became(slot).getHoverName());
     }
 
     /** What would become of this here, for whoever is about to send it: the stage it would be in. */

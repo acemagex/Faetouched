@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,15 +24,17 @@ public final class Telling {
     /**
      * Up to three lines.
      *
+     * @param thing what lies there; null where nothing does and something only grows
      * @param stage the stage it is in, if its station's data knows it
      * @param when  when what comes next comes about
      */
-    static List<Component> of(final Component thing, final Work work, final Optional<? extends Stage<?>> stage, final Optional<Next> next, final Optional<About> when) {
+    static List<Component> of(@Nullable final Component thing, final Work work, final Optional<? extends Stage<?>> stage, final Optional<Next> next, final Optional<About> when) {
         final List<Component> out = new ArrayList<>();
-        out.add(thing);
+        if (thing != null) out.add(thing);
         if (stage.isEmpty()) return out;
         final Component name = stage(work.process(), work.stage());
-        out.add((measured(stage.get()) ? Component.translatable("handandhearth.telling.stands." + key(stage.get().fit(work)), name) : name.copy()).withStyle(ChatFormatting.GRAY));
+        final MutableComponent stands = measured(stage.get()) ? Component.translatable("handandhearth.telling.stands." + key(stage.get().fit(work)), name) : name.copy();
+        out.add(thing == null ? stands : stands.withStyle(ChatFormatting.GRAY));
         if (next.isPresent() && when.isPresent()) {
             final MutableComponent time = Component.translatable("handandhearth.telling.when." + when.get().word(), when.get().number());
             out.add((next.get().stage().equals(work.stage()) ? Component.translatable("handandhearth.telling.next." + key(next.get().fit()), time)
@@ -51,7 +54,16 @@ public final class Telling {
 
     /** What a stage is called: its text, or the name its file gives it. The server does not know which texts a client has. */
     public static MutableComponent stage(final String process, final String stage) {
-        final String plain = stage.replace('_', ' ');
-        return Component.translatableWithFallback("handandhearth.stage." + process.replace(':', '.').replace('/', '.') + "." + stage, plain.substring(0, 1).toUpperCase(Locale.ROOT) + plain.substring(1));
+        return Component.translatableWithFallback("handandhearth.stage." + process.replace(':', '.').replace('/', '.') + "." + stage, plain(stage));
+    }
+
+    /** What a handle is called: its text, or the name its block gives it. */
+    static MutableComponent handle(final String name) {
+        return Component.translatableWithFallback("handandhearth.handle." + name, plain(name));
+    }
+
+    private static String plain(final String name) {
+        final String words = name.replace('_', ' ');
+        return words.substring(0, 1).toUpperCase(Locale.ROOT) + words.substring(1);
     }
 }

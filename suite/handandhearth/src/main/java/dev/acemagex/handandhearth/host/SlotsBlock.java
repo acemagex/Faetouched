@@ -2,6 +2,8 @@ package dev.acemagex.handandhearth.host;
 
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
+import dev.acemagex.handandhearth.data.StationFile.Handle;
+import dev.acemagex.handandhearth.data.Stationed;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -17,7 +19,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** The block of a station with things in slots: what a hand does at one of them, the same on a stack and on a surface. */
-public abstract class SlotsBlock extends HostBlock {
+public abstract class SlotsBlock extends HostBlock implements Stationed {
 
     @Nullable
     private final TagKey<Item> tool;
@@ -60,6 +62,16 @@ public abstract class SlotsBlock extends HostBlock {
         else if (held.has(Pieces.WORK.get()) && here.free(slot)) say(player, Component.translatable("handandhearth.station.not_here"));
         else if (fuel(here.getLevel(), here.getBlockState(), held)) say(player, Component.translatable("handandhearth.station.full"));
         return false;
+    }
+
+    /** One turn of a handle by somebody who {@link HostEntity#mayTurn may}; whether it filled anything. Only then what they hold wears. */
+    public static boolean turn(final ServerPlayer player, final SlotsEntity here, final String name) {
+        final Handle<Item> handle = here.handle(name).orElse(null);
+        if (handle == null || !here.turned(handle)) return false;
+        if (handle.with().isPresent()) player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        final SoundType sound = here.getBlockState().getSoundType();
+        sound(here, sound, sound.getHitSound());
+        return true;
     }
 
     /** Lays one of these down; whoever may not has been told by then. */

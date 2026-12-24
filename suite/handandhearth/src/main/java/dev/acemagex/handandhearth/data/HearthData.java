@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import net.minecraft.core.HolderLookup;
@@ -70,7 +71,7 @@ public final class HearthData {
 
         @Override
         public Optional<Kind> block(final ResourceLocation station) {
-            return BuiltInRegistries.BLOCK.getOptional(station).map(b -> b instanceof final Tank t ? new Kind(true, t.holds()) : new Kind(false, 0));
+            return BuiltInRegistries.BLOCK.getOptional(station).map(b -> b instanceof final Stationed here ? here.kind() : Kind.places(true, Set.of()));
         }
     };
 

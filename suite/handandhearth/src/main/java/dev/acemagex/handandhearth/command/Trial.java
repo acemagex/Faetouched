@@ -3,6 +3,8 @@ package dev.acemagex.handandhearth.command;
 import dev.acemagex.handandhearth.HearthBlocks;
 import dev.acemagex.handandhearth.host.HostEntity;
 import dev.acemagex.handandhearth.rules.Work;
+import dev.acemagex.handandhearth.site.SiteBlock;
+import dev.acemagex.handandhearth.site.SiteEntity;
 import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.surface.SurfaceBlock;
 import dev.acemagex.handandhearth.surface.SurfaceEntity;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -41,6 +44,8 @@ public final class Trial {
     private static final long HARD = 700;
     /** The trial's potatoes are done some ten seconds after this, under the lid. */
     private static final long SIMMERED = 1100;
+    /** The trial's clam is done some ten seconds after this. */
+    private static final long GROWN = 1000;
 
     private Trial() {
     }
@@ -65,9 +70,11 @@ public final class Trial {
             out.add(Component.translatable("handandhearth.command.look.lies", here.name(slot), words.getFirst()));
             return;
         }
+        // nothing can be said of what grows by a file that is gone
+        final Component first = words.isEmpty() ? Component.empty() : words.getFirst();
         final String doses = w.doses().entrySet().stream().sorted(Map.Entry.comparingByKey()).map(e -> e.getKey() + " " + e.getValue() / 1000.0).collect(Collectors.joining(", "));
-        out.add(Component.translatable("handandhearth.command.look.slot", here.name(slot), words.getFirst(), w.process(), w.stage(), doses));
-        out.addAll(words.subList(1, words.size()));
+        out.add(Component.translatable("handandhearth.command.look.slot", here.name(slot), first, w.process(), w.stage(), doses));
+        words.stream().skip(1).forEach(out::add);
     }
 
     /** Three racks before the player and what to try them with; false, and nothing set, where they have no room. */
@@ -116,6 +123,28 @@ public final class Trial {
             here.look();
         }
         give(player, new ItemStack(Items.BEEF, 10), new ItemStack(Items.SUGAR, 10), new ItemStack(Items.HONEY_BOTTLE, 2), new ItemStack(Items.CLAY_BALL, 10));
+        return true;
+    }
+
+    /** A wheel that faces the player with wool on it, and beside it a clam in water whose crystals are nearly grown; false, and nothing set, where they have no room. */
+    public static boolean site(final ServerPlayer player) {
+        final ServerLevel level = player.serverLevel();
+        final Direction ahead = player.getDirection();
+        final BlockPos wheel = player.blockPosition().relative(ahead, 2);
+        final BlockPos clam = wheel.relative(ahead.getClockWise(), 3);
+        // the water stands between glass, so that it stays
+        final List<BlockPos> glass = Stream.concat(Stream.of(clam.below()), Direction.Plane.HORIZONTAL.stream().map(clam::relative)).toList();
+        if (!Stream.concat(Stream.of(wheel, clam), glass.stream().skip(1)).allMatch(p -> level.isInWorldBounds(p) && level.getBlockState(p).canBeReplaced())) return false;
+        level.setBlock(wheel, HearthBlocks.TRIAL_WHEEL.get().defaultBlockState().setValue(SurfaceBlock.FACING, ahead.getOpposite()), Block.UPDATE_ALL);
+        for (final BlockPos p : glass) if (level.getBlockState(p).canBeReplaced()) level.setBlock(p, Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(clam, HearthBlocks.TRIAL_CLAM.get().defaultBlockState().setValue(SurfaceBlock.FACING, ahead.getOpposite()).setValue(SiteBlock.WATERLOGGED, true), Block.UPDATE_ALL);
+        final ItemStack wool = new ItemStack(Items.WHITE_WOOL);
+        if (level.getBlockEntity(wheel) instanceof final SiteEntity here && here.takes(0, wool)) here.lay(0, wool);
+        if (level.getBlockEntity(clam) instanceof final SiteEntity here) {
+            here.older(GROWN);
+            here.look();
+        }
+        give(player, new ItemStack(Items.WHITE_WOOL, 10));
         return true;
     }
 

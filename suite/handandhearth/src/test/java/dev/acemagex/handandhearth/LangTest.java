@@ -30,8 +30,8 @@ class LangTest {
     private static final Set<String> FITS = Arrays.stream(Fit.values()).map(f -> f.name().toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
     /** The keys the code puts together: how each begins, and every way it can end. */
     private static final Map<String, Set<String>> ENDS = Map.of("handandhearth.telling.stands.", FITS, "handandhearth.telling.next.", FITS, "handandhearth.telling.when.", words(),
-            // falls back on the name in the file
-            "handandhearth.stage.", Set.of());
+            // these fall back on the name in the file, or the block's own
+            "handandhearth.stage.", Set.of(), "handandhearth.handle.", Set.of());
 
     /** Every word there is for a time, found by asking for many. */
     private static Set<String> words() {

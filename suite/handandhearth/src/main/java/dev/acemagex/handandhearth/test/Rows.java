@@ -1,10 +1,10 @@
 package dev.acemagex.handandhearth.test;
 
-import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
+import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.HearthData;
-import dev.acemagex.handandhearth.data.ProcessFile;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
+import dev.acemagex.handandhearth.data.ProcessFile;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Dose;
 import dev.acemagex.handandhearth.rules.Engine;
@@ -15,6 +15,7 @@ import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
+import dev.acemagex.handandhearth.site.SiteRows;
 import dev.acemagex.handandhearth.stack.StackRows;
 import dev.acemagex.handandhearth.surface.SurfaceRows;
 import dev.acemagex.handandhearth.vessel.VesselRows;
@@ -56,6 +57,7 @@ public final class Rows {
         StackRows.all(ROWS);
         SurfaceRows.all(ROWS);
         VesselRows.all(ROWS);
+        SiteRows.all(ROWS);
     }
 
     private Rows() {

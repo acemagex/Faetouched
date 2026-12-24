@@ -1,7 +1,9 @@
 package dev.acemagex.handandhearth.stack;
 
+import dev.acemagex.handandhearth.data.Definitions.Kind;
 import dev.acemagex.handandhearth.host.Presses;
 import dev.acemagex.handandhearth.host.SlotsBlock;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,6 +62,12 @@ public final class StackBlock extends SlotsBlock {
 
     public boolean stays() {
         return stays;
+    }
+
+    /** Nothing grows on it: a layer is a thing that was laid. */
+    @Override
+    public Kind kind() {
+        return Kind.places(false, Set.of());
     }
 
     // ---- the use key ---------------------------------------------------------------------------------------------------
