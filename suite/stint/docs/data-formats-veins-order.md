@@ -24,7 +24,7 @@ depends_on:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `props` | required | The earlier step whose props are struck: a `stint:set_props` step or, since 0.17.0, one of another mod's type. A prop that carries a pick shape of its own is struck on that, posed as the prop is |
+| `props` | required | The earlier step whose props are struck: a `stint:set_props` step or, since 0.17.0, one of another mod's type. A prop that carries a pick shape of its own is struck on that, posed as the prop is; one at a free point (`Anchor.Point`) cannot be struck |
 | `tool` | any hand | `{ "mines": <block ID> }`: the striking hand must hold a right tool for that block's drops, its tier included. A block that does not exist is refused at load |
 | `blows` | 1 | Blows a prop, 1 to 8; each sinks it its share of `depth`. A prop drawn at half size sinks half its model's length: 9/32 for a shaft of 9/16 leaves the head on the face |
 | `depth`, `drive_ticks` | 0.35, 8 | How far a prop sinks in all, 0 to 1 block, and how long one blow's sinking takes, 1 to 40 ticks |
