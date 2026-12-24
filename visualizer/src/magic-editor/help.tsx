@@ -32,7 +32,7 @@ export function Help({ onOpen, onView }: { onOpen(uid: string): void; onView(vie
         </li>
       </ol>
       <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-muted-foreground">
-        <li>Ctrl+Z undoes any step and Ctrl+Y brings it back, across all files. After a save, undo gives you the old text as a draft, which you save again. Your drafts stay in this browser until you save or drop them, and two windows of the editor share them.</li>
+        <li>Ctrl+Z undoes any step and Ctrl+Y brings it back, across all files. After a save, undo gives you the old text as a draft, which you save again. <b className="font-medium">Last saves</b> puts the files of a whole save back as they were, even days later. Your drafts stay in this browser until you save or drop them, and two windows of the editor share them.</li>
         <li>A file’s ID can change until its first save. After that, staves in a world know it by that ID.</li>
         <li>The files there now are placeholders that <code className="font-mono text-xs">prototypes/magic/pack-slice.js</code> wrote. If that script runs again, it leaves alone whatever you have changed or taken out since.</li>
         <li>

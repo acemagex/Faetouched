@@ -79,11 +79,16 @@ interface Look extends Case {
 
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as Json
 
+let starting: string | null = null // read from disk once: the breaches play thousands of cases
+/** The mod's starting files, a copy of its own for each caller, since a case changes them. */
 export function startingFiles(): Files {
-  const files: Files = { species: {}, pairs: {}, pests: {}, weeds: {}, tiers: {}, settings: {} }
-  for (const [folder, kind] of Object.entries(KINDS))
-    for (const f of readdirSync(join(DATA, folder)).sort()) files[kind][NS + f.slice(0, -5)] = json(join(DATA, folder, f))
-  return files
+  if (starting === null) {
+    const files: Files = { species: {}, pairs: {}, pests: {}, weeds: {}, tiers: {}, settings: {} }
+    for (const [folder, kind] of Object.entries(KINDS))
+      for (const f of readdirSync(join(DATA, folder)).sort()) files[kind][NS + f.slice(0, -5)] = json(join(DATA, folder, f))
+    starting = JSON.stringify(files)
+  }
+  return JSON.parse(starting) as Files
 }
 
 function read(copy: Copy, c: Case) {
@@ -228,17 +233,18 @@ for (const subject of SUBJECTS) {
   })
 }
 
+// Every case, the shortest first: one that catches a breach ends the search, and a long garden takes much longer to play.
+const QUICKEST = SUBJECTS.flatMap((s) => RECORDED[s].map((c) => ({ s, c, ticks: (c as Garden).ticks ?? 0 }))).sort((a, b) => a.ticks - b.ticks)
+
 test('the recorded cases catch every way to get a rule wrong', async () => {
   const caught = (copy: Copy) =>
-    SUBJECTS.some((s) =>
-      RECORDED[s].some((c) => {
-        try {
-          return parted(c.expect, PLAY[s](copy, c)) !== null
-        } catch {
-          return true
-        }
-      }),
-    )
+    QUICKEST.some(({ s, c }) => {
+      try {
+        return parted(c.expect, PLAY[s](copy, c)) !== null
+      } catch {
+        return true
+      }
+    })
   assert.equal(caught(ours), false, 'the rules as they are break nothing')
   const text = Object.fromEntries(MODULES.map((m) => [m, readFileSync(join(HERE, `${m}.ts`), 'utf8').replaceAll('\r\n', '\n')])) as Record<Module, string>
   const folder = mkdtempSync(join(tmpdir(), 'garden-editor-'))
