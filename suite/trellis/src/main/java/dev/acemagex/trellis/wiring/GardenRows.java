@@ -915,11 +915,15 @@ final class GardenRows {
         }).after(20, () -> {
             check(plot.find().isPresent(), () -> "a punch lost the garden");
             plot.agrees();
+            plot.next(g -> g.testPutPlant(new Tile(5, 5), QUICK.get(0)));
+        }).after(5, () -> {
+            check(plot.level.getBlockState(plot.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed");
             plot.level.setBlock(plot.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 3);
         }).when("the garden to be lost", 100, () -> plot.find().isEmpty(), () -> { }).after(GONE, () -> {
             plot.over();
             check(plot.end().startsWith("FAILED stint.zone.disturbed"), () -> "it ended as " + plot.end());
             check(plot.level.getBlockState(plot.origin.offset(5, 0, 5)).is(Blocks.STONE), () -> "the block that was changed was changed again");
+            check(plot.level.getBlockState(plot.origin.offset(5, 1, 5)).isAir(), () -> "the plant whose soil was taken hangs in the air");
             check(HeddleApi.activities().list(a).isEmpty(), () -> "its gardener's session still runs");
             check(QUICK.stream().allMatch(q -> seeds(a, q) == 0), () -> "seeds came back");
             // and what nobody holds breaks like any block

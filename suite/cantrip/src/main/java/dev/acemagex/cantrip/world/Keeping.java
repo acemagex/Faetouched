@@ -41,6 +41,8 @@ public final class Keeping {
     private final Holder battle;
     private @Nullable Kept held;
     private boolean joined;
+    /** What its resistance displays last showed, where that was not 0. */
+    private Map<ResourceLocation, Integer> shown = Map.of();
     /** What a later Cantrip wrote: kept as it is, and never taken up. */
     private @Nullable Tag newer;
 
@@ -81,14 +83,23 @@ public final class Keeping {
         joined = true;
     }
 
+    Map<ResourceLocation, Integer> shown() {
+        return shown;
+    }
+
+    void shows(final Map<ResourceLocation, Integer> now) {
+        shown = Map.copyOf(now);
+    }
+
     /** What to save now; null for nothing. */
     @Nullable Tag write() {
         if (newer != null) return newer.copy();
         final Optional<Kept> k = held != null ? Optional.of(held) : battle.keep();
-        if (k.isEmpty() && !joined) return null;
+        if (k.isEmpty() && !joined && shown.isEmpty()) return null;
         final CompoundTag out = k.map(x -> (CompoundTag) KEPT.encodeStart(NbtOps.INSTANCE, x).getOrThrow()).orElseGet(CompoundTag::new);
         out.putInt("format", FORMAT);
         if (joined) out.putBoolean("joined", true);
+        if (!shown.isEmpty()) out.put("shown", SHOWN.encodeStart(NbtOps.INSTANCE, shown).getOrThrow());
         return out;
     }
 
@@ -100,6 +111,7 @@ public final class Keeping {
             return k;
         }
         k.joined = c.getBoolean("joined");
+        if (c.contains("shown")) k.shown = SHOWN.parse(NbtOps.INSTANCE, c.get("shown")).resultOrPartial(why -> LOG.warn("Cantrip: what a creature's resistances last showed was not all read: {}", why)).orElse(Map.of());
         if (!c.contains("statuses") && !c.contains("wards") && !c.contains("break")) return k;
         k.held = kept(c).orElse(null);
         return k;
@@ -113,6 +125,7 @@ public final class Keeping {
 
     // ---- the forms ----------------------------------------------------------------------------------------------------------
 
+    private static final Codec<Map<ResourceLocation, Integer>> SHOWN = Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT);
     private static final Codec<Set<ResourceLocation>> IDS = ResourceLocation.CODEC.listOf().xmap(Set::copyOf, s -> s.stream().sorted().toList());
     private static final Codec<Set<String>> NAMES = Codec.STRING.listOf().xmap(Set::copyOf, s -> s.stream().sorted().toList());
     private static final int PERIODIC = 1;

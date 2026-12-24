@@ -14,7 +14,7 @@
   {"id":"garden-sockets","watches":["trellis/garden-sockets"],"cmd":"trellis test row garden-sockets","waitFor":"\\[trellis-test\\] garden-sockets ok","failOn":"\\[trellis-test\\] garden-sockets FAIL","timeoutMin":2},
   {"id":"garden-ring","watches":["trellis/garden-seed-ring"],"cmd":"trellis test row garden-ring","waitFor":"\\[trellis-test\\] garden-ring ok","failOn":"\\[trellis-test\\] garden-ring FAIL","timeoutMin":2},
   {"id":"garden-mana","watches":["trellis/garden-mana-ring"],"cmd":"trellis test row garden-mana","waitFor":"\\[trellis-test\\] garden-mana ok","failOn":"\\[trellis-test\\] garden-mana FAIL","timeoutMin":2},
-  {"id":"garden-changed","watches":["trellis/garden-held-tiles"],"cmd":"trellis test row garden-changed","waitFor":"\\[trellis-test\\] garden-changed ok","failOn":"\\[trellis-test\\] garden-changed FAIL","timeoutMin":2},
+  {"id":"garden-changed","watches":["trellis/garden-held-tiles","trellis/garden-ground-gone"],"cmd":"trellis test row garden-changed","waitFor":"\\[trellis-test\\] garden-changed ok","failOn":"\\[trellis-test\\] garden-changed FAIL","timeoutMin":2},
   {"id":"garden-finished","watches":["trellis/garden-waiting","trellis/garden-staked-again"],"cmd":"trellis test row garden-finished","waitFor":"\\[trellis-test\\] garden-finished ok","failOn":"\\[trellis-test\\] garden-finished FAIL","timeoutMin":2},
   {"id":"garden-deadline","cmd":"trellis test row garden-deadline","waitFor":"\\[trellis-test\\] garden-deadline ok","failOn":"\\[trellis-test\\] garden-deadline FAIL","timeoutMin":5},
   {"id":"garden-nodata","watches":["trellis/garden-data-back"],"cmd":"trellis test row garden-nodata","waitFor":"\\[trellis-test\\] garden-nodata ok","failOn":"\\[trellis-test\\] garden-nodata FAIL","timeoutMin":2}

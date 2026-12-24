@@ -130,4 +130,4 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 | 3. The purchase fan | JUnit on choices, greys and prices; a server row for each act |
 | 4. The sockets | JUnit on marks; a server row that begins, and one refused with nothing taken |
 
-All four are built.
+All four are built. The rings are drawn in front of the world, each choice with its number or price under it ([pieces 3 and 4 of the fan](fan.md#build-pieces)).

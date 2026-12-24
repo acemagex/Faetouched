@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Gameplay Rules & Mechanics
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
 
 ## Staking, Board Layers & Edge Rules
 
@@ -105,6 +105,6 @@ One item (`trellis:gardening_tool`) performs every action, in modes switched by 
 ## Ending, Failing, Aftermath & Species Unlocks
 
 - **Two failure conditions only:** Tier world-clock timer expires, or the held zone is disturbed (C12: block changes against expected tiles, or caused changes in air above; mobs walking across do not fail it). Stints cannot be abandoned.
-- **Plot aftermath (win or fail):** All weeds and pests vanish. Every Trellis block switches to `held = false`: rocks/obstacles become breakable decoration, plants (including bred crossbreeds) become ordinary farmable crops, and soil remains reusable (`#trellis:plot_ground`). A plant or grass whose ground is dug away falls as if broken by hand; one that is still `held` stays until its garden says otherwise.
+- **Plot aftermath (win or fail):** All weeds and pests vanish. Every Trellis block switches to `held = false`: rocks/obstacles become breakable decoration, plants (including bred crossbreeds) become ordinary farmable crops, and soil remains reusable (`#trellis:plot_ground`). A plant or grass whose ground is dug away falls as if broken by hand; one that is still `held` stays until its garden ends, and is gone with it if its ground is no ground any more.
 - **Harvest by hand:** an old garden's plant grows on by random ticks. Broken before stage `3` it gives one seed of its species; at stage `3`, two seeds and one of the item its species' `produce` names, if any. A plant that is still `held` gives nothing.
 - **Unlocks (win only):** Every holder present at the win unlocks every species bred and defended during that session in Heddle `PlayerData` (persisted across death), allowing them to bring those seeds to future plots.

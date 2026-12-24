@@ -184,7 +184,7 @@ const MUTANTS = [
   { name: 'cost: changed mana is not told', file: C + 'core/rules/GardenSession.java', from: 'v.mana() != shownMana() || ', to: '', expect: 'TickTest' },
   { name: 'cost: a seed more in hand is not told', file: C + 'core/rules/GardenSession.java', from: 'x.count() != e.getValue() || ', to: '', expect: 'TickTest' },
   { name: 'cost: a defence that ends is not told', file: C + 'core/rules/GardenSession.java', from: 'return v.defence() == defenceRuns();', to: 'return true;', expect: 'TickTest' },
-  { name: 'cost: a spent charge is not told', file: C + 'core/rules/GardenSession.java', from: 'x.available() != regular + c.spares || ', to: '', expect: 'TickTest' },
+  { name: 'cost: a spent charge is not told', file: C + 'core/rules/GardenSession.java', from: ' || x.returning().size() != c.due.size()', to: '', expect: 'TickTest' },
 ];
 
 function args() {

@@ -232,7 +232,7 @@ class ReadersTest {
         // tier 1 has neither weeds nor pests: what is written for them is looked at all the same
         for (final String key : List.of("weed_interval", "pest_interval")) {
             refusedAt("tier", "tier1", key, 1e300, most);
-            refusedAt("tier", "tier1", key, -5, " must be at least 0.05");
+            refusedAt("tier", "tier1", key, 0.02, " must be at least 0.05");
         }
         refusedAt("tier", "tier1", "pest_cap", 9999, " must be 1 to 64");
         // the control: the least growth is read, and is a step
