@@ -1,0 +1,76 @@
+---
+title: "Faetouched Fixes: Flywheel's Helper Threads"
+summary: "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured."
+kind: reference
+status: active
+updated: 2026-12-23
+covers:
+  - fixes/src/main/java/net/faetouched/fixes/fix/flywheel/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/flywheel/**
+depends_on:
+  - fixes/docs/architecture.md
+---
+
+# Flywheel's Helper Threads (`flywheel_helpers`)
+
+A trial, on the client only (the author's decision, 2026-12-23). The fix arms at every start and changes nothing until the command is used. The choice is forgotten when the game closes.
+
+- **Target:** `flywheel 1.0.6`, nested in Create `6.0.10`.
+- **Turn it off whole:** `flywheel_helpers=false` in `config/faetouched_fixes.properties`, or `-Dfaetouched.fixes.flywheel_helpers=false`. The command is then gone too.
+
+## The Problem
+
+Flywheel draws Create's machines. It has one helper thread per processor (at most ten) that prepares each frame's work, at Java priority 3, below everything else in the game. The drawing thread hands them work through `ParallelTaskExecutor.execute`, which ends in `ThreadGroupNotifier.postNotification`: a `notifyAll` inside a lock. The helpers hold the same lock for a moment whenever they fall asleep or wake up.
+
+While all processors are busy, Windows can take the processor from a helper that holds the lock. The drawing thread then waits, blocked, until the helper gets a turn again, and at priority 3 that takes long. The frame is late by that much. New land fills the processors, because the world generator uses every thread it finds. It happens with no Create machine in sight.
+
+## The Switch
+
+`/flywheel_helpers` says which state is on, how many helpers live and at what priority. The log has the same line at every change.
+
+| Command | What it does |
+|---|---|
+| `/flywheel_helpers flywheel` | As Flywheel has it. Every start begins here. |
+| `/flywheel_helpers higher` | The helpers work as before, at priority 7. |
+| `/flywheel_helpers none` | The helpers are not woken. The drawing thread does their work itself. |
+
+Every state can be set at any moment, in a running frame too, because nothing starts, stops or replaces a thread. `ParallelTaskExecutorMixin` has three hooks:
+
+- **`startWorkers`, at its end:** hands the threads to `HelperThreads`, which notes each one's own priority and goes back to that, not to a number written down here.
+- **`execute`, around `postNotification`:** skipped in the state `none`, so the drawing thread never touches the lock. The tasks stay in Flywheel's queue. Flywheel's own `syncUntil` and `syncPoint` make the drawing thread work that queue off before it waits for anybody.
+- **`threadCount`, its answer:** 1 in the state `none`, so `Distribute` cuts the work into fewer pieces.
+
+`none` is not Flywheel's own setting `workerThreads = 0`. That one puts another executor in place at launch, which runs each task at once. Here the tasks still wait for the next sync point.
+
+## Why Priority 7
+
+Windows knows five steps for Java's ten priorities: 1-2, 3-4, 5-6, 7-8 and 9-10. One flight over new land tried all of 3 and up, in five rounds of changing order, beside a made load of eight busy threads (0 to 1% of the processors idle). No shaders, a hidden window, about 100 seconds for each line:
+
+| State | Frames over 50 ms a minute | Over 100 ms | Late frames blocked at the lock |
+|---|---|---|---|
+| No load, priority 3 | 4.4 | 1.3 | 8 of 8 |
+| Load, priority 3 | 244.9 | 138.5 | 406 of 412 |
+| Load, priority 5 | 6.9 | 1.9 | 10 of 11 |
+| Load, priority 7 | 0.6 | 0 | 0 of 1 |
+| Load, priority 10 | 1.9 | 0.6 | 0 of 3 |
+
+7 is the lowest priority at which no late frame waited for the lock. The server's long ticks were the same at every priority. The helpers use 1 to 2% of one processor over open land, so raising them takes next to nothing from other threads there.
+
+## Tests
+
+`HelperThreadsTest` runs Flywheel's own executor with four real threads:
+
+- **The cause:** with the lock held by another thread, `execute` blocks as Flywheel has it, and returns in the state `none`.
+- **`none`:** all of 10,000 tasks run on the calling thread.
+- **Switching while it works:** 2,000 frames of 40 tasks, half of them started from inside a task, while another thread changes the state without pause. Each task has run exactly once at each sync point.
+- **Going back:** priorities return to Flywheel's own, and the helpers wake again.
+- **The mixin's places:** the names in its annotations exist in Flywheel's jar, and the wake-up is there exactly once.
+
+## When Flywheel Changes
+
+A new Flywheel version switches the fix off by itself (`Fix flywheel_helpers skipped`). Retire it once Flywheel wakes its helpers without a lock the drawing thread can wait at, or once the author has decided against it.
+
+## Sources
+
+- [HelperThreads.java](../src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java), [HelperCommand.java](../src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java), [ParallelTaskExecutorMixin.java](../src/main/java/net/faetouched/fixes/mixin/flywheel/ParallelTaskExecutorMixin.java), [HelperThreadsTest.java](../src/test/java/net/faetouched/fixes/fix/flywheel/HelperThreadsTest.java).
+- Flywheel 1.0.6 (MIT), `dev.engine_room.flywheel.impl.task`.

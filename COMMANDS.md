@@ -253,10 +253,12 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 
 ## Pack tools
 
-Scripts of the pack itself (KubeJS).
+Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 
 | Command | What it does | Needs |
 |---|---|---|
+| `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
+| `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it (every start), at a higher priority, or not used, so the drawing thread does their work. A trial against hitches over new land. Example: `/flywheel_helpers higher` | client, anyone |
 | `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
 | `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
 | `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
