@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 328,
-  "total_kb": 2079.1,
+  "doc_count": 329,
+  "total_kb": 2082,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1835,7 +1835,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "bytes": 20773,
       "kb": 20.3,
       "depth": 1,
@@ -2531,6 +2531,27 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/lessons/client-drawing.md": {
+      "id": "knowledge/lessons/client-drawing.md",
+      "title": "Lessons: Client Drawing & Hidden-Client Trials",
+      "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2397,
+      "kb": 2.3,
+      "depth": 1,
+      "covers": [
+        "suite/**/client/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/lessons/gases-prototype.md": {
       "id": "knowledge/lessons/gases-prototype.md",
       "title": "Lessons: Gas Prototype Stubs & Controls",
@@ -2560,8 +2581,8 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2723,
+      "updated": "2026-12-24",
+      "bytes": 2809,
       "kb": 2.7,
       "depth": 1,
       "covers": [],
@@ -2574,6 +2595,7 @@
         "knowledge/decisions/0009-session-integrity.md",
         "knowledge/lessons/agent-tools.md",
         "knowledge/lessons/archive/index.md",
+        "knowledge/lessons/client-drawing.md",
         "knowledge/lessons/gases-prototype.md",
         "knowledge/lessons/knowledge.md",
         "knowledge/lessons/kubejs.md",
@@ -2739,6 +2761,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/guides/testing/headless-server.md",
+        "knowledge/lessons/client-drawing.md",
         "knowledge/maintainer/delegation-and-briefs.md"
       ]
     },
@@ -3888,9 +3911,9 @@
       "summary": "Free and open-source game-logic optimisation mod with many performance improvements.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2837,
-      "kb": 2.8,
+      "updated": "2026-12-24",
+      "bytes": 3338,
+      "kb": 3.3,
       "depth": 3,
       "covers": [
         "minecraft/config/lithium.properties"
