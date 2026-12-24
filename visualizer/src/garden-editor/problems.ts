@@ -1,7 +1,7 @@
 // What is wrong with a garden, in plain words, each at its field. The rules are not written down here: the mod's schemas
 // say what a file may hold (components/editor/schema.ts), and the mod's own load (readers.ts) what is refused beyond that.
 // What no field shows any more is still said, at the end, in the mod's words: a garden without a problem is one that loads.
-import { isObject, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
+import { getAt, isObject, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
 import { locate, nearest, validate, type Problem, type SchemaFiles } from '../components/editor/schema.ts'
 import { filesOf, idOf, nameOf, pairsOf, shownName, type Garden, type Place, type Rest } from './garden.ts'
 import { isExample } from './examples.ts'
@@ -77,7 +77,7 @@ export function check(place: Place, schemas: SchemaFiles, garden: Garden, rest: 
   const pairs = locate(schemas, PAIRS_SCHEMA)
   for (const [file, value] of Object.entries(garden.pairs)) {
     if (isObject(value) && Array.isArray(value.pairs) && value.pairs.length === 0) continue // it goes when saved
-    for (const p of validate(schemas, pairs, value)) put(['pairs', file, ...p.path], p.rule, p.message)
+    for (const p of validate(schemas, pairs, value)) put(['pairs', file, ...p.path], p.rule, getAt(value, p.path) === '' ? 'Choose a plant.' : p.message)
   }
   const known = Object.keys(garden.species).map((n) => idOf(place, n))
   const first = new Map<string, string>()

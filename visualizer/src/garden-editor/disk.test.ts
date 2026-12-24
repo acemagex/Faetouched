@@ -1,0 +1,91 @@
+// One save of the plant editor, on a copy of the garden's files: what is written, and what is refused.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { JsonObject } from '../components/editor/pointer.ts'
+import { load, readTexts, save, textureFile } from './disk.ts'
+import { addPair, addPlant, edited, openGarden, PACK, removePlant, speciesFile, written, type Garden, type Texts } from './garden.ts'
+
+const REPO = fileURLToPath(new URL('../../../', import.meta.url))
+const root = mkdtempSync(join(tmpdir(), 'garden-disk-'))
+test.after(() => rmSync(root, { recursive: true, force: true }))
+
+/** A fresh copy of what the editor reads. */
+function copy(): { texts: Texts; garden: Garden } {
+  for (const f of readdirSync(root)) rmSync(join(root, f), { recursive: true })
+  for (const f of [PACK.data, PACK.lang!, PACK.known!, 'suite/trellis/schemas', 'reference/dumps/item.txt']) {
+    mkdirSync(dirname(join(root, f)), { recursive: true })
+    cpSync(join(REPO, f), join(root, f), { recursive: true })
+  }
+  const texts = readTexts(root, PACK)
+  return { texts, garden: openGarden(PACK, texts).garden }
+}
+const files = () => readTexts(root, PACK)
+
+test('a save writes the files of its comparison, to the letter, and leaves nothing else behind', () => {
+  const { texts, garden } = copy()
+  // plants of the test's own: the pack may well hold the examples
+  const [first] = Object.keys(garden.species)
+  let made = addPlant(PACK, garden, 'test_reed', 'Reed of Mine', garden.species[first] as JsonObject)
+  made = addPlant(PACK, made, 'test_crown', 'Test Crown', garden.species[first] as JsonObject)
+  made = addPair(made, `faetouched:${first}`, 'faetouched:test_reed', 'faetouched:test_crown')
+  const changes = written(PACK, texts, made)
+  assert.equal(changes.length, 5)
+  const saved = save(root, PACK, { changes })
+  assert.ok(saved.ok)
+  assert.deepEqual(saved.texts, files())
+  assert.deepEqual(files(), { ...texts, ...Object.fromEntries(changes.map((c) => [c.file, c.after])) })
+  assert.ok(!readdirSync(root, { recursive: true, encoding: 'utf8' }).some((f) => f.endsWith('.tmp')))
+  // and a plant taken out again takes its file with it
+  const g = openGarden(PACK, saved.texts).garden
+  assert.ok(save(root, PACK, { changes: written(PACK, saved.texts, removePlant(PACK, g, 'test_crown')) }).ok)
+  assert.ok(!existsSync(join(root, speciesFile(PACK, 'test_crown'))))
+})
+
+test('nothing is written over a file that changed meanwhile', () => {
+  const { texts, garden } = copy()
+  const [first] = Object.keys(garden.species)
+  const changes = written(PACK, texts, edited(garden, ['species', first, 'water'], 99))
+  writeFileSync(join(root, speciesFile(PACK, first)), JSON.stringify({ ...(garden.species[first] as JsonObject), mana: 5 }))
+  const now = files()
+  const saved = save(root, PACK, { changes })
+  assert.ok(!saved.ok && saved.stale && saved.error.includes(speciesFile(PACK, first)))
+  assert.deepEqual(files(), now)
+})
+
+test('what is no garden, or no change of the garden\'s, is refused whole', () => {
+  const { texts, garden } = copy()
+  const [first] = Object.keys(garden.species)
+  const file = speciesFile(PACK, first)
+  const before = texts[file]
+  const good = written(PACK, texts, edited(garden, ['species', first, 'water'], 99))
+  const lang = JSON.parse(texts[PACK.lang!]) as JsonObject
+  const cases: [string, unknown, RegExp][] = [
+    ['no list', { changes: 'all' }, /no list/],
+    ['nothing', { changes: [] }, /no list/],
+    ['a file outside', { changes: [...good, { file: 'AGENTS.md', before: null, after: 'x' }] }, /not one of the garden's/],
+    ['a way out of the folder', { changes: [{ file: `${PACK.data}species/../../../../../../AGENTS.json`, before: null, after: '{}' }] }, /not one of the garden's/],
+    ['a tier', { changes: [{ file: `${PACK.data}tier/tier1.json`, before: texts[`${PACK.data}tier/tier1.json`], after: '{}' }] }, /not one of the garden's/],
+    ['no JSON', { changes: [{ file, before, after: '{' }] }, /no JSON/],
+    ['a plant the mod refuses', { changes: [{ file, before, after: '{ "format": 1 }' }] }, /Needs a value/],
+    ['a plant its pairs still name', { changes: [{ file, before, after: null }] }, /./],
+    ['another line of the language file', { changes: [...good, { file: PACK.lang, before: texts[PACK.lang!], after: JSON.stringify({ ...lang, 'item.minecraft.stick': 'Wand' }) }] }, /not the garden's/],
+  ]
+  for (const [what, body, says] of cases) {
+    const saved = save(root, PACK, body)
+    assert.ok(!saved.ok, what)
+    assert.match(saved.error, says, what)
+    assert.deepEqual(files(), texts, `${what}: a file changed`)
+  }
+  assert.ok(save(root, PACK, { changes: good }).ok, 'the good change alone is taken')
+})
+
+test('the tab is given the stand-ins, the schemas and the items; a texture only from the pack\'s own art', () => {
+  const l = load(REPO, PACK)
+  for (const stage of ['stage_0', 'stage_1', 'bell_2', 'spike_3', 'cap_3', 'buds_2']) assert.ok(l.models[`trellis:trellis/plant/placeholder/${stage}`], stage)
+  assert.ok(l.schemas['trellis/schemas/species.schema.json'] && l.items.includes('minecraft:wheat'))
+  for (const id of ['minecraft:block/fern', '../../secret:x', '..:x', 'a:../../x', '']) assert.equal(textureFile(REPO, id), null, id)
+})

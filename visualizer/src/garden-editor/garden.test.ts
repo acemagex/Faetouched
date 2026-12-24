@@ -73,8 +73,8 @@ test('a name that is only the file\'s name spelled out needs no language line; a
 })
 
 test('a plant taken out takes its file, its pairs and its lines with it', () => {
-  const g = addExamples(PACK, pack.garden)
-  assert.deepEqual(removePlant(PACK, g, 'example_crown').pairs, pack.garden.pairs)
+  const g = addPair(addPlant(PACK, pack.garden, 'test_bloom', 'Bloom', pack.garden.species[first] as JsonObject), id(first), id('test_bloom'), id(second))
+  assert.deepEqual(removePlant(PACK, g, 'test_bloom'), pack.garden)
   const p = pairsOf(pack.garden)[0]
   const gone = p.child.slice(PACK.ns.length + 1)
   const out = written(PACK, texts, removePlant(PACK, pack.garden, gone))
@@ -118,7 +118,7 @@ test('mistakes in a pair are told at the plant that is wrong', () => {
   assert.match(last(addPair(pack.garden, id(first), id(first), id(second)))[0], new RegExp(`^${at}/parents/1: .* own kind`))
   assert.match(last(addPair(pack.garden, p.parents[1], p.parents[0], id(first)))[0], new RegExp(`^${at}/parents/1: .*already give`))
   assert.match(last(addPair(pack.garden, id(`${first}x`), id(second), p.child))[0], new RegExp(`^${at}/parents/0: There is no plant faetouched:${first}x; did you mean faetouched:${first}`))
-  assert.match(last(addPair(pack.garden, id(first), id(second), ''))[0], new RegExp(`^${at}/child: `))
+  assert.match(last(addPair(pack.garden, id(first), id(second), ''))[0], new RegExp(`^${at}/child: Choose a plant`))
 })
 
 test('what the mod only warns of is a note, and stops nothing', () => {

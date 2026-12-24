@@ -59,7 +59,7 @@ export function tiesOn(f: Frame, i: number, words: Words): Tie[] {
   for (const q of f.pests) {
     if (q.eating !== i) continue
     const per = mealPerTick(data, q, p)
-    put(i, 'hinders', `${words.pest(q.type)} eats it: ${Math.floor(q.meal * 100)}% gone, ${s(Math.ceil((1 - q.meal) / per))} left. A whole meal takes ${s(Math.ceil(1 / per))}: ${data.settings.eatSeconds} s times its hardiness${p.poll ? ', halved while it crossbreeds' : ''}, by the pest's strength.`)
+    put(i, 'hinders', `${words.pest(q.type)} eats it: ${Math.floor(q.meal * 100)}% gone, ${s(Math.ceil((1 - q.meal) / per))} left. A whole meal takes ${s(Math.ceil(1 / per))}: ${data.settings.eatSeconds} s times its hardiness of ${round(kind.hardiness)}${p.poll ? ' (halved while it crossbreeds)' : ''}, divided by the pest's strength of ${round(data.pests.get(q.type)!.strength)}.`)
   }
   if (p.dry) put(i, 'hinders', `It is dry: it does not grow, and dies in ${s(kind.wilt * TPS - p.dryTicks)} without water.`)
   return out
