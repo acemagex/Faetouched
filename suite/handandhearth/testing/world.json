@@ -1,0 +1,8 @@
+[
+  { "id": "handandhearth-loads", "watches": ["handandhearth/the-files-load"], "cmd": "handandhearth test row loads", "waitFor": "\\[handandhearth-test\\] loads ok", "failOn": "\\[handandhearth-test\\] loads FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-reloads", "watches": ["handandhearth/the-files-load"], "cmd": "handandhearth test row reloads", "waitFor": "\\[handandhearth-test\\] reloads ok", "failOn": "\\[handandhearth-test\\] reloads FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-clocks", "watches": ["handandhearth/each-by-its-clock"], "cmd": "handandhearth test row clocks", "waitFor": "\\[handandhearth-test\\] clocks ok", "failOn": "\\[handandhearth-test\\] clocks FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-sees", "watches": ["handandhearth/what-is-around-it"], "cmd": "handandhearth test row sees", "waitFor": "\\[handandhearth-test\\] sees ok", "failOn": "\\[handandhearth-test\\] sees FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-alone", "watches": ["handandhearth/nobody-there"], "cmd": "handandhearth test row alone", "waitFor": "\\[handandhearth-test\\] alone ok", "failOn": "\\[handandhearth-test\\] alone FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "2 station\\(s\\), 2 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
+]
