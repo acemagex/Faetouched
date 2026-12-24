@@ -55,19 +55,18 @@ test('a run that was cut off, or never got to a verdict, is not done; a failing 
   assert.throws(() => t.mutantVerdicts([LOG[1], LOG[1]].join('\n')), /two verdicts/);
 });
 
-test('GitHub\'s side starts once per commit, never as the ninth, and after the checks that wait', () => {
+test('GitHub\'s side starts once per commit, never on a ninth machine, and after the checks that wait', () => {
   const title = t.titleOf('anneal-mutants', undefined, 'a'.repeat(40));
   const run = (status, conclusion = '', displayTitle = 'twin x @ b') => ({ status, conclusion, displayTitle, url: 'u' });
-  const no = (runs, checks = [], again = false) => t.refusal({ title, runs, checks, again });
+  const no = (runs, checks = [], again = false, busy = 0, need = 1) => t.refusal({ title, runs, checks, again, busy, need });
   assert.strictEqual(no([]), null);
   assert.match(no([run('in_progress', '', title)]), /has its twin already/);
   assert.match(no([run('completed', 'failure', title)]), /has its twin already/);
   assert.strictEqual(no([run('completed', 'cancelled', title)]), null);
   assert.strictEqual(no([run('completed', 'success', title)], [], true), null);
-  assert.strictEqual(no(Array(t.MAX_ACTIVE - 1).fill(run('queued'))), null);
-  assert.match(no(Array(t.MAX_ACTIVE).fill(run('in_progress')), [], true), /8 is the most/);
+  assert.strictEqual(no([], [], false, t.MAX_MACHINES - 4, 4), null);
+  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /5 machine\(s\) are busy.*takes 4, and 8 is the most: try again/);
   assert.match(no([], [run('queued')]), /go first/);
-  assert.throws(() => t.whyNotNow({ job: 'stint-mutants' }, () => assert.fail('GitHub was asked')), /GitHub never runs stint-mutants/);
   assert.strictEqual(no([], [run('in_progress'), run('completed', 'success')]), null);
 });
 
@@ -81,11 +80,97 @@ test('pairs are counted per GitHub run, the last comparison of each', () => {
   assert.deepStrictEqual(t.pairSummary([p(1, 'a', ['x'], 0), p(1, 'a', [], 0), p(2, 'a', [], 2), p(3, 'b', ['y'], 0)]), ['j: 3 pair(s) on 2 commit(s), 2 matching, 1 on code that must fail']);
 });
 
+test('machines are counted, not runs: a run\'s jobs that have not ended, and one for a run too new to show any', () => {
+  const runs = [{ databaseId: 1, status: 'in_progress' }, { databaseId: 2, status: 'completed' }, { databaseId: 3, status: 'queued' }];
+  const jobs = { 1: [{ status: 'completed' }, { status: 'in_progress' }, { status: 'queued' }], 3: [] };
+  const gh = (args) => JSON.stringify({ jobs: jobs[/runs\/(\d+)\/jobs/.exec(args[1])[1]] });
+  assert.strictEqual(t.busyMachines(gh, runs), 3);
+});
+
+test('a job is split into its parts, one of its faults alone is not', () => {
+  assert.deepStrictEqual(t.partsOf({ job: 'stint-mutants' }), ['1/4', '2/4', '3/4', '4/4']);
+  assert.deepStrictEqual(t.partsOf({ job: 'stint-mutants', only: 'x' }), ['']);
+  assert.deepStrictEqual(t.partsOf({ job: 'suite-tests' }), ['']);
+  for (const [name, j] of Object.entries(t.JOBS)) assert.ok(!j.parts || (Number.isInteger(j.parts) && j.parts >= 1 && j.parts <= t.MAX_MACHINES), name);
+});
+
+const part = (name, verdicts, more = {}) => t.readResult(t.resultLines({ job: 'j', only: null, part: name, commit: 'c', exit: 0, ...more }, { verdicts: new Map(verdicts), done: true, ...more.result }).join('\n'));
+test('the parts are one result only if each is there once, done, and agrees on what they share', () => {
+  const one = part('1/2', [['(the clean copy)', 'passes'], ['a', 'BITES']]);
+  const two = part('2/2', [['(the clean copy)', 'passes'], ['b', 'MISSED']], { exit: 1 });
+  const whole = t.mergeParts([two, one]);
+  assert.deepStrictEqual([whole.done, whole.exit, [...whole.verdicts].sort()], [true, 1, [['(the clean copy)', 'passes'], ['a', 'BITES'], ['b', 'MISSED']]]);
+  assert.match(t.mergeParts([one]).why, /1 of 2 parts/);
+  assert.match(t.mergeParts([one, one]).why, /don't belong together/);
+  assert.match(t.mergeParts([one, part('2/3', [['b', 'BITES']])]).why, /don't belong together/);
+  assert.match(t.mergeParts([one, null]).why, /a machine gave no result/);
+  assert.match(t.mergeParts([one, part('2/2', [], { result: { done: false, why: 'No space left' } })]).why, /part 2\/2 gave no result: No space left/);
+  assert.match(t.mergeParts([one, part('2/2', [['(the clean copy)', 'fails']])]).why, /disagree on \(the clean copy\): passes, fails/);
+  for (const bad of [[one], [one, null]]) assert.strictEqual(t.mergeParts(bad).done, false);
+  const unsplit = t.readResult(t.resultLines({ job: 'j', exit: 0 }, { verdicts: new Map([['a', 'passes']]), done: true }).join('\n'));
+  assert.strictEqual(t.mergeParts([unsplit]), unsplit, 'a run on one machine is taken as it is');
+  assert.strictEqual(t.mergeParts([null]).done, false);
+});
+
+test('a planted fault on a server reads the same from both machines, and a slow or unfinished run is no result', () => {
+  const SHA = 'c16fae93'.padEnd(40, '0');
+  const log = (dir) => [
+    `suite-server: outside mod ldlib2: ${SHA}`,
+    "world-faults: stint: the clean tree's rows (testing/world.json)",
+    "world-faults: stint: the clean tree's rows pass (testing/world.json)",
+    'BITES  stint: remains (all) lost (stint_sequence.remains): bites at its row (command 4)',
+    `BITES  stint: two (stint/x): bites at its row (command 2); the plain tests catch it too (gradle -PldlibJar=${dir}/a.jar build failed (exit 1)), so it was built again without them`,
+    `FAILED stint: three (stint/y=z): MISSED: every row passed; console: ${dir}/console.log`,
+    `FAILED stint: four (stint/w): CAUGHT BY THE BUILD even without the plain tests (gradle -PldlibJar=${dir}/a.jar assemble failed (exit 1)): the compiler or another build step, never its row`,
+    `FAILED stint: five (stint/v): ABORTED during command 5 (the server exited before the commands finished): a crash or the time limit, not its row's catch; console: ${dir}/c.log`,
+    'suite: 3 of 5 world fault(s) did not bite at their row',
+  ];
+  const read = (lines, exit) => t.faultVerdicts(lines.join('\n'), { exit });
+  const here = read(log('C:/Some folder'), 1);
+  assert.deepStrictEqual([here.done, [...here.verdicts]], [true, [
+    ['(outside mod ldlib2)', SHA], ['(the clean rows in testing/world.json)', 'passes'],
+    ['remains (all) lost', 'BITES: bites at its row (command 4)'],
+    ['two', 'BITES: bites at its row (command 2); the plain tests catch it too'],
+    ['three', 'MISSED: MISSED: every row passed'],
+    ['four', 'MISSED: caught by the build'],
+    ['five', 'MISSED: ABORTED during command 5'],
+  ]]);
+  assert.deepStrictEqual(t.compareVerdicts(here, read(log('/home/runner'), 1)).differ, []);
+  assert.strictEqual(read(log('x').slice(0, -1), 1).done, false, 'cut short');
+  assert.strictEqual(read(log('x').filter((l) => !/three/.test(l)), 1).done, false, 'a verdict is missing');
+  assert.strictEqual(read(log('x'), 75).done, false);
+  assert.match(read(log('x').map((l) => l.replace('the server exited before the commands finished', 'over 25 minutes')), 1).why, /five: ABORTED/);
+  const clean = (why) => read([`suite: stint: the clean tree's rows in testing/world.json do not all pass (${why}): fix them before proving faults`], 1);
+  assert.deepStrictEqual([clean('console commands: stopped at command 2 of 9, exit 1').done, [...clean('console commands: stopped at command 2 of 9, exit 1').verdicts]], [true, [['(the clean rows in testing/world.json)', 'fails']]]);
+  assert.strictEqual(clean('no commands line, exit 1').done, false);
+  // the words are the runner's own
+  const world = fs.readFileSync(path.join(__dirname, 'suite-world.js'), 'utf8');
+  for (const words of ["the clean tree's rows pass (testing/", "the clean tree's rows in testing/", 'do not all pass (', 'world-faults: OK, each of the ', 'world fault(s) did not bite at their row', "'BITES ' : 'FAILED'", '; the plain tests catch it too (', 'CAUGHT BY THE BUILD', 'ABORTED during command ', '; console: ']) assert.ok(world.includes(words), words);
+});
+
+test('every mod with faults for its server rows has a job, without those that need the pack', () => {
+  const fs2 = require('fs');
+  const dir = fs2.mkdtempSync(path.join(require('os').tmpdir(), 'twin-test-'));
+  try {
+    const put = (mod, faults) => { fs2.mkdirSync(path.join(dir, mod, 'testing'), { recursive: true }); fs2.writeFileSync(path.join(dir, mod, 'testing', 'world-faults.json'), JSON.stringify({ faults })); };
+    put('few', [{}, { test: 'H1' }]);
+    put('many', Array(500).fill({}));
+    put('packonly', [{ test: 'H1' }]);
+    fs2.mkdirSync(path.join(dir, 'none'));
+    const jobs = t.faultJobs(dir);
+    assert.deepStrictEqual(Object.keys(jobs), ['faults-few', 'faults-many']);
+    assert.deepStrictEqual([jobs['faults-few'].parts, jobs['faults-many'].parts], [1, 8]);
+    assert.deepStrictEqual(jobs['faults-few'].command, ['tools/suite-server.js', '--faults', 'few']);
+  } finally {
+    fs2.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the workflow runs the same commands, by hand only, with read rights, a time limit and nothing uploaded', () => {
   const y = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'twin.yml'), 'utf8').replace(/\r/g, '');
-  const list = y.match(/options:\n((?: +- .+\n)+)/)[1].trim().split('\n').map((l) => l.replace(/^ *- /, ''));
-  assert.deepStrictEqual(list, Object.keys(t.JOBS).filter((n) => !t.JOBS[n].notOnGithub));
-  assert.ok(y.includes('node tools/jobs.js here "$JOB" "${only[@]}"\n'), 'both sides start a job with the same command');
+  assert.ok(y.includes('node tools/jobs.js here "$JOB" "${more[@]}"\n'), 'both sides start a job with the same command');
+  assert.match(y, /part: \$\{\{ fromJSON\(inputs\.parts\) \}\}/);
+  assert.match(y, /fail-fast: false/, 'a failing part does not stop the others');
   const code = y.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
   assert.deepStrictEqual(code.match(/^on:\n((?: .*\n|\n)+)/m)[1].match(/^ {2}\w+/gm).map((x) => x.trim()), ['workflow_dispatch']);
   assert.match(code, /^permissions:\n {2}contents: read\n\n/m);

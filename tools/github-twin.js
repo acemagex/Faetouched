@@ -10,7 +10,7 @@
 //   node tools/github-twin.js pairs                                          the comparisons so far, per job
 //
 // start and local want a clean checkout, and start one whose commit is its branch's tip on GitHub. start refuses:
-//   - while MAX_ACTIVE twin runs wait or run, whichever session began them;
+//   - when it would bring the busy machines over MAX_MACHINES, whichever session began the others;
 //   - while a pull request's own checks wait for a runner (they go first);
 //   - a commit whose twin of that job is under way or has a verdict, unless --again.
 // Starting a job again on the same branch cancels its older run there (the workflow's concurrency group).
@@ -26,24 +26,42 @@ const { spawn, spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const REPO = 'acemagex/Faetouched';
 const WORKFLOW = 'twin.yml';
-const MAX_ACTIVE = 8;
+const MAX_MACHINES = 8; // busy at once, over all sessions; GitHub's own limit is 20 jobs for a free account, the usual checks included
+const MAX_PARTS = 8;
+const FAULTS_A_MACHINE = 12;
 const STORE = path.join(os.homedir(), 'faetouched-twins'); // logs and pairs.jsonl, shared by every checkout
 const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
 
-// What a job runs, and how its verdicts are read: read(text, { exit, root, from }). notOnGithub: why it can never run on a
-// machine that isn't this PC. The workflow offers all the others (tested).
-const LOCAL_JARS = 'it compiles against mod jars that lie only on this PC';
+// What a job runs, and how its verdicts are read: read(text, { exit, root, from }). parts: over how many of GitHub's
+// machines it is split there (tools/parts.js), so that none runs long; this PC runs it whole, and the comparison puts the
+// parts together. notOnGithub: why it can never run on a machine that isn't this PC.
+const MUTANTS = (mod, what, parts) => ({ what, command: [`tools/${mod}-mutants.js`], only: true, read: mutantVerdicts, parts });
 const JOBS = {
-  'anneal-mutants': { what: "Anneal's planted faults", command: ['tools/anneal-mutants.js'], only: true, read: mutantVerdicts },
+  'anneal-mutants': MUTANTS('anneal', "Anneal's planted faults"),
   'effluvia-mutants': { what: "Effluvia's planted faults", command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
   'suite-tests': { what: "every suite mod's unit tests", command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
   'fixes-tests': { what: "the Fixes' unit tests", command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
-  'cantrip-mutants': { what: "Cantrip's planted faults", command: ['tools/cantrip-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
-  'knack-mutants': { what: "Knack's planted faults", command: ['tools/knack-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
-  'stint-mutants': { what: "Stint's planted faults", command: ['tools/stint-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
-  'trellis-mutants': { what: "Trellis's planted faults", command: ['tools/trellis-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
+  'cantrip-mutants': MUTANTS('cantrip', "Cantrip's planted faults", 4),
+  'knack-mutants': MUTANTS('knack', "Knack's planted faults", 2),
+  'stint-mutants': MUTANTS('stint', "Stint's planted faults", 4),
+  'trellis-mutants': MUTANTS('trellis', "Trellis's planted faults", 2),
   'suite-server': { what: 'the suite on bare servers: all its mods, then each with only what it requires', command: ['tools/suite-server.js'], read: serverVerdicts },
+  ...faultJobs(),
 };
+
+// One job per mod with planted faults for its server rows (suite/<mod>/testing/world-faults.json), found and not listed,
+// so a new mod's faults need no change here. Without the faults whose row needs the whole pack: no other machine has it.
+function faultJobs(suite = path.join(ROOT, 'suite')) {
+  const jobs = {};
+  for (const mod of fs.readdirSync(suite).sort()) {
+    const file = path.join(suite, mod, 'testing', 'world-faults.json');
+    if (!fs.existsSync(file)) continue;
+    const { faults } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const bare = faults.filter((f) => f.test === undefined).length;
+    if (bare) jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
+  }
+  return jobs;
+}
 
 // ---------- verdicts ----------
 
@@ -160,6 +178,42 @@ function serverVerdicts(text, { exit }) {
   return { verdicts, done: true };
 }
 
+// tools/suite-server.js --faults' log (tools/suite-world.js): the clean rows, and one verdict per planted fault, without
+// what differs from machine to machine (paths, the wording of a build's failure).
+function faultVerdicts(text, { exit }) {
+  const verdicts = new Map();
+  const no = (why) => ({ verdicts, done: false, why });
+  const put = (name, v) => {
+    if (verdicts.has(name)) throw new Error(`two verdicts for "${name}" in one log`);
+    verdicts.set(name, v);
+  };
+  let faults = 0;
+  let total = null;
+  for (const line of plain(text)) {
+    let m;
+    if ((m = /^suite-server: outside mod (\w+): ([0-9a-f]{40})$/.exec(line))) put(`(outside mod ${m[1]})`, m[2]);
+    else if ((m = /^world-faults: \w+: the clean tree's rows pass \((\S+)\)$/.exec(line))) put(`(the clean rows in ${m[1]})`, 'passes');
+    else if ((m = /^suite: \w+: the clean tree's rows in (\S+) do not all pass \((.*)$/.exec(line))) {
+      if (!/^(console commands: stopped at|the build failed)/.test(m[2])) return no(m[2]);
+      put(`(the clean rows in ${m[1]})`, 'fails');
+      total = 0;
+    } else if ((m = /^(BITES |FAILED) \w+: (.+?) \(([^()\s]+)\): (.*)$/.exec(line))) {
+      const v = m[4].split('; console: ')[0];
+      const aborted = /^ABORTED during command \d+ \((.*)\)/.exec(v);
+      if (/^the run printed no/.test(v) || (aborted && !/exited/.test(aborted[1]))) return no(`${m[2]}: ${v}`); // too slow, or it never ran
+      const also = /; the plain tests catch it too/.test(v) ? '; the plain tests catch it too' : '';
+      put(m[2], `${m[1] === 'BITES ' ? 'BITES' : 'MISSED'}: ${/^CAUGHT BY THE BUILD/.test(v) ? 'caught by the build' : aborted ? v.split(' (')[0] : v.split('; the plain tests')[0]}${also}`);
+      faults++;
+    } else if ((m = /^world-faults: OK, each of the (\d+) fault|^suite: \d+ of (\d+) world fault\(s\) did not bite/.exec(line))) total = Number(m[1] || m[2]);
+  }
+  const cause = exit !== 0 && NOT_THE_CODE.exec(text);
+  if (cause) return no(cause[0]);
+  if (exit !== 0 && exit !== 1) return no(`exit code ${exit}`);
+  if (total === null) return no('it did not come to its end');
+  if (total !== faults) return no(`${faults} verdict(s) for ${total} fault(s)`);
+  return { verdicts, done: true };
+}
+
 const isFailure = (v) => /^(MISSED|fails)/.test(v);
 
 // ---- one form for every result, whatever ran where: lines at the end of the job's log (tools/jobs.js, `here`).
@@ -181,6 +235,31 @@ function readResult(text) {
 
 // A side's result; a log from before the result lines is read by its job's own rule.
 const sideOf = (job, text) => readResult(text) || JOBS[job].read(text, { exit: null });
+
+// The results of a job's parts as one, done only if every part is there and done. What each part says anew (the clean
+// copy, an outside mod's file) must be the same in all.
+function mergeParts(parts) {
+  const no = (why) => ({ verdicts: new Map(), done: false, why });
+  if (parts.length === 1 && !(parts[0] && parts[0].about && parts[0].about.part)) return parts[0] || no('its log holds no result');
+  const seen = new Set();
+  const verdicts = new Map();
+  let of = null;
+  for (const p of parts) {
+    const name = p && p.about && p.about.part;
+    if (!name) return no('a machine gave no result');
+    if (!p.done) return no(`part ${name} gave no result${p.about.why ? `: ${p.about.why}` : ''}`);
+    of = of || name.split('/')[1];
+    if (name.split('/')[1] !== of || seen.has(name)) return no(`the parts don't belong together (${name})`);
+    seen.add(name);
+    for (const [k, v] of p.verdicts) {
+      if (verdicts.has(k) && verdicts.get(k) !== v) return no(`two machines disagree on ${k}: ${verdicts.get(k)}, ${v}`);
+      verdicts.set(k, v);
+    }
+  }
+  if (seen.size !== Number(of)) return no(`${seen.size} of ${of} parts are there`);
+  const { part, ...about } = parts[0].about;
+  return { verdicts, done: true, about, exit: Math.max(...parts.map((p) => p.exit)) };
+}
 
 // Every difference between the two sides, by name; and what agrees.
 function compareVerdicts(here, there) {
@@ -212,21 +291,28 @@ const logName = (job, only, commit) => `${commit.slice(0, 12)}-${job}${only ? `-
 const twins = (gh) => JSON.parse(gh(['run', 'list', '-R', REPO, '-w', WORKFLOW, '-L', '100', '--json', 'databaseId,displayTitle,status,conclusion,url']));
 
 // Why GitHub's side may not start now, or null.
-function refusal({ title, runs, checks, again }) {
+function refusal({ title, runs, checks, again, busy, need }) {
   const mine = runs.filter((r) => r.displayTitle === title);
   if (!again) {
     const there = mine.find((r) => ACTIVE.includes(r.status) || ['success', 'failure'].includes(r.conclusion));
     if (there) return `this commit has its twin already (${there.status}${there.conclusion ? `, ${there.conclusion}` : ''}): ${there.url}`;
   }
-  const active = runs.filter((r) => ACTIVE.includes(r.status));
-  if (active.length >= MAX_ACTIVE) return `${active.length} twin runs wait or run already, and ${MAX_ACTIVE} is the most: try again when one has ended`;
+  if (busy + need > MAX_MACHINES) return `${busy} machine(s) are busy with twin runs, this job takes ${need}, and ${MAX_MACHINES} is the most: try again when a run has ended`;
   const waiting = checks.filter((r) => ACTIVE.includes(r.status) && r.status !== 'in_progress');
   if (waiting.length) return `${waiting.length} run(s) of the usual checks wait for a runner, and they go first: try again in a few minutes`;
   return null;
 }
 
 const isClean = () => !run('git', ['status', '--porcelain']).trim();
-const activeRuns = (gh = (args) => run('gh', args)) => twins(gh).filter((r) => ACTIVE.includes(r.status)).length;
+const jobsOf = (id, gh) => JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${id}/jobs?per_page=100`])).jobs;
+// The machines that twin runs hold or wait for. A run that has only just been asked for shows no job yet: it counts as one.
+const busyMachines = (gh = (args) => run('gh', args), runs = twins(gh)) => runs.filter((r) => ACTIVE.includes(r.status))
+  .reduce((n, r) => n + Math.max(1, jobsOf(r.databaseId, gh).filter((j) => j.status !== 'completed').length), 0);
+// The parts GitHub runs: a run of some faults alone is short, and stays on one machine.
+const partsOf = (opts) => {
+  const of = opts.only ? 1 : JOBS[opts.job].parts || 1;
+  return of === 1 ? [''] : Array.from({ length: of }, (_, i) => `${i + 1}/${of}`);
+};
 
 // Throws, or says why GitHub's side may not start now; null if it may.
 function whyNotNow(opts, gh = (args) => run('gh', args)) {
@@ -238,17 +324,22 @@ function whyNotNow(opts, gh = (args) => run('gh', args)) {
   if (tip !== commit) throw new Error(`GitHub has ${tip ? tip.slice(0, 8) : 'nothing'} for ${branch}, and this checkout is at ${commit.slice(0, 8)}: push it first`);
   const title = titleOf(opts.job, opts.only, commit);
   const checks = JSON.parse(gh(['run', 'list', '-R', REPO, '-w', 'checks.yml', '-L', '40', '--json', 'status']));
-  return refusal({ title, runs: twins(gh), checks, again: opts.again });
+  const runs = twins(gh);
+  return refusal({ title, runs, checks, again: opts.again, busy: busyMachines(gh, runs), need: partsOf(opts).length });
 }
 
+// Returns the newest run there was before this one: what waitFor then waits for is newer.
 function start(opts, gh = (args) => run('gh', args)) {
   const no = whyNotNow(opts, gh);
   if (no) throw new Error(no);
   const commit = cleanCommit();
   const branch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
   const title = titleOf(opts.job, opts.only, commit);
-  gh(['workflow', 'run', WORKFLOW, '-R', REPO, '--ref', branch, '-f', `job=${opts.job}`, '-f', `only=${opts.only || ''}`, '-f', `commit=${commit}`]);
-  console.log(`github-twin: started "${title}"\ngithub-twin: this PC's side: node tools/github-twin.js local ${opts.job}${opts.only ? ` --only "${opts.only}"` : ''}`);
+  const before = Math.max(0, ...twins(gh).map((r) => r.databaseId));
+  const parts = partsOf(opts);
+  gh(['workflow', 'run', WORKFLOW, '-R', REPO, '--ref', branch, '-f', `job=${opts.job}`, '-f', `only=${opts.only || ''}`, '-f', `commit=${commit}`, '-f', `parts=${JSON.stringify(parts)}`]);
+  console.log(`github-twin: started "${title}"${parts.length > 1 ? ` on ${parts.length} machines` : ''}\ngithub-twin: this PC's side: node tools/github-twin.js local ${opts.job}${opts.only ? ` --only "${opts.only}"` : ''}`);
+  return before;
 }
 
 function local(opts) {
@@ -277,8 +368,8 @@ function local(opts) {
 }
 
 function theirResult(job, theirs, gh) {
-  const id = JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${theirs.databaseId}/jobs`])).jobs[0].id;
-  return sideOf(job, gh(['api', '--allow-escape-sequences', `repos/${REPO}/actions/jobs/${id}/logs`]));
+  const logs = jobsOf(theirs.databaseId, gh).map((j) => gh(['api', '--allow-escape-sequences', `repos/${REPO}/actions/jobs/${j.id}/logs`]));
+  return { ...mergeParts(logs.map((text) => sideOf(job, text))), url: theirs.url };
 }
 
 const readPairs = (file = path.join(STORE, 'pairs.jsonl')) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
@@ -302,15 +393,22 @@ function uncompared(gh = (args) => run('gh', args), store = STORE) {
   });
 }
 
-// GitHub's result, once its run has ended; null if it was cancelled or never appears.
-async function waitFor(opts, { sleep, gh = (args) => run('gh', args), minutes = 90 } = {}) {
+// GitHub's result, once its run has ended. after: the newest run there was before the one waited for. Without a result:
+// { done: false, why }, and final if starting it again would not help. GitHub out of reach for a while is waited out.
+async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = 90 } = {}) {
   const title = titleOf(opts.job, opts.only, cleanCommit());
+  let trouble = 0;
   for (let i = 0; i < minutes * 2; i++) {
+    try {
+      const theirs = twins(gh).find((r) => r.displayTitle === title && r.databaseId > after);
+      if (theirs && theirs.status === 'completed') return theirs.conclusion === 'cancelled' ? { done: false, why: `its run was cancelled: ${theirs.url}`, final: true } : theirResult(opts.job, theirs, gh);
+      trouble = 0;
+    } catch (e) {
+      if (++trouble === 20) return { done: false, why: `GitHub can't be reached: ${e.message}`, final: true };
+    }
     await sleep(30000);
-    const theirs = twins(gh).find((r) => r.displayTitle === title);
-    if (theirs && theirs.status === 'completed') return theirs.conclusion === 'cancelled' ? null : theirResult(opts.job, theirs, gh);
   }
-  return null;
+  return { done: false, why: `no result after ${minutes} minutes`, final: true };
 }
 
 function compare(opts, gh = (args) => run('gh', args)) {
@@ -325,7 +423,7 @@ function compare(opts, gh = (args) => run('gh', args)) {
   const here = sideOf(opts.job, fs.readFileSync(file, 'utf8'));
   const there = theirResult(opts.job, theirs, gh);
   for (const [side, r] of [['this PC', here], ['GitHub', there]]) {
-    if (!r.done || !r.verdicts.size) return notYet(`${side}'s run did not come to its end (${r.verdicts.size} verdict(s)); look at ${side === 'GitHub' ? theirs.url : file}`);
+    if (!r.done || !r.verdicts.size) return notYet(`${side}'s run did not come to its end (${r.why || (r.about && r.about.why) || `${r.verdicts.size} verdict(s)`}); look at ${side === 'GitHub' ? theirs.url : file}`);
   }
   const c = compareVerdicts(here, there);
   for (const d of c.differ) console.log(`DIFFERS ${d.name}\n    this PC: ${d.here}\n    GitHub:  ${d.there}`);
@@ -388,4 +486,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { JOBS, MAX_ACTIVE, start, whyNotNow, waitFor, uncompared, compare, readPairs, activeRuns, isClean, isFailure, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
+module.exports = { JOBS, MAX_MACHINES, faultJobs, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };

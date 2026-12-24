@@ -36,14 +36,21 @@ const ten = Array.from({ length: 10 }, (_, i) => pair(i, { failing: i < 2 ? 1 : 
     for (const [what, more, beside] of [
       ['the switch is off', { githubDecides: false }, true],
       ['not proven', { evidence: no }, true],
-      ['nobody waits here', { line: 0 }, false],
-      ['GitHub is full', { github: 'full' }, false],
+      ['the commit is not on GitHub', { github: 'push it first' }, false],
       ['this PC was asked for', { where: 'pc' }, false],
       ['the switch is off and this PC was asked for', { where: 'pc', githubDecides: false }, false],
-      ['never on GitHub', { job: 'stint-mutants' }, false],
     ]) assert.deepStrictEqual([at(more).counts, at(more).beside], ['pc', beside], what);
     assert.match(at({ githubDecides: false }).why.join(), /switch in tools\/jobs\.json is off/);
-    assert.match(at({ github: 'full' }).why.join(), /can't take it now: full/);
+    assert.match(at({ github: 'push it first' }).why.join(), /can't take it now: push it first/);
+    // a busy GitHub is waited for, and a run that is there already is used, whether or not others wait here
+    for (const github of ['8 machine(s) are busy: try again when a run has ended', 'this commit has its twin already (completed): u']) for (const line of [0, 5]) assert.strictEqual(at({ github, line }).counts, 'github');
+    t.JOBS['pc-only'] = { ...t.JOBS['suite-tests'], notOnGithub: 'a reason' };
+    try {
+      assert.deepStrictEqual([at({ job: 'pc-only' }).counts, at({ job: 'pc-only' }).beside], ['pc', false]);
+      assert.match(j.whereText({ job: 'pc-only' }, { job: 'pc-only', line: 2, github: null, evidence: no, githubDecides: false }), /GitHub +no: a reason/);
+    } finally {
+      delete t.JOBS['pc-only'];
+    }
   });
 
   await test('the switch in the repository is off', () => {
@@ -59,12 +66,12 @@ const ten = Array.from({ length: 10 }, (_, i) => pair(i, { failing: i < 2 ? 1 : 
   const world = (more = {}) => {
     const w = { did: [], said: [], refuse: null, result: null, pc: 0, open: [] };
     w.github = {
-      start: () => { w.did.push('start'); if (w.refuse) throw new Error(w.refuse); },
-      waitFor: async () => { w.did.push('wait'); return w.result; },
+      start: (o) => { w.did.push(o.again ? 'again' : 'start'); const no = Array.isArray(w.refuse) ? w.refuse.shift() : w.refuse; if (no) throw new Error(no); return 7; },
+      waitFor: async (o, { after }) => { w.did.push(`wait ${after}`); return Array.isArray(w.result) ? w.result.shift() : w.result; },
       isClean: () => true, uncompared: () => w.open.splice(0), compare: (p) => w.did.push(`compare ${p.commit}`),
     };
     w.state = { job: 'suite-tests', line: 5, github: null, evidence: no, githubDecides: false, ...more };
-    w.run = (opts = {}) => j.run({ job: 'suite-tests', ...opts }, { github: w.github, look: () => w.state, log: (x) => w.said.push(x), sleep: async () => {}, runHere: async () => { w.did.push('pc'); return w.pc; } });
+    w.run = (opts = {}) => j.run({ job: 'suite-tests', ...opts }, { github: w.github, look: () => w.state, log: (x) => w.said.push(x), sleep: async (ms) => { w.slept = (w.slept || 0) + ms; }, runHere: async () => { w.did.push('pc'); return w.pc; } });
     return w;
   };
   const verdicts = (done, exit = 0) => ({ done, exit, verdicts: new Map([['a', 'passes'], ['b', exit ? 'fails' : 'passes']]) });
@@ -99,21 +106,39 @@ const ten = Array.from({ length: 10 }, (_, i) => pair(i, { failing: i < 2 ? 1 : 
     assert.deepStrictEqual(w.did, ['a', 'b', 'start', 'pc']);
   });
 
-  await test('with the switch on GitHub\'s result counts; without a result this PC runs the job', async () => {
-    const w = world({ evidence: yes, githubDecides: true });
-    w.result = verdicts(true, 1);
+  const on = (more = {}) => Object.assign(world({ evidence: yes, githubDecides: true, line: 0 }), more);
+  await test('with the switch on GitHub\'s result counts, and this PC does nothing', async () => {
+    const w = on({ result: { ...verdicts(true, 1), url: 'u' }, pc: 9 });
     assert.strictEqual(await w.run(), 1);
-    assert.deepStrictEqual(w.did, ['start', 'wait']);
+    assert.deepStrictEqual(w.did, ['start', 'wait 7'], 'and it waits for a run newer than the last one');
     assert.ok(w.said.includes('FAILS b: fails'));
-    for (const [what, set] of [['cancelled', () => null], ['cut short', () => verdicts(false, 1)]]) {
-      const x = world({ evidence: yes, githubDecides: true });
-      x.result = set();
-      assert.strictEqual(await x.run(), 0, what);
-      assert.deepStrictEqual(x.did, ['start', 'wait', 'pc'], what);
-    }
-    const refused = world({ evidence: yes, githubDecides: true });
-    refused.refuse = 'the usual checks go first';
-    assert.strictEqual(await refused.run(), 0);
+    assert.match(w.said.join('\n'), /GitHub's result counts: 2 verdict\(s\), exit 1 \(u\)/);
+    const there = on({ result: verdicts(true), refuse: 'this commit has its twin already (completed, success): u' });
+    assert.strictEqual(await there.run(), 0);
+    assert.deepStrictEqual(there.did, ['start', 'wait 0'], 'a run that is there already will do');
+  });
+
+  await test('with the switch on, a GitHub that fails is asked once more, a full one waited for, and then this PC runs it', async () => {
+    const cut = verdicts(false, 1);
+    const second = on({ result: [cut, verdicts(true)] });
+    assert.strictEqual(await second.run(), 0);
+    assert.deepStrictEqual(second.did, ['start', 'wait 7', 'again', 'wait 7']);
+    const twice = on({ result: [cut, cut], pc: 1 });
+    assert.strictEqual(await twice.run(), 1);
+    assert.deepStrictEqual(twice.did, ['start', 'wait 7', 'again', 'wait 7', 'pc']);
+    const over = on({ result: { done: false, why: 'no result after 90 minutes', final: true } });
+    assert.strictEqual(await over.run(), 0);
+    assert.deepStrictEqual(over.did, ['start', 'wait 7', 'pc']);
+    assert.match(over.said.join('\n'), /no result after 90 minutes/);
+    const full = '8 machine(s) are busy with twin runs: try again when a run has ended';
+    const soon = on({ refuse: [full, full], result: verdicts(true) });
+    assert.strictEqual(await soon.run(), 0);
+    assert.deepStrictEqual([soon.did, soon.slept], [['start', 'start', 'start', 'wait 7'], 240000]);
+    const never = on({ refuse: full });
+    await never.run();
+    assert.deepStrictEqual([never.did.filter((x) => x === 'start').length, never.did[never.did.length - 1], never.slept], [11, 'pc', 20 * 60000]);
+    const refused = on({ refuse: 'gh failed' });
+    await refused.run();
     assert.deepStrictEqual(refused.did, ['start', 'pc']);
   });
 
@@ -162,9 +187,10 @@ const ten = Array.from({ length: 10 }, (_, i) => pair(i, { failing: i < 2 ? 1 : 
 
   await test('the words a caller can say, and what a cloud session is told', () => {
     assert.deepStrictEqual(j.parseArgs(['run', 'anneal-mutants', '--only', 'the ', '--where', 'pc']), { command: 'run', where: 'pc', job: 'anneal-mutants', only: 'the ' });
-    for (const bad of [[], ['run'], ['run', 'x'], ['run', 'suite-tests', '--where', 'github'], ['here', 'suite-tests', '--where', 'pc'], ['run', 'suite-tests', '--only', 'x'], ['status', 'x'], ['run', 'anneal-mutants', '--only', '$(x)']]) assert.throws(() => j.parseArgs(bad), Error, bad.join(' '));
+    for (const bad of [[], ['run'], ['run', 'x'], ['run', 'suite-tests', '--where', 'github'], ['here', 'suite-tests', '--where', 'pc'], ['run', 'suite-tests', '--only', 'x'], ['run', 'stint-mutants', '--part', '1/4'], ['here', 'stint-mutants', '--part', '5/4'], ['here', 'suite-tests', '--part', '1/4'], ['status', 'x'], ['run', 'anneal-mutants', '--only', '$(x)']]) assert.throws(() => j.parseArgs(bad), Error, bad.join(' '));
     assert.match(j.brief({ job: 'suite-tests' }), /node tools\/jobs\.js here suite-tests\n/);
-    assert.match(j.whereText({ job: 'stint-mutants' }, { job: 'stint-mutants', line: 2, github: null, evidence: no, githubDecides: false }), /GitHub +no: it compiles against mod jars/);
+    assert.deepStrictEqual(j.parseArgs(['here', 'stint-mutants', '--part', '2/4']), { command: 'here', part: '2/4', job: 'stint-mutants' });
+    assert.match(j.whereText({ job: 'stint-mutants' }, { job: 'stint-mutants', line: 2, github: null, evidence: no, githubDecides: false }), /GitHub +yes, at once, on 4 machines/);
     assert.match(j.statusText({ githubDecides: true, pairsNeeded: 10 }, ten, 0, 'x'), /suite-tests +proven: 10 of 10 pairs/);
   });
 
