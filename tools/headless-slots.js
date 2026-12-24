@@ -998,6 +998,16 @@ function* borrowSteps(opts, want, deps, id) {
 // Runs fn (one Gradle call) while holding a build slot, waiting up to WAIT_MIN for one. fn gets the arguments to add to
 // Gradle's, which mark it as this slot's. Nothing is taken where no test
 // server was ever set up (CI, a contributor's clone), or inside a tool that holds a build slot already.
+// deps.keep: for a tool that runs many short builds in a row (a mutant set). It keeps its slot from one call to the next
+// until KEEP_MS have passed, about what one full build takes, and queues again then. With a place in the queue for each
+// 15-second build, 47 of them waited 20 minutes each (2026-12-23). The slot goes when the process ends.
+const KEEP_MS = 4 * 60000;
+let kept = null; // { slot, until, scratch }
+function dropKept() {
+  const k = kept;
+  kept = null;
+  if (k) k.slot.release();
+}
 function withBuildSlot(what, fn, deps = {}) {
   const env = deps.env || process.env;
   const scratch = deps.scratch || path.join(os.homedir(), 'faetouched-headless');
@@ -1005,14 +1015,25 @@ function withBuildSlot(what, fn, deps = {}) {
   // "whole" is there for older copies of the tool, which can't use a turn's slots: this one takes one of them properly.
   if ((before && !(before === 'whole' && env[WHOLE_ENV])) || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn([]);
   const tool = path.basename(process.argv[1] || 'node');
-  const slot = acquireSlotSync({ scratch, wait: deps.wait }, { kind: 'build', command: 'build', reserveGb: BUILD_RESERVE_GB, keepFreeGb: BUILD_KEEP_FREE_GB, tool, what }, deps);
+  const now = deps.now || Date.now;
+  if (kept && (kept.scratch !== scratch || now() >= kept.until)) dropKept();
+  if (!kept) {
+    const slot = acquireSlotSync({ scratch, wait: deps.wait }, { kind: 'build', command: 'build', reserveGb: BUILD_RESERVE_GB, keepFreeGb: BUILD_KEEP_FREE_GB, tool, what }, deps);
+    kept = { slot, scratch, until: now() + KEEP_MS };
+    process.removeListener('exit', dropKept);
+    process.once('exit', dropKept);
+  }
+  const { slot } = kept;
+  let done = false;
   env[BUILD_ENV] = slot.slot;
   try {
-    return fn([`-D${BUILD_MARKER}=${slot.slot}`]);
+    const result = fn([`-D${BUILD_MARKER}=${slot.slot}`]);
+    done = true;
+    return result;
   } finally {
     if (before) env[BUILD_ENV] = before;
     else delete env[BUILD_ENV];
-    slot.release();
+    if (!deps.keep || !done || now() >= kept.until) dropKept();
   }
 }
 
@@ -1090,5 +1111,5 @@ function status(scratch, deps = {}) {
 module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, SHORT_MS,
-  describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, treeGb, prepareSlotFolder, slotServer, lockFile, status,
+  describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };
