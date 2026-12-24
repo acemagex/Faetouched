@@ -78,6 +78,31 @@ function outside(suiteMods, fetch) {
   }
 }
 
+/**
+ * On this trial branch only: Anneal's rows and, on the same world after a restart, the row that looks for what came through
+ * (suite/anneal/docs/testing.md), with Qualia beside it and without. The planted faults show neither.
+ */
+function annealRows(node, mods) {
+  node([path.join(__dirname, 'suite.js'), 'build']);
+  const testing = path.join(ROOT, 'suite', 'anneal', 'testing');
+  const failed = [];
+  for (const ids of [['heddle', 'stint', 'anneal', 'qualia'], ['heddle', 'stint', 'anneal']]) {
+    const jars = ids.map((id) => {
+      if (!mods.some((m) => m.id === id)) throw new Error(`no suite mod ${id}`);
+      const libs = path.join(ROOT, 'suite', id, 'build', 'libs');
+      const found = fs.readdirSync(libs).filter((n) => new RegExp(`^${id}-\\d[^-]*\\.jar$`).test(n));
+      if (found.length !== 1) throw new Error(`${libs} holds ${found.length} jars of ${id}: ${found.join(', ')}`);
+      return path.join(libs, found[0]);
+    });
+    console.log(`suite-server: Anneal's rows beside ${ids.join(', ')}`);
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'headless-test.js'), 'run', '--pack', ROOT, '--bare', ...jars.flatMap((j) => ['--extra-mod', j]),
+      '--jvm-prop', 'heddle.test=true', '--commands', path.join(testing, 'world.json'), '--then', path.join(testing, 'world-again.json')], { cwd: ROOT, stdio: 'inherit' });
+    console.log(`suite-server: Anneal's rows beside ${ids.join(', ')}: exit ${r.status}`);
+    if (r.status !== 0) failed.push(ids.join(', '));
+  }
+  if (failed.length) throw new Error(`Anneal's rows fail beside ${failed.join(' and beside ')}`);
+}
+
 function main() {
   // Here and not at the top: the test needs neither.
   const { SUITE_MODS, withRequirements } = require('./suite.js');
@@ -90,6 +115,8 @@ function main() {
     const own = SUITE_MODS.find((m) => m.id === mod);
     if (flag !== '--faults' || !own) throw new Error('usage: node tools/suite-server.js [--faults <mod> [--only <name prefix>] [--part <n>/<of>]]');
     outside(withRequirements(own, SUITE_MODS), () => node([path.join(__dirname, 'suite.js'), 'gradle', 'compileJava']));
+    const part = rest.indexOf('--part');
+    if (mod === 'anneal' && (part < 0 || rest[part + 1].startsWith('1/'))) annealRows(node, SUITE_MODS);
     return node([path.join(__dirname, 'suite.js'), 'world-faults', '--mod', mod, '--bare', ...rest]);
   }
   node([path.join(__dirname, 'suite.js'), 'check']);
