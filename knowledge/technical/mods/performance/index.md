@@ -8,7 +8,7 @@ updated: 2026-12-22
 
 # Performance & Rendering Mods
 
-Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries.
+Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries. **Start with [What Makes the Pack Hitch](../../hitches.md)** for what costs smoothness and how to measure a change.
 
 | Mod | Summary |
 |---|---|

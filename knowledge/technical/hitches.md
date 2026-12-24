@@ -1,0 +1,45 @@
+---
+title: What Makes the Pack Hitch
+summary: "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it."
+kind: reference
+status: active
+updated: 2026-12-24
+relates_to:
+  - reference/research/2026-12-23-performance-profile.md
+  - knowledge/lessons/measuring.md
+---
+
+# What Makes the Pack Hitch
+
+A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms after the one before. The figures, runs and doubts stand in the [performance profile](../../reference/research/2026-12-23-performance-profile.md); this page holds what follows from them.
+
+## The Causes
+
+| Cause | Where it shows | Whose it is |
+|---|---|---|
+| The drawing thread waits for Flywheel's low-priority helper threads | New land, and any place while the processors are busy. The largest cause by far. | Flywheel, inside Create |
+| The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first |
+| A script on the server thread waits for land that isn't made yet | New land with gases, ticks of 2 to 4 seconds | Our gas script (pull request 161) |
+| A map region is written on the drawing thread | Now and then while exploring, 50 to 250 ms | JourneyMap |
+| Minecraft looks for a place for a new Nether portal | The first way through, one tick | Minecraft |
+
+**The common ground is a full computer.** World generation takes every processor it finds. Whatever then waits for a thread of low priority stands still. New land on a busy computer has some ten times the hitches of the same land once it is made.
+
+## Not to Blame
+
+- The graphics card and the drawing itself: both have most of each frame to spare without shaders.
+- Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. Its usual 16 ms may be felt as unevenness.
+- Immersive Portals, on entering the Nether on a quiet computer (one pair of runs).
+
+## Rules for Mods and Scripts of This Pack
+
+- **The drawing thread and the server thread take no lock that a helper thread also takes.** Hand things over through queues without locks (`ConcurrentLinkedQueue`, not `LinkedBlockingQueue`).
+- **A helper thread the game waits for has the normal priority**, never a lower one. A low priority is only for work nobody waits for and that holds nothing.
+- **Server scripts ask only for chunks that are already loaded.** Asking for others makes the whole world wait for them.
+
+## Measuring a Change
+
+- The scripts are in [prototypes/performance](../../prototypes/performance/README.md): a hidden client flies the same path on a copy.
+- Compare states in turn within one flight. Two separate runs of the same thing differ by a factor of two.
+- Look at the hitches a minute, not at the mean frame rate: it hardly moves while the hitches go from 5 to 237.
+- [Lessons on measuring](../lessons/measuring.md) lists what Java's own figures don't say.
