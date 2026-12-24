@@ -90,7 +90,7 @@ test('the workflow runs the same commands, by hand only, with read rights, a tim
   assert.deepStrictEqual(code.match(/^on:\n((?: .*\n|\n)+)/m)[1].match(/^ {2}\w+/gm).map((x) => x.trim()), ['workflow_dispatch']);
   assert.match(code, /^permissions:\n {2}contents: read\n\n/m);
   assert.match(code, /timeout-minutes: \d+/);
-  assert.doesNotMatch(code, /secrets\.|upload-artifact|cache\/save|actions\/cache@|: write|eula/i);
+  assert.doesNotMatch(code, /secrets\.|upload-artifact|cache\/save|actions\/cache@|: write/i); // the licence: test-suite-server.js
   const script = code.slice(code.indexOf('- name: Run it')).split('run: |')[1];
   assert.doesNotMatch(script, /\$\{\{/, 'an input reaches the shell as a variable only');
 });
