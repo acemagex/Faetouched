@@ -1,9 +1,9 @@
 ---
 title: "Heddle Scenes: Frames, Props, Drawings & Cell Bodies"
-summary: "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters with darkening/grain, and CellGrid bodies."
+summary: "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters/text with darkening/grain, and CellGrid bodies."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/scene/**
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/CellGrid.java
@@ -70,6 +70,7 @@ A prop is drawn into nothing first, once for each model it shows. A model that t
 | `Drawing.Decal(key, at, texture, size, spin, argb, layer[, blend])` | A textured square flat on its anchor's surface, clipped to its face, lit at its place |
 | `Drawing.Ribbon(key, points, width, argb, marks, layer[, blend])` | A strip through its points (at most 256), each on its anchor's surface; it turns convex and concave corners where two points share a place on two faces; `marks` colour stretches of it (a notch) |
 | `Drawing.Meter(key, at, width, height, along, fill, back, front, layer)` | A bar, filled from `Fixed` or a `Timed` share that moves on game time |
+| `Drawing.Text(key, at, pose, lines, width, row, centred, argb, backing)` | Words, on a sheet or on nothing ([Text](#text-0250)) |
 
 `Layer` sets how far above the surface a drawing sits (`DECAL` 0.004 to `FILL` 0.012; Heddle's cue is at 0.002, but is drawn after these, so it lies over those drawn at once), and since 0.19.0 drawings are drawn from the lowest layer up, over all the scenes shown, in the order given within a layer: of two drawings on one spot the later is on top, from wherever it is seen. They are drawn at once and keep nothing off that is drawn later, but for two kinds that wait in the game's buffers, so their layer does not count against the others and they mostly lie over them: those on an entity, and a tinted decal at a free point (which may reach past its block's edge).
 
@@ -99,6 +100,22 @@ new Drawing.Ribbon("cut", points, 0.08F, Blend.dark(0.45F), List.of(), Layer.RIB
 - `/heddle test draw dark` shows it beside a plain tint.
 
 `FacePath.walk(surface, start, heading, length)` makes a ribbon's points over block faces, turning at edges as Heddle's drawing trial did; `FacePath.between(surface, from, to, maxLength)` finds a path over the exposed faces of the blocks your `Surface` says may carry it (a vein's members), never over a buried face. A growing ribbon (a traced stroke) is fed on the client with `SceneHandle.ribbon(key)` and `RibbonHandle.append`.
+
+### Text (0.25.0)
+
+```java
+Drawing.Text label = Drawing.Text.of("price", at, List.of(Component.translatable("mymod.price", 4)), 0.5F, 0.08F).withCentred(true).withBacking(0xC0101010);
+TextSize size = HeddleClientApi.scenes().size(label);   // size.height(): how far down the next thing can go; size.right(): how far right
+```
+
+- **Lines** are `Component`s (1 to 32), each in its own style and translated on the client. Heddle breaks one that is too long for `width` (blocks, at most 16). A row is `row` blocks high, a letter seven tenths of that.
+- **Place:** the words stand in a space `width` wide, in its middle or from its left edge. The middle of its top edge sits on the anchor, so more rows reach farther down. The pose moves, turns and scales it; its pivot isn't used. On a face or at a zone point the words read as a texture there does. In the air, at a free point facing up, a turn of `(90, yaw, 0)` stands them upright, facing south at a yaw of 0.
+- **Colour:** `argb` colours the words whose style names no colour, and its alpha counts for all of them. `backing` is a sheet behind the words, 2 of the font's pixels wider on each side; its margins count in `width` and in the size. The game draws nothing whose alpha is under 26, but a sheet that faint still takes its margins, so nothing moves while one fades.
+- **In the air give it a backing.** Under a shader pack, thin things vanish there with nothing solid behind them. See-through words nearly vanish on a pale wall by day.
+- **What is behind words:** solid blocks, other words and most drawings show through a backing. It hides water and stained-glass blocks, and with Iris every prop and mob. Without Iris, words behind a see-through prop (a ghost) are not drawn.
+- It is always fully lit, is seen from its front alone, and lies over every layer. Texts are drawn from the farthest middle to the nearest, so one shows through the sheet of another. A small one just in front of a large one can come first and hide what is behind it: put labels beside a page, not over it.
+- `Scenes.size(text)` gives the rows, the edges and the height with this player's font and language. Ask again rather than keep it.
+- `/heddle test draw text` shows words on a face, on nothing and in the air.
 
 ## Bodies of cells (0.13.0)
 

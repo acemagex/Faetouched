@@ -5,6 +5,7 @@ import static dev.acemagex.effluvia.engine.CellAccess.MAX_LAYERS;
 import static dev.acemagex.effluvia.engine.CellAccess.PERMEABLE;
 
 import dev.acemagex.effluvia.engine.GasLevel.Seen;
+import dev.acemagex.effluvia.engine.Reactions.Outcome;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
@@ -16,8 +17,8 @@ import org.slf4j.LoggerFactory;
  * Moves gas. Each tick updates the cells that are due, up to a limit shared by all worlds. "Ahead" is up for a rising gas
  * and down for a sinking one.
  *
- * <p>One update of a cell tries these in order and does the first that works: thin out at the ceiling, trade places with a
- * gas it passes, go ahead (with a chance to send a share diagonally), go diagonally ahead, spread to the sides, flow
+ * <p>One update of a cell tries these in order and does the first that works: go off if a blast set it alight, thin out at
+ * the ceiling, react, trade places with a gas it passes, go ahead (with a chance to send a share diagonally), go diagonally ahead, spread to the sides, flow
  * toward the nearest way ahead, and last be pushed there through the cloud. A cell that does none of them sleeps until
  * something wakes it.
  *
@@ -36,12 +37,14 @@ public final class GasEngine {
     private static final Logger LOG = LoggerFactory.getLogger(GasEngine.class);
 
     private final DoubleSupplier random;
+    private final Reactions reactions;
     private long ticks;
     private int pressureVisits;
 
     /** @param random numbers from 0 up to, but not including, 1 */
     public GasEngine(final DoubleSupplier random) {
         this.random = random;
+        this.reactions = new Reactions(random);
     }
 
     /**
@@ -53,6 +56,7 @@ public final class GasEngine {
     public int tick(final List<GasLevel> levels, final long now) {
         ticks++;
         pressureVisits = 0;
+        reactions.newTick();
         int updates = 0;
         for (int i = 0; i < levels.size(); i++) {
             final GasLevel level = levels.get((int) ((ticks + i) % levels.size()));
@@ -69,6 +73,7 @@ public final class GasEngine {
         final int cell = level.read(p);
         if (cell < 0) {
             level.forgetStill(p);
+            level.takePrimed(p);
             return;
         }
         final int gas = CellAccess.gasOf(cell);
@@ -81,6 +86,15 @@ public final class GasEngine {
                 return;
             }
         }
+        if (level.takePrimed(p)) {
+            final Outcome out = reactions.ignite(level, p, gas, layers, now);
+            if (out == Outcome.WAITS) {
+                level.prime(p, now + 1);
+            }
+            if (out != Outcome.NOTHING) {
+                return;
+            }
+        }
         final Gas g = level.gases.get(gas);
         final Move move = new Move(level, p, gas, g, layers);
         if (g.rising() && level.isAtCeiling(p, gas)) {
@@ -88,10 +102,15 @@ public final class GasEngine {
         } else if (!g.rising() && level.isBelowWorld(Pos.y(p) - 1)) {
             move.moved = layers;
         } else {
+            final Outcome out = reactions.react(level, p, gas, layers, now);
+            if (out == Outcome.WAITS) {
+                level.queue.add(p, now + 1);
+            }
+            if (out == Outcome.WAITS || out == Outcome.FIRED) {
+                return;
+            }
             if (level.isHeld(p, now)) {
-                if (settles && layers == MAX_LAYERS) {
-                    level.layStill(p, gas, now);
-                }
+                rest(move, settles, out, now);
                 return;
             }
             final Seen ahead = level.beyond(p, 0, g.direction(), 0);
@@ -105,9 +124,7 @@ public final class GasEngine {
                     return;
                 }
                 if (!press(move)) {
-                    if (settles && layers == MAX_LAYERS) {
-                        level.layStill(p, gas, now);
-                    }
+                    rest(move, settles, out, now);
                     return;
                 }
             }
@@ -115,7 +132,16 @@ public final class GasEngine {
         finish(move, cell, now + pace(g));
     }
 
-    private static int pace(final Gas g) {
+    /** The cell stays as it is. It is looked at again only if a reaction may still fire, or to settle. */
+    private static void rest(final Move m, final boolean settles, final Outcome out, final long now) {
+        if (out == Outcome.MISSED) {
+            m.level.queue.add(m.from, now + Math.max(pace(m.g), Reactions.RETRY));
+        } else if (settles && m.layers == MAX_LAYERS) {
+            m.level.layStill(m.from, m.gas, now);
+        }
+    }
+
+    static int pace(final Gas g) {
         return g.interval() * INTERVAL_SCALE;
     }
 
