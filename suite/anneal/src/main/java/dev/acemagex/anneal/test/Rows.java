@@ -91,6 +91,7 @@ public final class Rows {
         QuenchRows.register(ROWS);
         BloomRows.register(ROWS);
         HearthRows.register(ROWS);
+        DeployerRows.register(ROWS);
     }
 
     private Rows() {

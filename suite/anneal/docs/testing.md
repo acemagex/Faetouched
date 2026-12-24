@@ -98,6 +98,12 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs. The planted faults run without Qualia, so one that only Qualia can show belongs in `tools/anneal-mutants.js`, with a unit test.
+- The row `deployer` stands apart, in `testing/deployer.json`, because it needs Create's jar: a real Deployer over a hearth, a bloomery, an anvil, a trough and a bloomery ready to light. They may only feed the two fires. Its run ends with exit code 1 even when it passes, since the report counts the mods inside Create's jar: read the row's line.
+
+```bash
+node tools/headless-test.js run --bare --extra-mod <create.jar> --extra-mod <heddle.jar> --extra-mod <stint.jar> --extra-mod <anneal.jar> --jvm-prop heddle.test=true --commands suite/anneal/testing/deployer.json --wait 60
+```
+
 - `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server
