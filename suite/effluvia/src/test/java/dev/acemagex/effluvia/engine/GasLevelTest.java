@@ -192,6 +192,8 @@ class GasLevelTest {
     @Test
     void gasPouredInWhileGasAppearsIsKept() {
         level.pour(5, 1, 0, 0, 130);
+        // A second place, for a walk over the places themselves ends unharmed when the last one gains a neighbour.
+        level.pour(7, 1, 0, 0, 30);
         room.told = () -> {
             room.told = null;
             level.pour(9, 1, 0, 0, 200);
@@ -199,6 +201,7 @@ class GasLevelTest {
         };
         level.drainPoured(1);
         assertEquals(35, level.pouredAt(5, 1, 0, 0));
+        assertEquals(30, level.pouredAt(7, 1, 0, 0));
         assertEquals(200, level.pouredAt(9, 1, 0, 0));
         level.drainPoured(2);
         assertEquals(75, level.pouredAt(9, 1, 0, 0));
