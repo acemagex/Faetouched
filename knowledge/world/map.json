@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 328,
-  "total_kb": 2078.6,
+  "total_kb": 2079,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4763,9 +4763,9 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 7606,
-      "kb": 7.4,
+      "updated": "2026-12-24",
+      "bytes": 7808,
+      "kb": 7.6,
       "depth": 2,
       "covers": [
         "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
@@ -4841,9 +4841,9 @@
       "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 7662,
-      "kb": 7.5,
+      "updated": "2026-12-24",
+      "bytes": 7864,
+      "kb": 7.7,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
