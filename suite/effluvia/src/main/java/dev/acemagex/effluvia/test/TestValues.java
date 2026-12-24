@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.NbtOps;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 final class TestValues {
 
-    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents("effluvia");
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "effluvia");
     private static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> VALUE = COMPONENTS.registerComponentType("test_value",
             b -> b.persistent(Codec.INT));
     private static final ResourceLocation QUALIA = ResourceLocation.fromNamespaceAndPath("qualia", "values");

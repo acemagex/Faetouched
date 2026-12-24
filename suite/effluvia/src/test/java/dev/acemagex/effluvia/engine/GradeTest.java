@@ -81,7 +81,7 @@ class GradeTest {
     }
 
     private double[] carried(final GasLevel level) {
-        final double[] sum = new double[2];
+        final double[] sum = new double[3];
         cells.forEach((pos, cell) -> {
             if (cell >= 0) {
                 sum[CellAccess.gasOf(cell)] += CellAccess.layersOf(cell) * value(level.gradeOf(pos));
@@ -165,12 +165,61 @@ class GradeTest {
     }
 
     @Test
-    void gasMadeByAReactionIsPlain() {
+    void gasMadeByAReactionHasTheGradeOfWhatItWasMadeOf() {
         final GasLevel level = level(reaction(new Reaction.MakeGas("a:smoke", 0, 0, false, false), Reaction.ALL, new Reaction.OfBlock("a:fire", Map.of(), false)));
         level.add(1, 1, 1, 0, 4, 90.0, 0);
         run(level, 2);
-        assertTrue(cells.values().stream().anyMatch(c -> CellAccess.gasOf(c) == 1), "no reaction");
-        assertTrue(level.gradesIn(0).isEmpty(), "the smoke has the steam's grade");
+        assertEquals(360, carried(level)[1], 1e-6, "4 layers of 90");
+        assertEquals(0, carried(level)[0], 1e-6);
+    }
+
+    /** Steam in the middle and dew below it, shut in: 4 layers of steam and 2 of dew make 4 of smoke. */
+    private double smoke(final Reaction.MakeGas made, final Object steam, final Object dew) {
+        cells.clear();
+        walls.clear();
+        for (int x = 0; x < SIZE; x++) {
+            for (int y = 0; y < SIZE; y++) {
+                for (int z = 0; z < SIZE; z++) {
+                    if (x != 1 || y != 1 && y != 2 || z != 1) {
+                        walls.add(Pos.of(x, y, z));
+                    }
+                }
+            }
+        }
+        final GasLevel level = level(new Reaction("a:rule", 1, "a:steam", List.of(new Reaction.OfGas("a:dew")), List.of(), 1, 1, 4, 2, made, null, false, Reaction.SILENT, 0));
+        level.add(1, 2, 1, 0, 4, steam, 0);
+        level.add(1, 1, 1, 2, 8, dew, 0);
+        run(level, 4);
+        assertEquals(6, cells.values().stream().filter(c -> c >= 0 && CellAccess.gasOf(c) == 2).mapToInt(CellAccess::layersOf).sum(), "the dew did not lose 2 layers");
+        return carried(level)[1];
+    }
+
+    @Test
+    void twoGasesUsedUpMixInWhatTheyMake() {
+        final Reaction.MakeGas here = new Reaction.MakeGas("a:smoke", 0, 0, false, false);
+        assertEquals(4 * 70, smoke(here, 90.0, 30.0), 1e-6, "4 of 90 and 2 of 30");
+        assertEquals(4 * 10, smoke(here, null, 30.0), 1e-6, "plain gas counts too");
+        assertEquals(0, smoke(here, null, null), 1e-6);
+    }
+
+    @Test
+    void aCellThatTurnsWholeKeepsItsGrade() {
+        // The smoke belongs at the dew, which leaves it no room, so the steam itself turns.
+        for (int x = 0; x < SIZE; x++) {
+            for (int y = 0; y < SIZE; y++) {
+                for (int z = 0; z < SIZE; z++) {
+                    if (x != 1 || y != 1 && y != 2 || z != 1) {
+                        walls.add(Pos.of(x, y, z));
+                    }
+                }
+            }
+        }
+        final GasLevel level = level(new Reaction("a:rule", 1, "a:steam", List.of(new Reaction.OfGas("a:dew")), List.of(), 1, 1, 1, 0,
+                new Reaction.MakeGas("a:smoke", 0, 0, true, true), null, false, Reaction.SILENT, 0));
+        level.add(1, 2, 1, 0, 4, 90.0, 0);
+        level.add(1, 1, 1, 2, 8, 30.0, 0);
+        run(level, 4);
+        assertEquals(360, carried(level)[1], 1e-6);
     }
 
     @Test

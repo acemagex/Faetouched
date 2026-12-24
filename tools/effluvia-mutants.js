@@ -142,7 +142,7 @@ const MUTANTS = [
   { name: "a firing wakes nobody", file: REACT, from: "        level.wakeWide(s.cell, due);\n        if (partnerChanged) {", to: "        if (partnerChanged) {", expect: REPLAY },
   { name: "the partner's neighbours sleep on", file: REACT, from: "            level.wakeWide(s.partner, due);\n", to: "", expect: REPLAY },
   { name: "no bleaching", file: REACT, from: "out == Outcome.FIRED && def.bleachRadius() > 0", to: "false", expect: REPLAY },
-  { name: "gas used up for a refused block", file: REACT, from: "        if (left < s.layers) {\n            level.write", to: "        if (false) {\n            level.write", expect: OTHER },
+  { name: "gas used up for a refused block", file: REACT, from: "if (left < s.layers && level.write(s.cell, r.gas(), s.layers", to: "if (false && level.write(s.cell, r.gas(), s.layers", expect: OTHER },
   { name: "gas used up for what cannot be put", file: REACT, from: "!level.around.canPut(x, y, z, result) || ", to: "", expect: OTHER },
   { name: "an explosion heard twice", file: RULE, from: "if (r.burst() instanceof Reaction.Explosion) {", to: "if (false) {", expect: REPLAY },
   { name: "a chosen vibration ignored", file: RULE, from: "if (r.vibration() != null) {", to: "if (false) {", expect: OTHER },
@@ -288,7 +288,7 @@ const MUTANTS = [
   { name: "a data load loses the grades", file: LEVEL, from: "this.grades = before.grades;", to: "this.grades = new Long2ObjectOpenHashMap<>();", expect: 'GradeTest' },
   { name: "a data load forgets how grades mix", file: LEVEL, from: "this.grading = before.grading;", to: "this.grading = Grading.UNKNOWN;", expect: 'GradeTest' },
   { name: "settled gas leaves its grade", file: LEVEL, from: "        grade(pos, null);\n        wakeWide(pos, now + 1);\n", to: "        wakeWide(pos, now + 1);\n", expect: 'GradeTest' },
-  { name: "gas given back without its grade", file: REACT, from: "            level.grade(s.cell, grade);\n", to: "", expect: 'GradeTest' },
+  { name: "gas given back without its grade", file: REACT, from: "CellAccess.gas(r.gas(), left))) {\n            level.grade(s.cell, grade);\n", to: "CellAccess.gas(r.gas(), left))) {\n", expect: 'GradeTest' },
   { name: "a layer drawn without its grade", file: COLLECTING, from: "tank.add(CellAccess.gasOf(cell), grade);", to: "tank.add(CellAccess.gasOf(cell), null);", expect: 'GearTest' },
   { name: "gas at rest saved without its grade", file: TABLE, from: "cells.length == 0 && graded.isEmpty()", to: "cells.length == 0", expect: 'GradeTableTest' },
   { name: "a table equal whatever the grades", file: TABLE, from: " && grades.equals(t.grades)", to: "", expect: 'GradeTableTest' },
@@ -297,7 +297,12 @@ const MUTANTS = [
   { name: "grades equal wherever they are", file: GRADES, from: "Arrays.equals(cells, t.cells) && ", to: "", expect: 'GradeTableTest' },
   { name: "grades equal whichever cell has them", file: GRADES, from: " && Arrays.equals(which, t.which)", to: "", expect: 'GradeTableTest' },
   { name: "a grade that is not in the list", file: GRADES, from: "w < 0 || w >= s.list.size()", to: "w < 0", expect: 'GradeTableTest' },
-  { name: "bad grades take the table with them", file: GRADES, from: "\n            .orElse(e -> { LOG.error(\"Effluvia: a chunk's gas lost its values: {}\", e); }, EMPTY)", to: "", expect: 'GradeTableTest' },
+  { name: "bad grades take the table with them", file: GRADES, from: "read.isError() ? DataResult.success(Pair.of(EMPTY, input)) : read", to: "read", expect: 'GradeTableTest' },
+  { name: "grades lost and nobody told", file: GRADES, from: "            read.ifError(e -> unread.accept(e.message()));\n", to: "", expect: 'GradeTableTest' },
+  { name: "gas made in its cell without a grade", file: REACT, from: "            level.grade(s.cell, grade);\n            made -= inCell;\n", to: "            made -= inCell;\n", expect: 'GradeTest' },
+  { name: "a cell that turns loses its grade", file: REACT, from: "                level.grade(s.cell, own);\n", to: "", expect: 'GradeTest' },
+  { name: "the partner's grade left out", file: REACT, from: "s.partnerCell < 0 || def.consumeOther() == 0", to: "true", expect: 'GradeTest' },
+  { name: "all of the partner's gas mixed in", file: REACT, from: "Math.min(def.consumeOther(), CellAccess.layersOf(s.partnerCell))", to: "CellAccess.layersOf(s.partnerCell)", expect: 'GradeTest' },
 ];
 
 /** Mutants run in one turn of a build slot. */

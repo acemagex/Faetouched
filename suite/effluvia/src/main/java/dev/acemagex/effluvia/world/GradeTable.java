@@ -1,14 +1,18 @@
 package dev.acemagex.effluvia.world;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongArrays;
 import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.slf4j.Logger;
 
@@ -26,13 +30,25 @@ final class GradeTable {
     private record Saved(IntStream cells, IntStream which, List<Object> list) {
     }
 
-    /** A list that cannot be read is told of and left out: the cells that wait are in the same table, and must not go with it. */
-    static final Codec<GradeTable> CODEC = RecordCodecBuilder.<Saved>create(i -> i.group(
+    /** Where a list that could not be read is told of. */
+    static Consumer<String> unread = why -> LOG.error("Effluvia: a chunk's gas lost its values: {}", why);
+
+    private static final Codec<GradeTable> STRICT = RecordCodecBuilder.<Saved>create(i -> i.group(
             Codec.INT_STREAM.fieldOf("cells").forGetter(Saved::cells),
             Codec.INT_STREAM.fieldOf("which").forGetter(Saved::which),
             Codec.lazyInitialized(() -> Gradings.current().codec()).listOf().fieldOf("list").forGetter(Saved::list)
-    ).apply(i, Saved::new)).comapFlatMap(GradeTable::load, t -> new Saved(Arrays.stream(t.cells), Arrays.stream(t.which), t.list))
-            .orElse(e -> { LOG.error("Effluvia: a chunk's gas lost its values: {}", e); }, EMPTY);
+    ).apply(i, Saved::new)).comapFlatMap(GradeTable::load, t -> new Saved(Arrays.stream(t.cells), Arrays.stream(t.which), t.list));
+
+    /** A list that cannot be read is told of and left out: the cells that wait are in the same table, and must not go with it. */
+    static final Codec<GradeTable> CODEC = Codec.of(STRICT, new Decoder<>() {
+        @Override
+        public <T> DataResult<Pair<GradeTable, T>> decode(final DynamicOps<T> ops, final T input) {
+            final DataResult<Pair<GradeTable, T>> read = STRICT.decode(ops, input);
+            // Asked for here: Codec.orElse gives a message that nobody reads to no one.
+            read.ifError(e -> unread.accept(e.message()));
+            return read.isError() ? DataResult.success(Pair.of(EMPTY, input)) : read;
+        }
+    });
 
     private final int[] cells;
     private final int[] which;

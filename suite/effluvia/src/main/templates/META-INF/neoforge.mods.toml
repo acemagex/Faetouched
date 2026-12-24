@@ -30,7 +30,7 @@ versionRange="[0.20,)"
 ordering="AFTER"
 side="BOTH"
 
-# Optional: Effluvia's KubeJS plugin (the object Effluvia in server scripts) loads only with KubeJS.
+# Optional: gas carries Qualia's values only with Qualia.
 [[dependencies.${mod_id}]]
 modId="qualia"
 type="optional"
@@ -38,6 +38,7 @@ versionRange="[0.11,)"
 ordering="AFTER"
 side="BOTH"
 
+# Optional: Effluvia's KubeJS plugin (the object Effluvia in server scripts) loads only with KubeJS.
 [[dependencies.${mod_id}]]
 modId="kubejs"
 type="optional"

@@ -80,6 +80,13 @@ class GasTank extends FluidTank {
         return out;
     }
 
+    /** What is put here from outside has no rest beside it. */
+    @Override
+    public void setFluid(final FluidStack stack) {
+        remainders = Map.of();
+        super.setFluid(stack);
+    }
+
     // --- Saving ---
 
     @Override
@@ -99,7 +106,8 @@ class GasTank extends FluidTank {
         for (final String type : kept.getAllKeys()) {
             BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(ResourceLocation.tryParse(type)).ifPresent(t -> read.put(t, kept.get(type)));
         }
+        super.readFromNBT(registries, tag);
         remainders = read;
-        return super.readFromNBT(registries, tag);
+        return this;
     }
 }
