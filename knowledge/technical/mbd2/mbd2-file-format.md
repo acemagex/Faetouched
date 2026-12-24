@@ -3,7 +3,7 @@ title: MBD2 File Format & Generator
 summary: Plain-NBT rules for .sm/.mb/.cm/.rt files, multiblock patterns, LDLib2 traps and generator checks. To write a machine spec, start at mbd2/README.md.
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - tools/mbd2-gen.js
   - mbd2/machines/*.json
@@ -65,7 +65,7 @@ A **GeckoLib renderer** is `{type: "geckolib_model", data: {modelPath, texturePa
 1. **Java field names & sparse defaults:** Missing keys retain Java defaults and unknown keys are silently ignored. **Exception:** a state's `children` list is always cleared and rebuilt from NBT — omitting `children` (or `stateMachine`) strips default child states (`working`, `waiting`, `suspend`).
 2. **Primitive types:** Booleans are bytes (`0b`/`1b`); `ResourceLocation` values are lowercase `ns:path` strings; `tools/mbd2-gen.js` encodes explicit numeric wrappers (`{"f": n}` float, `{"d": n}` double, `{"b": n}` byte, `{"l": n}` long).
 3. **Enums fail silently to `null`:** LDLib2 reads `Enum.name()` (or `getSerializedName()` for `StringRepresentable`). Unknown names assign `null` with no warning. MBD2 enums (`RotationState`, `IO`, `RotationFacing`, `ConnectionType`) use **UPPERCASE** (`IN`, `OUT`, `BOTH`, `NONE`, not `IO`'s lowercase display field). Vanilla `Rarity` uses lowercase (`common`, `uncommon`, `rare`, `epic`).
-4. **Toggle compounds (`IToggleConfigurable`):** `{ _enable: 1b, ... }`. **Omitting `_enable` decodes as disabled even when inner fields are populated.** Omitting the entire toggle key keeps Java defaults (enabled for `creativeTab`, `recipeLogicSettings`, and root state `renderer`/`shape`/`lightLevel`; disabled elsewhere).
+4. **Toggle compounds (`IToggleConfigurable`):** `{ _enable: 1b, ... }`. **Omitting `_enable` decodes as disabled even when inner fields are populated.** Omitting the entire toggle key keeps Java defaults (enabled for `creativeTab` and root state `renderer`/`shape`/`lightLevel`; disabled elsewhere). Without `recipeLogicSettings` the loader reads `machineSettings` as an old format and turns recipe logic off, so always write it.
 5. **Lists replace, never merge:** `traitDefinitions` and state `children` wipe the Java list before deserializing; unparseable elements become `null`.
 6. **Polymorphic compounds:** Traits place fields flat beside `type`; renderers wrap fields inside `{ type, data: {...} }`.
 
@@ -112,7 +112,7 @@ Because MBD2 fails silently on almost every schema mistake, `node tools/mbd2-gen
 
 ## Open Questions
 
-- Verify generated `.sm`, `.mb`, and `.rt` files in game (only `.cm` is live-verified via `gas_vent.cm`).
+- Verify a generated `.mb` file in game (`.cm` is live-verified by `gas_vent`, `.sm` by `h12_machine`; the generator writes no `.rt`).
 
 ## Sources
 
