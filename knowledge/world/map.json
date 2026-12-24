@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 332,
-  "total_kb": 2119.5,
+  "doc_count": 336,
+  "total_kb": 2154.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -629,6 +629,28 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/draw-in-front.md": {
+      "id": "knowledge/gameplay/diegetic-ui/draw-in-front.md",
+      "title": "Drawn in Front: What the Ring Needs From Heddle",
+      "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 9299,
+      "kb": 9.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
+        "suite/heddle/docs/scenes-props-and-drawings.md"
+      ],
+      "relates_to": [
+        "suite/helve/docs/fans.md",
+        "reference/research/2026-12-24-in-world-interfaces.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/diegetic-ui/fan.md": {
       "id": "knowledge/gameplay/diegetic-ui/fan.md",
       "title": "Helve's Fan and One-Player Surfaces",
@@ -636,8 +658,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7609,
-      "kb": 7.4,
+      "bytes": 7880,
+      "kb": 7.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -649,6 +671,7 @@
         "suite/trellis/docs/gameplay.md"
       ],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/draw-in-front.md",
         "knowledge/gameplay/diegetic-ui/garden-fan.md"
       ],
       "related_by": []
@@ -660,7 +683,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7336,
+      "bytes": 7364,
       "kb": 7.2,
       "depth": 2,
       "covers": [],
@@ -679,8 +702,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 2950,
-      "kb": 2.9,
+      "bytes": 3203,
+      "kb": 3.1,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -792,8 +815,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6343,
-      "kb": 6.2,
+      "bytes": 6497,
+      "kb": 6.3,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -846,9 +869,9 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7350,
-      "kb": 7.2,
+      "updated": "2026-12-24",
+      "bytes": 7553,
+      "kb": 7.4,
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -1050,8 +1073,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8461,
-      "kb": 8.3,
+      "bytes": 8427,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1081,8 +1104,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5930,
-      "kb": 5.8,
+      "bytes": 6034,
+      "kb": 5.9,
       "depth": 2,
       "covers": [
         "reference/research/2026-10-24-materials-draft.md"
@@ -1145,7 +1168,9 @@
         "knowledge/technical/suite-bridges/suite-qualia.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md"
@@ -1310,9 +1335,9 @@
       "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 8149,
-      "kb": 8,
+      "updated": "2026-12-24",
+      "bytes": 8384,
+      "kb": 8.2,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1327,6 +1352,28 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/grades-in-use.md": {
+      "id": "knowledge/gameplay/professions/grades-in-use.md",
+      "title": "Grades in Use",
+      "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 3934,
+      "kb": 3.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/materials/metals-and-ores.md",
+        "suite/qualia/docs/recipes.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/vein-by-ear.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/index.md": {
       "id": "knowledge/gameplay/professions/index.md",
       "title": "Professions",
@@ -1334,8 +1381,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5202,
-      "kb": 5.1,
+      "bytes": 5328,
+      "kb": 5.2,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1355,12 +1402,12 @@
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
-      "summary": "Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and graph checks.",
+      "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards, checks.",
       "kind": "reference",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7113,
-      "kb": 6.9,
+      "updated": "2026-12-24",
+      "bytes": 8538,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "prototypes/professions/palette.js",
@@ -1375,7 +1422,9 @@
         "knowledge/gameplay/progression/contracts-and-choices.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
     },
     "knowledge/gameplay/professions/smithing-by-colour.md": {
       "id": "knowledge/gameplay/professions/smithing-by-colour.md",
@@ -1425,6 +1474,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-in-use.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -1640,7 +1690,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6879,
+      "bytes": 6862,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -2198,8 +2248,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12568,
-      "kb": 12.3,
+      "bytes": 12867,
+      "kb": 12.6,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2459,11 +2509,12 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 15819,
-      "kb": 15.4,
+      "bytes": 16361,
+      "kb": 16,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
+        "tools/build-in-slot.js",
         "tools/headless-slots.js",
         "tools/headless-test.json"
       ],
@@ -2536,13 +2587,14 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4514,
-      "kb": 4.4,
+      "bytes": 4733,
+      "kb": 4.6,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
         "tools/jobs.json",
         "tools/github-twin.js",
+        "tools/suite-server.js",
         ".github/workflows/twin.yml"
       ],
       "depends_on": [],
@@ -3600,9 +3652,9 @@
       "summary": "Gives control over mob spawns.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1778,
-      "kb": 1.7,
+      "updated": "2026-12-24",
+      "bytes": 2026,
+      "kb": 2,
       "depth": 3,
       "covers": [
         "minecraft/config/incontrol-server.toml",
@@ -3838,9 +3890,9 @@
       "summary": "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 10349,
-      "kb": 10.1,
+      "updated": "2026-12-24",
+      "bytes": 10865,
+      "kb": 10.6,
       "depth": 3,
       "covers": [
         "minecraft/config/twilightforest-client.toml",
@@ -3960,8 +4012,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 2087,
-      "kb": 2,
+      "bytes": 3723,
+      "kb": 3.6,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -4551,12 +4603,12 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4066,
-      "kb": 4,
+      "updated": "2026-12-23",
+      "bytes": 4321,
+      "kb": 4.2,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4747,7 +4799,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -4914,7 +4966,32 @@
         "knowledge/world/creatures/leshy-design.md"
       ],
       "related_by": [
-        "knowledge/gameplay/professions/golem-assessment.md"
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/world/creatures/hunting-together.md"
+      ]
+    },
+    "knowledge/world/creatures/hunting-together.md": {
+      "id": "knowledge/world/creatures/hunting-together.md",
+      "title": "Hunting Together: Packs, Turns & the Hound",
+      "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.",
+      "kind": "spec",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 8643,
+      "kb": 8.4,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/world/creatures/leshy-design.md",
+        "suite/instinct/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/folklore/creatures-celtic-british.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/leshy-design.md"
       ]
     },
     "knowledge/world/creatures/index.md": {
@@ -4924,8 +5001,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3040,
-      "kb": 3,
+      "bytes": 3188,
+      "kb": 3.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4950,7 +5027,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7864,
+      "bytes": 7914,
       "kb": 7.7,
       "depth": 2,
       "covers": [
@@ -4969,10 +5046,13 @@
         "suite/instinct/docs/index.md"
       ],
       "relates_to": [
+        "knowledge/world/creatures/hunting-together.md",
         "knowledge/guides/cascadeur/index.md",
         "knowledge/guides/blockbench/index.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/world/creatures/hunting-together.md"
+      ],
       "related_by": [
         "knowledge/guides/blockbench/models-and-exports.md",
         "knowledge/guides/cascadeur/posing-physics-and-export.md",
@@ -5057,7 +5137,9 @@
         "knowledge/world/creatures/candidates.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/world/creatures/hunting-together.md"
+      ]
     },
     "knowledge/world/folklore/creatures-europe-and-world.md": {
       "id": "knowledge/world/folklore/creatures-europe-and-world.md",
@@ -5457,9 +5539,9 @@
       "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7880,
-      "kb": 7.7,
+      "updated": "2026-12-23",
+      "bytes": 8093,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5467,6 +5549,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "suite/cantrip/docs/data-formats-making.md",
         "suite/cantrip/docs/data-formats-spells.md",
         "suite/cantrip/docs/playable-core.md",
         "suite/cantrip/docs/rules-engine.md",
@@ -5478,12 +5561,12 @@
     "suite/cantrip/docs/data-formats-enemies.md": {
       "id": "suite/cantrip/docs/data-formats-enemies.md",
       "title": "Cantrip Data Formats: Enemies & Displays",
-      "summary": "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break displays, and resistance displays.",
+      "summary": "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break and resistance displays, and what Jade shows of a creature.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6555,
-      "kb": 6.4,
+      "bytes": 8316,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/kind.schema.json",
@@ -5494,6 +5577,28 @@
       ],
       "depends_on": [
         "suite/cantrip/docs/enemies-and-break.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/data-formats-making.md": {
+      "id": "suite/cantrip/docs/data-formats-making.md",
+      "title": "Cantrip Data Formats: Making Staves & Gems",
+      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 5165,
+      "kb": 5,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java",
+        "suite/cantrip/schemas/rules.schema.json"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
       ],
       "relates_to": [],
       "used_by": [],
@@ -5555,8 +5660,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9618,
-      "kb": 9.4,
+      "bytes": 9682,
+      "kb": 9.5,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5573,12 +5678,12 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.6.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2286,
-      "kb": 2.2,
+      "updated": "2026-12-23",
+      "bytes": 2458,
+      "kb": 2.4,
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5642,12 +5747,12 @@
     "suite/cantrip/docs/slice-and-roadmap.md": {
       "id": "suite/cantrip/docs/slice-and-roadmap.md",
       "title": "Cantrip Test Slice, Stint Handoffs & Roadmap",
-      "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint carving/tracing Heddle outcomes, and segments 5-7.",
+      "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8202,
-      "kb": 8,
+      "updated": "2026-12-23",
+      "bytes": 7734,
+      "kb": 7.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**"
@@ -5666,8 +5771,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3646,
-      "kb": 3.6,
+      "bytes": 3931,
+      "kb": 3.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6158,6 +6263,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/draw-in-front.md",
         "suite/heddle/docs/scenes-picking-and-effects.md"
       ],
       "related_by": []
@@ -7014,7 +7120,9 @@
         "suite/qualia/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ],
       "related_by": []
     },
     "suite/qualia/docs/rules.md": {
@@ -7504,8 +7612,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 9015,
-      "kb": 8.8,
+      "bytes": 9134,
+      "kb": 8.9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7548,8 +7656,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5995,
-      "kb": 5.9,
+      "bytes": 6202,
+      "kb": 6.1,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7592,7 +7700,7 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
