@@ -8,6 +8,9 @@ var HaftBench = null
 if (Platform.isLoaded('haftandhelm')) {
   try { HaftBench = Java.loadClass('dev.acemagex.haftandhelm.api.block.MendingBenchBlock') } catch (err) { HaftBench = null }
 }
+// 0.3.0 is the first that puts tools together from pieces: with an older one there are no pieces, and the two kits that need them
+// (loot_table/haft_kit.json, haft_pieces.json) are left out without a word.
+var HaftMakes = HaftBench != null && !/^0\.[0-2]\./.test(String(Platform.getInfo('haftandhelm').version))
 if (HaftBench != null) {
   StartupEvents.registry('item', function (event) {
     var WearingItem = Java.loadClass('dev.acemagex.haftandhelm.api.item.WearingItem')
@@ -32,9 +35,12 @@ if (HaftBench != null) {
     event.createCustom('faetouched:haft_sword', function () {
       return new WearingItem(new Properties().component(Components.TOOL, Sword.createToolProperties()).attributes(Sword.createAttributes(Tiers.IRON, 3, -2.4)))
     })
-    // What the tools are put together from, each by its piece file, and the rag.
-    ;['faetouched:haft_pickaxe_head', 'faetouched:haft_soft_pickaxe_head', 'faetouched:haft_axe_head', 'faetouched:haft_sword_blade', 'faetouched:haft_sword_hilt',
-      'faetouched:haft_handle', 'faetouched:haft_long_handle', 'faetouched:haft_wedge', 'faetouched:haft_rag'].forEach(function (id) {
+    // The rag, the two heads that also fly off, and what else the tools are put together from, each by its piece file.
+    var plain = ['faetouched:haft_pickaxe_head', 'faetouched:haft_axe_head', 'faetouched:haft_rag']
+    if (HaftMakes) {
+      plain.push('faetouched:haft_soft_pickaxe_head', 'faetouched:haft_sword_blade', 'faetouched:haft_sword_hilt', 'faetouched:haft_handle', 'faetouched:haft_long_handle', 'faetouched:haft_wedge')
+    }
+    plain.forEach(function (id) {
       event.createCustom(id, function () { return new VanillaItem(new Properties()) })
     })
     event.createCustom('faetouched:haft_whetstone', function () { return new VanillaItem(new Properties().durability(64)) })

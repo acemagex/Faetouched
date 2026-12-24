@@ -245,6 +245,12 @@ class CatalogTest {
     }
 
     @Test
+    void whatABuildMakesIsNoPiece() {
+        final Catalog c = TestEnv.catalog(line -> { }, "piece/head", HEAD, "piece/pole", POLE, "piece/pick", "{'format':1,'items':'my:pick','place':'arm','shape':'pick'}", "build/bad", BUILD);
+        assertEquals("makes: my:pick is a piece itself, by the piece file my:pick, and a tool that was put together is no piece of another", c.refused().get("build my:bad"));
+    }
+
+    @Test
     void aShapeThatNoPieceHasIsWarnedOf() {
         final Catalog c = TestEnv.catalog(log::add, "piece/head", HEAD, "piece/pole", POLE, "build/pick", BUILD);
         assertEquals(List.of("build my:pick: of.haft: no piece file has the shape \"short\" there"), log);

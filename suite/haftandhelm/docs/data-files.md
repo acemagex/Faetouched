@@ -173,4 +173,4 @@ They work in any rule Heddle reads, not only in a cause. Each answers on a clien
 
 ## On a client
 
-The server sends the parts, tools, pieces and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server.
+The server sends the parts, tools, pieces and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server. An attribute that a changed file no longer gives stays with whoever holds the tool during the `/reload` until they join anew.
