@@ -716,6 +716,63 @@
                      }
     },
     {
+        "name":  "Anneal",
+        "mod_ids":  [
+                        "anneal"
+                    ],
+        "version":  "0.1.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "anneal-0.1.0.jar",
+        "description":  "Smithing by colour: a heated piece worked by hand at the forge and the anvil.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle",
+                         "stint"
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+                                "anneal",
+                                "minecraft"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+                               "qualia"
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Apothic Attributes",
         "mod_ids":  [
                         "apothic_attributes"
@@ -10243,6 +10300,61 @@
                      }
     },
     {
+        "name":  "Haft and Helm",
+        "mod_ids":  [
+                        "haftandhelm"
+                    ],
+        "version":  "0.2.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "haftandhelm-0.2.0.jar",
+        "description":  "Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle"
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Hang Glider",
         "mod_ids":  [
                         "hangglider"
@@ -10410,7 +10522,9 @@
                          "photon"
                      ],
         "required_by":  [
+                            "anneal",
                             "cantrip",
+                            "haftandhelm",
                             "instinct",
                             "knack",
                             "lode",
@@ -11069,6 +11183,80 @@
                          "server_side":  "required",
                          "source_url":  "https://github.com/Luke100000/ImmersivePaintings",
                          "wiki_url":  "https://github.com/Luke100000/ImmersivePaintings/wiki"
+                     }
+    },
+    {
+        "name":  "Immersive Portals for (Neo)Forge",
+        "mod_ids":  [
+                        "immersive_portals_core",
+                        "q_misc_util",
+                        "imm_ptl"
+                    ],
+        "version":  "6.0.7",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "both",
+        "source":  "modrinth",
+        "project_id":  "zf4Szzx2",
+        "file":  "immersive_portals-6.0.7-all.jar",
+        "description":  "See through portals and travel between dimensions seamlessly.",
+        "authors":  "qouteall, Nick1st, Other Contributors (see GitHub)",
+        "license":  "Apache-2.0",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+                                "immersive_portals"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+                       "imm_ptl.mixins.json",
+                       "imm_ptl_compat.mixins.json",
+                       "imm_ptl_fabric.mixins.json",
+                       "imm_ptl_peripheral.mixins.json",
+                       "q_misc_util.mixins.json"
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  {
+                         "slug":  "immersive-portals-neoforge",
+                         "title":  "Immersive Portals for (Neo)Forge",
+                         "summary":  "See through portals and go through them seamlessly without a loading screen.",
+                         "categories":  [
+                                            "game-mechanics",
+                                            "transportation",
+                                            "utility"
+                                        ],
+                         "client_side":  "required",
+                         "server_side":  "required",
+                         "source_url":  "https://github.com/iPortalTeam/ImmersivePortalsModForNeo",
+                         "wiki_url":  "https://qouteall.fun/immptl/wiki/"
                      }
     },
     {
@@ -17695,6 +17883,7 @@
                          "kubejs"
                      ],
         "required_by":  [
+                            "anneal",
                             "trellis"
                         ],
         "compat":  [

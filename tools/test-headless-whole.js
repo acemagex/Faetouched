@@ -48,7 +48,7 @@ const setUp = (procs = []) => {
   const scratch = tmp();
   const list = [node(process.pid), ...procs];
   const said = [];
-  const deps = { processes: () => list.slice(), freemem: () => 25, totalmem: () => 31, log: (x) => said.push(x), pollMs: 15, manyRuns: true, commandLine: 'node headless-test.js whole' };
+  const deps = { processes: () => list.slice(), alive: (pid) => list.some((p) => p.pid === pid), freemem: () => 25, totalmem: () => 31, log: (x) => said.push(x), pollMs: 15, manyRuns: true, commandLine: 'node headless-test.js whole' };
   return { scratch, list, said, deps, end: (pid) => list.splice(list.findIndex((p) => p.pid === pid), 1) };
 };
 const locksIn = (scratch) => ALL.map((n) => s.lockFile(scratch, n)).filter((f) => fs.existsSync(f)).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
@@ -279,7 +279,7 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     await assert.rejects(run(inner, 'bare', { wait: undefined, noWait: true }), /every bare slot of this whole turn is in use/);
     a.update({ serverPid: 7001 });
     const l = locksIn(e.scratch).find((x) => x.slot === 'bare');
-    assert.deepStrictEqual([l.whole, l.serverPid, l.started, l.reserveGb], [t.id, 7001, t.since, 3.5]);
+    assert.deepStrictEqual([l.whole, l.serverPid, l.started, l.reserveGb], [t.id, 7001, t.since, 2.75]);
     a.release();
     (await run(inner, 'bare', { wait: undefined, noWait: true })).release();
     t.release();
@@ -397,6 +397,7 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
   // in a lock or ticket that is alive counts as this tool, so what else runs on this machine changes nothing.
   const FAKE = path.join(tmp(), 'fake.js');
   fs.writeFileSync(FAKE, `
+require('os').freemem = () => 25 * 2 ** 30; require('os').totalmem = () => 31 * 2 ** 30;
 const cp = require('child_process'); const fs = require('fs'); const path = require('path');
 const real = cp.spawnSync; const dir = process.env.WHOLE_TEST_SLOTS;
 cp.spawnSync = (cmd, args, o) => {

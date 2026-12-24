@@ -7366,6 +7366,9 @@ immersive_paintings:glow_graffiti
 immersive_paintings:glow_painting
 immersive_paintings:graffiti
 immersive_paintings:painting
+immersive_portals:command_stick
+immersive_portals:portal_helper
+immersive_portals:portal_wand
 lightingwand:wand
 lode:dowsing_rod
 lolmcv:acacia_chest
