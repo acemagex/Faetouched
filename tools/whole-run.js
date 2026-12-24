@@ -14,12 +14,25 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
-const { WHOLE_ENV } = require('./headless-slots.js');
+const { WHOLE_ENV, gameLook } = require('./headless-slots.js');
+const { LOOK_MS } = require('./game-pause.js');
 
 const STARTER_ENV = 'FAETOUCHED_TURN_STARTER'; // the pid of the script that asked for the turn, set for its own second start
 const MAX_MINUTES = 120; // the longest turn headless-test.js gives
 const NOTHING_RAN = 3;
 const NO_VERDICT = 4;
+
+const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
+
+/** Returns at once, or when the author's game has been closed for a few minutes. To be awaited before each piece of a long run. */
+async function whileGame(scratch = SCRATCH, { look = gameLook, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log } = {}) {
+  for (let said = false; ; said = true) {
+    const s = look(scratch);
+    if (!s) return;
+    if (!said) log(`paused: ${s.why}`);
+    await sleep(Math.min(5000, LOOK_MS));
+  }
+}
 
 /** Whether this process already runs inside a turn (this module's, or one its caller took). */
 const inTurn = (env = process.env) => !!env[WHOLE_ENV];
@@ -27,10 +40,11 @@ const inTurn = (env = process.env) => !!env[WHOLE_ENV];
 /**
  * Runs `node <script> <args>` in a turn and returns the exit code to end with: the script's own once it has printed a
  * line `verdict` matches, 3 when the turn never came (nothing ran), 4 when the run began and gave no verdict.
+ * `pauses`: the script calls whileGame() between its pieces, so the turn waits for the author's game instead of ending.
  */
-function runInTurn({ script, args = [], what, minutes, wait, scratch = path.join(os.homedir(), 'faetouched-headless'), verdict }) {
+function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, verdict, pauses = false }) {
   const child = spawn(process.execPath, [path.join(__dirname, 'headless-test.js'), 'whole', '--scratch', scratch, '--what', what,
-    '--minutes', String(Math.min(MAX_MINUTES, minutes)), '--wait', String(wait), '--', process.execPath, script, ...args],
+    '--minutes', String(Math.min(MAX_MINUTES, minutes)), '--wait', String(wait), ...(pauses ? ['--pauses'] : []), '--', process.execPath, script, ...args],
   { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, [STARTER_ENV]: String(process.pid) } });
   let text = '';
   child.stdout.setEncoding('utf8');
@@ -83,4 +97,4 @@ function endWithStarter(cleanUp = () => {}) {
   setInterval(look, 1000).unref();
 }
 
-module.exports = { inTurn, runInTurn, endWithStarter, STARTER_ENV, MAX_MINUTES, NOTHING_RAN, NO_VERDICT };
+module.exports = { inTurn, whileGame, runInTurn, endWithStarter, STARTER_ENV, MAX_MINUTES, NOTHING_RAN, NO_VERDICT };
