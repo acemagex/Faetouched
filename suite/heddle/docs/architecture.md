@@ -64,6 +64,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
   - Surface darkening (`Blend.DARKEN`) renders on the block-cracks pass (`drawing_darken = "tint"` fallback); `Drawing.Mark` supports world-anchored `grain` noise (`0..1`) via cached textures.
   - See-through pass uses explicit `SeenThrough.STATE` in fixed order: **face-set outlines → block outlines → chip outlines → x-ray guides**.
   - Face-set outlines default to `FaceOutline.Edges.NEAR` and cut out visible scene props/drawings/bodies so outlines never draw over spikes or ribbons.
+  - A buffer source that draws nothing hands out a new consumer each time: an enchanted item joins two, and the same one twice throws "Duplicate delegates".
   - Carving x-ray guides show through their own body only (`xray_layer = "target"`, `xray_alpha = 0.25`, `guide_wireframe = true`, `guide_wireframe_edges = "near"`).
   - See [client.md](client-cues-and-hud.md).
 - **Test switch:** `/heddle test on|off` (permission level 4) writes `local/heddle-test.json` for the next launch; `TestSwitch.on()` reads either that file or `-Dheddle.test=true` (fake-player activities remain JVM-property / debug-config only). See [commands.md](commands.md) and [testing.md](testing.md).
