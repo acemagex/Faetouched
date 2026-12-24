@@ -312,6 +312,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         t.putDouble("complete", ctx.settings().complete());
         t.putInt("samples", st.samples());
         t.putInt("on", st.on());
+        t.putDouble("so_far", soFar(ctx));
         if (o != null && !st.counts().isEmpty()) {
             Line.show(t, o, st.paths(), st.faces());
             t.put("covered", new LongArrayTag(st.covered()));
