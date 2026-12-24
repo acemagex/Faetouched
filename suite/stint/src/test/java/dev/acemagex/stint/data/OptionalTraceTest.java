@@ -116,10 +116,13 @@ class OptionalTraceTest {
         final Matcher m = Pattern.compile("e\\.stepType\\((?:[\\w.]*\\.)?(\\w+)\\.ID,").matcher(source);
         final Set<String> clicked = new TreeSet<>();
         final Set<String> others = new TreeSet<>();
+        int read = 0;
         while (m.find()) {
+            read++;
             final ResourceLocation id = (ResourceLocation) Class.forName("dev.acemagex.stint." + (m.group(1).startsWith("Test") ? "test." : "step.") + m.group(1)).getField("ID").get(null);
             (Readers.CLICKED.contains(id) ? clicked : others).add(m.group(1));
         }
+        assertEquals(source.split("stepType\\(", -1).length - 1, read, "a step registered in another way of writing, which this test does not see");
         assertEquals(Set.of("Mark", "Drive", "TestOpen"), others, "steps that take no click");
         assertEquals(Readers.CLICKED.size(), clicked.size(), "a step in the list that Stint does not register: " + clicked);
     }

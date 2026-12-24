@@ -105,4 +105,5 @@ Finished sounds go under `minecraft/kubejs/assets/faetouched/sounds/vein/`: `rin
 
 ## Questions for the Author
 
-1. **What becomes of the separate property the memory game fed?** Default: it goes unused, and sounding, chiselling and wedges all feed Cut.
+1. **What becomes of the separate property the memory game fed?** Answered: nothing writes or reads it ([metals and ores](../materials/metals-and-ores.md)); sounding, chiselling and wedges all feed Cut.
+2. **Does the memory step stay anywhere?** Answered: in no vein (the author, 2026-12-23); it stays in Stint for other packs.

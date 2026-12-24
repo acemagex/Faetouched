@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 336,
-  "total_kb": 2153.4,
+  "doc_count": 338,
+  "total_kb": 2178.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1460,7 +1460,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6899,
+      "bytes": 6869,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -1834,12 +1834,12 @@
     "knowledge/gameplay/suite-roadmap/station-contract.md": {
       "id": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "title": "Station Contract",
-      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6740,
-      "kb": 6.6,
+      "updated": "2026-12-23",
+      "bytes": 8817,
+      "kb": 8.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2630,8 +2630,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8380,
+      "kb": 8.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4744,12 +4744,12 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.19.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4491,
-      "kb": 4.4,
+      "updated": "2026-12-22",
+      "bytes": 4967,
+      "kb": 4.9,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -7271,8 +7271,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11504,
-      "kb": 11.2,
+      "bytes": 11699,
+      "kb": 11.4,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7299,9 +7299,9 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8750,
-      "kb": 8.5,
+      "updated": "2026-12-23",
+      "bytes": 13078,
+      "kb": 12.8,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -7324,9 +7324,9 @@
       "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 14068,
-      "kb": 13.7,
+      "updated": "2026-12-22",
+      "bytes": 15654,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -7339,6 +7339,27 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/stint/docs/data-formats-crafts.md": {
+      "id": "suite/stint/docs/data-formats-crafts.md",
+      "title": "Stint Data Formats: Crafts",
+      "summary": "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 7357,
+      "kb": 7.2,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/schemas/target.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/data-formats-targets-and-sequences.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/stint/docs/data-formats-targets-and-sequences.md": {
       "id": "suite/stint/docs/data-formats-targets-and-sequences.md",
       "title": "Stint Data Formats: Targets & Sequences",
@@ -7346,8 +7367,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15826,
-      "kb": 15.5,
+      "bytes": 15679,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -7357,7 +7378,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-crafts.md"
+      ],
       "related_by": []
     },
     "suite/stint/docs/data-formats-veins-core.md": {
@@ -7367,8 +7390,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15348,
-      "kb": 15,
+      "bytes": 16005,
+      "kb": 15.6,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/sequence.schema.json",
@@ -7376,6 +7399,32 @@
       ],
       "depends_on": [
         "suite/stint/docs/veins.md"
+      ],
+      "relates_to": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-veins-ear.md"
+      ],
+      "related_by": []
+    },
+    "suite/stint/docs/data-formats-veins-ear.md": {
+      "id": "suite/stint/docs/data-formats-veins-ear.md",
+      "title": "Stint Data Formats: A Vein by Ear",
+      "summary": "A vein worked by ear: sounding on stint:set_props (hidden flaws), wedge on stint:hammer (grips, rings) and stint:sound (one flaw, one blow).",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 7200,
+      "kb": 7,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/src/main/java/dev/acemagex/stint/step/Sounding.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/step/SoundStep.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/step/Wedges.java"
+      ],
+      "depends_on": [
+        "suite/stint/docs/data-formats-veins-core.md",
+        "suite/stint/docs/data-formats-veins-order.md"
       ],
       "relates_to": [],
       "used_by": [],
@@ -7388,8 +7437,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9296,
-      "kb": 9.1,
+      "bytes": 9481,
+      "kb": 9.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/sequence.schema.json",
@@ -7399,18 +7448,20 @@
         "suite/stint/docs/veins.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-veins-ear.md"
+      ],
       "related_by": []
     },
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.19.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2414,
-      "kb": 2.4,
+      "bytes": 2812,
+      "kb": 2.7,
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -7450,8 +7501,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3105,
-      "kb": 3,
+      "bytes": 3618,
+      "kb": 3.5,
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -7492,8 +7543,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7455,
-      "kb": 7.3,
+      "bytes": 7891,
+      "kb": 7.7,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/step/**"
@@ -7512,12 +7563,12 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5497,
-      "kb": 5.4,
+      "updated": "2026-12-22",
+      "bytes": 5812,
+      "kb": 5.7,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
