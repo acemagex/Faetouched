@@ -82,6 +82,15 @@
       "integrates": [],
       "reason": "`test`: adds worldgen, no recipe types."
     },
+    "anneal": {
+      "title": "Anneal",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "stint"
+      ],
+      "reason": "`test`: smithing by colour, one of the pack's own hand crafts."
+    },
     "apothic_attributes": {
       "title": "Apothic Attributes",
       "tier": "full",
@@ -1110,6 +1119,15 @@
         "gravestone"
       ],
       "reason": "`test`: glue between Gravestone and Curios, both test-pack mods."
+    },
+    "haftandhelm": {
+      "title": "Haft and Helm",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: tools of parts that wear and are mended by hand, from the pack's own data files."
     },
     "hangglider": {
       "title": "Hang Glider",
