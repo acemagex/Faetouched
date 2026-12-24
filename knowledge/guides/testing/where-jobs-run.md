@@ -28,7 +28,7 @@ relates_to:
 
 **While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
 
-Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants` and `suite-server` (every suite mod on bare servers); on this PC only `cantrip-`, `knack-`, `stint-` and `trellis-mutants`.
+Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants`, `handandhearth-mutants` and `suite-server` (every suite mod on bare servers); on this PC only `cantrip-`, `knack-`, `stint-` and `trellis-mutants`.
 
 ## What Each Place Can Do
 

@@ -14,6 +14,7 @@ on:
         options:
           - anneal-mutants
           - effluvia-mutants
+          - handandhearth-mutants
           - suite-tests
           - fixes-tests
           - suite-server

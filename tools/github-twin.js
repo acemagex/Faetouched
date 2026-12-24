@@ -36,6 +36,7 @@ const LOCAL_JARS = 'it compiles against mod jars that lie only on this PC';
 const JOBS = {
   'anneal-mutants': { what: "Anneal's planted faults", command: ['tools/anneal-mutants.js'], only: true, read: mutantVerdicts },
   'effluvia-mutants': { what: "Effluvia's planted faults", command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
+  'handandhearth-mutants': { what: "Hand and Hearth's planted faults", command: ['tools/handandhearth-mutants.js'], only: true, read: mutantVerdicts },
   'suite-tests': { what: "every suite mod's unit tests", command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
   'fixes-tests': { what: "the Fixes' unit tests", command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
   'cantrip-mutants': { what: "Cantrip's planted faults", command: ['tools/cantrip-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
