@@ -15,7 +15,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
 | Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
-| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds and a block that throws, used by the headless tests |
+| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
@@ -232,7 +232,7 @@ The Java gas engine being built beside the live one. Its test commands need its 
 | `/effluvia rig rule <reaction>` | The test chamber of one reaction. Example: `/effluvia rig rule faetouched:freezing` | op 2 |
 | `/effluvia rig clear [force]` | Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone. | op 2 |
 | `/effluvia put <gas> <layers>` | Puts 1 to 48 layers of a gas 3 blocks above you. Example: `/effluvia put faetouched:steam 8` | op 2 |
-| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|throwing\|runs\|hands\|inside\|chain\|keep\|between\|medium\|api\|rig\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|throwing\|runs\|hands\|inside\|collector\|filter\|mask\|lamp\|sensor\|chain\|keep\|between\|medium\|api\|rig\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 
 ## Anneal: smithing by colour

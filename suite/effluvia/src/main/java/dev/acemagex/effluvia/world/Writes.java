@@ -13,7 +13,7 @@ import org.slf4j.Logger;
  * The engine's block writes. They wake no cloud, and a block of another mod that throws when it is told of a change beside
  * it does not stop the gas, or the server. Server thread only.
  */
-final class Writes {
+public final class Writes {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final Set<String> WARNED = new HashSet<>();
@@ -22,7 +22,7 @@ final class Writes {
     }
 
     /** @return whether the world took the write */
-    static boolean set(final ServerLevel level, final BlockPos pos, final BlockState state, final int flags) {
+    public static boolean set(final ServerLevel level, final BlockPos pos, final BlockState state, final int flags) {
         return Wakes.quietly(() -> {
             try {
                 return level.setBlock(pos, state, flags);

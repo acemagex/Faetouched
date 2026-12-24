@@ -10,6 +10,9 @@ import dev.acemagex.effluvia.data.GasFile;
 import dev.acemagex.effluvia.engine.GasEngine;
 import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.engine.Rules;
+import dev.acemagex.effluvia.gear.Detecting;
+import dev.acemagex.effluvia.gear.Gear;
+import dev.acemagex.effluvia.gear.Sensing;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -23,6 +26,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -60,11 +64,12 @@ public final class GasService {
 
     /** What one data load gives the engine. The rules and the lists beside them count the gases alike. */
     private record Running(DefinitionReader.Loaded from, Definitions definitions, Rules rules, List<CloudBlock> clouds, List<BlockState> settled,
-                           List<Definitions.Bleach> bleaches, CloudEffects effects, List<Fluid> fluids) {
+                           List<Definitions.Bleach> bleaches, CloudEffects effects, Gear gear) {
     }
 
     private final GasEngine engine = new GasEngine(RandomSource.create()::nextDouble);
     private final Map<ServerLevel, GasLevel> levels = new HashMap<>();
+    private final Sensing sensing = new Sensing();
     private Running running;
 
     private GasService() {
@@ -79,8 +84,14 @@ public final class GasService {
         bus.addListener(ServerTickEvent.Pre.class, e -> saveAll());
         bus.addListener(ServerTickEvent.Post.class, e -> tick(e.getServer()));
         bus.addListener(ServerStoppingEvent.class, e -> saveAll());
-        bus.addListener(ServerStoppedEvent.class, e -> levels.clear());
-        bus.addListener(LevelEvent.Unload.class, e -> levels.remove(e.getLevel()));
+        bus.addListener(ServerStoppedEvent.class, e -> {
+            levels.clear();
+            sensing.clear();
+        });
+        bus.addListener(LevelEvent.Unload.class, e -> {
+            levels.remove(e.getLevel());
+            sensing.forget(e.getLevel());
+        });
         bus.addListener(ChunkEvent.Load.class, this::chunkLoaded);
         bus.addListener(ChunkEvent.Unload.class, this::chunkUnloaded);
         bus.addListener(EventPriority.LOWEST, BlockEvent.BreakEvent.class, this::blockChanged);
@@ -120,7 +131,12 @@ public final class GasService {
 
     /** The fluid of each gas it runs, by the gas's number. Good until the next data load, as {@link #of} is. */
     List<Fluid> fluids() {
-        return running().fluids;
+        return running().gear.fluids();
+    }
+
+    /** What the data says of collectors, sensors and detectors. Good until the next data load, as {@link #of} is. */
+    public Gear gear() {
+        return running().gear;
     }
 
     /** What the last data load gave. Seen here first at the next tick or event, when the tags of that load are in place too. */
@@ -144,12 +160,12 @@ public final class GasService {
             clouds.add(cloud);
             settled.add(gas.settlesInto() == null ? Blocks.AIR.defaultBlockState()
                     : BuiltInRegistries.FLUID.get(ResourceLocation.parse(gas.settlesInto())).defaultFluidState().createLegacyBlock());
-            effects.add(cloud, gas);
+            effects.add(cloud, gas, d.masks());
             fluids.add(BuiltInRegistries.FLUID.get(ResourceLocation.parse(gas.fluid())));
         }
         LOG.info("Effluvia: runs {} of {} gases and {} of {} reactions", d.gases().size(), loaded.definitions().gases().size(),
                 d.reactions().size(), loaded.definitions().reactions().size());
-        return new Running(loaded, d, Rules.of(d), clouds, settled, d.bleaches(), effects, List.copyOf(fluids));
+        return new Running(loaded, d, Rules.of(d), clouds, settled, d.bleaches(), effects, Gear.of(d, fluids));
     }
 
     private static Block block(final String id) {
@@ -168,11 +184,23 @@ public final class GasService {
             all.add(gas);
         }
         engine.tick(all, now);
+        gearTick(server, now);
         // Another mod's stand-in for a level never ticks, and must not be kept for having been seen once.
         if (levels.size() > all.size()) {
             levels.values().retainAll(all);
         }
         saveAll();
+    }
+
+    /** After the engine and before the tables are written, so that what this wakes is saved too. */
+    private void gearTick(final MinecraftServer server, final long now) {
+        final Gear gear = running.gear;
+        for (final ServerLevel level : server.getAllLevels()) {
+            sensing.tick(level, of(level), gear, now);
+        }
+        for (final ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Detecting.tick(player, of(player.serverLevel()), gear);
+        }
     }
 
     // --- Saving ---
@@ -200,6 +228,7 @@ public final class GasService {
     /** No block may be read here: the chunks beside this one may still be being made. */
     private void chunkLoaded(final ChunkEvent.Load e) {
         if (e.getLevel() instanceof final ServerLevel level && e.getChunk() instanceof final LevelChunk chunk) {
+            sensing.loaded(level, chunk.getPos());
             final GasTable table = ChunkTables.read(chunk);
             if (!table.isEmpty()) {
                 table.forEach(chunk.getPos().x, chunk.getPos().z, of(level)::restore);
@@ -208,6 +237,9 @@ public final class GasService {
     }
 
     private void chunkUnloaded(final ChunkEvent.Unload e) {
+        if (e.getLevel() instanceof final ServerLevel level) {
+            sensing.unloaded(level, e.getChunk().getPos());
+        }
         final GasLevel gas = levels.get(e.getLevel());
         if (gas != null) {
             gas.forgetChunk(e.getChunk().getPos().toLong());

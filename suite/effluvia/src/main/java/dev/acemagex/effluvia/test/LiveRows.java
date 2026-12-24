@@ -58,7 +58,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 final class LiveRows {
 
     /** Well above the other rows' scene, in the same chunk. */
-    private static final BlockPos AT = CloudRows.SPOT.above(40);
+    static final BlockPos AT = CloudRows.SPOT.above(40);
     private static final long NOT_WAITING = -1;
 
     private LiveRows() {
@@ -66,7 +66,7 @@ final class LiveRows {
 
     // --- A scene of steps ---
 
-    private interface Step {
+    interface Step {
         void run(ServerLevel level);
     }
 
@@ -74,7 +74,7 @@ final class LiveRows {
     }
 
     /** Steps with a wait before each. The first that throws ends the row as a failure, the setup included. */
-    private static final class Scene implements Predicate<MinecraftServer> {
+    static final class Scene implements Predicate<MinecraftServer> {
         private final String name;
         private final String says;
         private final Deque<Later> steps = new ArrayDeque<>();
@@ -142,12 +142,12 @@ final class LiveRows {
     }
 
     /** A closed glass box around the cells from {@link #AT} to {@code last}. */
-    private static void box(final ServerLevel level, final BlockPos last) {
+    static void box(final ServerLevel level, final BlockPos last) {
         fill(level, AT.offset(-1, -1, -1), last.offset(1, 1, 1), Blocks.GLASS);
         fill(level, AT, last, Blocks.AIR);
     }
 
-    private static int layers(final ServerLevel level, final BlockPos pos, final Block cloud) {
+    static int layers(final ServerLevel level, final BlockPos pos, final Block cloud) {
         final BlockState state = level.getBlockState(pos);
         return state.is(cloud) ? state.getValue(CloudBlock.LAYERS) : 0;
     }
