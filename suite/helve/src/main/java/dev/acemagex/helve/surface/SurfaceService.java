@@ -171,6 +171,10 @@ public final class SurfaceService implements Surfaces {
             return origin;
         }
 
+        boolean isPrivate() {
+            return only != null;
+        }
+
         boolean isFor(final ServerPlayer p) {
             return only == null || only.equals(p.getUUID());
         }

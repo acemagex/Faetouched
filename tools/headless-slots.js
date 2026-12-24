@@ -528,6 +528,10 @@ function olderTicket(scratch, kind, ticket, alive, skip = () => false) {
   });
 }
 
+// How long a call waits unless told otherwise. A turn of the whole computer and the builds queued before one's own take
+// over an hour together: at 60 minutes, at least six sessions lost their place in one day (2026-12-23).
+const WAIT_MIN = 240;
+
 // The process list for a waiter: null when it can't be had just now, so that one bad list doesn't end a wait of hours.
 // The fifth in a row does, and so does the only one of a call that won't wait.
 const LIST_TRIES = 5;
@@ -579,7 +583,7 @@ function* slotSteps(opts, want, deps) {
   const processes = deps.processes || listProcesses;
   const freemem = deps.freemem || (() => os.freemem() / 2 ** 30);
   const totalmem = deps.totalmem || (() => os.totalmem() / 2 ** 30);
-  const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
+  const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? WAIT_MIN : opts.wait) * 60000;
   const reserveGb = reserveOf(want);
   const owner = want.tool ? { tool: want.tool } : {};
   // It could never start, and its ticket would hold up every pack run for its whole wait.
@@ -768,8 +772,11 @@ function placeMustWait({ scratch, ticket, locks, procs, listedAt, now }) {
   return null;
 }
 
+const SHORT_MS = 3 * 60000;
+const SHORT_GAP_MS = 30000;
+
 // Takes every slot for the caller, waiting its turn, and returns { id, slots, since, release }. opts: { scratch, wait
-// (minutes, default 60), noWait }; want: { what }. deps (tests): as for acquireSlot, and commandLine; stopped() ends
+// (minutes, default WAIT_MIN), noWait }; want: { what }. deps (tests): as for acquireSlot, and commandLine; stopped() ends
 // the wait when it answers true.
 async function acquireAll(opts, want, deps = {}) {
   const scratch = opts.scratch;
@@ -778,10 +785,11 @@ async function acquireAll(opts, want, deps = {}) {
   const sleep = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const processes = deps.processes || listProcesses;
   const freemem = deps.freemem || (() => os.freemem() / 2 ** 30);
+  const totalmem = deps.totalmem || (() => os.totalmem() / 2 ** 30);
   if (!TOOL_LINE.test(deps.commandLine || process.argv.join(' '))) throw new Error('the whole computer is taken with: node tools/headless-test.js whole --what "<why>" --minutes <n> -- <command> (older copies of the tool drop the locks of any other program)');
   if ((deps.env || process.env)[WHOLE_ENV]) throw new Error('this already runs inside a whole turn: a second one would wait for the first for ever');
   if (!deps.manyRuns && heldHere(scratch)) throw new Error('this process already holds a slot: let it go before taking the whole computer');
-  const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
+  const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? WAIT_MIN : opts.wait) * 60000;
   const names = ALL_SLOTS; // whatever the cap
   fs.mkdirSync(queueDir(scratch), { recursive: true });
   const id = `${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
@@ -797,6 +805,19 @@ async function acquireAll(opts, want, deps = {}) {
     }
   };
   const lockText = (slot, started, collecting) => `${JSON.stringify({ slot, command: 'whole', what: want.what, whole: id, collecting, toolPid: process.pid, ...(/^build-/.test(slot) ? { build: true } : {}), serverPid: null, port: null, reserveGb: 0, started }, null, 2)}\n`;
+  // Since when each waiting run has lacked memory, by ticket, over looks that follow each other closely.
+  let short = new Map();
+  let shortSeen = 0;
+  // Whether a run would lack memory even with every server and build ended, and has for SHORT_MS. A game that is just
+  // closing still holds its memory: judged by one look, that let a turn follow a turn past everyone who waited.
+  const cannotFit = (t, most) => {
+    if (!(t.needGb > most)) {
+      short.delete(t.file);
+      return false;
+    }
+    if (!short.has(t.file)) short.set(t.file, now());
+    return waitMs <= 0 || t.needGb > totalmem() || now() - short.get(t.file) >= SHORT_MS;
+  };
   const attempt = (procs, listedAt) => {
     const locks = liveLocks(scratch, procs, log, listedAt);
     const others = locks.filter((l) => l.whole !== id);
@@ -817,7 +838,9 @@ async function acquireAll(opts, want, deps = {}) {
     // Once it has begun to collect, nobody goes before it any more: one of them could be waiting for a slot it holds.
     // Nor does one that would lack memory even with every server and build ended: it could hold up the machine for its whole wait.
     const most = freemem() + [...withHeld(others, procs), ...unmanagedServers(procs, locks)].reduce((n, l) => n + (l.heldGb || 0), 0);
-    const first = others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, lastEnd) && !(t.needGb > most));
+    if (now() - shortSeen > SHORT_GAP_MS) short = new Map();
+    shortSeen = now();
+    const first = others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, lastEnd) && !cannotFit(t, most));
     if (first.length) return { why: `${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})` };
     const turn = others.find((l) => l.whole);
     const busy = [...others.filter((l) => !l.whole || l === turn).map(describeLock), ...unmanagedServers(procs, locks).map((u) => `a NeoForge server outside the slots, pid ${u.pid}`)];
@@ -901,7 +924,7 @@ function* borrowSteps(opts, want, deps, id) {
   const scratch = opts.scratch;
   const log = deps.log || ((s) => console.error(s));
   const now = deps.now || Date.now;
-  const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? 60 : opts.wait) * 60000;
+  const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? WAIT_MIN : opts.wait) * 60000;
   const reserveGb = reserveOf(want);
   const names = slotNames(want.kind, readSettings(scratch));
   const started = now();
@@ -972,7 +995,7 @@ function* borrowSteps(opts, want, deps, id) {
 
 // ---------------------------------------------------------------- builds
 
-// Runs fn (one Gradle call) while holding a build slot, waiting up to an hour for one. fn gets the arguments to add to
+// Runs fn (one Gradle call) while holding a build slot, waiting up to WAIT_MIN for one. fn gets the arguments to add to
 // Gradle's, which mark it as this slot's. Nothing is taken where no test
 // server was ever set up (CI, a contributor's clone), or inside a tool that holds a build slot already.
 function withBuildSlot(what, fn, deps = {}) {
@@ -1066,6 +1089,6 @@ function status(scratch, deps = {}) {
 
 module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
-  readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8,
+  readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, SHORT_MS,
   describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };
