@@ -2,7 +2,7 @@
 // Stint's mechanic mutants (B-149; suite/stint/docs/api-sketch-0.2.md, section 9.2); 0.3.0's memory step and spike accuracy (B-151, api-sketch-0.3.md section 8): proves that the plain tests catch
 // each rule of the vein's mechanics that could break silently: set_props' placement (spacing, buried faces, the grid),
 // the web (its loop, its notches, its packed form), the beat's tally (once per beat, the wrong block, the share) and
-// the drive's staggered timings. The runner is tools/knack-mutants.js' (each mutant a copy of suite/ of its own, one
+// the drive's staggered timings. The runner is tools/knack-mutants.js' (each mutant alone in one copy of suite/, one
 // replacement that must occur exactly once, and a run of Stint's tests alone, which must fail in the test class the
 // mutant names; the clean copy runs first and must pass).
 //

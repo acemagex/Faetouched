@@ -1479,7 +1479,7 @@ function serverArgs(opts, main, jars) {
   return args;
 }
 
-// The world faults' run (B-169, rule 8; tools/suite-world.js): each fault in a copy of its own, its console rows on a
+// The world faults' run (B-169, rule 8; tools/suite-world.js): each fault alone in one copy of suite/, its console rows on a
 // bare server, its test-world rows on the pack's server (B-179).
 function worldFaults(opts) {
   // headless-test.js refuses while the game runs, as for `server`.

@@ -6,7 +6,7 @@
 // for the notes (B-130's three became B-136's five: the cap of 16, a throw costing only its note, the long on the wire),
 // whose mutants name `mod: 'heddle'` and run Heddle's tests instead of Knack's. `node tools/suite.js
 // mutants` cannot carry these: it applies every breach to one copy and asks the jar check to name each, while a breach a
-// test catches fails the build itself. So here each mutant gets a copy of suite/ of its own (without suite/spike/ and
+// test catches fails the build itself. So here each mutant is put alone into one copy of suite/ and taken out again (without suite/spike/ and
 // build output), one replacement that must occur exactly once, and a run of its own mod's tests alone (Knack's, or Heddle's for `mod: 'heddle'`), which must fail in the
 // test class the mutant names. The clean copy runs first and must pass.
 //

@@ -82,7 +82,7 @@ test('pairs are counted per GitHub run, the last comparison of each', () => {
 
 test('machines are counted, not runs: a run\'s jobs that have not ended, and one for a run too new to show any', () => {
   const runs = [{ databaseId: 1, status: 'in_progress' }, { databaseId: 2, status: 'completed' }, { databaseId: 3, status: 'queued' }];
-  const jobs = { 1: [{ status: 'completed' }, { status: 'in_progress' }, { status: 'queued' }], 3: [] };
+  const jobs = { 1: [{ status: 'completed' }, { status: 'completed' }, { status: 'in_progress' }, { status: 'queued' }], 3: [] };
   const gh = (args) => JSON.stringify({ jobs: jobs[/runs\/(\d+)\/jobs/.exec(args[1])[1]] });
   assert.strictEqual(t.busyMachines(gh, runs), 3);
 });

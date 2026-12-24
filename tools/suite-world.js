@@ -15,7 +15,7 @@
 //                  fault that breaks it; rows and faults name only marks; a fault's row exists and watches its key; a
 //                  fault's "from" text is in its file exactly once (a fault gone stale after an edit fails at once).
 //   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]`: the clean tree's
-//                  rows first (all must pass), then each fault in a copy of suite/ of its own, built and run: a console
+//                  rows first (all must pass), then each fault alone in one copy of suite/, built and run: a console
 //                  row on a bare server through headless-test.js --commands, a test-world row on the pack's server
 //                  through headless-test.js --test-world (the suite's installed jars swapped for the copy's). A fault
 //                  bites only if its own row catches it: a console run that stops AT its row, a test-world test whose
