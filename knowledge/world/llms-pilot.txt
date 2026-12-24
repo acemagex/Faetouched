@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 328 canonical v2 docs (2074.7 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 328 canonical v2 docs (2079.3 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.2 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -26,7 +26,7 @@
 - `fixes/docs/index.md` (router, 5 KB): Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 3.8 KB): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js] [used_by: 1]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 3.9 KB): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 3.8 KB): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 - `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 4.7 KB): Faetouched pack integration notes for Heddle (0.24.1), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3.5 KB): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**] [used_by: 1]
@@ -37,10 +37,10 @@
 - `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 5.1 KB): Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
 ## Gameplay & Systems Routers (read index.md for leaves)
-- `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's 8 built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
+- `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
 - `knowledge/gameplay/story/index.md` (router, 1.6 KB): The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 - `knowledge/gameplay/progression/index.md` (router, 1.5 KB): Stage gating models, exclusive contract choices (M1-M7), exploit mitigations, open multiplayer/EMI decisions, and jar-verified FTB Quests/AStages internals.
-- `knowledge/gameplay/professions/index.md` (router, 4.6 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
+- `knowledge/gameplay/professions/index.md` (router, 4.7 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
 - `knowledge/gameplay/processing/index.md` (router, 4.6 KB): Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques. [used_by: 2]
 - `knowledge/gameplay/materials/index.md` (router, 2.4 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
 - `knowledge/gameplay/index.md` (router, 3.4 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
@@ -76,12 +76,12 @@
 - `knowledge/world/index.md` (router, 2.5 KB): Everything about the physical realm of Faerie — terrain, biomes, dimensions, structures, creatures, boss guardians, and folklore.
 
 ## World: creatures
-- `knowledge/world/creatures/index.md` (router, 2.9 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
+- `knowledge/world/creatures/index.md` (router, 3 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
 - `knowledge/world/creatures/candidates.md` (proposal, 5.8 KB): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
-- `knowledge/world/creatures/custom-mob-engineering.md` (reference, 7.4 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js] [used_by: 1]
+- `knowledge/world/creatures/custom-mob-engineering.md` (reference, 7.5 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js] [used_by: 1]
 - `knowledge/world/creatures/guardians.md` (spec, 6.5 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules. [used_by: 1]
 - `knowledge/world/creatures/leshy-design.md` (spec, 7.5 KB): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
-- `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 5.6 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...] [used_by: 1]
+- `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 5.7 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...] [used_by: 1]
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 4.8 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 
 ## World: folklore
@@ -101,7 +101,7 @@
 
 ## World: worldgen
 - `knowledge/world/worldgen/index.md` (router, 2.2 KB): Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.
-- `knowledge/world/worldgen/biomes-and-injectors.md` (spec, 6.5 KB): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts. [covers: minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**, minecraft/config/biomesoplenty/biome_toggles.json, ...] [used_by: 1]
+- `knowledge/world/worldgen/biomes-and-injectors.md` (spec, 7.2 KB): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts. [covers: minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**, minecraft/config/biomesoplenty/biome_toggles.json, ...] [used_by: 1]
 - `knowledge/world/worldgen/dimensions.md` (spec, 6.8 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
 - `knowledge/world/worldgen/fae-glades.md` (proposal, 6.2 KB): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 - `knowledge/world/worldgen/tuning-ladder.md` (reference, 6.4 KB): 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise. [covers: minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**, minecraft/kubejs/data/faetouched/worldgen/**]

@@ -3,7 +3,7 @@ title: "Qualia Commands"
 summary: "Server and client /qualia subcommands for inspecting, setting, testing carry/recipes, probing, and debugging client looks."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/command/**
 depends_on:
@@ -34,7 +34,7 @@ A **carrier** is `item <item> <count>` (vanilla's item argument, components incl
 | `/qualia rule condition <carrier> [score <s>] <json>` | runs a Heddle condition | 2 yes, 1 no, 0 error |
 | `/qualia rule outcome <carrier> [score <s>] read <quale> <json>` | runs a Heddle outcome with the carrier as its one output; with an `entity` carrier, the outcome writes the entity in place | the quale's stored number on that output (or on the entity) afterwards; -1 on error |
 | `/qualia breed <parent a> <parent b> <child> [seed <n>]` | runs every [breeding rule](breeding.md) for the child's type by hand (the parents and the child are entities); a player running it is the `player`; `seed` makes the run repeat | how many entries and outcomes ran; -1 on error |
-| `/qualia spawned <entity> [type <spawn type>] [seed <n>]` | runs every [spawn rule](breeding.md#spawn-files) for the entity's type and this spawn type by hand (`command` when left out); a player running it is the `player` | how many outcomes ran; -1 on error |
+| `/qualia spawned <entity> [type <spawn type>] [seed <n>]` | runs every [spawn rule](spawning.md#spawn-files) for the entity's type and this spawn type by hand (`command` when left out); a player running it is the `player` | how many outcomes ran; -1 on error |
 | `/qualia breeding list`, `/qualia spawn list` | each loaded breeding (or spawn) rule: its ID, entity types, and entries or outcome | how many |
 | `/qualia breeding refused`, `/qualia spawn refused` | each file of that kind refused at the last load, with its reason | how many |
 | `/qualia breeding check <name> <json>`, `/qualia spawn check <name> <json>` | runs the loader's checks on a file given as text, naming `<name>` as its file; loads nothing | 1 accepted, 0 refused |
@@ -42,7 +42,7 @@ A **carrier** is `item <item> <count>` (vanilla's item argument, components incl
 | `/qualia effect refused` | each effect file refused at the last load, with its reason | how many |
 | `/qualia effect check <name> <json>` | runs the loader's checks on an effect file given as text, naming `<name>` as its file, the quale checks included; for an accepted item file with a `number`, also says whether its formula answers on a client; applies nothing | 1 accepted, 0 refused |
 | `/qualia effects <target> [modifiers\|effects\|particles]` | what Qualia holds on the entity: its modifiers, the mob effects it recorded, its live particle entries | the three added up, or the one named |
-| `/qualia effects refresh <targets>` | reconciles each entity now ([when Qualia brings an entity up to date](effects-attributes.md#when-qualia-brings-an-entity-up-to-date)) | how many modifiers and effects it put on, took off or changed |
+| `/qualia effects refresh <targets>` | reconciles each entity now ([when Qualia brings an entity up to date](effects-status-and-particles.md#when-qualia-brings-an-entity-up-to-date)) | how many modifiers and effects it put on, took off or changed |
 | `/qualia effects reload` | runs the reload pass by hand, without reloading any data: every loaded living entity's held and worn items' modifiers put back from the current files, then every entity reconciled | how many living entities it passed over |
 | `/qualia sync` | the definitions the `qualia:definitions` channel carries, and their size | how many |
 | `/qualia sync client` | how many definitions the client side last received, in this game | that number; 0 on a dedicated server, which has no client side |
@@ -81,6 +81,6 @@ Examples:
     /qualia effects refresh @e[type=minecraft:zombie,distance=..16]
     /attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:generic.max_health get
 
-**On the client** (since 0.6.0): `/qualia look list|refused|status|at`, a client command with no permission needed, reports the look files, the recoloured textures and what each mob's look did in the last frame ([how a quale looks](look-tints.md#qualia-look)). It reads only the client; the commands above run on the server.
+**On the client** (since 0.6.0): `/qualia look list|refused|status|at|recipe <id>`, a client command with no permission needed, reports the look files, the recoloured textures, what each mob's look did in the last frame, and whether this client holds a recipe and where the recipe viewer shows it ([how a quale looks](look-overlays-and-items.md#qualia-look)). It reads only the client; the commands above run on the server.
 
 The command forms of `lines` print text a person reads; a script that needs the text calls `Qualia.lines(stack)` ([scripts](scripts.md)), since a command hands back only a number.

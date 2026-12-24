@@ -3,7 +3,7 @@ title: Diegetic UI (Hands Instead of Menus)
 summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts."
 kind: router
 status: draft
-updated: 2026-12-22
+updated: 2026-12-24
 relates_to:
   - knowledge/ideas.md
   - knowledge/gameplay/magic.md
@@ -38,4 +38,4 @@ The author allowed a throwaway test on 2026-12-22. The real workshop is not buil
 | [The garden's fans and sockets](garden-fan.md) | What the garden puts into them: each choice's act, when it is grey, and what asks for a hold |
 | [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
 
-The lobby world is separate research, kept in [ideas](../../ideas.md). The library page says only which parts it could share.
+The lobby world has [its own page](../lobby-world.md). The library page says only which parts it could share.

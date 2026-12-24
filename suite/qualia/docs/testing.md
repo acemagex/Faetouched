@@ -3,7 +3,7 @@ title: "Qualia Testing & Verification"
 summary: "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/qualia/src/test/java/**
   - suite/qualia/schemas/**
@@ -22,7 +22,7 @@ Run with `./suite/gradlew -p suite :qualia:test` or `node tools/suite.js check`.
 
 - **Definitions & shapes:** `DefinitionsTest`, `CombineTest` (rounding down, `min_share` floors, label strength groups, rational remainder preservation across multi-portion merges).
 - **Gases:** `GradesTest` (one object per grade, joins by amount, a tank and back, the saved form, a closed room of wandering layers whose mean must not move, and a stream that must keep its value).
-- **Carry rules & recipes:** `CarryReaderTest`, `CarryFormulaTest`, `CarryRunTest`, `ClientCarryTest`, `RecipeIngredientTest` (`qualia:quale`, `qualia:fluid_quale`, `stored`, `lacks`), and client-safe tooltip formula gating (`ClientReadTest`).
+- **Carry rules & recipes:** `CarryReaderTest`, `CarryFormulaTest`, `CarryRunTest`, `ClientCarryTest`, `RecipeDemandTest` (`qualia:quale`, `qualia:fluid_quale`, `stored`, `lacks`), and client-safe tooltip formula gating (`ClientReadTest`).
 - **Entities, breeding, spawning & effects:** Entity attachment persistence/death rules, breeding inheritance/mutations, spawn scaling, `EffectPlanTest`, `EffectReaderTest`, `EffectsTest` (attribute modifiers, max-health share preservation, non-milkable mob effects).
 - **Client config & compat safety:** `ClientConfigTest` (first-launch `qualia-client.toml` validation without null-hostile collections) and `EmiPluginFirstLoadTest`.
 

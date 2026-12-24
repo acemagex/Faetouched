@@ -98,7 +98,7 @@ A mob's loot that drops an iron ingot graded higher when a player killed it at n
     "else": { "type": "qualia:set_quale", "quale": "mypack:purity", "value": 40 } } } ] }
 ```
 
-**What a predicate cannot say** has types of Heddle's own (0.5.0, the author's call): numbers about the world (`light`, `time_of_day`, `moon_phase`, `health`, in the table of [Heddle's own types](#heddles-own-types)), which feed `curve`, `compare` and `chance` where a predicate only says yes or no, and `fluid_is`, since vanilla's predicates have no fluid to read. "The chance rises with the darkness": `{ "type": "chance", "probability": { "type": "curve", "input": { "type": "light" }, "points": [[0, 0.5], [15, 0]] } }`.
+**What a predicate cannot say** has types of Heddle's own (0.5.0, the author's call): numbers about the world (`light`, `time_of_day`, `moon_phase`, `health`, in the table of [Heddle's own types](rules-writing.md#heddles-own-types)), which feed `curve`, `compare` and `chance` where a predicate only says yes or no, and `fluid_is`, since vanilla's predicates have no fluid to read. "The chance rises with the darkness": `{ "type": "chance", "probability": { "type": "curve", "input": { "type": "light" }, "points": [[0, 0.5], [15, 0]] } }`.
 
 A drop graded by chance, a purity from 30 to 80, with Qualia's `set_quale_from_score` (a score from 0 to 1, put through the quale's shape):
 
