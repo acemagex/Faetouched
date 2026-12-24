@@ -65,7 +65,7 @@ A conversion (a villager struck by lightning becoming a witch) needs nothing mor
 
 ## Worked examples
 
-**A zombie whose health and damage follow its toughness:** the file at the top of this page (without the glow and the particles), with a spawn rule that sets toughness ([breeding and spawning](breeding.md#spawn-files)). With toughness 100: maximum health 20 + 20 x 1.0 = 40, standing at 40 of 40; attack damage 3 + 4 = 7 (3 is the zombie's base, before the game's difficulty scaling). With toughness 50: 30 of 30 and 5. Hurt to 33 of 40 and unloaded with its chunk, it comes back at 33 of 40.
+**A zombie whose health and damage follow its toughness:** the file at the top of this page (without the glow and the particles), with a spawn rule that sets toughness ([breeding and spawning](spawning.md#spawn-files)). With toughness 100: maximum health 20 + 20 x 1.0 = 40, standing at 40 of 40; attack damage 3 + 4 = 7 (3 is the zombie's base, before the game's difficulty scaling). With toughness 50: 30 of 30 and 5. Hurt to 33 of 40 and unloaded with its chunk, it comes back at 33 of 40.
 
 **A blade whose damage follows its edge:** the item file above. A diamond sword with edge 100 shows "13 Attack Damage" in the main hand (7 + 6), held by a player or a zombie; with edge 0 it stores nothing and shows the plain 7. A carry rule puts the edge on the sword when it is made.
 

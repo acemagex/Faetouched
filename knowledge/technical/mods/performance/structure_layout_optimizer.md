@@ -3,7 +3,7 @@ title: Structure Layout Optimizer
 summary: "Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 
 # Structure Layout Optimizer
@@ -21,7 +21,7 @@ By TelepathicGrunt; its summary: optimizes the generation of jigsaw structures a
 
 ## Role in the pack
 
-Installed by the author on 2026-11-24 from the [structure research](../../../../reference/research/2026-11-24-structure-generation.md)'s candidates (rated medium-high), for chunk-generation speed: [Now](../../../now.md) "Next" item 10 records slow generation in new land and how to measure a change (Chunky on a fixed square, same seed, twice).
+Installed by the author on 2026-11-24 from the [structure research](../../../../reference/research/2026-11-24-structure-generation.md)'s candidates (rated medium-high), for chunk-generation speed: [issue #24](https://github.com/acemagex/Faetouched/issues/24) measures it (Chunky on a fixed square, same seed, twice).
 
 ## Dependencies
 

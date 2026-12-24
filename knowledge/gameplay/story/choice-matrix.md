@@ -3,7 +3,7 @@ title: Choice Matrix (C1-C10)
 summary: Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/recipe-graph-pairs.json
 depends_on:
@@ -19,20 +19,20 @@ Complete pair table for the draft [Cast & Branching Plotline](cast-and-plotline.
 
 ## Removed-Station Status (Author Call, 2026-12-20)
 
-Three machines referenced in the original F6 draft are **removed / disabled** from the pack (`betterend:infusion_pedestal`, `twilightforest:uncrafting_table`, `betterend:end_stone_smelter`) per [Dimensions](../../world/worldgen/dimensions.md) and `twilightforest-common.toml`. Per the author's 2026-12-20 call, those broken choice lines are **flagged as-is without inventing replacements** — broken plotlines will be readjusted when narrative/recipe design resumes.
+Of three machines in the original F6 draft, `twilightforest:uncrafting_table` is disabled (`twilightforest-common.toml`), and `betterend:infusion_pedestal` and `betterend:end_stone_smelter` are to be, which is decided but not applied ([Dimensions](../../world/worldgen/dimensions.md)). Per the author's 2026-12-20 call, those broken choice lines are **flagged as-is without inventing replacements** — broken plotlines will be readjusted when narrative/recipe design resumes.
 
 ## All Ten Draft Choice Pairs
 
 | # | Stage | Offer | Side A | Side B | Shared Goal ("Both Reach") | Seal Mode | Current Status |
 |---|---|---|---|---|---|---|---|
 | **C1** | 2 | Merchant's first crate | `[OUTLINE: human-world component set A]` | `[OUTLINE: component set B]` | First factory blocks | Handed out | Placeholder (uncheckable) |
-| **C2** | 2 | Preserved goods for the road | **Drying:** drying racks / `twilightforest:venison_jerky` | **Jellies:** `betterend:sweet_berry_jelly` | Preserved trade good for the Merchant | Handed out | **Needs Stage check:** Twilight drying rack is Stage 1 hand-route only (`dimensions.md`); Overworld Twilight deer also supply venison |
+| **C2** | 2 | Preserved goods for the road | **Drying:** drying racks / `twilightforest:venison_jerky` | **Jellies:** `betterend:sweet_berry_jelly` | Preserved trade good for the Merchant | Handed out | **Needs Stage check:** Twilight drying rack is Stage 1 hand-route only (`dimensions.md`); no Twilight deer spawn in the Overworld yet |
 | **C3** | 3 | Rootwarden or Huntsman | **Steeleaf:** `twilightforest:steeleaf_ingot` | **Knightmetal:** `twilightforest:knightmetal_ingot` | Noble metal for Stage 3 modules | Crafted | Materials exist & untangled (links to **C8** story callback) |
 | **C4** | 3 | Glasswright or Countess | **Amber:** `betterend:amber_gem` lenses | **Ruby:** `betternether:nether_ruby` jewel bearings | Precision part for Stage 3 modules | Crafted | Materials exist & untangled |
 | **C5** | 3 | What a noble teaches | ~~`betterend:infusion_pedestal`~~ *(removed 2026-11-18)* | ~~`twilightforest:uncrafting_table`~~ *(disabled 2026-11-17)* | Rare Stage 3 working | Crafted | **BROKEN (both sides removed)** — readjust plotline later |
 | **C6** | 3 | Cloth for the court | **Silk:** `betterend:silk_fiber` | **Leather:** `twilightforest:tanned_leather` | Bulk cloth good | Handed out | Materials exist & untangled *(note: overlaps with Overworld Twilight leather & [Textiles](../textiles.md))* |
 | **C7** | 3–4 | Dowager's licence | `betternether:agave_medicine` | `betternether:herbal_medicine` | War medicine supply | Crafted | **Weak split:** both recipes currently consume `betternether:agave_leaf` (two recipes, not two chains) |
-| **C8** | 4 | Season of the campaign | **Winter:** `twilightforest:arctic_fur` gear & `twilightforest:ice_bomb` | **Fire:** `twilightforest:fiery_ingot` arms & `twilightforest:fiery_block` boiler heat | Army equipment order | Crafted | Materials exist & untangled (spurned C3 noble returns) |
+| **C8** | 4 | Season of the campaign | **Winter:** `twilightforest:arctic_fur` gear & `twilightforest:ice_bomb` | **Fire:** `twilightforest:fiery_ingot` arms & `twilightforest:fiery_block` boiler heat | Army equipment order | Crafted | Materials exist & untangled (spurned C3 or C4 noble returns) |
 | **C9** | 4 | Veil's-edge expedition | **Thallasium:** `betterend:thallasium_ingot` | **Terminite:** `betterend:terminite_ingot` *(formerly via removed `end_stone_smelter`)* | `faetouched:starfall_iron_ingot` & `faetouched:sidhe_silver_ingot` | Handed out | **BROKEN:** Side B's `end_stone_smelter` removed (and previously depended on Thallasium); neither rare pack metal has a production recipe in `faetouched_metals.js` yet |
 | **C10** | 4 | Queen or King | **Queen's module:** bulk medicine & rations | **King's module:** bulk weapons | War order buying freedom | Crafted | Placeholder (uncheckable) |
 
