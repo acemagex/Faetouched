@@ -1,6 +1,6 @@
 ---
 title: Deferred Suite Features, Compat Mods & Parked Work
-summary: Ledger of deferred features on the 8 built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.
+summary: Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.
 kind: proposal
 status: draft
 updated: 2026-12-23
@@ -15,7 +15,7 @@ relates_to:
 
 # Deferred Suite Features, Compat Mods & Parked Work
 
-Consolidated tracking ledger for remaining work across the 8 already-built suite mods, planned third-party compatibility mods, specialized Stint system mods, mob AI, and explicitly retired Phase 2 concepts.
+Consolidated tracking ledger for remaining work across the already-built suite mods, planned third-party compatibility mods, specialized Stint system mods, mob AI, and explicitly retired Phase 2 concepts.
 
 ## 1. Deferred Features on Already-Built Suite Mods
 
@@ -29,7 +29,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 | **Stint (`0.13.2`)** | Entity-mounted carving (felled logs); dedicated tracing station block & `TraceView` 6-side zoomed camera layer; station target kind (Phase 4); `B-236` vein sounding + plug-and-feather wedges; `B-238` blacksmithing & `B-240` bow-making/fletching stints; remaining third-party vein block-remover audits. |
 | **Cantrip (`0.8.0`)** | Segments 5–7 ([Magic](../magic.md)): Species Java behaviours, real pack Kinds/immunities, spell VFX/audio, gem veins, once-per-player dungeons, Stint stave carving/tracing, final pack roster (`tools/suite.js staves`), non-staff typed weapon triggers, late-game solo towers. |
 | **Lode (`0.2.3`)** | Remaining pack metal veins beyond tin, Cantrip gem veins, cave-biome host-rock ores (Alex's Caves Abyssal Chasm etc.), and final dowsing rod art. |
-| **Trellis (`0.2.1`)** | Segments 10–12 (`suite/trellis/docs/architecture.md`): client screens (begin, radial menu, seed picker), HUD row, staking outline, block/pest renderers & author art, final pack species/crossbreeds/loot, 4-plot author play stop. |
+| **Trellis (`0.5.0`)** | Segments 10–12 (`suite/trellis/docs/architecture.md`): client screens (begin, radial menu, seed picker), author art, final pack species/crossbreeds/loot, 4-plot author play stop. |
 | **Tendon (`0.3.1`)** | Stage 2+ animation/IK expansions and additional custom EntityJS/GeckoLib creatures beyond the Leshy. |
 
 ## 2. Planned Compatibility & System Mods (Unbuilt)
@@ -43,8 +43,8 @@ Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, a
 
 ## 3. Independent Proposals
 
-- **Instinct (In build — [#45](https://github.com/acemagex/Faetouched/issues/45)):** State-tree mob behaviour and terrain way-finding (slopes, 2–3 block ledges, leaps, boss areas, gore and grab) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). `suite/instinct` holds the mind without a game ([its docs](../../../suite/instinct/docs/index.md)); the author released it on 2026-12-22, and the rest follows the build order in [the design](../../archive/proposals/state-tree.md).
-- **Helve, the diegetic UI library (`helve`, draft — [design](../diegetic-ui/index.md)):** In-world captions, sockets, controls, pages, and choice fans over Heddle `Scenes`/picking, in a library mod of their own (the author, 2026-12-22); the first use is the staff workshop.
+- **Instinct (In build — [#45](https://github.com/acemagex/Faetouched/issues/45)):** State-tree mob behaviour and terrain way-finding (slopes, 2–3 block ledges, leaps, boss areas, gore and grab) for EntityJS creatures, separate from client-only visual IK in [Tendon](../../technical/suite-bridges/suite-tendon.md). `suite/instinct` drives a creature from its file in a data pack, the Leshy first ([its docs](../../../suite/instinct/docs/index.md)); the author released it on 2026-12-22, and the rest follows the build order in [the design](../../archive/proposals/state-tree.md).
+- **Helve, the diegetic UI library (`helve`, [being built](../../../suite/helve/README.md) — [design](../diegetic-ui/index.md)):** In-world captions, sockets, controls, pages, and choice fans over Heddle `Scenes`/picking, in a library mod of their own (the author, 2026-12-22); the first use is the staff workshop.
 
 ## 4. Explicitly Retired / Shelved Concepts (Not Planned)
 

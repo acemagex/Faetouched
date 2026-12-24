@@ -375,15 +375,29 @@ function makeLevel(opts) {
       lv.events.push({ t: lv.t, id: holder.id, holder, x: vec.x, y: vec.y, z: vec.z, context })
     },
     // Fans (spec-fans-pumps): block entities by position (lv.bes: key -> object), Level.getBlockEntity(BlockPos), and the
-    // chunk calls of the player-area scan, LevelReader.hasChunkAt(BlockPos) and Level.getChunkAt(BlockPos), whose
-    // LevelChunk.getBlockEntities() is a Map (values() only). A scan that loads a chunk counts in lv.chunkLoads.
+    // chunk calls a script may make: ServerChunkCache.getChunkNow(int, int), which never waits, and hasChunkAt(BlockPos) and
+    // getChunkAt(BlockPos). LevelChunk.getBlockEntities() is a Map (values() only). A chunk in lv.generating is asked for
+    // but not finished: as in the game, hasChunkAt is true for it, getChunkNow gives null and getChunkAt stops the server
+    // until it is done, counted in lv.chunkWaits. A getChunkAt that loads a chunk counts in lv.chunkLoads.
     bes: new Map(),
     getBlockEntity(p) { if (arguments.length !== 1 || !(p instanceof Pos)) throw new Error('getBlockEntity(BlockPos)'); return lv.bes.get(p.__key()) || null },
     hasChunkAt(p) { if (arguments.length !== 1 || !(p instanceof Pos)) throw new Error('hasChunkAt(BlockPos)'); return lv.shouldTickBlocksAt(p) && !lv.unloaded.has(lv.chunkOf(p)) },
     getChunkAt(p) {
       if (arguments.length !== 1 || !(p instanceof Pos)) throw new Error('getChunkAt(BlockPos)')
       if (!lv.hasChunkAt(p)) lv.chunkLoads = (lv.chunkLoads || 0) + 1
-      const ch = lv.chunkOf(p)
+      if (lv.generating.has(lv.chunkOf(p))) lv.chunkWaits++
+      return lv.chunkAt(lv.chunkOf(p))
+    },
+    generating: new Set(),
+    chunkWaits: 0,
+    getChunkSource: () => ({
+      getChunkNow(cx, cz) {
+        if (arguments.length !== 2 || !Number.isInteger(cx) || !Number.isInteger(cz)) throw new Error('getChunkNow(int, int)')
+        const p = new Pos(cx * 16, 0, cz * 16), ch = lv.chunkOf(p)
+        return lv.hasChunkAt(p) && !lv.generating.has(ch) ? lv.chunkAt(ch) : null
+      }
+    }),
+    chunkAt(ch) {
       return { getBlockEntities: () => ({ values: () => ({ iterator: () => jIter([...lv.bes.entries()].filter(([kk]) => { const [x, , z] = kk.split(',').map(Number); return lv.chunkOf({ x, z }) === ch }).map(e => e[1]), () => {}) }) }) }
     },
     mass(key) { let m = 0; for (const st of grid.values()) if (st.layers && (!key || st.gas === key)) m += st.layers; return m },
@@ -5302,6 +5316,23 @@ Object.keys(handlers).forEach(k => { delete handlers[k] }); Object.assign(handle
     const keys = recs(L).map(f => f.key)
     L.players = []
     return [found > 0 && !keys.includes('180,3,10') && !keys.includes('40,3,10') && !L.chunkLoads, `found after ${found} ticks; registered ${JSON.stringify(keys)}; chunk loads ${L.chunkLoads || 0}`]
+  })
+
+  scase('fans: scan: a chunk still generating is left alone (the server never waits for it), and its fan is found within 100 ticks once the chunk is finished', () => {
+    reset(); reseedF(); const L = makeLevel({ sx: 200, sz: 30, h: 12 })
+    addFan(L, 20, 3, 10, 'EAST', 64)
+    addFan(L, 40, 3, 10, 'EAST', 64)
+    const ch = L.chunkOf({ x: 40, z: 10 })
+    L.generating.add(ch)
+    reset()
+    L.players = [{ level: L, getStringUuid: () => 'scan-player', getOpenInventory: () => ({ playerMenu: true }), blockPosition: () => P(4, 3, 4), getMainHandItem: () => NOTHING, getOffHandItem: () => NOTHING, setStatusMessage() {} }]
+    run(L, 250)
+    const before = recs(L).map(f => f.key), waits = L.chunkWaits
+    L.generating.delete(ch)
+    let found = -1
+    for (let t = 0; t < 100 && found < 0; t++) { run(L, 1); if (recs(L).some(f => f.key === '40,3,10')) found = t + 1 }
+    L.players = []
+    return [before.includes('20,3,10') && !before.includes('40,3,10') && waits === 0 && found > 0, `while generating: registered ${JSON.stringify(before)}, waits ${waits}; found ${found} ticks after it finished`]
   })
 
   // --- Filters ---

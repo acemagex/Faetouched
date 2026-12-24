@@ -3,7 +3,7 @@ title: Stage Gating & Progression Scope
 summary: Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode, and EMI.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/progression/stage-mechanics-reference.md
 relates_to:
@@ -19,7 +19,7 @@ relates_to:
 
 ## Core Mechanical Constraint
 
-[AStages](stage-mechanics-reference.md#locks-astages) recipe locking intercepts **vanilla recipe types only** (crafting table, furnaces, campfire, smithing, stonecutter, vanilla Crafter). Neither Create nor [Multiblocked2](../factories.md) recipes can be stage-locked directly per player — they can only be gated by locking a machine's item/screen (`M5`), locking a dimension/region, or requiring an item/token ingredient (`M4`) in the machine recipe itself.
+[AStages](stage-mechanics-reference.md#locks-astages-253) recipe locking intercepts **vanilla recipe types only** (crafting table, furnaces, campfire, smithing, stonecutter, vanilla Crafter). Neither Create nor [Multiblocked2](../factories.md) recipes can be stage-locked directly per player — they can only be gated by locking a machine's item/screen (`M5`), locking a dimension/region, or requiring an item/token ingredient (`M4`) in the machine recipe itself.
 
 ## Three Gating Models
 

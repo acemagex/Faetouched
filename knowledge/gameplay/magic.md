@@ -1,9 +1,9 @@
 ---
 title: Magic (Faetouched Pack Design)
-summary: Pack-level magic design over Cantrip 0.5.0: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
+summary: Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
@@ -16,9 +16,9 @@ relates_to:
 
 # Magic (Faetouched Pack Design)
 
-Faetouched's pack-level magic gameplay design built over **Cantrip `0.5.0`** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
+Faetouched's pack-level magic gameplay design built over **Cantrip** (see [suite/cantrip/docs/index.md](../../suite/cantrip/docs/index.md) for standalone mod rules/schemas and [Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md) for live `faetouched:` wiring). Everything below captures pack-specific design intent, progression, IP boundaries, and unbuilt Segments 5–7 scope that stays out of pack-agnostic `suite/cantrip/`.
 
-## Alignment With Built `Cantrip 0.5.0` (Staff Redesign, 2026-12-15/16)
+## Alignment With Built Cantrip (Staff Redesign, 2026-12-15/16)
 
 The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/suite-magic.md)) envisioned separate inscription, capstone enchantments, variable 2–4 sockets, and Qualia-backed statuses. The 2026-12-15/16 redesign (`B-203`, shipped in `Cantrip 0.5.0`) replaced that model cleanly:
 
@@ -57,7 +57,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 
 ## Unbuilt Pack Content Roadmap (Segments 5–7)
 
-Built Cantrip `0.5.0` covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
+Built Cantrip covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
 
 - **Segment 5 (Enemies & feel):** Species Java behaviours; real pack Kinds (`construct`, `living`, `undead`, `elemental`) with author-settled immunity profiles; per-spell Photon/vanilla VFX & audio; client-predicted bolt visuals.
 - **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; Stint stave carving + tracing station handoffs (wood-type & glyph-describer integration); glyph & break-enchantment acquisition; EMI pages.
@@ -70,7 +70,7 @@ Staff models (by wood & carved faces), raw & cut gem textures, workstation block
 ## Open Pack Questions
 
 1. Final immunity profiles for the four pack enemy Kinds (`construct`, `living`, `undead`, `elemental`) and `bypasses_enchantments` policy.
-2. Overlap with `Artifacts` (`13.2.5`, still enabled) — `Modest Magic` was already disabled on 2026-12-17; decide whether `Artifacts` stays as distinct loot rewards or yields trinket roles to Cantrip curios ([Enchanting & Mining](enchanting-and-mining.md)).
+2. `Artifacts` and `Modest Magic` are switched off; whether `Artifacts` comes back as distinct loot rewards beside Cantrip's curios is open ([Enchanting & Mining](enchanting-and-mining.md)).
 3. Solo-tower rules: how "solo only" is enforced on multiplayer servers, floor cadence, and tower rewards.
 
 ## Sources

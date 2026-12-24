@@ -45,6 +45,9 @@ tasks.register('staves', Test) {
 }
 
 test {
+    // The JSON Schemas, which SchemasMatchTheCodeTest holds to the code.
+    inputs.dir('schemas').withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'cantrip.schemas', file('schemas').absolutePath
     // The mod's own data and the vertical slice's, as folders the tests walk: the reader's tests load them together, the
     // slice on top as the game's pack order puts it (TestEnv.slice).
     systemProperty 'cantrip.data', file('src/main/resources/data').absolutePath

@@ -1,0 +1,144 @@
+{
+  "commands": "world.json",
+  "jvmProps": [
+    "heddle.test=true"
+  ],
+  "faults": [
+    {
+      "name": "any height of the trunk is its foot",
+      "key": "pollard/known-by-its-foot",
+      "row": "pollard-finds",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java",
+      "from": "up <= REACH",
+      "to": "up <= TreeRules.TALLEST"
+    },
+    {
+      "name": "the thickness a file asks is not looked at",
+      "key": "pollard/too-thin-is-refused",
+      "row": "pollard-thin",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "tree.radius() < rules.minRadius()",
+      "to": "false"
+    },
+    {
+      "name": "the height a file asks is not looked at",
+      "key": "pollard/too-thin-is-refused",
+      "row": "pollard-thin",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "tree.height() < rules.minHeight()",
+      "to": "false"
+    },
+    {
+      "name": "the species a file names are not looked at",
+      "key": "pollard/too-thin-is-refused",
+      "row": "pollard-thin",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "!rules.species().isEmpty() &&",
+      "to": "false &&"
+    },
+    {
+      "name": "a guard is asked and not heard",
+      "key": "pollard/guards-are-asked",
+      "row": "pollard-guarded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "if (!may.passed()) return may.reason();",
+      "to": ""
+    },
+    {
+      "name": "the break event is posted and not heard",
+      "key": "pollard/claims-are-asked",
+      "row": "pollard-asked",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "actor, tree.base(), tree.state()).isCanceled()",
+      "to": "actor, tree.base(), tree.state()) == null"
+    },
+    {
+      "name": "the tree falls the other way",
+      "key": "pollard/falls-as-told",
+      "row": "pollard-ways",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "toward.getOpposite(), false, actor",
+      "to": "toward, false, actor"
+    },
+    {
+      "name": "the tree is cut above its foot",
+      "key": "pollard/falls-as-told",
+      "row": "pollard-ways",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "destroyBranchFromNode(level, tree.base(),",
+      "to": "destroyBranchFromNode(level, tree.base().above(),"
+    },
+    {
+      "name": "away from the player is the way it leans",
+      "key": "pollard/falls-as-it-leans",
+      "row": "pollard-leans",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
+      "from": "actor == null ? null : actor.getDirection()",
+      "to": "null"
+    },
+    {
+      "name": "no limb breaks",
+      "key": "pollard/under-limb-to-sticks",
+      "row": "pollard-limbs",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "broken(level, cut, toward), actor",
+      "to": "new BitSet(), actor"
+    },
+    {
+      "name": "the broken wood is lost",
+      "key": "pollard/under-limb-to-sticks",
+      "row": "pollard-limbs",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "owed > 0; )",
+      "to": "owed > 1000; )"
+    },
+    {
+      "name": "nothing is in the way of a tip",
+      "key": "pollard/tip-in-stone",
+      "row": "pollard-tip",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "!state.is(BlockTags.LEAVES) &&",
+      "to": "false &&"
+    },
+    {
+      "name": "leaves are in the way of a tip",
+      "key": "pollard/tip-in-stone",
+      "row": "pollard-tip",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
+      "from": "!state.is(BlockTags.LEAVES) &&",
+      "to": ""
+    },
+    {
+      "name": "a command looks at the soil and not at the trunk",
+      "key": "pollard/any-part-by-command",
+      "row": "pollard-commanded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java",
+      "from": "at(level, root.above())",
+      "to": "at(level, root)"
+    },
+    {
+      "name": "bark is not the trunk",
+      "key": "pollard/bark-is-trunk",
+      "row": "pollard-thick",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java",
+      "from": "TreeHelper.dereferenceTrunkShell(level, touched)",
+      "to": "touched"
+    },
+    {
+      "name": "a tree out of the loaded world is gone",
+      "key": "pollard/gone-or-unknown",
+      "row": "pollard-chopped",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "|| !level.get().isLoaded(base)) return",
+      "to": "&& !level.get().isLoaded(base)) return"
+    },
+    {
+      "name": "a felled tree is still there",
+      "key": "pollard/gone-or-unknown",
+      "row": "pollard-chopped",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "StillThere.THERE : StillThere.GONE",
+      "to": "StillThere.THERE : StillThere.THERE"
+    }
+  ]
+}
