@@ -24,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.SequencedMap;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -207,10 +206,20 @@ final class SceneDraw {
         for (final Drawing d : s.drawingsNow()) if (d instanceof Drawing.Text t) guarded(pose, s, () -> words(mc, frames, s, t, cam, reach).ifPresent(out::add));
     }
 
-    /** Draws texts over all layers, and the far ones first, since a sheet may be seen through (0.25.0). */
-    void drawWords(final Minecraft mc, final PoseStack pose, final Ordered to, final List<Words> words, final Vec3 cam) {
+    /**
+     * Draws texts over all layers, and the far ones first, since a sheet may be seen through (0.25.0). One that throws stops
+     * its scene and may leave half a letter behind, for which the next would be blamed: the rest wait for the next frame.
+     *
+     * @return whether all were drawn
+     */
+    boolean drawWords(final Minecraft mc, final PoseStack pose, final Ordered to, final List<Words> words, final Vec3 cam) {
         words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
-        for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, to, w.at, w.text, w.laid, cam));
+        for (final Words w : words) {
+            if (w.scene.failed) continue;
+            guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, to, w.at, w.text, w.laid, cam));
+            if (w.scene.failed) return false;
+        }
+        return true;
     }
 
     /**
@@ -281,18 +290,15 @@ final class SceneDraw {
      * into its glint's and its own type's at once, and of two types in the shared buffer the second asked for ends the first.
      */
     private MultiBufferSource.BufferSource own() {
-        if (own == null) own = source(memory -> { });   // kept as long as the game runs
+        if (own == null) own = MultiBufferSource.immediateWithBuffers(glintBuffers(), new ByteBufferBuilder(1 << 16));
         return own;
     }
 
-    /** A new source with buffers for the glints. {@code made} is told each buffer: whoever drops the source closes them, or their memory is lost. */
-    static MultiBufferSource.BufferSource source(final Consumer<ByteBufferBuilder> made) {
+    /** A new buffer for each glint. */
+    static SequencedMap<RenderType, ByteBufferBuilder> glintBuffers() {
         final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
         for (final RenderType type : glints()) glints.put(type, new ByteBufferBuilder(type.bufferSize()));
-        final ByteBufferBuilder shared = new ByteBufferBuilder(1 << 16);
-        glints.values().forEach(made);
-        made.accept(shared);
-        return MultiBufferSource.immediateWithBuffers(glints, shared);
+        return glints;
     }
 
     /** The game's glints, which it gives buffers of their own in {@code RenderBuffers}. */
