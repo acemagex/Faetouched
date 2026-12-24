@@ -3,7 +3,7 @@ title: "Lode Architecture, Vein Generation & Dowsing Rod"
 summary: "Chunk-complete sealed ore vein generator, chunk attachment record, LodeApi, dowsing rod aiming/closing/blending maths, and /lode commands."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/lode/src/main/java/dev/acemagex/lode/**
 ---
@@ -30,7 +30,7 @@ Lode (`lode`, package `dev.acemagex.lode`, requiring Heddle `>= 0.10.0`) is the 
 
 ## Dowsing Rod (`0.2.0`–`0.2.3`)
 
-- **Item & attunement:** `lode:dowsing_rod` carries component `lode:attunement` naming a `lode:rod` datapack file (`veins`, `range`, `over`, `worked`, `close`, `blend`). Packs supply crafting recipes. Unattuned or unknown-rod items display `"Not attuned: finds nothing"` in tooltips and warn on the action bar every 2 s when held.
+- **Item & attunement:** `lode:dowsing_rod` carries component `lode:attunement` naming a `lode:rod` datapack file (`veins`, `range`, `over`, `worked`, `close`, `blend`). Packs supply crafting recipes. An unattuned rod shows `"Not attuned: finds nothing"` in its tooltip; one naming a rod file that does not exist still shows `"Attuned: <id>"`. Both warn on the action bar every 2 s when held.
 - **Server sensing (`lode:dowse`, network format `3`):** Every 10 ticks while held, scans `lode:veins` in loaded chunks within horizontal `range` (depth ignored), dropping worked veins once no ore remains within `worked` blocks of centre (cached 2 s), keeping the active target with 4-block hysteresis, and sending the nearest **two** veins plus `over`, `close`, and `blend` parameters.
 - **Client rendering & aiming (`RodAim`):** Held two-handed in first person (plain item in third person). Blends direction smoothly between the nearest two veins within `blend` blocks (default `6`, continuous across handovers without snapping, plus time easing), and closes gradually to crossed along a smoothstep curve from `over + close` (default `close = 8`) down to `over` columns above the vein.
 

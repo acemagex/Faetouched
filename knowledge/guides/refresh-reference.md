@@ -3,7 +3,7 @@ title: Refreshing Reference Data
 summary: Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/modlist.ps1
   - tools/mod-meta.ps1
@@ -87,7 +87,7 @@ Maintains shallow version-matched clones in git-ignored `reference/source/<dir>/
 | `exact` | Release tag matches installed version — cite directly as source |
 | `uncertain` | Branch commit before release date (`+declared` means `gradle.properties` matches version; without `+declared`, confirm critical claims against the jar via `tools/jar.js class`) |
 | `none` | No public repo found (check `gh search repos` before giving up; record hand fixes under `manual: { repo, ref, note }` and run `sources.js resolve --only <id>`) |
-| `own` | First-party pack mod (`suite/` — all 8 suite mods — and `fixes/`) |
+| `own` | First-party pack mod (`suite/` and `fixes/`) |
 
 Read any `manual.note` before trusting a clone (e.g., C2ME and ScalableLux NeoForge repos contain patch overlays over submodules). Never execute build commands inside third-party clones.
 

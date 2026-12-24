@@ -18,7 +18,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
 const { mainFolder } = require('./game-guard.js');
 const { SUITE_MODS, copySuite } = require('./suite.js');
 
@@ -619,8 +619,8 @@ function cantripTests(jdk, dir, jars) {
   const opts = { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 28 };
   const r = withBuildSlot('cantrip mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
@@ -653,7 +653,7 @@ function main() {
       const failed = [...new Set([...r.out.matchAll(/^(\w+) > .* FAILED/gm)].map((x) => x[1]))];
       const caught = r.status !== 0 && failed.some((f) => new RegExp(`^(${m.expect})$`).test(f));
       if (!caught) missed.push(m.name);
-      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} [${failed.join(', ') || `no test failed, Gradle exit ${r.status}`}]`);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} [${failed.join(', ') || (r.timedOut ? 'it ran past its time limit' : `no test failed, Gradle exit ${r.status}`)}]`);
       if (!caught && r.status !== 0) console.log(r.out.split(/\r?\n/).filter((l) => /error:/.test(l)).slice(0, 4).join('\n'));
     }
   } finally {
@@ -670,5 +670,5 @@ try {
   main();
 } catch (e) {
   console.error(e.message);
-  process.exit(2);
+  process.exit(e.exit || 2);
 }

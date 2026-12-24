@@ -1,0 +1,59 @@
+{
+  "behaviours": [
+    {
+      "name": "known-by-its-foot",
+      "says": "a touch near the foot of the trunk is the tree, known by its lowest block; a touch on a limb or too high is not",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java"
+    },
+    {
+      "name": "too-thin-is-refused",
+      "says": "a tree thinner or shorter than the data file asks is refused with a word, and another species is passed over",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "guards-are-asked",
+      "says": "where a touch guard says no, the tree stands",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "claims-are-asked",
+      "says": "where the game's break event is called off for a player, the tree stands",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "falls-as-told",
+      "says": "the tree lies down the way it was told, hurts what stands there and nothing else, and leaves neither stump nor soil",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "falls-as-it-leans",
+      "says": "told to fall as it leans it does, and told to fall away it falls the way the player faces",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java"
+    },
+    {
+      "name": "under-limb-to-sticks",
+      "says": "the limb the tree falls on gives sticks in place of logs, and the wood comes to what chopping gives",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "tip-in-stone",
+      "says": "a limb at the side breaks as well where its tip comes to lie in a solid block",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "bark-is-trunk",
+      "says": "a trunk thicker than a block is found by its bark, and all of it falls",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java"
+    },
+    {
+      "name": "any-part-by-command",
+      "says": "the commands take a tree by any part of it, the end of a limb too",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java"
+    },
+    {
+      "name": "gone-or-unknown",
+      "says": "a felled tree is gone at once, and one in a chunk that is not loaded is unknown and loads nothing",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    }
+  ]
+}

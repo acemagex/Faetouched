@@ -3,7 +3,7 @@ title: Cast & Branching Plotline
 summary: Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.
 kind: proposal
 status: draft
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/progression/contracts-and-choices.md
 relates_to:
@@ -15,7 +15,7 @@ relates_to:
 
 # Cast & Branching Plotline
 
-> **Status:** Draft narrative framework (`F6`) fitting [Faetouched Vision](../../vision/pack-vision.md)'s four stages. Names are editable suggestions; `[OUTLINE]` marks boundaries waiting on the author's progression outline. Several choice pairs (`C5`, `C9`, `C2`) are currently broken by removed/disabled mod stations and are left flagged in [Choice Matrix](choice-matrix.md) for future plotline readjustment (author call, 2026-12-20).
+> **Status:** Draft narrative framework (`F6`) fitting [Faetouched Vision](../../vision/pack-vision.md)'s four stages. Names are editable suggestions; `[OUTLINE]` marks boundaries waiting on the author's progression outline. Some choice pairs (`C5`, `C9`) are broken by mod stations that are disabled or are to be, and are left flagged in [Choice Matrix](choice-matrix.md) for future plotline readjustment (author call, 2026-12-20).
 
 ## The Cast
 
@@ -32,7 +32,7 @@ Two rival courts follow the vision's candidate framing of the Nether as Unseelie
 | **The Queen** | 4 | Crown | Win the war by outlasting it: medicine, rations, fortifications | Freedom, contract dissolution, and largest factory modules |
 | **The King** | 4 | Crown | Win the war quickly: weapons and war machines | Freedom, contract dissolution, and largest factory modules |
 
-- Many noble payments draw on Twilight Forest materials that have no source now the Twilight portal is closed ([Dimensions](../../world/worldgen/dimensions.md)), making contracts valuable. *(Note: Twilight deer/biomes rebuilt in the Overworld still provide some raw items unless gated.)*
+- Many noble payments draw on Twilight Forest materials that have no source now the Twilight portal is closed ([Dimensions](../../world/worldgen/dimensions.md)), making contracts valuable. *(Note: Twilight biomes rebuilt in the Overworld still provide some raw items unless gated; no Twilight animals spawn there yet.)*
 - The enemy in the Stage 4 war is **`[OUTLINE: who the war is against]`**; nothing in the choice structure depends on that yet, though closing text will.
 
 ## One-Pattern Choice Wiring
@@ -60,14 +60,14 @@ Fascinated by human engineering, the Merchant establishes two-way trade — buyi
 Rival pairs (Seelie vs Unseelie) compete for the player's factory output; accepting one patron's contract locks out their rival, while the Dowager deals strictly for herself.
 - **C3 (Wood or Hunt):** Rootwarden vs Pale Huntsman for metal goods and noble metals.
 - **C4 (Glass or Ember):** Glasswright vs Ember Countess for lenses vs jewel bearings.
-- **C5 (What a Noble Teaches):** Two nobles offer competing arcane workings *(both original machines removed from the pack — pending readjustment)*.
+- **C5 (What a Noble Teaches):** Two nobles offer competing arcane workings *(one original machine is disabled, the other is to be — pending readjustment)*.
 - **C6 (What the Court Wears):** Court wedding (or its collapse) demands bulk cloth from one side.
 - **C7 (The Dowager's Licence):** She licenses one of two medicines to keep the player bargaining.
 - Ends when the player builds automated selling technology **`[OUTLINE: what technology]`** (historical unlock point for [Stock Demand](../economy.md)), drawing the Crown's attention.
 
 ### Stage 4: The War & The Ending
 The Queen and King offer passage home and dissolution of every contract once victory is assured, though they disagree on strategy.
-- **C8 (Season of the Campaign):** Winter vs Fire campaign — deliberately brings back whichever noble (Huntsman or Countess) the player spurned in **C3** (narrative callback only; never locks out either choice in C8).
+- **C8 (Season of the Campaign):** Winter vs Fire campaign — deliberately brings back whichever noble (Huntsman or Countess) the player spurned in **C3** or **C4** (narrative callback only; never locks out either choice in C8).
 - **C9 (Expedition to the Veil's Edge):** Competing rare-metal expeditions *(Terminite side's `end_stone_smelter` removed — pending readjustment)*.
 - **C10 (The Crown's Quarrel):** The largest war module — the Queen's endurance line or the King's weapons line.
 

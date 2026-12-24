@@ -13,6 +13,9 @@ on:
         required: true
         options:
           - anneal-mutants
+          - effluvia-mutants
+          - suite-tests
+          - fixes-tests
       only:
         description: Only the parts whose name starts with this
         type: string
@@ -74,7 +77,4 @@ jobs:
         run: |
           only=()
           if [ -n "$ONLY" ]; then only=(--only "$ONLY"); fi
-          case "$JOB" in
-            anneal-mutants) node tools/anneal-mutants.js "${only[@]}" ;;
-            *) echo "::error::No such job."; exit 1 ;;
-          esac
+          node tools/jobs.js here "$JOB" "${only[@]}"
