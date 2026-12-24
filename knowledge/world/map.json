@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 334,
-  "total_kb": 2140.1,
+  "doc_count": 335,
+  "total_kb": 2151.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -629,6 +629,28 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/draw-in-front.md": {
+      "id": "knowledge/gameplay/diegetic-ui/draw-in-front.md",
+      "title": "Drawn in Front: What the Ring Needs From Heddle",
+      "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 9299,
+      "kb": 9.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
+        "suite/heddle/docs/scenes-props-and-drawings.md"
+      ],
+      "relates_to": [
+        "suite/helve/docs/fans.md",
+        "reference/research/2026-12-24-in-world-interfaces.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/diegetic-ui/fan.md": {
       "id": "knowledge/gameplay/diegetic-ui/fan.md",
       "title": "Helve's Fan and One-Player Surfaces",
@@ -636,8 +658,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7609,
-      "kb": 7.4,
+      "bytes": 7880,
+      "kb": 7.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -649,6 +671,7 @@
         "suite/trellis/docs/gameplay.md"
       ],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/draw-in-front.md",
         "knowledge/gameplay/diegetic-ui/garden-fan.md"
       ],
       "related_by": []
@@ -660,7 +683,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7336,
+      "bytes": 7364,
       "kb": 7.2,
       "depth": 2,
       "covers": [],
@@ -679,8 +702,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 2950,
-      "kb": 2.9,
+      "bytes": 3203,
+      "kb": 3.1,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -792,8 +815,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6343,
-      "kb": 6.2,
+      "bytes": 6497,
+      "kb": 6.3,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -846,9 +869,9 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7350,
-      "kb": 7.2,
+      "updated": "2026-12-24",
+      "bytes": 7553,
+      "kb": 7.4,
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -1081,8 +1104,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5930,
-      "kb": 5.8,
+      "bytes": 6034,
+      "kb": 5.9,
       "depth": 2,
       "covers": [
         "reference/research/2026-10-24-materials-draft.md"
@@ -1310,9 +1333,9 @@
       "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 8149,
-      "kb": 8,
+      "updated": "2026-12-24",
+      "bytes": 8384,
+      "kb": 8.2,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1334,7 +1357,7 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5202,
+      "bytes": 5211,
       "kb": 5.1,
       "depth": 2,
       "covers": [],
@@ -1355,12 +1378,12 @@
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
-      "summary": "Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and graph checks.",
+      "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards, checks.",
       "kind": "reference",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7113,
-      "kb": 6.9,
+      "updated": "2026-12-24",
+      "bytes": 8538,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "prototypes/professions/palette.js",
@@ -6201,6 +6224,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/draw-in-front.md",
         "suite/heddle/docs/scenes-picking-and-effects.md"
       ],
       "related_by": []
