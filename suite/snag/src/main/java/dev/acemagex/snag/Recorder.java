@@ -12,6 +12,7 @@ import dev.acemagex.snag.look.Beat;
 import dev.acemagex.snag.look.Look;
 import dev.acemagex.snag.look.Pauses;
 import dev.acemagex.snag.look.Sampler;
+import dev.acemagex.snag.look.Stops;
 import dev.acemagex.snag.look.Watcher;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -142,7 +143,7 @@ public final class Recorder {
 
             @Override
             public void done(final Sampler.Result result) {
-                counted = () -> done.accept(costs.table(result, place, System.currentTimeMillis()));
+                counted = () -> done.accept(costs.table(result, place, System.currentTimeMillis(), Stops.asker()));
             }
         });
     }
@@ -179,7 +180,7 @@ public final class Recorder {
                 final Beat.Late late = next.late;
                 final long wait = late.end() + PATIENCE - System.nanoTime();
                 if (wait > 0) TimeUnit.NANOSECONDS.sleep(wait);
-                final Hitch hitch = new Hitch(late, watcher.take(late), pauses.during(late.start(), late.end()), watcher.standstills(late.start(), late.end()));
+                final Hitch hitch = new Hitch(late, watcher.take(late), pauses.during(late.start(), late.end()), watcher.standstills(late.start(), late.end()), late.stops() > 0 ? Stops.asker() : null);
                 final Verdict verdict = judge.judge(hitch);
                 diary.add(next.clock, hitch, verdict);
                 listener.hitch(next.clock, hitch, verdict);

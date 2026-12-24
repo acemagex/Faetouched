@@ -15,8 +15,14 @@ public final class Beat {
     /** What stands still when this beat is late: the picture on the screen, or the world behind it. */
     public enum Kind { PICTURE, WORLD }
 
-    /** A beat that was late. {@code cpu} is how long the thread really ran in it. All times in nanoseconds. */
-    public record Late(Kind kind, long start, long length, long usual, long cpu, Around around) {
+    /**
+     * A beat that was late. All times in nanoseconds.
+     *
+     * @param cpu     how long the thread really ran in it
+     * @param stopped how long Java had stopped all threads in it, or -1 when Java doesn't tell
+     * @param stops   how many such stops there were
+     */
+    public record Late(Kind kind, long start, long length, long usual, long cpu, long stopped, long stops, Around around) {
 
         public long end() {
             return start + length;
@@ -24,6 +30,7 @@ public final class Beat {
     }
 
     static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();
+    static final Stops STOPS = Stops.open();
     private static final long MS = 1_000_000L;
 
     private final Kind kind;
@@ -41,6 +48,8 @@ public final class Beat {
     private volatile long count;
     private volatile long worked;
     private long cpu;
+    private long stopped;
+    private long stops;
 
     private Beat(final Kind kind, final long lateAfter, final double lateTimes, final long lookAfter, final double lookTimes, final double usual, final boolean learns, final Supplier<Around> around, final Consumer<Late> judge) {
         this.kind = kind;
@@ -70,16 +79,20 @@ public final class Beat {
         final long time = System.nanoTime();
         final long began = since;
         final long ran = THREADS.getCurrentThreadCpuTime();
+        final long stood = STOPS.time();
+        final long times = STOPS.count();
         if (thread != now) thread = now;
-        else if (began != 0) ended(began, time - began, ran - cpu);
+        else if (began != 0) ended(began, time - began, ran - cpu, stood - stopped, times - stops);
         cpu = ran;
+        stopped = stood;
+        stops = times;
         since = System.nanoTime() | 1; // 0 means resting
     }
 
-    private void ended(final long began, final long length, final long ran) {
+    private void ended(final long began, final long length, final long ran, final long stood, final long times) {
         count++;
         worked += length;
-        if (length > lateAfter()) judge.accept(new Late(kind, began, length, (long) usual, ran, around.get()));
+        if (length > lateAfter()) judge.accept(new Late(kind, began, length, (long) usual, ran, STOPS.known() ? stood : -1, times, around.get()));
         if (learns) usual += (Math.min(length, 2 * usual) - usual) / 64;
     }
 

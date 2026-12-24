@@ -23,8 +23,11 @@ public final class Sampler {
         void done(Result result);
     }
 
-    /** @param helpers processor time in nanoseconds of all other threads, by name without numbers */
-    public record Result(double seconds, Part picture, Part world, Map<String, Long> helpers) {
+    /**
+     * @param helpers processor time in nanoseconds of all other threads, by name without numbers
+     * @param stopped nanoseconds in which Java had stopped all threads, or -1 when it doesn't tell
+     */
+    public record Result(double seconds, Part picture, Part world, Map<String, Long> helpers, long stopped, long stops) {
     }
 
     private static final long EVERY = 8_000_000L;
@@ -35,6 +38,8 @@ public final class Sampler {
     private final Map<Long, Long> before;
     private final long[] counts;
     private final long began = System.nanoTime();
+    private final long stopped = Beat.STOPS.time();
+    private final long stops = Beat.STOPS.count();
     private final long until;
     private final Watcher watcher;
     private final Sink sink;
@@ -84,7 +89,7 @@ public final class Sampler {
             final long spent = time - before.getOrDefault(id, 0L);
             if (spent > 0 && !isBeat(id) && names.containsKey(id)) helpers.merge(names.get(id), spent, Long::sum);
         });
-        return new Result((now - began) / 1e9, new Part(picture.count() - counts[0], picture.worked() - counts[1]), new Part(world.count() - counts[2], world.worked() - counts[3]), helpers);
+        return new Result((now - began) / 1e9, new Part(picture.count() - counts[0], picture.worked() - counts[1]), new Part(world.count() - counts[2], world.worked() - counts[3]), helpers, Beat.STOPS.known() ? Beat.STOPS.time() - stopped : -1, Beat.STOPS.count() - stops);
     }
 
     private boolean isBeat(final long id) {

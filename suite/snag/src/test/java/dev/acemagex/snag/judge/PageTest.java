@@ -3,6 +3,7 @@ package dev.acemagex.snag.judge;
 import static dev.acemagex.snag.judge.Stacks.MS;
 import static dev.acemagex.snag.judge.Stacks.hitch;
 import static dev.acemagex.snag.judge.Stacks.looks;
+import static dev.acemagex.snag.judge.Stacks.stopped;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -60,23 +61,48 @@ class PageTest {
         frame.addAll(looks(10, Thread.State.RUNNABLE, Stacks.FRAME_LIMIT, null));
         final Costs costs = new Costs(judge);
         for (final Look look : frame) costs.add(Beat.Kind.PICTURE, look);
-        final Sampler.Result result = new Sampler.Result(1, new Sampler.Part(100, 1_000 * MS), new Sampler.Part(0, 0), Map.of("Worker-Main", 500 * MS, "idle", MS));
-        final Costs.Table table = costs.table(result, "my <base>", 75_600_000L);
+        final Sampler.Result result = new Sampler.Result(1, new Sampler.Part(100, 1_000 * MS), new Sampler.Part(0, 0), Map.of("Worker-Main", 500 * MS, "idle", MS), 15 * MS, 100);
+        final Costs.Table table = costs.table(result, "my <base>", 75_600_000L, "spark");
         assertEquals(9.0, table.frame(), 1e-9);
         assertEquals(List.of(new Costs.Row(null, 6.0, 0), new Costs.Row("journeymap", 3.0, 0)), table.rows().stream().map(r -> new Costs.Row(r.mod(), Math.round(r.frame() * 1e6) / 1e6, r.tick())).toList());
         assertEquals(List.of(new Costs.Helper("Worker-Main", 0.5)), table.helpers());
-        final Costs.Table older = costs.table(result, null, 75_500_000L);
+        final Costs.Table older = costs.table(result, null, 75_500_000L, null);
         final String text = page.write(diary, List.of(table, older), diary.started() + 60_000);
         assertTrue(text.contains("<h3>At 21:00:00, my &lt;base&gt;</h3>"), text);
         assertTrue(text.contains("<summary>At 20:58:20: 9.0 ms a frame, 0.00 ms a tick</summary>"), text);
         assertTrue(text.contains("<td>Minecraft itself</td><td class=\"n\">6.0</td><td class=\"n\">0</td>"), text);
         assertTrue(text.contains("Below 0.30 ms a frame"), text);
+        assertTrue(text.contains("Java stopped all parts of the game 100 times a second, together for 1.5% of the time; spark asks for most of these stops"), text);
     }
 
     @Test
     void whatHappenedToSnagItselfIsSaid() {
         diary.note(75_600_000L, "Snag was switched off.");
         assertTrue(page.write(diary, List.of(), diary.started() + 60_000).contains("At 21:00:00 Snag was switched off."));
+    }
+
+    /** Many small stops held up the world, while the picture was late because of the map: two hitches, whichever is judged first. */
+    @Test
+    void theWorldsStopCountsBesideAnotherCauseOfThePicture() {
+        final Hitch world = stopped(hitch(Beat.Kind.WORLD, 300, 20, looks(4, Thread.State.RUNNABLE, Stacks.CREATURES_MOVED, null), List.of(), List.of(), Around.NOTHING), 260, 20, "spark");
+        final Hitch picture = hitch(Beat.Kind.PICTURE, 200, 200, looks(20, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null), List.of(), List.of(), Around.NOTHING);
+        final Hitch same = stopped(hitch(Beat.Kind.PICTURE, 200, 20, looks(4, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null), List.of(), List.of(), Around.NOTHING), 180, 15, "spark");
+        add(75_600_000L, world);
+        add(75_600_000L, picture);
+        assertEquals(2, diary.entries().size());
+        add(75_600_000L, world);
+        assertEquals(2, diary.hitches(Beat.Kind.WORLD));
+        add(75_700_000L, same);
+        add(75_700_000L, world);
+        assertEquals(2, diary.hitches(Beat.Kind.WORLD));
+    }
+
+    @Test
+    void stopsOnTopOfAnotherCauseAreSaid() {
+        add(75_600_000L, stopped(hitch(Beat.Kind.PICTURE, 200, 200, looks(20, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null), List.of(), List.of(), Around.NOTHING), 70, 7, "spark"));
+        final String text = page.write(diary, List.of(), diary.started() + 60_000);
+        assertTrue(text.contains("In it Java stopped all parts of the game 7 times, together for 0.07 seconds."), text);
+        assertTrue(text.contains("For 35% of the time in these hitches"), text);
     }
 
     @Test

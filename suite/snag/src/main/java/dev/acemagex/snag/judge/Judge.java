@@ -20,7 +20,7 @@ import java.util.function.IntPredicate;
  *
  * <p>A look stands for the time until the next one, since the watcher looks less often the longer a hitch lasts. A mod is
  * named only when there are at least {@link #ENOUGH} looks, they stand for at least half of the time that was too much, and
- * at least {@link #MOST} of their time shows the same mod. Stops of the whole program are known without looks.
+ * at least {@link #MOST} of their time shows the same mod. Stops of the whole program are known without looks: Java counts them itself.
  */
 public final class Judge {
 
@@ -63,17 +63,26 @@ public final class Judge {
         final long end = hitch.late().end();
         final List<Look> looks = hitch.looks();
         final int n = looks.size();
-        final long cleared = Span.within(hitch.pauses(), start, end);
-        if (2 * cleared >= excess) return Verdict.plain(Why.MEMORY, 100, n);
         final List<Span> stops = new ArrayList<>(hitch.standstills());
         stops.addAll(hitch.pauses());
-        final long stopped = Span.within(stops, start, end);
-        if (2 * (stopped - cleared) >= excess) return Verdict.plain(Why.STANDSTILL, 100, n);
+        final boolean counted = hitch.late().stopped() >= 0;
+        final long stopped = counted ? hitch.late().stopped() : Span.within(stops, start, end);
+        final long clearings = hitch.pauses().stream().filter(p -> p.touches(start, end)).count();
+        final boolean others = !counted || hitch.late().stops() > clearings;
+        // Java's report leaves out how long it waited until all threads had halted. Without other stops, all of that belongs to the memory.
+        final long cleared = others ? Math.min(stopped, Span.within(hitch.pauses(), start, end)) : stopped;
+        if (2 * cleared >= excess) return Verdict.plain(Why.MEMORY, 100, n);
 
         final Sight[] sights = looks.stream().map(this::understand).toArray(Sight[]::new);
         final long[] worth = worth(looks, stops, end);
+        // A stop doesn't hold up a thread that waits for the card or for its time anyway, only its return from there: then the longest one counts.
+        final boolean waits = n >= ENOUGH && share(worth, i -> sights[i].why == Why.CARD || sights[i].why == Why.ON_PURPOSE) >= MOST;
+        final long held = waits ? stops.stream().mapToLong(s -> Math.min(s.to(), end) - Math.max(s.from(), start)).max().orElse(0) : stopped;
+        if (2 * held >= excess) {
+            return 2 * cleared >= stopped ? Verdict.plain(Why.MEMORY, 100, n) : new Verdict(Why.STANDSTILL, counted ? hitch.asker() : null, null, null, null, null, 100, n, List.of());
+        }
         final List<Verdict.Seen> seen = seen(sights, worth);
-        if (n < ENOUGH || 2 * Arrays.stream(worth).sum() < excess) return new Verdict(Why.UNKNOWN, null, null, null, null, null, 0, n, seen);
+        if (n < ENOUGH || 2 * (Arrays.stream(worth).sum() + (waits ? stopped : 0)) < excess) return new Verdict(Why.UNKNOWN, null, null, null, null, null, 0, n, seen);
         for (final Why why : List.of(Why.ON_PURPOSE, Why.CARD)) {
             final double share = share(worth, i -> sights[i].why == why);
             // The world's rest ends 50 ms after its tick began at the latest. In a late tick it is a thread that was not woken in time.

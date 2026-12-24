@@ -8,16 +8,22 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dev.acemagex.snag.judge.Costs;
 import dev.acemagex.snag.judge.Diary;
+import dev.acemagex.snag.judge.Hitch;
 import dev.acemagex.snag.judge.Names;
 import dev.acemagex.snag.judge.Page;
 import dev.acemagex.snag.judge.Verdict.Why;
 import dev.acemagex.snag.judge.Words;
 import dev.acemagex.snag.look.Around;
 import dev.acemagex.snag.look.Beat;
+import dev.acemagex.snag.look.Span;
+import dev.acemagex.snag.look.Stops;
 import java.lang.management.ManagementFactory;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.AfterEach;
@@ -53,12 +59,13 @@ class RecorderTest {
     };
 
     private final AtomicReference<Throwable> trouble = new AtomicReference<>();
+    private final List<Hitch> hitches = new CopyOnWriteArrayList<>();
     private Recorder recorder;
     private int slow;
 
     @BeforeEach
     void start() {
-        recorder = new Recorder(NAMES, () -> Around.NOTHING, () -> { }, (clock, hitch, verdict) -> { }, trouble::set);
+        recorder = new Recorder(NAMES, () -> Around.NOTHING, () -> { }, (clock, hitch, verdict) -> hitches.add(hitch), trouble::set);
         recorder.start();
     }
 
@@ -203,6 +210,53 @@ class RecorderTest {
         assertTrue(pile.add("d"));
         assertEquals(List.of("b", "d"), List.of(pile.next(), pile.next()));
         assertNull(pile.next());
+    }
+
+    /**
+     * Three threads that ask Java for all stacks without a break, as a profiler does more seldom. One other is slow to halt, as
+     * a thread without a processor is on a full computer, and all wait for it.
+     */
+    @Test
+    void stopsThatAProfilerAsksFor() throws InterruptedException {
+        assumeTrue(Stops.open().known(), "this Java keeps no count of its stops");
+        final AtomicBoolean ask = new AtomicBoolean();
+        final AtomicBoolean over = new AtomicBoolean();
+        final byte[] from = new byte[64 << 20];
+        final byte[] to = new byte[64 << 20];
+        aside("slow to halt", () -> {
+            while (!over.get()) {
+                if (ask.get()) System.arraycopy(from, 0, to, 0, from.length);
+                else LockSupport.parkNanos(1_000_000L);
+            }
+        });
+        for (int i = 0; i < 3; i++) aside("spark-java-sampler-0-" + i, () -> {
+            while (!over.get()) {
+                if (ask.get()) ManagementFactory.getThreadMXBean().dumpAllThreads(false, false);
+                else LockSupport.parkNanos(1_000_000L);
+            }
+        });
+        try {
+            final Diary.Entry entry = only(() -> {
+                ask.set(true);
+                work(300);
+                ask.set(false);
+            });
+            assertTrue(entry.stopped() > 0 && entry.stops() > 1, entry.toString());
+            final Hitch longest = hitches.stream().max(Comparator.comparingLong(h -> h.late().length())).orElseThrow();
+            final long noted = Span.within(longest.standstills(), longest.late().start(), longest.late().end());
+            assertTrue(2 * noted > entry.stopped() || entry.stopped() < 20_000_000L, noted + " of " + entry.stopped() + " ns noted by the watcher");
+            assumeTrue(2 * entry.stopped() >= entry.longest(), "too few stops to judge: " + entry);
+            assertEquals(Why.STANDSTILL, entry.verdict().why(), entry.toString());
+            assertEquals("spark", entry.verdict().mod());
+        } finally {
+            over.set(true);
+        }
+    }
+
+    private static void aside(final String name, final Runnable work) {
+        final Thread thread = new Thread(work, name);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @Test

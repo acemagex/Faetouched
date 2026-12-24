@@ -40,7 +40,8 @@ public final class Words {
         final Verdict v = entry.verdict();
         final String base = switch (v.why()) {
             case MEMORY -> "Java stopped everything to clear its memory";
-            case STANDSTILL -> "every part of the game stood still at once, and it was not Java clearing its memory; the cause is unknown";
+            case STANDSTILL -> v.mod() == null ? "every part of the game stood still at once, and it was not Java clearing its memory; the cause is unknown"
+                    : name(v.mod()) + " had all parts of the game stopped to look at one of them, and they waited until the last had come to a halt";
             case LOCK -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for something " + (v.holder() == null ? "another part of the game" : "\"" + v.holder() + "\"") + " held") + holder(v);
             case WAITING -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for another part of the game to finish");
             case CARD -> "the game waited for the graphics card; which mod gave it the work is unknown";
@@ -67,7 +68,8 @@ public final class Words {
         final Verdict v = entry.verdict();
         return switch (v.why()) {
             case MEMORY -> "Java's memory";
-            case STANDSTILL, UNKNOWN -> "Unknown";
+            case UNKNOWN -> "Unknown";
+            case STANDSTILL -> v.mod() == null ? "Unknown" : name(v.mod());
             case CARD -> "The graphics card";
             case STARVED -> held(entry.around()) ? "No free processor" : "Held up by Windows";
             case ON_PURPOSE -> "A frame limit";

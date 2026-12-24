@@ -6,7 +6,7 @@ import java.util.Objects;
 /**
  * What a hitch came from, as far as the evidence goes.
  *
- * @param mod     the mod's ID, or null: Minecraft itself for {@code WORKING}, {@code WAITING}, {@code LOCK} and {@code DISK}, nobody for the rest
+ * @param mod     the mod's ID, or null: Minecraft itself for {@code WORKING}, {@code WAITING}, {@code LOCK} and {@code DISK}, unknown for {@code STANDSTILL}, nobody for the rest
  * @param doing   plain words from {@link Known} for what it was doing, or null
  * @param place   plain words for where the game was, or null
  * @param holder  the thread that held the lock, or null
@@ -20,7 +20,7 @@ public record Verdict(Why why, String mod, String doing, String place, String ho
     public enum Why {
         /** Java stopped everything to clear its memory. */
         MEMORY,
-        /** All threads stood still, and it was not Java's clearing. */
+        /** Java stopped all threads at once, and not for its memory. The mod is the one that has it do so all the time. */
         STANDSTILL,
         /** The thread waited for a lock another thread held. */
         LOCK,

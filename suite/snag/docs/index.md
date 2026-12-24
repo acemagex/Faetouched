@@ -29,7 +29,7 @@ As a jar of its own it can be put in and taken out without touching anything els
 
 ## Packages
 
-- **`look/`:** the beat of a thread, the watcher that looks at it when it is late, Java's memory pauses, and the sampler behind the cost table. Plain Java, no Minecraft.
+- **`look/`:** the beat of a thread, the watcher that looks at it when it is late, Java's memory pauses and its count of stops, and the sampler behind the cost table. Plain Java, no Minecraft.
 - **`judge/`:** whose code a stack shows, the verdict, the words, the list of the session and the page. Plain Java too.
 - **`Recorder`:** both together. A test runs it on threads of its own.
 - **`client/`:** the only part that knows the game: four events, the names of the mods, the command and the files.

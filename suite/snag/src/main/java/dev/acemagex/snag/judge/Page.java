@@ -1,6 +1,7 @@
 package dev.acemagex.snag.judge;
 
 import dev.acemagex.snag.judge.Diary.Entry;
+import dev.acemagex.snag.judge.Verdict.Why;
 import dev.acemagex.snag.look.Beat;
 import dev.acemagex.snag.look.Look;
 import java.util.Comparator;
@@ -69,6 +70,9 @@ public final class Page {
         sums.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue().total)).forEach(e -> p.append("<tr><td>").append(safe(e.getKey())).append("</td><td class=\"n\">").append(e.getValue().times)
                 .append("</td><td class=\"n\">").append(Words.number(e.getValue().total)).append(" s</td><td class=\"n\">").append(Words.number(e.getValue().longest)).append(" s</td></tr>\n"));
         p.append("</table>\n");
+        final long all = entries.stream().mapToLong(Entry::total).sum();
+        final long stopped = entries.stream().mapToLong(Entry::stopped).sum();
+        if (stopped > 0 && 10 * stopped >= all) p.append("<p>For ").append(100 * stopped / all).append("% of the time in these hitches Java had stopped all parts of the game at once, to clear its memory or because a profiler asked. That comes on top of the causes above. On a full computer such a stop lasts long: all wait until the last part has got a processor and come to a halt.</p>\n");
     }
 
     private void hitch(final StringBuilder p, final Entry entry) {
@@ -81,6 +85,7 @@ public final class Page {
             if (look.holder() != null) stack(p, "\nWhat \"" + look.holder().thread() + "\", which held it up, was doing (" + (look.holder().state() == null ? "gone" : look.holder().state()) + ")", look.holder().stack());
             p.append("</pre></details>");
         }
+        if (v.why() != Why.MEMORY && 10 * entry.stopped() >= entry.total()) p.append("<p class=\"soft\">In it Java stopped all parts of the game ").append(times((int) entry.stops())).append(", together for ").append(Words.seconds(entry.stopped())).append(".</p>");
         p.append("</div>\n");
     }
 
@@ -117,7 +122,7 @@ public final class Page {
 
     private void table(final StringBuilder p, final Costs.Table t) {
         p.append("<h3>").append(title(t)).append("</h3>\n<p class=\"soft\">Taken over ").append(whole(t.seconds())).append(" seconds, ").append(t.looks())
-                .append(" looks. Without waits for a frame limit and the graphics card, a frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th></tr>\n");
+                .append(" looks. Without waits for a frame limit and the graphics card, a frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.").append(stops(t)).append("</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th></tr>\n");
         for (final Costs.Row row : t.rows()) {
             p.append("<tr><td>").append(safe(words.name(row.mod()))).append("</td><td class=\"n\">").append(cost(row.frame(), t.frameStep())).append("</td><td class=\"n\">").append(cost(row.tick(), t.tickStep())).append("</td></tr>\n");
         }
@@ -132,6 +137,11 @@ public final class Page {
         p.append("<h3>Work beside the game</h3>\n<p class=\"soft\">Threads that run next to the picture and the world. They cost frames only when the processors run out: this computer has ").append(t.processors()).append(".</p>\n<table><tr><th>Threads named</th><th class=\"n\">Processors used</th></tr>\n");
         for (final Costs.Helper helper : t.helpers()) p.append("<tr><td>").append(safe(helper.name())).append("</td><td class=\"n\">").append(String.format(Locale.ROOT, "%.2f", helper.processors())).append("</td></tr>\n");
         p.append("</table>\n");
+    }
+
+    private String stops(final Costs.Table t) {
+        if (t.stopped() < 0) return "";
+        return " Java stopped all parts of the game " + whole(t.stops()) + " times a second, together for " + whole(100 * t.stopped()) + "% of the time" + (t.asker() == null ? "" : "; " + safe(words.name(t.asker())) + " asks for most of these stops, to see what the game is doing") + ". That time is in all figures below, shared out evenly.";
     }
 
     private static void limits(final StringBuilder p, final Diary diary) {

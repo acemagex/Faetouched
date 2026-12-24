@@ -24,9 +24,12 @@ public final class Costs {
      * @param place     what the player called it, or null
      * @param at        clock time in milliseconds
      * @param frame     milliseconds a frame took, waits for a frame limit and the graphics card left out
+     * @param stopped   the share of the time in which Java had stopped all threads, or -1 when not known
+     * @param stops     how often in a second
+     * @param asker     the mod whose profiler asks for such stops all the time, or null
      * @param frameStep what one single look is worth, times three: below it a figure says nothing
      */
-    public record Table(String place, long at, double seconds, int looks, double frame, double tick, double frameStep, double tickStep, int processors, List<Row> rows, List<Helper> helpers) {
+    public record Table(String place, long at, double seconds, int looks, double frame, double tick, double frameStep, double tickStep, int processors, double stopped, double stops, String asker, List<Row> rows, List<Helper> helpers) {
     }
 
     /** The looks of one thread, counted by owner. Waits on purpose and for the card belong to nobody. */
@@ -54,8 +57,8 @@ public final class Costs {
         (kind == Beat.Kind.PICTURE ? picture : world).add(judge.understand(look));
     }
 
-    /** @param place a name to put on it, or null; @param at the same for the clock time */
-    public Table table(final Sampler.Result result, final String place, final long at) {
+    /** The last three only go on it: a name or null, the clock time, and the mod whose profiler runs, or null. */
+    public Table table(final Sampler.Result result, final String place, final long at, final String asker) {
         final Side picture = side(this.picture, result.picture());
         final Side world = side(this.world, result.world());
         final Map<String, double[]> rows = new HashMap<>();
@@ -66,7 +69,8 @@ public final class Costs {
         list.sort(Comparator.comparingDouble(r -> -(r.frame() + r.tick())));
         final List<Helper> helpers = result.helpers().entrySet().stream().map(e -> new Helper(e.getKey(), e.getValue() / (result.seconds() * 1e9)))
                 .filter(h -> h.processors() >= 0.02).sorted(Comparator.comparingDouble(h -> -h.processors())).limit(15).toList();
-        return new Table(place, at, result.seconds(), this.picture.all + this.world.all, picture.total, world.total, picture.step, world.step, Runtime.getRuntime().availableProcessors(), list, helpers);
+        return new Table(place, at, result.seconds(), this.picture.all + this.world.all, picture.total, world.total, picture.step, world.step, Runtime.getRuntime().availableProcessors(),
+                result.stopped() < 0 ? -1 : result.stopped() / (result.seconds() * 1e9), result.stops() / result.seconds(), asker, list, helpers);
     }
 
     private record Side(Map<String, Double> ms, double total, double step) {

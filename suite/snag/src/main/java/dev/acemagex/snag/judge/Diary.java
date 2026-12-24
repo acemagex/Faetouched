@@ -18,14 +18,16 @@ public final class Diary {
 
     /**
      * One hitch, or some with the same cause close together. {@code first} and {@code last} are clock times in
-     * milliseconds, the lengths nanoseconds. {@code example} is a look at the longest one, or null.
+     * milliseconds, the lengths nanoseconds. {@code example} is a look at the longest one, or null. {@code stopped} is the time in them in which Java
+     * had stopped all threads, {@code stops} times.
      */
-    public record Entry(Beat.Kind kind, long first, long last, int times, long shortest, long longest, long total, Verdict verdict, Around around, Look example) {
+    public record Entry(Beat.Kind kind, long first, long last, int times, long shortest, long longest, long total, Verdict verdict, Around around, Look example, long stopped, long stops) {
 
         private Entry with(final long at, final Hitch hitch, final Verdict its, final Look look) {
             final long length = hitch.late().length();
             final boolean worst = length > longest;
-            return new Entry(kind, first, at, times + 1, Math.min(shortest, length), Math.max(longest, length), total + length, worst ? its : verdict, around, worst ? look : example);
+            return new Entry(kind, first, at, times + 1, Math.min(shortest, length), Math.max(longest, length), total + length, worst ? its : verdict, around, worst ? look : example,
+                    stopped + Math.max(0, hitch.late().stopped()), stops + hitch.late().stops());
         }
     }
 
@@ -37,9 +39,11 @@ public final class Diary {
     private final List<Entry> entries = new ArrayList<>();
     private final List<Note> notes = new ArrayList<>();
     private Hitch lastPicture;
+    private Why lastWhy;
     /** A stop of the whole program that held up the world. It waits here for the picture's, which counts instead. */
     private Runnable waiting;
     private Hitch waits;
+    private Why waitsFor;
     private int count;
     private int whileLoading;
     private int onPurpose;
@@ -55,15 +59,17 @@ public final class Diary {
             whileLoading++;
             return;
         }
-        // A stop of the whole program holds up the picture and the world at once: one hitch, not two.
+        // A stop of the whole program holds up the picture and the world at once: one hitch, not two. When the picture had another cause, both count.
         if (hitch.late().kind() == Beat.Kind.PICTURE) {
             lastPicture = hitch;
-            if (waits != null && together(waits, hitch)) waiting = null;
+            lastWhy = verdict.why();
+            if (waits != null && waitsFor == lastWhy && together(waits, hitch)) waiting = null;
             settle();
         } else if (verdict.why() == Why.MEMORY || verdict.why() == Why.STANDSTILL) {
             settle();
-            if (lastPicture != null && together(lastPicture, hitch)) return;
+            if (lastPicture != null && lastWhy == verdict.why() && together(lastPicture, hitch)) return;
             waits = hitch;
+            waitsFor = verdict.why();
             waiting = () -> enter(at, hitch, verdict);
             return;
         }
@@ -96,12 +102,12 @@ public final class Diary {
             return;
         }
         final long length = hitch.late().length();
-        entries.add(new Entry(hitch.late().kind(), at, at, 1, length, length, length, verdict, hitch.late().around(), look));
+        entries.add(new Entry(hitch.late().kind(), at, at, 1, length, length, length, verdict, hitch.late().around(), look, Math.max(0, hitch.late().stopped()), hitch.late().stops()));
     }
 
     /** The middle one of the looks: the first and the last often show the way into and out of the hitch. */
     private static Look example(final Hitch hitch, final Verdict verdict) {
-        return hitch.looks().isEmpty() || verdict.why() == Why.MEMORY ? null : hitch.looks().get(hitch.looks().size() / 2);
+        return hitch.looks().isEmpty() || verdict.why() == Why.MEMORY || verdict.why() == Why.STANDSTILL ? null : hitch.looks().get(hitch.looks().size() / 2);
     }
 
     public synchronized void note(final long at, final String text) {

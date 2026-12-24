@@ -4,6 +4,7 @@ import static dev.acemagex.snag.judge.Stacks.MS;
 import static dev.acemagex.snag.judge.Stacks.frame;
 import static dev.acemagex.snag.judge.Stacks.hitch;
 import static dev.acemagex.snag.judge.Stacks.looks;
+import static dev.acemagex.snag.judge.Stacks.stopped;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -79,6 +80,37 @@ class JudgeTest {
         assertEquals(Why.STANDSTILL, judge.judge(hitch(Beat.Kind.PICTURE, 200, 20, looks(4, RUNS, Stacks.MAP_SAVED, null), List.of(), List.of(new Span(20 * MS, 180 * MS, "standstill")), Around.NOTHING)).why());
     }
 
+    /** What it looked like over new land on a full computer: 12 stops that spark's profiler asked for, each waiting for a thread without a processor. */
+    @Test
+    void stopsThatAProfilerAsksForAreItsOwn() {
+        final Hitch hitch = stopped(frame(200, looks(6, RUNS, Stacks.MAP_SAVED, null)), 120, 12, "spark");
+        assertEquals(Why.STANDSTILL, judge.judge(hitch).why());
+        assertEquals("At 21:00:00 the game stood still for 0.2 seconds: spark had all parts of the game stopped to look at one of them, and they waited until the last had come to a halt.", said(hitch));
+        assertNull(judge.judge(stopped(frame(200, looks(6, RUNS, Stacks.MAP_SAVED, null)), 120, 12, null)).mod());
+    }
+
+    @Test
+    void fewStopsLeaveTheRealCause() {
+        assertEquals("journeymap", judge.judge(stopped(frame(200, looks(20, RUNS, Stacks.MAP_SAVED, null)), 40, 12, "spark")).mod());
+    }
+
+    /** Java's report says 30 ms for the clearing. The other 80 it waited for a thread to halt, and nobody else had asked for a stop. */
+    @Test
+    void theWaitBeforeAClearingBelongsToIt() {
+        final Hitch hitch = hitch(Beat.Kind.PICTURE, 200, 20, looks(4, RUNS, Stacks.MAP_SAVED, null), List.of(new Span(100 * MS, 130 * MS, "G1 Evacuation Pause")), List.of(), Around.NOTHING);
+        assertEquals(Why.MEMORY, judge.judge(stopped(hitch, 110, 1, "spark")).why());
+        assertEquals("spark", judge.judge(stopped(hitch, 110, 9, "spark")).mod());
+    }
+
+    /** The drawing thread was inside the driver all the time, where a stop doesn't reach it. A long one at the end keeps it from coming back. */
+    @Test
+    void whileTheCardWorksOnlyALongStopMatters() {
+        final List<Span> many = new ArrayList<>();
+        for (int i = 0; i < 12; i++) many.add(new Span((30 + 14 * i) * MS, (40 + 14 * i) * MS, "stop"));
+        assertEquals(Why.CARD, judge.judge(stopped(hitch(Beat.Kind.PICTURE, 200, 20, looks(30, RUNS, Stacks.CARD, null), List.of(), many, Around.NOTHING), 120, 12, "spark")).why());
+        assertEquals(Why.STANDSTILL, judge.judge(stopped(hitch(Beat.Kind.PICTURE, 200, 20, looks(4, RUNS, Stacks.CARD, null), List.of(), List.of(new Span(75 * MS, 195 * MS, "stop")), Around.NOTHING), 120, 1, null)).why());
+    }
+
     @Test
     void anUnrelatedShortPauseIsNotTheCause() {
         assertEquals("journeymap", judge.judge(hitch(Beat.Kind.PICTURE, 200, 200, looks(30, RUNS, Stacks.MAP_SAVED, null), List.of(new Span(20 * MS, 40 * MS, "G1 Evacuation Pause")), List.of(), Around.NOTHING)).mod());
@@ -135,7 +167,7 @@ class JudgeTest {
         final List<Look> looks = new ArrayList<>();
         for (int i = 0; i < 60; i++) looks.add(new Look((20 + 5 * i) * MS, RUNS, Stacks.MAP_SAVED, null));
         for (int i = 0; i < 70; i++) looks.add(new Look((320 + 20 * i) * MS, RUNS, Stacks.WORLD_DRAWN, null));
-        final Verdict v = judge.judge(new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 1_720 * MS, 10 * MS, 1_720 * MS, Around.NOTHING), looks, List.of(), List.of()));
+        final Verdict v = judge.judge(new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 1_720 * MS, 10 * MS, 1_720 * MS, -1, 0, Around.NOTHING), looks, List.of(), List.of(), null));
         assertNull(v.mod());
         assertEquals("drawing the world", v.place());
         assertEquals(82, v.shows());
@@ -145,7 +177,7 @@ class JudgeTest {
     void timeNobodyLookedAtIsNotGuessed() {
         // three looks in a row, then nothing for more than a second
         final List<Look> looks = List.of(new Look(20 * MS, RUNS, Stacks.MAP_SAVED, null), new Look(25 * MS, RUNS, Stacks.MAP_SAVED, null), new Look(30 * MS, RUNS, Stacks.MAP_SAVED, null));
-        assertEquals(Why.UNKNOWN, judge.judge(new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 1_500 * MS, 10 * MS, 1_500 * MS, Around.NOTHING), looks, List.of(), List.of())).why());
+        assertEquals(Why.UNKNOWN, judge.judge(new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 1_500 * MS, 10 * MS, 1_500 * MS, -1, 0, Around.NOTHING), looks, List.of(), List.of(), null)).why());
     }
 
     @Test
@@ -205,7 +237,7 @@ class JudgeTest {
         // 300 ms, and all looks in the last 40 of them: what happened before is not known
         final List<Look> late = new ArrayList<>();
         for (int i = 0; i < 8; i++) late.add(new Look((260 + 5 * i) * MS, RUNS, Stacks.MAP_SAVED, null));
-        final Hitch hitch = new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 300 * MS, 10 * MS, 300 * MS, Around.NOTHING), late, List.of(), List.of());
+        final Hitch hitch = new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 300 * MS, 10 * MS, 300 * MS, -1, 0, Around.NOTHING), late, List.of(), List.of(), null);
         assertEquals(Why.UNKNOWN, judge.judge(hitch).why());
     }
 

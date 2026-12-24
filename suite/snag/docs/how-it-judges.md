@@ -25,16 +25,16 @@ Both run from start to start, so nothing between two of them is missed: KubeJS, 
 
 Long waits behind a loading screen and frames that a frame limit made long are only counted. While the world is paused, or runs at another speed than 20 ticks a second (`/tick rate`, `/tick sprint`), it isn't judged.
 
-Each hitch also leaves one line in `debug.log` (`HITCH PICTURE at <clock> for 312 ms: LOCK flywheel (97% of 41 looks)`), so that a script can lay it beside other recordings.
+Each hitch also leaves one line in `debug.log` (`HITCH PICTURE at <clock> for 312 ms: LOCK flywheel (97% of 41 looks) stopped 12 ms`), so that a script can lay it beside other recordings.
 
 ## What It Looks At
 
-While nothing is late, a frame costs two looks at the clock and one at the thread's processor time, and one thread wakes some fifty times a second. Once a frame or tick is old enough, that thread looks at it every 5 ms, and less and less often the longer it lasts (every 20 ms after 60 looks, every 100 ms after 200, once a second after 400). It looks at:
+While nothing is late, a frame costs two looks at the clock, one at the thread's processor time and three into memory, and one thread wakes some fifty times a second. Once a frame or tick is old enough, that thread looks at it every 5 ms, and less and less often the longer it lasts (every 20 ms after 60 looks, every 100 ms after 200, once a second after 400). It looks at:
 
 - **the late thread:** its stack and its state;
 - **the lock it waits for, if any:** who holds it, and what that thread is doing;
 - **Java's reports of memory pauses,** which come a moment later, so a hitch is judged one second after it. Their times count from a moment Java doesn't tell; Snag finds it from the report that came soonest after its pause. "G1 Concurrent GC" is among them: that name stands for two short stops, up to 60 ms in this pack;
-- **itself:** if the watcher too came back 40 ms late, everything stood still, not one thread.
+- **Java's own count of its stops:** now and then Java stops all threads of the game at once, for its memory or because a profiler asks. Snag's threads stand still then too, so no look can show it. Java writes the number and the length of these stops into a small file for tools like `jstat`, and Snag reads its own game's: the exact time in every frame and tick. Two numbers belong together there: `safepointSyncTime`, the wait until the last thread has halted, and `safepointTime`, what comes after. Where Java keeps no such file (`-XX:+PerfDisableSharedMem`), the watcher only notices when it came back 40 ms late itself.
 
 No thread of the game waits for one of Snag's, except in the moment you type `/snag`: what they hand over goes through queues without locks, and Snag's threads have no low priority. A low one that holds a lock for a moment is the very fault it finds in Flywheel.
 
@@ -44,8 +44,8 @@ Looking at one thread stops only that thread. Java's report with stacks for a lo
 
 A look stands for the time until the next one, but never for much more than was planned between the two. All shares below are shares of that time, not of the number of looks. In this order, and the first that fits counts:
 
-1. **Java's memory:** pauses cover at least half of the time that was too much.
-2. **Standstill:** everything stood still for that long, and it wasn't Java's memory. The cause stays unknown.
+1. **Java's memory:** pauses cover at least half of the time that was too much. When Java stopped the game for nothing else, the wait before the clearing counts as part of it.
+2. **Standstill:** stops of the whole game cover that much, and most of it wasn't for Java's memory. While spark's Java sampler runs, spark is named, since it asks for such stops all the time: of 953 seconds of stops recorded in this pack that weren't for the memory, all but 0.04 were of its kind. Otherwise the cause stays unknown. A thread that waits for the card or for a frame limit isn't held up by a stop, only kept from coming back, so for it the longest stop counts and not their sum.
 3. **Too little seen:** fewer than three looks, or looks that stand for less than half of the time that was too much. Unknown.
 4. **On purpose, or the graphics card:** at least 60% shows a frame limit, or a wait for the card. Which mod gave the card its work can't be seen.
 5. **No free processor:** at least 60% shows a thread with work to do, and it got less than 35% of a processor. Only from 80 ms on, since Windows counts that time in steps of 16 ms. A thread that waits is left out here, also when Java calls it running: the game's own wait gives its turn away again and again. With the whole computer busy the words are "got no free processor"; otherwise they say that Windows held it up and that the reason is unknown.
@@ -72,7 +72,7 @@ The game's own code that a mod replaced or changed inside a method can't be told
 
 ## What Each Mod Costs
 
-`/snag costs` looks at both threads about every 8 ms, at uneven steps, whether they are late or not. Each look is counted at once and forgotten, so the table fills no memory. The rows also go to `debug.log` (`COSTS ...`) for a script that compares many. The time the threads worked is shared out evenly over the looks. The page states with the table what it can't say:
+`/snag costs` looks at both threads about every 8 ms, at uneven steps, whether they are late or not. Each look is counted at once and forgotten, so the table fills no memory. The rows also go to `debug.log` (`COSTS ...`) for a script that compares many. The time the threads worked is shared out evenly over the looks. Stops of the whole game are in every figure, shared out evenly; above the table stands how many there were and how much of the time they took. The page states with the table what it can't say:
 
 - it holds only for those seconds and that place;
 - below three looks' worth of time a figure reads "very little";
@@ -84,9 +84,9 @@ Below it are the threads beside the game with the processors they used. They cos
 
 ## Tests
 
-- **`PageTest`, `CountingTest`:** the page, the table and the counting.
+- **`PageTest`, `CountingTest`:** the page, the table and the counting; that Snag's way of looking stops nobody while a profiler's does; and that the wait for the last thread counts.
 - **`JudgeTest`, `OwnersTest`:** verdicts and sentences from stacks recorded in this pack, and the cases in which nobody may be named.
-- **`RecorderTest`:** the whole recorder on real threads: planted work, a lock held by a helper, a wait, a memory pause, a smooth run in which it may find nothing, and a fault inside Snag, which has to be told and may not touch the game.
+- **`RecorderTest`:** the whole recorder on real threads: planted work, a lock held by a helper, a wait, a memory pause, stops asked for the way spark does, a smooth run in which it may find nothing, and a fault inside Snag, which has to be told and may not touch the game.
 
 ## When Snag Itself Breaks
 

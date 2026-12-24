@@ -157,9 +157,15 @@ final class Stacks {
         return hitch(Beat.Kind.PICTURE, ms, ms, looks, List.of(), List.of(), Around.NOTHING);
     }
 
+    /** The same with Java's own count of its stops, and the mod whose profiler runs, or null. */
+    static Hitch stopped(final Hitch hitch, final long ms, final long stops, final String asker) {
+        final Beat.Late late = hitch.late();
+        return new Hitch(new Beat.Late(late.kind(), late.start(), late.length(), late.usual(), late.cpu(), ms * MS, stops, late.around()), hitch.looks(), hitch.pauses(), hitch.standstills(), asker);
+    }
+
     static Hitch hitch(final Beat.Kind kind, final long ms, final long cpu, final List<Look> looks, final List<Span> pauses, final List<Span> standstills, final Around around) {
         final List<Look> placed = new ArrayList<>();
         for (int i = 0; i < looks.size(); i++) placed.add(new Look((25 + (ms - 25) * i / looks.size()) * MS, looks.get(i).state(), looks.get(i).stack(), looks.get(i).holder()));
-        return new Hitch(new Beat.Late(kind, 0, ms * MS, 10 * MS, cpu * MS, around), placed, pauses, standstills);
+        return new Hitch(new Beat.Late(kind, 0, ms * MS, 10 * MS, cpu * MS, -1, 0, around), placed, pauses, standstills, null);
     }
 }

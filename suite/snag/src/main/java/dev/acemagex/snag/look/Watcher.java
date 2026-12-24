@@ -27,7 +27,9 @@ public final class Watcher {
     private static final int RARELY = 400;
     private static final int MOST = 1_000;
     private static final long LONGEST_SLEEP = 50_000_000L;
-    /** The watcher asked for a few milliseconds and got this much more: then all threads stood still, not only one. */
+    /** Stops shorter than this don't matter to anybody, and there can be a hundred of them in a second. */
+    private static final long WORTH_NOTING = 500_000L;
+    /** Where Java doesn't count its stops: the watcher asked for a few milliseconds and got this much more. Then all threads stood still, not only one. */
     private static final long OVERSLEPT = 40_000_000L;
     private static final long KEEP = 5_000_000_000L;
 
@@ -46,6 +48,7 @@ public final class Watcher {
     private volatile LongUnaryOperator beside;
     private Thread thread;
     private long tidied;
+    private long stood;
 
     public Watcher(final List<Beat> beats, final Consumer<Throwable> trouble) {
         this.beats = List.copyOf(beats);
@@ -85,10 +88,15 @@ public final class Watcher {
     private void run() {
         long slept = System.nanoTime();
         long wanted = 0;
+        stood = Beat.STOPS.time();
         while (!stopped) {
             try {
                 final long now = System.nanoTime();
-                if (now - slept - wanted > OVERSLEPT) {
+                if (Beat.STOPS.known()) {
+                    final long all = Beat.STOPS.time();
+                    if (all - stood > WORTH_NOTING) standstills.add(new Span(now - (all - stood), now, "stop"));
+                    stood = all;
+                } else if (now - slept - wanted > OVERSLEPT) {
                     standstills.add(new Span(slept, now, "standstill"));
                 }
                 long next = LONGEST_SLEEP;
@@ -145,14 +153,17 @@ public final class Watcher {
     }
 
     private static Thread find(final long id) {
+        for (final Thread thread : all()) if (thread != null && thread.threadId() == id) return thread;
+        return null;
+    }
+
+    /** All threads that run now, and nulls. Unlike a question for their stacks, this stops nobody. */
+    static Thread[] all() {
         ThreadGroup root = Thread.currentThread().getThreadGroup();
         while (root.getParent() != null) root = root.getParent();
         final Thread[] all = new Thread[root.activeCount() + 64];
-        final int n = root.enumerate(all);
-        for (int i = 0; i < n; i++) {
-            if (all[i].threadId() == id) return all[i];
-        }
-        return null;
+        root.enumerate(all);
+        return all;
     }
 
     /** Most beats that were looked at end in time and never become a hitch: their looks go. */

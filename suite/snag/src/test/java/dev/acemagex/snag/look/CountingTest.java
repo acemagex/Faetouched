@@ -2,12 +2,74 @@ package dev.acemagex.snag.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.Test;
 
 class CountingTest {
+
+    /** Snag's own way of looking may never be the thing it warns of. Java itself makes a stop of its own now and then. */
+    @Test
+    void lookingAtOneThreadStopsNobodyElse() {
+        final Stops stops = Stops.open();
+        assumeTrue(stops.known(), "this Java keeps no count of its stops");
+        final long me = Thread.currentThread().threadId();
+        final long before = stops.count();
+        for (int i = 0; i < 300; i++) Watcher.look(Watcher.all()[0], 0);
+        final long looking = stops.count() - before;
+        final long stood = stops.time();
+        final long began = System.nanoTime();
+        for (int i = 0; i < 300; i++) Beat.THREADS.getThreadInfo(new long[] {me}, 10);
+        final long asking = stops.count() - before - looking;
+        assertTrue(looking < 30, looking + " stops in 300 looks");
+        assertTrue(asking >= 300, asking + " stops for 300 questions of a profiler");
+        final long took = stops.time() - stood;
+        assertTrue(took > 0 && took <= System.nanoTime() - began, took + " ns in stops"); // so the unit is right, and nothing is counted twice
+    }
+
+    @Test
+    void whoAsksForStopsIsKnownByItsThread() throws InterruptedException {
+        assertNull(Stops.asker());
+        final Thread sampler = new Thread(() -> LockSupport.park(), "spark-java-sampler-0-1");
+        sampler.setDaemon(true);
+        sampler.start();
+        assertEquals("spark", Stops.asker());
+        LockSupport.unpark(sampler);
+        sampler.join();
+        assertNull(Stops.asker());
+    }
+
+    /** Copying a big piece of memory can't be interrupted, so everybody waits for it. On a full computer a thread without a processor does the same. */
+    @Test
+    void theWaitForTheLastThreadCounts() throws InterruptedException {
+        final Stops stops = Stops.open();
+        assumeTrue(stops.known(), "this Java keeps no count of its stops");
+        final AtomicBoolean over = new AtomicBoolean();
+        final byte[] from = new byte[32 << 20];
+        final byte[] to = new byte[32 << 20];
+        final Thread slow = new Thread(() -> {
+            while (!over.get()) System.arraycopy(from, 0, to, 0, from.length);
+        }, "slow to halt");
+        slow.setDaemon(true);
+        slow.start();
+        Thread.sleep(100);
+        final long[] me = {Thread.currentThread().threadId()};
+        final long stood = stops.time();
+        long asked = 0;
+        for (int i = 0; i < 40; i++) {
+            final long began = System.nanoTime();
+            Beat.THREADS.getThreadInfo(me, 10);
+            asked += System.nanoTime() - began;
+        }
+        over.set(true);
+        final long took = stops.time() - stood;
+        assertTrue(2 * took > asked, took + " of " + asked + " ns");
+    }
 
     private static final long MS = 1_000_000L;
 

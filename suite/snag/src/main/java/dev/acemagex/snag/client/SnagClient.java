@@ -82,7 +82,7 @@ public final class SnagClient {
 
     /** One line for each hitch in debug.log, also for those the page only counts. A script can lay it beside other recordings. */
     private static void note(final long clock, final Hitch hitch, final Verdict v) {
-        LOG.debug("HITCH {} at {} for {} ms: {} {} ({}% of {} looks){}", hitch.late().kind(), clock, hitch.late().length() / 1_000_000L, v.why(), v.mod() == null ? "-" : v.mod(), v.shows(), v.looks(), hitch.late().around().loading() ? " loading" : "");
+        LOG.debug("HITCH {} at {} for {} ms: {} {} ({}% of {} looks){} stopped {} ms", hitch.late().kind(), clock, hitch.late().length() / 1_000_000L, v.why(), v.mod() == null ? "-" : v.mod(), v.shows(), v.looks(), hitch.late().around().loading() ? " loading" : "", hitch.late().stopped() < 0 ? -1 : hitch.late().stopped() / 1_000_000L);
     }
 
     /** While the game is paused the world doesn't move, and nobody is waiting for it. */
