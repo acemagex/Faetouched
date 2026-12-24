@@ -33,7 +33,7 @@ Jade shows the collector's tank by itself. A cloud has no shape, so it is never 
 
 Every page is made from the [data files](data-formats.md), so a changed file changes its page and a new one needs no work.
 
-- **A reaction** has a page in its own category: the gas, the neighbours it may meet, and what it makes, in the amounts of one firing (a layer is 125 mB). The lines below say the rest: chance, place, weather, blasts, how little gas is enough, and what happens to the neighbour. A neighbour with no item, such as fire, is only in the lines. A slot that turns through gases and blocks shows no amount, so the line has it.
+- **A reaction** has a page in its own category: the gas, the neighbours it may meet, and what it makes, in the amounts of one firing (a layer is 125 mB). The lines below say the rest: chance, place, weather, light, blasts, how little of each gas is enough, and what happens to the neighbour. A neighbour with no item, such as fire, is only in the lines. A slot that turns through gases and blocks shows no amount, so the line has it.
 - **A gas** has an information page: how it moves, what it settles into, what it does to who stands in it, and the masks, detectors, sensors and collector blocks that know it.
 
 `guide/` decides what a page says, on ids alone, so a plain test makes every page for the pack's files. `compat/emi/client/` puts it in slots. A reaction is no step of EMI's recipe tree.
