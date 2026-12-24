@@ -59,6 +59,10 @@ All worlds share 64 updates and 192 pressure visits a tick. Worlds take turns at
 
 **A huge idle cloud can use up the updates.** Random ticks wake each cell now and then. In a wide flat layer each such cell needs a full pressure search, only 4 of which fit in a tick, and every retry costs an update. In a stub world the script engine used 2.6 updates a tick for 3,600 idle cells, and all 64 for 8,100: then all gas everywhere slows down. This engine has the same limits, so expect the same. It stays for parity; the cure is a change to make after the switch.
 
+## Closed Cells
+
+A move writes its target before its source, and each write may tell the blocks beside it. If one of them then took gas from the source, that gas would be there twice, and what it put in there would be lost. So an update **claims** the cells it has read and has yet to write: `add` and `take` find them closed until the last write. All other cells are open, the new cloud among them. A change that has an update write one more cell after another must claim it too (`GasLevel.claim`), or read it again.
+
 ## Waking
 
 A cell already waiting keeps its place, even if it is woken for an earlier time. After a move the engine wakes the cells whose next move could differ, except by a pressure search: that sees up to 48 cells, waking at most 4 along a side. A cell that only pressure could free may sleep until a random tick. **A change that lets any other move see further must also let waking reach that far,** or clouds stall.

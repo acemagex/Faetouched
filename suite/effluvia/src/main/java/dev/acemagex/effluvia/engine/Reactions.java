@@ -192,6 +192,8 @@ final class Reactions {
             ignitions++;
         }
         final Reaction def = r.def();
+        // The reacting cell is written first, its partner later.
+        level.claim(s.partner);
         final int had = CellAccess.gas(r.gas(), s.layers);
         final int taken = r.taken(s.layers);
         final int left = s.layers - taken;
@@ -227,6 +229,7 @@ final class Reactions {
         }
 
         boolean partnerChanged = changesPartner || atPartner;
+        level.letGo();
         if (s.partnerCell >= 0 && def.consumeOther() > 0) {
             final int layers = CellAccess.layersOf(s.partnerCell);
             partnerChanged |= level.write(s.partner, CellAccess.gasOf(s.partnerCell), Math.max(0, layers - def.consumeOther()), s.partnerCell);
