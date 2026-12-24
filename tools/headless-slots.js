@@ -1219,6 +1219,7 @@ function* borrowSteps(opts, want, deps, id, by) {
   let full = null;
   const listed = steadyList(deps.processes || listProcesses, log, waitMs > 0);
   for (;;) {
+    let from = now();
     const stop = minds && gameLook(scratch, { ...deps, small: isSmall(want, reserveGb) });
     const still = stop || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && orLook(() => plainly() || full.away && awayNow() && !names.some((n) => (readLock(lockFile(scratch, n)) || {})[by] === id));
     const listedAt = Date.now();
@@ -1272,6 +1273,11 @@ function* borrowSteps(opts, want, deps, id, by) {
       };
       return { slot: got.lock.slot, server: slotServer(scratch, got.lock.slot), lockFile: file, lock: got.lock, update, release };
     }
+    if (got.game) { // the look itself too: on a busy computer it takes seconds
+      const at = now();
+      stood += at - from;
+      from = at;
+    }
     if (now() - started - stood >= waitMs) {
       const why = `no ${want.kind} slot inside ${its}: ${got.why}`;
       if (waitMs <= 0) throw Object.assign(new Error(why), { slotBusy: true });
@@ -1281,7 +1287,6 @@ function* borrowSteps(opts, want, deps, id, by) {
       log(`waiting for a ${want.kind} slot inside ${its}: ${got.why}`);
       said = got.why;
     }
-    const from = now();
     yield deps.pollMs || POLL_MS;
     if (got.game) stood += now() - from;
   }
