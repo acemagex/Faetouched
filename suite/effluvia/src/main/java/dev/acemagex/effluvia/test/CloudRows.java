@@ -39,7 +39,7 @@ final class CloudRows {
         return new WorldCells(level, List.of(TestClouds.RISING.get(), TestClouds.SINKING.get()), s -> s.is(Blocks.OAK_LEAVES), gas -> Blocks.WATER.defaultBlockState());
     }
 
-    private static void clear(final ServerLevel level) {
+    static void clear(final ServerLevel level) {
         for (final BlockPos p : BlockPos.betweenClosed(SPOT.offset(-4, -4, -4), SPOT.offset(4, 4, 4))) {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
         }
