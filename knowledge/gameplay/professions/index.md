@@ -25,6 +25,8 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
 | [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, worked through for the first carving, the first blade and the first garden |
 
+Research behind them, no decisions: [what makes hand crafting satisfying, and when it turns tedious](../../../reference/research/2026-12-24-hand-crafting.md), with one proposed change for each craft.
+
 ## Settled Direction
 
 - **Incremental build (author call, 2026-11-21):** The 1,460-quest mega-plan of 2026-11-17..21 was set aside as too large to build wholesale. Professions are built incrementally quest by quest from curated reusable parts (the archived visualizer catalogue branch `#28` preserves 610 entry descriptions in `catalogue-descriptions.json` as reference for the upcoming visualizer rework).
