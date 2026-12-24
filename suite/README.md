@@ -38,6 +38,7 @@ node tools/suite.js check --no-build  # The same rules on the jars already built
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
+node tools/suite.js world-rows [--mod <id>]                       # Build and run a mod's server rows on a bare server
 node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Verify Rule 8 world-fault rows catch injected faults
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
