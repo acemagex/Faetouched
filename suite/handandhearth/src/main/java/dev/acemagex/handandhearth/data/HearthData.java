@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Predicate;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -65,7 +65,8 @@ public final class HearthData {
     }
 
     public static void onReload(final AddReloadListenerEvent e) {
-        e.addListener(new Loader(e.getRegistryAccess()));
+        // the lookup the game reads its recipes with: at a server's first start no tag is filled yet, and only this one takes its name
+        e.addListener(new Loader(e.getServerResources().getRegistryLookup()));
     }
 
     /** The definitions on this level's side: the server's own, or what the client was sent (none before it arrives). */
@@ -86,9 +87,9 @@ public final class HearthData {
     }
 
     private static final class Loader extends SimplePreparableReloadListener<Files> {
-        private final RegistryAccess registries;
+        private final HolderLookup.Provider registries;
 
-        Loader(final RegistryAccess registries) {
+        Loader(final HolderLookup.Provider registries) {
             this.registries = registries;
         }
 

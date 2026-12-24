@@ -3,6 +3,13 @@
   "clock": "day",
   "readings": {
     "sky": { "is": { "type": "light", "kind": "sky" } },
-    "sun": { "is": { "type": "light", "kind": "sky" }, "only": "day" }
+    "sun": { "is": { "type": "light", "kind": "sky" }, "only": "day" },
+    "wet": {
+      "is": {
+        "type": "if",
+        "condition": { "type": "predicate", "predicate": { "condition": "minecraft:location_check", "predicate": { "fluid": { "fluids": "#minecraft:water" } } } },
+        "then": 1
+      }
+    }
   }
 }
