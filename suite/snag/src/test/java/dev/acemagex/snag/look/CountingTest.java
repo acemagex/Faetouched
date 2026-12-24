@@ -41,8 +41,29 @@ class CountingTest {
 
     @Test
     void whichCollectorsStopEverything() {
-        for (final String name : List.of("G1 Young Generation", "G1 Old Generation", "ZGC Minor Pauses", "ZGC Major Pauses", "PS MarkSweep")) assertTrue(Pauses.stopsEverything(name), name);
-        for (final String name : List.of("G1 Concurrent GC", "ZGC Minor Cycles", "ZGC Major Cycles")) assertFalse(Pauses.stopsEverything(name), name);
+        for (final String name : List.of("G1 Young Generation", "G1 Old Generation", "G1 Concurrent GC", "ZGC Minor Pauses", "ZGC Major Pauses", "PS MarkSweep")) assertTrue(Pauses.stopsEverything(name), name);
+        for (final String name : List.of("ZGC Minor Cycles", "ZGC Major Cycles", "Shenandoah Cycles")) assertFalse(Pauses.stopsEverything(name), name);
+    }
+
+    /** Java's reports count from a moment it doesn't tell. The report that came soonest after its pause shows it. */
+    @Test
+    void thePausesClockIsFoundFromTheReports() {
+        final Pauses pauses = new Pauses();
+        final long began = -5_000 * MS; // on nanoTime's clock
+        pauses.heard(began + 1_100 * MS, 1_000, 1_020, "a"); // came 80 ms late
+        assertEquals(began + 1_080 * MS, pauses.during(began, began + 9_000 * MS).getFirst().from());
+        pauses.heard(began + 2_051 * MS, 2_000, 2_050, "b"); // came 1 ms late, so both are known to 1 ms now
+        assertEquals(List.of(began + 1_001 * MS, began + 2_001 * MS), pauses.during(began, began + 9_000 * MS).stream().map(Span::from).toList());
+        assertEquals(1, pauses.during(began + 2_010 * MS, began + 2_020 * MS).size());
+        assertEquals(0, pauses.during(began + 1_100 * MS, began + 1_900 * MS).size());
+    }
+
+    @Test
+    void aLongHitchIsStillLookedAt() {
+        long time = 0;
+        int looks = 0;
+        while (time < 60_000 * MS) time += Watcher.step(looks++);
+        assertTrue(looks > 400 && looks < 500, looks + " looks in a minute");
     }
 
     @Test

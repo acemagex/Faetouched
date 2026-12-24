@@ -70,7 +70,7 @@ public final class SnagClient {
         bus.addListener(EntityJoinLevelEvent.class, this::joined);
         bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             dimension = null;
-            pages.write();
+            pageWanted = true; // the clerk writes it: here it would hold up the picture
         });
         bus.addListener(GameShuttingDownEvent.class, e -> {
             recorder.stop();
@@ -82,7 +82,7 @@ public final class SnagClient {
 
     /** One line for each hitch in debug.log, also for those the page only counts. A script can lay it beside other recordings. */
     private static void note(final long clock, final Hitch hitch, final Verdict v) {
-        LOG.debug("HITCH {} at {} for {} ms: {} {} ({} of {} looks){}", hitch.late().kind(), clock, hitch.late().length() / 1_000_000L, v.why(), v.mod() == null ? "-" : v.mod(), v.shows(), v.looks(), hitch.late().around().loading() ? " loading" : "");
+        LOG.debug("HITCH {} at {} for {} ms: {} {} ({}% of {} looks){}", hitch.late().kind(), clock, hitch.late().length() / 1_000_000L, v.why(), v.mod() == null ? "-" : v.mod(), v.shows(), v.looks(), hitch.late().around().loading() ? " loading" : "");
     }
 
     /** While the game is paused the world doesn't move, and nobody is waiting for it. */
@@ -114,7 +114,8 @@ public final class SnagClient {
         final Minecraft game = Minecraft.getInstance();
         final Screen screen = game.screen;
         final boolean loading = game.level == null || game.player == null || game.getOverlay() != null || screen instanceof LevelLoadingScreen || screen instanceof ReceivingLevelScreen || screen instanceof ProgressScreen;
-        final String into = dimension != null && System.nanoTime() - arrived < JUST_ARRIVED ? called(dimension) : null;
+        final String here = dimension; // the world's thread asks too, while the picture's may just be leaving
+        final String into = here != null && System.nanoTime() - arrived < JUST_ARRIVED ? called(here) : null;
         return new Around(loading, into, screen != null, newLand.count(), land.count(), busy);
     }
 
@@ -123,13 +124,15 @@ public final class SnagClient {
         return id.equals("minecraft:overworld") ? "the overworld" : id.substring(id.indexOf(':') + 1).replace('_', ' ');
     }
 
+    private volatile boolean pageWanted;
     private long written = System.currentTimeMillis();
     private int known;
 
     private void everySecond() {
         if (computer != null) busy = computer.getCpuLoad();
-        final int now = recorder.diary().entries().size();
-        if (now == known || System.currentTimeMillis() - written < PAGE_EVERY) return;
+        final int now = recorder.diary().count();
+        if (!pageWanted && (now == known || System.currentTimeMillis() - written < PAGE_EVERY)) return;
+        pageWanted = false;
         known = now;
         written = System.currentTimeMillis();
         pages.write();

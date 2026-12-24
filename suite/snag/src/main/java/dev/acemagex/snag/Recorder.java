@@ -9,6 +9,7 @@ import dev.acemagex.snag.judge.Names;
 import dev.acemagex.snag.judge.Verdict;
 import dev.acemagex.snag.look.Around;
 import dev.acemagex.snag.look.Beat;
+import dev.acemagex.snag.look.Look;
 import dev.acemagex.snag.look.Pauses;
 import dev.acemagex.snag.look.Sampler;
 import dev.acemagex.snag.look.Watcher;
@@ -46,15 +47,20 @@ public final class Recorder {
     private final Runnable everySecond;
     private final Listener listener;
     private final Consumer<Throwable> trouble;
+    /** Looks for the table of costs. The clerk counts them; when it falls behind, some are lost, which only makes the table coarser. */
+    private final BlockingQueue<Runnable> counting = new LinkedBlockingQueue<>(5_000);
+    private volatile Runnable counted;
+    private volatile String broken;
     private Thread clerk;
     private volatile boolean stopped;
     private volatile boolean resting;
 
     /** @param everySecond small work of the owner's that may not run on a game thread */
-    public Recorder(final Names names, final Supplier<Around> around, final Runnable everySecond, final Listener listener, final Consumer<Throwable> trouble) {
+    public Recorder(final Names names, final Supplier<Around> asked, final Runnable everySecond, final Listener listener, final Consumer<Throwable> trouble) {
+        final Supplier<Around> around = () -> around(asked);
         picture = Beat.picture(around, this::late);
         world = Beat.world(around, this::late);
-        watcher = new Watcher(List.of(picture, world), trouble);
+        watcher = new Watcher(List.of(picture, world), this::broke);
         judge = new Judge(names, Known.read());
         this.everySecond = everySecond;
         this.listener = listener;
@@ -74,11 +80,34 @@ public final class Recorder {
         stopped = true;
         pauses.stop();
         watcher.stop();
-        if (clerk != null) clerk.interrupt();
+        // The clerk sees the mark within a second. It may be writing the page, which an interruption would break off.
+    }
+
+    /** This runs on the game's own threads: whatever goes wrong while asking, the game goes on. */
+    private static Around around(final Supplier<Around> asked) {
+        try {
+            return asked.get();
+        } catch (final RuntimeException e) {
+            return Around.NOTHING;
+        }
+    }
+
+    private void broke(final Throwable e) {
+        if (broken != null) return;
+        broken = e.toString();
+        diary.note(System.currentTimeMillis(), "Snag broke and stopped looking for hitches. Nothing after that is listed. The game's log says more: " + broken);
+        trouble.accept(e);
+        stop();
+    }
+
+    /** Why it stopped looking by itself, or null while it works. */
+    public String broken() {
+        return broken;
     }
 
     /** Resting, it notes the time of each beat and does nothing more. */
     public void rest(final boolean rest) {
+        if (rest != resting) diary.note(System.currentTimeMillis(), rest ? "Snag was switched off." : "Snag was switched on again.");
         resting = rest;
         watcher.rest(rest);
     }
@@ -99,13 +128,34 @@ public final class Recorder {
         return diary;
     }
 
-    public void costs(final int seconds, final Consumer<Costs.Table> done) {
-        Sampler.start(watcher, picture, world, seconds * 1_000_000_000L, result -> done.accept(Costs.table(result, System.currentTimeMillis(), judge)));
+    /** Hands over the table on the clerk's thread. Answers false when it is already looking for another one. */
+    public boolean costs(final int seconds, final Consumer<Costs.Table> done) {
+        if (counted != null) return false;
+        final Costs costs = new Costs(judge);
+        return Sampler.start(watcher, picture, world, seconds * 1_000_000_000L, new Sampler.Sink() {
+            @Override
+            public void look(final Beat.Kind kind, final Look look) {
+                counting.offer(() -> costs.add(kind, look));
+            }
+
+            @Override
+            public void done(final Sampler.Result result) {
+                counted = () -> done.accept(costs.table(result, System.currentTimeMillis()));
+            }
+        });
+    }
+
+    private void count() {
+        final Runnable last = counted; // read first: everything it counts is in the queue by now
+        for (Runnable next = counting.poll(); next != null; next = counting.poll()) next.run();
+        if (last == null) return;
+        counted = null;
+        last.run();
     }
 
     /** On the late thread itself, so it only puts the case on the pile. */
     private void late(final Beat.Late late) {
-        if (resting) return;
+        if (resting || stopped) return;
         watcher.await(late);
         if (!cases.offer(new Case(System.currentTimeMillis() - late.length() / 1_000_000L, late))) watcher.take(late);
     }
@@ -114,6 +164,7 @@ public final class Recorder {
         while (!stopped) {
             try {
                 everySecond.run();
+                count();
                 final Case next = cases.poll(1, TimeUnit.SECONDS);
                 if (next == null) continue;
                 final Beat.Late late = next.late;
@@ -124,11 +175,15 @@ public final class Recorder {
                 diary.add(next.clock, hitch, verdict);
                 listener.hitch(next.clock, hitch, verdict);
             } catch (final InterruptedException e) {
-                // stop() has set the mark
-            } catch (final RuntimeException | LinkageError e) {
-                stop();
-                trouble.accept(e);
+                // nobody interrupts it; the loop asks for the mark anyway
+            } catch (final Throwable e) { // out of memory above all: whoever asks has to hear that nothing is judged any more
+                broke(e);
             }
+        }
+        try {
+            everySecond.run(); // the last word on the page, above all when it broke
+        } catch (final RuntimeException e) {
+            trouble.accept(e);
         }
     }
 }

@@ -41,6 +41,22 @@ class OwnersTest {
     }
 
     @Test
+    void aWrapperThatPassesOnThroughItsOwnLinesIsNotEither() {
+        // what a wrapper calls on with may run in its lambda and in a class of its own first
+        assertNull(owner("minecraft/net.minecraft.world.level.chunk.PalettedContainer.get", "minecraft/net.minecraft.world.level.chunk.LevelChunkSection.mixinextras$bridge$getBlockState$5", "gases/gases.Guard.call",
+                "minecraft/net.minecraft.world.level.chunk.LevelChunkSection.md9a64f4$gases$lambda$guard$0", "minecraft/net.minecraft.world.level.chunk.LevelChunkSection.wrapOperation$abc000$gases$guard", "minecraft/net.minecraft.world.level.Level.getBlockState"));
+        // a mod below the wrapper is still found
+        assertEquals("journeymap", owner("minecraft/net.minecraft.world.level.chunk.PalettedContainer.get", "minecraft/net.minecraft.world.level.chunk.LevelChunkSection.mixinextras$bridge$getBlockState$5",
+                "minecraft/net.minecraft.world.level.chunk.LevelChunkSection.wrapOperation$abc000$gases$guard", "minecraft/net.minecraft.world.level.Level.getBlockState", "journeymap/journeymap.client.Mapper.map"));
+    }
+
+    @Test
+    void aMethodWithTheModsIdInFrontIsTheMods() {
+        assertEquals("gases", owner("java.base/java.util.HashMap.get", "minecraft/net.minecraft.network.Connection.gases$send", "minecraft/net.minecraft.network.Connection.tick"));
+        assertNull(owner("minecraft/net.minecraft.network.Connection.lambda$send$2", "minecraft/net.minecraft.network.Connection.tick"));
+    }
+
+    @Test
     void aWrapperThatWorksItselfIs() {
         assertEquals("modernfix", owner("java.base/java.util.HashMap.get", "minecraft/net.minecraft.world.item.CreativeModeTab.wrapMethod$zem000$modernfix$buildContentsIfChanged", "minecraft/net.minecraft.world.item.CreativeModeTab.buildContents"));
     }

@@ -44,7 +44,7 @@ class PageTest {
         final String text = page.write(diary, null, diary.started() + 60_000);
         assertTrue(text.contains("the picture stood still 2 times"), text);
         assertTrue(text.contains("<td>Flywheel (part of Create)</td><td class=\"n\">1</td><td class=\"n\">0.3 s</td>"), text);
-        assertTrue(text.contains("40 of the looks show this"), text);
+        assertTrue(text.contains("Snag looked 40 times; 100% of the time it looked at shows this"), text);
         assertTrue(text.contains("flywheel/dev.engine_room.flywheel.impl.task.ThreadGroupNotifier.postNotification:1"), text);
         assertTrue(text.contains("gases.Cloud&lt;x&gt;"), text);
         assertTrue(text.contains("Gases &amp; Co"), "names are made safe for the page");
@@ -58,14 +58,22 @@ class PageTest {
         final List<Look> frame = new ArrayList<>(looks(60, Thread.State.RUNNABLE, Stacks.WORLD_DRAWN, null));
         frame.addAll(looks(30, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null));
         frame.addAll(looks(10, Thread.State.RUNNABLE, Stacks.FRAME_LIMIT, null));
-        final Sampler.Result result = new Sampler.Result(1, new Sampler.Part(frame, 100, 1_000 * MS), new Sampler.Part(List.of(), 0, 0), Map.of("Worker-Main", 500 * MS, "idle", MS));
-        final Costs.Table table = Costs.table(result, 75_600_000L, judge);
+        final Costs costs = new Costs(judge);
+        for (final Look look : frame) costs.add(Beat.Kind.PICTURE, look);
+        final Sampler.Result result = new Sampler.Result(1, new Sampler.Part(100, 1_000 * MS), new Sampler.Part(0, 0), Map.of("Worker-Main", 500 * MS, "idle", MS));
+        final Costs.Table table = costs.table(result, 75_600_000L);
         assertEquals(9.0, table.frame(), 1e-9);
         assertEquals(List.of(new Costs.Row(null, 6.0, 0), new Costs.Row("journeymap", 3.0, 0)), table.rows().stream().map(r -> new Costs.Row(r.mod(), Math.round(r.frame() * 1e6) / 1e6, r.tick())).toList());
         assertEquals(List.of(new Costs.Helper("Worker-Main", 0.5)), table.helpers());
         final String text = page.write(diary, table, diary.started() + 60_000);
         assertTrue(text.contains("<td>Minecraft itself</td><td class=\"n\">6.0</td><td class=\"n\">0</td>"), text);
         assertTrue(text.contains("Below 0.30 ms a frame"), text);
+    }
+
+    @Test
+    void whatHappenedToSnagItselfIsSaid() {
+        diary.note(75_600_000L, "Snag was switched off.");
+        assertTrue(page.write(diary, null, diary.started() + 60_000).contains("At 21:00:00 Snag was switched off."));
     }
 
     @Test

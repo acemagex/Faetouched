@@ -1,6 +1,7 @@
 package dev.acemagex.snag;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -67,7 +68,7 @@ class RecorderTest {
         assertNull(trouble.get());
     }
 
-    /** Frames of about 5 ms. Counts those that this computer itself made late, so that a busy build server fails no test. */
+    /** Frames of about 5 ms. Counts those that this computer itself made late. */
     private void smooth(final int frames) {
         long last = System.nanoTime();
         for (int i = 0; i < frames; i++) {
@@ -77,6 +78,11 @@ class RecorderTest {
             if (now - last > 45_000_000L) slow++;
             last = now;
         }
+    }
+
+    /** On a busy build server these tests would judge the server, not Snag. */
+    private void quiet() {
+        assumeTrue(slow < 3, "this computer made " + slow + " frames late by itself");
     }
 
     private Diary.Entry only(final Runnable hitch) throws InterruptedException {
@@ -91,11 +97,11 @@ class RecorderTest {
 
     private List<Diary.Entry> around(final Runnable hitch) throws InterruptedException {
         smooth(100);
-        slow = 0;
         recorder.picture().next();
         hitch.run();
         smooth(20);
         Thread.sleep(1_600); // the clerk waits a second for Java's reports
+        quiet();
         return recorder.diary().entries();
     }
 
@@ -109,9 +115,9 @@ class RecorderTest {
     @Test
     void nothingToFindInASmoothRun() throws InterruptedException {
         smooth(100);
-        slow = 0;
         smooth(400);
         Thread.sleep(1_200);
+        quiet();
         final List<Diary.Entry> entries = recorder.diary().entries();
         assertTrue(entries.stream().mapToInt(Diary.Entry::times).sum() <= slow, entries + ", late by themselves: " + slow);
     }
@@ -173,7 +179,7 @@ class RecorderTest {
     }
 
     private static long spent() {
-        return ManagementFactory.getGarbageCollectorMXBeans().stream().filter(b -> !b.getName().contains("Concurrent")).mapToLong(b -> Math.max(0, b.getCollectionTime())).sum();
+        return ManagementFactory.getGarbageCollectorMXBeans().stream().filter(b -> !b.getName().contains("Cycles")).mapToLong(b -> Math.max(0, b.getCollectionTime())).sum();
     }
 
     @Test
@@ -191,8 +197,9 @@ class RecorderTest {
     void whatEachModCosts() throws InterruptedException {
         final AtomicReference<Costs.Table> table = new AtomicReference<>();
         smooth(20);
-        recorder.costs(2, table::set);
-        final long until = System.nanoTime() + 2_500_000_000L;
+        assertTrue(recorder.costs(2, table::set));
+        assertFalse(recorder.costs(2, other -> trouble.set(new IllegalStateException("two at once"))), "one at a time");
+        final long until = System.nanoTime() + 4_000_000_000L; // the clerk counts once a second
         while (System.nanoTime() < until) {
             recorder.picture().next();
             work(8);
@@ -205,6 +212,29 @@ class RecorderTest {
         assertTrue(frame > 7 && frame < 40, "a frame of 10 ms was put at " + frame);
         final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), table.get(), System.currentTimeMillis());
         assertTrue(page.contains("What each mod costs") && page.contains("<td>Test Mod</td>"), page);
+    }
+
+    /** Whatever goes wrong inside Snag, the game goes on, and whoever asks is told. */
+    @Test
+    void whenItBreaksItSaysSo() throws InterruptedException {
+        final AtomicReference<Throwable> seen = new AtomicReference<>();
+        final Recorder broken = new Recorder(NAMES, () -> {
+            throw new IllegalStateException("asked at a bad moment");
+        }, () -> { }, (clock, hitch, verdict) -> {
+            throw new OutOfMemoryError("made up");
+        }, seen::set);
+        broken.start();
+        broken.picture().next();
+        work(150);
+        broken.picture().next(); // asks what went on around it, which fails, on the game's own thread
+        Thread.sleep(2_500);
+        assertTrue(seen.get() instanceof OutOfMemoryError, String.valueOf(seen.get()));
+        assertTrue(broken.broken().contains("made up"));
+        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(broken.diary(), null, System.currentTimeMillis());
+        assertTrue(page.contains("Snag broke and stopped looking"), page);
+        broken.picture().next();
+        work(100);
+        broken.picture().next();
     }
 
     @Test

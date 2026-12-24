@@ -43,7 +43,9 @@ public final class Page {
         p.append("<p>From ").append(words.clock(diary.started())).append(" to ").append(words.clock(now)).append(", ").append(whole(minutes)).append(" minutes: ");
         if (picture + world == 0) p.append("<b>no hitch at all.</b>");
         else p.append("<b>the picture stood still ").append(times(picture)).append("</b>, and the world behind it ").append(times(world)).append(".");
-        p.append("</p>\n<p class=\"soft\">The picture stood still means that one frame took longer than 0.05 seconds and three times longer than usual. The world stood still means that creatures and machines stopped for longer than 0.1 seconds, which can happen while the picture goes on.</p>\n");
+        p.append("</p>\n");
+        for (final Diary.Note note : diary.notes()) p.append("<p><b>At ").append(words.clock(note.at())).append(" ").append(safe(note.text())).append("</b></p>\n");
+        p.append("<p class=\"soft\">The picture stood still means that one frame took longer than 0.05 seconds and three times longer than usual. The world stood still means that creatures and machines stopped for longer than 0.1 seconds, which can happen while the picture goes on.</p>\n");
         if (!entries.isEmpty()) {
             causes(p, entries);
             p.append("<h2>One after the other</h2>\n");
@@ -57,7 +59,7 @@ public final class Page {
     private void causes(final StringBuilder p, final List<Entry> entries) {
         final Map<String, Sum> sums = new LinkedHashMap<>();
         for (final Entry entry : entries) {
-            final Sum sum = sums.computeIfAbsent(words.who(entry.verdict()), k -> new Sum());
+            final Sum sum = sums.computeIfAbsent(words.who(entry), k -> new Sum());
             sum.times += entry.times();
             sum.total += entry.total();
             sum.longest = Math.max(sum.longest, entry.longest());
@@ -85,7 +87,7 @@ public final class Page {
         return switch (v.why()) {
             case MEMORY, STANDSTILL -> "Evidence";
             case UNKNOWN -> "Snag looked " + times(v.looks()) + "; no cause showed often enough";
-            default -> "Snag looked " + times(v.looks()) + "; " + v.shows() + " of the looks show this";
+            default -> "Snag looked " + times(v.looks()) + "; " + v.shows() + "% of the time it looked at shows this";
         };
     }
 
@@ -100,7 +102,7 @@ public final class Page {
 
     private void costs(final StringBuilder p, final Costs.Table t) {
         p.append("<h2>What each mod costs</h2>\n<p class=\"soft\">Taken at ").append(words.clock(t.at())).append(" over ").append(whole(t.seconds())).append(" seconds, ").append(t.looks())
-                .append(" looks. A frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th></tr>\n");
+                .append(" looks. Without waits for a frame limit and the graphics card, a frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th></tr>\n");
         for (final Costs.Row row : t.rows()) {
             p.append("<tr><td>").append(safe(words.name(row.mod()))).append("</td><td class=\"n\">").append(cost(row.frame(), t.frameStep())).append("</td><td class=\"n\">").append(cost(row.tick(), t.tickStep())).append("</td></tr>\n");
         }
@@ -108,6 +110,7 @@ public final class Page {
                 .append("<li class=\"soft\">It holds only for what happened in those seconds. Elsewhere, or with another machine running, it looks different.</li>\n")
                 .append("<li class=\"soft\">The figures are estimates from many short looks. Below ").append(ms(t.frameStep())).append(" ms a frame and ").append(ms(t.tickStep())).append(" ms a tick they mean \"very little\", not a number.</li>\n")
                 .append("<li class=\"soft\">Work counts for the mod whose code is nearest to it. What a mod makes Minecraft do later, such as drawing many more creatures, counts for Minecraft.</li>\n")
+                .append("<li class=\"soft\">Java shows what a thread does only at certain points of its code. Very short work between two of them counts for its neighbour.</li>\n")
                 .append("<li class=\"soft\">A mod that makes another part faster shows its own cost and not what it saves.</li>\n")
                 .append("<li class=\"soft\">The graphics card's work isn't in it.</li></ul>\n");
         if (t.helpers().isEmpty()) return;
@@ -119,7 +122,7 @@ public final class Page {
     private static void limits(final StringBuilder p, final Diary diary) {
         p.append("<h2>How far to trust this</h2>\n<ul>\n<li>Snag names a mod only when most looks during the hitch show it. When they don't, it says \"unknown\".</li>\n")
                 .append("<li>The mod that is named was at work or waiting at that moment. Sometimes it waits for something another mod keeps busy.</li>\n")
-                .append("<li>The first milliseconds of a hitch are never seen: Snag starts looking when a frame is already late.</li>\n");
+                .append("<li>The start of a hitch is never seen: Snag begins to look when a frame is 0.02 seconds old, or a tick of the world 0.06.</li>\n");
         if (diary.whileLoading() > 0) p.append("<li class=\"soft\">Not listed: ").append(diary.whileLoading()).append(" long waits behind a loading screen.</li>\n");
         if (diary.onPurpose() > 0) p.append("<li class=\"soft\">Not listed: ").append(diary.onPurpose()).append(" frames that a frame limit made long on purpose.</li>\n");
         if (diary.dropped() > 0) p.append("<li class=\"soft\">Not listed: the last ").append(diary.dropped()).append(" hitches, since the list was full.</li>\n");

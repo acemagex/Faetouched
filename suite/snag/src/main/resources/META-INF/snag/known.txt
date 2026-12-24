@@ -1,17 +1,19 @@
 # What Snag can say in plain words. One rule a line: sort | class or package#part of a method's name | words
 #
 #   doing    what the owner was doing. The owner is the mod nearest to the top of the stack.
-#   asked    the same, but the owner is whoever called this place from below, not the place itself.
+#   asked    the same, but the owner is whoever called this place from below, not the place itself. When a mod is at work
+#            above it, in a task the game runs meanwhile, that mod is the owner.
 #   place    where the game was. Said when nothing better is known.
 #   passes   a mod that only hands the game's own work on. It is never the owner of what runs above it.
-#   purpose  a wait somebody asked for. It is no hitch. A limit on frames above all.
+#   purpose  a wait somebody asked for. It is no hitch. A limit on frames above all. It counts only when nothing but
+#            waiting stands above it.
 #
 # A name ending in a dot is a whole package. The first rule that fits counts, so special ones stand above general ones.
 # The words follow "Create was ..." or "Minecraft itself was ...".
 
 purpose | com.mojang.blaze3d.systems.RenderSystem#limitDisplayFPS | the frame limit
 purpose | dynamic_fps. | Dynamic FPS's limit
-purpose | net.minecraft.server.MinecraftServer#waitForTasks | the rest between two ticks
+purpose | net.minecraft.server.MinecraftServer#waitUntilNextTick | the rest between two ticks
 
 passes | com.bawnorton.neruina.handler.TickHandler | it guards every creature's and block's tick against crashes
 passes | net.caffeinemc.mods.lithium.common.world.chunk.ChunkHelper | it is the game's own lookup, made faster

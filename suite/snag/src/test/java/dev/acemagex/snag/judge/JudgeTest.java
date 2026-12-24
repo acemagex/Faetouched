@@ -33,7 +33,7 @@ class JudgeTest {
     void flywheelsLock() {
         final Look.Holder helper = new Look.Holder("Flywheel Task Executor #3", RUNS, Stacks.FLYWHEEL_HELPER);
         final Hitch hitch = frame(300, looks(40, Thread.State.BLOCKED, Stacks.FLYWHEEL_LOCK, helper));
-        assertEquals(new Verdict(Why.LOCK, "flywheel", "waking its helper threads, which prepare models, and one of them held the door shut", "drawing the world", "Flywheel Task Executor #3", 40, 40, List.of()), judge.judge(hitch));
+        assertEquals(new Verdict(Why.LOCK, "flywheel", "waking its helper threads, which prepare models, and one of them held the door shut", "drawing the world", "Flywheel Task Executor #3", "flywheel", 100, 40, List.of()), judge.judge(hitch));
         assertEquals("At 21:00:00 the game stood still for 0.3 seconds: Flywheel (part of Create) was waking its helper threads, which prepare models, and one of them held the door shut.", said(hitch));
     }
 
@@ -92,8 +92,94 @@ class JudgeTest {
     }
 
     @Test
-    void waitsOnPurposeAndForTheCard() {
+    void whoHoldsTheLockIsNamed() {
+        final Look.Holder map = new Look.Holder("JM-Worker", RUNS, Stacks.MAP_SAVED);
+        final Diary diary = new Diary();
+        final Hitch hitch = frame(300, looks(40, Thread.State.BLOCKED, Stacks.WORLD_DRAWN, map));
+        diary.add(75_600_000L, hitch, judge.judge(hitch));
+        assertEquals("At 21:00:00 the game stood still for 0.3 seconds: Minecraft itself was drawing the world and waiting for something \"JM-Worker\" held, and JourneyMap was at work there.", words.line(diary.entries().getFirst()));
+        assertEquals("JourneyMap", words.who(diary.entries().getFirst()));
+    }
+
+    @Test
+    void aWaitThatJavaCallsRunningIsAWait() {
+        // the thread hardly ran, but not because Windows held it up: it kept giving its turn away
+        final StackTraceElement[] yields = Stacks.above(Stacks.SCRIPT_WAITS_FOR_LAND, 1, "java.base/java.lang.Thread.yield0!", "java.base/java.lang.Thread.yield");
+        final Verdict v = judge.judge(hitch(Beat.Kind.WORLD, 900, 10, looks(80, RUNS, yields, null), List.of(), List.of(), Around.NOTHING));
+        assertEquals(Why.WAITING, v.why());
+        assertEquals("kubejs", v.mod());
+        final Verdict clock = judge.judge(hitch(Beat.Kind.WORLD, 900, 10, looks(80, RUNS, Stacks.above(Stacks.SCRIPT_WAITS_FOR_LAND, 1, "minecraft/net.minecraft.Util.getNanos"), null), List.of(), List.of(), Around.NOTHING));
+        assertEquals(Why.WAITING, clock.why());
+        // the same in a mod's own loop
+        final StackTraceElement[] loop = Stacks.stack("java.base/java.lang.Thread.yield", "gases/gases.Cloud.waitForOthers", "minecraft/net.minecraft.client.Minecraft.tick");
+        assertEquals(Why.WAITING, judge.judge(hitch(Beat.Kind.PICTURE, 300, 10, looks(40, RUNS, loop, null), List.of(), List.of(), Around.NOTHING)).why());
+    }
+
+    @Test
+    void whatRunsInsideAWaitForLandIsNotTheWait() {
+        // while a script waits for land, the game runs other tasks; one of them is a mod's and takes all the time
+        final StackTraceElement[] inside = Stacks.above(Stacks.SCRIPT_WAITS_FOR_LAND, 2, "java.base/java.util.HashMap.get", "gases/gases.Cloud.load", "minecraft/net.minecraft.util.thread.BlockableEventLoop.doRunTask",
+                "minecraft/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask");
+        final Verdict v = judge.judge(hitch(Beat.Kind.WORLD, 900, 900, looks(80, RUNS, inside, null), List.of(), List.of(), Around.NOTHING));
+        assertEquals("gases", v.mod());
+        assertEquals(Why.WORKING, v.why());
+        // the game's own task there says nothing about who is slow: the script asked for the land
+        final StackTraceElement[] own = Stacks.above(Stacks.SCRIPT_WAITS_FOR_LAND, 2, "minecraft/net.minecraft.world.level.chunk.LevelChunk.<init>", "minecraft/net.minecraft.util.thread.BlockableEventLoop.doRunTask",
+                "minecraft/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask");
+        assertEquals("kubejs", judge.judge(hitch(Beat.Kind.WORLD, 900, 900, looks(80, RUNS, own, null), List.of(), List.of(), Around.NOTHING)).mod());
+    }
+
+    @Test
+    void aLookStandsForTheTimeUntilTheNext() {
+        // 60 looks in the first 0.3 seconds at the map, then 14 in 1.4 seconds at the drawing: the drawing took the time
+        final List<Look> looks = new ArrayList<>();
+        for (int i = 0; i < 60; i++) looks.add(new Look((20 + 5 * i) * MS, RUNS, Stacks.MAP_SAVED, null));
+        for (int i = 0; i < 70; i++) looks.add(new Look((320 + 20 * i) * MS, RUNS, Stacks.WORLD_DRAWN, null));
+        final Verdict v = judge.judge(new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 1_720 * MS, 10 * MS, 1_720 * MS, Around.NOTHING), looks, List.of(), List.of()));
+        assertNull(v.mod());
+        assertEquals("drawing the world", v.place());
+        assertEquals(82, v.shows());
+    }
+
+    @Test
+    void timeNobodyLookedAtIsNotGuessed() {
+        // three looks in a row, then nothing for more than a second
+        final List<Look> looks = List.of(new Look(20 * MS, RUNS, Stacks.MAP_SAVED, null), new Look(25 * MS, RUNS, Stacks.MAP_SAVED, null), new Look(30 * MS, RUNS, Stacks.MAP_SAVED, null));
+        assertEquals(Why.UNKNOWN, judge.judge(new Hitch(new Beat.Late(Beat.Kind.PICTURE, 0, 1_500 * MS, 10 * MS, 1_500 * MS, Around.NOTHING), looks, List.of(), List.of())).why());
+    }
+
+    @Test
+    void twoThingsInOneHitchAreBothSaid() {
+        final StackTraceElement[] waits = Stacks.stack("flywheel/dev.engine_room.flywheel.impl.task.WaitGroup.await", "flywheel/dev.engine_room.flywheel.impl.visualization.VisualizationManagerImpl.tick", "minecraft/net.minecraft.client.Minecraft.tick");
+        final List<Look> looks = new ArrayList<>(looks(20, Thread.State.BLOCKED, Stacks.FLYWHEEL_LOCK, null));
+        looks.addAll(looks(18, RUNS, waits, null));
+        assertEquals("waking its helper threads, which prepare models, and one of them held the door shut, and waiting for its helper threads to finish preparing models", judge.judge(frame(300, looks)).doing());
+    }
+
+    @Test
+    void aClickUnderTheFrameLimitIsWork() {
+        final StackTraceElement[] click = Stacks.above(Stacks.FRAME_LIMIT, 0, "journeymap/journeymap.client.ui.Screen.open", "minecraft/net.minecraft.client.MouseHandler.onPress", "org.lwjgl.glfw/org.lwjgl.glfw.GLFWMouseButtonCallbackI.callback");
+        final Verdict v = judge.judge(frame(400, looks(40, RUNS, click, null)));
+        assertEquals(Why.WORKING, v.why());
+        assertEquals("journeymap", v.mod());
+    }
+
+    @Test
+    void aFrameLimitIsNoHitch() {
         assertEquals(Why.ON_PURPOSE, judge.judge(frame(100, looks(15, RUNS, Stacks.FRAME_LIMIT, null))).why());
+    }
+
+    @Test
+    void aRestThatLastsTooLongIsAThreadThatWasNotWoken() {
+        assertEquals(Why.ON_PURPOSE, judge.understand(new Look(0, RUNS, Stacks.WORLD_RESTS, null)).why());
+        final Hitch hitch = hitch(Beat.Kind.WORLD, 200, 10, looks(30, RUNS, Stacks.WORLD_RESTS, null), List.of(), List.of(), new Around(false, null, false, 0, 0, 0.99));
+        assertEquals("At 21:00:00 the world stood still behind the picture for 0.2 seconds: the game wanted to go on and got no free processor: the whole computer was busy.", said(hitch));
+        final StackTraceElement[] task = Stacks.above(Stacks.WORLD_RESTS, 5, "java.base/java.util.HashMap.get", "gases/gases.Cloud.load", "minecraft/net.minecraft.server.MinecraftServer.doRunTask", "minecraft/net.minecraft.server.MinecraftServer.pollTask");
+        assertEquals("gases", judge.judge(hitch(Beat.Kind.WORLD, 200, 200, looks(30, RUNS, task, null), List.of(), List.of(), Around.NOTHING)).mod());
+    }
+
+    @Test
+    void aWaitForTheCard() {
         assertEquals(Why.CARD, judge.judge(frame(100, looks(15, RUNS, Stacks.CARD, null))).why());
     }
 
@@ -145,6 +231,22 @@ class JudgeTest {
         }
         assertEquals(1, diary.entries().size());
         assertEquals("At 21:00:00 the game stood still for 0.2 seconds: Java stopped everything to clear its memory.", words.line(diary.entries().getFirst()));
+    }
+
+    @Test
+    void theWorldsEndOfThePauseMayComeFirst() {
+        final Diary diary = new Diary();
+        for (final Beat.Kind kind : List.of(Beat.Kind.WORLD, Beat.Kind.PICTURE)) {
+            final Hitch hitch = hitch(kind, 200, 20, List.of(), List.of(new Span(10 * MS, 190 * MS, "G1 Compaction Pause")), List.of(), Around.NOTHING);
+            diary.add(75_600_000L, hitch, judge.judge(hitch));
+        }
+        assertEquals(1, diary.entries().size());
+        assertEquals(1, diary.hitches(Beat.Kind.PICTURE));
+        // and without a picture's it counts itself
+        final Hitch alone = hitch(Beat.Kind.WORLD, 200, 20, List.of(), List.of(new Span(10 * MS, 190 * MS, "G1 Compaction Pause")), List.of(), Around.NOTHING);
+        final Diary other = new Diary();
+        other.add(75_600_000L, alone, judge.judge(alone));
+        assertEquals(1, other.hitches(Beat.Kind.WORLD));
     }
 
     @Test

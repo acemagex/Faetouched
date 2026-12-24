@@ -20,10 +20,11 @@ import java.util.function.LongUnaryOperator;
 public final class Watcher {
 
     static final long EVERY = 5_000_000L;
-    /** A look costs more the more of them there are: after 60 it looks less often, and after 400 no more. */
+    /** A hitch that lasts is looked at less and less often: a minute of standing still needs no more than some 440 looks. */
     private static final int OFTEN = 60;
     private static final int SELDOM = 200;
-    private static final int MOST = 400;
+    private static final int RARELY = 400;
+    private static final int MOST = 1_000;
     private static final long LONGEST_SLEEP = 50_000_000L;
     /** The watcher asked for a few milliseconds and got this much more: then all threads stood still, not only one. */
     private static final long OVERSLEPT = 40_000_000L;
@@ -70,6 +71,15 @@ public final class Watcher {
         beside = work;
     }
 
+    boolean isBeside() {
+        return beside != null;
+    }
+
+    /** How long the watcher waits after a look, by how many there were before it in the same hitch. */
+    public static long step(final int seen) {
+        return seen < OFTEN ? EVERY : seen < SELDOM ? 4 * EVERY : seen < RARELY ? 20 * EVERY : 200 * EVERY;
+    }
+
     private void run() {
         long slept = System.nanoTime();
         long wanted = 0;
@@ -82,17 +92,17 @@ public final class Watcher {
                 long next = LONGEST_SLEEP;
                 if (!resting) {
                     for (final Beat beat : beats) next = Math.min(next, watch(beat, now));
-                    final LongUnaryOperator work = beside;
-                    if (work != null) next = Math.min(next, work.applyAsLong(now));
-                    tidy(now);
                 }
+                final LongUnaryOperator work = beside;
+                if (work != null) next = Math.min(next, work.applyAsLong(now));
+                tidy(now);
                 next = Math.max(1_000_000L, next);
                 slept = System.nanoTime();
                 wanted = next;
                 Thread.sleep(next / 1_000_000L, (int) (next % 1_000_000L));
             } catch (final InterruptedException e) {
                 // stop() has set the mark
-            } catch (final RuntimeException | LinkageError | OutOfMemoryError e) {
+            } catch (final Throwable e) { // out of memory above all: whoever asks has to hear that nothing is watched any more
                 stopped = true;
                 trouble.accept(e);
             }
@@ -114,7 +124,7 @@ public final class Watcher {
                 seen.add(look);
             }
         }
-        return seen.size() < OFTEN ? EVERY : seen.size() < SELDOM ? 4 * EVERY : 20 * EVERY;
+        return step(seen.size() - 1);
     }
 
     static Look look(final Thread thread, final long now) {

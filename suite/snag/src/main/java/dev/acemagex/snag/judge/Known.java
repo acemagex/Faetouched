@@ -42,8 +42,11 @@ public final class Known {
         }
     }
 
-    /** A rule and the line of the stack it fits, counted from the top. */
-    record Found(Rule rule, int line) {
+    /**
+     * A rule and where the stack fits it, counted from the top. {@code first} is the topmost line; {@code line} is the
+     * same, or for {@code ASKED} the last of the game's own steps on the way there.
+     */
+    record Found(Rule rule, int first, int line) {
     }
 
     private final List<Rule> rules;
@@ -78,17 +81,26 @@ public final class Known {
         return rules;
     }
 
-    /** The first rule of these sorts that fits any line. For {@code ASKED} it is the line farthest down, past the game's own steps on the way there. */
+    /** Another task begins here, which the game runs while it waits for something else. */
+    private static final Set<String> TASK = Set.of("doRunTask", "pollTask", "pollTaskInternal", "runAllTasks");
+
+    static boolean isTask(final StackTraceElement line) {
+        return TASK.contains(line.getMethodName());
+    }
+
+    /** The first rule of these sorts that fits any line. */
     Found find(final StackTraceElement[] stack, final Set<Sort> sorts) {
         for (final Rule rule : rules) {
             if (!sorts.contains(rule.sort)) continue;
-            int at = -1;
+            int first = -1;
+            int last = -1;
             for (int i = 0; i < stack.length; i++) {
+                if (first >= 0 && (rule.sort != Sort.ASKED || isTask(stack[i]))) break; // above another task it is that task's
                 if (!rule.fits(stack[i])) continue;
-                at = i;
-                if (rule.sort != Sort.ASKED) break;
+                if (first < 0) first = i;
+                last = i;
             }
-            if (at >= 0) return new Found(rule, at);
+            if (first >= 0) return new Found(rule, first, last);
         }
         return null;
     }

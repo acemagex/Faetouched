@@ -14,4 +14,9 @@ public interface Names {
 
     /** The mod whose file brings this one along, or null. */
     String broughtBy(String mod);
+
+    /** A name that says more than the mod's, where the rest of the stack from line {@code at} downwards tells: a script that a mod runs. */
+    default String closer(final String mod, final StackTraceElement[] stack, final int at) {
+        return mod;
+    }
 }

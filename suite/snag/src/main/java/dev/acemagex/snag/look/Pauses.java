@@ -6,6 +6,7 @@ import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.atomic.AtomicLong;
 import javax.management.ListenerNotFoundException;
 import javax.management.NotificationEmitter;
 import javax.management.NotificationListener;
@@ -16,9 +17,14 @@ public final class Pauses {
 
     private static final long KEEP = 60_000_000_000L;
 
+    /** On the reports' own clock, in nanoseconds. */
     private final ConcurrentLinkedDeque<Span> pauses = new ConcurrentLinkedDeque<>();
-    /** The reports count in milliseconds from the start of the program; this is that start on the other clock. */
-    private final long zero = System.nanoTime() - ManagementFactory.getRuntimeMXBean().getUptime() * 1_000_000L;
+    /**
+     * Where the reports' clock began on {@link System#nanoTime}'s. They count from a moment some 20 to 55 ms after the start of
+     * the program that Java doesn't tell. But no report comes before the pause is over, so the one that came soonest after its
+     * pause shows it best.
+     */
+    private final AtomicLong zero = new AtomicLong(Long.MAX_VALUE);
     private final NotificationListener listener = (note, from) -> {
         if (GarbageCollectionNotificationInfo.GARBAGE_COLLECTION_NOTIFICATION.equals(note.getType())) heard(GarbageCollectionNotificationInfo.from((CompositeData) note.getUserData()));
     };
@@ -40,20 +46,28 @@ public final class Pauses {
         }
     }
 
-    /** Java also reports work done beside the running game; the names tell the two apart ("G1 Concurrent GC", "ZGC Major Cycles"). */
+    /**
+     * ZGC and Shenandoah also report work done beside the running game ("ZGC Major Cycles"). "G1 Concurrent GC" is no such
+     * report, whatever its name says: it stands for the two short stops that G1 needs for that work.
+     */
     static boolean stopsEverything(final String collector) {
-        return !collector.contains("Concurrent") && !collector.contains("Cycles");
+        return !collector.contains("Cycles");
     }
 
     private void heard(final GarbageCollectionNotificationInfo info) {
         final GcInfo gc = info.getGcInfo();
-        final long from = zero + gc.getStartTime() * 1_000_000L;
-        pauses.add(new Span(from, from + gc.getDuration() * 1_000_000L, info.getGcCause()));
-        final long old = System.nanoTime() - KEEP;
+        heard(System.nanoTime(), gc.getStartTime(), gc.getStartTime() + gc.getDuration(), info.getGcCause());
+    }
+
+    void heard(final long now, final long start, final long end, final String cause) {
+        zero.accumulateAndGet(now - end * 1_000_000L, Math::min);
+        pauses.add(new Span(start * 1_000_000L, end * 1_000_000L, cause));
+        final long old = end * 1_000_000L - KEEP;
         while (!pauses.isEmpty() && pauses.peekFirst().to() < old) pauses.pollFirst();
     }
 
     public List<Span> during(final long start, final long end) {
-        return pauses.stream().filter(p -> p.touches(start, end)).toList();
+        final long began = zero.get();
+        return pauses.stream().map(p -> new Span(began + p.from(), began + p.to(), p.what())).filter(p -> p.touches(start, end)).toList();
     }
 }

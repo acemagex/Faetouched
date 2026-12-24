@@ -37,7 +37,8 @@ final class SnagCommand {
     private static int show(final CommandSourceStack source, final Recorder recorder, final Pages pages) {
         final Diary diary = recorder.diary();
         final List<Diary.Entry> entries = diary.entries();
-        if (recorder.resting()) say(source, Component.translatable("snag.is_off"));
+        if (recorder.broken() != null) source.sendFailure(Component.translatable("snag.broken", recorder.broken()));
+        else if (recorder.resting()) say(source, Component.translatable("snag.is_off"));
         if (entries.isEmpty()) {
             say(source, Component.translatable("snag.none"));
         } else {
@@ -50,15 +51,19 @@ final class SnagCommand {
     }
 
     private static int costs(final CommandSourceStack source, final Recorder recorder, final Pages pages, final int seconds) {
-        say(source, Component.translatable("snag.costs.start", seconds));
-        recorder.costs(seconds, table -> {
+        if (recorder.broken() != null) {
+            source.sendFailure(Component.translatable("snag.broken", recorder.broken()));
+            return 0;
+        }
+        final boolean looks = recorder.costs(seconds, table -> {
             final Path page = pages.costs(table);
             Minecraft.getInstance().execute(() -> {
                 say(source, Component.translatable("snag.costs.done"));
                 link(source, page);
             });
         });
-        return seconds;
+        say(source, looks ? Component.translatable("snag.costs.start", seconds) : Component.translatable("snag.costs.running"));
+        return looks ? seconds : 0;
     }
 
     private static int rest(final CommandSourceStack source, final Recorder recorder, final boolean rest) {
@@ -68,11 +73,13 @@ final class SnagCommand {
     }
 
     private static void link(final CommandSourceStack source, final Path page) {
+        if (Minecraft.getInstance().player == null) return;
         if (page == null) source.sendFailure(Component.translatable("snag.page.failed"));
         else say(source, Component.translatable("snag.page").withStyle(s -> s.withColor(ChatFormatting.AQUA).withUnderlined(true).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, page.toAbsolutePath().toString()))));
     }
 
+    /** The answer can come after the player has left the world; it is on the page then. */
     private static void say(final CommandSourceStack source, final Component text) {
-        source.sendSuccess(() -> text, false);
+        if (Minecraft.getInstance().player != null) source.sendSuccess(() -> text, false);
     }
 }

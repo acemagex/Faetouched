@@ -56,19 +56,21 @@ final class Pages {
             final String text = page.write(recorder.diary(), costs, System.currentTimeMillis());
             Files.writeString(mine, text);
             Files.writeString(latest, text);
-            if (!swept) sweep();
-            return latest;
         } catch (final IOException | RuntimeException e) {
             LOG.error("Snag could not write its page into {}", folder, e);
             return null;
         }
+        if (!swept) sweep();
+        return latest;
     }
 
-    private void sweep() throws IOException {
+    private void sweep() {
         swept = true;
         try (Stream<Path> files = Files.list(folder)) {
             final List<Path> old = files.filter(f -> f.getFileName().toString().matches(NAME)).sorted(Comparator.reverseOrder()).skip(KEPT).toList();
             for (final Path file : old) Files.deleteIfExists(file);
+        } catch (final IOException e) {
+            LOG.warn("Snag could not delete its oldest pages in {}", folder, e);
         }
     }
 }

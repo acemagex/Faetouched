@@ -50,7 +50,7 @@ final class Stacks {
             "minecraft/net.minecraft.client.Minecraft.runTick");
 
     static final StackTraceElement[] FLYWHEEL_HELPER = stack(
-            "java.base/java.lang.Object.wait0",
+            "java.base/java.lang.Object.wait0!",
             "flywheel/dev.engine_room.flywheel.impl.task.ThreadGroupNotifier.awaitNotification",
             "flywheel/dev.engine_room.flywheel.impl.task.ParallelTaskExecutor$WorkerThread.run");
 
@@ -66,7 +66,7 @@ final class Stacks {
 
     /** A script asks for land that isn't there. C2ME counts the wait and passes the call on. */
     static final StackTraceElement[] SCRIPT_WAITS_FOR_LAND = stack(
-            "java.base/jdk.internal.misc.Unsafe.park",
+            "java.base/jdk.internal.misc.Unsafe.park!",
             "minecraft/net.minecraft.util.thread.BlockableEventLoop.waitForTasks",
             "minecraft/net.minecraft.util.thread.BlockableEventLoop.managedBlock",
             "minecraft/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$managedBlock$99",
@@ -91,7 +91,7 @@ final class Stacks {
             "minecraft/net.minecraft.server.MinecraftServer.tickServer");
 
     static final StackTraceElement[] MAP_SAVED = stack(
-            "java.base/sun.nio.fs.WindowsNativeDispatcher.CreateFile0",
+            "java.base/sun.nio.fs.WindowsNativeDispatcher.CreateFile0!",
             "java.base/java.nio.file.Files.newByteChannel",
             "minecraft/com.mojang.blaze3d.platform.NativeImage.writeToFile",
             "journeymap/journeymap.client.model.region.RegionImageSet.writeToDisk",
@@ -99,25 +99,48 @@ final class Stacks {
             "minecraft/net.minecraft.client.Minecraft.runTick");
 
     static final StackTraceElement[] FRAME_LIMIT = stack(
-            "org.lwjgl.glfw/org.lwjgl.glfw.GLFW.nglfwWaitEventsTimeout",
+            "org.lwjgl.glfw/org.lwjgl.glfw.GLFW.nglfwWaitEventsTimeout!",
             "minecraft/com.mojang.blaze3d.systems.RenderSystem.limitDisplayFPS",
             "minecraft/net.minecraft.client.Minecraft.runTick");
 
     static final StackTraceElement[] CARD = stack(
-            "org.lwjgl/org.lwjgl.system.JNI.invokePV",
+            "org.lwjgl/org.lwjgl.system.JNI.invokePV!",
             "org.lwjgl.glfw/org.lwjgl.glfw.GLFW.glfwSwapBuffers",
             "minecraft/com.mojang.blaze3d.platform.Window.updateDisplay",
             "minecraft/net.minecraft.client.Minecraft.runTick");
 
+    /** The world's thread between two ticks. The wait gives its turn away and looks at the clock, which Java calls running. */
+    static final StackTraceElement[] WORLD_RESTS = stack(
+            "org.lwjgl/org.lwjgl.system.JNI.invokeD!",
+            "org.lwjgl.glfw/org.lwjgl.glfw.GLFW.glfwGetTime",
+            "minecraft/com.mojang.blaze3d.platform.GLX.lambda$_initGlfw$2",
+            "minecraft/net.minecraft.Util.getNanos",
+            "minecraft/net.minecraft.server.MinecraftServer.waitForTasks",
+            "minecraft/net.minecraft.util.thread.BlockableEventLoop.managedBlock",
+            "minecraft/net.minecraft.server.MinecraftServer.managedBlock",
+            "minecraft/net.minecraft.server.MinecraftServer.mixinextras$bridge$managedBlock$341",
+            "minecraft/net.minecraft.server.MinecraftServer.wrapOperation$zec000$modernfix$managedBlock",
+            "minecraft/net.minecraft.server.MinecraftServer.waitUntilNextTick",
+            "minecraft/net.minecraft.server.MinecraftServer.runServer");
+
     private Stacks() {
     }
 
+    /** These lines, and below them those of another stack from a line on. */
+    static StackTraceElement[] above(final StackTraceElement[] below, final int from, final String... lines) {
+        final List<StackTraceElement> stack = new ArrayList<>(List.of(stack(lines)));
+        stack.addAll(List.of(below).subList(from, below.length));
+        return stack.toArray(StackTraceElement[]::new);
+    }
+
+    /** One "module/class.method" a line; an exclamation mark at the end for a call that left Java. */
     static StackTraceElement[] stack(final String... lines) {
         final StackTraceElement[] stack = new StackTraceElement[lines.length];
         for (int i = 0; i < lines.length; i++) {
             final int slash = lines[i].indexOf('/');
             final int dot = lines[i].lastIndexOf('.');
-            stack[i] = new StackTraceElement(null, lines[i].substring(0, slash), null, lines[i].substring(slash + 1, dot), lines[i].substring(dot + 1), null, 1);
+            final boolean outside = lines[i].endsWith("!");
+            stack[i] = new StackTraceElement(null, lines[i].substring(0, slash), null, lines[i].substring(slash + 1, dot), lines[i].substring(dot + 1, lines[i].length() - (outside ? 1 : 0)), null, outside ? -2 : 1);
         }
         return stack;
     }

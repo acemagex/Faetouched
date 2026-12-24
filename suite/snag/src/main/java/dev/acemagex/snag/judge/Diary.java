@@ -29,9 +29,18 @@ public final class Diary {
         }
     }
 
+    /** Something about Snag itself that a reader has to know: at that time it was switched off, or it broke. */
+    public record Note(long at, String text) {
+    }
+
     private final long started = System.currentTimeMillis();
     private final List<Entry> entries = new ArrayList<>();
+    private final List<Note> notes = new ArrayList<>();
     private Hitch lastPicture;
+    /** A stop of the whole program that held up the world. It waits here for the picture's, which counts instead. */
+    private Runnable waiting;
+    private Hitch waits;
+    private int count;
     private int whileLoading;
     private int onPurpose;
     private int dropped;
@@ -47,10 +56,33 @@ public final class Diary {
             return;
         }
         // A stop of the whole program holds up the picture and the world at once: one hitch, not two.
-        final boolean stop = verdict.why() == Why.MEMORY || verdict.why() == Why.STANDSTILL;
-        if (hitch.late().kind() == Beat.Kind.PICTURE) lastPicture = hitch;
-        else if (stop && lastPicture != null && lastPicture.late().start() < hitch.late().end() && lastPicture.late().end() > hitch.late().start()) return;
+        if (hitch.late().kind() == Beat.Kind.PICTURE) {
+            lastPicture = hitch;
+            if (waits != null && together(waits, hitch)) waiting = null;
+            settle();
+        } else if (verdict.why() == Why.MEMORY || verdict.why() == Why.STANDSTILL) {
+            settle();
+            if (lastPicture != null && together(lastPicture, hitch)) return;
+            waits = hitch;
+            waiting = () -> enter(at, hitch, verdict);
+            return;
+        }
+        enter(at, hitch, verdict);
+    }
 
+    private static boolean together(final Hitch a, final Hitch b) {
+        return a.late().start() < b.late().end() && a.late().end() > b.late().start();
+    }
+
+    private void settle() {
+        final Runnable entry = waiting;
+        waiting = null;
+        waits = null;
+        if (entry != null) entry.run();
+    }
+
+    private void enter(final long at, final Hitch hitch, final Verdict verdict) {
+        count++;
         final Look look = example(hitch, verdict);
         for (int i = entries.size() - 1; i >= 0 && i >= entries.size() - 4; i--) {
             final Entry old = entries.get(i);
@@ -72,12 +104,28 @@ public final class Diary {
         return hitch.looks().isEmpty() || verdict.why() == Why.MEMORY ? null : hitch.looks().get(hitch.looks().size() / 2);
     }
 
+    public synchronized void note(final long at, final String text) {
+        notes.add(new Note(at, text));
+        count++;
+    }
+
+    synchronized List<Note> notes() {
+        return List.copyOf(notes);
+    }
+
     public synchronized List<Entry> entries() {
+        settle();
         return List.copyOf(entries);
     }
 
     public synchronized int hitches(final Beat.Kind kind) {
+        settle();
         return entries.stream().filter(e -> e.kind() == kind).mapToInt(Entry::times).sum();
+    }
+
+    /** All hitches and notes so far, only to see whether there is anything new. */
+    public synchronized int count() {
+        return count;
     }
 
     public long started() {

@@ -10,11 +10,12 @@ import java.util.Objects;
  * @param doing   plain words from {@link Known} for what it was doing, or null
  * @param place   plain words for where the game was, or null
  * @param holder  the thread that held the lock, or null
- * @param shows   how many looks show this
+ * @param holderMod the mod whose code that thread ran, or null
+ * @param shows   for how much of the time the looks show this, in percent
  * @param looks   how many looks there were
  * @param seen    for {@code UNKNOWN}: who was seen in how many percent of the looks, most first
  */
-public record Verdict(Why why, String mod, String doing, String place, String holder, int shows, int looks, List<Seen> seen) {
+public record Verdict(Why why, String mod, String doing, String place, String holder, String holderMod, int shows, int looks, List<Seen> seen) {
 
     public enum Why {
         /** Java stopped everything to clear its memory. */
@@ -44,10 +45,10 @@ public record Verdict(Why why, String mod, String doing, String place, String ho
     }
 
     static Verdict plain(final Why why, final int shows, final int looks) {
-        return new Verdict(why, null, null, null, null, shows, looks, List.of());
+        return new Verdict(why, null, null, null, null, null, shows, looks, List.of());
     }
 
     boolean same(final Verdict other) {
-        return why == other.why && Objects.equals(mod, other.mod) && Objects.equals(doing, other.doing);
+        return why == other.why && Objects.equals(mod, other.mod) && Objects.equals(doing, other.doing) && Objects.equals(holderMod, other.holderMod);
     }
 }

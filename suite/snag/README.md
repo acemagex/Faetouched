@@ -14,7 +14,7 @@ Notices every hitch while you play and says afterwards, in plain words, what the
 | `/snag costs [seconds]` | Looks for 30 seconds (5 to 600) where the time goes, and adds a table to the page: what each mod costs in a frame and in a tick |
 | `/snag off`, `/snag on` | Stops looking until the next start, and starts again |
 
-The page is `logs/snag/latest.html`, one file that any browser opens. Each start of the game leaves a page named after its time beside it; the newest 30 stay. While you play, the page is written at most once a minute, so a crash loses little.
+The page is `logs/snag/latest.html`, one file that any browser opens. Each start of the game leaves a page named after its time beside it; the newest 30 stay. While you play, the page is written at most once a minute, and when you leave a world, so a crash loses the last minute at most.
 
 ## Dependencies
 

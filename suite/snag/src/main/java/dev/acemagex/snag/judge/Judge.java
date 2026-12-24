@@ -1,21 +1,26 @@
 package dev.acemagex.snag.judge;
 
 import dev.acemagex.snag.judge.Verdict.Why;
+import dev.acemagex.snag.look.Beat;
 import dev.acemagex.snag.look.Look;
 import dev.acemagex.snag.look.Span;
+import dev.acemagex.snag.look.Watcher;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 /**
  * Finds the cause of a hitch in its looks, and says "unknown" when they do not carry one.
  *
- * <p>A mod is named only when at least {@link #ENOUGH} looks were taken, they cover at least half of the time that was too
- * much, and at least {@link #MOST} of them show the same mod. Stops of the whole program are known without looks.
+ * <p>A look stands for the time until the next one, since the watcher looks less often the longer a hitch lasts. A mod is
+ * named only when there are at least {@link #ENOUGH} looks, they stand for at least half of the time that was too much, and
+ * at least {@link #MOST} of their time shows the same mod. Stops of the whole program are known without looks.
  */
 public final class Judge {
 
@@ -25,8 +30,16 @@ public final class Judge {
     private static final double RAN = 0.35;
     /** Windows counts a thread's processor time in steps of 16 ms, too coarse for a short hitch. */
     private static final long COUNTABLE = 80_000_000L;
+    /** No look stands for much more than the step to the next one: when that comes late, nobody knows what was between. */
+    private static final long LEAST_REACH = 50_000_000L;
     /** Calls in which the game waits for the graphics card. Any other call into the driver is work the caller asked for. */
     private static final Set<String> CARD = Set.of("glfwSwapBuffers", "glFinish", "glClientWaitSync", "nglClientWaitSync", "glFenceSync", "nglFenceSync");
+    /** Java's own ways of waiting that a thread's state calls running, or that are about to end. */
+    private static final Set<String> PAUSES = Set.of("yield0", "yield", "onSpinWait", "park", "parkNanos", "sleep", "sleep0", "sleepNanos", "sleepNanos0", "wait", "wait0");
+    /** The game's loop that waits for something and runs other tasks meanwhile. */
+    private static final Set<String> LOOP = Set.of("waitForTasks", "managedBlock", "waitUntilNextTick", "haveTime");
+    /** The game asks for the time through these. */
+    private static final Set<String> CLOCK = Set.of("getNanos", "getMillis", "lambda$_initGlfw$2");
 
     private static final Set<Known.Sort> WHAT = Set.of(Known.Sort.DOING, Known.Sort.ASKED);
     private static final Set<Known.Sort> WHERE = Set.of(Known.Sort.PLACE);
@@ -40,58 +53,78 @@ public final class Judge {
         this.known = known;
     }
 
-    /** One look, understood. */
-    record Sight(Why why, String mod, String doing, String place, String holder) {
+    /** One look, understood. {@code holderMod} is whose code the thread ran that held the lock. */
+    record Sight(Why why, String mod, String doing, String place, String holder, String holderMod) {
     }
 
     public Verdict judge(final Hitch hitch) {
         final long excess = hitch.excess();
         final long start = hitch.late().start();
         final long end = hitch.late().end();
-        final int n = hitch.looks().size();
+        final List<Look> looks = hitch.looks();
+        final int n = looks.size();
         final long cleared = Span.within(hitch.pauses(), start, end);
-        if (2 * cleared >= excess) return Verdict.plain(Why.MEMORY, n, n);
+        if (2 * cleared >= excess) return Verdict.plain(Why.MEMORY, 100, n);
         final List<Span> stops = new ArrayList<>(hitch.standstills());
         stops.addAll(hitch.pauses());
-        if (2 * (Span.within(stops, start, end) - cleared) >= excess) return Verdict.plain(Why.STANDSTILL, n, n);
+        final long stopped = Span.within(stops, start, end);
+        if (2 * (stopped - cleared) >= excess) return Verdict.plain(Why.STANDSTILL, 100, n);
 
-        final List<Sight> sights = hitch.looks().stream().map(this::understand).toList();
-        final List<Verdict.Seen> seen = seen(sights);
-        if (n < ENOUGH || 2 * (hitch.looks().getLast().at() - hitch.looks().getFirst().at()) < excess && end - hitch.looks().getFirst().at() < excess / 2) {
-            return new Verdict(Why.UNKNOWN, null, null, null, null, 0, n, seen);
-        }
+        final Sight[] sights = looks.stream().map(this::understand).toArray(Sight[]::new);
+        final long[] worth = worth(looks, stops, end);
+        final List<Verdict.Seen> seen = seen(sights, worth);
+        if (n < ENOUGH || 2 * Arrays.stream(worth).sum() < excess) return new Verdict(Why.UNKNOWN, null, null, null, null, null, 0, n, seen);
         for (final Why why : List.of(Why.ON_PURPOSE, Why.CARD)) {
-            final int shows = (int) sights.stream().filter(s -> s.why == why).count();
-            if (shows >= MOST * n) return Verdict.plain(why, shows, n);
+            final double share = share(worth, i -> sights[i].why == why);
+            // The world's rest ends 50 ms after its tick began at the latest. In a late tick it is a thread that was not woken in time.
+            if (share >= MOST) return Verdict.plain(why == Why.ON_PURPOSE && hitch.late().kind() == Beat.Kind.WORLD ? Why.STARVED : why, percent(share), n);
         }
-        final int ready = (int) hitch.looks().stream().filter(l -> l.state() == Thread.State.RUNNABLE).count();
-        if (hitch.late().length() >= COUNTABLE && ready >= MOST * n && hitch.late().cpu() < RAN * hitch.late().length() && sights.stream().filter(s -> s.why == Why.DISK).count() * 2 < n) {
-            return Verdict.plain(Why.STARVED, ready, n);
+        final double ready = share(worth, i -> couldRun(looks.get(i)));
+        if (hitch.late().length() >= COUNTABLE && ready >= MOST && hitch.late().cpu() < RAN * (hitch.late().length() - stopped)) return Verdict.plain(Why.STARVED, percent(ready), n);
+
+        final Verdict.Seen first = seen.getFirst();
+        final double its = share(worth, i -> Objects.equals(sights[i].mod, first.who()));
+        if (its < MOST) return new Verdict(Why.UNKNOWN, null, null, null, null, null, percent(its), n, seen);
+        final long[] of = worth.clone();
+        for (int i = 0; i < n; i++) if (!Objects.equals(sights[i].mod, first.who())) of[i] = 0;
+        return new Verdict(most(sights, of, Sight::why), first.who(), doing(sights, of), agreed(sights, of, Sight::place), agreed(sights, of, Sight::holder), agreed(sights, of, Sight::holderMod), percent(its), n, List.of());
+    }
+
+    /** The time each look stands for: until the next one, without stops of the whole program, and never much more than was planned. */
+    static long[] worth(final List<Look> looks, final List<Span> stops, final long end) {
+        final long[] worth = new long[looks.size()];
+        for (int i = 0; i < worth.length; i++) {
+            final long from = looks.get(i).at();
+            final long to = i + 1 < worth.length ? looks.get(i + 1).at() : end;
+            worth[i] = Math.clamp(to - from - Span.within(stops, from, to), 1, Math.max(LEAST_REACH, 3 * Watcher.step(i)));
         }
-        final Map.Entry<Verdict.Seen, Integer> first = most(sights, s -> new Verdict.Seen(s.mod, 0));
-        if (first.getValue() < MOST * n) return new Verdict(Why.UNKNOWN, null, null, null, null, first.getValue(), n, seen);
-        final String mod = first.getKey().who();
-        final List<Sight> its = sights.stream().filter(s -> Objects.equals(s.mod, mod)).toList();
-        return new Verdict(most(its, Sight::why).getKey(), mod, agreed(its, Sight::doing), agreed(its, Sight::place), agreed(its, Sight::holder), its.size(), n, List.of());
+        return worth;
     }
 
     Sight understand(final Look look) {
         final StackTraceElement[] stack = look.stack();
-        final Known.Found doing = known.find(stack, WHAT);
+        Known.Found doing = known.find(stack, WHAT);
+        if (doing != null && doing.rule().sort() == Known.Sort.ASKED && !waits(look)) {
+            // The game runs other tasks while it waits for this. When a mod is at work in one of them, that is what takes the time.
+            final Sight inside = understand(new Look(look.at(), look.state(), Arrays.copyOf(stack, doing.first()), look.holder()));
+            if (inside.mod != null) return inside;
+        }
         final Known.Found place = known.find(stack, WHERE);
         final boolean asked = doing != null && doing.rule().sort() == Known.Sort.ASKED;
         final String mod = Owners.of(stack, asked ? doing.line() + 1 : 0, names, known);
-        return new Sight(why(look), mod, doing == null ? null : doing.rule().words(), place == null ? null : place.rule().words(), look.holder() == null ? null : look.holder().thread());
+        final Look.Holder holder = look.holder();
+        return new Sight(why(look), mod, doing == null ? null : doing.rule().words(), place == null ? null : place.rule().words(), holder == null ? null : holder.thread(),
+                holder == null ? null : Owners.of(holder.stack(), 0, names, known));
     }
 
     private Why why(final Look look) {
         final StackTraceElement[] stack = look.stack();
-        if (known.find(stack, LIMITS) != null) return Why.ON_PURPOSE;
+        if (onPurpose(stack)) return Why.ON_PURPOSE;
         if (look.state() == Thread.State.BLOCKED) return Why.LOCK;
         for (int i = 0; i < Math.min(4, stack.length); i++) {
             if (CARD.contains(stack[i].getMethodName())) return Why.CARD;
         }
-        if (look.state() == Thread.State.WAITING || look.state() == Thread.State.TIMED_WAITING) return look.holder() == null ? Why.WAITING : Why.LOCK;
+        if (waits(look)) return look.holder() == null ? Why.WAITING : Why.LOCK;
         for (int i = 0; i < Math.min(3, stack.length); i++) {
             final String type = stack[i].getClassName();
             if (type.startsWith("sun.nio.fs.") || type.startsWith("sun.nio.ch.File") || type.startsWith("java.io.File") || type.equals("java.io.RandomAccessFile")) return Why.DISK;
@@ -99,25 +132,91 @@ public final class Judge {
         return Why.WORKING;
     }
 
-    private static <T> Map.Entry<T, Integer> most(final List<Sight> sights, final Function<Sight, T> of) {
-        final Map<T, Integer> count = new HashMap<>();
-        for (final Sight sight : sights) count.merge(of.apply(sight), 1, Integer::sum);
-        return count.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow();
-    }
-
-    /** What at least {@link #MOST} of the looks say, or null. */
-    private static String agreed(final List<Sight> sights, final Function<Sight, String> of) {
-        final Map<String, Integer> count = new HashMap<>();
-        for (final Sight sight : sights) {
-            if (of.apply(sight) != null) count.merge(of.apply(sight), 1, Integer::sum);
+    /** Clicks, keys and other tasks run inside the same calls as these waits. Only when nothing else runs above it is it a wait. */
+    private boolean onPurpose(final StackTraceElement[] stack) {
+        final Known.Found limit = known.find(stack, LIMITS);
+        if (limit == null) return false;
+        // The loop starts every other work by asking for a task. Until then it looks at the clock and gives its turn away, by whatever name a mod calls that.
+        final boolean loop = ofTheLoop(stack[limit.line()]);
+        for (int i = 0; i < limit.first(); i++) {
+            if (loop ? Known.isTask(stack[i]) : !harmless(stack[i]) && !limit.rule().fits(stack[i])) return false;
         }
-        return count.entrySet().stream().filter(e -> e.getValue() >= MOST * sights.size()).map(Map.Entry::getKey).findFirst().orElse(null);
+        return true;
     }
 
-    private static List<Verdict.Seen> seen(final List<Sight> sights) {
-        final Map<Verdict.Seen, Integer> count = new HashMap<>();
-        for (final Sight sight : sights) count.merge(new Verdict.Seen(sight.mod, 0), 1, Integer::sum);
-        return count.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(3)
-                .map(e -> new Verdict.Seen(e.getKey().who(), Math.round(100f * e.getValue() / sights.size()))).toList();
+    /** Whether the thread waited for something. The game's own loop does so by giving its turn away again and again, which Java calls running. */
+    private static boolean waits(final Look look) {
+        if (look.state() == Thread.State.WAITING || look.state() == Thread.State.TIMED_WAITING) return true;
+        for (final StackTraceElement line : look.stack()) {
+            if (ofJava(line) && PAUSES.contains(line.getMethodName())) return true;
+            if (!harmless(line)) return ofTheLoop(line);
+        }
+        return false;
+    }
+
+    /** Whether it had work to do that needed a processor: not a wait, and not a call into the driver or Windows. */
+    private static boolean couldRun(final Look look) {
+        return look.state() == Thread.State.RUNNABLE && !look.stack()[0].isNativeMethod() && !waits(look);
+    }
+
+    private static boolean ofJava(final StackTraceElement line) {
+        final String type = line.getClassName();
+        return type.startsWith("java.") || type.startsWith("jdk.") || type.startsWith("sun.");
+    }
+
+    private static boolean harmless(final StackTraceElement line) {
+        return ofJava(line) || line.getClassName().startsWith("org.lwjgl.") || CLOCK.contains(line.getMethodName());
+    }
+
+    /** Also as Java and mods rename it: {@code lambda$waitUntilNextTick$10}, {@code mixinextras$bridge$managedBlock$341}. */
+    private static boolean ofTheLoop(final StackTraceElement line) {
+        if (!line.getClassName().startsWith("net.minecraft.")) return false;
+        for (final String part : line.getMethodName().split("\\$")) if (LOOP.contains(part)) return true;
+        return false;
+    }
+
+    private static double share(final long[] worth, final IntPredicate which) {
+        long all = 0;
+        long those = 0;
+        for (int i = 0; i < worth.length; i++) {
+            all += worth[i];
+            if (which.test(i)) those += worth[i];
+        }
+        return all == 0 ? 0 : (double) those / all;
+    }
+
+    private static int percent(final double share) {
+        return (int) Math.round(100 * share);
+    }
+
+    private static <T> Map<T, Long> sums(final Sight[] sights, final long[] worth, final Function<Sight, T> of) {
+        final Map<T, Long> sums = new HashMap<>();
+        for (int i = 0; i < sights.length; i++) if (worth[i] > 0) sums.merge(of.apply(sights[i]), worth[i], Long::sum);
+        return sums;
+    }
+
+    private static <T> T most(final Sight[] sights, final long[] worth, final Function<Sight, T> of) {
+        return sums(sights, worth, of).entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+    }
+
+    /** What at least {@link #MOST} of the time says, or null. */
+    private static String agreed(final Sight[] sights, final long[] worth, final Function<Sight, String> of) {
+        final long all = Arrays.stream(worth).sum();
+        return sums(sights, worth, of).entrySet().stream().filter(e -> e.getKey() != null && e.getValue() >= MOST * all).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    /** What it was doing. One hitch can hold two things, such as waking helpers and then waiting for them: both are said when it takes both. */
+    private static String doing(final Sight[] sights, final long[] worth) {
+        final String one = agreed(sights, worth, Sight::doing);
+        if (one != null) return one;
+        final long all = Arrays.stream(worth).sum();
+        final List<Map.Entry<String, Long>> two = sums(sights, worth, Sight::doing).entrySet().stream().filter(e -> e.getKey() != null).sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).limit(2).toList();
+        return two.size() == 2 && two.get(0).getValue() + two.get(1).getValue() >= MOST * all && two.get(1).getValue() >= all / 5 ? two.get(0).getKey() + ", and " + two.get(1).getKey() : null;
+    }
+
+    private static List<Verdict.Seen> seen(final Sight[] sights, final long[] worth) {
+        final double all = Arrays.stream(worth).sum();
+        return sums(sights, worth, s -> new Verdict.Seen(s.mod, 0)).entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).limit(3)
+                .map(e -> new Verdict.Seen(e.getKey().who(), percent(e.getValue() / all))).toList();
     }
 }

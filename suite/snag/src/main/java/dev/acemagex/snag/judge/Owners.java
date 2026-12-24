@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
  * Whose code a stack shows: the mod nearest to the top, which is the one that ran or that called into the game.
  *
  * <p>The game puts every mod into a Java module of its own. What a mod adds to the game's own classes by a mixin sits in
- * the game's module, but Mixin writes the mod's ID into the method's name.
+ * the game's module, but Mixin writes the mod's ID into the names of injected methods.
  */
 public final class Owners {
 
@@ -29,34 +29,55 @@ public final class Owners {
         return m.matches() ? m.group(1) : null;
     }
 
-    /** A redirect stands in the place of one call. When the game's own code runs right above it, it made that call after all. */
-    private static boolean ofTheGame(final StackTraceElement line) {
-        return "minecraft".equals(line.getModuleName()) && injectedBy(line.getMethodName()) == null;
+    /** The mod a line belongs to by its name or its module, or null. */
+    private static String modOf(final StackTraceElement line, final Names names) {
+        final String method = line.getMethodName();
+        final String injected = injectedBy(method);
+        if (injected != null) return names.isMod(injected) ? injected : null;
+        final String mod = names.modOf(line.getModuleName());
+        if (mod != null) return mod;
+        // Many mods put their ID in front of the methods they add: "connectivity$wrapSend".
+        final int dollar = method.indexOf('$');
+        return dollar > 0 && names.isMod(method.substring(0, dollar)) ? method.substring(0, dollar) : null;
+    }
+
+    private static boolean ofTheGame(final StackTraceElement line, final Names names) {
+        return ("minecraft".equals(line.getModuleName()) || "neoforge".equals(line.getModuleName())) && injectedBy(line.getMethodName()) == null && !line.getMethodName().contains(HANDED_OVER) && modOf(line, names) == null;
+    }
+
+    /**
+     * A bridge is where a wrapper calls on. Between it and the wrapper's own line there may be the wrapper's lambdas and
+     * helper classes, but none of the game's own lines.
+     *
+     * @return the wrapper's line, or -1 when nothing below was wrapped around this call
+     */
+    private static int wrapperOf(final StackTraceElement[] stack, final int bridge, final Names names) {
+        for (int i = bridge + 1; i < stack.length; i++) {
+            final String method = stack[i].getMethodName();
+            if (!method.contains(HANDED_OVER) && method.startsWith("wrap") && injectedBy(method) != null) return i;
+            if (ofTheGame(stack[i], names)) return -1;
+        }
+        return -1;
     }
 
     /** The mod, or null when nothing but the game, Java and libraries is in the stack from {@code from} downwards. */
     static String of(final StackTraceElement[] stack, final int from, final Names names, final Known known) {
-        boolean handedOver = false;
         StackTraceElement above = null; // the line above this one, without those that only pass calls on
         for (int i = from; i < stack.length; i++) {
             if (known.passes(stack[i])) continue;
-            final StackTraceElement called = above;
-            above = stack[i];
             final String method = stack[i].getMethodName();
             if (method.contains(HANDED_OVER)) {
-                handedOver = true;
+                // The time went into what the wrapper stands in front of, so the wrapper and all its lines are left out.
+                final int wrapper = wrapperOf(stack, i, names);
+                if (wrapper >= 0) i = wrapper;
                 continue;
             }
-            final String injected = injectedBy(method);
-            if (injected != null) {
-                // A mod that only passed the call on is not the owner: the time went into what it stands in front of.
-                final boolean passedOn = method.startsWith("wrap") && handedOver || method.startsWith("redirect") && called != null && ofTheGame(called);
-                if (method.startsWith("wrap")) handedOver = false;
-                if (!passedOn && names.isMod(injected)) return injected;
-                continue;
-            }
-            final String mod = names.modOf(stack[i].getModuleName());
-            if (mod != null) return mod;
+            // A redirect stands in the place of one call. When the game's own code runs right above it, it made that call after all.
+            final boolean passedOn = method.startsWith("redirect$") && above != null && ofTheGame(above, names);
+            above = stack[i];
+            if (passedOn) continue;
+            final String mod = modOf(stack[i], names);
+            if (mod != null) return names.closer(mod, stack, i);
         }
         return null;
     }

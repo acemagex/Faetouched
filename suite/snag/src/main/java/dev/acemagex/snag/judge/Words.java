@@ -41,27 +41,38 @@ public final class Words {
         final String base = switch (v.why()) {
             case MEMORY -> "Java stopped everything to clear its memory";
             case STANDSTILL -> "every part of the game stood still at once, and it was not Java clearing its memory; the cause is unknown";
-            case LOCK -> who(v) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for something " + (v.holder() == null ? "another part of the game" : "\"" + v.holder() + "\"") + " held");
-            case WAITING -> who(v) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for another part of the game to finish");
+            case LOCK -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for something " + (v.holder() == null ? "another part of the game" : "\"" + v.holder() + "\"") + " held") + holder(v);
+            case WAITING -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for another part of the game to finish");
             case CARD -> "the game waited for the graphics card; which mod gave it the work is unknown";
-            case DISK -> who(v) + " was " + (v.doing() != null ? v.doing() : at(v) + "reading or writing files");
-            case WORKING -> who(v) + " was " + (v.doing() != null ? v.doing() : v.place() != null ? v.place() : "busy; with what is unknown");
-            case STARVED -> "the game wanted to go on and got no free processor" + (entry.around().busy() >= FULL ? ": the whole computer was busy" : "");
+            case DISK -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "reading or writing files");
+            case WORKING -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : v.place() != null ? v.place() : "busy; with what is unknown");
+            case STARVED -> held(entry.around()) ? "the game wanted to go on and got no free processor: the whole computer was busy"
+                    : "the game wanted to go on and Windows held it up, " + (entry.around().busy() < 0 ? "" : "though processors were free; ") + "why is unknown";
             case ON_PURPOSE -> "a frame limit made the game wait on purpose";
             case UNKNOWN -> "the cause is unknown" + seen(v);
         };
         return base + around(entry.around(), v.why());
     }
 
-    /** A short name of the cause for the table on the page: "Create", "Minecraft itself", "Java's memory", "unknown". */
-    String who(final Verdict v) {
+    private static boolean held(final Around around) {
+        return around.busy() >= FULL;
+    }
+
+    private String holder(final Verdict v) {
+        return v.holderMod() == null || v.holderMod().equals(v.mod()) ? "" : ", and " + name(v.holderMod()) + " was at work there";
+    }
+
+    /** A short name of the cause for the table on the page: "Create", "Minecraft itself", "Java's memory", "Unknown". */
+    String who(final Entry entry) {
+        final Verdict v = entry.verdict();
         return switch (v.why()) {
             case MEMORY -> "Java's memory";
             case STANDSTILL, UNKNOWN -> "Unknown";
             case CARD -> "The graphics card";
-            case STARVED -> "No free processor";
+            case STARVED -> held(entry.around()) ? "No free processor" : "Held up by Windows";
             case ON_PURPOSE -> "A frame limit";
-            case LOCK, WAITING, DISK, WORKING -> name(v.mod());
+            case LOCK -> name(v.holderMod() == null ? v.mod() : v.holderMod()); // whoever held the lock made the other one wait
+            case WAITING, DISK, WORKING -> name(v.mod());
         };
     }
 

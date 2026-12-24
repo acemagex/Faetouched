@@ -5,6 +5,8 @@
   "snag.on": "Snag looks for hitches.",
   "snag.off": "Snag no longer looks for hitches until the next start of the game, or /snag on.",
   "snag.costs.start": "Looking for %s seconds. Go on playing.",
+  "snag.costs.running": "Snag is still looking for the last table. Ask again when it is done.",
+  "snag.broken": "Snag broke and no longer looks for hitches. The game's log says more: %s",
   "snag.costs.done": "Done: what each mod costs is on the page.",
   "snag.page": "Open the page",
   "snag.page.failed": "The page could not be written. The game's log says why."

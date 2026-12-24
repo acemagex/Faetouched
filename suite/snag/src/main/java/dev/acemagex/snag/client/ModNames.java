@@ -15,7 +15,9 @@ final class ModNames implements Names {
     private static final Set<String> GAME = Set.of("minecraft", "neoforge");
     private static final String SCRIPTS = "kubejs";
     private static final String SCRIPT_ENGINE = "rhino";
-    private static final String SCRIPTS_NAME = "A script of this pack (KubeJS)";
+    /** Not a mod, but what a player has to look for: the scripts KubeJS runs. */
+    private static final String A_SCRIPT = "kubejs:script";
+    private static final String A_SCRIPT_NAME = "A script of this pack (KubeJS)";
 
     private final Map<String, String> modOfModule = new HashMap<>();
     private final Map<String, String> names = new HashMap<>();
@@ -33,8 +35,18 @@ final class ModNames implements Names {
                 if (parent != null && !parent.getModInfos().isEmpty()) parents.put(mod.getModId(), parent.getModInfos().getFirst().getModId());
             }
         }
-        // KubeJS has its scripts run by another mod. To a player both are "the scripts".
-        if (names.replace(SCRIPTS, SCRIPTS_NAME) != null) modOfModule.replace(SCRIPT_ENGINE, SCRIPTS);
+        // KubeJS has its scripts run by another mod.
+        if (names.containsKey(SCRIPTS) && modOfModule.replace(SCRIPT_ENGINE, A_SCRIPT) != null) names.put(A_SCRIPT, A_SCRIPT_NAME);
+    }
+
+    /** KubeJS's own code is a script's work when a script called it. */
+    @Override
+    public String closer(final String mod, final StackTraceElement[] stack, final int at) {
+        if (!mod.equals(SCRIPTS)) return mod;
+        for (int i = at + 1; i < stack.length; i++) {
+            if (SCRIPT_ENGINE.equals(stack[i].getModuleName())) return A_SCRIPT;
+        }
+        return mod;
     }
 
     @Override
