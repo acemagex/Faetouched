@@ -2,7 +2,7 @@
 // Instinct's command line, without the game (suite/instinct/README.md). Finds a JDK as tools/suite.js does and runs
 // the tool in Instinct's built jar, with Heddle's jar beside it for the names of Heddle's rules:
 //
-//   node tools/instinct.js check <tree> [--declares <file>]...   everything wrong with a creature's file
+//   node tools/instinct.js check <tree> [--declares <file>]...   everything wrong with a creature's file (or a <name>.group.json)
 //   node tools/instinct.js picture <tree>                        the tree in plain words
 //   node tools/instinct.js play <story> [--log <file>]           a story told in facts
 //   node tools/instinct.js stories <folder>                      every story in a folder
