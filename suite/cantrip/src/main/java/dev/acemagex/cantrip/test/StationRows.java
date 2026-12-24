@@ -123,7 +123,7 @@ final class StationRows {
                 if (p.kind() == Pages.Kind.CUT) {
                     r.check(!PageItems.from(p).isEmpty(), p + " shows no raw gem");
                     r.equal(Optional.of(p.of()), PageItems.cut(sent.parts(), p.of(), true).map(g -> g.get(CantripItems.CUT_GEM.get()).spell()), "the gem on " + p);
-                    r.equal(Optional.of(false), PageItems.cut(sent.parts(), p.of(), false).map(g -> g.has(CantripItems.CUT_GEM.get())), "a spell on the bare gem of " + p);
+                    r.equal(List.of(false, true), PageItems.gems(sent.parts(), p.of()).stream().map(g -> g.has(CantripItems.CUT_GEM.get())).toList(), "a spell on each gem of " + p + ", the bare one first");
                 } else {
                     r.check(PageItems.staves(p).stream().anyMatch(s -> s.is(BuiltInRegistries.ITEM.get(CantripItems.TEST_STAFF)) && !s.get(CantripItems.STAFF.get()).equals(StaffData.BARE)),
                             p + " shows no staff with it");

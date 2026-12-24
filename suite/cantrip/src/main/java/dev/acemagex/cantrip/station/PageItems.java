@@ -46,6 +46,11 @@ public final class PageItems {
         });
     }
 
+    /** What a cut's page leads to, the bare gem first: a viewer hands the first on with no reader to ask (EMI's favourite key does). */
+    public static List<ItemStack> gems(final PartsValue parts, final ResourceLocation spell) {
+        return Stream.of(false, true).flatMap(named -> cut(parts, spell, named).stream()).toList();
+    }
+
     /** Every staff item there is, with the page's one part on it. */
     public static List<ItemStack> staves(final Pages.Page p) {
         final Optional<ResourceLocation> of = Optional.of(p.of());

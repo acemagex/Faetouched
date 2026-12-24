@@ -80,6 +80,18 @@ class PagesTest {
     }
 
     @Test
+    void aPagesOwnNameDoesNotGiveItsCutAway() {
+        final List<Page> all = Pages.all(SENT);
+        assertEquals(all.size(), all.stream().map(Pages::path).distinct().count(), "each has its own");
+        all.stream().filter(p -> p.kind() == Kind.CUT).forEach(p -> {
+            assertFalse(Pages.path(p).contains(p.of().getPath()), Pages.path(p));
+            assertFalse(Pages.path(p).contains(p.of().getNamespace()), Pages.path(p));
+        });
+        assertEquals("cut/08812830-58e1-3aac-a809-291d1ea2e9de", Pages.path(page(Kind.CUT, "s1")), "a viewer keeps favourites by it, so it may not change");
+        assertEquals("wood/cantrip_test/w1", Pages.path(page(Kind.WOOD, "w1")));
+    }
+
+    @Test
     void aKnownCutSaysItsTagsItsNumbersAndWhatEachGlyphDoes() {
         final List<String> s1 = says(page(Kind.CUT, "s1"), SENT, "s1");
         assertEquals(List.of("spell.cantrip_test.s1",

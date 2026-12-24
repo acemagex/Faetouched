@@ -18,7 +18,7 @@ With EMI installed (optional, `0.12.0`), Cantrip's parts have pages, made from t
 
 | Tab | A page for each | Shows | Opens from |
 |---|---|---|---|
-| Gem Cutting | cut (a spell with a `gem`) | raw gem → cut gem; its tags, its numbers before any staff's, and what each glyph does to it | the raw gem, the cut gem, a workstation |
+| Gem Cutting | cut (a spell with a `gem`) | raw gem → cut gem; its tags, its numbers before any staff's, and what each glyph does to it | the raw gem, the cut gem (a bare one opens every cut of its type), a workstation |
 | Staff Parts | frame, wood, enchantment | the staff with that part on it, a wood's logs before it; bonuses, resistances, what a break does | a staff, a log |
 | Glyphs | glyph | the staff with that glyph on it; how many cuts of each gem type it works with, and what it does with each cut the reader knows | a staff, a cut gem it works with |
 
@@ -27,6 +27,8 @@ Cutting is the one thing here that is done in a fixed place, so it alone has a w
 ## A cut that is not learned
 
 A cut the reader does not know is **counted and never named**, as in the workstation's codex. Its page in Gem Cutting says "A cut you have not found yet" and shows the bare cut gem; a glyph's page counts it; a bonus for that one spell says "a cut not found yet". What a player knows is read each time a page is opened, so a cut learned is named at once, with no reload of EMI.
+
+EMI also handles a page where no reader is asked: its favourite key takes the page's first output, and its setting `show-recipe-ids` prints the page's ID. So a cut's page leads with the bare gem, and its ID is made from the spell's without saying it.
 
 ## Words a pack writes
 
@@ -43,7 +45,7 @@ A `/` in a path is a `.` in its key. A line made from a file is never wrong and 
 
 ## Switching it off
 
-`recipe_viewer = false` in `config/cantrip-client.toml` gives EMI no pages, from its next reload on. If something in them fails, the log says so and EMI goes on without them.
+`recipe_viewer = false` in `config/cantrip-client.toml` gives EMI no pages, from its next reload on. If something in them fails as they are made, the log says so and EMI goes on without any of them.
 
 ## Inside
 

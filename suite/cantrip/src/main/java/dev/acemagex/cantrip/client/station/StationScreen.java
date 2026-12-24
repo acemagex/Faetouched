@@ -33,7 +33,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *  draws what the server worked out and works out nothing of a staff itself. */
 public final class StationScreen {
 
-    /** The order stats are listed in; any other follows by its ID. */
     private static final int PANEL = 0xFF23272E;
 
     /** What the server last sent, of whatever menu. */

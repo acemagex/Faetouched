@@ -5,10 +5,13 @@ import dev.acemagex.cantrip.engine.Bonus;
 import dev.acemagex.cantrip.staff.MadeParts;
 import dev.acemagex.cantrip.staff.PairWords;
 import dev.acemagex.cantrip.staff.PartsValue;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -47,6 +50,15 @@ public final class Pages {
         sent.made().enchantments().keySet().forEach(id -> out.add(new Page(Kind.ENCHANTMENT, id, Optional.empty())));
         sent.parts().glyphs().forEach(id -> out.add(new Page(Kind.GLYPH, id, Optional.empty())));
         return List.copyOf(out);
+    }
+
+    /**
+     * The page's own name for a viewer, which may show it to anyone (EMI does in a tooltip, on its reader's setting): a cut's is
+     * made from its spell's ID and does not say it. The same in every game, for a viewer keeps its reader's favourites by it.
+     */
+    public static String path(final Page p) {
+        final String of = p.kind() == Kind.CUT ? UUID.nameUUIDFromBytes(p.of().toString().getBytes(StandardCharsets.UTF_8)).toString() : p.of().getNamespace() + "/" + p.of().getPath();
+        return p.kind().name().toLowerCase(Locale.ROOT) + "/" + of;
     }
 
     /** Whether the page may name what it is of. */

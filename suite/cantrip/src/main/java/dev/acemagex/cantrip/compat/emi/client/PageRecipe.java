@@ -12,7 +12,6 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
@@ -48,11 +47,10 @@ final class PageRecipe implements EmiRecipe {
         final List<EmiStack> from = stacks(PageItems.from(page).stream());
         switch (page.kind()) {
             case CUT -> {
-                final List<EmiStack> cut = stacks(PageItems.cut(sent.parts(), page.of(), true).stream());
                 inputs = one(from);
                 // The gem itself leads here too, and its bare item to every cut of its type.
-                also = one(cut);
-                outputs = Stream.concat(cut.stream(), stacks(PageItems.cut(sent.parts(), page.of(), false).stream()).stream()).toList();
+                also = one(stacks(PageItems.cut(sent.parts(), page.of(), true).stream()));
+                outputs = stacks(PageItems.gems(sent.parts(), page.of()).stream());
             }
             case GLYPH -> {
                 inputs = one(staves);
@@ -91,7 +89,7 @@ final class PageRecipe implements EmiRecipe {
     /** With the slash EMI asks of an ID that is no recipe file's. */
     @Override
     public ResourceLocation getId() {
-        return Cantrip.id("/" + page.kind().name().toLowerCase(Locale.ROOT) + "/" + page.of().getNamespace() + "/" + page.of().getPath());
+        return Cantrip.id("/" + Pages.path(page));
     }
 
     @Override
@@ -109,7 +107,7 @@ final class PageRecipe implements EmiRecipe {
         return outputs;
     }
 
-    /** Pages to read, not steps to plan: with no button beside them they have the width, and none names a cut in a tree. */
+    /** Pages to read, not steps to plan: with no button beside them they have the width. EMI's own key for a tree does not ask, and takes the first output. */
     @Override
     public boolean supportsRecipeTree() {
         return false;
@@ -155,7 +153,9 @@ final class PageRecipe implements EmiRecipe {
     @Override
     public void addWidgets(final WidgetHolder widgets) {
         final Set<ResourceLocation> known = known();
-        final EmiIngredient made = EmiIngredient.of(page.kind() == Pages.Kind.CUT ? stacks(PageItems.cut(sent.parts(), page.of(), Pages.named(page, known)).stream()) : outputs);
+        // one stack, not the list: EMI shows a list that fills an item tag as that tag's plain items, with no part on them
+        final EmiIngredient made = (page.kind() == Pages.Kind.CUT ? stacks(PageItems.cut(sent.parts(), page.of(), Pages.named(page, known)).stream()) : outputs)
+                .stream().findFirst().orElse(EmiStack.EMPTY);
         final boolean worked = page.kind() != Pages.Kind.GLYPH && !inputs.isEmpty();
         final int x = worked ? (WIDTH - 68) / 2 : (WIDTH - 18) / 2;
         if (worked) {
