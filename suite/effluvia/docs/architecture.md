@@ -3,10 +3,11 @@ title: "Effluvia Architecture"
 summary: "The service that runs the gas, the cloud block and its face hiding, the cells the engine reads and writes, wakes, and each chunk's saved gas table."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/**
 relates_to:
+  - suite/effluvia/docs/gear.md
   - suite/effluvia/docs/testing.md
 ---
 
@@ -16,14 +17,15 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Package | Holds |
 |---|---|
-| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file |
+| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file |
 | `compat/kubejs/` | The object `Effluvia` in server scripts, with those four; its [typings](../typings/effluvia.d.ts) |
 | `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
 | `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
 | `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
+| `gear/` | [Collectors, filters, detectors and sensors](gear.md); what a mask keeps off is in `CloudEffects` |
 | `rig/` | The [test rig](testing.md#the-test-rig): what stands where (`RigPlan`, `Chamber`, on ids alone, so a plain test runs every chamber), its builder (`Rig`) and its commands |
-| `client/` | The translucent layer and the tint of every registered cloud block |
+| `client/` | The translucent layer and the tint of every registered cloud block, and the collector's screen |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
 
 ## The Service
@@ -32,7 +34,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Event | What it does |
 |---|---|
-| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, writes the table of each chunk whose waiting cells changed |
+| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, then sensors and detectors, writes the table of each chunk whose waiting cells changed |
 | Start of the server tick, server stopping | Writes those tables again: players' packets come in between two ticks |
 | Chunk loaded, unloaded | Puts the cells of its table back to wait, reading no block; lets go of all that waits there |
 | Block broken by a player, or placed by an entity | Wakes all gas whose next move could differ, also gas that does not touch the block |
