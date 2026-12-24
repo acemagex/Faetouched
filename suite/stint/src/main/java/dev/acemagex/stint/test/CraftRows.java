@@ -3,6 +3,7 @@ package dev.acemagex.stint.test;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
+import dev.acemagex.heddle.api.GameCauses;
 import dev.acemagex.heddle.api.MadeEvent;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
@@ -414,15 +415,17 @@ final class CraftRows {
         final Rec r = begin(level, p, pos);
         act(p, r, "lay");
         if (mayTake(level, p, pos)) return "an outcome might take the target before its stint paid";
-        final boolean[] let = new boolean[2];
+        final boolean[] let = new boolean[3];
         inside = () -> {
             let[0] = mayTake(level, p, pos);
             let[1] = mayTake(level, q, pos);
+            let[2] = mayTake(level, p, pos, GameCauses.EXPLOSION);
         };
         act(p, r, "work");
         if (inside != null) return "nothing was made, so this shows nothing";
         if (!let[0]) return "an outcome could not take the target for the player its stint paid";
         if (let[1]) return "an outcome might take the target for a player its stint did not pay";
+        if (let[2]) return "a blast might take the target while its stint paid";
         p.getInventory().clearContent();
         p.getInventory().setItem(0, new ItemStack(Items.STICK));
         final Rec harvested = begin(level, p, taken);
@@ -434,8 +437,11 @@ final class CraftRows {
 
     /** Stint's own answer to another mod's outcome that asks to break a block for a player. */
     private static boolean mayTake(final ServerLevel level, final FakePlayer p, final BlockPos pos) {
-        return Stint.engine().sessions().guard(new TouchQuery(new TouchActor.Player(p), level, pos, TouchKind.BREAK,
-                ResourceLocation.fromNamespaceAndPath("stint", "test_pay"), TouchOrigin.SUITE)).passed();
+        return mayTake(level, p, pos, ResourceLocation.fromNamespaceAndPath("stint", "test_pay"));
+    }
+
+    private static boolean mayTake(final ServerLevel level, final FakePlayer p, final BlockPos pos, final ResourceLocation asker) {
+        return Stint.engine().sessions().guard(new TouchQuery(new TouchActor.Player(p), level, pos, TouchKind.BREAK, asker, TouchOrigin.SUITE)).passed();
     }
 
     /** A target's own limits hold: two seconds with no act end its session and not another's, and ten blocks off end another's and not its. */

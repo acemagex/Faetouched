@@ -1133,6 +1133,11 @@ public final class Engine implements Stints, StintRecords {
     }
 
     @Override
+    public void recheck(final TargetIdentity target) {
+        file().get(target).ifPresent(r -> recheck.put(r.identity().asKey(), r.identity()));
+    }
+
+    @Override
     public ActResult strike(final ServerPlayer player, final TargetIdentity target, final String step, final String prop) {
         return act(player, target, step, new dev.acemagex.stint.step.HammerStep.Blow(prop));
     }

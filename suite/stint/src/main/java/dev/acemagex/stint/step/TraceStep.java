@@ -16,6 +16,7 @@ import dev.acemagex.stint.api.TracePoint;
 import dev.acemagex.stint.api.TraceSurface;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,6 +47,10 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
 
     private static final Logger LOG = LogUtils.getLogger();
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "trace");
+    static final String WIDE = "wide";
+    static final String HIGH = "high";
+    /** What Heddle, too, lets a pick lie past the reach. */
+    private static final double SLACK = 1;
     private static final Set<String> KEYS = Set.of("path", "tolerance", "complete", "look");
     private static final Set<String> LOOK_KEYS = Set.of("guide_colour", "stroke_colour", "width", "area");
 
@@ -200,18 +205,26 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
             ctx.passUnscored();
             return;
         }
-        final Line.Flat f = Line.Flat.of(paths.get());
+        lay(ctx, paths.get());
+    }
+
+    private void lay(final StepContext<Settings, State> ctx, final List<List<TracePoint>> paths) {
+        final Line.Flat f = Line.Flat.of(paths);
         ctx.state(new State(f.points(), f.counts(), f.faces(), new long[0], 0, 0, -1, -1, 0, List.of(), -1, List.of(), surface(ctx)));
         ctx.touch();
     }
 
-    /** 0.17.0: a source that goes by where the player stands draws its paths again for whoever takes the stint up, until some of them is traced. */
+    /**
+     * 0.17.0: a source that goes by where the player stands draws its paths again for whoever takes the stint up, until some
+     * of them is traced. Where it has none to give from there, those that lie stay.
+     */
     @Override
     public void resumed(final StepContext<Settings, State> ctx) {
-        if (untouched(ctx.state()) && sources.apply(ctx.settings().source()).map(s -> s.againUntilTraced(ctx.settings().sourceSettings())).orElse(false)) begin(ctx);
+        final boolean again = sources.apply(ctx.settings().source()).map(s -> s.againUntilTraced(ctx.settings().sourceSettings())).orElse(false);
+        if (again && untouched(ctx.state())) paths(ctx, new StringBuilder()).ifPresent(paths -> lay(ctx, paths));
     }
 
-    static boolean untouched(final State state) {
+    private static boolean untouched(final State state) {
         return BitSet.valueOf(state.covered()).isEmpty();
     }
 
@@ -225,12 +238,18 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         }
     }
 
-    /** 0.17.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side. */
+    /** 0.17.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave. */
     @Override
     public Map<String, Double> numbers(final Settings settings, final State state) {
         final Set<Byte> sides = Set.copyOf(state.faces());
         final byte side = sides.size() == 1 ? sides.iterator().next() : 6;
-        return side < 6 ? Map.of("face", (double) side) : Map.of();
+        final Map<String, Double> out = new HashMap<>();
+        if (side < 6) out.put("face", (double) side);
+        state.surface().ifPresent(s -> {
+            out.put(WIDE, s.width());
+            out.put(HIGH, s.height());
+        });
+        return Map.copyOf(out);
     }
 
     private boolean passesWithoutPaths(final StepContext<Settings, State> ctx) {
@@ -266,6 +285,8 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         final BitSet covered = BitSet.valueOf(st.covered());
         final Optional<Vec3> placed = st.at(act.act());
         if (placed.isEmpty()) return;
+        // Heddle has measured a surface's sample to the surface's middle only: the cell it names must be in reach itself
+        if (act.act().cell().isPresent() && ctx.player().filter(p -> p.getEyePosition().distanceTo(placed.get()) <= p.blockInteractionRange() + SLACK).isEmpty()) return;
         final Sample sample = new Sample(act.act().stroke(), placed.get());
         // a sample that has not moved half a tolerance from the last one counted in its stroke is not counted at all, so
         // holding still on the path does not raise the accuracy (the analyst's check, 9)

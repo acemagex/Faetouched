@@ -17,7 +17,7 @@ public interface TracePathSource {
     DataResult<Object> settings(JsonObject json);
 
     /**
-     * The paths for this record now, in world coordinates, worked out once when the step begins (server thread): 1 to 16
+     * The paths for this record now, in world coordinates, worked out when the step begins and kept (server thread; but see {@link #againUntilTraced}): 1 to 16
      * paths of 2 to 64 points, at most 256 points in all, every point within 63 blocks of the target's origin on each
      * axis (a shown point is a short in 1/512 of a block); anything
      * else refuses the step's beginning with a reason. Empty refuses it too (but see {@link #passesWithoutPaths}).

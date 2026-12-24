@@ -35,6 +35,13 @@ public interface Stints {
     ActResult strike(ServerPlayer player, TargetIdentity target, String step, String prop);
 
     /**
+     * Looks at the end of this tick whether the target of a stint still stands, and ends the stint when it does not. Stint
+     * does so by itself when a member is broken; a mod asks when something else took the target (a tree chopped above its
+     * foot). Nothing happens for a target with no stint (since 0.17.0).
+     */
+    void recheck(TargetIdentity target);
+
+    /**
      * An act on an open live step with no player, from the mechanic's own world side (an entity of its own reporting;
      * Stint 0.9.0): its source is {@link ActSource#WORLD}. Refused while nobody holds the session (its simulation stands
      * still), while the zone is not wholly loaded, and from inside another call on the same record.

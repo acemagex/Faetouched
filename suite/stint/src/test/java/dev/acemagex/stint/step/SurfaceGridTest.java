@@ -1,7 +1,6 @@
 package dev.acemagex.stint.step;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,10 +71,25 @@ class SurfaceGridTest {
     }
 
     @Test
-    void pathsMayBeDrawnAgainUntilSomeOfThemIsTraced() {
-        assertTrue(TraceStep.untouched(TraceStep.State.NONE));
-        final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of(), new long[] {0, 4}, 3, 1, 0, 0, 0, java.util.List.of(), 0, java.util.List.of(), java.util.Optional.empty());
-        assertFalse(TraceStep.untouched(s));
+    void aSampleIsMeasuredToTheMiddleSoTheReachIsLongerByWhatLiesBesideIt() {
+        for (final double[] size : new double[][] {{4, 4}, {3.5, 1.25}, {0.5, 0.25}}) {
+            final TraceSurface s = new TraceSurface(MIDDLE, Direction.NORTH, size[0], size[1]);
+            final Anchor.Face at = (Anchor.Face) SurfaceGrid.volume(s, PickInput.hold(PickButton.USE)).at();
+            final double past = TracePicks.past(java.util.Map.of("wide", size[0], "high", size[1]));
+            for (final int u : new int[] {-1, 1}) for (final int v : new int[] {-1, 1}) {
+                final Vec3 corner = s.point(u * size[0] / 2, v * size[1] / 2);
+                final Vec3 measured = new Vec3(Math.clamp(corner.x, at.pos().getX(), at.pos().getX() + 1), Math.clamp(corner.y, at.pos().getY(), at.pos().getY() + 1), corner.z);
+                assertTrue(measured.distanceTo(corner) <= past + 1e-6, size[0] + " by " + size[1] + ": " + measured.distanceTo(corner) + " is past " + past);
+            }
+        }
+        assertEquals(0, TracePicks.past(java.util.Map.of("face", 2.0)), "a trace on block faces is reached as ever");
+    }
+
+    @Test
+    void aTraceTellsHowLargeItsSurfaceIs() {
+        final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 2), new long[0], 0, 0, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(),
+                java.util.Optional.of(new TraceSurface(MIDDLE, Direction.NORTH, 3.5, 1.25)));
+        assertEquals(java.util.Map.of("face", 2.0, "wide", 3.5, "high", 1.25), new TraceStep(id -> java.util.Optional.empty()).numbers(null, s));
     }
 
     private static TraceStep.State lying(final Byte... sides) {
