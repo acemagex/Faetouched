@@ -74,7 +74,7 @@ All targeting resolves server-side from eye/look rays against block collision sh
 | `cantrip:outcome`, `modify_hit` | Effect | Runs any Heddle outcome (using Heddle player-action guards for blocks); `modify_hit` adjusts/cancels `hit_pre` |
 
 - **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and PvP-enabled players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
-- **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
+- **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot, and neither turn nor split into another creature; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
 - **Per-dimension battles:** Each dimension maintains its own battle instance so coordinates never collide across levels.
 
 ## Workstation, Codex, Curios & HUD (`0.5.0`)

@@ -1,4 +1,5 @@
 [
+  { "id": "inline-tag", "cmd": "cantrip test row inline-tag", "waitFor": "\\[cantrip-test\\] inline-tag ok", "failOn": "\\[cantrip-test\\] inline-tag FAIL", "timeoutMin": 2, "watches": ["cantrip/inline-tag"] },
   { "id": "staff-forms", "cmd": "cantrip test row staff-forms", "waitFor": "\\[cantrip-test\\] staff-forms ok", "failOn": "\\[cantrip-test\\] staff-forms FAIL", "timeoutMin": 2 },
   { "id": "staff-unknown-kept", "cmd": "cantrip test row staff-unknown-kept", "waitFor": "\\[cantrip-test\\] staff-unknown-kept ok", "failOn": "\\[cantrip-test\\] staff-unknown-kept FAIL", "timeoutMin": 2 },
   { "id": "staff-edits", "cmd": "cantrip test row staff-edits", "waitFor": "\\[cantrip-test\\] staff-edits ok", "failOn": "\\[cantrip-test\\] staff-edits FAIL", "timeoutMin": 2 },
@@ -50,6 +51,7 @@
   { "id": "summon-cap", "cmd": "cantrip test row summon-cap", "waitFor": "\\[cantrip-test\\] summon-cap ok", "failOn": "\\[cantrip-test\\] summon-cap FAIL", "timeoutMin": 2 },
   { "id": "summon-owner-gone", "cmd": "cantrip test row summon-owner-gone", "waitFor": "\\[cantrip-test\\] summon-owner-gone ok", "failOn": "\\[cantrip-test\\] summon-owner-gone FAIL", "timeoutMin": 2, "watches": ["cantrip/summons-go-with-their-owner"] },
   { "id": "summon-from-save", "cmd": "cantrip test row summon-from-save", "waitFor": "\\[cantrip-test\\] summon-from-save ok", "failOn": "\\[cantrip-test\\] summon-from-save FAIL", "timeoutMin": 2, "watches": ["cantrip/summon-from-a-save-goes"] },
+  { "id": "summon-stays-itself", "cmd": "cantrip test row summon-stays-itself", "waitFor": "\\[cantrip-test\\] summon-stays-itself ok", "failOn": "\\[cantrip-test\\] summon-stays-itself FAIL", "timeoutMin": 2, "watches": ["cantrip/a-summon-stays-itself"] },
   { "id": "bearer-away", "cmd": "cantrip test row bearer-away", "waitFor": "\\[cantrip-test\\] bearer-away ok", "failOn": "\\[cantrip-test\\] bearer-away FAIL", "timeoutMin": 2 },
   { "id": "cast-key", "cmd": "cantrip test row cast-key", "waitFor": "\\[cantrip-test\\] cast-key ok", "failOn": "\\[cantrip-test\\] cast-key FAIL", "timeoutMin": 2 },
   { "id": "cast-use", "cmd": "cantrip test row cast-use", "waitFor": "\\[cantrip-test\\] cast-use ok", "failOn": "\\[cantrip-test\\] cast-use FAIL", "timeoutMin": 2 },
@@ -71,6 +73,7 @@
   { "id": "channel-windup-no-place", "cmd": "cantrip test row channel-windup-no-place", "waitFor": "\\[cantrip-test\\] channel-windup-no-place ok", "failOn": "\\[cantrip-test\\] channel-windup-no-place FAIL", "timeoutMin": 2 },
   { "id": "channel-stream", "cmd": "cantrip test row channel-stream", "waitFor": "\\[cantrip-test\\] channel-stream ok", "failOn": "\\[cantrip-test\\] channel-stream FAIL", "timeoutMin": 2, "watches": ["cantrip/a-stream-pulses"] },
   { "id": "channel-stream-early", "cmd": "cantrip test row channel-stream-early", "waitFor": "\\[cantrip-test\\] channel-stream-early ok", "failOn": "\\[cantrip-test\\] channel-stream-early FAIL", "timeoutMin": 2 },
+  { "id": "channel-stream-no-place", "cmd": "cantrip test row channel-stream-no-place", "waitFor": "\\[cantrip-test\\] channel-stream-no-place ok", "failOn": "\\[cantrip-test\\] channel-stream-no-place FAIL", "timeoutMin": 2, "watches": ["cantrip/a-stream-with-nowhere-to-land-costs-nothing"] },
   { "id": "channel-outranked", "cmd": "cantrip test row channel-outranked", "waitFor": "\\[cantrip-test\\] channel-outranked ok", "failOn": "\\[cantrip-test\\] channel-outranked FAIL", "timeoutMin": 2, "watches": ["cantrip/a-stint-ends-a-held-spell"] },
   { "id": "channel-refused", "cmd": "cantrip test row channel-refused", "waitFor": "\\[cantrip-test\\] channel-refused ok", "failOn": "\\[cantrip-test\\] channel-refused FAIL", "timeoutMin": 2 },
   { "id": "channel-hand", "cmd": "cantrip test row channel-hand", "waitFor": "\\[cantrip-test\\] channel-hand ok", "failOn": "\\[cantrip-test\\] channel-hand FAIL", "timeoutMin": 2 },
