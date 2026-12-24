@@ -13,5 +13,9 @@
   "result": {
     "fluid": "faetouched:vitriol",
     "at": "partner"
+  },
+  "rig": {
+    "fluid": "minecraft:water",
+    "expect": "the water should become a vitriol source and the reek go"
   }
 }

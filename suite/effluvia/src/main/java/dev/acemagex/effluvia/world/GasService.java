@@ -59,7 +59,7 @@ public final class GasService {
     private static final Logger LOG = LogUtils.getLogger();
 
     /** What one data load gives the engine. The rules and the lists beside them count the gases alike. */
-    private record Running(DefinitionReader.Loaded from, Rules rules, List<CloudBlock> clouds, List<BlockState> settled,
+    private record Running(DefinitionReader.Loaded from, Definitions definitions, Rules rules, List<CloudBlock> clouds, List<BlockState> settled,
                            List<Definitions.Bleach> bleaches, CloudEffects effects, List<Fluid> fluids) {
     }
 
@@ -113,6 +113,11 @@ public final class GasService {
 
     // --- Data ---
 
+    /** The gases it runs and their reactions. Good until the next data load, as {@link #of} is. */
+    public Definitions definitions() {
+        return running().definitions;
+    }
+
     /** The fluid of each gas it runs, by the gas's number. Good until the next data load, as {@link #of} is. */
     List<Fluid> fluids() {
         return running().fluids;
@@ -144,7 +149,7 @@ public final class GasService {
         }
         LOG.info("Effluvia: runs {} of {} gases and {} of {} reactions", d.gases().size(), loaded.definitions().gases().size(),
                 d.reactions().size(), loaded.definitions().reactions().size());
-        return new Running(loaded, Rules.of(d), clouds, settled, d.bleaches(), effects, List.copyOf(fluids));
+        return new Running(loaded, d, Rules.of(d), clouds, settled, d.bleaches(), effects, List.copyOf(fluids));
     }
 
     private static Block block(final String id) {

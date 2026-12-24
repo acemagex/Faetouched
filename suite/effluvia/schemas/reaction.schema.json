@@ -371,6 +371,102 @@
       "minimum": 1,
       "maximum": 4,
       "description": "Each firing bleaches the blocks of the bleach files in a sphere of this radius, never one with a block entity."
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "How the test rig (/effluvia rig) shows the rule. The engine never reads it. Without a gas, block or fluid here the rule's first partner is used, and a rule whose first partner is a tag has no chamber.",
+      "properties": {
+        "gas": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "description": "A gas to stand as the partner."
+        },
+        "block": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "description": "A block to stand as the partner. Never a tag."
+        },
+        "fluid": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "description": "A fluid whose source stands as the partner."
+        },
+        "state": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "boolean",
+              "integer"
+            ]
+          },
+          "description": "Properties of the block."
+        },
+        "floor": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "description": "The block under the partner, such as netherrack for a fire that must last."
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 8,
+          "description": "Layers of the partner gas."
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 1,
+          "description": "Cells of the reacting gas that come to the partner one after another."
+        },
+        "expect": {
+          "type": "string",
+          "pattern": "^[ -~]{1,300}$",
+          "description": "What the sign says should be seen. Without it the line is made from the rule."
+        }
+      },
+      "dependentRequired": {
+        "state": [
+          "block"
+        ],
+        "layers": [
+          "gas"
+        ]
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "gas",
+              "block"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "gas",
+              "fluid"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "block",
+              "fluid"
+            ]
+          }
+        }
+      ]
     }
   },
   "anyOf": [

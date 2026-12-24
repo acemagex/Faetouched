@@ -9,6 +9,8 @@ configurations {
 
 dependencies {
     implementation project(':heddle')
+    compileOnly modDep('kubejsJar', kubejs_modrinth_coord)
+    compileOnly modDep('rhinoJar', rhino_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

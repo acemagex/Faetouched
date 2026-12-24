@@ -16,11 +16,13 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Package | Holds |
 |---|---|
-| `api/` | `EffluviaApi.cloud(rising, tint, light)`, which makes a cloud block for a pack script to register, and its `CloudLook` |
+| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file |
+| `compat/kubejs/` | The object `Effluvia` in server scripts, with those four; its [typings](../typings/effluvia.d.ts) |
 | `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
 | `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
 | `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
+| `rig/` | The [test rig](testing.md#the-test-rig): what stands where (`RigPlan`, `Chamber`, on ids alone, so a plain test runs every chamber), its builder (`Rig`) and its commands |
 | `client/` | The translucent layer and the tint of every registered cloud block |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
 

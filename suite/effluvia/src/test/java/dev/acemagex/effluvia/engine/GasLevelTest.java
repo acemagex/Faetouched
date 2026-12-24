@@ -32,6 +32,28 @@ class GasLevelTest {
     }
 
     @Test
+    void aStilledCellForgetsAllItWaitedFor() {
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        room.write(3, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        level.wake(0, 1, 0, 1);
+        level.wake(3, 1, 0, 1);
+        level.pour(0, 1, 0, 0, 1000);
+        level.still(0, 1, 0);
+        assertEquals(1, level.queued());
+        assertEquals(-1, level.dueAt(0, 1, 0, -1));
+        assertEquals(0, level.pouredAt(0, 1, 0, 0));
+        engine.tick(List.of(level), 1);
+        assertEquals(CellAccess.gas(0, 4), room.read(0, 1, 0), "a stilled cell moved");
+        assertEquals(CellAccess.AIR, room.read(3, 1, 0), "the other cell did not move");
+        level.still(0, 1, 0);
+        level.hold(0, 1, 0, 100);
+        level.still(0, 1, 0);
+        level.wake(0, 1, 0, 2);
+        engine.tick(List.of(level), 2);
+        assertEquals(CellAccess.AIR, room.read(0, 1, 0), "a stilled cell was still held when it was woken again");
+    }
+
+    @Test
     void pouringNothingOrLessIsIgnored() {
         level.pour(0, 1, 0, 0, 100);
         level.pour(0, 1, 0, 0, 0);

@@ -249,6 +249,16 @@ public final class GasLevel {
         wakeIfGas(x, y, z, now);
     }
 
+    /** Forgets all that waits, is held or was poured in at a cell. What gas is there stays, asleep until something wakes it. */
+    public void still(final int x, final int y, final int z) {
+        final long pos = Pos.of(x, y, z);
+        queue.drop(pos);
+        stillSince.remove(pos);
+        heldUntil.remove(pos);
+        primed.remove(pos);
+        poured.remove(pos);
+    }
+
     /** The cells waiting for an update. */
     public int queued() {
         return queue.size();

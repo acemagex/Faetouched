@@ -17,7 +17,7 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
@@ -36,6 +36,8 @@ depends_on:
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
+| `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
+| `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; a rig that is gone is left alone |
 | `throwing` | Gas is written beside a block that throws, and a listener throws at a vibration |
 | `between` | A cell woken between two ticks is saved before the next, and looking at resting gas saves nothing |
 | `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
@@ -53,6 +55,24 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 
 **No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client, or gas in the pack.
+
+## The Test Rig
+
+`/effluvia rig <section>` builds sealed glass chambers three blocks east of the caller, on whatever stands there. Each shows one thing and has a sign above it that says what to expect. **Its gas sleeps until its red block is broken** through the gap in the front, or until a random tick finds it.
+
+| Section | Chambers |
+|---|---|
+| `solo` | Each gas alone: it rises or sinks, and may settle |
+| `density` | Every two gases, the lighter below |
+| `side` | Gases next to each other in density, side by side |
+| `permeable` | A rising and a sinking gas through leaves, fences, bars, chains and panes |
+| `reactions` | Each reaction that does not explode |
+| `blasts` | Those that do, far enough apart that none reaches the next |
+
+- `rig gas <gas>` and `rig rule <reaction>` build only the chambers with that gas or of that reaction.
+- One build fills at most 65,536 cells, all of them loaded; a bigger one is refused, with its size.
+- A reaction whose partner is a tag needs a `rig` in [its file](data-formats.md#reaction). One that needs an ultrawarm dimension has no chamber. The answer names each that is left out.
+- Only gases Effluvia runs are shown, so beside a script that runs its own clouds the rig is empty. The commands are `/effluvia`'s for the same reason: `/gas` belongs to that script.
 
 ## In the Pack
 

@@ -73,6 +73,7 @@ The [engine](engine.md) carries out gases, their `effects`, reactions and bleach
 - `with` asks for one neighbour out of a list; `when` asks for all its conditions, at the reacting cell. A rule needs at least one of the two.
 - **`order` matters.** A cell tries its reactions from the lowest up, and the first that fires ends its update. Two rules with the same order are tried by name, with a warning. A gas's first rule with an explosion is also the one a blast sets off.
 - `result` has five forms: `gas`, `block`, `fluid`, `state` (change the partner's properties) and `tick` (random ticks for the partner).
+- `rig` tells only the [test rig](testing.md#the-test-rig) how to show the rule: a gas, block or fluid to stand as the partner where `with` names a tag, what lies under it, and the line on its sign. The engine never reads it.
 - A block or fluid put at `self` needs a rule that uses up the whole cell (`consume` 8 or `"all"`). A result that changes the partner needs partners that are all blocks or fluids. Gas placed at the `partner` needs partners that are all gases.
 
 | Condition | Holds when |

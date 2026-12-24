@@ -36,6 +36,7 @@ const READER = JAVA + 'data/DefinitionReader.java';
 const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
 const REACTION = JAVA + 'data/Reaction.java';
+const PLAN = JAVA + 'rig/RigPlan.java';
 const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 const OTHER = 'ReactionsTest';
@@ -191,6 +192,19 @@ const MUTANTS = [
   { name: "bleaches by name", file: DEFS, from: "Comparator.comparingInt(Bleach::order).thenComparing(Bleach::id)", to: "Comparator.comparing(Bleach::id)", expect: 'PackFilesTest' },
   { name: "numbers of any size", file: VIEW, from: "p.getAsDouble() == Math.rint(p.getAsDouble()) && p.getAsDouble() >= min && p.getAsDouble() <= max", to: "p.getAsDouble() == Math.rint(p.getAsDouble())", expect: 'BadFilesTest' },
   { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' },
+
+  // The test rig
+  { name: "a rig with two partners", file: READER, from: "if (named.size() > 1) {", to: "if (false) {", expect: 'BadFilesTest' },
+  { name: "a rig partner nobody asks for", file: READER, from: "else if (alone && !named.isEmpty())", to: "else if (false)", expect: 'BadFilesTest' },
+  { name: "a rig state of no block", file: READER, from: "if (v.has(pair[0]) && !v.has(pair[1])) {", to: "if (false) {", expect: 'BadFilesTest' },
+  { name: "a rig state no block has", file: READER, from: "                hasState(v, \"state\", b.ref(), b.state());\n                yield b;", to: "                yield b;", expect: 'BadFilesTest' },
+  { name: "a stilled cell still waits", file: LEVEL, from: "        queue.drop(pos);\n", to: "", expect: 'GasLevelTest' },
+  { name: "a stilled cell still held", file: LEVEL, from: "        heldUntil.remove(pos);\n        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
+  { name: "a stilled cell still poured into", file: LEVEL, from: "        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
+  { name: "settling gas laid full", file: PLAN, from: "g.motion().settles() ? SHORT : FULL", to: "FULL", expect: 'RigPlanTest' },
+  { name: "gas and partner side by side", file: PLAN, from: "final int y = up ? i : i + 1;", to: "final int y = i;", expect: 'RigPlanTest' },
+  { name: "blasts among the rest", file: PLAN, from: "blast || blastBefore ? blastGap", to: "false ? blastGap", expect: 'RigPlanTest' },
+  { name: "the heavier gas below", file: PLAN, from: "a.motion().density() <= b.motion().density()", to: "a.motion().density() > b.motion().density()", expect: 'RigPlanTest' },
 
   // The queue by chunk, saving it, and a data load
   { name: 'what waits is not set aside', file: QUEUE, from: 'cells != null && !aside.contains(chunk) && ', to: 'cells != null && ', expect: 'DueQueueTest' },

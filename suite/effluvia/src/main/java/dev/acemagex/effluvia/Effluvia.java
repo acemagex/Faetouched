@@ -2,8 +2,9 @@ package dev.acemagex.effluvia;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.effluvia.api.EffluviaApi;
-import dev.acemagex.effluvia.cloud.CloudBlock;
+import dev.acemagex.effluvia.rig.RigCommand;
 import dev.acemagex.effluvia.test.TestClouds;
+import dev.acemagex.effluvia.world.ApiBackend;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasData;
 import dev.acemagex.effluvia.world.GasMedium;
@@ -29,11 +30,14 @@ public final class Effluvia {
 
     public Effluvia(final IEventBus modBus, final ModContainer container) {
         ChunkTables.register(modBus);
-        EffluviaApi.install(CloudBlock::new);
+        EffluviaApi.install(new ApiBackend(GasService.INSTANCE));
         GasService.INSTANCE.register();
         modBus.addListener(RegisterHeddleEvent.class, GasMedium::register);
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new GasData(e.getRegistryAccess())));
-        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> GasData.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> {
+            GasData.register(e.getDispatcher());
+            RigCommand.register(e.getDispatcher());
+        });
         if (TEST) {
             TestClouds.register(modBus);
             LOG.warn("Effluvia: -Deffluvia.test=true: the test clouds and /effluvia test are added");

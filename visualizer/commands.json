@@ -34,7 +34,7 @@
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
-    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java"] },
+    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
@@ -261,7 +261,12 @@
       "blurb": "The Java gas engine being built beside the live one. Its test commands need its test switch.",
       "commands": [
         { "cmd": "/effluvia data", "does": "What Effluvia read from the data packs, and each file it left out with why.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|chain|keep|between|medium|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia rig all|solo|density|side|permeable|reactions|blasts", "does": "Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. `all` and `density` are too big for one build in the pack; the answer says so.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/effluvia rig gas <gas>", "does": "Every test chamber that has this gas.", "side": "server", "op": 2, "use": "check", "example": "/effluvia rig gas faetouched:rime" },
+        { "cmd": "/effluvia rig rule <reaction>", "does": "The test chamber of one reaction.", "side": "server", "op": 2, "use": "check", "example": "/effluvia rig rule faetouched:freezing" },
+        { "cmd": "/effluvia rig clear [force]", "does": "Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/effluvia put <gas> <layers>", "does": "Puts 1 to 48 layers of a gas 3 blocks above you.", "side": "server", "op": 2, "use": "check", "example": "/effluvia put faetouched:steam 8" },
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|chain|keep|between|medium|api|rig|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
         { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },
