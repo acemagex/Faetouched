@@ -13,6 +13,7 @@ public final class Cotter {
     private static final Logger LOG = LogUtils.getLogger();
 
     public Cotter(final ModContainer container) {
+        if (container != null) throw new IllegalStateException("planted for a trial");
         LOG.info("Cotter {} loaded", container.getModInfo().getVersion());
     }
 }
