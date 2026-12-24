@@ -127,8 +127,8 @@ public final class Turns {
         if (count > 0 && !coming && !turns.containsKey(filled) && now >= lastBlow + lastGroup.between) {
             turns.values().removeIf(x -> x.blow < 0); // too late for this round
             final int pause = lastGroup.pause.at(chance.getAsDouble());
-            // an attack that went on past its pause, a hold say, earns it as it ends
-            quietUntil = pause + (filled != null && now > lastBlow + pause ? now : lastBlow);
+            // an attack that goes on until next to nothing is left of the shortest pause, a hold say, earns it as it ends
+            quietUntil = pause + (filled != null && now > lastBlow + lastGroup.pause.least() - lastGroup.between ? now : lastBlow);
             used = 0;
             count = 0;
             broken = false;

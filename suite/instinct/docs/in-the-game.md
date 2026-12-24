@@ -85,7 +85,7 @@ A pack's script or another mod says how a type leaps or climbs, by `InstinctApi.
 - **They sit on a seat nobody sees, and the seat rides the creature.** Were they its first rider themselves, the game or another mod could let them steer it. Where the hand is, the creature's own `positionRider` says; without one they sit where any rider would.
 - **They cannot climb down:** the holder takes back their sneaking before the game asks for it. They can strike whoever holds them, wherever they look: Instinct's one client class sends that blow, since the game lets nobody hit what they ride, and sends another as soon as their weapon is ready while they hold the button. `hurt_by` counts them.
 - **A hold ends** with its states, or when they die, leave the game, change worlds or can no longer be hurt; the state then goes its `otherwise`. They are set down where they are, or at its feet where there is no room. A seat that was saved with its creature is taken away as it loads.
-- **`throw`** lets go at the clip's mark, towards a wall or straight ahead. Whoever a wall then stops takes `wall_damage`, once and past any armour, if they still flew half a block a tick; the ground does them only the harm of a fall.
+- **`throw`** lets go at the clip's mark, towards a wall or straight ahead. Whoever a wall then stops takes `wall_damage`, once and past any armour, if they still flew half a block a tick into it, along x or along z: what goes along a wall does not count, so a graze is no blow. The ground does them only the harm of a fall. If the thrower is gone meanwhile, the wall does nothing.
 
 ## For scripts and other mods
 
