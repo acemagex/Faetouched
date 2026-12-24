@@ -294,6 +294,7 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/testworld start [<tests>]` | Runs the test world's tests (`all`, one id, or several joined by commas). | op 2 |
 | `/testworld watch start [<tests>]` | The same, and the runner follows the author's view. | op 2 |
 | `/testworld status\|showcase` | The runner's progress; builds the showcase. | op 2 |
+| `/testworld garden` | Lays a field to garden on, gives the tool and seeds, and says the steps (Trellis). | op 2 |
 | `/testworld goto <test>` | Teleports to a test's place. | op 2 |
 
 ## Worldgen measuring and screenshots

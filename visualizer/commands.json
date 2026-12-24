@@ -342,6 +342,7 @@
         { "cmd": "/testworld start [<tests>]", "does": "Runs the test world's tests (`all`, one id, or several joined by commas).", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/testworld watch start [<tests>]", "does": "The same, and the runner follows the author's view.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/testworld status|showcase", "does": "The runner's progress; builds the showcase.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/testworld garden", "does": "Lays a field to garden on, gives the tool and seeds, and says the steps (Trellis).", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/testworld goto <test>", "does": "Teleports to a test's place.", "side": "server", "op": 2, "use": "check" }
       ]
     },

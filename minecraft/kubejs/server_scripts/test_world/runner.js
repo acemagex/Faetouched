@@ -735,6 +735,11 @@ function twCommandShowcase(ctx) {
   return twShowcaseBuild(ctx)
 }
 
+function twCommandGarden(ctx) {
+  if (typeof twGardenBuild != 'function') { ctx.source.sendFailure(Text.of('Garden script is not loaded.')); return 0 }
+  return twGardenBuild(ctx)
+}
+
 // B-201: an old command name, kept for one release; it says the new name and runs nothing
 var TwComponent = Java.loadClass('net.minecraft.network.chat.Component')
 var TwBrig = Java.loadClass('com.mojang.brigadier.arguments.StringArgumentType')
@@ -761,7 +766,8 @@ ServerEvents.commandRegistry(function (event) {
     .then(TwCommands.literal('goto')
       .then(TwCommands.argument('test', TwString.word())
         .executes(function (ctx) { return twCommandGoto(ctx) })))
-    .then(TwCommands.literal('showcase').executes(function (ctx) { return twCommandShowcase(ctx) })))
+    .then(TwCommands.literal('showcase').executes(function (ctx) { return twCommandShowcase(ctx) }))
+    .then(TwCommands.literal('garden').executes(function (ctx) { return twCommandGarden(ctx) })))
   event.register(TwCommands.literal('test')
     .requires(function (src) { return src.hasPermission(2) })
     .executes(TwGone('test', 'testworld'))
