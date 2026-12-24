@@ -128,10 +128,6 @@ public final class Harness {
         final Map<UUID, Stand> stands = new TreeMap<>();
         Stand caster;
         int summoned;
-        /** Bolts asked for so far, and times a summon was; with no place for one, none is made. */
-        int bolts;
-        int tries;
-        boolean noPlace;
 
         public Stand add(final Stand s) {
             stands.put(s.id, s);
@@ -212,6 +208,11 @@ public final class Harness {
             final List<Stand> e = enemies();
             return e.isEmpty() ? Optional.empty() : Optional.of(e.get(0).pos);
         }
+
+        /** Bolts let fly so far, and times a place for a summon was looked for; with none, none is made. */
+        int bolts;
+        int tries;
+        boolean noPlace;
 
         @Override
         public Optional<Combatant> summon(final SummonRequest r) {

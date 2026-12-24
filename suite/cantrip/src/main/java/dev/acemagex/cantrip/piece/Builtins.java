@@ -211,7 +211,7 @@ public final class Builtins {
         @Override
         public void run(final BoltSettings s, final PieceRun run) {
             final int n = (int) run.stat(StatDef.NUM_PROJECTILES).orElse(1);
-            delivery(run).bolts(Math.max(1, n), s.spread(), either(s.speed(), run, StatDef.SPEED, 1.5), either(s.range(), run, StatDef.RANGE, 32),
+            delivery(run).bolts(delivery(run).volley(n), s.spread(), either(s.speed(), run, StatDef.SPEED, 1.5), either(s.range(), run, StatDef.RANGE, 32),
                     s.gravity(), s.pierce(), "on_hit");
         }
     }

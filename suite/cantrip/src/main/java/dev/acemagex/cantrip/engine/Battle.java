@@ -1942,9 +1942,7 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            final int most = s().boltCap();
-            if (count > most) refuse(record.caster(), Instruments.Drop.BOLT_CAP);
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, Math.min(count, most), spread, speed, gravity, pierce, false, record),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record),
                     l -> land(l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
@@ -1976,6 +1974,13 @@ public final class Battle {
             asDelivery(0, Who.ALL, () -> {
                 for (final UUID t : reached) children(child, List.of(t), arena.get(t).map(Combatant::position));
             });
+        }
+
+        @Override
+        public int volley(final int asked) {
+            final int most = s().boltCap();
+            if (asked > most) refuse(record.caster(), Instruments.Drop.BOLT_CAP);
+            return Math.clamp(asked, 1, most);
         }
 
         @Override
