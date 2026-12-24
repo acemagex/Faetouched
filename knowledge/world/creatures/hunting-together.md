@@ -15,7 +15,7 @@ relates_to:
 
 # Hunting Together
 
-Designed, not built. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
+The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"); nothing in the game uses them yet. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
 
 ## The Five Rules
 
@@ -38,10 +38,12 @@ Designed, not built. The five rules are the author's call (2026-12-24, "A" to th
 | Openings | turned away 3, healing 3, in mid-swing 2, shield towards another 2 | added up; the nearer of two equals goes first |
 
 - **Blows are timed, not starts.** The body file says when each attack strikes, so the group works out when the second must begin. A bite shows itself for 12 ticks: the second hound begins about 10 ticks after the first.
-- **A turn is given, then begun.** Until it begins, a better opening takes it. Once begun, it is kept to its end. One not begun within 20 ticks goes back.
+- **A turn is given, then begun.** Until it begins, a better opening takes it. Once begun, it is kept to its end. One not begun within 20 ticks goes back. A better opening that is only too early makes the worse ones wait.
 - **The Leshy's hold is safe.** Whoever is gored is held for 30 ticks, and the shortest pause is 40, so no hound bites a player who can't move.
 - **A blow from behind is always heard.** Openings favour a player who looks away, so each bite begins with a growl.
-- **Alone, it is always its turn.** The same Leshy tree works with and without hounds.
+- **With no group, it is always its turn.** The same Leshy tree works with and without hounds.
+- **Nobody hogs the player.** After a gore the hounds go first, and whoever lets a turn lapse goes last.
+- **Breaking an attack earns the pause,** as if it had landed.
 
 ## What the Others Do
 
@@ -50,13 +52,14 @@ The group gives each member one part, and looks again every 10 ticks. A part is 
 | Part | How many | What it does |
 |---|---|---|
 | Drive | 1 | stands on the player's far side from the leader and comes closer in short rushes |
-| Cut off | 1, while the player runs | goes to a place 6 blocks ahead of where they run |
-| Behind | up to 2 | circles to the player's back, 5 blocks off |
-| Feint | the rest, one at a time | dashes in to 3 blocks, snaps and springs back; no damage |
+| Cut off | 1, while the player runs | goes to a place 6 blocks ahead of where they run; not when they run to the Leshy |
+| Behind | up to 2 | goes to the player's back, 5 blocks off |
+| Feint | 1, whoever has not for longest | dashes in to 3 blocks, snaps and springs back; no damage |
+| Circle | the rest | goes round, a place at a time; 8 blocks off when the inner places are full |
 
 - **Places:** eight round the player, 5 blocks off. Two members never share one.
 - **The gap is on purpose.** The places on the leader's side stay empty, so the open way leads to the Leshy.
-- **The gore's lane is kept clear:** when the Leshy lowers its head, hounds in its way step aside.
+- **The gore's lane is kept clear:** as soon as the Leshy has its turn, hounds in its way step aside, and none is sent into it until the gore is over.
 - **A feint looks different from a bite:** head high, and a bark in place of the growl. Whoever learns that isn't fooled.
 - **Nowhere to stand:** a place in a wall, over a drop or without a way to it is passed over.
 
@@ -70,7 +73,7 @@ The group gives each member one part, and looks again every 10 ticks. A part is 
 | Bark | whoever feints | no bite |
 | Whine | all | the leader is dead |
 
-**Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies.
+**Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
 
 ## In Data
 
@@ -110,7 +113,7 @@ Speed comes first. The group thinks once for all its members, every 10 ticks, an
 
 ## Build Order
 
-1. The group with no game: turns, parts and the file's checks, tested on made-up fights.
+1. The group with no game: turns, parts and the file's checks, tested on made-up fights. **Built.**
 2. The hound: placeholder body, its own simple hunt and bite, the command.
 3. The group in the game: openings, places round the player, turns.
 4. The Leshy as leader: driving, howls and answers, disorder, the measurement.
