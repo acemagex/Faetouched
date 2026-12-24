@@ -3,7 +3,7 @@ title: Structure Pool Wiring, Testing & Roadmap
 summary: CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/structure-dev.js
   - tools/test-structure-dev.js
@@ -27,7 +27,7 @@ node tools/structure-dev.js wire structures/<name>/spec.json
 node tools/test-structure-dev.js
 ```
 
-- **`layout`:** Generates the dev functions (`layout`, `fill`, `build`) and any missing placeholder `.nbt` files. Never overwrites existing pieces or pieces marked `author` in `manifest.json` (even with `--force-placeholders`). Stops immediately if `manifest.json` is unreadable.
+- **`layout`:** Generates the dev functions (`layout`, `fill`, `build`) and any missing placeholder `.nbt` files. Keeps existing pieces; `--force-placeholders` writes them again, except pieces marked `author` in `manifest.json`. Stops immediately if `manifest.json` is unreadable.
 - **`check`:** Validates `spec.json` (box dimensions `<= 48`, jigsaws sitting on the faces they exit through, known connectors, valid targets), verifies the exploded plan (opposing jigsaws, matching parent target / child name, no overlapping boxes), checks that dev functions are current, and runs `wire --check`.
 - **`export --world "<folder>"`:** Reads `<world>/generated/faetouched/structures/<name>/` (also checking `structure/`, with `structures/` taking precedence). Skips pieces whose block IDs and jigsaw data still match their placeholder (ignoring block-state-only differences such as rotated stairs). Copies matching builds into the pack, marks them `author` in `manifest.json`, and prints block diffs (`-x,y,z=block`, `+x,y,z=block`) so accidental world changes (such as dropped lanterns) stand out. Exits `1` without copying if size or jigsaw connectors changed — update `spec.json` or re-run with `--accept` once confirmed.
 - **`wire`:** Re-run after every export or spec edit. Reads jigsaws directly from the `.nbt` files (including author builds) and verifies:
@@ -44,7 +44,7 @@ node tools/test-structure-dev.js
 
 1. **Multi-terrain `/place` sweeps:** Run `/place structure faetouched:<name>` repeatedly on slopes, riverbanks, and dense forest (Biomes O' Plenty / Terralith with Dynamic Trees). `/place` checks the structure's `biomes` list and fails outside matching biomes.
    - **Command Structures** (`command_structures` in [Mod Catalog](../../generated/mod-catalog.md), permission level 2): `/spawnpieces <path> [location] ...` lays out all piece variants in rows; `/fillstructurevoid <radius>` fills empty box volume with `structure_void`. Do **not** use `/spawnstructure` for YUNG-engine structures — it calls vanilla's jigsaw engine (reach 80, no terrain adaptation, skips YUNG settings/pieces).
-2. **Dynamic Trees clearance check:** Set `debug = true` in `minecraft/config/dynamictrees-common.toml` to mark tree spawn attempts with concrete circles and verify clearing filters.
+2. **Dynamic Trees clearance check:** Set `debug = true` under `[debug]` in `minecraft/config/dynamictrees-server.toml` to mark tree spawn attempts with concrete circles and verify clearing filters.
 3. **Real worldgen check (once a structure set exists):** Pregenerate chunks with Chunky, `/locate`, and fly copies. Enable `/structurify debug enable` (`debug_mode flatness|biome|overlap`) to visualize placement check samples.
 4. **Log & performance audit:** Search `latest.log` for `"Detected setBlock in a far chunk"` and `"Couldn't find template pool"`, and capture a Spark profile if chunkgen slows.
 

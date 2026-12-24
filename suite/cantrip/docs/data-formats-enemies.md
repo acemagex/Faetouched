@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Enemies & Displays"
 summary: "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break displays, and resistance displays."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/schemas/kind.schema.json
   - suite/cantrip/schemas/type.schema.json
@@ -99,7 +99,7 @@ Cantrip gives Heddle these words, so any mod's or pack's rules can use them (0.6
 
 ## A resistance display: `data/<namespace>/cantrip/resistance_display/<path>.json`
 
-How a creature's resistance to an element is shown to the player. The slice has none; the first playable staff uses them.
+How a creature's resistance to an element is shown to the player. The files are read and checked at load; nothing runs them yet.
 
 <!-- schema: cantrip_resistance_display -->
 ```json

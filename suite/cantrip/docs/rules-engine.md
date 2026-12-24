@@ -3,7 +3,7 @@ title: "Cantrip Rules Engine"
 summary: "Eight elements, unified tags, 19 stats and additive pipeline, 9-step damage function, charges/recharge, events/budgets, curios, and CC clarity."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
 depends_on:
@@ -33,7 +33,7 @@ Cantrip elements are **never** placed in vanilla elemental tags (`is_fire`, `is_
 
 ### Unified Tag Namespace
 
-Cantrip tags (`data/<ns>/cantrip/tag/`) use one membership-only namespace across spells, woods, frames, triggers, and creatures. Valid tag kinds are `element`, `school` (pack-defined playstyles), `theme`, `delivery` (shipped by Cantrip: `projectile`, `line`, `area`, `zone`, `summon`, `movement`, `self`), `creature_kind`, `creature_type`, `species`, and `other`. A spell's `damage_types` are automatically included in its tags.
+Cantrip tags (`data/<ns>/cantrip/tag/`) use one membership-only namespace across spells, woods, frames, triggers, and creatures. Valid tag kinds are `element`, `school` (pack-defined playstyles), `theme`, `delivery` (shipped by Cantrip: `projectile`, `line`, `area`, `zone`, `summon`, `movement`, `self`), `creature_kind`, `creature_type`, `species`, and `other`. Each of a spell's `damage_types` must also be listed in its `tags`, or the file is refused.
 
 ## Stats & Resolution Pipeline
 
@@ -54,7 +54,7 @@ Whole-number stats round **up** (`ceil`); `radius`, `speed`, and `knockback` kee
 4. **Caster statuses.**
 5. **Stat resolution** (single formula above).
 6. **Enchantment & worn curios** (joining matching sources and results into triggers).
-7. **Cast validation** (real survival/adventure player, attuned staff held, not silenced, charge available, cooldown & recovery elapsed) → spend charge, start cooldown/recovery, fire `cantrip:cast`.
+7. **Cast validation** (a real player, alive, awake and no spectator; in creative no charge is needed under `creative_free`; attuned staff held, not silenced, charge available, cooldown & recovery elapsed) → spend charge, start cooldown/recovery, fire `cantrip:cast`.
 8. **Delivery** (execute root `cast` piece on server).
 
 ## The Damage Function (9 Steps)
@@ -64,8 +64,8 @@ Every spell hit runs through one function carrying `(target, amount, element, ca
 1. **Spared:** Drop hits on caster (unless piece permits), invulnerable entities, creative/spectator players, or `#cantrip:spared`.
 2. **Cadence & per-target cap:** One hit per piece instance per `pulse` window (each bolt of a volley and each element is its own hit). Cap at `hits_per_target_tick` (`8`) per caster per target per tick, with a player's minions counted separately from the player's spells.
 3. **Redirects:** Status/boon redirects pass the hit on while tracking visited entities to prevent loops.
-4. **Resistance:** Compute percentage `r` (see [enemies-and-break.md](enemies-and-break.md)). At `r == 100`, stop with `cantrip:resisted` (`resistance`). At `r > 100`, turn into a **heal** of `trunc(amount * (r - 100) / 100)` (toward zero, capped at missing health), fire `cantrip:healed` (`source: resistance`) if `> 0`, and stop (no `hit_pre`, wards, break fill, `hit`, or anger). Under `100`, pass unrounded to step 5.
-5. **`cantrip:hit_pre` & single rounding:** Run pre-hit triggers in fixed order (target statuses → target Kind/Types/Species → caster statuses → caster Kind/Types/Species → pair → scripts; curios never run on `hit_pre`). Sum percentage modifiers and round **once**: `amount = ceil(raw * (100 - r) * (100 + sum_pre) / 10000)` (or truncate under optional `rounding = TOWARD_ZERO`), floored at `0`. Cancelled or zeroed hits fire `cantrip:resisted` (`cancelled` / `hit_pre` / `resistance`) and stop.
+4. **Resistance:** Compute percentage `r` (see [enemies-and-break.md](enemies-and-break.md)). At `r == 100`, stop with `cantrip:resisted` (`resistance`). At `r > 100`, turn into a **heal** of `trunc(amount * (r - 100) / 100)` (toward zero, capped at missing health), fire `cantrip:healed` (`reason: resistance`) if `> 0`, and stop (no `hit_pre`, wards, break fill, `hit`, or anger). Under `100`, pass unrounded to step 5.
+5. **`cantrip:hit_pre` & single rounding:** Run pre-hit triggers in fixed order (target statuses → target Kind/Types/Species → caster statuses → caster Kind/Types/Species → pair; curios never run on `hit_pre`). Sum percentage modifiers and round **once**: `amount = ceil(raw * (100 - r) * (100 + sum_pre) / 10000)` (or truncate under optional `rounding = TOWARD_ZERO`), floored at `0`. Cancelled or zeroed hits fire `cantrip:resisted` (`cancelled` / `hit_pre` / `resistance`) and stop.
 6. **Wards, break & health floors:**
    - **(a) Wards:** If target has wards and `amount >= 1`, spend 1 ward, fire `cantrip:ward_lost`, and stop (blocks the entire spell hit; fills no break meter).
    - **(b) Break step:** Fill break meter, check threshold before damage lands, fire `cantrip:break` if full, and queue qualifying player break effects for end-of-tick (breaking hit itself stays at unbroken values; skipped if the game refuses the hit).
@@ -82,11 +82,11 @@ Every spell hit runs through one function carrying `(target, amount, element, ca
 
 ## Events, Triggers, Curios & Budgets
 
-Cantrip runs 18 events on its bus (mirrored to optional KubeJS): `cast`, `hit_pre`, `hit`, `resisted`, `healed`, `kill`, `died`, `break`, `break_ended`, `warded`, `status_applied`, `status_ended`, `summon_made`, `summon_lost`, `ward_lost`, `hurt`, `moved`, `charges`.
+Cantrip runs 18 events on its bus (no KubeJS mirror is built): `cast`, `hit_pre`, `hit`, `resisted`, `healed`, `kill`, `died`, `break`, `break_ended`, `warded`, `status_applied`, `status_ended`, `summon_made`, `summon_lost`, `ward_lost`, `hurt`, `moved`, `charges`.
 
 - **Inherited marks:** Every cast record propagates `free`, `periodic`, `minion`, `from_break`, and active curio `sources` across bolts, zones, statuses, summons, and queued actions. Triggers ignore `free`, `periodic`, `minion`, and `assist` events unless opted in (`include_*`).
 - **Depth & budgets:** Paid casts start at depth `0`; triggered work increments depth and drops past `max_depth` (`4`). Actions enqueue for end-of-tick (`64` queue cap per player), checked against `root_budget` (`48`, held until `600` ticks after last record holder ends), `player_tick_budget` (`24`), and `creature_tick_budget` (`8`, separate root and queue). Cooldowns and `once_per_cast` spend only when admitted. Pulses (`status.pulse`, `zone.each_pulse`) reject `cast`, `zone`, `summon`, and `blink` at load. Non-Cantrip `hurt` links into a recent attacker's chain within `hurt_link_window` (`20` ticks, stripping `periodic`/`minion`) to prevent hurt-bounce loops.
-- **Curio pairing:** Each worn `curio_source` joins all worn `curio_result`s sharing its `named_effect` into one trigger (each result gets its own piece path so duplicate-element hits never collide in the cadence ledger). Source without result (or vice versa) does nothing; duplicate curios count once; multiple sources of the same effect each fire. A source **never fires twice in its own chain**, while another source may chain onto it if it sets `include_free: true`. Dropped player actions flicker a HUD indicator (max 1/s) and log to `/cantrip budget`.
+- **Curio pairing:** each worn `curio_source` joins the worn `curio_result`s of its `named_effect` into one trigger ([how worn curios meet](data-formats-staff-and-curios.md#a-curio-source-datanamespacecantripcurio_sourcepathjson)). Each result gets its own piece path, so hits of one element never collide in the cadence ledger. Dropped player actions flicker a HUD indicator (max 1/s) and log to `/cantrip budget`.
 
 ## Statuses & Crowd-Control Clarity
 
