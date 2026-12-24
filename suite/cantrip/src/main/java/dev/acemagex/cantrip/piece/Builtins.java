@@ -181,6 +181,9 @@ public final class Builtins {
         }
     }
 
+    /** The most a blink may write as its range; less than the other pieces. */
+    public static final float MOST_BLINK = 128;
+
     /** The most a piece may write for each. */
     private static final double MOST_RANGE = 256, MOST_RADIUS = 32, MOST_SPEED = 10, MOST_KNOCKBACK = 16;
 
@@ -194,7 +197,7 @@ public final class Builtins {
         if (stat.equals(StatDef.RANGE)) return Math.min(value, MOST_RANGE);
         if (stat.equals(StatDef.RADIUS)) return Math.min(value, MOST_RADIUS);
         if (stat.equals(StatDef.SPEED)) return Math.min(value, MOST_SPEED);
-        if (stat.equals(StatDef.KNOCKBACK)) return Math.min(value, MOST_KNOCKBACK);
+        if (stat.equals(StatDef.KNOCKBACK)) return Math.clamp(value, -MOST_KNOCKBACK, MOST_KNOCKBACK);
         return value;
     }
 
@@ -343,12 +346,12 @@ public final class Builtins {
         @Override
         public DataResult<BlinkSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range"));
-            return in.done(new BlinkSettings(in.number("range", 1, 128)));
+            return in.done(new BlinkSettings(in.number("range", 1, MOST_BLINK)));
         }
 
         @Override
         public void run(final BlinkSettings s, final PieceRun run) {
-            delivery(run).blink(either(s.range(), run, StatDef.RANGE, 12));
+            delivery(run).blink(Math.min(MOST_BLINK, either(s.range(), run, StatDef.RANGE, 12)));
         }
     }
 

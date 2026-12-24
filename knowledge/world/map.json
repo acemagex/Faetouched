@@ -5698,7 +5698,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15430,
+      "bytes": 15469,
       "kb": 15.1,
       "depth": 3,
       "covers": [
@@ -5815,7 +5815,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11474,
+      "bytes": 11513,
       "kb": 11.2,
       "depth": 3,
       "covers": [
@@ -6299,8 +6299,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11119,
-      "kb": 10.9,
+      "bytes": 11105,
+      "kb": 10.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
