@@ -3,6 +3,7 @@ package dev.acemagex.instinct.tool;
 import dev.acemagex.instinct.core.Checker;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.Vocabulary;
+import dev.acemagex.instinct.core.group.Group;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -74,6 +75,15 @@ public final class Load {
         final List<String> errors = new ArrayList<>(faults);
         errors.addAll(r.errors());
         return new Checker.Result(r.tree(), errors, r.warnings());
+    }
+
+    /** A group file, checked with the bodies beside it. */
+    public static Group.Result group(final Path file) {
+        final Path abs = file.toAbsolutePath().normalize();
+        return Group.check(text(abs), name -> {
+            final Path p = abs.getParent().resolve(name);
+            return Files.isRegularFile(p) ? text(p) : null;
+        });
     }
 
     /** A tree with no fault, or {@link Refused}. */

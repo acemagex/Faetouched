@@ -1,6 +1,14 @@
 # In-world interfaces: what works, what failed, and our ring of purchases (2026-12-24)
 
-**The question:** what do the best interfaces in VR and flat games do, which ones failed, and what does that change in [Helve](../../knowledge/gameplay/diegetic-ui/library.md) and the [staff workshop](../../knowledge/gameplay/diegetic-ui/staff-station.md)? It ends with the author's open choice: purchases in the garden as a ring in the world, or flat on the screen.
+**The question:** what do the best interfaces in VR and flat games do, which ones failed, and what does that change in [Helve](../../knowledge/gameplay/diegetic-ui/library.md) and the [staff workshop](../../knowledge/gameplay/diegetic-ui/staff-station.md)? The author's choice comes first.
+
+# The choice: how the garden's rings look
+
+- **A. In the world,** as today: things that stand in the garden, lit like it, with plants around them.
+- **B. Flat on the screen:** the ring stays in the middle of the picture, and turning the head moves a white dot.
+- **C. In the world, but drawn in front of everything (chosen):** the same ring in the same place as A, aimed at with the crosshair, but no plant or block covers it, and it should stay bright at night (untried).
+
+A and B are built. C has worked in a first trial with a few items and a line of words, not with a ring yet. **The author chose C on 2026-12-24.** What it needs is in the [specification](../../knowledge/gameplay/diegetic-ui/draw-in-front.md). Pictures and reasons: [below](#ring-or-flat-for-purchases).
 
 What NeoForge 1.21.1 already offers is in the [survey of 2026-12-22](2026-12-22-diegetic-ui-survey.md) and isn't repeated here.
 
@@ -10,7 +18,7 @@ What NeoForge 1.21.1 already offers is in the [survey of 2026-12-22](2026-12-22-
 
 1. **Helve's basis is right:** look at a thing, it lights up, press to act. Meta, Apple and Half-Life: Alyx do the same.
 2. **The ring in the world is harder to read than it needs to be.** It takes the light of its spot, has nothing behind its icons, and says why a choice is grey only when it is looked at.
-3. **Ring or flat has a third answer, and it is the one recommended here:** the ring stands in the world, but is drawn on the screen in front of everything, as the words already are.
+3. **Ring or flat has a third answer, and it is the one recommended here:** the ring is a real thing in the world, drawn in front of everything.
 4. **Helve makes no sound of its own.** Every guide asks for one when something is chosen or refused.
 5. **All our test pictures were taken at noon in clear weather.** Dark and rain are unseen.
 
@@ -40,28 +48,37 @@ What NeoForge 1.21.1 already offers is in the [survey of 2026-12-22](2026-12-22-
 
 ![The ring in the world, the same with shaders, the flat ring, and a mock-up of the third way](2026-12-24-in-world-interfaces/three-rings.jpg)
 
-*A and B are pictures from Helve's test client, with test items at interface size 3. C is put together from them: nothing draws it yet. In the real C the game's own crosshair takes the place of the white dot.*
+*A and B are pictures from Helve's test client, with test items at interface size 3. C is put together from them: nothing draws a ring that way yet. In the real C the game's own crosshair takes the place of the white dot. With shaders it would also look dimmer than here, as in the trial below.*
+
+![Items and words behind stone, leaves and grass, drawn as today and drawn in front, each without and with shaders](2026-12-24-in-world-interfaces/drawn-in-front-trial.jpg)
+
+*The trial of C's drawing, in a real client: the things stand one block behind the stone, the leaves and the grass. Above as today, below drawn in front. Right with shaders (Iris, Complementary Reimagined 5.6.1).*
 
 | | A. In the world | B. Flat on the screen | C. In the world, drawn in front |
 |---|---|---|---|
-| **State** | Built, today's default | Built (`flattened()`) | Not built |
+| **State** | Built, today's default | Built (`flattened()`) | Drawing tried, ring not built |
 | **Aiming** | The crosshair goes to the choice, as with blocks | The ring stays in the middle of the screen; turning the head moves a white dot, while the garden swings behind it | As A |
-| **Among plants** | Icons stand on bare grass; seeds get lost | Dark tile behind each | As B |
-| **Night, shade, shaders** | Takes the light of its spot [C] | Always bright | Always bright |
-| **What can hide it** | Creatures, and what a mod draws without a block. Blocks only make it come nearer | Nothing | Nothing |
+| **Among plants** | Icons stand on bare grass; seeds get lost | Dark tile behind each | Dark sheet behind each |
+| **Night, shade** | Takes the light of its spot [C] | Always bright | Bright, if the ring is drawn at full light. The trial's things were, but it ran at noon |
+| **Shaders** | Colours shift with the pack | Not touched | Words and a chest came out dimmer in the trial, with the leaves faintly showing through. Still readable |
+| **What can hide it** | Creatures, and what a mod draws without a block. Blocks only make it come nearer | Nothing | Not stone, leaves or grass. Water, creatures and the player's own hand are untried |
 | **A grey choice** | Pale. The ✖ comes only when it is looked at [C] | ✖ always | ✖ always |
-| **A price on each** | Needs text in Heddle's scenes, not built | Simple | Simple |
-| **The author's rule** | Kept | Broken for this one act | Half kept [I]: it has a place and the hand reaches for it, but its tiles are drawn on the screen. The author judges |
+| **A price on each** | Needs text in Heddle's scenes, which comes with Heddle 0.25 | Simple | As A |
+| **The author's rule** | Kept | Broken for this one act | Kept [I]: it has a place, and the hand reaches for it there. The one unreal thing is that it shows through plants |
 
 **For the world:** the same skill as everything else in the garden, and one rule for all our systems.
 
 **For the screen:** a purchase concerns no place, and health was read better from numbers on the screen, while ammunition was read better on the gun ([study](https://www.yorku.ca/mack/ec2018.html)) [R]. One thesis supposes that the more hurried the play, the more a plain overlay is justified ([Fagerholt and Lorentzon](https://publications.lib.chalmers.se/records/fulltext/111921.pdf)) [R]. Create's value box, the best known in Minecraft, [opens a flat screen](https://github.com/Creators-of-Create/Create/blob/mc1.21.1/dev/src/main/java/com/simibubi/create/foundation/blockEntity/behaviour/ValueSettingsClient.java) once the button has been held for 5 ticks [R].
 
-**Recommended: C, for both of the garden's rings.** What speaks for the screen is about reading, and what speaks for the world is about aiming. C takes the better half of each. Helve already works out where a place in the world lies on the screen, for its words, so C can use the same step for the icons once that is also done while a ring is open (today only while a part is looked at). Prices can then stand under the choices without waiting for text in Heddle, and the ring no longer has to come nearer when a plant stands in the way, since nothing hides it.
+**Recommended: C, for both of the garden's rings.** What speaks for the screen is about reading, and what speaks for the world is about aiming. C takes the better half of each. A ring is already one scene of Heddle's with every choice in it [C], so one switch for a whole scene is enough, and its parts still cover each other rightly. The ring no longer has to come nearer when a plant stands in the way.
 
-**What C must solve:** the tiles have to shrink with a wide field of view. At 70 degrees neighbours in a ring of eight lie about 39 GUI pixels apart, at 110 degrees about 19, and a tile is 20 to 24 (at 1280 by 720 and interface size 3). With a wide view there is no room for a price under each, so it shows only for the choice looked at. The upper choices also lie over the garden's own row above the crosshair, with the mana in it, which B does too: that row moves, or shows the mana beside the ring.
+**What C needs:** three things from Heddle, which would be its version 0.27: the switch, full light as an option, and text in scenes (there since 0.25). Then a small change in Helve.
 
-**If C feels wrong when tried,** take B for purchases and keep A or C for seeds: a seed belongs to a tile, a purchase to none.
+**Still untried:** a whole ring; water, a creature and the player's own hand in front; night; a second shader pack; VR; what it costs per frame. The dimmer words matter most, because grey and red words are weak already ([contrast](#contrast-of-the-words)).
+
+**Two limits:** with a wide field of view the whole ring gets smaller, so its choices never crowd each other, but prices under them get hard to read [I]. The words beside the ring stay as large as ever, so they carry the price too. And the garden's own row above the crosshair, with the mana in it, lies over the upper choices in all three ways: that row moves, or shows the mana beside the ring.
+
+**If C feels wrong when tried,** take B for purchases and keep A for seeds: a seed belongs to a tile, a purchase to none.
 
 **How many choices:** a study of pen and mouse strokes kept errors under 10% up to eight, with straight up, down, left and right the quickest ([Kurtenbach and Buxton](https://research.autodesk.com/app/uploads/2023/03/the-limits-of-expert.pdf_recyw5wL6ekPqcE4Q.pdf)) [R]. Purchases have 4, 5 or 8. The seed ring may reach 9, and trial F1 already asks about that. **Summoning a seed belongs at the top,** where it always lies on a straight line.
 
@@ -90,18 +107,17 @@ Helve writes the reason a choice is grey, and "Hold, then let go", in grey: the 
 
 | | What | Gain | Risk | Effort |
 |---|---|---|---|---|
-| 1 | **Draw the ring in front** (way C), with a tile behind each choice, ✖ on grey ones, and a price under each | Readable at night, among plants and with shaders; prices no longer wait for Heddle's text | Medium. It covers plants, pests and the garden's row while it is open, as B does, and a wide field of view crowds it. A and B stay until the author has compared | Medium, in Helve; the row is Trellis's |
+| 1 | **Draw the ring in front** (way C), with a dark sheet behind each choice, ✖ on grey ones, and a price under each | Readable at night and among plants | Medium. Shaders dim it, and the list of untried things is long. | Medium in Heddle (0.27), small in Helve; the row above the crosshair is Trellis's |
 | 2 | **Three short sounds** in Helve: chosen, refused, bar full. Only the player hears them | An answer without reading; a refusal is noticed while looking elsewhere | Low. Must not cover an owner's own sound, so the owner can turn one off. Final sounds are the author's | Small |
 | 3 | **Backing from `0x90` to `0xC0`** | Every explaining word readable, over snow too | Very low: a darker box. Could be a setting | One number |
 | 4 | **Interfaces are tried at noon, at night, in rain and at dusk with shaders** | Finds what the pictures so far can't show | None | Small: more lines in the test script |
 | 5 | **Faint light on every place that takes the thing in hand,** in the workshop | Shows what can be done without a word | Medium: several outlines may clutter. Try it in the workshop's trial only | Small to medium |
 
-**A trial that settles the ring:** the author buys the same three things in each way, in a running test garden, by day and at night, once with a wide field of view. Count seconds with the ring open, wrong picks, and pests missed meanwhile. This waits for the garden's purchase ring.
+**A trial that shows whether C holds up:** the author buys the same three things in each way, in a running test garden, by day and at night, once with a wide field of view. Count seconds with the ring open, wrong picks, and pests missed meanwhile. This waits for the garden's purchase ring.
 
 # For the author
 
-1. **Purchases:** A in the world, B flat, or C standing in the world but drawn on the screen in front, if that still counts as "in the world" for you? Recommended: **C**. Until an answer, the design's default (A) stands.
-2. **Seeds the same way as purchases?** A yes, B no. Recommended: **A**.
+Answered on 2026-12-24: the garden's ring is drawn as C. Seeds and purchases look the same until the author says otherwise.
 
 # What could not be checked
 

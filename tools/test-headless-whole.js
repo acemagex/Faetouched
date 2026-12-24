@@ -62,6 +62,7 @@ const lock = (scratch, slot, pid, more = {}) => put(s.lockFile(scratch, slot), O
 const ticket = (scratch, kind, pid, at = Date.now()) => put(path.join(scratch, 'slots', 'queue', `${kind}-${String(at).padStart(15, '0')}-${pid}-aaaaaa.json`), { toolPid: pid, needGb: 1 });
 const run = (e, kind = 'pack', opts = {}) => s.acquireSlot(Object.assign({ scratch: e.scratch, wait: 1 }, opts), { kind, command: 'run', heapGb: 2, what: 'a plain run' }, e.deps);
 const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.scratch, wait: 1 }, opts), { what }, e.deps);
+const first = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.scratch, wait: 1 }, opts), { what, first: true }, e.deps);
 
 (async () => {
   await test('the old way jams: three takers that take the slots one by one each end with a part, and all give up', async () => {
@@ -162,6 +163,92 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     for (const h of held) h.release();
     (await second).release();
     assert.strictEqual(order[2], 'whole');
+  });
+
+  const FIRST_CASES = [4001, 4002, 4003, 4101];
+  // Everybody who may go before a turn: runs and builds from before it and from before the last turn's end, and an older turn.
+  const crowd = (e) => {
+    const now = Date.now();
+    put(path.join(e.scratch, 'slots', 'whole-last.json'), { id: 'x', ended: now + 60000 });
+    ticket(e.scratch, 'pack', 4001, now - 1000);
+    ticket(e.scratch, 'bare', 4002, now + 30000);
+    ticket(e.scratch, 'build', 4003, now - 1000);
+    put(path.join(e.scratch, 'slots', 'queue', `whole-${String(now - 5000).padStart(15, '0')}-4101-old.json`), { id: '4101-old', toolPid: 4101, what: 'an older turn' });
+  };
+
+  await test('a turn that stands first goes before every run, build and turn that waits; without it, it waits for them', async () => {
+    const e = setUp(FIRST_CASES.map((p) => node(p)));
+    crowd(e);
+    await assert.rejects(whole(e, 'usual', { noWait: true }), /1 whole turn\(s\) ahead/, 'control');
+    fs.rmSync(path.join(e.scratch, 'slots', 'queue', fs.readdirSync(path.join(e.scratch, 'slots', 'queue')).find((f) => f.startsWith('whole-'))));
+    await assert.rejects(whole(e, 'usual', { noWait: true }), /3 waiting run\(s\) or build\(s\) go first/, 'control');
+    crowd(e);
+    const h = await first(e, 'chosen', { noWait: true });
+    assert.strictEqual(locksIn(e.scratch).filter((l) => l.whole === h.id).length, ALL.length);
+    h.release();
+  });
+
+  await test('one that stands first: what runs ends normally, nobody slips in meanwhile, and slots says so', async () => {
+    for (const isFirst of [true, false]) {
+      const e = setUp([node(4005)]);
+      ALL.forEach((n) => lock(e.scratch, n, 4005)); // nothing is free, so it can't begin to collect
+      put(path.join(e.scratch, 'slots', 'whole-last.json'), { id: 'x', ended: Date.now() + 60000 }); // every run that waits did so then
+      let got = null;
+      const waits = (isFirst ? first : whole)(e, 'chosen').then((h) => (got = h));
+      await until('it waits', () => queued(e.scratch, 'whole') === 1);
+      assert.strictEqual(/\(chosen\), FIRST IN THE LINE/.test(s.status(e.scratch, e.deps)), isFirst);
+      await pause(60);
+      assert.strictEqual(got, null, 'what runs is left alone');
+      const t = fs.readdirSync(path.join(e.scratch, 'slots', 'queue')).find((f) => f.startsWith('whole-'));
+      const text = fs.readFileSync(path.join(e.scratch, 'slots', 'queue', t), 'utf8');
+      // Seen by a run the moment a slot comes free, before the turn has looked: the same scene, with the turn held still.
+      const still = setUp([node(4005), node(4100)]);
+      put(path.join(still.scratch, 'slots', 'whole-last.json'), { id: 'x', ended: Date.now() + 60000 });
+      put(path.join(still.scratch, 'slots', 'queue', t), { ...JSON.parse(text), toolPid: 4100 });
+      const slips = run(still, 'pack', { wait: undefined, noWait: true });
+      if (isFirst) await assert.rejects(slips, /a whole-computer turn goes first/);
+      else (await slips).release(); // control
+      ALL.forEach((n) => fs.rmSync(s.lockFile(e.scratch, n), { force: true }));
+      await waits;
+      got.release();
+    }
+  });
+
+  await test('two that stand first keep their order, and one makes a turn that already collects give its slots back', async () => {
+    const e = setUp([node(4005)]);
+    lock(e.scratch, 'pack-1', 4005);
+    const order = [];
+    const usual = whole(e, 'usual').then((h) => { order.push('usual'); return h; });
+    await until('it collects', () => locksIn(e.scratch).filter((l) => l.what === 'usual').length === ALL.length - 1);
+    const a = first(e, 'a').then((h) => { order.push('a'); return h; });
+    await until('a collects', () => locksIn(e.scratch).filter((l) => l.what === 'a').length === ALL.length - 1);
+    const b = first(e, 'b').then((h) => { order.push('b'); return h; });
+    await until('b waits', () => queued(e.scratch, 'whole') === 3);
+    const times = fs.readdirSync(path.join(e.scratch, 'slots', 'queue')).filter((f) => f.startsWith('whole-')).map((f) => Number(f.split('-')[1])).sort((x, y) => x - y);
+    assert.ok(times[0] < times[1] && times[1] < times[2] - 1e11, `a before b, both long before any real time: ${times}`);
+    e.end(4005);
+    (await a).release();
+    (await b).release();
+    (await usual).release();
+    assert.deepStrictEqual(order, ['a', 'b', 'usual']);
+  });
+
+  await test('a place does not go before one that stands first, even while a held server keeps that from starting', async () => {
+    for (const isFirst of [true, false]) {
+      const e = setUp([node(4005), node(4100)]);
+      lock(e.scratch, 'pack-1', 4005, { command: 'hold' });
+      put(path.join(e.scratch, 'slots', 'whole-last.json'), { id: 'x', ended: Date.now() + 60000 });
+      put(path.join(e.scratch, 'slots', 'queue', 'whole-000000000000005-4100-x.json'), { id: '4100-x', toolPid: 4100, ...(isFirst ? { first: true } : {}) });
+      const p = s.acquireSlot({ scratch: e.scratch, noWait: true }, { kind: 'pack', command: 'hold', place: { minutes: 5 }, reserveGb: 1, what: 'x' }, e.deps);
+      if (isFirst) await assert.rejects(p, /a whole-computer turn goes first/);
+      else (await p).release();
+    }
+  });
+
+  await test('--first is for whole only', () => {
+    const { parseArgs } = require('./headless-test.js');
+    assert.strictEqual(parseArgs(['whole', '--what', 'x', '--minutes', '5', '--first']).first, true);
+    assert.throws(() => parseArgs(['series', '--what', 'x', '--minutes', '5', '--first', '--', 'node']), /--first is for whole/);
   });
 
   await test('a turn whose process died: its slots are free, and the runs that waited still go first', async () => {
@@ -458,6 +545,21 @@ cp.spawnSync = (cmd, args, o) => {
     }
   });
 
+  await test('whole --first: the command goes before a turn that queued earlier', async () => {
+    const scratch = tmp();
+    const log = path.join(scratch, 'slots', 'turns.txt');
+    const holder = start(scratch, ['--what', 'holds', '--minutes', '5']);
+    await until('it holds', () => /HELD/.test(holder.text));
+    const code = 'require("fs").appendFileSync(process.argv[1],process.argv[2])';
+    const take = (what, more = []) => start(scratch, ['--what', what, '--minutes', '1', ...more, '--', process.execPath, '-e', code, log, `${what} `]);
+    const usual = take('usual');
+    await until('it waits', () => queued(scratch, 'whole') === 1);
+    const chosen = take('chosen', ['--first']);
+    await until('both wait', () => queued(scratch, 'whole') === 2);
+    holder.kill('SIGKILL');
+    assert.deepStrictEqual(await Promise.all([usual.done, chosen.done]), [0, 0], usual.text + chosen.text);
+    assert.strictEqual(fs.readFileSync(log, 'utf8'), 'chosen usual ');
+  });
   await test('whole: a killed holder leaves slots that the next one takes, and three started together take turns', async () => {
     const scratch = tmp();
     const dead = start(scratch, ['--what', 'dies', '--minutes', '5']);
