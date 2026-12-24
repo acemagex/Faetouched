@@ -79,6 +79,7 @@ TEST_WORLD_TESTS['M8'] = {
       return [[1, 1], [62, 1], [1, 30], [62, 30]].every(function (p) { return level.isPositionEntityTicking(t.pos(X + p[0], 151, p[1])) })
     }, function (ready) {
       if (!ready) { t.row('setup', 'error', 'the chunks did not load'); finish(); return }
+      leshyNear(level, middle()).concat(hounds()).forEach(function (m) { m.discard() }) // what a run cut off left behind
       clear()
       t.cmd('fill ' + X + ' 150 0 ' + (X + 63) + ' 150 31 minecraft:stone')
       command()
@@ -127,21 +128,24 @@ TEST_WORLD_TESTS['M8'] = {
 
     // The player runs from it, or walks out of its way once it shows its bite.
     function moving(what, then) {
-      begin(20.5)
-      var told = -1, was = -1, hit = false, px = X + 20.5, pz = 16.5
+      var from = what == 'flees' ? 13.5 : 20.5
+      begin(from)
+      var told = -1, was = -1, hit = false, px = X + from, pz = 16.5, ran = 0, notice = -1
       watch(500, function () {
         var h = hearts()
         if (told < 0) told = shows()
-        if (was >= 0 && h < was - 0.01) hit = true
+        if (!hit && was >= 0 && h < was - 0.01) { hit = true; notice = Number(level.getTime()) - told }
         was = h
-        if (what == 'flees' ? Number(mob.distanceToEntity(me.player)) < 9 && px < X + 60 : told >= 0 && pz < 22) {
+        // it bites one who stands from 5.2 blocks off: they run before that, and never stop
+        if (what == 'flees' ? !hit && (ran > 0 || Number(mob.distanceToEntity(me.player)) < 6) : told >= 0 && pz < 22) {
+          ran++
           if (what == 'flees') px += 0.28
           else pz += 0.21
           me.player.teleportTo(px, 151, pz)
         }
       }, function () { return hit || told >= 0 && state() != 'bite' }, function (there) {
-        data[what] = { shown: told >= 0, hit: hit, ran: px - X - 20.5, aside: pz - 16.5 }
-        if (what == 'flees') check('flees', function () { return hit && data.flees.ran > 1 ? true : JSON.stringify(data.flees) }, 'one who runs from it is bitten after ' + data.flees.ran.toFixed(1) + ' blocks')
+        data[what] = { shown: told >= 0, hit: hit, notice: notice, ticks: ran, ran: px - X - from, aside: pz - 16.5 }
+        if (what == 'flees') check('flees', function () { return hit && ran > 12 && notice >= 12 && notice <= 14 ? true : JSON.stringify(data.flees) }, 'one who runs from it without a stop is bitten after ' + data.flees.ran.toFixed(1) + ' blocks')
         else check('aside', function () { return there && told >= 0 && !hit ? true : JSON.stringify(data.aside) }, 'one who walks aside once it shows its bite is not bitten')
         then()
       })
