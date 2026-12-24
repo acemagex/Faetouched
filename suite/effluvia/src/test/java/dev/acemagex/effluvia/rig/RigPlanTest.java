@@ -166,7 +166,8 @@ class RigPlanTest {
             assertEquals(0, room.layersAt(gas, far), c.sign.what());
             room.open();
             room.run(4000);
-            assertNotEquals(0, room.layersAt(gas, far), c.sign.what() + ": no gas reached the far end");
+            // Any gas: one may have cooled into another on the way.
+            assertNotEquals(0, room.gasAt(far), c.sign.what() + ": no gas reached the far end");
         }
         for (final Chamber c : plan(Focus.ALL, Section.DENSITY).chambers()) {
             final Room room = new Room(c, false);
@@ -237,6 +238,10 @@ class RigPlanTest {
                     ? CellAccess.layersOf(cell) : 0).sum();
         }
 
+        int gasAt(final int y) {
+            return cells.entrySet().stream().filter(e -> e.getKey().get(1) == y).mapToInt(e -> e.getValue() instanceof final Integer cell ? CellAccess.layersOf(cell) : 0).sum();
+        }
+
         /** Whether the rule's own mark is on the room: what it puts, its burst, the gas it makes, or its gas used up. */
         boolean shows(final Reaction r, final int gas, final int had) {
             return switch (r.result()) {
@@ -288,7 +293,8 @@ class RigPlanTest {
 
         @Override
         public boolean holds(final int x, final int y, final int z, final Condition condition) {
-            return condition == Condition.ALWAYS || there && condition != Condition.ULTRAWARM;
+            return condition == Condition.ALWAYS || there && condition != Condition.ULTRAWARM
+                    && (condition != Condition.SKY || c.roof != Chamber.SHADE);
         }
 
         @Override

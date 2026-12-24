@@ -143,9 +143,16 @@ final class RigPlan {
 
     private void row(final Section section, final Stream<Chamber> chambers) {
         final List<Chamber> made = chambers.toList();
+        // What the open sky does to a gas by itself must not spoil what the chamber is there to show.
+        made.stream().filter(c -> !c.ofPlace && c.gases.stream().anyMatch(f -> minds(all.gases().get(f.gas())))).forEach(c -> c.roof = Chamber.SHADE);
         if (!made.isEmpty()) {
             rows.add(new Row(section, made));
         }
+    }
+
+    /** Whether a rule of the open sky alone holds for this gas. */
+    private boolean minds(final GasFile g) {
+        return all.reactions().stream().anyMatch(r -> r.gas().equals(g.id()) && r.with().isEmpty() && r.when().contains(Condition.SKY));
     }
 
     List<Chamber> chambers() {
@@ -434,6 +441,7 @@ final class RigPlan {
         for (int i = 0; i < cells; i++) {
             c.fill(0, up ? i : i + 2, 0, number(g), FULL);
         }
+        c.ofPlace = true;
         if (r.when().contains(Condition.STORM)) {
             c.roof = Chamber.WINDOW;
         }

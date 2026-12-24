@@ -203,6 +203,7 @@ const MUTANTS = [
   { name: "a stilled cell still poured into", file: LEVEL, from: "        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
   { name: "settling gas laid full", file: PLAN, from: "g.motion().settles() ? SHORT : FULL", to: "FULL", expect: 'RigPlanTest' },
   { name: "gas and partner side by side", file: PLAN, from: "final int y = up ? i : i + 1;", to: "final int y = i;", expect: 'RigPlanTest' },
+  { name: "gas that fades by day under clear glass", file: PLAN, from: "c.roof = Chamber.SHADE", to: "c.reach = 0", expect: 'RigPlanTest' },
   { name: "blasts among the rest", file: PLAN, from: "blast || blastBefore ? blastGap", to: "false ? blastGap", expect: 'RigPlanTest' },
   { name: "the heavier gas below", file: PLAN, from: "a.motion().density() <= b.motion().density()", to: "a.motion().density() > b.motion().density()", expect: 'RigPlanTest' },
 

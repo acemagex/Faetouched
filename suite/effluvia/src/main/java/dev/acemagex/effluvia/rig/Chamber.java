@@ -15,6 +15,8 @@ final class Chamber {
     static final String DIVIDER = "minecraft:red_stained_glass";
     /** For a rule that needs the sky: stained glass would shade the gas under it. */
     static final String DARK_DIVIDER = "minecraft:red_concrete";
+    /** Lets light and eyes through, and still keeps the sky from the gas under it. */
+    static final Piece SHADE = Piece.block("minecraft:gray_stained_glass");
     /** Holds gas and lets rain, light and hands through. */
     static final Piece WINDOW = new Piece("minecraft:light", Map.of("level", "0"), false);
 
@@ -52,6 +54,8 @@ final class Chamber {
     Placed divider;
     /** What the roof is made of over the inside. */
     Piece roof = Piece.block(GLASS);
+    /** Whether it shows what a place or a time does to its gas by itself. */
+    boolean ofPlace;
     /** How far its explosion reaches, or 0. */
     int reach;
     Sign sign;

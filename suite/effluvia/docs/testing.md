@@ -70,6 +70,7 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 | `blasts` | Those that do, far enough apart that none reaches the next |
 
 - `rig gas <gas>` and `rig rule <reaction>` build only the chambers with that gas or of that reaction.
+- A gas that the open sky changes has a stained glass roof, except where that change is what the chamber shows.
 - One build fills at most 65,536 cells, all of them loaded; a bigger one is refused, with its size.
 - A reaction whose partner is a tag needs a `rig` in [its file](data-formats.md#reaction). One that needs an ultrawarm dimension has no chamber. The answer names each that is left out.
 - Only gases Effluvia runs are shown, so beside a script that runs its own clouds the rig is empty. The commands are `/effluvia`'s for the same reason: `/gas` belongs to that script.
