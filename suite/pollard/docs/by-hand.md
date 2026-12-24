@@ -47,7 +47,7 @@ Then `pollard:fell` with `"toward": "aimed"` and `"log": true` fells the tree an
 
 No settings. The two lines lie on the side of the trunk the player stands before, right across the bark, 0.375 blocks above the foot and from 0.75 down to there. Until the first stroke, whoever takes the work up from another side moves the notch to that side.
 
-How **true** the notch is, is the share of the strokes that kept to the lines (the `accuracy` the step tells, not its score). A notch holds a lean to the side of 2 degrees when it is rough and of 6 when it is true, evenly between.
+How **true** the notch is, is the share of the strokes that kept to the lines (the `accuracy` the step tells, not its score). Going over a line again and again does not make up for strokes that went astray: no more of the good ones count than one pass brings. A notch holds a lean to the side of 2 degrees when it is rough and of 6 when it is true, evenly between.
 
 ## The Back Cut: `pollard:saw`
 

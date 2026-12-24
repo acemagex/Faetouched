@@ -91,6 +91,28 @@ class SurfaceGridTest {
         assertEquals(java.util.Map.of("accuracy", 0.75), new TraceStep(id -> java.util.Optional.empty()).numbers(null, s));
     }
 
+    /** Two cuts a block wide, 20 samples astray: whoever then goes over the first line again and again is told no better than one clean pass would be, and whoever keeps to the lines is as true as ever. */
+    @Test
+    void goingOverALineAgainHidesNothing() {
+        final double tolerance = 0.09;
+        final TraceStep.Settings s = new TraceStep.Settings(null, null, tolerance, 0.9, null);
+        final java.util.List<Double> points = java.util.List.of(0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0);
+        final int pass = 2 * (int) Math.floor(1 / (tolerance / 2)) + 2;
+        double was = 0;
+        for (final int on : new int[] {10, 36, pass, 2 * pass, 20 * pass}) {
+            final double told = new TraceStep(id -> java.util.Optional.empty()).numbers(s, traced(points, on + 20, on)).get("accuracy");
+            assertEquals(Math.min(on, pass) / (Math.min(on, pass) + 20.0), told, 1e-12, on + " on the lines");
+            assertTrue(told >= was && told < 0.75, on + " on the lines: " + told);
+            was = told;
+            assertEquals(1.0, new TraceStep(id -> java.util.Optional.empty()).numbers(s, traced(points, on, on)).get("accuracy"));
+        }
+        assertEquals(0.0, new TraceStep(id -> java.util.Optional.empty()).numbers(s, traced(points, 5, 0)).get("accuracy"));
+    }
+
+    private static TraceStep.State traced(final java.util.List<Double> points, final int samples, final int on) {
+        return new TraceStep.State(points, java.util.List.of(2, 2), java.util.List.of((byte) 2, (byte) 2), new long[0], samples, on, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(), java.util.Optional.empty());
+    }
+
     @Test
     void aTraceTellsHowLargeItsSurfaceIs() {
         final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 2), new long[0], 0, 0, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(),
