@@ -485,8 +485,13 @@ public final class Battle {
     private void waits(final Stream s, final int more) {
         final UUID who = s.record.caster();
         final long t = clocks.of(who).now();
-        casters.tempo(who).recover(t, more + s.spell.whole(StatDef.RECOVERY, 0));
-        if (loadouts.of(who).filter(l -> l.slotOf(s.spell.spell()) >= 0).isPresent()) casters.of(who).cool(s.spell.spell(), more + s.spell.whole(StatDef.COOLDOWN, 0), t);
+        casters.tempo(who).recover(t, sum(more, s.spell.whole(StatDef.RECOVERY, 0)));
+        if (loadouts.of(who).filter(l -> l.slotOf(s.spell.spell()) >= 0).isPresent()) casters.of(who).cool(s.spell.spell(), sum(more, s.spell.whole(StatDef.COOLDOWN, 0)), t);
+    }
+
+    /** Two waits after each other. Each may be as long as an int holds, and their sum is no shorter. */
+    private static int sum(final int a, final int b) {
+        return (int) Math.min(Integer.MAX_VALUE, (long) a + b);
     }
 
     /** A free cast (a trigger's): resolved through the bearer's loadout when the spell is in it (sketch 6.3); no checks
@@ -1937,7 +1942,9 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record),
+            final int most = s().boltCap();
+            if (count > most) refuse(record.caster(), Instruments.Drop.BOLT_CAP);
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, Math.min(count, most), spread, speed, gravity, pierce, false, record),
                     l -> land(l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
@@ -1993,7 +2000,8 @@ public final class Battle {
             }
             final UUID owner = record.caster();
             final int most = maxActive.orElse(Integer.MAX_VALUE);
-            for (int i = 0; i < Math.min(count, most); i++) {
+            // One more than may stand is refused below. More tries than that would each look for a place in this one tick.
+            for (int i = 0; i < Math.min(Math.min(count, most), s().summonCap() + 1); i++) {
                 if (!mayStand(owner, entity, maxActive)) {
                     refuse(owner, Instruments.Drop.SUMMON_CAP);
                     return;

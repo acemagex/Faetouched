@@ -1,5 +1,6 @@
 package dev.acemagex.cantrip.cast;
 
+import dev.acemagex.cantrip.CantripConfig;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Builtins;
@@ -27,7 +28,7 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
     public static SpellShape of(final ResolvedSpell s) {
         return switch (s.cast().read()) {
             case Builtins.BoltSettings b -> new SpellShape(Kind.BOLT, stat(b.range(), s, StatDef.RANGE, 32), 0, 0, stat(b.speed(), s, StatDef.SPEED, 1.5),
-                    Math.max(1, s.whole(StatDef.NUM_PROJECTILES, 1)), (float) b.spread(), false);
+                    Math.clamp(s.whole(StatDef.NUM_PROJECTILES, 1), 1, CantripConfig.current().boltCap()), (float) b.spread(), false);
             case Builtins.LineSettings l -> new SpellShape(Kind.LINE, stat(l.range(), s, StatDef.RANGE, 24), 0, (float) l.width(), 0, 1, 0, false);
             case Builtins.BurstSettings b -> new SpellShape(Kind.BURST, stat(b.range(), s, StatDef.RANGE, 0), stat(b.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, b.needsSurface());
             case Builtins.ZoneSettings z -> new SpellShape(Kind.ZONE, stat(z.range(), s, StatDef.RANGE, 16), stat(z.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, true);

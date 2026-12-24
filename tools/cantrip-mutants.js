@@ -639,6 +639,22 @@ const MUTANTS = [
   { name: 'S a pair\'s status is named by its piece', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/PairWords.java',
     from: 'statuses.add(s.status());',
     to: 'pieces.add(c.piece());', expect: 'FormsTest' },
+  // Of numbers written too high ("Z "): a volley and a summon that would fill a tick, and waits that would turn negative.
+  { name: 'Z a volley is as big as its number', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'Math.min(count, most), spread',
+    to: 'count, spread', expect: 'SpellShapeTest' },
+  { name: 'Z a volley cut short is not told', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'if (count > most) refuse(',
+    to: 'if (false) refuse(', expect: 'SpellShapeTest' },
+  { name: 'Z the hand is told of more bolts than fly', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/SpellShape.java',
+    from: 'Math.clamp(s.whole(StatDef.NUM_PROJECTILES, 1), 1, CantripConfig.current().boltCap())',
+    to: 'Math.max(1, s.whole(StatDef.NUM_PROJECTILES, 1))', expect: 'SpellShapeTest' },
+  { name: 'Z a place is looked for as often as is written', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'Math.min(Math.min(count, most), s().summonCap() + 1)',
+    to: 'Math.min(count, most)', expect: 'SpellShapeTest' },
+  { name: 'Z two long waits turn negative', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: '(int) Math.min(Integer.MAX_VALUE, (long) a + b)',
+    to: 'a + b', expect: 'SpellShapeTest' },
 ];
 
 function args() {

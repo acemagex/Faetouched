@@ -128,6 +128,10 @@ public final class Harness {
         final Map<UUID, Stand> stands = new TreeMap<>();
         Stand caster;
         int summoned;
+        /** Bolts asked for so far, and times a summon was; with no place for one, none is made. */
+        int bolts;
+        int tries;
+        boolean noPlace;
 
         public Stand add(final Stand s) {
             stands.put(s.id, s);
@@ -188,6 +192,7 @@ public final class Harness {
                     landed.accept(new Landing(0, hits, from.add(dir.scale(d.range()))));
                 }
                 case BOLT -> {
+                    bolts += d.count();
                     if (aim.isEmpty()) return;
                     final Vec3 base = aim.get().subtract(from).normalize();
                     for (int i = 0; i < d.count(); i++) {
@@ -210,6 +215,8 @@ public final class Harness {
 
         @Override
         public Optional<Combatant> summon(final SummonRequest r) {
+            tries++;
+            if (noPlace) return Optional.empty();
             final Stand owner = stands.get(r.owner());
             final Stand m = add(new Stand("minion" + summoned++, false, owner == null || owner.team, defs.nature(r.entity(), x -> false), r.health(), 0,
                     owner == null ? Vec3.ZERO : owner.pos.add(1, 0, summoned)));

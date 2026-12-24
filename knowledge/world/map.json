@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 339,
-  "total_kb": 2177.1,
+  "total_kb": 2177.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -5598,7 +5598,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8093,
+      "bytes": 8107,
       "kb": 7.9,
       "depth": 3,
       "covers": [
@@ -5669,8 +5669,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15185,
-      "kb": 14.8,
+      "bytes": 15319,
+      "kb": 15,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5763,8 +5763,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9530,
-      "kb": 9.3,
+      "bytes": 9580,
+      "kb": 9.4,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5786,7 +5786,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11246,
+      "bytes": 11309,
       "kb": 11,
       "depth": 3,
       "covers": [
@@ -5809,11 +5809,12 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 7734,
-      "kb": 7.6,
+      "bytes": 8107,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
-        "suite/cantrip/src/main/resources/cantrip_slice/**"
+        "suite/cantrip/src/main/resources/cantrip_slice/**",
+        "suite/cantrip/src/main/resources/cantrip_rows/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/architecture.md"
