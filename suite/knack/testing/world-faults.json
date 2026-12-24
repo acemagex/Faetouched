@@ -1,0 +1,9 @@
+{
+  "commands": "world.json",
+  "jvmProps": ["knack.test=true"],
+  "faults": [
+    {"name":"a quiet client goes on mining","key":"knack/menu-open","row":"menu-open","file":"knack/src/main/java/dev/acemagex/knack/behaviour/ramp/RampMining.java","from":"s.under(clock, swungLately(p.getAttackStrengthScale(0), p.getCurrentItemAttackStrengthDelay(), p.swinging));","to":"s.under(clock, true);"},
+    {"name":"the old tags keep their answers","key":"knack/tags-reload","row":"tags-reload","file":"knack/src/main/java/dev/acemagex/knack/resolve/KnacksImpl.java","from":"caches.values().forEach(ResolutionCache::clear);","to":""},
+    {"name":"every player is brought in line every tick","key":"knack/idle-cost","row":"idle-cost","file":"knack/src/main/java/dev/acemagex/knack/behaviour/speed/SpeedModifiers.java","from":"if (held.isEmpty() && !LEFT.containsKey(player.getUUID())) return;","to":""}
+  ]
+}

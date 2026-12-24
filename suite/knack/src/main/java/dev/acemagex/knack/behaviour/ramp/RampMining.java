@@ -36,11 +36,15 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * block), and a break ends it too. A streak counts only the ticks between, so it holds while the player is not mining.
  * The game pauses about 6 ticks between blocks without telling the server: the pause is counted when the next block
  * starts soon after one was finished ({@link #BREAK_PAUSE_TICKS}), and the grace window (at least 7 ticks) covers it.
+ * With a screen open the client sends nothing at all, no ABORT either (Minecraft handles no keys then), so between a START
+ * and its end a tick counts only while the player still swings, as the client does on every tick of mining (0.4.3).
  */
 public final class RampMining {
 
     /** A START this many ticks at most after a finished block follows it with the button held: the ticks between count. */
     public static final int BREAK_PAUSE_TICKS = 10;
+    /** This many ticks without a swing and the player is not mining, whatever the client last said. */
+    public static final int SWING_TICKS = 5;
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean();
     private static final Map<UUID, Map<ResourceLocation, Streak>> STREAKS = new ConcurrentHashMap<>();
@@ -84,6 +88,11 @@ public final class RampMining {
             destroying = true;
             mining = at == null ? null : at.immutable();
             mined(clock);
+        }
+
+        /** A tick with a block under way: mining only while the player swings at it. */
+        public void under(final long clock, final boolean swinging) {
+            if (destroying && swinging) mined(clock);
         }
 
         /** STOP (the block is done: that tick counts) or ABORT (let go, or looked away: it does not). */
@@ -157,6 +166,18 @@ public final class RampMining {
             mining = null;
         }
 
+        /**
+         * The grace ran out: the streak ends. A block still under way stays so (the client went quiet over it, for a
+         * screen or a gap in the connection), and swings at it begin the next streak.
+         */
+        public void lapse() {
+            final boolean under = destroying;
+            final BlockPos at = mining;
+            reset();
+            destroying = under;
+            mining = under ? at : null;
+        }
+
         public boolean running() {
             return running;
         }
@@ -196,6 +217,15 @@ public final class RampMining {
         NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, e -> {
             if (e.getPlayer() == null) STREAKS.clear();
         });
+    }
+
+    /**
+     * Whether a player swung in the last {@link #SWING_TICKS} ticks. The game keeps the ticks since a swing as the attack's
+     * strength, which is full (1) from the attack's delay on; for a tool with a shorter delay the arm itself tells, and for
+     * one that never gets its strength back (an attack speed of 0).
+     */
+    static boolean swungLately(final float strength, final float delay, final boolean arm) {
+        return strength < 1 && Float.isFinite(delay) ? strength * delay < SWING_TICKS + 0.5f : arm;
     }
 
     private static boolean counts(final ServerPlayer p) {
@@ -257,9 +287,11 @@ public final class RampMining {
             STREAKS.remove(p.getUUID());
             return;
         }
-        final Map<ResourceLocation, KnackContext<Ramp.Settings>> held = new HashMap<>();
-        for (final KnackContext<Ramp.Settings> k : KnackApi.knacks().held(p, Ramp.INSTANCE)) held.put(k.id(), k);
+        final List<KnackContext<Ramp.Settings>> ramps = KnackApi.knacks().held(p, Ramp.INSTANCE);
         Map<ResourceLocation, Streak> mine = STREAKS.get(p.getUUID());
+        if (ramps.isEmpty() && (mine == null || mine.isEmpty())) return; // most players, every tick
+        final Map<ResourceLocation, KnackContext<Ramp.Settings>> held = new HashMap<>();
+        for (final KnackContext<Ramp.Settings> k : ramps) held.put(k.id(), k);
         // a step in the knack's data with no streak behind it (kept through a logout, a server restart or a reload's
         // margin): an ended streak that has written it, so it falls to 1 now (no mining since)
         for (final ResourceLocation id : held.keySet()) {
@@ -289,8 +321,8 @@ public final class RampMining {
             }
             final Ramp.Settings settings = def.get().settings();
             if (carried == null) s.destroying = false;
-            if (s.destroying) s.mined(clock);
-            if (s.lapsed(clock, settings.graceTicks())) s.reset();
+            s.under(clock, swungLately(p.getAttackStrengthScale(0), p.getCurrentItemAttackStrengthDelay(), p.swinging));
+            if (s.lapsed(clock, settings.graceTicks())) s.lapse();
             // Knack cleared the data (a death, a reload, leaving survival) while this bookkeeping survived it: the streak
             // starts again from 1, and the cap goes with the data, as those events forget it everywhere else
             if ((s.written > 1 || s.writtenBar > 0) && now <= 1 && nowBar == 0) {
@@ -311,8 +343,9 @@ public final class RampMining {
                     carried != null && target >= settings.max() - 1e-9 && now < settings.max() - 1e-9 ? def.get() : null);
             s.written = target;
             s.writtenBar = bar;
-            // an ended streak is forgotten once its step has fallen, unless it holds a cap (kept for the same worn tool)
-            if (!s.running() && target <= 1 && now <= 1 && !s.capped) mine.remove(id);
+            // an ended streak is forgotten once its step has fallen, unless it holds a cap (kept for the same worn tool) or
+            // its block is still under way
+            if (!s.running() && target <= 1 && now <= 1 && !s.capped && !s.destroying) mine.remove(id);
         }
     }
 

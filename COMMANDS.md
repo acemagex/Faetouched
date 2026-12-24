@@ -11,6 +11,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
 | Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
+| Knack test switch | `-Dknack.test=true` (Java argument only). | `/knack test row`, the test behaviours, and stand-in players counted as real |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
@@ -137,6 +138,7 @@ Confer, remove and end knacks on a player. The open ones (list, held, state, end
 | `/knack remove <player> <slot>` | Takes the slot's conferred knack off the main-hand stack. | op 2 |
 | `/knack stop <player> <knack>` | Ends the player's run of that knack. | op 2 |
 | `/knack cooldown <player> <knack> clear` | Clears the player's cooldown of that knack. | op 2 |
+| `/knack test row <name>` | Runs one of Knack's own test rows. | test switch: knack, op 2 |
 
 ## Cantrip: staves and spells
 

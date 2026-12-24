@@ -36,7 +36,10 @@ public final class SpeedModifiers {
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean();
     private static final List<Consumer<ServerPlayer>> BEFORE = new CopyOnWriteArrayList<>();
-    /** Per player: when each Knack modifier's knack left the held stack, on the player's clock. Never saved. */
+    /**
+     * The players with a Knack modifier on them, and when each modifier's knack left the held stack, on the player's clock.
+     * Never saved, as the modifiers are not. A player who is not here has none, and is passed over.
+     */
     private static final Map<UUID, Map<ResourceLocation, Long>> LEFT = new ConcurrentHashMap<>();
 
     private SpeedModifiers() {
@@ -50,26 +53,30 @@ public final class SpeedModifiers {
         if (before != null) BEFORE.add(before);
         if (REGISTERED.compareAndSet(false, true)) {
             NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {
-                if (!(e.getEntity() instanceof ServerPlayer p)) return;
-                for (final Consumer<ServerPlayer> b : BEFORE) b.accept(p);
-                update(p);
+                if (e.getEntity() instanceof ServerPlayer p) tick(p);
             });
             NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> LEFT.remove(e.getEntity().getUUID()));
             NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> LEFT.clear());
         }
     }
 
+    /** One tick of a player: the behaviours' own, then the modifiers. */
+    public static void tick(final ServerPlayer player) {
+        for (final Consumer<ServerPlayer> b : BEFORE) b.accept(player);
+        update(player);
+    }
+
     /** Brings the player's Knack speed modifiers in line with what the server allows now. */
     public static void update(final ServerPlayer player) {
+        final boolean counts = Players.actsFor(player);
+        final List<KnackContext<?>> held = counts ? KnackApi.knacks().held(player) : List.of();
+        if (held.isEmpty() && !LEFT.containsKey(player.getUUID())) return; // most players, every tick
         final AttributeInstance attribute = player.getAttribute(Attributes.BLOCK_BREAK_SPEED);
         if (attribute == null) return;
-        final boolean counts = Players.actsFor(player);
         final Map<ResourceLocation, Double> wanted = new HashMap<>();
-        if (counts) {
-            for (final KnackContext<?> k : KnackApi.knacks().held(player)) {
-                final OptionalDouble m = SpeedSource.of(k, KnackApi.running().view(player, k.id()));
-                if (m.isPresent()) wanted.merge(SpeedGuard.modifierId(k.id()), m.getAsDouble(), Math::max);
-            }
+        for (final KnackContext<?> k : held) {
+            final OptionalDouble m = SpeedSource.of(k, KnackApi.running().view(player, k.id()));
+            if (m.isPresent()) wanted.merge(SpeedGuard.modifierId(k.id()), m.getAsDouble(), Math::max);
         }
         // A knack that leaves the held stack keeps its modifier on the server for Knack's margin: when the server changed
         // the stack (an outcome, a script, a command), the client still holds the old stack and modifier for one network
@@ -84,7 +91,6 @@ public final class SpeedModifiers {
         }
         for (final ResourceLocation id : stale) attribute.removeModifier(id);
         left.keySet().removeIf(id -> wanted.containsKey(id) || attribute.getModifier(id) == null);
-        if (left.isEmpty()) LEFT.remove(player.getUUID());
         for (final Map.Entry<ResourceLocation, Double> w : wanted.entrySet()) {
             final double amount = SpeedGuard.amount(w.getValue());
             final AttributeModifier now = attribute.getModifier(w.getKey());
@@ -94,5 +100,6 @@ public final class SpeedModifiers {
                 attribute.addOrUpdateTransientModifier(new AttributeModifier(w.getKey(), amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
         }
+        if (left.isEmpty() && wanted.isEmpty()) LEFT.remove(player.getUUID());
     }
 }

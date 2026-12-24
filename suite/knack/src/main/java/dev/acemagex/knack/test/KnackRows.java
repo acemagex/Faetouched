@@ -1,0 +1,260 @@
+package dev.acemagex.knack.test;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
+import dev.acemagex.knack.Knack;
+import dev.acemagex.knack.api.KnackApi;
+import dev.acemagex.knack.behaviour.ramp.Ramp;
+import dev.acemagex.knack.behaviour.speed.SpeedModifiers;
+import dev.acemagex.knack.data.Definitions;
+import dev.acemagex.knack.data.KnackSet;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import org.slf4j.Logger;
+
+/**
+ * Knack's own server rows (0.4.3), under the test switch: {@code /knack test row <name>}, run from the console of a bare
+ * server ({@code testing/world.json}). A stand-in player gets the packets a real client sends, one tick after another, with
+ * knacks of the row's own in place of the loaded ones. Each answers {@code [knack-test] <row> ok} or
+ * {@code [knack-test] <row> FAIL <why>}. Internal: test only.
+ */
+public final class KnackRows {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final ResourceLocation RAMP = ResourceLocation.fromNamespaceAndPath("knacktest", "ramp");
+    private static final ResourceLocation TAGGED = ResourceLocation.fromNamespaceAndPath("knacktest", "tagged");
+    /** Up a step every 10 ticks of mining, and down after 10 without. */
+    private static final String RAMP_FILE = "{ 'format': 1, 'behaviour': 'knack:ramp', 'settings': { 'max_multiplier': 2, 'ramp_ticks': 40, 'step': 0.25, 'grace_ticks': 10 } }";
+    private static final String PICKS_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:tool_can', 'ability': 'pickaxe_dig' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
+            + " 'source': 'innate', 'pick': [ { 'when': { 'type': 'heddle:item_is', 'item': 'minecraft:diamond_pickaxe' }, 'knack': 'knacktest:ramp' } ] } ] }";
+    private static final String TAGGED_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:item_is', 'item': '#knacktest:tagged' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
+            + " 'source': 'conferred', 'knacks': [ 'knacktest:ramp' ] } ] }";
+    private static final BlockPos BLOCK = new BlockPos(0, 101, 2);
+    /** The most a player who holds no knack may cost a tick: two looks in the cache, and no map or list. */
+    private static final int IDLE_BYTES = 100;
+
+    private KnackRows() {
+    }
+
+    /** Joins {@code /knack}, whose own commands are registered before it. */
+    public static void register(final CommandDispatcher<CommandSourceStack> d) {
+        final Map<String, Function<MinecraftServer, String>> rows = Map.of("menu-open", KnackRows::menuOpen, "tags-reload", KnackRows::tagsReload, "idle-cost", KnackRows::idleCost);
+        final LiteralArgumentBuilder<CommandSourceStack> row = Commands.literal("row").requires(s -> s.hasPermission(2));
+        rows.forEach((name, test) -> row.then(Commands.literal(name).executes(c -> run(name, test, c.getSource().getServer()) ? 1 : 0)));
+        d.register(Commands.literal("knack").then(Commands.literal("test").then(row)));
+    }
+
+    private static boolean run(final String name, final Function<MinecraftServer, String> test, final MinecraftServer server) {
+        final Definitions definitions = Knack.definitions();
+        final KnackSet loaded = definitions.get(LogicalSide.SERVER);
+        String why;
+        try {
+            definitions.set(LogicalSide.SERVER, Definitions.readAll(Map.of(RAMP, json(RAMP_FILE)),
+                    Map.of(ResourceLocation.fromNamespaceAndPath("knacktest", "picks"), json(PICKS_FILE), TAGGED, json(TAGGED_FILE)), Map.of(),
+                    Knack.env(LogicalSide.SERVER, server.registryAccess()), m -> LOG.warn("[knack-test] {}: {}", name, m)));
+            why = test.apply(server);
+        } catch (final RuntimeException ex) {
+            LOG.error("Knack: row {} threw", name, ex);
+            why = "threw " + ex;
+        } finally {
+            definitions.set(LogicalSide.SERVER, loaded);
+            definitions.dropPrevious();
+        }
+        LOG.info("[knack-test] {} {}", name, why == null ? "ok" : "FAIL " + why);
+        return why == null;
+    }
+
+    private static JsonElement json(final String text) {
+        return JsonParser.parseString(text.replace('\'', '"'));
+    }
+
+    // ---------- the rows: what is wrong, or null ----------
+
+    /**
+     * A ramp builds only while its player mines. With a screen open the client says nothing more, not even that it stopped
+     * (Minecraft.tick handles no keys then): the last the server hears is a START and some swings.
+     */
+    private static String menuOpen(final MinecraftServer server) {
+        final ServerLevel level = server.overworld();
+        final FakePlayer p = player(server, new ItemStack(Items.DIAMOND_PICKAXE));
+        level.setBlock(BLOCK, Blocks.OBSIDIAN.defaultBlockState(), 3);
+        try {
+            // the control: held on the block, a client swings every tick
+            act(p, Action.START_DESTROY_BLOCK);
+            for (int i = 0; i < 50; i++) mine(p);
+            if (step(p) != 2) return "mining for 50 ticks built " + step(p) + ", not 2";
+            act(p, Action.ABORT_DESTROY_BLOCK);
+            for (int i = 0; i < 40; i++) p.doTick();
+            if (step(p) != 1) return "40 ticks after the button was let go the step is still " + step(p);
+            act(p, Action.START_DESTROY_BLOCK);
+            for (int i = 0; i < 12; i++) mine(p);
+            final double before = step(p);
+            double most = before;
+            for (int i = 0; i < 60; i++) {
+                p.doTick();
+                most = Math.max(most, step(p));
+            }
+            if (before != 1.25) return "12 ticks of mining built " + before + ", not 1.25";
+            if (most != before || step(p) != 1) return "with a screen open the step went from " + before + " to " + most + ", and is " + step(p) + " after 60 ticks";
+            // a gap in the connection looks the same, and ends with swings at the same block and no new START
+            for (int i = 0; i < 12; i++) mine(p);
+            return step(p) == 1.25 ? null : "12 more ticks of mining after the silence built " + step(p) + ", not 1.25";
+        } finally {
+            level.setBlock(BLOCK, Blocks.AIR.defaultBlockState(), 3);
+            forget(p);
+        }
+    }
+
+    /** A reload brings the new files first and the new tags after them: a stack seen in between is asked again. */
+    private static String tagsReload(final MinecraftServer server) {
+        final ServerLevel level = server.overworld();
+        final ItemStack stick = new ItemStack(Items.STICK);
+        if (KnackApi.knacks().toolTypeOf(stick, level).isPresent()) return "a stick has a tool type before the tag names it";
+        final Map<TagKey<Item>, List<Holder<Item>>> tags = new HashMap<>();
+        BuiltInRegistries.ITEM.getTags().forEach(t -> tags.put(t.getFirst(), List.copyOf(held(t))));
+        final Map<TagKey<Item>, List<Holder<Item>>> with = new HashMap<>(tags);
+        with.put(TagKey.create(Registries.ITEM, TAGGED), List.of(BuiltInRegistries.ITEM.wrapAsHolder(Items.STICK)));
+        try {
+            bind(server, with);
+            return KnackApi.knacks().toolTypeOf(stick, level).filter(t -> t.id().equals(TAGGED)).isPresent() ? null : "a stick has no tool type after the tag named it";
+        } finally {
+            with.put(TagKey.create(Registries.ITEM, TAGGED), List.of());
+            bind(server, with);
+        }
+    }
+
+    private static List<Holder<Item>> held(final Pair<TagKey<Item>, HolderSet.Named<Item>> tag) {
+        final List<Holder<Item>> out = new ArrayList<>();
+        tag.getSecond().forEach(out::add);
+        return out;
+    }
+
+    /** As ReloadableServerResources.updateRegistryTags does it. */
+    private static void bind(final MinecraftServer server, final Map<TagKey<Item>, List<Holder<Item>>> tags) {
+        BuiltInRegistries.ITEM.bindTags(tags);
+        NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(server.registryAccess(), false, false));
+    }
+
+    /**
+     * What Knack's own tick costs a player with nothing to do for it. Judged by what it makes, which is the same on a busy
+     * computer; the time is only logged.
+     */
+    private static String idleCost(final MinecraftServer server) {
+        String why = null;
+        final Map<String, ItemStack> hands = new java.util.LinkedHashMap<>();
+        hands.put("an empty hand", ItemStack.EMPTY);
+        hands.put("a stick", new ItemStack(Items.STICK));
+        hands.put("a sword", new ItemStack(Items.DIAMOND_SWORD));
+        hands.put("a pickaxe with no knack", new ItemStack(Items.IRON_PICKAXE));
+        hands.put("a pickaxe with a ramp, not mining", new ItemStack(Items.DIAMOND_PICKAXE));
+        final com.sun.management.ThreadMXBean threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        for (int round = 0; round < 2; round++) {
+            for (final Map.Entry<String, ItemStack> e : hands.entrySet()) {
+                final FakePlayer p = player(server, e.getValue());
+                for (int i = 0; i < 50_000; i++) SpeedModifiers.tick(p);
+                final long bytes = threads.getCurrentThreadAllocatedBytes();
+                final long nanos = System.nanoTime();
+                for (int i = 0; i < 50_000; i++) SpeedModifiers.tick(p);
+                final long took = System.nanoTime() - nanos;
+                final long made = threads.getCurrentThreadAllocatedBytes() - bytes;
+                if (round == 1) LOG.info("[knack-test] idle-cost: {}: {} ns and {} bytes a tick", e.getKey(), took / 50_000, made / 50_000);
+                if (round == 1 && !e.getValue().is(Items.DIAMOND_PICKAXE) && made / 50_000 > IDLE_BYTES) why = e.getKey() + " costs " + made / 50_000 + " bytes a tick, over " + IDLE_BYTES;
+                forget(p);
+            }
+        }
+        return why;
+    }
+
+    // ---------- the stand-in ----------
+
+    private static FakePlayer player(final MinecraftServer server, final ItemStack hand) {
+        final FakePlayer p = new FakePlayer(server.overworld(), new GameProfile(new UUID(0x4B4E41434BL, 0x524F5753L), "knack_rows"));
+        new Silent(server, p);
+        p.setGameMode(GameType.SURVIVAL);
+        p.moveTo(0.5, 100, 0.5, 0, 0);
+        p.setItemInHand(InteractionHand.MAIN_HAND, hand);
+        return p;
+    }
+
+    /** One tick with the button held on a block, as the client tells it: a swing, then the player's own tick. */
+    private static void mine(final ServerPlayer p) {
+        p.connection.handleAnimate(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+        p.doTick();
+    }
+
+    private static void act(final ServerPlayer p, final Action what) {
+        p.connection.handlePlayerAction(new ServerboundPlayerActionPacket(what, BLOCK, Direction.NORTH));
+    }
+
+    private static double step(final ServerPlayer p) {
+        return Ramp.stepOf(KnackApi.running().view(p, RAMP));
+    }
+
+    /** What a logout clears. */
+    private static void forget(final FakePlayer p) {
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
+    }
+
+    /** The stand-in's connection: open, with nobody at the other end. The constructor gives it to the player. */
+    private static final class Silent extends ServerGamePacketListenerImpl {
+
+        Silent(final MinecraftServer server, final ServerPlayer p) {
+            super(server, open(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false));
+        }
+
+        private static Connection open() {
+            final Connection c = new Connection(PacketFlow.SERVERBOUND);
+            new EmbeddedChannel(c);
+            return c;
+        }
+
+        @Override
+        public void send(final Packet<?> packet) { }
+
+        @Override
+        public void send(final Packet<?> packet, final PacketSendListener listener) { }
+    }
+}

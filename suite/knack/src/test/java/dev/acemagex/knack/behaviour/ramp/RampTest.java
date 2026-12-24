@@ -295,6 +295,46 @@ class RampTest {
     }
 
     @Test
+    void aBlockUnderWayBuildsOnlyWhileThePlayerSwings() {
+        final Ramp.Settings s = read("{ \"max_multiplier\": 2, \"ramp_ticks\": 40, \"grace_ticks\": 10 }");
+        final RampMining.Streak k = new RampMining.Streak();
+        k.began(0, new BlockPos(1, 2, 3));
+        for (int t = 1; t <= 12; t++) k.under(t, true);
+        assertEquals(1.25, k.target(s));
+        // a screen opens: the client says nothing more, not even that it stopped
+        for (int t = 13; t <= 22; t++) k.under(t, false);
+        assertEquals(1.25, k.target(s), "held, not built");
+        assertFalse(k.lapsed(22, 10));
+        assertTrue(k.lapsed(23, 10), "and the grace runs from the last swing");
+        k.lapse();
+        assertEquals(1, k.target(s));
+        assertTrue(k.destroying(), "the client never said it stopped");
+        k.under(40, false);
+        assertFalse(k.running());
+        for (int t = 41; t <= 51; t++) k.under(t, true);
+        assertEquals(1.25, k.target(s), "swings at the same block begin the next streak");
+        k.stopped(52, false);
+        k.under(53, true);
+        assertEquals(1.25, k.target(s));
+        k.lapse();
+        k.under(54, true);
+        assertFalse(k.running(), "a swing with no block under way is no mining");
+    }
+
+    @Test
+    void aSwingIsToldFromTheAttacksStrength() {
+        final float pickaxe = 20 / 1.2f;
+        assertTrue(RampMining.swungLately(1 / pickaxe, pickaxe, true), "the tick of a swing");
+        assertTrue(RampMining.swungLately(5 / pickaxe, pickaxe, false));
+        assertFalse(RampMining.swungLately(6 / pickaxe, pickaxe, true), "the count goes before the arm");
+        assertFalse(RampMining.swungLately(1, pickaxe, false), "long ago");
+        assertTrue(RampMining.swungLately(1, 1, true), "a tool ready again in a tick: the arm tells");
+        assertFalse(RampMining.swungLately(1, 1, false));
+        assertTrue(RampMining.swungLately(0, Float.POSITIVE_INFINITY, true), "an attack speed of 0: the arm tells");
+        assertFalse(RampMining.swungLately(0, Float.POSITIVE_INFINITY, false));
+    }
+
+    @Test
     void dataLeftWithNoStreakIsAStepOrABar() {
         assertFalse(RampMining.leftover(view(LogicalSide.SERVER, null)));
         assertTrue(RampMining.leftover(view(LogicalSide.SERVER, 2.0)));
