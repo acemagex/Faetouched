@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 109,
+  "count": 110,
   "entries": [
     {
       "id": "draw-in-front",
