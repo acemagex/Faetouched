@@ -109,7 +109,7 @@ export function FileView({ uid, onOpen, onNewPair }: FileViewProps) {
       {stale && (
         <div role="alert" className="rounded-lg border border-hl/50 bg-hl/10 p-3 text-sm">
           <p className="font-medium">The file on disk is no longer the one this draft began from.</p>
-          <p className="mt-0.5 text-muted-foreground">Someone else, or another program, changed it. The comparison before saving shows what your draft would undo.</p>
+          <p className="mt-0.5 text-muted-foreground">Someone else, another program or a save taken back changed it. The comparison before saving shows what your draft would undo.</p>
           <div className="mt-2 flex gap-2">
             <Button type="button" size="sm" variant="outline" onClick={() => edit((w) => rebased(state, w, uid), `Keep the draft of ${id}`)}>
               Keep my draft
@@ -156,6 +156,7 @@ export function FileView({ uid, onOpen, onNewPair }: FileViewProps) {
             kind={kind}
             value={draft.value}
             problems={problems}
+            notes={verdict?.notes}
             onBroken={(path, text) => setBroken(uid, path, text)}
             broken={(path) => texts?.find((t) => samePath(t.path, path))}
             onChange={(path, next, what) => next !== undefined && change({ ...draft, value: next }, what, typeof getAt(next, path) === 'object' ? undefined : toPointer(path))}
