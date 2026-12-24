@@ -1,4 +1,4 @@
 { "format": 1, "harvest": false,
   "steps": [
     { "id": "work", "type": "stint:test_open", "needs": { "type": "heddle:item_is", "item": "minecraft:stick" },
-      "input": { "item": "minecraft:string", "count": 1 } } ] }
+      "input": { "item": "minecraft:string", "count": 1 }, "length": 72000 } ] }

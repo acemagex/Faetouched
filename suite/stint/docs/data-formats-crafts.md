@@ -60,10 +60,11 @@ On a [workpiece](carving-and-tracing.md) a player placed from an item, every rul
 
 ## A first step that refuses
 
-A stint's open steps are asked before it begins (0.21.0). When each refuses (its `needs`, its type, a missing input), nothing begins: the player reads why, holds nothing and keeps the target they held elsewhere, no begin is told, and anyone may try next.
+A stint's open steps are asked before it begins (0.21.0). When each refuses (its `needs`, its type, a missing input), nothing begins: the player reads why, holds nothing and keeps the target they held elsewhere, and no begin is told. Nothing is left on the target either, so anyone may try next or break it.
 
-- **Its numbers stay.** What the target file's `numbers` drew is kept for the next begin, so asking again draws no better ones. A zone and a workpiece draw anew, since they are staked or placed anew.
-- **One step is enough.** Of several open from the start, the stint begins with those that can.
+- **Its numbers wait.** What the target file's `numbers` drew at the first touch waits in the server's memory for a begin, so asking again draws no better ones. Once the target has changed (a block added or taken), or after a data load or a server start, they are drawn anew.
+- **Each is worked out once.** `needs` and counts may be random: what a step said before the stint began is what it then draws.
+- **One step is enough.** Of several open from the start, the stint begins with those that can. Once one has begun, those after it are asked anew, so a step may need what an optional one before it drew.
 - **A mark has begun.** After `stint:mark` the stint is under way, so a second step that refuses waits for the next touch, and the player holds the target. Where a craft must not be held without its tool or its material, let that step be the first.
 
 ## Which workpieces a target file is for

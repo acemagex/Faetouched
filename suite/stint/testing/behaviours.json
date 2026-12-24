@@ -352,13 +352,23 @@
     },
     {
       "name": "refused-holds-nothing",
-      "says": "a player whose first step refuses holds nothing, keeps the target they held, and no begin is told",
+      "says": "a player whose first step refuses holds nothing and keeps the target they held; no begin is told and no record is left",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {
       "name": "refused-keeps-numbers",
-      "says": "a target's numbers are drawn once, also when its first begin is refused",
+      "says": "a target asked again after a refused begin draws no other numbers",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "begin-asked-once",
+      "says": "how much a step draws is worked out once, before its stint begins, so a random count cannot refuse it afterwards",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "begin-asked-after",
+      "says": "once a step has begun, those after it are asked anew, so one may need what the one before it drew",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Begins.java"
     },
     {
       "name": "paying-ends-its-own",

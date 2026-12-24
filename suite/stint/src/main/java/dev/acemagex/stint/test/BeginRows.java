@@ -1,6 +1,8 @@
 package dev.acemagex.stint.test;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StintBegunEvent;
@@ -33,15 +35,17 @@ import org.slf4j.Logger;
 
 /**
  * Stint 0.21.0's rows for how a stint begins: its inputs come from the held stack first ({@code begin-held}); one whose first
- * step refuses holds nothing and tells nobody, and draws its numbers once ({@code begin-refused}); and which target file a
+ * step refuses holds nothing, tells nobody and leaves no record, and its numbers wait ({@code begin-refused}); a random count
+ * is worked out once, and what one step drew can be what the next one needs ({@code begin-asked}); and which target file a
  * workpiece goes by hangs on its item and its pattern ({@code begin-chosen}). Internal: test only.
  */
 final class BeginRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("begin-held", "begin-refused", "begin-chosen");
+    private static final List<String> ROWS = List.of("begin-held", "begin-refused", "begin-chosen", "begin-asked");
     private static final int SLOT = 56;
     private static final ResourceLocation REFUSED = ResourceLocation.fromNamespaceAndPath("stint", "test/begin_refused");
+    private static final ResourceLocation COUNT = ResourceLocation.fromNamespaceAndPath("stint", "test/begin_count");
     private static final ResourceLocation WOOD = ResourceLocation.fromNamespaceAndPath("stint", "test/chosen_wood");
     private static final ResourceLocation WOOD_PATTERN = ResourceLocation.fromNamespaceAndPath("stint", "test/chosen_wood_pattern");
     private static final ResourceLocation PATTERN = ResourceLocation.fromNamespaceAndPath("stint_test", "row/chosen");
@@ -68,6 +72,7 @@ final class BeginRows {
             return switch (row) {
                 case "begin-held" -> held(level, pos);
                 case "begin-refused" -> refused(level, pos);
+                case "begin-asked" -> asked(level, pos);
                 default -> chosen(level, pos);
             };
         } catch (final RuntimeException ex) {
@@ -82,7 +87,7 @@ final class BeginRows {
         if (listening) return;
         listening = true;
         NeoForge.EVENT_BUS.addListener(StintBegunEvent.class, e -> {
-            if (!e.record().targetFile().equals(REFUSED)) return;
+            if (!e.record().targetFile().equals(REFUSED) && !e.record().targetFile().equals(COUNT)) return;
             begun++;
             final Runnable now = onBegun;
             onBegun = null;
@@ -143,24 +148,24 @@ final class BeginRows {
         StintStart s = touch(one, pos);
         if (!(s instanceof StintStart.Refused)) return "a first step that refuses was answered " + s;
         if (begun != 0) return "a refused begin was told " + begun + " time(s)";
-        final Rec r = rec(level, pos).orElse(null);
-        if (r == null || !r.released || !r.numbers.containsKey("luck")) return "the number drawn was not kept: " + (r == null ? "no record" : r.numbers + ", released " + r.released);
-        if (!e.sessions().holders(r).isEmpty()) return "a refused player holds the target";
+        if (rec(level, pos).isPresent()) return "a refused begin left a record, released " + rec(level, pos).get().released;
         if (!e.sessions().holds(one, busy)) return "a refused begin ended the player's other session";
-        final double luck = r.numbers.get("luck");
+        final TargetIdentity id = TargetIdentity.of(ResourceLocation.fromNamespaceAndPath("heddle", "block"), level.dimension(), new TargetId.AtBlock(pos));
+        final Double luck = e.waitingNumbers(REFUSED, id).get("luck");
+        if (luck == null) return "the number drawn does not wait for the next begin";
         touch(one, pos);
-        if (begun != 0 || rec(level, pos).filter(x -> x.released && x.numbers.get("luck") == luck).isEmpty()) return "asked again, the number is no longer " + luck;
+        if (begun != 0 || rec(level, pos).isPresent() || !luck.equals(e.waitingNumbers(REFUSED, id).get("luck"))) return "asked again, the number is no longer " + luck + " but " + e.waitingNumbers(REFUSED, id);
         // whoever can begin does so at once, on the numbers drawn first
         supply(two);
         s = touch(two, pos);
         final Rec now = rec(level, pos).orElse(null);
         if (!(s instanceof StintStart.Begun) || begun != 1 || now == null || !e.sessions().holds(two, now)) return "a second player with all of it was answered " + s + ", told " + begun + " time(s)";
-        if (now.numbers.get("luck") != luck || now.inputs.size() != 1) return "it began with " + now.numbers + " for " + luck + ", and drew " + now.inputs;
+        if (!luck.equals(now.numbers.get("luck")) || now.inputs.size() != 1 || !e.waitingNumbers(REFUSED, id).isEmpty()) return "it began with " + now.numbers + " for " + luck + ", and drew " + now.inputs;
         // reset, and refused again: still released, its numbers as they were
         e.end(now, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(two));
         two.getInventory().clearContent();
         touch(two, pos);
-        if (begun != 1 || rec(level, pos).filter(x -> x.released && x.numbers.get("luck") == luck).isEmpty()) return "refused on a reset target, it is no longer as the reset left it";
+        if (begun != 1 || rec(level, pos).filter(x -> x.released && luck.equals(x.numbers.get("luck"))).isEmpty()) return "refused on a reset target, it is no longer as the reset left it";
         // a listener of the begin takes what the step draws: nobody holds what did not begin
         supply(two);
         onBegun = () -> two.getInventory().setItem(1, ItemStack.EMPTY);
@@ -168,13 +173,51 @@ final class BeginRows {
         final Rec left = rec(level, pos).orElse(null);
         if (onBegun != null || left == null || left.released) return "no begin was told, so the listener shows nothing: " + s;
         if (!(s instanceof StintStart.Refused) || !e.sessions().holders(left).isEmpty()) return "with its string gone at the last moment it was answered " + s + ", held by " + e.sessions().holders(left).size();
+        if (left.steps.get(0).deadline.isPresent()) return "the time of a step nobody could begin runs on";
         // in play and held by nobody: still asked before anyone holds it
         one.getInventory().setItem(0, new ItemStack(Items.STICK));
         s = touch(one, pos);
         if (!(s instanceof StintStart.Refused) || !e.sessions().holds(one, busy)) return "taken up with no string it was answered " + s + ", and the other session " + (e.sessions().holds(one, busy) ? "stands" : "ended");
         supply(one);
         s = touch(one, pos);
-        return s instanceof StintStart.Resumed && e.sessions().holds(one, left) && left.inputs.size() == 1 ? null : "taken up with all of it, it was answered " + s;
+        return s instanceof StintStart.Resumed && e.sessions().holds(one, left) && left.inputs.size() == 1 && left.steps.get(0).deadline.isPresent() ? null
+                : "taken up with all of it, it was answered " + s + ", its time " + left.steps.get(0).deadline;
+    }
+
+    // ---- a step asked once, and one asked after another drew ---------------------------------------------------------------
+
+    /**
+     * A first step draws 1 to 4 strings, at random, and the player has 2: each touch either begins a stint, or is refused with
+     * nothing told. Worked out again at the draw, half of those begun would be refused then: 40 rounds do not all miss that.
+     */
+    private static String asked(final ServerLevel level, final BlockPos pos) {
+        final Engine e = Stint.engine();
+        final FakePlayer p = CraftRows.player(level, pos);
+        level.setBlock(pos, Blocks.QUARTZ_BRICKS.defaultBlockState(), 3);
+        int stints = 0;
+        for (int n = 0; n < 40; n++) {
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, new ItemStack(Items.STRING, 2));
+            final StintStart s = touch(p, pos);
+            final Rec r = rec(level, pos).orElse(null);
+            final boolean yes = s instanceof StintStart.Begun;
+            if (yes) stints++;
+            if (begun != stints) return "round " + n + ": told " + begun + " time(s) of " + stints + " begun, and answered " + s;
+            if (!yes) continue;
+            final int drew = r == null ? -1 : r.inputs.stream().mapToInt(i -> i.stack().getCount()).sum();
+            if (drew < 1 || drew + p.getInventory().countItem(Items.STRING) != 2) return "round " + n + ": it drew " + drew + " and left " + p.getInventory().countItem(Items.STRING);
+            e.end(r, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+        }
+        if (stints == 0 || stints == 40) return "of 40 rounds " + stints + " began, so the count is not random";
+        // the work needs the oil which the optional step before it draws: one touch begins both
+        final BlockPos next = pos.east(2);
+        level.setBlock(next, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState(), 3);
+        p.getInventory().clearContent();
+        p.getInventory().setItem(0, new ItemStack(Items.HONEY_BOTTLE));
+        final StintStart s = touch(p, next);
+        final Rec both = rec(level, next).orElse(null);
+        if (!(s instanceof StintStart.Begun) || both == null || both.inputs.size() != 1) return "with the oil at hand it was answered " + s;
+        return both.steps.stream().allMatch(x -> x.data != null || x.value != null) ? null : "the step that needs the oil did not begin with the one that drew it";
     }
 
     /** The stick its step needs held, and the string it draws. */
