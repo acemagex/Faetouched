@@ -7,7 +7,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { formOf, inWords, locate, nearest, shapeAt, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
 import { parseJsonText } from './json-text.ts'
-import type { Json, JsonObject, Path } from './pointer.ts'
+import type { JsonObject, Path } from './pointer.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const suite = join(root, 'suite')
@@ -73,52 +73,90 @@ test('every broken sample of the suite is refused, at the place the sample names
   assert.ok(count > 150, `only ${count} samples were checked`)
 })
 
-/** The messages for a value against one of Cantrip's schemas, each with its place. */
-const said = (schema: string, value: Json): string[] => validate(files, locate(files, `cantrip/schemas/${schema}.schema.json`), value).map((p) => `${dollar(p.path)} ${p.message}`)
+/** A schema of the test's own, in the suite's ways: a mod may change its schemas without breaking the words here. */
+const sample: SchemaFiles = {
+  'mod/schemas/thing.schema.json': {
+    type: 'object',
+    required: ['format', 'item', 'parts'],
+    additionalProperties: false,
+    properties: {
+      format: { const: 1 },
+      item: { $ref: 'shared.schema.json#/$defs/id' },
+      parts: { type: 'array', minItems: 1, items: { type: 'string', not: { enum: ['zone'], description: 'A pulse may hold no zone.' } } },
+      level: { type: 'integer', minimum: 0, maximum: 100, description: 'How strong it is (default 1).' },
+      channel: { enum: ['windup', 'stream'] },
+      on: { type: 'string', pattern: '^(mod:)?(cast|hit)$' },
+      stats: { type: 'object', additionalProperties: { type: 'number' } },
+      rest: { anyOf: [{ enum: ['all', 'none'] }, { type: 'integer', minimum: 0 }] },
+      bonuses: { type: 'array', items: { allOf: [{ $ref: 'shared.schema.json#/$defs/bonus' }, { properties: { scope: { enum: ['tag', 'global'] } } }] } },
+      colour: { type: 'string', pattern: '^#[0-9A-Fa-f]{6}$' },
+      color: { type: 'string', pattern: '^#[0-9A-Fa-f]{6}$' },
+    },
+    oneOf: [{ required: ['colour'] }, { required: ['color'] }],
+  },
+  'mod/schemas/shared.schema.json': {
+    $defs: {
+      id: { type: 'string', pattern: '^[a-z0-9_.-]+:[a-z0-9_./-]+$', description: 'An ID.' },
+      bonus: {
+        type: 'object',
+        required: ['scope'],
+        additionalProperties: false,
+        properties: { scope: { enum: ['spell', 'tag', 'global'] }, spell: { $ref: '#/$defs/id' }, tag: { $ref: '#/$defs/id' } },
+        allOf: [
+          { if: { properties: { scope: { const: 'tag' } }, required: ['scope'] }, then: { required: ['tag'], not: { required: ['spell'] } } },
+          { if: { properties: { scope: { const: 'global' } }, required: ['scope'] }, then: { not: { anyOf: [{ required: ['spell'] }, { required: ['tag'] }] } } },
+        ],
+      },
+    },
+  },
+}
+const thing = locate(sample, 'mod/schemas/thing.schema.json')
+const good: JsonObject = { format: 1, item: 'a:b', parts: ['bolt'], colour: '#112233' }
+const said = (more: JsonObject): string[] => validate(sample, thing, { ...good, ...more }).map((p) => `${dollar(p.path)} ${p.message}`)
 
 test('problems are said in plain words at the field', () => {
-  const spell = { format: 1, tags: [], recharge: 'a:b', cast: { piece: 'cantrip:bolt' } }
-  assert.deepEqual(said('spell', spell), [])
-  assert.deepEqual(said('spell', { ...spell, level: 101 }), ['$.level Must be from 0 to 100; this is 101.'])
-  assert.deepEqual(said('spell', { ...spell, level: 1.5 }), ['$.level Needs a whole number (from 0 to 100), not 1.5.'])
-  assert.deepEqual(said('spell', { ...spell, stats: { damage: '6' } }), ['$.stats.damage Needs a number, not text.'])
-  assert.deepEqual(said('spell', { ...spell, chanel: 'windup' }), ['$.chanel “chanel” isn\'t a field here; did you mean “channel”?'])
-  assert.deepEqual(said('spell', { ...spell, channel: 'long' }), ["$.channel “long” isn't one of the choices: windup, stream."])
-  assert.match(said('spell', { ...spell, gem: 'Ruby Gem' })[0]!, /“Ruby Gem” isn't a full ID such as minecraft:diamond/)
-  assert.deepEqual(said('spell', { format: 1, tags: [], recharge: 'a:b' } as Json), ['$.cast Needs a value.'])
-  assert.deepEqual(said('gem', { format: 1, raw: [], cut: 'a:b' }), ['$.raw Needs at least 1 entry.', '$.colour Needs a value (here, or as “color”).'])
-  assert.match(said('gem', { format: 1, raw: ['a:b'], cut: 'a:b', colour: '#112233', color: '#112233' })[0]!, /keep one of “colour” or “color”/)
-  assert.deepEqual(said('frame', { format: 1, pattern: 'a:b', bonuses: [{ scope: 'tag', stat: 'damage', percent: 10 }] }), ['$.bonuses[0].tag Needs a value.'])
-  assert.deepEqual(said('frame', { format: 1, pattern: 'a:b', bonuses: [{ scope: 'global', tag: 'a:b', stat: 'damage', percent: 10 }] }), ['$.bonuses[0].tag Has no place with the other choices here: take it out.'])
-  assert.deepEqual(said('recharge', { format: 1, rest: 'some' }), ['$.rest Needs “all” or “none” or a whole number (0 or more).'])
+  assert.deepEqual(said({}), [])
+  assert.deepEqual(said({ level: 101 }), ['$.level Must be from 0 to 100; this is 101.'])
+  assert.deepEqual(said({ level: 1.5 }), ['$.level Needs a whole number (from 0 to 100), not 1.5.'])
+  assert.deepEqual(said({ stats: { damage: '6' } }), ['$.stats.damage Needs a number, not text.'])
+  assert.deepEqual(said({ chanel: 'windup' }), ['$.chanel “chanel” isn\'t a field here; did you mean “channel”?'])
+  assert.deepEqual(said({ channel: 'long' }), ["$.channel “long” isn't one of the choices: windup, stream."])
+  assert.deepEqual(said({ on: 'moved' }), ["$.on “moved” isn't one of cast, hit."])
+  assert.match(said({ item: 'Ruby Gem' })[0]!, /“Ruby Gem” isn't a full ID such as minecraft:diamond/)
+  const { item: _, ...noItem } = good
+  assert.deepEqual(validate(sample, thing, noItem).map((p) => `${dollar(p.path)} ${p.message}`), ['$.item Needs a value.'])
+  const { colour: __, ...noColour } = good
+  assert.deepEqual(validate(sample, thing, { ...noColour, parts: [] }).map((p) => `${dollar(p.path)} ${p.message}`), ['$.parts Needs at least 1 entry.', '$.colour Needs a value (here, or as “color”).'])
+  assert.match(said({ color: '#112233' })[0]!, /keep one of “colour” or “color”/)
+  assert.deepEqual(said({ bonuses: [{ scope: 'tag' }] }), ['$.bonuses[0].tag Needs a value.'])
+  assert.deepEqual(said({ bonuses: [{ scope: 'global', tag: 'a:b' }] }), ['$.bonuses[0].tag Has no place with the other choices here: take it out.'])
+  assert.deepEqual(said({ rest: 'some' }), ['$.rest Needs “all” or “none” or a whole number (0 or more).'])
+  assert.deepEqual(said({ parts: ['zone'] }), ['$.parts[0] “zone” is not allowed here. A pulse may hold no zone.'])
 })
 
 test('a shape gathers what the schemas say about one place', () => {
-  const spell = shapeAt(files, [locate(files, 'cantrip/schemas/spell.schema.json')], undefined)
-  assert.equal([...spell.fields.keys()][0], 'format')
-  assert.deepEqual([...spell.required], ['format', 'tags', 'recharge', 'cast'])
-  const level = shapeAt(files, spell.fields.get('level')!, 3)
+  const shape = shapeAt(sample, [thing], undefined)
+  assert.deepEqual([...shape.fields.keys()].slice(0, 3), ['format', 'item', 'parts'])
+  assert.deepEqual([...shape.required], ['format', 'item', 'parts'])
+  const level = shapeAt(sample, shape.fields.get('level')!, 3)
   assert.deepEqual([level.types, level.range?.min, level.range?.max, level.fallback], [['integer'], 0, 100, '1'])
-  const cast = shapeAt(files, spell.fields.get('cast')!, undefined)
-  assert.ok(cast.defs.includes('pieceCall'))
-  // Two schemas speak of a frame bonus's scope; the narrower one counts.
-  const frame = shapeAt(files, [locate(files, 'cantrip/schemas/frame.schema.json')], undefined)
-  const bonus = shapeAt(files, shapeAt(files, frame.fields.get('bonuses')!, undefined).items!, { scope: 'tag' })
-  assert.deepEqual(shapeAt(files, bonus.fields.get('scope')!, undefined).choices?.toSorted(), ['global', 'tag'])
+  assert.ok(shapeAt(sample, shape.fields.get('item')!, undefined).defs.includes('id'))
+  // Two schemas speak of a bonus's scope; only what both allow is a choice.
+  const bonus = shapeAt(sample, shapeAt(sample, shape.fields.get('bonuses')!, undefined).items!, { scope: 'tag' })
+  assert.deepEqual(shapeAt(sample, bonus.fields.get('scope')!, undefined).choices?.toSorted(), ['global', 'tag'])
   assert.ok(bonus.required.has('tag'), 'the `if` that holds adds its own needs')
   assert.deepEqual([...bonus.banned], ['spell'], 'and what it shuts out')
   // A pattern that only lists words is a list of choices.
-  const source = shapeAt(files, [locate(files, 'cantrip/schemas/curio_source.schema.json')], undefined)
-  assert.equal(shapeAt(files, source.fields.get('on')!, undefined).choices?.[0], 'cast')
+  assert.deepEqual(shapeAt(sample, shape.fields.get('on')!, undefined).choices, ['cast', 'hit'])
 })
 
 test('a new value starts with what must be there', () => {
-  assert.deepEqual(startValue(files, [locate(files, 'cantrip/schemas/enchantment.schema.json')]), { format: 1, break_effect: [{ piece: '' }] })
-  const rest = shapeAt(files, shapeAt(files, [locate(files, 'cantrip/schemas/recharge.schema.json')], undefined).fields.get('rest')!, undefined)
-  assert.equal(formOf(files, rest.forms!, 'all'), 0)
-  assert.equal(formOf(files, rest.forms!, 3), 1)
-  assert.equal(formOf(files, rest.forms!, -3), 1)
-  assert.equal(inWords(files, rest.forms![1]!), 'a whole number (0 or more)')
+  assert.deepEqual(startValue(sample, [thing]), { format: 1, item: '', parts: [''] })
+  const rest = shapeAt(sample, shapeAt(sample, [thing], undefined).fields.get('rest')!, undefined)
+  assert.equal(formOf(sample, rest.forms!, 'all'), 0)
+  assert.equal(formOf(sample, rest.forms!, 3), 1)
+  assert.equal(formOf(sample, rest.forms!, -3), 1)
+  assert.equal(inWords(sample, rest.forms![1]!), 'a whole number (0 or more)')
 })
 
 test('a near miss is named, a far one is not', () => {
