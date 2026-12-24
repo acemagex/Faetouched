@@ -19,16 +19,16 @@ class TwinLooksTest {
             final JsonObject c = e.getAsJsonObject();
             final Set<String> has = new HashSet<>();
             c.getAsJsonArray("has").forEach(f -> has.add(f.getAsString()));
+            if (c.has("health")) {
+                final JsonArray weed = new JsonArray();
+                weed.add(look(Looks.weed(r -> has.contains(r.toString()), c.get("id").getAsString(), c.get("model").getAsString(), c.get("place").getAsInt(), c.get("health").getAsInt())));
+                looks.add(weed);
+                continue;
+            }
             final Looks.Plant p = new Looks.Plant(c.get("stage").getAsInt(), is(c, "dry"), is(c, "pollinating"), is(c, "enchanted"), is(c, "defended"), is(c, "magical"));
             final JsonArray drawn = new JsonArray();
             for (final Looks.Look l : Looks.plant(r -> has.contains(r.toString()), c.get("id").getAsString(), c.get("model").getAsString(), c.get("place").getAsInt(), p)) {
-                final JsonObject o = new JsonObject();
-                o.addProperty("model", l.model().toString());
-                o.addProperty("placeholder", l.placeholder());
-                o.addProperty("withered", l.withered());
-                o.addProperty("leaf", l.leaf());
-                o.addProperty("head", l.head());
-                drawn.add(o);
+                drawn.add(look(l));
             }
             looks.add(drawn);
         }
@@ -45,6 +45,16 @@ class TwinLooksTest {
         out.add("looks", looks);
         out.add("colours", colours);
         Twin.check("looks", out);
+    }
+
+    private static JsonObject look(final Looks.Look l) {
+        final JsonObject o = new JsonObject();
+        o.addProperty("model", l.model().toString());
+        o.addProperty("placeholder", l.placeholder());
+        o.addProperty("withered", l.withered());
+        o.addProperty("leaf", l.leaf());
+        o.addProperty("head", l.head());
+        return o;
     }
 
     private static boolean is(final JsonObject o, final String key) {

@@ -47,6 +47,13 @@
     {"has":["mypack:trellis/plant/Dew_0","mypack:trellis/plant/Dew_1","mypack:trellis/plant/Dew_2","mypack:trellis/plant/Dew_3"],"id":"mypack:dew","model":"Dew","place":0,"stage":1},
     {"has":[],"id":"","model":"","place":-1,"stage":1},
     {"has":[],"id":"mypack:dew","model":"","place":5,"stage":3,"dry":true,"pollinating":true,"enchanted":true,"defended":true,"magical":true},
-    {"has":[],"id":"mypack:dew","model":"","place":5,"stage":0,"magical":true,"enchanted":true}
+    {"has":[],"id":"mypack:dew","model":"","place":5,"stage":0,"magical":true,"enchanted":true},
+    {"has":[],"id":"mypack:vine","model":"","place":5,"health":1},
+    {"has":[],"id":"mypack:vine","model":"","place":10,"health":2},
+    {"has":[],"id":"mypack:vine","model":"","place":15,"health":3},
+    {"has":[],"id":"mypack:vine","model":"","place":20,"health":4},
+    {"has":["mypack:trellis/weed/vine"],"id":"mypack:vine","model":"","place":0,"health":3},
+    {"has":["mypack:trellis/weed/vine","mypack:trellis/weed/vine_3"],"id":"mypack:vine","model":"","place":0,"health":3},
+    {"has":["mypack:trellis/weed/other"],"id":"mypack:vine","model":"other","place":-1,"health":1}
   ]
 }

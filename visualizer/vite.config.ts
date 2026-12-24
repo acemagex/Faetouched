@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { isShotFile, manualFile, Pick, Picks, ShotsLog, type ShotsState } from './src/shared/biome-shots.ts'
 import { applyCastMutation, CastFile, CastMutation, type CastLoadResponse } from './src/shared/cast.ts'
 import { applyMagicMutations, MagicFile, MagicMutateRequest, serializeMagicFile, type MagicLoadResponse, type MagicMutateResponse } from './src/shared/magic.ts'
+import { gardenServer } from './scripts/garden-server.ts'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -407,7 +408,7 @@ function magicSystem(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), serveIcons(), dataStatus(), biomeShots(), castAndPlaces(), magicSystem(), jobBoard()],
+  plugins: [react(), tailwindcss(), serveIcons(), dataStatus(), biomeShots(), castAndPlaces(), magicSystem(), gardenServer(path.resolve(HERE, '..')), jobBoard()],
   resolve: { alias: { '@': path.resolve(HERE, 'src') } },
   server: {
     port: 5178,

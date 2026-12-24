@@ -19,13 +19,13 @@ const WITHERED = 0x8a6b3c
 const NAMESPACE = /^[a-z0-9_.-]*$/
 const PATH = /^[a-z0-9_./-]*$/
 
-/** A plant's own model, by its `model` name or its ID where it has none; null where that is no path. */
-export function ownModel(id: string, model: string, end: string): string | null {
+/** A plant's own model (or a weed's), by its `model` name or its ID where it has none; null where that is no path. */
+export function ownModel(id: string, model: string, end: string, folder: 'plant' | 'weed' = 'plant'): string | null {
   const name = model === '' ? id : model
   if (name === '') return null
   const colon = name.indexOf(':')
   const namespace = colon >= 0 ? name.slice(0, colon) : id.slice(0, Math.max(0, id.indexOf(':')))
-  const path = `trellis/plant/${name.slice(colon + 1)}${end}`
+  const path = `trellis/${folder}/${name.slice(colon + 1)}${end}`
   return NAMESPACE.test(namespace) && PATH.test(path) ? `${namespace}:${path}` : null
 }
 
@@ -59,6 +59,15 @@ function body(has: (model: string) => boolean, id: string, model: string, place:
       : { model: own, placeholder: false, withered: dry, leaf: -1, head: -1 }
   }
   return { model: standIn(place, stage), placeholder: true, withered: dry, leaf: leaf(place), head: head(place) }
+}
+
+/** A weed by the hits it still wants: its file for that many, else its one file for all, else a stand-in. */
+export function weedLook(has: (model: string) => boolean, id: string, model: string, place: number, health: number): Look {
+  for (const end of [`_${health}`, '']) {
+    const own = ownModel(id, model, end, 'weed')
+    if (own !== null && has(own)) return { model: own, placeholder: false, withered: false, leaf: -1, head: -1 }
+  }
+  return { model: `trellis:trellis/weed/placeholder/health_${health}`, placeholder: true, withered: false, leaf: 0x5f6b2e, head: alone(place) }
 }
 
 /** The stand-in's own model: the first two stages are shared, the last two have the shape of the species' place. */

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "pairs": [
+    {
+      "parents": [
+        "trellis_test:dewcap",
+        "trellis_test:thimbleroot"
+      ],
+      "child": "mypack:herbs/editor_example"
+    }
+  ]
+}
