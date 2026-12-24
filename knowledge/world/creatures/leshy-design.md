@@ -46,6 +46,7 @@ relates_to:
 - **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Uses vanilla `SmoothSwimmingMoveControl` on land (max 4°/tick turn, pauses if > 60° off heading), straight one-point paths on clear ground, vanilla pathfinding around obstacles (never sprinting while turning/pathing), and full-block step-ups with no hopping.
 - **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (`.0`..`.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** (with 60% hysteresis to stop flickering).
 - **Placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
+- **Its hounds** come only by `/leshy hounds [count]` ([Hunting Together](hunting-together.md)); `stay`, `come`, `auto` and `remove` act on them too.
 
 ## The Hunt (Built — By Itself)
 
