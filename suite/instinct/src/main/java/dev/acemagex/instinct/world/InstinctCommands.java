@@ -31,6 +31,10 @@ public final class InstinctCommands {
                 .then(Commands.literal("info").then(Commands.argument("creature", EntityArgument.entity()).executes(this::info)))
                 .then(Commands.literal("log").then(Commands.argument("creature", EntityArgument.entity()).executes(this::log)))
                 .then(Commands.literal("call").then(Commands.argument("creature", EntityArgument.entity()).executes(c -> call(c, true)).then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> call(c, BoolArgumentType.getBool(c, "on"))))))
+                .then(Commands.literal("groups").then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> {
+                    minds.groups(BoolArgumentType.getBool(c, "on"));
+                    return say(c, BoolArgumentType.getBool(c, "on") ? "Creatures hunt together again" : "Each creature hunts for itself");
+                })))
                 .then(Commands.literal("cost").executes(c -> say(c, Cost.report().say())))
                 .then(Commands.literal("tell").then(Commands.argument("creature", EntityArgument.entity()).then(Commands.argument("word", StringArgumentType.word())
                         .executes(c -> tell(c, true)).then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> tell(c, BoolArgumentType.getBool(c, "on"))))))));

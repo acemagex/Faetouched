@@ -279,6 +279,12 @@ public final class Minds {
 
     // ---- files loaded anew ----
 
+    /** Whether creatures hunt together; without it each hunts as one that has no group. */
+    void groups(final boolean on) {
+        packs.let(on);
+        again |= on;
+    }
+
     private void loaded() {
         again = ServerLifecycleHooks.getCurrentServer() != null;
         told.clear();

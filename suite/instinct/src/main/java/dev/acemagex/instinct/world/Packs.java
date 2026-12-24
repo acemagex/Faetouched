@@ -66,6 +66,8 @@ final class Packs {
     private int now;
     /** Something went wrong: everyone hunts for itself until the files are loaded again. */
     private boolean off;
+    /** A command has everyone hunt for itself, until it says otherwise or the server stops. */
+    private boolean stopped;
 
     // ---- who there is ----
 
@@ -77,8 +79,15 @@ final class Packs {
         off = false;
     }
 
+    /** Whether anyone hunts together. Once they may again, whoever has a mind has to be added again. */
+    void let(final boolean on) {
+        stopped = !on;
+        if (stopped) dissolve();
+    }
+
     void clear() {
         dissolve();
+        stopped = false;
         prey.clear();
         groups = Map.of();
         off = false;
@@ -96,7 +105,7 @@ final class Packs {
 
     /** A creature has a mind: if a group names its kind, it may belong to one. */
     void add(final Life life) {
-        if (groups.isEmpty() || off) return;
+        if (groups.isEmpty() || off || stopped) return;
         final String kind = BuiltInRegistries.ENTITY_TYPE.getKey(life.mob.getType()).toString();
         final Member there = members.get(life.mob.getUUID());
         if (!groups.containsKey(kind) || there != null && there.life == life) return;
