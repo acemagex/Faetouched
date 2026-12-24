@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 332,
-  "total_kb": 2111.5,
+  "total_kb": 2118.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -38,9 +38,9 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 7412,
-      "kb": 7.2,
+      "updated": "2026-12-24",
+      "bytes": 7709,
+      "kb": 7.5,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -2169,8 +2169,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4606,
-      "kb": 4.5,
+      "bytes": 4714,
+      "kb": 4.6,
       "depth": 1,
       "covers": [
         "visualizer/src/garden-editor/**"
@@ -2193,8 +2193,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12311,
-      "kb": 12,
+      "bytes": 12568,
+      "kb": 12.3,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2242,8 +2242,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4802,
-      "kb": 4.7,
+      "bytes": 5470,
+      "kb": 5.3,
       "depth": 1,
       "covers": [
         "visualizer/README.md",
@@ -2532,8 +2532,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4223,
-      "kb": 4.1,
+      "bytes": 4514,
+      "kb": 4.4,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -4110,12 +4110,12 @@
     "knowledge/technical/mods/worldgen/betterend.md": {
       "id": "knowledge/technical/mods/worldgen/betterend.md",
       "title": "BetterEnd: New Dawn",
-      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations/rituals disabled in pack while worldgen and items stay open.",
+      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations are to be disabled; worldgen and items stay open.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5494,
-      "kb": 5.4,
+      "bytes": 5478,
+      "kb": 5.3,
       "depth": 3,
       "covers": [
         "minecraft/config/betterend/**"
@@ -4132,12 +4132,12 @@
     "knowledge/technical/mods/worldgen/betternether.md": {
       "id": "knowledge/technical/mods/worldgen/betternether.md",
       "title": "BetterNether: New Dawn",
-      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations disabled while worldgen and items stay open.",
+      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations are to be disabled; worldgen and items stay open.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5163,
-      "kb": 5,
+      "bytes": 5182,
+      "kb": 5.1,
       "depth": 3,
       "covers": [
         "minecraft/config/betternether/**"
@@ -4237,8 +4237,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4654,
-      "kb": 4.5,
+      "bytes": 4851,
+      "kb": 4.7,
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
@@ -4344,9 +4344,9 @@
       "summary": "Configures structure generation without datapacks, covering spacing, overlap, flat terrain, size and biomes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5415,
-      "kb": 5.3,
+      "updated": "2026-12-24",
+      "bytes": 6748,
+      "kb": 6.6,
       "depth": 3,
       "covers": [
         "minecraft/config/structurify.json",
@@ -4593,11 +4593,11 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.24.1), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4770,
+      "bytes": 4771,
       "kb": 4.7,
       "depth": 2,
       "covers": [
@@ -5722,12 +5722,12 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.24.1.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.25.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12343,
-      "kb": 12.1,
+      "bytes": 12484,
+      "kb": 12.2,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -5929,11 +5929,11 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.24.1), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.25.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 4819,
+      "bytes": 4820,
       "kb": 4.7,
       "depth": 3,
       "covers": [
@@ -6118,9 +6118,9 @@
       "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 11533,
-      "kb": 11.3,
+      "updated": "2026-12-23",
+      "bytes": 12024,
+      "kb": 11.7,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/effect.schema.json",
@@ -6138,12 +6138,12 @@
     "suite/heddle/docs/scenes-props-and-drawings.md": {
       "id": "suite/heddle/docs/scenes-props-and-drawings.md",
       "title": "Heddle Scenes: Frames, Props, Drawings & Cell Bodies",
-      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters with darkening/grain, and CellGrid bodies.",
+      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters/text with darkening/grain, and CellGrid bodies.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 13627,
-      "kb": 13.3,
+      "updated": "2026-12-23",
+      "bytes": 16014,
+      "kb": 15.6,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**",
@@ -6292,8 +6292,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5165,
-      "kb": 5,
+      "bytes": 5764,
+      "kb": 5.6,
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
