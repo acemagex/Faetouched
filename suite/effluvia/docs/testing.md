@@ -96,9 +96,9 @@ A run with C2ME always fails two of the server's own checks: its client mixins a
 
 A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
 
-`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. Run it by name: `--test-world E1`.
+`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. The folder `testing/gate/` puts that file on a test server alone, so nothing is left behind in the pack: `node tools/headless-test.js run --test-world E1 --overlay suite/effluvia/testing/gate --extra-mod <effluvia jar>`.
 
-**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take the gate file away after `E1`.
+**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take a gate file placed in the pack away afterwards.
 
 ## Only a Person Can Judge
 
