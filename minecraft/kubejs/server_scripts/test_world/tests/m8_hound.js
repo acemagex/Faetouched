@@ -146,7 +146,7 @@ TEST_WORLD_TESTS['M8'] = {
         }
       }, function () { return hit || told >= 0 && state() != 'bite' }, function (there) {
         data[what] = { shown: told >= 0, hit: hit, notice: notice, ticks: ran, ran: px - X - from, aside: pz - 16.5 }
-        if (what == 'flees') check('flees', function () { return hit && ran > 12 && notice >= 12 && notice <= 14 ? true : JSON.stringify(data.flees) }, 'one who runs from it without a stop is bitten after ' + data.flees.ran.toFixed(1) + ' blocks')
+        if (what == 'flees') check('flees', function () { return hit && ran > 12 && notice >= Number(BITE.snap) && notice <= Number(BITE.snap_end) ? true : JSON.stringify(data.flees) }, 'one who runs from it without a stop is bitten after ' + data.flees.ran.toFixed(1) + ' blocks')
         else check('aside', function () { return there && told >= 0 && !hit ? true : JSON.stringify(data.aside) }, 'one who walks aside once it shows its bite is not bitten')
         then()
       })
