@@ -2,7 +2,7 @@
 //   /cantrip test pens          builds four pens, puts you on the lane above them in survival, and keeps them stocked
 //   /cantrip test pens again    the pens filled anew
 //   /cantrip test pens clear    the creatures gone, your game mode back
-//   /cantrip test staff 1|2     a ready staff in your hand: attuned, full
+//   /cantrip test staff 1|2|3   a ready staff in your hand: attuned, full; the third holds the two spells one holds the button for
 //   /cantrip test station       a workstation on the lane with both ready staves in it, raw gems, the curios and the spellbook for you,
 //                               and every cut known but S6 (B-220)
 // Only in a world made as "Faetouched Test"; elsewhere each says so and does nothing.
@@ -31,7 +31,9 @@ var CP_STAVES = {
   '1': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1',
     faces: [['faetouched:s1', 'faetouched:l1'], ['faetouched:s2', 'faetouched:l4'], ['faetouched:s3', 'faetouched:l2'], ['faetouched:s4', 'faetouched:l6']] },
   '2': { frame: 'faetouched:f2', wood: 'faetouched:w2', enchantment: 'faetouched:n1',
-    faces: [['faetouched:s1', 'faetouched:l5'], ['faetouched:s2', 'faetouched:l3'], ['faetouched:s3', 'faetouched:l1'], ['faetouched:s5', 'faetouched:l1']] }
+    faces: [['faetouched:s1', 'faetouched:l5'], ['faetouched:s2', 'faetouched:l3'], ['faetouched:s3', 'faetouched:l1'], ['faetouched:s5', 'faetouched:l1']] },
+  // The two held spells: S7 is wound up, and has every moment of one effect (Cantrip 0.14.0), S8 is a stream. No glyphs.
+  '3': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1', faces: [['faetouched:s7'], ['faetouched:s8']] }
 }
 
 function cpTell(player, text) { player.tell(Text.joinSep(Text.empty(), [Text.of('[Cantrip] ').gold(), Text.of(text).white()])) }
@@ -174,7 +176,7 @@ function cpStaff(ctx, which) {
   say('set enchantment ' + made.enchantment)
   made.faces.forEach(function (f, n) {
     say('set gem ' + (n + 1) + ' ' + f[0])
-    say('set glyph ' + (n + 1) + ' ' + f[1])
+    if (f[1]) say('set glyph ' + (n + 1) + ' ' + f[1])
   })
   say('attune')
   say('charges full')
@@ -232,7 +234,7 @@ ServerEvents.commandRegistry(function (event) {
       .then(TwCommands.literal('clear').executes(function (ctx) { return cpPens(ctx, 'clear') })))
     .then(TwCommands.literal('station').executes(function (ctx) { return cpStation(ctx) }))
     .then(TwCommands.literal('staff')
-      .then(TwCommands.argument('which', CpNumber.integer(1, 2)).executes(function (ctx) { return cpStaff(ctx, String(CpNumber.getInteger(ctx, 'which'))) })))))
+      .then(TwCommands.argument('which', CpNumber.integer(1, 3)).executes(function (ctx) { return cpStaff(ctx, String(CpNumber.getInteger(ctx, 'which'))) })))))
 })
 
 ServerEvents.tick(function (event) {
