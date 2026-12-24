@@ -38,7 +38,7 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 
 `SlowTwin` is the definition of a tick written out plainly, from the page and not from the code. A change to the order of a tick changes the page first, then the twin, then the engine.
 
-`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
+`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `node tools/github-twin.js start handandhearth-mutants` runs it on GitHub's machines, in four parts. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
 
 ## Schemas
 

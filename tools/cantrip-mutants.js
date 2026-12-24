@@ -9,7 +9,7 @@
 // test class the mutant names. The clean copy runs first and must pass. One copy of suite/ serves them all, each
 // mutant's file put back after it (tools/trellis-mutants.js copies per mutant).
 //
-//   node tools/cantrip-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/cantrip-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // The random-loadout test runs 200 staves here in place of 2,000 (-PcantripQuick). Some 20 s a mutant on this machine
 // (Gradle without its daemon): run the full list in the background.
@@ -20,8 +20,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS, copySuite } = require('./suite.js');
+const { compileJarArgs, copySuite } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const E = 'cantrip/src/main/java/dev/acemagex/cantrip/engine/';
@@ -646,25 +646,12 @@ function args() {
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only' && i + 1 < argv.length) opts.only = argv[++i];
+    else if (argv[i] === '--part' && i + 1 < argv.length) opts.part = argv[++i];
     else if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
-    else throw new Error('usage: node tools/cantrip-mutants.js [--only <name prefix>] [--java <JDK folder>]');
+    else throw new Error('usage: node tools/cantrip-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]');
   }
   if (opts.only && !MUTANTS.some((m) => m.name.startsWith(opts.only))) throw new Error(`cantrip-mutants: no mutant starts with "${opts.only}"`);
   return opts;
-}
-
-// The installed jars the suite's mods compile against, as tools/suite.js passes them (a task folder has none).
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  return [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))].map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`cantrip-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
 }
 
 function cantripTests(jdk, dir, jars) {
@@ -682,7 +669,7 @@ function main() {
   const opts = args();
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'cantrip-mutants-'));
   const missed = [];
   try {
