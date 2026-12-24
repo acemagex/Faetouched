@@ -19,8 +19,11 @@ import dev.acemagex.heddle.scene.Darkening;
 import dev.acemagex.heddle.scene.Grain;
 import dev.acemagex.heddle.scene.RibbonGeometry;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -37,6 +40,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -45,7 +49,7 @@ import org.joml.Matrix4f;
 /**
  * Drawing the shown scenes (H5's props, H6's drawings; api-sketch-0.10.md, section 7): once a frame at
  * {@code AFTER_BLOCK_ENTITIES}, props and bodies through the cue's buffer path ({@code cue_draw}), then
- * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), then the hover outline. A prop that throws is left out by itself; a scene that
+ * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), the texts from the farthest to the nearest (0.25.0), then the hover outline. A prop that throws is left out by itself; a scene that
  * throws otherwise stops at its target until it is removed (0.24.1). Client thread only.
  * Internal.
  */
@@ -156,9 +160,16 @@ final class SceneDraw {
         final List<SceneService.Shown> here = new ArrayList<>();
         for (final SceneService.Shown s : scenes.live()) if (frames.inLevel(s.scene.target())) here.add(s);
         final List<Laid> laid = new ArrayList<>();
+        final List<Words> words = new ArrayList<>();
         for (final SceneService.Shown s : here) {
             s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach));
-            for (final Drawing d : s.drawingsNow()) laid.add(new Laid(s, d));
+            for (final Drawing d : s.drawingsNow()) {
+                if (d instanceof Drawing.Text t) {
+                    guarded(pose, s, () -> words(mc, frames, s, t, cam, reach).ifPresent(words::add));
+                } else {
+                    laid.add(new Laid(s, d));
+                }
+            }
         }
         // 0.13.0: bodies of cells, solid, drawn as far as props are; a body's failure stops that body alone. Before the
         // drawings (0.19.0): a ribbon may lie on a body, and writes no depth to keep the body off it
@@ -175,6 +186,9 @@ final class SceneDraw {
             final MultiBufferSource to = source != own && (bodiesWait || waits(l)) ? base : ordered;
             guarded(pose, l.scene, () -> drawDrawing(pose, to, frames, l.scene, l.drawing, cam, now, reach));
         }
+        // 0.25.0: over all layers, and the far ones first, since a sheet may be seen through
+        words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
+        for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, ordered, w.at, w.text, w.laid, cam));
         own().endBatch();
         pose.pushPose();
         try {
@@ -188,18 +202,31 @@ final class SceneDraw {
         hooks.geo().ifPresent(GeoHook::endFrame);
     }
 
-    /** Draws what is waiting: all of Heddle's own source, or the types used of the game's (under Iris they go on waiting for its flush). */
+    /**
+     * Draws what is waiting: all of Heddle's own source, or the types used of the game's (under Iris they go on waiting for
+     * its flush). The glints last, as the game's own flush has them: a glint is drawn only on its item's depth, but an item
+     * asks for its glint's buffer before its own (0.25.0).
+     */
     private void end(final MultiBufferSource.BufferSource source, final java.util.Set<RenderType> used) {
         if (source == own) {
             source.endBatch();
         } else {
-            for (final RenderType type : used) source.endBatch(type);
+            for (final RenderType type : DrawOrder.last(used, glints())) source.endBatch(type);
         }
         used.clear();
     }
 
     /** One drawing of a shown scene. */
     private record Laid(SceneService.Shown scene, Drawing drawing) { }
+
+    /** One text of a shown scene, where it is, and its rows (0.25.0). */
+    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid) { }
+
+    /** A text and its place, unless its anchor is gone, it is too far off or it is seen from behind. */
+    private static Optional<Words> words(final Minecraft mc, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
+        return frames.frame(s.scene.target(), t.at()).map(f -> TextDraw.posed(f, t))
+                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> new Words(s, t, at, TextDraw.layout(mc.font, t)));
+    }
 
     /**
      * Draws in the order written (0.19.0, B-219): what is waiting is drawn whenever the type changes. Nothing else keeps
@@ -234,12 +261,26 @@ final class SceneDraw {
                 yield false;
             }
             case Drawing.Body b -> false;
+            case Drawing.Text t -> false;
         };
     }
 
+    /**
+     * Heddle's own source. The glints have buffers of their own in it, as in the game's (0.25.0): an enchanted item writes
+     * into its glint's and its own type's at once, and of two types in the shared buffer the second asked for ends the first.
+     */
     private MultiBufferSource.BufferSource own() {
-        if (own == null) own = MultiBufferSource.immediate(new ByteBufferBuilder(1 << 16));
+        if (own == null) {
+            final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
+            for (final RenderType type : glints()) glints.put(type, new ByteBufferBuilder(type.bufferSize()));
+            own = MultiBufferSource.immediateWithBuffers(glints, new ByteBufferBuilder(1 << 16));
+        }
         return own;
+    }
+
+    /** The game's glints, which it gives buffers of their own in {@code RenderBuffers}. */
+    private static List<RenderType> glints() {
+        return List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect());
     }
 
     /** Runs a part of a scene's drawing, unless the scene has failed; a failure stops the scene at its target. */
@@ -276,7 +317,12 @@ final class SceneDraw {
             pose.pushPose();
             try {
                 s.drawProps(pose, out, props(mc, pose, frames, s, cam, now, propReach));
-                for (final Drawing d : s.drawingsNow()) drawDrawing(pose, out, frames, s, d, cam, now, reach);
+                for (final Drawing d : s.drawingsNow()) {
+                    drawDrawing(pose, out, frames, s, d, cam, now, reach);
+                    if (d instanceof Drawing.Text t) {
+                        words(mc, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
+                    }
+                }
                 for (final BodyState b : s.bodies.values()) {
                     if (!b.live || b.failed || b.mesh == null) continue;
                     final BodyDraw.Placed placed = BodyDraw.placed(frames, s.scene.target(), b, cam, propReach);
@@ -392,6 +438,7 @@ final class SceneDraw {
             case Drawing.Ribbon x -> drawRibbon(pose, base, frames, s, x, cam, reach);
             case Drawing.Meter x -> drawMeter(pose, base, frames, s, x, cam, now, reach);
             case Drawing.Body x -> { }   // drawn by BodyDraw, before every scene's other drawings
+            case Drawing.Text x -> { }   // drawn by TextDraw, after them
         }
     }
 
