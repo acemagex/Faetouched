@@ -322,7 +322,8 @@ const MUTANTS = [
   { name: 'finish: on a zone', file: JAVA + 'data/StintData.java',
     from: 'if (s.finish().isPresent() && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))', to: 'if (s.finish().isPresent() && (false', expect: 'FinishReadTest' },
   { name: 'finish: on an entity', file: JAVA + 'data/StintData.java',
-    from: '|| t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {', to: '|| false)) {', expect: 'FinishReadTest' },
+    from: '|| t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {\n                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a \\"finish\\"',
+    to: '|| false)) {\n                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a \\"finish\\"', expect: 'FinishReadTest' },
   // 0.11.0 (B-206; docs/api-sketch-0.11.md): the chisel, and a trace that keeps what is drawn
   { name: 'chisel: a click cuts its leg alone', file: JAVA + 'step/Chiselling.java',
     from: 'if (cut.get(i) || !clicked.get(i)', to: 'if (cut.get(i) || i < layout.first()[n.path()] || i >= layout.first()[n.path()] + layout.count()[n.path()] || !clicked.get(i)', expect: 'ChiselTest' },
