@@ -1,5 +1,5 @@
-// Writes spark.txt and spark-full.txt: what spark's background profiler costs, on and off in turns within one flight, on a quiet computer and
-// beside a full load. node scenes/make-spark.js
+// Writes spark.txt, spark-full.txt and spark-mid.txt: what spark's background profiler costs, on and off in turns within one flight, on a quiet
+// computer, beside a full load and beside a middle one. node scenes/make-spark.js
 // Only "cancel" is used: "/spark profiler stop" sends its results to spark's website, "cancel" throws them away.
 'use strict';
 const fs = require('fs');
@@ -40,3 +40,22 @@ const full = [
 ];
 fs.writeFileSync(path.join(__dirname, 'spark-full.txt'), full.join('\n') + '\n');
 console.log(`spark-full.txt: ${full.length} lines`);
+
+const mid = [
+  "# spark's background profiler on and off in turns over new land, beside eight busy threads and then beside twelve. About 8 minutes.",
+  "# Flywheel's helpers stand at \"higher\" (Faetouched Fixes 1.22.0 or later): as delivered, its own late frames would hide spark's.",
+  '#   node load.js 8,12 14 --when <work>/client/perf.marker -- node run.js <label> scenes/spark-mid.txt --world base --add <jar> --minutes 12 --jvm -XX:+SafepointTimeout --jvm -XX:SafepointTimeoutDelay=20',
+  '#   node pieces.js <label> --on fly8-on --off fly8-off, and --on fly12-on --off fly12-off',
+  '# Written by make-spark.js: change it there.',
+  'marker off', 'open base', 'waitworld', 'fly on', 'cmd tp @s -300 230 0', 'look 90 20', 'settle 60', 'sleep 10',
+  'client flywheel_helpers higher', 'client flywheel_helpers',
+  'forward on', 'sprint on', 'measure warm 15',
+  'marker on', 'sleep 3',
+  ...turns('fly8', ['1001', '0110'], 12),
+  'marker off', 'sleep 3',
+  'marker on', 'sleep 3',
+  ...turns('fly12', ['1001', '0110'], 12),
+  'marker off', 'forward off', 'sprint off', 'sleep 2', 'quit',
+];
+fs.writeFileSync(path.join(__dirname, 'spark-mid.txt'), mid.join('\n') + '\n');
+console.log(`spark-mid.txt: ${mid.length} lines`);

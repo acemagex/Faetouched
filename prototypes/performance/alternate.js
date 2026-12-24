@@ -29,7 +29,7 @@ function frames(dir) {
 }
 function ticks(dir) {
   const t = table(dir, 1, 'ticks.bin'), out = [];
-  for (let i = 0; i < t.n; i++) out.push({ start: t.at(i, 'start'), ms: t.at(i, 'length') / 1e6, fresh: t.at(i, 'chunksNew') });
+  for (let i = 0; i < t.n; i++) out.push({ start: t.at(i, 'start'), ms: t.at(i, 'length') / 1e6, land: t.at(i, 'chunkWait') / 1e6, fresh: t.at(i, 'chunksNew') });
   return out;
 }
 
@@ -76,12 +76,13 @@ for (const run of argv) {
   }
   for (const [k, label] of [['over50', 'frames over 50 ms a minute'], ['over100', 'frames over 100 ms a minute']]) {
     const more = rounds.filter((x) => x.b[k] > x.a[k]).length, fewer = rounds.filter((x) => x.b[k] < x.a[k]).length;
-    console.log(`  ${label.padEnd(38)} A ${A[k].toFixed(1)}  B ${B[k].toFixed(1)}  B more in ${more} rounds, fewer in ${fewer}`);
+    const count = (m) => Math.round(m[k] * m.total / 60000);
+    console.log(`  ${label.padEnd(38)} A ${A[k].toFixed(1)} (${count(A)} in ${(A.total / 1000).toFixed(0)} s)  B ${B[k].toFixed(1)} (${count(B)} in ${(B.total / 1000).toFixed(0)} s)  B more in ${more} rounds, fewer in ${fewer}`);
   }
   const server = (s) => {
     const x = blocks.filter((y) => y.side === s), k = x.flatMap((y) => y.ticks), secs = sum(x.map((y) => y.seconds)), long = k.map((y) => y.ms).sort((p, q) => p - q);
     const fresh = sum(x.map((y) => (y.ticks.length ? y.ticks[y.ticks.length - 1].fresh - y.ticks[0].fresh : 0))); // chunksNew is a running total
-    return `${(k.length / secs).toFixed(1)} ticks a second, median ${(long[long.length >> 1] || 0).toFixed(1)} ms, mean ${(sum(long) / k.length).toFixed(1)} ms, ${(long.filter((y) => y > 50).length * 60 / secs).toFixed(0)} a minute over 50 ms, longest ${(long[long.length - 1] || 0).toFixed(0)} ms, ${(fresh / secs).toFixed(1)} new chunks a second`;
+    return `${(k.length / secs).toFixed(1)} ticks a second, median ${(long[long.length >> 1] || 0).toFixed(1)} ms, mean ${(sum(long) / k.length).toFixed(1)} ms, ${(long.filter((y) => y > 50).length * 60 / secs).toFixed(0)} a minute over 50 ms, longest ${(long[long.length - 1] || 0).toFixed(0)} ms, ${(fresh / secs).toFixed(1)} new chunks a second; without the waits for unfinished land mean ${(sum(k.map((y) => y.ms - y.land)) / k.length).toFixed(1)} ms, ${k.filter((y) => y.ms - y.land > 50).length} instead of ${long.filter((y) => y > 50).length} over 50 ms`;
   };
   console.log(`  server A ${server('a')}\n  server B ${server('b')}`);
 }

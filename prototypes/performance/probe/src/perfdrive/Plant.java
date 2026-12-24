@@ -22,7 +22,10 @@ final class Plant {
         long clock = System.currentTimeMillis(), begun = System.nanoTime();
         switch (kind) {
             case "drawing" -> work(ms);
-            case "wait" -> LockSupport.parkNanos(ms * 1_000_000L);
+            case "wait" -> { // a wake-up left over from before ends the first one at once, so it waits again until the time is over
+                long until = begun + ms * 1_000_000L;
+                for (long left = until - begun; left > 0; left = until - System.nanoTime()) LockSupport.parkNanos(left);
+            }
             case "helper" -> helper(ms);
             case "memory" -> System.gc();
             case "file" -> file(ms);

@@ -6,21 +6,22 @@ status: active
 updated: 2026-12-24
 relates_to:
   - reference/research/2026-12-23-performance-profile.md
+  - reference/research/2026-12-24-spark-and-thread-ranks.md
   - knowledge/lessons/measuring.md
 ---
 
 # What Makes the Pack Hitch
 
-A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms after the one before. The figures, runs and doubts stand in the [performance profile](../../reference/research/2026-12-23-performance-profile.md); this page holds what follows from them.
+A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms after the one before. The figures, runs and doubts stand in the [performance profile](../../reference/research/2026-12-23-performance-profile.md); this page holds what follows from them. spark, and the ranks of the game's threads, have [a page of their own](../../reference/research/2026-12-24-spark-and-thread-ranks.md).
 
 ## The Causes
 
 | Cause | Where it shows | Whose it is |
 |---|---|---|
 | The drawing thread waits for Flywheel's low-priority helper threads | New land, and any place while the processors are busy. The largest cause by far. Not with a shader pack on: Flywheel turns itself off then. | Flywheel, inside Create |
-| The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer, a quarter to most of it on a full one | spark's background profiler (`config/spark/config.json`); how many hitches go away without it is still being tested |
-| The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first |
-| A script on the server thread waits for land that isn't made yet | New land with gases, ticks of 2 to 4 seconds | Our gas script (pull request 161) |
+| The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer. On a completely full one the game stands still, and without it the game goes on. In between it costs the world, not the picture: ticks 1.5 to 3 times as long | spark's background profiler (`config/spark/config.json`) |
+| The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first. ModernFix gives the thread a low rank, which doubles the average tick on a busy computer |
+| Code on the server thread waits for land that isn't made yet | New land, ticks of up to 5 seconds | Zombie Awareness, Alex's Caves, redstone and liquids at the edge of new land. Our gas script did it most (up to 12 seconds) until pull request 161 |
 | A map region is written on the drawing thread | Now and then while exploring, 50 to 250 ms | JourneyMap |
 | Minecraft looks for a place for a new Nether portal | The first way through, one tick | Minecraft |
 

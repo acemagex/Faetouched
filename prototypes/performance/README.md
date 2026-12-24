@@ -11,14 +11,18 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
 | `scenes/make-switch.js` | Writes the four `switch-*.txt` scenes, balanced. |
-| `scenes/make-spark.js` | Writes `spark.txt` and `spark-full.txt`: spark's background profiler on and off, on a quiet computer and beside a full load. |
+| `scenes/make-spark.js` | Writes `spark.txt`, `spark-mid.txt` and `spark-full.txt`: spark's background profiler on and off, on a quiet computer, beside 8 and 12 busy threads, and beside a full load. |
+| `scenes/make-priorities.js` | Writes `priorities.txt` and `priorities-back.txt`: five states of the game's thread priorities, there and in the opposite order. |
+| `scenes/make-cross.js` | Writes `cross.txt`: spark's profiler and Flywheel's low helpers, both, one or neither. |
 | `scenes/make-commands.js` | Writes the Create base, the creatures and the gas hall as command files. |
 | `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
 | `conditions.js` | How the computer stood during each part of a run, whether that part counts, whether two runs may be compared, and whether a run may start now. |
 | `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
 | `threads.js` | Which kinds of thread took the processor, phase by phase. |
 | `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
-| `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. |
+| `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. With `--ticks` the world's long ticks instead. |
+| `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
+| `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `find.js` | Where a class, a method or a mod stands in the stacks of late frames and ticks, over all runs at once. |
