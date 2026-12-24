@@ -4,12 +4,15 @@
 // knowledge/gameplay/suite-roadmap/cotter.md ("Rules for patching Create") says:
 //   - one mixin config lists every one of them under "mixins", each must apply ("required": true, "defaultRequire" 1 or
 //     more, no plugin that could leave one out), and mods.toml asks for exactly the version the mod was built with;
-//   - each aims at classes of that mod alone, and the entry class names each of these, so that a patch that does not fit
-//     stops the start and not a machine hours later;
+//   - each aims at classes of that mod alone, by class and not by a string, and the entry class names each of these, so
+//     that a patch that does not fit stops the start and not a machine hours later;
 //   - each selects exactly one method for each selector, and that method's own code makes the call that is wrapped. Rule 5
 //     of old asks only whether both exist;
-//   - it is a @WrapOperation or a @ModifyReturnValue, which leave room for other mods' patches of the same place, and it
-//     does nothing by itself but hand on to a class of its own mod outside patch/;
+//   - it is a @WrapOperation or a @ModifyReturnValue, which leave room for other mods' patches of the same place; a wrap
+//     goes on to the call it wraps, which may be another mod's; and it does nothing by itself but hand on to a class of its
+//     own mod outside patch/;
+//   - it has nothing else in it: Mixin puts a method, field or interface without a mark of its own into the patched class
+//     too, and a method that is there already it replaces, in silence;
 //   - nothing else in the jar names a class in patch/: Mixin refuses to load one.
 // Proved by the mutants of tools/suite.js (Cotter's) and by tools/test-suite.js.
 'use strict';
@@ -78,14 +81,18 @@ function patchClassProblems(name, c, { own, pkg, prefix, other, all }) {
   const say = (what) => out.push(`${name}: ${what}`);
   const mixin = c.annotations.find((a) => a.type === MIXIN);
   if (!mixin) return [`${name}: a class in ${pkg} that is no patch (Mixin loads nothing else from there)`];
-  const targets = [...asList(mixin.values.value).map((v) => v.classDescriptor.replace(/^L|;$/g, '')), ...asList(mixin.values.targets).map((t) => t.replace(/\./g, '/'))];
+  const targets = asList(mixin.values.value).map((v) => v.classDescriptor.replace(/^L|;$/g, ''));
+  for (const t of asList(mixin.values.targets)) say(`names ${t} as a string: a patch names a class, which the entry can load at the start`);
   for (const t of targets) {
     if (!t.startsWith(prefix)) say(`a patch of ${t}, outside ${prefix}`);
     else if (!other(t)) say(`a patch of ${t}, which is not in the jar the mod was built with`);
   }
-  for (const f of c.fields) if (f.annotations.some((a) => MIXIN_ANNOTATIONS.some((p) => a.type.startsWith(p)))) say(`${f.name}: a patch takes no field of the class it patches`);
+  for (const f of c.fields) say(`${f.name}: a patch has no field, neither one of the class it patches nor one of its own`);
+  if (c.superName !== 'java/lang/Object' || c.interfaces.length) say(`is a ${[c.superName, ...c.interfaces].filter((n) => n !== 'java/lang/Object').join(', ')}: a patch extends nothing`);
   let injectors = 0;
   for (const m of c.methods) {
+    if (m.name !== '<init>' && !m.annotations.some((a) => MIXIN_ANNOTATIONS.some((p) => a.type.startsWith(p)))) say(`${m.name} has no mark of a patch: Mixin would put it into the patched class, in place of one that is there`);
+    if (m.annotations.some((a) => a.type === KINDS[0]) && !m.calls().some((x) => x && x.owner === OPERATION && x.name === 'call')) say(`${m.name} never goes on to what it wraps, which another mod may have wrapped too`);
     for (const a of m.annotations) {
       if (!MIXIN_ANNOTATIONS.some((p) => a.type.startsWith(p))) continue;
       if (!KINDS.includes(a.type)) {

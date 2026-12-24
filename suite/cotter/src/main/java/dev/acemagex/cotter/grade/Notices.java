@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 final class Notices {
 
     private static final Logger LOG = LogUtils.getLogger();
-    /** The processes whose listener threw: each is logged once. */
+    /** The processes whose listener threw: Cotter's own line comes once for each. The event bus writes one every time. */
     private static final Set<ResourceLocation> THREW = new HashSet<>();
 
     /** Results as somebody answered them. */
@@ -31,14 +31,15 @@ final class Notices {
 
     /**
      * Posts one notice, on copies. Empty if nobody changed a thing, and then the machine gives what it would have given. A
-     * listener that throws is logged and counts as nobody: a machine would throw again every time the world is loaded.
+     * listener that throws, or was built for another version of what it calls, counts as nobody: a machine would throw again
+     * every time the world is loaded.
      */
     static Optional<Results> made(final ResourceLocation process, final Level level, @Nullable final BlockPos pos, final WentIn used, final List<ItemStack> items, final List<FluidStack> fluids) {
         final RuleContext context = RuleContext.of(level).position(pos).item(used.items().isEmpty() ? null : used.items().getFirst()).build();
         final Outputs out;
         try {
             out = MadeEvent.post(process, used.items(), used.fluids(), Outputs.of(items.stream().map(ItemStack::copy).toList(), fluids.stream().map(FluidStack::copy).toList()), context);
-        } catch (final RuntimeException ex) {
+        } catch (final RuntimeException | LinkageError ex) {
             if (THREW.add(process)) LOG.error("Cotter: a listener to what {} makes threw, and the machine gives it plain", process, ex);
             return Optional.empty();
         }

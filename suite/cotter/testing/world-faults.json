@@ -235,11 +235,19 @@
       "to": "? Takes.AS_CREATE_SAYS : Takes.AS_CREATE_SAYS;"
     },
     {
+      "name": "plain results are given one place",
+      "key": "cotter/results-fit-together",
+      "row": "cotter-room",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "if (kept.answer.isEmpty()) return fits(basin, items, fluids);",
+      "to": "if (kept.answer.isEmpty()) return Takes.AS_CREATE_SAYS;"
+    },
+    {
       "name": "a basin asks anew after each refusal",
       "key": "cotter/results-fit-together",
       "row": "cotter-room",
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
-      "from": "            KEPT.put(basin, kept);\n",
+      "from": "            asked.put(recipe, kept);\n",
       "to": ""
     },
     {
@@ -251,12 +259,28 @@
       "to": "return Takes.AS_CREATE_SAYS;"
     },
     {
+      "name": "two recipes in one basin start in turns for ever",
+      "key": "cotter/another-grade-may-start",
+      "row": "cotter-starts",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "            asked.put(recipe, kept);\n",
+      "to": "            asked.clear();\n            asked.put(recipe, kept);\n"
+    },
+    {
       "name": "a basin starts in vain over and over",
       "key": "cotter/another-grade-may-start",
       "row": "cotter-starts",
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
       "from": "if (alone && kept == null) return",
       "to": "if (alone) return"
+    },
+    {
+      "name": "a refused basin gives what was answered before a reload",
+      "key": "cotter/a-reload-keeps-ids",
+      "row": "cotter-reload",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "Kept kept = asked.get(recipe);",
+      "to": "Kept kept = asked.values().stream().filter(k -> k.used().equals(used.get())).findFirst().orElse(null);"
     },
     {
       "name": "a reload forgets what still runs",

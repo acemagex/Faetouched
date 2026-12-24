@@ -31,7 +31,7 @@ final class RecipeIds {
         return KNOWN.computeIfAbsent(recipe, r -> Optional.empty());
     }
 
-    /** Create's own kinds are made by machines alone. The others are a hand's or a furnace's as well, and theirs is another ID. */
+    /** Create's own kinds post nothing but through Cotter. The others are a hand's or a furnace's as well, and theirs is another ID. */
     private static ResourceLocation machine(final RecipeHolder<?> h) {
         return h.value() instanceof ProcessingRecipe<?, ?> ? h.id() : Cotter.id("machine/" + h.id().getNamespace() + "/" + h.id().getPath());
     }

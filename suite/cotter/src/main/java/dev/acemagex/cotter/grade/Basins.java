@@ -26,8 +26,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 /**
  * What the patch of the basin's recipes calls. Create runs a recipe twice, a rehearsal and then the real run, with one list
  * of results for both; and it rehearses alone, to see whether a recipe could run at all. The notice is posted in the
- * rehearsal of a real run. What was answered is kept until the basin takes it, so a try after a refusal asks nobody again
- * and throws no new dice.
+ * rehearsal of a real run. What was answered is kept for each recipe until the basin takes it or something else goes in, so
+ * a try after a refusal asks nobody again and throws no new dice.
  */
 public final class Basins {
 
@@ -46,9 +46,13 @@ public final class Basins {
     }
 
     /** A run that was asked about and is not taken yet: what Create would give, and what it is to give instead, if anybody answered. */
-    private record Kept(ResourceLocation process, WentIn used, Notices.Results given, Optional<Notices.Results> answer) { }
+    private record Kept(WentIn used, Notices.Results given, Optional<Notices.Results> answer) { }
 
-    private static final Map<BasinBlockEntity, Kept> KEPT = new MapMaker().weakKeys().makeMap();
+    /**
+     * One for each recipe in each basin: with one alone, two recipes that both find no room would forget each other's answer
+     * and start in turns for ever. By the recipe object, so nothing is kept across a reload, which may change a rule.
+     */
+    private static final Map<BasinBlockEntity, Map<Recipe<?>, Kept>> KEPT = new MapMaker().weakKeys().makeMap();
 
     private Basins() {
     }
@@ -63,29 +67,30 @@ public final class Basins {
     public static Takes before(final BasinBlockEntity basin, final Recipe<?> recipe, final List<ItemStack> items, final List<FluidStack> fluids, final boolean simulate, final boolean alone) {
         final Level level = basin.getLevel();
         if (level == null || level.isClientSide()) return Takes.AS_CREATE_SAYS;
+        final Map<Recipe<?>, Kept> asked = KEPT.computeIfAbsent(basin, b -> new MapMaker().weakKeys().makeMap());
         if (!simulate) {
-            KEPT.remove(basin);
+            asked.remove(recipe);
             return Takes.AS_CREATE_SAYS;
         }
         final Optional<ResourceLocation> process = RecipeIds.of(level, recipe);
         final Optional<WentIn> used = process.isEmpty() ? Optional.empty() : used(basin, recipe);
-        if (used.isEmpty()) return Takes.AS_CREATE_SAYS;
+        if (used.isEmpty()) return fits(basin, items, fluids);
 
-        Kept kept = KEPT.get(basin);
-        if (kept != null && !(kept.process.equals(process.get()) && kept.used.equals(used.get()))) kept = null;
+        Kept kept = asked.get(recipe);
+        if (kept != null && !kept.used.equals(used.get())) kept = null;
         if (alone && kept == null) return perhaps(basin, items, fluids) ? Takes.PERHAPS : Takes.AS_CREATE_SAYS;
         // nobody answered: Create throws its dice anew, and only another result is worth another notice
         if (!alone && (kept == null || kept.answer.isEmpty() && !Notices.same(items, fluids, kept.given.items(), kept.given.fluids()))) {
             final Notices.Results given = new Notices.Results(items.stream().map(ItemStack::copy).toList(), fluids.stream().map(FluidStack::copy).toList());
-            kept = new Kept(process.get(), used.get(), given, Notices.made(process.get(), level, basin.getBlockPos(), used.get(), items, fluids));
-            KEPT.put(basin, kept);
+            kept = new Kept(used.get(), given, Notices.made(process.get(), level, basin.getBlockPos(), used.get(), items, fluids));
+            asked.put(recipe, kept);
         }
-        if (kept.answer.isEmpty()) return Takes.AS_CREATE_SAYS;
+        if (kept.answer.isEmpty()) return fits(basin, items, fluids);
         items.clear();
         items.addAll(kept.answer.get().items());
         fluids.clear();
         fluids.addAll(kept.answer.get().fluids());
-        return together(basin, items, fluids) ? Takes.AS_CREATE_SAYS : Takes.NO;
+        return fits(basin, items, fluids);
     }
 
     // ---- what goes in -----------------------------------------------------------------------------------------------------
@@ -178,10 +183,12 @@ public final class Basins {
         return IntStream.range(0, out.getTanks()).mapToObj(out::getFluidInTank).toList();
     }
 
-    private static boolean together(final BasinBlockEntity basin, final List<ItemStack> items, final List<FluidStack> fluids) {
+    /** All together, whoever made them so: Create asks for each by itself. */
+    private static Takes fits(final BasinBlockEntity basin, final List<ItemStack> items, final List<FluidStack> fluids) {
         final IFluidHandler out = basin.getTanks().getSecond().getCapability();
-        return (!keepsItems(basin) || Room.forAll(slots(basin), items, SLOT, false))
+        final boolean together = (!keepsItems(basin) || Room.forAll(slots(basin), items, SLOT, false))
                 && (!keepsFluids(basin) || Room.forAll(tanks(out), fluids, new Tank(out.getTankCapacity(0)), true));
+        return together ? Takes.AS_CREATE_SAYS : Takes.NO;
     }
 
     /** Whether they might find a place with another grade, and only for that lack find none now. */

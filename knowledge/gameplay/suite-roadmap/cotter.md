@@ -26,13 +26,13 @@ It requires Heddle and Create `6.0.10`. Effluvia is optional, for fans and nozzl
 
 ## Grades through Create's machines
 
-**Heddle already has the notice this needs.** A mod that makes something posts `MadeEvent` with the ID of the process, what was used up and what is about to be given; Qualia answers it with the [carry rule](../../../suite/qualia/docs/carry-rules.md) whose `target` is that ID. Cotter posts the notice where Create makes a result, and does no more. A recipe with no rule gives plain results in exactly Create's way, so installing Cotter changes no recipe. The IDs, the basin, assemblies and what is left out are in [the spec](../../../suite/cotter/docs/grades.md).
+**Heddle already has the notice this needs.** A mod that makes something posts `MadeEvent` with the ID of the process, what was used up and what is about to be given; Qualia answers it with the [carry rule](../../../suite/qualia/docs/carry-rules.md) whose `target` is that ID. Cotter posts the notice where Create makes a result, and does no more. A recipe with no rule gives plain results, so installing Cotter changes no recipe. The IDs, the basin, assemblies and what is left out are in [the spec](../../../suite/cotter/docs/grades.md).
 
 Create announces no result, so each place is patched:
 
 | Hook | Where in Create | Covers | What the notice says was used up |
 |---|---|---|---|
-| Shared | `RecipeApplier.applyRecipeOn(Level, ItemStack, Recipe, boolean)`, its returned list | Fan washing, haunting, smoking and blasting; the press on a belt, a depot or the ground; the deployer on an item | The whole stack that went in |
+| Shared | `RecipeApplier.applyRecipeOn(Level, ItemStack, Recipe, boolean)`, its returned list | Fan washing, haunting, smoking and blasting; the press on a belt, a depot or the ground; the deployer on an item | What Create worked on at once: a fan's whole stack, one item under a press |
 | Basin | `BasinRecipe.apply`, its call to `acceptOutputs` | Mixing, compacting, and crafting recipes made in a basin | The items and fluids the recipe takes from the basin |
 | Assembly | `SequencedAssemblyRecipe.getRecipe` and `getRecipes`, their calls to `enforceNextResult` | Every step of a sequenced assembly. The method that makes the item (`advance`) knows no level; these two do | On the last step, all that went in since the first |
 | Spout | `FillingBySpout.fillItem`, its call to `rollResults` | Filling recipes; tells the assembly hook its fluid | One item and the fluid it takes |
@@ -41,8 +41,8 @@ Create announces no result, so each place is patched:
 **What Create does that the hooks have to meet:**
 
 - The shared hook and the basin get a recipe without its ID. Cotter looks it up by the recipe object, and keeps it for as long as something holds that object, since a mixer that runs across a `/reload` finishes with the old one.
-- A basin checks room for each result by itself. Of two that need one free slot the second is lost with its ingredients, so Cotter checks them together.
-- A basin's rehearsal doesn't count what an earlier ingredient took of the same fluid. A recipe that names one fluid twice passes it and then fails in the real run. Cotter counts, and posts nothing for such a run.
+- A basin checks room for each result by itself. Of two that need one free slot the second is lost with its ingredients, so Cotter checks them together, graded or plain.
+- A basin's rehearsal doesn't count what an earlier ingredient took of the same fluid. A recipe that names one fluid twice passes it with too little in the tank, and then fails in the real run with its items gone. Cotter counts, and posts nothing for such a run.
 
 ### What the first machines may make (settled)
 

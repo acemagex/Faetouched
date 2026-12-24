@@ -67,17 +67,17 @@
     },
     {
       "name": "results-fit-together",
-      "says": "a basin runs nothing unless all results fit together, and asks once however often it is refused",
+      "says": "a basin runs nothing unless all results fit together, graded or plain, and asks once however often the same is refused",
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java"
     },
     {
       "name": "another-grade-may-start",
-      "says": "a basin starts where the same thing lies in another grade, and once only for the same ingredients",
+      "says": "a basin starts where the same thing lies in another grade, and each recipe once only for the same ingredients",
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java"
     },
     {
       "name": "a-reload-keeps-ids",
-      "says": "a recipe object from before a reload still has its ID",
+      "says": "a recipe object from before a reload still has its ID, and a basin that was refused asks anew after one",
       "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java"
     }
   ]

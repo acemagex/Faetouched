@@ -227,18 +227,22 @@ public final class GradeRows {
         s.ok();
     }
 
-    /** Two results and one free slot: Create lets each pass by itself, and the second would be lost. */
+    /** Two results and one free slot: Create lets each pass by itself, and the second would be lost, with a grade or without. */
     private static void room(final Scene s) {
-        grade("test/two", 41);
-        final BasinBlockEntity basin = newBasin(s);
-        fill(s, basin.getInputInventory(), of(Items.STICK, 1, 40), of(Items.FEATHER, 1, 7));
-        litter(basin, 8);
         final Recipe<?> recipe = recipe(s, "test/two").value();
-        for (int i = 0; i < 2; i++) {
-            s.check(!BasinRecipe.apply(basin, recipe), "it runs with one free slot for two results");
-            gives(s, all(basin.getInputInventory()), List.of(of(Items.STICK, 1, 40), of(Items.FEATHER, 1, 7)), "nothing is used up");
+        BasinBlockEntity basin = null;
+        for (final boolean answered : new boolean[] {false, true}) {
+            HEARD.clear();
+            if (answered) grade("test/two", 41);
+            basin = newBasin(s);
+            fill(s, basin.getInputInventory(), of(Items.STICK, 1, 40), of(Items.FEATHER, 1, 7));
+            litter(basin, 8);
+            for (int i = 0; i < 2; i++) {
+                s.check(!BasinRecipe.apply(basin, recipe), "it runs with one free slot for two results, answered: " + answered);
+                gives(s, all(basin.getInputInventory()), List.of(of(Items.STICK, 1, 40), of(Items.FEATHER, 1, 7)), "nothing is used up, answered: " + answered);
+            }
+            s.check(HEARD.size() == 1, HEARD.size() + " notices for one run that was refused twice, answered: " + answered);
         }
-        s.check(HEARD.size() == 1, HEARD.size() + " notices for one run that was refused twice");
         ANSWERS.clear();
         basin.getOutputInventory().setStackInSlot(0, ItemStack.EMPTY);
         s.check(BasinRecipe.apply(basin, recipe), "it does not run with two free slots");
@@ -262,20 +266,49 @@ public final class GradeRows {
             if (grade == 5) gives(s, List.of(basin.getOutputInventory().getStackInSlot(8)), List.of(of(Items.BAMBOO, 2, 5)), "it lies with its like");
             else s.check(!BasinRecipe.match(basin, recipe), "it starts again, though the same comes out");
         }
+        inTurns(s);
         s.ok();
     }
 
-    /** A mixer that runs while the data is loaded anew finishes with the recipe it began with. */
+    /** Two recipes in one basin, and both find only another grade: each starts in vain once, and then the basin rests. */
+    private static void inTurns(final Scene s) {
+        HEARD.clear();
+        final BasinBlockEntity basin = newBasin(s);
+        fill(s, basin.getInputInventory(), of(Items.STICK, 1, 40), of(Items.FLINT, 1, 7), of(Items.FEATHER, 1, 7));
+        litter(basin, 7);
+        basin.getOutputInventory().setStackInSlot(7, of(Items.BAMBOO, 1, 5));
+        basin.getOutputInventory().setStackInSlot(8, of(Items.PAPER, 1, 5));
+        final List<String> both = List.of("test/one", "test/two");
+        for (final String process : both) {
+            grade(process, 6);
+            s.check(BasinRecipe.match(basin, recipe(s, process).value()), process + " does not start beside another grade");
+            s.check(!BasinRecipe.apply(basin, recipe(s, process).value()), process + " runs beside another grade");
+        }
+        for (final String process : both) s.check(!BasinRecipe.match(basin, recipe(s, process).value()), process + " starts again after the other was refused");
+        s.check(HEARD.size() == 2, HEARD.size() + " notices for two recipes");
+    }
+
+    /** A mixer that runs while the data is loaded anew finishes with the recipe it began with. A basin that was refused asks anew. */
     private static void reload(final Scene s) {
         grade("test/one", 41);
-        final BasinBlockEntity basin = newBasin(s);
-        fill(s, basin.getInputInventory(), of(Items.STICK, 1, 40), of(Items.FLINT, 1, 7));
+        final BasinBlockEntity full = newBasin(s);
+        fill(s, full.getInputInventory(), of(Items.STICK, 1, 40), of(Items.FLINT, 1, 7));
+        litter(full, 9);
         final Recipe<?> old = recipe(s, "test/one").value();
-        s.check(BasinRecipe.match(basin, old), "the recipe does not start");
+        s.check(!BasinRecipe.apply(full, old), "it runs in a full basin");
         final CompletableFuture<Void> done = s.level.getServer().reloadResources(List.copyOf(s.level.getServer().getPackRepository().getSelectedIds()));
         s.until(A_MACHINES_TIME, done::isDone, "the data was never loaded anew", () -> {
             s.check(recipe(s, "test/one").value() != old, "the data was not loaded anew");
-            s.check(BasinRecipe.apply(basin, old), "the old recipe does not run");
+            grade("test/one", 42);
+            HEARD.clear();
+            full.getOutputInventory().setStackInSlot(0, ItemStack.EMPTY);
+            s.check(BasinRecipe.apply(full, recipe(s, "test/one").value()), "the new recipe does not run");
+            heard(s, "test/one", List.of(of(Items.STICK, 1, 40), of(Items.FLINT, 1, 7)), List.of());
+            gives(s, List.of(full.getOutputInventory().getStackInSlot(0)), List.of(of(Items.BAMBOO, 1, 42)), "the answer is from after the reload");
+            HEARD.clear();
+            final BasinBlockEntity running = newBasin(s);
+            fill(s, running.getInputInventory(), of(Items.STICK, 1, 40), of(Items.FLINT, 1, 7));
+            s.check(BasinRecipe.apply(running, old), "the old recipe does not run");
             heard(s, "test/one", List.of(of(Items.STICK, 1, 40), of(Items.FLINT, 1, 7)), List.of());
             s.ok();
         });
