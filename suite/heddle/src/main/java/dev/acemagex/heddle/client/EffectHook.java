@@ -31,6 +31,12 @@ public interface EffectHook {
      */
     Object startAt(ClientLevel level, BlockPos block, Vec3 offsetFromCentre, Quaternionf rotation, float scale, ResourceLocation fx, int argb);
 
+    /** Moves an effect started at a block to another place in the world (0.26.0). */
+    void move(Object handle, Vec3 to);
+
+    /** Lets an effect end by itself: nothing new, and what is there lives out its life (0.26.0). */
+    void finish(Object handle);
+
     /** Starts on an entity as {@link #playOn} does; the same handle and colour. */
     Object startOn(ClientLevel level, Entity entity, Vec3 offsetFromEye, Quaternionf rotation, float scale, ResourceLocation fx, int argb);
 
