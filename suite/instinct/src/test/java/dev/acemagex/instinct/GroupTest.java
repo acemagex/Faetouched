@@ -267,15 +267,33 @@ class GroupTest {
             wish(t, 2, BITE, 9, 1);
             t.tick(now);
             assertFalse(t.mine(id(2)), "at " + now); // the gore hits at 18; the pause ends at 58, and a bite takes 12
+            if (now == 36) t.end(id(1));
         }
         wish(t, 2, BITE, 9, 1);
         t.tick(46);
         assertTrue(t.begin(id(2)));
-        t.end(id(1));
         for (int now = 47; now < 55; now++) t.tick(now);
         wish(t, 1, GORE, 9, 9); // its blow would come 15 ticks after the bite's
         t.tick(55);
         assertFalse(t.mine(id(1)), "it needs the room empty");
+    }
+
+    /** One that holds someone goes on long after its blow: nobody strikes them meanwhile, nor in the pause after it. */
+    @Test
+    void anAttackThatGoesOnKeepsItsRound() {
+        final Turns t = new Turns(() -> 0);
+        wish(t, 1, GORE, 5, 9);
+        t.tick(0);
+        assertTrue(t.begin(id(1)));
+        final List<Integer> given = new ArrayList<>();
+        for (int now = 1; now < 400 && given.isEmpty(); now++) {
+            wish(t, 2, BITE, 9, 1);
+            t.tick(now);
+            if (t.mine(id(2))) given.add(now);
+            if (now < 200) assertEquals(id(1), t.alone(), "at " + now);
+            if (now == 200) t.end(id(1));
+        }
+        assertEquals(List.of(229), given, "it is over at 200, the round at 201, the pause at 241, and a bite takes 12");
     }
 
     @Test

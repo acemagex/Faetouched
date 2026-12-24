@@ -115,6 +115,11 @@ test('it asks for the turn to gore in time for its way to be cleared, and never 
   }
 });
 
+test('it looks no farther for a wall than it gets to with someone in its hand', () => {
+  const n = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')).numbers, gets = n.carry_for.value * gait.paces.walk.blocksPerTick + n.throw_from.value;
+  assert.ok(n.wall_within.value <= gets && n.wall_within.value > n.throw_from.value, `it looks ${n.wall_within.value} blocks far and gets to ${gets.toFixed(1)}`);
+});
+
 test("a clip its tree plays is shown once, from when it is told until it is over", () => {
   const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, getX: () => 0, getY: () => 0, getZ: () => 0, getStringUuid: () => 'lands', isVehicle: () => false, getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
   s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= 20 && mob.tickCount < 52 ? '3 20 land_feet' : ''), boxed: () => true });

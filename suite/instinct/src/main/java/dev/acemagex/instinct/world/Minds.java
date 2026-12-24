@@ -206,11 +206,7 @@ public final class Minds {
     /** The game takes MOVE and LOOK from every goal while a mob rides, and JUMP in a boat: the mind's goal would stop. */
     private void onMount(final EntityMountEvent e) {
         if (e.getLevel().isClientSide()) return;
-        if (e.isDismounting()) {
-            final Life by = holder(e.getEntityMounting());
-            if (by != null && by.grip.keeps(e.getEntityMounting())) e.setCanceled(true);
-            return;
-        }
+        if (e.isDismounting()) return;
         if (of(e.getEntityBeingMounted()) != null && e.getEntityMounting() instanceof Mob) e.setCanceled(true);
         if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);
     }

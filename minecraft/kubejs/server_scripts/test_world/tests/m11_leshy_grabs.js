@@ -1,5 +1,5 @@
 // The Leshy grabs by itself on a server: whom it has caught it lifts, carries to a wall and throws at it.
-//   carries    a wall 25 blocks off: it walks there with them in its hand, as fast as it walks without, and throws them from before it
+//   carries    a wall 11 blocks off: it walks there with them in its hand, though they sneak all the while, as fast as it walks without
 //   thrown     the wall hurts them, nothing did before, and they stand free of every block
 //   open       with no wall about it throws them the way it faces, and only the ground ends that
 //   missed     one who steps back as it reaches is missed, and it stands a second
@@ -28,7 +28,7 @@ TEST_WORLD_TESTS['M11'] = {
       testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
     } catch (err) { testRun = false }
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
-    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 4288
+    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 4288, WALL = 18
     var WALK = Number(LeshyPaces.walk.blocksPerTick)
 
     function check(name, fn, describe) {
@@ -99,10 +99,11 @@ TEST_WORLD_TESTS['M11'] = {
     })
 
     function carries() {
-      begin(31)
-      var order = [], from = null, walked = 0, ticks = 0, high = 99, x = 0, hurt = 0, at = null, off = 0, landed = -1
+      begin(WALL)
+      var order = [], from = null, walked = 0, ticks = 0, high = 99, x = 0, hurt = 0, at = null, off = 0
       watch(700, function (n) {
         var s = state()
+        me.player.setShiftKeyDown(at == null) // as their own game says in every tick while they hold the key
         if (order[order.length - 1] != s) order.push(s)
         if (held()) {
           if (from == null) from = Number(mob.getX())
@@ -110,7 +111,7 @@ TEST_WORLD_TESTS['M11'] = {
           if (s == 'grab.carry') {
             if (x != 0) { walked += Number(mob.getX()) - x; ticks++ }
             x = Number(mob.getX())
-            if (ticks > 20) { high = Math.min(high, Number(me.player.getY()) - 151); off = Math.max(off, Number(mob.distanceToEntity(me.player))) }
+            if (ticks > 20) { high = Math.min(high, Number(me.player.getY()) - 151); off = Math.max(off, Number(me.player.getVehicle().distanceToEntity(me.player))) }
           }
           return
         }
@@ -119,12 +120,12 @@ TEST_WORLD_TESTS['M11'] = {
         data.carries = { ticks: n, order: order.join(' '), pace: ticks == 0 ? 0 : walked / ticks, high: high, off: off, stands: Number(mob.getX()) - X, hurt: hurt, at: at }
         check('carries', function () {
           if (!/hunt\.caught grab\.reach grab\.carry grab\.aim grab\.throw recover/.test(order.join(' '))) return JSON.stringify(data.carries)
-          if (walked < 10 || walked / ticks < WALK * 0.8) return 'it walks ' + walked.toFixed(1) + ' blocks at ' + (walked / ticks).toFixed(3)
-          return high > 3 && off < 6 ? true : 'they hang ' + high.toFixed(1) + ' up, ' + off.toFixed(1) + ' off'
+          if (walked < 3 || walked / ticks < WALK * 0.8) return 'it walks ' + walked.toFixed(1) + ' blocks at ' + (walked / ticks).toFixed(3)
+          return high > 3 && off < 1 ? true : 'they hang ' + high.toFixed(1) + ' up, ' + off.toFixed(1) + ' from their seat'
         }, 'it lifts whom it has caught, and walks ' + walked.toFixed(1) + ' blocks to the wall with them ' + high.toFixed(1) + ' up')
         check('thrown', function () {
           if (hurt > 0.01) return 'its hand hurts them by ' + hurt
-          if (at == null || at.x < 29) return JSON.stringify(at)
+          if (at == null || at.x < WALL - 2) return JSON.stringify(at)
           return level.noCollision(me.player, me.player.getBoundingBox()) ? true : 'they are in a block'
         }, 'the wall takes ' + (at == null ? 0 : at.lost.toFixed(1)) + ' half hearts from them, and nothing did before')
         open()
@@ -146,7 +147,7 @@ TEST_WORLD_TESTS['M11'] = {
     }
 
     function missed() {
-      begin(31)
+      begin(WALL)
       var order = [], left = 0, was = false
       watch(200, function (n) {
         var s = state()
@@ -162,7 +163,7 @@ TEST_WORLD_TESTS['M11'] = {
     }
 
     function freed() {
-      begin(31)
+      begin(WALL)
       var began = 0, kept = null, order = []
       function hit(much) { mob.invulnerableTime = 0; t.cmd('damage ' + String(mob.getStringUuid()) + ' ' + much + ' minecraft:player_attack by ' + named()) }
       watch(400, function (n) {
@@ -181,7 +182,7 @@ TEST_WORLD_TESTS['M11'] = {
 
     function leaves() {
       watch(80, function () {}, never, function () {
-        begin(31)
+        begin(WALL)
         watch(200, function () {}, function () { return state() == 'grab.carry' }, function (there) {
           var id = String(mob.getStringUuid())
           me.leave()

@@ -1171,20 +1171,34 @@ final class Rows {
         }
     }
 
-    /** Whom it took it keeps, though they want to climb down, and drops them once they have hurt it enough: them, and nobody else. */
+    /** Holds the key to climb down, as a player's own game says anew in every tick. */
+    private static boolean sneaks(final StandIn p) {
+        p.player.setShiftKeyDown(true);
+        return true;
+    }
+
+    /**
+     * Whom it took it keeps and takes along, though they hold the key to climb down all the while, and drops them once they have hurt
+     * it enough: them, and nobody else.
+     */
     private void grip(final Script s) {
         final Plot plot = s.plot;
         final Mob[] panda = new Mob[1];
         final StandIn[] p = new StandIn[1];
         hand(s, panda, p, 14).run(() -> grabs(panda[0], p[0])).when("it to reach", 10, () -> state(panda[0]).equals("reach"), () -> { })
                 .after(3, () -> check(!p[0].player.isPassenger(), () -> "it has them before its hand closes"))
-                .when("it to have them", 10, () -> state(panda[0]).equals("hold"), () -> {
+                .when("it to have them", 30, () -> sneaks(p[0]) && state(panda[0]).equals("hold"), () -> {
                     check(p[0].player.getRootVehicle() == panda[0], () -> "they are not in its hand");
                     check(Look.grips(panda[0]), () -> "nobody is told that it holds them");
                     check(!(panda[0].getFirstPassenger() instanceof LivingEntity), () -> "whoever rides it first may steer it");
-                    p[0].player.setShiftKeyDown(true);
-                }).after(20, () -> {
+                }).when("it to go two blocks with them", 40, () -> {
+                    panda[0].setPos(panda[0].getX() - 0.1, panda[0].getY(), panda[0].getZ());
+                    return sneaks(p[0]) && panda[0].getX() - plot.at(0).x < 10;
+                }, () -> {
                     check(p[0].player.getRootVehicle() == panda[0], () -> "they climbed down");
+                    final double off = p[0].player.position().distanceTo(p[0].player.getVehicle().position());
+                    check(off < 1, () -> "they are " + off + " blocks from the seat in its hand");
+                    p[0].player.setShiftKeyDown(false);
                     check(state(panda[0]).equals("hold"), () -> "it no longer holds them: " + plot.say());
                     check(p[0].player.getHealth() == p[0].player.getMaxHealth(), () -> "its hand hurts them");
                     panda[0].hurt(panda[0].damageSources().generic(), 6);
@@ -1211,6 +1225,14 @@ final class Rows {
         };
         s.run(again).when("it to have them", 30, () -> state(panda[0]).equals("hold"), () -> minds.tell(panda[0], "grab", false))
                 .when("it to let go", 10, () -> state(panda[0]).equals("calm"), () -> check(!p[0].player.isPassenger(), () -> "told to let go, it holds them"))
+                .run(again).when("it to have one who sneaks", 30, () -> sneaks(p[0]) && state(panda[0]).equals("hold"), () -> {
+                    sneaks(p[0]);
+                    final Vec3 to = plot.at(25);
+                    p[0].player.teleportTo(plot.level, to.x, to.y, to.z, 0, 0);
+                }).when("it to lose one sent elsewhere", 10, () -> state(panda[0]).equals("lost"), () -> {
+                    check(!p[0].player.isPassenger() && p[0].player.position().distanceTo(plot.at(25)) < 2, () -> "one who sneaks as they are sent elsewhere stays in its hand: " + plot.say());
+                    minds.tell(panda[0], "grab", false);
+                }).when("it to be calm after that", 10, () -> state(panda[0]).equals("calm"), () -> { })
                 .run(again).when("it to have them again", 30, () -> state(panda[0]).equals("hold"), () -> p[0].player.setGameMode(GameType.CREATIVE))
                 .when("it to lose one in creative", 10, () -> state(panda[0]).equals("lost"), () -> {
                     check(!p[0].player.isPassenger(), () -> "it holds one in creative");

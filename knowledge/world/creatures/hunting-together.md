@@ -41,7 +41,7 @@ relates_to:
 - **The Leshy asks early:** about 15 ticks before its head goes down, so its lane is clear by then. It reckons in time, not in blocks: it gains on one who runs so slowly that a turn asked for by distance would lapse unused, over and over, with the hounds held off meanwhile.
 - **A turn is given, then begun.** Until it begins, a better opening takes it. Once begun, it is kept to its end. One not begun within 20 ticks goes back. A better opening that is only too early makes the worse ones wait.
 - **The Leshy's hold is safe.** Whoever is gored is held for 30 ticks, and the shortest pause is 40, so no hound bites a player who can't move.
-- **Its grab is an attack like its gore:** it takes a whole round, so no hound bites while it lifts, carries or throws someone.
+- **Its grab is an attack like its gore:** it takes a whole round, which lasts until the hand is empty again, and the pause begins then. So no hound bites while it lifts, carries or throws someone, nor just after.
 - **A bite pushes nobody,** not even as much as the game lets every blow do. Else the first would throw the player clear of the second.
 - **A blow from behind is always heard.** Openings favour a player who looks away, so each bite begins with a growl.
 - **With no group, it is always its turn.** The same Leshy tree works with and without hounds.

@@ -359,6 +359,56 @@
       "name": "pack-strays",
       "says": "one that is far from its leader follows it no more",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "grip-reach",
+      "says": "its hand closes on nobody who is out of its reach, behind it, or behind a wall",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "grip-keeps",
+      "says": "whom it holds goes along with it, though they hold the key to climb down",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "grip-breaks",
+      "says": "whoever is in its hand frees themselves by hurting it, and nobody else does",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "grip-told",
+      "says": "every client is told whom it holds",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "grip-lost",
+      "says": "one who can no longer be hurt, dies or is sent elsewhere is out of its hand",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "grip-leaves",
+      "says": "one who leaves the game is let go before the game saves them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "grip-seat",
+      "says": "the seat is gone once its hand is empty",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "throw",
+      "says": "whom it throws flies",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "throw-wall",
+      "says": "a wall that stops whoever was thrown hurts them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "wall-near",
+      "says": "a wall is as high as was asked for, and a step is none",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
     }
   ]
 }

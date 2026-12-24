@@ -15,6 +15,8 @@ public final class Flight {
     /** Blocks a tick they must have gone, and the share of it that is left, for a stop to be a blow. */
     private static final double FAST = 0.5;
     private static final double LEFT = 0.3;
+    /** The same against the tick before the last: a wall may cut a step short, and leave nothing only of the next. */
+    private static final double LEFT_OF_TWO = 0.2;
 
     /** How it goes with them. */
     public enum Now {
@@ -23,6 +25,7 @@ public final class Flight {
 
     private int age;
     private double went;
+    private double before;
     private boolean flew;
 
     /** How many ticks it has been watched for. */
@@ -33,11 +36,15 @@ public final class Flight {
     /** A tick: how far they went in it, level; whether they count as on the ground; and whether a wall is before them, asked only of one who stops. */
     public Now tick(final double gone, final boolean grounded, final BooleanSupplier walled) {
         if (++age > LASTS) return Now.RESTS;
-        final double before = went;
-        if (gone > 0.01) went = gone;
+        final double last = went;
+        final double lastButOne = before;
+        if (gone > 0.01) {
+            before = went;
+            went = gone;
+        }
         if (age <= SET_DOWN) return Now.FLIES;
-        if (before > FAST && gone < before * LEFT && walled.getAsBoolean()) return Now.STRUCK;
+        if ((last > FAST && gone < last * LEFT || lastButOne > FAST && gone < lastButOne * LEFT_OF_TWO) && walled.getAsBoolean()) return Now.STRUCK;
         flew |= gone >= FAST;
-        return flew && grounded && gone < FAST ? Now.RESTS : Now.FLIES;
+        return flew && grounded && gone < FAST && last < FAST ? Now.RESTS : Now.FLIES;
     }
 }

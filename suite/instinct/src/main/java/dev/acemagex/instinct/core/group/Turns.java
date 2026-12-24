@@ -12,7 +12,7 @@ import java.util.function.DoubleSupplier;
 /**
  * Whose turn it is to strike one prey, for every group that hunts it (docs/engine.md, "Groups"). Blows come in rounds:
  * the first, then others at least {@code between} ticks after the last, as long as their weights fit the room; then a
- * pause in which no blow falls. Whoever wants a turn says so each tick, and the best opening gets it: a worse one waits
+ * pause in which no blow falls. One that fills the room keeps the round open until it is over. Whoever wants a turn says so each tick, and the best opening gets it: a worse one waits
  * even where the best is only too early. One given and not yet begun may go to a better one; one begun is kept to its end.
  * Whoever let a turn lapse, or had the last round to itself, comes after everyone else.
  */
@@ -123,9 +123,11 @@ public final class Turns {
         });
         final boolean coming = turns.values().stream().anyMatch(x -> x.blow >= now);
         for (final Turn x : turns.values()) if (x.blow >= 0 && x.blow < now) fell(x, x.blow);
-        if (count > 0 && !coming && now >= lastBlow + lastGroup.between) {
+        if (count > 0 && !coming && !turns.containsKey(filled) && now >= lastBlow + lastGroup.between) {
             turns.values().removeIf(x -> x.blow < 0); // too late for this round
-            quietUntil = lastBlow + lastGroup.pause.at(chance.getAsDouble());
+            final int pause = lastGroup.pause.at(chance.getAsDouble());
+            // an attack that went on past its pause, a hold say, earns it as it ends
+            quietUntil = pause + (filled != null && now > lastBlow + pause ? now : lastBlow);
             used = 0;
             count = 0;
             broken = false;

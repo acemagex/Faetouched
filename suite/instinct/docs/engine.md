@@ -66,7 +66,7 @@ What the game tells a group, and who belongs to one, is in [the mind in the game
 **Turns belong to the prey,** so that every group that hunts it shares one room. Each tick, whoever would strike says so (`wish`), and `Turns.tick` gives at most one turn that waits to be begun.
 
 - **A round** begins with a blow. Another may join it while its weight fits what is left of the room, and its blow falls at least `between` ticks after the last.
-- **It ends** once no blow is on its way and `between` has passed. Then no blow falls until `pause` is over, counted from the last one. An attack may begin within the pause if its blow falls after it.
+- **It ends** once no blow is on its way and `between` has passed. Then no blow falls until `pause` is over, counted from the last one. An attack may begin within the pause if its blow falls after it. One that fills the room keeps the round open for as long as it goes on, and if it outlasts its pause, the pause begins as it ends: nobody strikes whom another holds.
 - **The best opening goes first,** then the nearer, judged anew each tick. A better one takes a turn that waits, never one that is begun. Where the best is only too early, the worse ones wait with it: a shorter warning is no way to be always last.
 - **After everyone else** come whoever had the last round to itself, and whoever let a turn lapse unbegun.
 - **An attack broken off** counts as a blow at that moment, and nobody joins its round after it: whoever broke it has the pause. One begun before the break still falls.

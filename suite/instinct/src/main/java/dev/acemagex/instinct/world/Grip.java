@@ -35,8 +35,7 @@ final class Grip {
     private static final double NEAREST = 3;
     private static final int TRIED = 6;
 
-    /** How far above their feet a seat is, and what marks one as ours. */
-    private static final double SEAT = 0.6;
+    /** What marks a seat as ours. */
     private static final String MARK = "instinct_hand";
 
     private final Life life;
@@ -76,10 +75,11 @@ final class Grip {
         if (e == null || e == life.mob || !e.isAlive() || e.hasPassenger(life.mob)) return;
         if (e.isPassenger()) e.stopRiding();
         if (e.isSleeping()) e.stopSleeping();
+        stays(e);
         final Entity s = EntityType.ITEM_DISPLAY.create(life.mob.level());
         if (s == null) return;
         s.addTag(MARK);
-        s.moveTo(e.getX(), e.getY() + SEAT, e.getZ());
+        s.moveTo(e.getX(), e.getY() + e.getVehicleAttachmentPoint(s).y, e.getZ());
         seat = s;
         if (life.mob.level().addFreshEntity(s) && s.startRiding(life.mob, true) && e.startRiding(s, true)) who = e;
         else drop();
@@ -90,7 +90,7 @@ final class Grip {
     @Nullable
     String lost() {
         if (who == null) return "it holds nobody";
-        final String why = who.isRemoved() || !who.isAlive() ? "they are gone" : seat == null || who.getVehicle() != seat || seat.getVehicle() != life.mob ? "they got away" : who instanceof ServerPlayer p && !Senses.fair(p) ? "they cannot be hurt any more" : null;
+        final String why = who.isRemoved() || !who.isAlive() || who.level() != life.mob.level() ? "they are gone" : seat == null || who.getVehicle() != seat || seat.getVehicle() != life.mob ? "they got away" : who instanceof ServerPlayer p && !Senses.fair(p) ? "they cannot be hurt any more" : null;
         if (why != null) letGo();
         return why;
     }
@@ -107,7 +107,7 @@ final class Grip {
         final Vec3 at = e.position();
         e.stopRiding();
         drop();
-        if (e.isRemoved() || !e.isAlive()) return;
+        if (e.isRemoved() || !e.isAlive() || e.level() != life.mob.level()) return;
         final Vec3 to = e.level().noCollision(e, e.getDimensions(e.getPose()).makeBoundingBox(at)) ? at : life.mob.position();
         e.teleportTo(to.x, to.y, to.z);
         e.resetFallDistance();
@@ -126,8 +126,9 @@ final class Grip {
     /** Lets go of them, flying: to the foot of a wall, or the way it faces. */
     void fling(@Nullable final Vec3 toward, final double speed, final float damage) {
         final LivingEntity e = who;
+        final boolean sat = e != null && e.getVehicle() == seat;
         letGo();
-        if (e == null || !e.isAlive()) return;
+        if (!sat || e.isPassenger() || !e.isAlive()) return; // they got away in this very tick
         Vec3 way = null;
         double up = LOFT;
         if (toward != null) {
@@ -154,8 +155,21 @@ final class Grip {
         f.who.hurtMarked = true;
     }
 
-    /** Each tick: whoever it threw is hurt by the wall that stops them. */
+    /**
+     * Each tick, before the game moves whoever rides it: one who sneaks would climb down now. The game asks only whether they
+     * sneak, so in its hand they do not: were their climbing down refused instead, they would be left hanging where they are.
+     */
     void tick() {
+        if (who != null) stays(who);
+        follow();
+    }
+
+    private static void stays(final LivingEntity e) {
+        if (e instanceof Player && e.isShiftKeyDown()) e.setShiftKeyDown(false);
+    }
+
+    /** Whoever it threw is hurt by the wall that stops them. */
+    private void follow() {
         final Thrown f = thrown;
         if (f == null) return;
         if (f.who.isRemoved() || !f.who.isAlive() || f.who.isPassenger() || f.who.level() != life.mob.level()) {
@@ -184,11 +198,6 @@ final class Grip {
     /** What they have dealt it since it took them; 0 for anyone else. */
     double dealtBy(@Nullable final Entity e) {
         return e != null && e == who ? dealt : 0;
-    }
-
-    /** Whether it keeps them from climbing down: only that, for a teleport or a death does take them out of its hand. */
-    boolean keeps(final Entity e) {
-        return e == who && e instanceof Player p && p.isShiftKeyDown() && p.isAlive() && !p.isRemoved() && life.mob.isAlive() && !life.mob.isRemoved();
     }
 
     // ---- a wall to throw at ----

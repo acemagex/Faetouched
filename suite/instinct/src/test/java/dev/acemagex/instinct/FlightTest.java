@@ -32,7 +32,33 @@ class FlightTest {
         final Flight f = new Flight();
         fly(f, false, false, 0, 0, 1.8, 1.6);
         assertEquals(Now.FLIES, fly(f, true, false, 0.9), "they slide");
-        assertEquals(Now.RESTS, fly(f, true, false, 0.4));
+        assertEquals(Now.FLIES, fly(f, true, false, 0.4), "a wall may have cut this step short");
+        assertEquals(Now.RESTS, fly(f, true, false, 0.2));
+    }
+
+    @Test
+    void aWallMayCutAStepShortBeforeItStopsThem() {
+        assertEquals(Now.STRUCK, fly(new Flight(), false, true, 0, 0, 1.1, 1.0, 0.45, 0));
+        assertEquals(Now.STRUCK, fly(new Flight(), true, true, 0, 0, 1.1, 1.0, 0.45, 0), "at its foot, on the ground");
+        assertEquals(Now.RESTS, fly(new Flight(), true, true, 0, 0, 1.0, 0.55, 0.3, 0.16), "they slide to rest before it");
+    }
+
+    /** As the game moves whoever flies: so far in a tick, then slowed by the air. */
+    @Test
+    void aWallHurtsHoweverFarOffItIs() {
+        for (int far = 200; far <= 1300; far++) {
+            final Flight f = new Flight();
+            Now now = Now.FLIES;
+            double at = 0;
+            for (double speed = 1.8; now == Now.FLIES; speed *= 0.91) {
+                final double step = f.age() < 2 ? 0 : Math.min(speed, far / 100.0 - at);
+                if (step == 0) speed = 1.8 / 0.91;
+                at += step;
+                final boolean there = far / 100.0 - at < 0.6;
+                now = f.tick(step, false, () -> there);
+            }
+            assertEquals(Now.STRUCK, now, far + " hundredths of a block off");
+        }
     }
 
     /** A third of a second passes until their own game has word of it, and until then they count as standing. */
