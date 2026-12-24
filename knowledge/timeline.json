@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 109,
+  "count": 110,
   "entries": [
     {
       "id": "draw-in-front",
@@ -196,6 +196,30 @@
       "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
     },
     {
+      "id": "cotter",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Cotter, the Create Compatibility Mod",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/cotter.md",
+      "summary": "Proposed design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, the rules for patching Create, open questions."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
       "id": "haft-and-helm",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -362,18 +386,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/felling-by-the-lean.md",
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "builder-guidelines",

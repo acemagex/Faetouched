@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 338,
-  "total_kb": 2170.7,
+  "doc_count": 339,
+  "total_kb": 2181.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -980,7 +980,9 @@
         "knowledge/technical/mbd2/mbd2-kinetic.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/cotter.md"
+      ]
     },
     "knowledge/gameplay/gases/reactions.md": {
       "id": "knowledge/gameplay/gases/reactions.md",
@@ -1459,7 +1461,8 @@
         "knowledge/gameplay/professions/grades-by-craft.md"
       ],
       "related_by": [
-        "knowledge/gameplay/professions/grades-in-use.md"
+        "knowledge/gameplay/professions/grades-in-use.md",
+        "knowledge/gameplay/suite-roadmap/cotter.md"
       ]
     },
     "knowledge/gameplay/professions/smithing-by-colour.md": {
@@ -1720,15 +1723,39 @@
         "knowledge/world/creatures/candidates.md"
       ]
     },
+    "knowledge/gameplay/suite-roadmap/cotter.md": {
+      "id": "knowledge/gameplay/suite-roadmap/cotter.md",
+      "title": "Cotter, the Create Compatibility Mod",
+      "summary": "Proposed design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, the rules for patching Create, open questions.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 11209,
+      "kb": 10.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/gases/machines-and-gear.md",
+        "suite/qualia/docs/carry-rules.md",
+        "suite/heddle/docs/medium.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/suite-roadmap/deferred-and-compat.md": {
       "id": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "title": "Deferred Suite Features, Compat Mods & Parked Work",
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
-      "bytes": 6862,
-      "kb": 6.7,
+      "updated": "2026-12-24",
+      "bytes": 6922,
+      "kb": 6.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1740,7 +1767,9 @@
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/world/creatures/custom-mob-engineering.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/suite-roadmap/cotter.md"
+      ],
       "related_by": []
     },
     "knowledge/gameplay/suite-roadmap/effluvia.md": {
@@ -1772,6 +1801,7 @@
         "knowledge/gameplay/gases/machines-and-gear.md",
         "knowledge/gameplay/gases/reactions.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/suite-roadmap/cotter.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/textiles.md",
         "knowledge/technical/mods/content-and-qol/agricraft.md"
@@ -1847,8 +1877,8 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 6109,
+      "updated": "2026-12-24",
+      "bytes": 6142,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -6150,7 +6180,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/cotter.md"
+      ]
     },
     "suite/heddle/docs/merging.md": {
       "id": "suite/heddle/docs/merging.md",
@@ -6944,7 +6976,9 @@
       "used_by": [
         "suite/qualia/docs/carry-formulas-and-hooks.md"
       ],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/suite-roadmap/cotter.md"
+      ]
     },
     "suite/qualia/docs/commands.md": {
       "id": "suite/qualia/docs/commands.md",
