@@ -230,6 +230,8 @@ async function main() {
     const main = path.join(base, 'main');
     const test = path.join(base, 'test');
     fs.writeFileSync(path.join(base, 'PlainRun.java'), RUNNER);
+    // With the clean code, not after its run: a merge in between would test code the clean run never saw.
+    const texts = new Map(MUTANTS.map((m) => [m, fs.readFileSync(path.join(src, m.file), 'utf8').replace(/\r\n/g, '\n')]));
     const mainFiles = javaFiles(src).filter(plain);
     // A plain test is one in the mod's root test package: the world layer's own tests sit in packages below it.
     const testDir = path.join(tests, 'java', 'dev', 'acemagex', 'instinct');
@@ -250,7 +252,7 @@ async function main() {
     if (opts.clean) return;
     const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
     if (!chosen.length) throw new Error(`instinct-mutants: no mutant's name starts with "${opts.only}"`);
-    const textOf = (m) => fs.readFileSync(path.join(src, m.file), 'utf8').replace(/\r\n/g, '\n');
+    const textOf = (m) => texts.get(m);
     const lost = chosen.filter((m) => textOf(m).split(m.from).length !== 2);
     if (lost.length) throw new Error(lost.map((m) => `instinct-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`).join('\n'));
     await pool(chosen, opts.jobs, async (m, i) => {
