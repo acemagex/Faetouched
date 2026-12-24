@@ -27,6 +27,8 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 
 **Conditions.** Either file may carry NeoForge's `neoforge:conditions`. When one does not hold, the file is passed over in silence.
 
+**Tags** may stand in a rule written inside the file, such as `#minecraft:water` in a `predicate` condition: they are known by name as the server starts, before what is in them. A tag that no pack has holds nothing; the game names it in the log ("Not all defined tags for registry ... are present in data pack").
+
 `/handandhearth list` shows what the server holds.
 
 ## A Station
