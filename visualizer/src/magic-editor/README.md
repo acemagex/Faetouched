@@ -8,7 +8,7 @@ It holds no rule of its own where Cantrip writes one down. The fields, their lim
 |---|---|
 | `data.ts`, `tree.ts` | The kinds of file and where they lie; the tree of pieces, with a pair laid over a spell |
 | `rules.ts` | Every problem Cantrip's loader would report, and who names whom |
-| `bench.ts`, `staff.ts` | What a staff's faces cast; the staff as the item component, the `/give` command, and the outcomes that make it (Cantrip 0.7.0) |
+| `bench.ts`, `staff.ts` | What a staff's faces cast; the staff as the item component and the `/give` command; the outcomes that make it, which are shown from Cantrip 0.7.0 on |
 | `state.ts`, `disk.ts`, `server.ts` | The files on disk and what a save writes; `/__magic-editor`, the dev server's part |
 | `drafts.ts`, `notes.ts`, `examples.ts` | Unsaved work and undo over a save; a note of the Magic tab as a draft; the three examples |
 | `store.ts`, `tab.tsx`, the other `.tsx` | The screens, on [the shared pieces](../components/editor/README.md) |
@@ -38,7 +38,7 @@ A new kind of file or a new field in a schema shows up by itself; a new kind nee
 
 - A file the editor can't read as JSON, or one with comments (the game reads past those, and a save would lose them): it is read for the others where that is possible, and not opened. The same goes for the pack's language file: no name is written until it is put right.
 - A file that changed since its draft was begun: the author says which one holds.
-- A save is all or nothing. Where a file can't be written, those before it are put back, and the message says if one could not be.
+- A save is all or nothing. Where a file can't be written, those before it are put back, and the message says if one could not be. **Last saves** takes a whole save back ([how](../components/editor/README.md#saving)).
 
 ## What it can't do
 

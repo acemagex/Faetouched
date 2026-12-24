@@ -1,0 +1,5 @@
+{
+  "type": "cantrip:learn_spell",
+  "spell": "x:s",
+  "from": "book"
+}

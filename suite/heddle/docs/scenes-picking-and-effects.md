@@ -3,7 +3,7 @@ title: "Heddle Scenes: Picking & Effect Slot"
 summary: "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla)."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/schemas/effect.schema.json
   - suite/heddle/src/main/java/dev/acemagex/heddle/scene/**
@@ -22,6 +22,7 @@ Each frame Heddle's picker tests the crosshair against every pick volume, agains
 - **A press goes to the nearest volume that takes its button** (since 0.18.2), in sight and in reach as for the hover: a spike that takes only attack, lying over a web that takes use, leaves the right-click to the web. The hover, its outline and `Picks.hovered()` stay with the nearest volume whatever it takes, so there the spike is outlined. Before 0.18.2 such a press went to the game.
 - **The game's own input is consumed** only by a fresh press that a volume takes, and the key's repeats while held; the block behind is not mined or used. Heddle's timed input comes first: when a beat claims the block behind, the attack is the beat's; and while a `/heddle calibrate` round runs, the attack key only taps, never picks.
 - **A sample** (`PickSample`) gives the point hit as an anchor of the volume's own anchor type (a face's u and v, a zone offset, an entity-local point; on a `Faces` volume, always `Anchor.Face` of the face hit, since 0.16.0), the face of the shape it entered, the box's index and the time since the press. On the client your listener also gets the point in the stroke's own volume's frame (`ClientPick.locals`), also for a sample a held stroke took from another of the scene's hold volumes; such a sample's `part` is the box of the volume it landed on.
+- **Another dimension in view (0.25.0):** a mod that shows one through a portal draws that world inside the player's frame, with the client's level switched. Heddle does not pick then: `Picks.hovered()`, a click and a held stroke keep what was found in the player's own level, and the hover's outline is not drawn in the other. Scenes there are drawn as usual. A mirror, or a portal within one dimension, is not covered: while one is in view, a volume that a creature covers can be hovered.
 - **Reach:** a scene's `Reach(blocks, within)` lets its picks reach farther while the player's eye is inside `within` (a plot); your `PickHandler.reach` must give the same figure, since the server checks by it.
 
 **Picking cells and carving by dragging (0.13.0).** A pickable body (and a `PickVolume` with a `PickShape.Cells`) is picked cell by cell: the sample's `part` is the cell's index; `BodyHandle.aimed()` (for the body hovered, and since 0.18.2 for one behind it that a press would go to) gives the cell, the face entered in the grid's own frame (not the world's: a riding body turns) and the point in cell units. While a `HOLD` stroke on a grid is held, your client half decides each chip from what the player sees (`BodyHandle.drawn()`) and hands it to `HeddleClientApi.picks().chip(new CellChip(cell, face, tag))`, and predicts it (`BodyHandle.predict`); up to `PickSample.MAX_CHIPS` (32) chips ride the next sample, which is kept at the next frame. Chips ride `SAMPLES` only; a stroke on a grid never moves onto another volume; the server's own cancel carries none. On the server your handler replays each sample's chips against its own grid with `CellReplay.replay(grid, sample, where, eye, reach, limits, tally, take)` (`where` from `HeddleApi.targets().cellWorld(...)`), which refuses a chip outside the grid, on an empty cell, at a covered face, out of reach, or past your bounds (`ReplayLimits`: how far from the sample's hit cell, how many a second), takes the cells your `take` names (a cube) and returns one change to send; it never throws on what a client sent.
@@ -32,7 +33,7 @@ Each frame Heddle's picker tests the crosshair against every pick volume, agains
 
 ## Effects
 
-An effect is a client file, `assets/<ns>/heddle_effects/<path>.json`, naming effect `<ns>:<path>`:
+An effect is a client file, `assets/<ns>/heddle_effects/<path>.json`, naming effect `<ns>:<path>`. **Format 2 (0.26.0) is layers, for a spell's moments, edited live: [effect-files.md](effect-files.md).** Format 1, below, is a Photon effect with vanilla particles to fall back on:
 
 <!-- schema: heddle_effect -->
 ```json
@@ -43,7 +44,7 @@ An effect is a client file, `assets/<ns>/heddle_effects/<path>.json`, naming eff
 
 With Photon installed and the file naming a Photon effect Photon has, that effect plays (at a face or zone point from the open block in front, so breaking the face's block does not end it; on an entity it follows the entity); otherwise the particles play, in vanilla's own particle options. `tint` makes a dust burst take the call's colour; `play(EffectCall)` passes no colour to a Photon effect, so it keeps its own (a run's colour can reach Photon behind a switch, below).
 
-- **Server:** `HeddleApi.effects().play(level, new EffectCall(id, target, at, argb, scale))` sends `heddle:effect` to every player tracking the place; `play(level, call, except)` leaves out a player who played it already; `play(player, call)` sends to one.
+- **Server:** `HeddleApi.effects().play(level, new EffectCall(id, target, at, argb, scale))` (a second colour with `withSecond`, 0.26.0) sends `heddle:effect` to every player tracking the place; `play(level, call, except)` leaves out a player who played it already; `play(player, call)` sends to one.
 - **Client:** `HeddleClientApi.effects().play(call)` plays at once on this client only.
 
 An effect that is not found, or a file or particle that fails to read, is logged once and plays nothing.
@@ -73,7 +74,7 @@ h.stop();   // ended early
   "line": { "step": 0.25, "count": 1 }, "repeat": 4, "beam_width": 0.1 }
 ```
 
-- **The colour** (`argb`, not 0): a run's dust bursts marked `tint` take it. With Photon installed a run's colour, and Photon for a run kept for a while, come only when the client switch `photon_colour` is on, and a run between two points is a Photon beam only when `photon_beams` is on (`[effects]` in `heddle-client.toml`); both are **on by default since 0.13.0** (the author's answer 100, after the second drawing trial; until 0.12.0 they were `photon_tint` and `photon_beam`, off, and a file still holding those lines has them dropped and the new ones written on at its first launch). 0.10.0's `play(EffectCall)` draws as it always did, colour or not.
+- **The colour** (`argb`, not 0): a run's dust bursts marked `tint` take it. With Photon installed a run's colour, and Photon for a run kept for a while or as a layer, come only when the client switch `photon_colour` is on, and a run between two points is a Photon beam only when `photon_beams` is on (`[effects]` in `heddle-client.toml`); both are **on by default since 0.13.0** (the author's answer 100, after the second drawing trial; until 0.12.0 they were `photon_tint` and `photon_beam`, off, and a file still holding those lines has them dropped and the new ones written on at its first launch). 0.10.0's `play(EffectCall)` draws as it always did, colour or not.
 - **Sent forms:** every run travels in `heddle:effect_run` (a run played once under id 0), a stop in `heddle:effect_stop`; 0.10.0's `heddle:effect` carries only `play(EffectCall)`'s calls.
 
 ## What runs where
