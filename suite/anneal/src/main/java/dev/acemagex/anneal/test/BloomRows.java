@@ -818,7 +818,7 @@ final class BloomRows {
     /** Placed as a structure is, with what was saved in a world whose clock is far ahead: it burns from the moment it stands here, also where an earlier Anneal saved it, which knew no drift. */
     private static void copied(final Scene s) {
         final BloomeryEntity there = bloomery(s, s.at);
-        there.set(BOG, burn(Charge.of(2, SEED), 390), s.level.getGameTime() + 1_000_000);
+        there.set(BOG, burn(Charge.of(2, SEED), 390, 35), s.level.getGameTime() + 1_000_000);
         final CompoundTag saved = there.saveWithFullMetadata(s.level.registryAccess());
         s.check(saved.getCompound("burn").contains("drift"), "what it burns on is not saved: " + saved);
         saved.getCompound("burn").remove("drift");
