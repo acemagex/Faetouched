@@ -83,9 +83,9 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - Pipe ends that fill a layer in the same tick take their turns in the order they were first poured into. The script uses hash order.
 - Gas written into the current of an idle fan does not wake the fan: there are no fans here yet.
 - What a blocked pipe end has saved up stops at the largest `int`.
+- After half of a cell's gas has drifted sideways, the engine reads the cell ahead again, since a block told of the drift may have changed it. The script goes by what it read before.
 - Gas in a chunk that stops ticking keeps its place in the queue. The script drops it, and a random tick finds it again.
 - A chunk that is still being made, or has such a chunk beside it, is blocked. The script waits for it ([Architecture](architecture.md)).
-- After half of a cell's gas has drifted sideways, the engine reads the cell ahead again, since a block told of the drift may have changed it. The script goes by what it read before.
 - Another mod can hear and cancel a vibration through NeoForge's `VanillaGameEvent`. The script goes past that event.
 - A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 
