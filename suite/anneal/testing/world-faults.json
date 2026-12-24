@@ -491,6 +491,254 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java",
       "from": "        if (!record.identity().dimension().equals(Optional.of(level.dimension()))) return Optional.empty();\n",
       "to": ""
+    },
+    {
+      "name": "one pull of the furnace bellows gives half",
+      "key": "anneal_bloomery.pull",
+      "row": "anneal-bloom-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "extra + furnace.pull()",
+      "to": "extra + furnace.pull() / 2"
+    },
+    {
+      "name": "every press at the furnace is a pull, however soon",
+      "key": "anneal_bloomery.stroke",
+      "row": "anneal-bloom-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "if (charge.over() || stroke > 0)",
+      "to": "if (charge.over())"
+    },
+    {
+      "name": "the furnace burns hotter by itself than its file says",
+      "key": "anneal_bloomery.steady",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
+      "from": "Math.min(steady + wander",
+      "to": "Math.min(steady + 20 + wander"
+    },
+    {
+      "name": "every layer draws alike",
+      "key": "anneal_bloomery.wander",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
+      "from": "wander * draught, smelt",
+      "to": "wander * 0, smelt"
+    },
+    {
+      "name": "the pulls add up without end",
+      "key": "anneal_bloomery.most",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "Math.min(furnace.most(), ",
+      "to": "Math.min(10000.0, "
+    },
+    {
+      "name": "the flame sinks twice as fast as the file says",
+      "key": "anneal_bloomery.fade",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "StrictMath.exp(-1 / furnace.fade())",
+      "to": "StrictMath.exp(-2 / furnace.fade())"
+    },
+    {
+      "name": "a layer that sinks leaves the flame as it was",
+      "key": "anneal_bloomery.sink",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "extra - furnace.sink()",
+      "to": "extra"
+    },
+    {
+      "name": "a fire that nobody works at burns its fuel for nothing",
+      "key": "anneal_bloomery.rest",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "idle < furnace.rest() ?",
+      "to": "idle < 100000 ?"
+    },
+    {
+      "name": "a layer forms in half the time",
+      "key": "anneal_charge.forms",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Charge.java",
+      "from": "return formed + 1 < forms ?",
+      "to": "return formed + 1 < forms / 2 ?"
+    },
+    {
+      "name": "the furnace takes layers without end",
+      "key": "anneal_bloomery.layers",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (ore.size() >= rules.furnace().layers()) return Laid.FULL;\n",
+      "to": ""
+    },
+    {
+      "name": "a fuel burns as long as in a furnace of the game",
+      "key": "anneal_bloomery.fuel",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
+      "from": "Math.floor(furnaceTicks * fuel)",
+      "to": "furnaceTicks"
+    },
+    {
+      "name": "ore goes in with no fuel under it",
+      "key": "anneal/ore-wants-a-bed-of-fuel",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (embers + (long) worth(fuel) * fuel.getCount() < (ore.size() + 1L) * rules.file().forms()) return Laid.NO_BED;\n",
+      "to": ""
+    },
+    {
+      "name": "a click with a bow burns it",
+      "key": "anneal/a-bow-is-no-fuel",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "(stack.getMaxStackSize() > 1 || stack.hasCraftingRemainingItem()) && worth(stack) > 0",
+      "to": "worth(stack) > 0"
+    },
+    {
+      "name": "a bucket of lava burns with its bucket",
+      "key": "anneal/a-bucket-comes-back",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (fuel.isEmpty()) fuel = left;",
+      "to": "if (fuel.isEmpty()) fuel = ItemStack.EMPTY;"
+    },
+    {
+      "name": "an ore named by a tag is none",
+      "key": "anneal_charge.ore",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "tag -> stack.is(TagKey.create(Registries.ITEM, tag))",
+      "to": "tag -> false"
+    },
+    {
+      "name": "a layer of three takes one",
+      "key": "anneal_charge.count",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "ore.add(stack.split(rules.file().count()));",
+      "to": "ore.add(stack.split(1));"
+    },
+    {
+      "name": "the furnace takes an ore whose metal it cannot burn",
+      "key": "anneal_charge.metal",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (!rules.furnace().suits(rules.smelt())) return Laid.UNSUITED;\n        if (ore.size()",
+      "to": "        if (ore.size()"
+    },
+    {
+      "name": "a layer gives one, whatever its file says",
+      "key": "anneal_charge.result",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "pieces.add(pure(new ItemStack(gives.item(), gives.count())));",
+      "to": "pieces.add(pure(new ItemStack(gives.item(), 1)));"
+    },
+    {
+      "name": "a piece comes out of the furnace barely warm",
+      "key": "anneal/as-hot-as-the-flame",
+      "row": "anneal-bloom-smelts",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "Piece.smelted(degrees, at)",
+      "to": "Piece.smelted(620, at)"
+    },
+    {
+      "name": "nobody hears that ore was smelted",
+      "key": "anneal/made-as-it-is-lifted",
+      "row": "anneal-bloom-smelts",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "final List<ItemStack> given = made(player, out);",
+      "to": "final List<ItemStack> given = out;"
+    },
+    {
+      "name": "a layer goes at the first pull after the word",
+      "key": "anneal_charge.burn",
+      "row": "anneal-bloom-loses",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "        if (told < smelt.grace()) return new Pulled(next, Pull.PULLED);\n",
+      "to": ""
+    },
+    {
+      "name": "a key held down goes over from the fuel to the bellows",
+      "key": "anneal/the-key-that-fed-does-not-pull",
+      "row": "anneal-bloom-held-key",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Presses.java",
+      "from": "return was == null || was == kind;",
+      "to": "return true;"
+    },
+    {
+      "name": "a charge lifted out is raw ore again",
+      "key": "anneal/a-charge-goes-on-elsewhere",
+      "row": "anneal-bloom-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (burn != null) return List.of(half(burn.charge()));",
+      "to": "if (burn != null) return List.of(half(Charge.of(burn.charge().layers(), burn.charge().seed())));"
+    },
+    {
+      "name": "with room for one, every piece comes out and falls",
+      "key": "anneal/as-many-as-there-is-room-for",
+      "row": "anneal-bloom-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "furnace.lift(player, pieces ? room : next.size())",
+      "to": "furnace.lift(player, next.size())"
+    },
+    {
+      "name": "the fuel is gone with the furnace",
+      "key": "anneal/broken-everything-falls",
+      "row": "anneal-bloom-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (!fuel.isEmpty()) all.add(fuel.copy());\n",
+      "to": ""
+    },
+    {
+      "name": "a furnace taken away as it finishes stands there again",
+      "key": "anneal/taken-away-it-stays-away",
+      "row": "anneal-bloom-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": " || !level.getBlockState(worldPosition).is(getBlockState().getBlock())",
+      "to": ""
+    },
+    {
+      "name": "a hopper takes the fuel out again",
+      "key": "anneal/machines-reach-only-fuel",
+      "row": "anneal-bloom-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
+      "from": "if (amount <= 0 || has.isEmpty() || furnace.worth(has) > 0) return",
+      "to": "if (amount <= 0 || has.isEmpty()) return"
+    },
+    {
+      "name": "a fire read back stands still for good",
+      "key": "anneal/a-fire-in-an-unloaded-chunk",
+      "row": "anneal-bloom-unloads",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "at = tag.getLong(\"at\");",
+      "to": "at = Long.MAX_VALUE;"
+    },
+    {
+      "name": "a piece gone cold is a blank like any other",
+      "key": "anneal/purity-goes-with-the-piece",
+      "row": "anneal-bloom-purity",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java",
+      "from": "forget(type -> type == PIECE_STATE.get())",
+      "to": "forget(type -> type == PIECE_STATE.get() || type == PURITY.get())"
+    },
+    {
+      "name": "a charge whose file is gone burns by another",
+      "key": "anneal/a-charge-nobody-can-read",
+      "row": "anneal-bloom-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "final ChargeFile<Item> of = defs.charges().get(id);",
+      "to": "final ChargeFile<Item> of = defs.charges().getOrDefault(id, defs.charges().values().iterator().next());"
+    },
+    {
+      "name": "nobody asks before a pull at the furnace",
+      "key": "anneal/a-guard-at-the-furnace",
+      "row": "anneal-bloom-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "else if (may(player, furnace, TouchKind.INTERACT)) pull(player, furnace);",
+      "to": "else pull(player, furnace);"
     }
   ]
 }

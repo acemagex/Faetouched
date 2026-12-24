@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 332,
-  "total_kb": 2110.8,
+  "doc_count": 334,
+  "total_kb": 2130.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1383,9 +1383,9 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
-      "bytes": 8568,
-      "kb": 8.4,
+      "updated": "2026-12-24",
+      "bytes": 8853,
+      "kb": 8.6,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1784,12 +1784,12 @@
     "knowledge/gameplay/suite-roadmap/station-contract.md": {
       "id": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "title": "Station Contract",
-      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6740,
-      "kb": 6.6,
+      "updated": "2026-12-23",
+      "bytes": 8817,
+      "kb": 8.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2476,6 +2476,7 @@
         "knowledge/guides/testing/test-packs.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
+        "knowledge/lessons/rows-faults-and-clients.md",
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
@@ -2658,9 +2659,9 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2723,
-      "kb": 2.7,
+      "updated": "2026-12-23",
+      "bytes": 2916,
+      "kb": 2.8,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2678,6 +2679,7 @@
         "knowledge/lessons/node-tools.md",
         "knowledge/lessons/pack.md",
         "knowledge/lessons/powershell.md",
+        "knowledge/lessons/rows-faults-and-clients.md",
         "knowledge/lessons/shells-and-git.md",
         "knowledge/lessons/suite-and-testing.md",
         "knowledge/lessons/visualizer.md",
@@ -2738,8 +2740,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7579,
-      "kb": 7.4,
+      "bytes": 8305,
+      "kb": 8.1,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2792,6 +2794,31 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/lessons/rows-faults-and-clients.md": {
+      "id": "knowledge/lessons/rows-faults-and-clients.md",
+      "title": "Lessons: Server Rows, Planted Faults & Test Clients",
+      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4483,
+      "kb": 4.4,
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md",
+        "knowledge/guides/testing/headless-server.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/lessons/shells-and-git.md": {
       "id": "knowledge/lessons/shells-and-git.md",
       "title": "Lessons: Shells, Jars & Git",
@@ -2799,7 +2826,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11423,
+      "bytes": 11508,
       "kb": 11.2,
       "depth": 1,
       "covers": [],
@@ -2837,6 +2864,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/guides/testing/headless-server.md",
+        "knowledge/lessons/rows-faults-and-clients.md",
         "knowledge/maintainer/delegation-and-briefs.md"
       ]
     },
@@ -4692,12 +4720,12 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.16.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4491,
-      "kb": 4.4,
+      "updated": "2026-12-22",
+      "bytes": 4567,
+      "kb": 4.5,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -7163,8 +7191,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11504,
-      "kb": 11.2,
+      "bytes": 11622,
+      "kb": 11.3,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7191,9 +7219,9 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8750,
-      "kb": 8.5,
+      "updated": "2026-12-23",
+      "bytes": 12968,
+      "kb": 12.7,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -7216,9 +7244,9 @@
       "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 14068,
-      "kb": 13.7,
+      "updated": "2026-12-22",
+      "bytes": 15645,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -7231,6 +7259,27 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/stint/docs/data-formats-crafts.md": {
+      "id": "suite/stint/docs/data-formats-crafts.md",
+      "title": "Stint Data Formats: Crafts",
+      "summary": "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 5751,
+      "kb": 5.6,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/schemas/target.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/data-formats-targets-and-sequences.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/stint/docs/data-formats-targets-and-sequences.md": {
       "id": "suite/stint/docs/data-formats-targets-and-sequences.md",
       "title": "Stint Data Formats: Targets & Sequences",
@@ -7238,8 +7287,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15826,
-      "kb": 15.5,
+      "bytes": 15679,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -7249,7 +7298,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-crafts.md"
+      ],
       "related_by": []
     },
     "suite/stint/docs/data-formats-veins-core.md": {
@@ -7259,8 +7310,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15348,
-      "kb": 15,
+      "bytes": 15881,
+      "kb": 15.5,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/sequence.schema.json",
@@ -7297,12 +7348,12 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.16.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2414,
-      "kb": 2.4,
+      "bytes": 2572,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -7342,8 +7393,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3105,
-      "kb": 3,
+      "bytes": 3227,
+      "kb": 3.2,
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -7384,7 +7435,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7455,
+      "bytes": 7523,
       "kb": 7.3,
       "depth": 3,
       "covers": [
@@ -7404,11 +7455,11 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5497,
+      "updated": "2026-12-22",
+      "bytes": 5543,
       "kb": 5.4,
       "depth": 3,
       "covers": [

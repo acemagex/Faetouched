@@ -1,9 +1,9 @@
 ---
-title: "Anneal Data Formats: Metals, Fires, Baths & Works"
-summary: "The JSON files that say how a metal cools, glows and hardens, how hot a hearth burns, what quenches, and what a piece needs, can bear and becomes."
+title: "Anneal Data Formats: Metals, Fires, Baths, Works & Ores"
+summary: "The JSON files that say how a metal cools and hardens, how a hearth and a bloomery burn, what quenches, which ore gives what, and what a piece becomes."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/anneal/schemas/**
   - suite/anneal/src/main/java/dev/acemagex/anneal/data/**
@@ -18,6 +18,8 @@ covers:
 | Fire | `data/<namespace>/anneal/fire/<path>.json` | How hot one hearth burns, and its bellows |
 | Bath | `data/<namespace>/anneal/bath/<path>.json` | A fluid to quench in |
 | Work | `data/<namespace>/anneal/work/<path>.json` | One thing to forge |
+| Bloomery | `data/<namespace>/anneal/bloomery/<path>.json` | How one bloomery burns, and its bellows |
+| Charge | `data/<namespace>/anneal/charge/<path>.json` | One ore to smelt, and what comes of it |
 
 They load with the server's data packs and again at `/reload`, and Heddle sends them to every client. The log then says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Anneal: work file mypack:knife refused: metal: no metal file mypack:tin has loaded`. A key that is not in these tables is refused. Write IDs with their namespace.
 
@@ -147,3 +149,54 @@ A bath that names the fluid itself counts before one that names a tag. The shipp
 `anneal:forging` is a quale the mod ships (`data/anneal/qualia/quale/forging.json`, a percentage on items). A work may set another one, or run any other outcome.
 
 A hard piece's temper colour is the Heddle quantity `{ "type": "anneal:temper" }`: 1 for the first colour in the metal's list, 2 for the next, 0 for none. The shipped blade hands it, plus one, to `qualia:set_quale_from_number`, which sets the quale `anneal:temper` (untempered, straw, bronze, purple or blue). The one added skips "untempered": Qualia neither stores nor shows a quale's lowest step, so with straw as the lowest a blade tempered to straw would not say so.
+
+The Purity a piece brought from the bloomery is the quantity `{ "type": "anneal:purity" }`, 0 to 100, and 0 for metal that no bloomery made. The shipped blade hands it to the quale `anneal:purity`.
+
+## A Bloomery
+
+<!-- schema: anneal_bloomery -->
+```json
+{ "format": 1, "steady": 880, "wander": 80, "pull": 100, "most": 400, "fade": 300, "stroke": 12,
+  "sink": 150, "layers": 4, "rest": 100, "fuel": 0.3333 }
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `steady` | The degrees the fire stands at by itself. It never forms metal by itself, whatever this says | 0 to 10000; required |
+| `wander` | How far each layer of a charge draws above or below that, at most | 0 to 5000; default 0 |
+| `pull` | The degrees one pull of the bellows adds | 0 to 5000; required |
+| `most` | The most the pulls can add together. It must take the layer that draws worst past where the metal burns, or the furnace refuses that ore: with less, a key held down would bring a perfect charge | 0 to 5000; required |
+| `fade` | The ticks in which about two thirds of what the pulls added is gone | 1 to 72000; required |
+| `stroke` | The ticks one pull takes; another before that does nothing | 0 to 1200; default 12 |
+| `sink` | The degrees the flame loses as a layer sinks or burns away | 0 to 5000; default 0 |
+| `layers` | How many layers of ore it holds | 1 to 16; required |
+| `rest` | The ticks too dull after which a charge nobody works at rests | 0 to 72000; required |
+| `fuel` | How long a fuel burns here for each tick it burns in the game's furnace | 0.001 to 100; default 1 |
+
+The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bloomery.json` is the shipped one's.
+
+## A Charge
+
+<!-- schema: anneal_charge -->
+```json
+{
+  "format": 1,
+  "ore": "#c:raw_materials/iron",
+  "count": 2,
+  "metal": "anneal:iron",
+  "forms": 400,
+  "burn": { "limit": 60, "warn": 20, "leaves": [ { "item": "minecraft:iron_nugget", "count": 3 } ] },
+  "result": { "item": "mypack:knife_blank" }
+}
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `ore` | The item a layer is laid of, or with a `#` a tag of items. A file that names the item counts before one that names a tag | One charge for each; not air; required |
+| `count` | How many of them make a layer | 1 to 64; default 1 |
+| `metal` | The metal file whose colours the flame shows. Metal forms in its last colour before one that `burns` | Must have loaded, and have such a colour above its coldest; required |
+| `forms` | The ticks in that colour a layer needs | 1 to 72000; required |
+| `burn` | As in a work: `limit`, `warn` and `leaves`. It recovers as fast as it burns | As in a work; required |
+| `result` | What a layer gives: `item` and `count`. The blank of a work comes out as that many hot pieces, anything else as itself | Not air; required |
+
+**To add an ore,** write the file and `/reload`.

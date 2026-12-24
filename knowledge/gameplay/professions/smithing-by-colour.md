@@ -4,7 +4,7 @@ summary: Design for smithing read by the metal's glow, in four hands-on steps at
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - suite/stint/docs/architecture.md
   - suite/anneal/docs/architecture.md
@@ -20,7 +20,7 @@ relates_to:
 
 A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
 
-**Every figure and sound here is a placeholder.** The forge hearth, the smith's anvil and the quench trough are built, with one test blade that goes from blank to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md). The bloomery is not built.
+**Every figure and sound here is a placeholder.** All four stations are built, with one test blade that goes from ore to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md).
 
 ## The Idea That Holds It Together
 
@@ -41,7 +41,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 ## The Four Acts
 
-**1. Bloomery.** The player lays ore and charcoal in turn, four layers of each, and lights it. It burns for 90 seconds. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow**: too dull and no iron forms, white and the iron burns. The share of time held in the band sets the bloom's **Purity**.
+**1. Bloomery.** The player lays in fuel and ore, up to four layers, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow**: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do. The share of time held in the band sets the **Purity** of the hot pieces that come out, one for each layer ([how it works](../../../suite/anneal/docs/bloomery.md)).
 
 **2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
 - A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
@@ -74,24 +74,24 @@ Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and temp
 
 **Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack. On the anvil, and on the hearth's top, a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
 
-**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The hearth of the first build is always lit and takes no fuel yet.
+**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The bloomery takes fuel from every side. The hearth of the first build is always lit and takes no fuel yet.
 
 Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
 
 ## What It Uses and What Is Missing
 
-**Uses:** Stint's sequences, step deadlines (the bloomery's burn) and `stint:trace` (the plunge line); Heddle's picks and props; Qualia for the three properties.
+**Uses:** Stint's sequences and `stint:trace` (the plunge line); Heddle's picks and props; Qualia for the three properties.
 
-**The mod brings:** the heat rule, the piece and its stored history, the four blocks, step types for tending, striking and tempering, and one drawer for a glowing piece. Heddle's props have no tint and no glow, so the mod draws the piece itself, in the block and in the hand.
+**The mod brings:** the heat rule, the piece and its stored history, the four blocks, step types for striking and quenching, and one drawer for a glowing piece. Heddle's props have no tint and no glow, so the mod draws the piece itself, in the block and in the hand.
 
 **Needed from others:**
 
 1. **Single-block targets:** Heddle has them (`heddle:block`), and the anvil and the trough use one.
-2. **Results from a station.** Because the block keeps the piece and the strike step writes to it, the anvil does not wait for Stint's planned item outputs. The bloomery is simpler with them.
+2. **Results from a station.** Because the block keeps the piece and the strike step writes to it, the anvil does not wait for Stint's planned item outputs. The bloomery needs none either: it is no Stint visit, so that two can work it and leaving costs nothing.
 
 ## Smallest Version First
 
-**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. The quench and tempering follow it. Both parts are built; the bloomery is next. Until then the test blank comes from a command (`/anneal setup`).
+**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. The quench and tempering follow it, then the bloomery. All three parts are built (`/anneal setup` places the stations); what a blade's grades do in use is next.
 
 ## Tests Without the Author
 
@@ -104,9 +104,9 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 ## Sounds and Art Needed
 
-Anneal ships its own assets, under `suite/anneal/src/main/resources/assets/anneal/`. The files for the hearth, the anvil, the trough, the hammer and the blade are listed in [its architecture page](../../../suite/anneal/docs/architecture.md) with what stands in for each. Still to come:
+Anneal ships its own assets, under `suite/anneal/src/main/resources/assets/anneal/`. The files for the hearth, the anvil, the trough, the hammer and the blade are listed in [its architecture page](../../../suite/anneal/docs/architecture.md), and the bloomery's on [its own](../../../suite/anneal/docs/bloomery.md#art-and-sound-files), with what stands in for each. Still to come:
 
-- **Models:** `models/block/bloomery.json`, with the game's blast furnace standing in for it, and `models/item/tongs.json`.
+- **Model:** `models/item/tongs.json`.
 
 Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, and `createdieselgenerators:plant_oil`.
 
