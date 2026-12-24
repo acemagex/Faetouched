@@ -169,7 +169,7 @@ final class LiveRows {
                     require(layers(level, AT, TestClouds.RISING.get()) == 0, "asking placed gas");
                     require(medium.read(level, AT).equals(MediumReading.EMPTY), "an empty cell read as " + medium.read(level, AT));
                     require(emit(level, Fluids.WATER, 124, FluidAction.EXECUTE).equals(Emission.NONE), "less than a layer was taken");
-                    require(emit(level, Fluids.LAVA, 1000, FluidAction.EXECUTE).equals(Emission.NONE), "a fluid that is no gas was taken");
+                    require(emit(level, Fluids.FLOWING_LAVA, 1000, FluidAction.EXECUTE).equals(Emission.NONE), "a fluid that is no gas was taken");
                     require(emit(level, Fluids.WATER, 300, FluidAction.EXECUTE).equals(Emission.stored(250)), "300 mB did not go in as 250");
                     require(layers(level, AT, TestClouds.RISING.get()) == 2, "250 mB made " + level.getBlockState(AT));
                     final MediumReading now = medium.read(level, AT);
