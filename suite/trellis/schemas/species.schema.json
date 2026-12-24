@@ -8,13 +8,13 @@
   "properties": {
     "format": { "const": 1, "description": "The file format: 1." },
     "tier": { "type": "integer", "minimum": 1, "maximum": 11, "description": "The species' tier: a plot's tier is its highest seed's. A crossbreed's is at least its higher parent's (a load warning otherwise)." },
-    "difficulty": { "type": "integer", "minimum": 1, "description": "Summed over the four seeds into the combined difficulty (sets nothing yet); weights a summon (1 / difficulty); prices the brush for this species as a child." },
-    "plot": { "type": "integer", "minimum": 1, "description": "The plot size requirement in tiles: shown and kept free by the generator, no rule." },
+    "difficulty": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "Summed over the four seeds into the combined difficulty (sets nothing yet); weights a summon (1 / difficulty); prices the brush for this species as a child." },
+    "plot": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "The plot size requirement in tiles: shown and kept free by the generator, no rule." },
     "water": { "type": "number", "minimum": 0.05, "maximum": 1000000, "description": "Seconds the water timer lasts from full." },
     "growth": { "type": "number", "minimum": 0.05, "maximum": 1000000, "description": "Seconds per growth step (three steps to fully grown)." },
     "hardiness": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000, "description": "Multiplies a pest's eating time; halved while pollinating." },
     "fertility": { "type": "number", "minimum": 0.05, "maximum": 1000000, "description": "Seconds spent pollinating (the mean of the two parents')." },
-    "mana": { "type": "integer", "minimum": 0, "description": "Mana a harvest of one plant gives, before the group's multiplier." },
+    "mana": { "type": "integer", "minimum": 0, "maximum": 1000000, "description": "Mana a harvest of one plant gives, before the group's multiplier." },
     "wilt": { "type": "number", "minimum": 0.05, "maximum": 1000000, "description": "Seconds a dry plant lives before it dies." },
     "model": { "type": "string", "pattern": "^[a-z0-9_.:/-]{1,64}$", "description": "The name of its model files (docs/art-and-sound.md); the file's own ID where it is left out." },
     "produce": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The item a fully grown plant drops, one beside its two seeds, when harvested by hand after the garden. No such item: a load warning, and seeds alone." }

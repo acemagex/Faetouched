@@ -42,7 +42,7 @@ public final class TrellisReaders {
     private static final int MOST = 1_000_000;
     /** The shortest time the rules can count, in seconds. */
     private static final double TICK = 1.0 / GardenSession.TPS;
-    /** At the shortest interval it is a hundred arrivals in one tick. */
+    /** At the shortest interval it is a hundred pests in one tick, and a hundred weeds for every 100 tiles counted. */
     private static final int MOST_DEFENCE = 100;
 
     private TrellisReaders() {
@@ -358,7 +358,9 @@ public final class TrellisReaders {
         final JsonObject weights = object(o.get(key));
         for (final String type : weights.keySet()) {
             if (!known.contains(type)) throw new Refused(key + " names " + type + ", which is no " + what + " type");
-            out.put(type, whole(number(weights, type), key + ": " + type, 1, MOST));
+            final JsonElement w = weights.get(type);
+            if (!w.isJsonPrimitive() || !w.getAsJsonPrimitive().isNumber()) throw new Refused(key + ": " + type + " must be a number");
+            out.put(type, whole(w.getAsDouble(), key + ": " + type, 1, MOST));
         }
         return out;
     }
@@ -374,7 +376,7 @@ public final class TrellisReaders {
     }
 
     static void format(final JsonObject o) {
-        if (!o.has("format") || o.get("format").getAsInt() != 1) throw new Refused("format must be 1");
+        if (!o.has("format") || o.get("format").getAsDouble() != 1) throw new Refused("format must be 1");
     }
 
     static String string(final JsonObject o, final String key) {

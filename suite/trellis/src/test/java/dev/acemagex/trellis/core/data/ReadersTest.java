@@ -181,6 +181,10 @@ class ReadersTest {
             assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be 1 to 1000000"), kind);
             tier.add(kind, mix(a, 1.9, b, 1));
             assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be a whole number"), kind);
+            final JsonObject wordy = mix(a, 1, b, 1);
+            wordy.addProperty(a, "often");
+            tier.add(kind, wordy);
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be a number"), kind);
             tier.add(kind, mix(a, 0, b, 1));
             assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be 1 to 1000000"), kind);
             // the control: the heaviest a mix may hold is read, and its garden draws from it
@@ -219,6 +223,7 @@ class ReadersTest {
             refusedAt("pest", "nibbler", "strength", huge, most);
             for (final String key : List.of("refill", "eat_seconds", "water_boost")) refusedAt("settings", "settings", key, huge, most);
         }
+        refusedAt("weed", "creepvine", "format", 1.7, "");
         // the control: the least growth is read, and is a step
         final TrellisReaders.Files f = TestData.files();
         f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("growth", 0.05);

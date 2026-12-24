@@ -148,6 +148,18 @@ const MUTANTS = [
   { name: 'effects: a whole board bursts as it is cleared away', file: C + 'core/rules/GardenSession.java', from: 'was != null && !over', to: 'was != null', expect: 'TickTest' },
   { name: 'effects: a harvested field is heard plant by plant', file: C + 'core/world/TileEffect.java', from: 'return heard++ < HEARD_AT_ONCE;', to: 'return true;', expect: 'TileEffectTest' },
   { name: 'effects: a tile that did not change makes a burst', file: C + 'core/world/TileEffect.java', from: 'return Optional.empty();', to: 'return Optional.of(TILLED);', expect: 'TileEffectTest' },
+  // the bug hunt of 2026-12-23: what one tick wins, what a file may say, and what shown mana buys
+  { name: "hunt: a win is told before the tick's other plants are counted", file: S,
+    from: '                won = true;', to: '                host.win(Collections.unmodifiableSet(new TreeSet<>(grown)));\n                end(EndKind.WON);\n                return;', expect: 'TickTest' },
+  { name: 'hunt: a time under a tick is read', file: D + 'TrellisReaders.java', from: 'if (v < TICK) throw', to: 'if (false) throw', expect: 'ReadersTest' },
+  { name: 'hunt: a number past what a tick count holds is read', file: D + 'TrellisReaders.java', from: 'if (v > MOST) throw', to: 'if (Double.isInfinite(v)) throw', expect: 'ReadersTest' },
+  { name: 'hunt: a rush of any size is read', file: D + 'TrellisReaders.java', from: 'if (mult > MOST_DEFENCE) throw', to: 'if (false) throw', expect: 'ReadersTest' },
+  { name: 'hunt: weights whose sum turns around are read', file: D + 'TrellisReaders.java', from: 'type, 1, MOST)', to: 'type, 1, Integer.MAX_VALUE)', expect: 'ReadersTest' },
+  { name: 'hunt: a fraction is cut off a whole number', file: D + 'TrellisReaders.java', from: 'if (v != Math.rint(v)) throw', to: 'if (false) throw', expect: 'ReadersTest' },
+  { name: 'hunt: a format of 1.7 is read as 1', file: D + 'TrellisReaders.java', from: 'o.get("format").getAsDouble() != 1', to: 'o.get("format").getAsInt() != 1', expect: 'ReadersTest' },
+  { name: 'hunt: mana that is shown does not pay', file: S, from: 'if (mana + MANA_HAIR < price)', to: 'if (mana < price)', expect: 'ActsTest' },
+  { name: 'hunt: a price leaves less mana than none', file: S, from: 'mana = Math.max(0, mana - price);', to: 'mana -= price;', expect: 'ActsTest' },
+  { name: 'hunt: the summon keeps a rule of its own for mana', file: R + 'Purchases.java', from: 'if (!s.pay(prices.summon()))', to: 'if (s.mana < prices.summon() || !s.pay(prices.summon()))', expect: 'ActsTest' },
 ];
 
 function args() {
