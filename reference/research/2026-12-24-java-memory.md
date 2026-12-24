@@ -28,7 +28,7 @@ From the performance session's scripted runs of 2026-12-23 (hidden client, the a
 | Kept after a mixed collection | 3.5 GB |
 | Heap grows to | 6.1 to 7.4 GB |
 
-A frame at 60 fps lasts 16.7 ms, so each of these pauses very likely costs at least one frame. Frames between 20 and 50 ms have not been sorted by cause, so how much of the unevenness is Java's memory cleaning is not known. The late frames of those flights were mostly Flywheel's helper threads and JourneyMap. **Not explained:** stalls of 28 and 58 seconds in the author's play on the morning of 2026-12-23 (the profile page, "Still open").
+A frame at 60 fps lasts 16.7 ms, so each of these pauses very likely costs at least one frame. Frames between 20 and 50 ms have not been sorted by cause, so how much of the unevenness is Java's memory cleaning is not known. The late frames of those flights were mostly Flywheel's helper threads and JourneyMap. spark's background profiler ran in every one of those runs, and on a full computer it stops the game for a large share of the time ([mods page](2026-12-24-performance-mods.md)); the figures include it. **Not explained:** stalls of 28 and 58 seconds in the author's play on the morning of 2026-12-23 (the profile page, "Still open").
 
 ## The collectors
 
@@ -66,12 +66,14 @@ All three start on the installed Java, each with compact object headers. ZGC has
 
 Argument strings go in Prism's Java arguments for the instance; memory sizes stay in Prism's memory fields. Change one thing at a time. Two restarts of the same flight can differ by a factor of two in late frames, so each arm needs at least three runs, taken in turns, in a fresh copy of one world along one path.
 
+**Judge every stop beside a full load too, not only on a quiet computer.** Before a pause, Java waits until each running thread has halted, and a thread that Windows has put aside can't. With spark's background profiler, which stops the game the same way 100 times a second, that wait was 85 to 98% of the time of the long stretches, and stops reached seconds (the performance session, measured). Turn that profiler off in both arms (`/spark profiler cancel`), or it swamps the difference.
+
 ### 1. Try ZGC
 
 `-XX:+UseZGC -XX:SoftMaxHeapSize=8g -XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges`
 
 - **Gain:** the 16 to 25 ms pauses, 0.9 to 1.5 s a minute over new land, fall to near nothing. How many more frames arrive on time is what the test finds out.
-- **Risk:** more memory (the soft limit of 8 GB asks ZGC to stay near today's size, and it may pass it rather than stall). More work beside the game on a computer with 16 threads where the game already takes 10 to 12 over new land: that is the condition under which Flywheel's helpers block the drawing thread, so this could make the long hitches worse.
+- **Risk:** more memory (the soft limit of 8 GB asks ZGC to stay near today's size, and it may pass it rather than stall). More work beside the game on a computer with 16 threads where the game already takes 10 to 12 over new land: that is the condition under which Flywheel's helpers block the drawing thread, so this could make the long hitches worse. Its pauses are short, but each still waits for every thread to halt, so on a full computer they may not be.
 - **Effort:** one line, undone by removing it.
 - **Test, first without a new run:** the performance session's `analyze.js` already names a long frame "garbage collector" when pauses are over 40% of it, but its `hitches` report passes on only frames over 50 ms. Lowering that to 20 ms and rereading over the runs that exist shows how many uneven frames are pauses. If few are, ZGC is not worth its risk.
 - **Test, then in the game:** the scripted flight, G1 and ZGC in turns, **with Flywheel's helpers as the author has them**: the risk is in them, so the verdict has to include them. A second pair with `workerThreads=0` shows what the collector does alone. (The helpers' priority has no setting; a trial switch in Faetouched Fixes is on branch `feat/flywheel-helper-switch`, not on `main`.) Compare frames of 20 to 50 ms and over 50 ms a minute, chunks a second, peak committed memory, and count `Allocation Stall` lines. Keep it only if frames of 20 to 50 ms drop clearly, late frames do not rise, and there are no stalls.
@@ -111,7 +113,7 @@ After an hour of ordinary play: `jcmd <process id> Compiler.codecache`.
 
 `-Xlog:gc*,safepoint=info:file=logs/gc-%p.log:time,uptime,level,tags:filecount=5,filesize=20m`
 
-Each pause is a line with its length. `Pause Full`, `Evacuation Failure` (G1), `Allocation Stall` (ZGC) and `Degenerated` (Shenandoah) are the bad signs. The performance session's recorder already writes memory cleaning beside frame times, which is what ties a late frame to a pause.
+Each pause is a line with its length. `Pause Full`, `Evacuation Failure` (G1), `Allocation Stall` (ZGC) and `Degenerated` (Shenandoah) are the bad signs. The performance session's recorder already writes memory cleaning beside frame times, which is what ties a late frame to a pause. Adding `-XX:+SafepointTimeout -XX:SafepointTimeoutDelay=20` writes down which threads a stop waited for (the options start on the installed Java; their output in the game is not tried).
 
 ## Not checked
 

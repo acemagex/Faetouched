@@ -1,14 +1,14 @@
 # Performance mods for 1.21.1 NeoForge, judged for this pack (research, 2026-12-24)
 
-The author's point: "Every performance mod for our version". The trouble to solve is hitches when moving into new land, not the average frame rate. Nothing was installed, removed or set. No game or server ran for this page, only a small Java stand-in program. Written by claude-code/claude-sonnet-5-6 from three subagents' reading and the performance session's measurements.
+The author's point: "Every performance mod for our version". The trouble to solve is hitches when moving into new land, not the average frame rate. Nothing was installed, removed or set. No game or server ran for this page. Written by claude-code/claude-sonnet-5-6 from three subagents' reading and the performance session's measurements.
 
-How sure each statement is: **measured** (in this game, by the performance session, 2026-12-23), **stand-in** (that separate program), **read** (in the installed jars, configs and logs), **claim** (a mod's own page).
+How sure each statement is: **measured** (in this game, by the performance session, 2026-12-23 and the night after), **read** (in the installed jars, configs and logs), **claim** (a mod's own page).
 
 ## In short
 
 1. **No mod found here has an independent hitch or frame-time benchmark on 1.21.1 NeoForge.** The figures that exist are authors' claims, mostly chunks a second while pre-generating.
-2. **Almost all the late frames of the scripted flights came from two things no performance mod on offer addresses:** Flywheel's helper threads and JourneyMap writing map pictures on the drawing thread (both measured). Both are already in the performance session's hands. Two much longer stalls from the author's own play are still unexplained.
-3. **Two installed settings are plain costs:** spark's background profiler stops the whole game about 100 times a second, and KubeJS's web server keeps one processor busy.
+2. **Almost all the late frames of the scripted flights came from two things no performance mod on offer addresses:** Flywheel's helper threads and JourneyMap writing map pictures on the drawing thread (both measured). Both are already in the performance session's hands. On a busy computer spark's stops (next point) come on top. Two much longer stalls from the author's own play are still unexplained.
+3. **Two installed settings are plain costs.** spark's background profiler stops the whole game 100 times a second: 1 to 2% of the time on a quiet computer, a quarter and more on a busy one. KubeJS's web server keeps one processor busy.
 4. **Few new mods are worth a try.** One, Heimlich, is worth it as a detector for server stalls.
 5. **Immersive Portals rules out most chunk-sending mods,** because it replaces that code itself.
 
@@ -16,7 +16,7 @@ How sure each statement is: **measured** (in this game, by the performance sessi
 
 Over new land on a quiet computer, 57 of 62 frames over 50 ms were blocked at Flywheel's lock, 4 were JourneyMap's writing and 1 was Flywheel's second wait. Beside eight busy threads it was 406 of 412 at Flywheel's lock. Long server ticks (2.3 to 3.7 s) came from a gas script waiting for chunks (mended since by pull request 161), and one new Nether portal cost a 2.1 s tick while the game looked for its place (seen once). Garbage collection pauses 16 to 25 ms more than once a second ([Java page](2026-12-24-java-memory.md)). Source: `reference/research/2026-12-23-performance-profile.md` on branch `claude/performance-profiling-1fbfee` (not yet on `main`) and that session's message of 2026-12-24.
 
-**Not explained:** stalls of 28 and 58 seconds in the author's play on the morning of 2026-12-23 (that page, "Still open"). The scripted flights say nothing about them.
+**Not explained:** stalls of 28 and 58 seconds in the author's play on the morning of 2026-12-23 (that page, "Still open"). spark's stops made single frames of 2 to 5 seconds on a very full computer; whether these two were the same is not known, since Java's log of its stops was off then.
 
 **Already tried or ruled out** (measured; each is one or two runs): Flywheel `workerThreads=0` gave 5 late frames in two minutes against 21 and 41, and 4 was worse than its ten; without JourneyMap, 16 against 21 and 41; the server thread's priority (ModernFix's 4 against the game's 8) made no difference; Immersive Portals is not the cause on entering the Nether.
 
@@ -25,7 +25,7 @@ Over new land on a quiet computer, 57 of 62 frames over 50 ms were blocked at Fl
 | Mod or setting | Cost | How sure |
 |---|---|---|
 | **KubeJS's web server** (`enabled`, on unless set off) | 0.92 to 0.99 of one of 16 processors, all the time. No effect on late frames shown yet | measured, in all nine runs with it; 0 without |
-| **spark's `backgroundProfiler`** (`config/spark/config.json`, `true`) | It starts in single player (the log says so) and reads the server thread's stack every 10 ms; each read stops every thread, the drawing thread included. In a stand-in on the game's Java: mean stop 0.27 ms with one busy thread and 0.89 ms with 25, worst 10 ms. That is small each time, constant, and not the long hitches. The performance session's GC logs record every such stop (`ThreadDump`), so the real figures may already be in its runs; not looked at | read, stand-in. The times come from a loaded computer and may be high |
+| **spark's `backgroundProfiler`** (`config/spark/config.json`, `true`) | It starts in single player (the log says so) and reads the server thread's stack 100 times a second. Java first waits until every running thread has halted, and one that Windows has put aside can't halt. Share of all time in those stops, by how many threads wait for a processor: 0.5 to 2% on a quiet computer, 12 to 30% over new land on a busy one, 38 to 84% beside builds and test servers; single stops up to 5.3 s | measured, 54 stretches of 19 runs |
 | **Chunks Fade In** (`mod-enabled = false`) | Switched off, yet still patches Sodium and makes a graphics buffer for each new region. Could be removed; the gain is too small to measure | read |
 | **AI-Improvements** | Only swaps in a faster look controller | read; harmless |
 
@@ -82,15 +82,15 @@ C2ME's `midTickChunkTasksInterval` stays off (it lengthens ticks), and Sodium's 
 
 ## Proposals, ranked
 
-Above all five stands the performance session's work on Flywheel's helpers (and JourneyMap's writing): it is where the measured late frames are. Test one change at a time. Separate restarts of one flight can differ by a factor of two, so compare states in turn within one flight where the setting allows it.
+Proposal 1 and the performance session's work on Flywheel's helpers (and JourneyMap's writing) come first: they are where the measured lost time is. Test one change at a time. Separate restarts of one flight can differ by a factor of two, so compare states in turn within one flight where the setting allows it.
 
 ### 1. Turn spark's background profiler off
 
 `"backgroundProfiler": false` in `config/spark/config.json`.
 
-- **Gain:** about 100 whole-game stops a second go away, under 1 ms each in the stand-in. A small, steady gain in every scene, not an end to long hitches.
+- **Gain:** 100 whole-game stops a second go away. On a busy computer, 22 to 38% of the time of late frames over new land lay inside such stops; on a quiet one they are 1 to 2% of all time. **Not proved:** how many hitches go away without it, since a full computer also slows everything else.
 - **Risk:** no automatic history to look back at after a lag spike. `/spark profiler start` still records on demand (not tried). End it with `/spark profiler stop --save-to-file`: a plain `stop` **uploads the recording, mod list and stacks included, to spark's website** (read in spark 1.10.124). While the config still has the background profiler on, a `stop` also starts it again.
-- **Test:** in one flight, take turns: `/spark profiler cancel` (ends it, uploads nothing) and `/spark profiler start --interval 10` to bring a like one back (the default interval is shorter), then `cancel` again. With `-Xlog:safepoint` on, count `ThreadDump` stops, and compare mean and 99th-percentile frame time. The performance session has this pair queued for the night of 2026-12-24.
+- **Test:** in one flight, take turns: `/spark profiler cancel` (ends it, uploads nothing) and `/spark profiler start --interval 10` to bring a like one back (the default interval is shorter), then `cancel` again. With `-Xlog:safepoint` on, count `ThreadDump` stops, and compare late frames and 99th-percentile frame time, on a quiet computer and beside a full load. The performance session has written both (`scenes/spark.txt`, `scenes/spark-full.txt` on its branch) and they wait their turn.
 
 ### 2. Turn KubeJS's web server off
 
