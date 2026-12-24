@@ -13,6 +13,14 @@
       "to": "new TreeMap<>()"
     },
     {
+      "name": "a tag in a file is looked for before the game has it",
+      "key": "handandhearth/the-files-load",
+      "row": "handandhearth-loads",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/HearthData.java",
+      "from": "new Loader(e.getServerResources().getRegistryLookup())",
+      "to": "new Loader(e.getRegistryAccess())"
+    },
+    {
       "name": "a reload keeps the first files",
       "key": "handandhearth/the-files-load",
       "row": "handandhearth-reloads",

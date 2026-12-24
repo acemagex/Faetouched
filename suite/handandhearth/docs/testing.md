@@ -47,10 +47,10 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 
 | Row | Shows |
 |---|---|
-| `loads` | The files of the jar load on a server, with Heddle's rules in them, and a client that is sent them has the same stations and processes |
+| `loads` | The files of the jar load as a server starts, with Heddle's rules and the tags in them, and a client that is sent them has the same stations and processes |
 | `reloads` | `/reload` reads the files anew, and clients are sent what it read |
 | `clocks` | Each station counts by the clock its file names. A slow day is slow and a night asleep whole by the `day` clock, neither by the `game` clock, and a day set back takes nothing; looked at each tick or once, the answer is the same |
-| `sees` | A look reads the sky above its own place, and again once that place is walled in; above the top of the world too, and nothing where no chunk is loaded |
+| `sees` | A look reads the sky above its own place, and again once that place is walled in; above the top of the world too, and nothing where no chunk is loaded. It knows water by its tag |
 | `alone` | What waits with nobody there goes on when it is looked at in time, and stood still when it was left for longer |
 | `lays` | Eight things go on by hand, each a real step higher, with an armour stand raised on top; no ninth, and nothing else |
 | `lifts` | The top comes off first by how it stands: untouched, half worked, right, cracked, and not at all; what is shown before each |
