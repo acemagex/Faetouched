@@ -199,6 +199,6 @@ The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bl
 | `metal` | The metal file whose colours the flame shows. Metal forms in its last colour before one that `burns` | Must have loaded, and have such a colour above its coldest; required |
 | `forms` | The ticks in that colour a layer needs | 1 to 72000; required |
 | `burn` | As in a work: `limit`, `warn` and `leaves`. It recovers as fast as it burns | As in a work; required |
-| `result` | What a layer gives: `item` and `count`. The blank of a work comes out as that many hot pieces, anything else as itself | Not air; required |
+| `result` | What a layer gives: `item` and `count`. The blank of a work comes out as that many hot pieces, best of the same metal: each is as hot as the flame was. Anything else comes out as itself | Not air; required |
 
 **To add an ore,** write the file and `/reload`.

@@ -21,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 /** The charge in a bloomery's mouth: a heap that sinks layer by layer and glows as the flame does, and the pieces once they are done. */
 final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
@@ -36,6 +37,12 @@ final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
 
     BloomeryRenderer(final PieceDrawer drawer) {
         this.drawer = drawer;
+    }
+
+    /** With the heap over the block, or it would be gone from the screen as soon as the block itself is. */
+    @Override
+    public AABB getRenderBoundingBox(final BloomeryEntity furnace) {
+        return new AABB(furnace.getBlockPos()).expandTowards(0, LAYER * Math.max(1, furnace.unformed()), 0);
     }
 
     @Override

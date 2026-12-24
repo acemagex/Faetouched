@@ -25,7 +25,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
 | `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
 | `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
-| `BurnTest` | The bloomery on the shipped numbers: five scripted smiths and the Purity each reaches, one who watches losing nothing and a key held down every layer; only a pull takes a layer, and only the time after the word; a charge left alone rests; without fuel it waits; of 300 furnaces with random numbers, each that takes the ore loses it to a key held down |
+| `BurnTest` | The bloomery on the shipped numbers: five scripted smiths and the Purity each reaches, one who watches losing nothing and a key held down every layer; only a pull takes a layer, and only the time after the word; a charge left alone rests; without fuel it waits; of 300 furnaces with random numbers, each that takes the ore loses it to a key held down, which presses every 4 ticks |
 | `QuenchTest` | What each colour makes of a plunge, in water and in oil; warp; the temper colours and the hardness lost past them; one long gap beside the fire equals many short ones; a scripted smith goes from blank to blue |
 | `StrikeSettingsTest`, `PlungeLineTest` | The strike step's interval is a whole number in its range; the plunge's line runs down the middle of a side |
 | `ShippedStintsTest` | Stint's own reader takes every sequence the jar ships |
@@ -73,13 +73,14 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `bloom-two-smiths` | Two at one furnace in the same moment: one stroke, and one piece to one of them; each is told that a layer can go before their pull can take it |
 | `bloom-figures` | Each number of the furnace's file in a fire of its own, and the time a layer takes |
 | `bloom-hands` | Every click that lays something in, and what is refused: ore without fuel, a bow, a fifth layer, another fuel, ore in a lit furnace; a bucket of lava leaves its bucket |
-| `bloom-files` | A layer of three, an ore named by a tag, a result that is no blank, and a metal too hard for the furnace, by definitions swapped for the moment (`AnnealData.tried`) |
+| `bloom-files` | A layer of three, an ore named by a tag, results that are no blank, one of which does not stack, and a metal too hard for the furnace, by definitions swapped for the moment (`AnnealData.tried`) |
 | `bloom-smelts` | Fuel, ore, flint and steel, and a smith who watches the flame: a piece as hot as the last flame, with its Purity, and one made notice |
 | `bloom-loses` | A bellows key held down: the red line reaches the smith, one layer goes two seconds after it at the soonest, and the finished ones stay |
 | `bloom-held-key` | A key held on goes on doing only what its first press did |
 | `bloom-lifted` | A charge lifted out goes on in a second furnace; pieces come out as far as there is room, with one made notice for all of them; the ore comes out before the fuel |
 | `bloom-broken` | Not lit, lit and in the very tick it finishes: everything falls once, and no furnace stands there again |
 | `bloom-fed` | A hopper above feeds fuel while it burns and lays no ore; one below takes no fuel and no piece, only an empty bucket |
+| `bloom-goes-out` | Fuel that a click puts in is saved when the click does nothing else; placed lit with nothing in it, or emptied by a command, a furnace goes out |
 | `bloom-unloads` | A lit furnace in a chunk really unloaded stands where stepping through the time brings it, with the fuel used that it needed |
 | `bloom-copied` | A lit furnace placed as a structure is, saved in a world whose clock is far ahead, burns on from there |
 | `bloom-purity` | The Purity stays through the anvil and on a blank gone cold, and with Qualia it is on the blade |

@@ -296,7 +296,7 @@ class BurnTest {
             if (!any.suits(IRON)) continue;
             takes++;
             Burn burn = Burn.lit(Charge.of(4, i), PLENTY);
-            for (int t = 0; t < 60_000 && !burn.charge().over(); t++) burn = burn.pulled(any, IRON, true).burn().step(any, IRON);
+            for (int t = 0; t < 60_000 && !burn.charge().over(); t++) burn = (t % 4 == 0 ? burn.pulled(any, IRON, true).burn() : burn).step(any, IRON);
             assertTrue(burn.charge().over() && burn.charge().made() == 0, any + " gave " + burn);
         }
         between(50, 250, takes, "how many of 300 take it");

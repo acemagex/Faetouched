@@ -170,9 +170,9 @@ public abstract class StationEntity extends BlockEntity implements Clearable, Li
         for (final WorkFile.Portion<Item> p : leaves) fall(level, worldPosition.above(), new ItemStack(p.item(), p.count()));
     }
 
-    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. */
+    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. No more to a stack than the item allows. */
     static void fall(final Level level, final BlockPos pos, final ItemStack stack) {
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        while (!stack.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.split(stack.getMaxStackSize()));
     }
 
     protected void changed() {
