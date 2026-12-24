@@ -57,6 +57,12 @@ final class FakeScenes implements Scenes {
         return new PickVolume(key, new Anchor.Face(BlockPos.ZERO, Direction.SOUTH, 0, 0), PropPose.DEFAULT, new PickShape.Box(new AABB(0, 0, 0, 1, 1, 1)), PickInput.hold(PickButton.USE));
     }
 
+    /** The colour a ribbon was last given. */
+    int colour(final TargetIdentity at, final String key) {
+        final Shown s = shown.get(at);
+        return ((Drawing.Ribbon) Optional.ofNullable(s.stamps.get(key)).or(() -> s.scene.drawing(key)).orElseThrow()).argb();
+    }
+
     /** A frame is drawn: this line's points on it. */
     List<RibbonPoint> drawn(final TargetIdentity at, final String key) {
         return shown.get(at).frame().get(key);

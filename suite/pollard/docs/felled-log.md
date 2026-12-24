@@ -46,10 +46,11 @@ Sneak and right-click it with an axe: the same touch that begins a felling. It i
 
 - **A step with nothing to cut is done.** Once the butt is one block long the work is over. A length that was cut off is a log of its own, to be cut further.
 - **Time:** 5 ticks for each pixel of the cut's thickness, 10 at least. A limb 10 pixels thick takes 50, a stem one block thick 80.
+- **The limb that is cut** is the nearest to the first thing on the line of sight, the bright ring's. The one being cut stays it until another is a quarter of a block nearer.
 - **A cut let be keeps its depth,** whoever made it. Let go in the last tick, it still hangs by one. A hold that outlives its server counts for nothing.
 - **Wear:** each cut costs the tool half the radius it went through.
 - **The wood** of a limb drops where it was cut, by the tool that cut it. What is too little for a stick counts with the next piece, so with one tool throughout a log gives as much cut up as in one piece, Fortune or not.
-- **A guard** that refuses breaking there (Heddle's touch guards) refuses the work before it begins, and is asked again at each cut, since whoever took the work up from another was not asked yet. A claim that hears only the game's break event is not asked: no block breaks.
+- **A guard** that refuses breaking there (Heddle's touch guards) refuses the work before it begins, and is asked again at each cut, since whoever took the work up from another was not asked yet. A hold that is refused begins nothing more: press again. A claim that hears only the game's break event is not asked: no block breaks.
 
 Both steps take one setting, `tool`: an item, or a tag with `#`, that the cutting hand must hold. The kind takes `with` and `sneaking`, as [the tree's](tree-and-fall.md#the-target-kind-pollardtree) does, and tells the numbers `length` (blocks), `radius` (pixels, at the butt) and `limbs`. While it is not loaded the target is unknown. When it is gone the work on it is over.
 
@@ -70,7 +71,7 @@ While nobody fells a tree: nothing each tick, and nothing for each tree. **For e
 - Once a second it looks whether something still bears it. Else its tick does nothing.
 - It counts as five things, itself and four boxes along its stem, and the game goes through all such boxes in a level at every search for entities. **What many logs cost is not measured.**
 
-**With Lithium**, Pollard turns off its option `mixin.chunk.entity_class_groups` (in `neoforge.mods.toml`). With it Lithium looks for what a mover bumps into in a list that holds no boxes of this kind, and everybody walks through a log. Without it that search is the game's own; the rest of Lithium's collision code stays. It also turns off `mixin.entity.collisions.unpushable_cramming`, which needs it. The cost is not measured.
+**With Lithium**, Pollard turns off its option `mixin.chunk.entity_class_groups` (in `neoforge.mods.toml`). With it Lithium looks for what a mover bumps into in a list that holds no boxes of this kind, and everybody walks through a log. Without it that search is the game's own; the rest of Lithium's collision code stays. It also turns off `mixin.entity.collisions.unpushable_cramming`, which needs it. Lithium applies what a mod asks for after `lithium.properties`, so a player cannot turn either on again there. The cost is not measured.
 
 ## Placeholders
 

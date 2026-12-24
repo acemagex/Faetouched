@@ -33,9 +33,6 @@ final class CutSketch {
     private static final float LINE = 0.04F;
     private static final float OPEN = 0.07F;
     private static final float DARK = 0.85F;
-    private static final double CLEAR = 0.05;
-    /** How far out along a limb it can be taken hold of. */
-    private static final double GRIP = 0.6;
     /** Places past this many show no ring, so that a scene still holds the cuts. */
     private static final int RINGS = 48;
     /** The boxes round the stem in each volume, and the limbs that share one with them. */
@@ -51,6 +48,8 @@ final class CutSketch {
     /** What is being done to it now, and how far that has got; none when there is nothing to do. */
     private Cuts cuts;
     private Cutting cutting = Cutting.NONE;
+    /** The point of the lying log the crosshair is on: one that stays there is not told of again. */
+    private Optional<Vec3> on = Optional.empty();
     private int meant;
     private int volumes = 1;
 
@@ -62,10 +61,10 @@ final class CutSketch {
 
     /** Drawn anew, its wood or the work on it being another; only whoever holds the work can take hold of the log. */
     void draw(final Timber wood, final Cuts next, final Cutting now, final boolean mine, final double tick) {
-        if (next != cuts || !next.places(wood).contains(meant)) meant = 0;
         timber = wood;
         cuts = next;
         cutting = now;
+        meant = meant();
         final List<Drawing> lines = new ArrayList<>();
         kerf(cutting.at(), tick).ifPresent(lines::add);
         final List<Integer> places = cuts.places(timber);
@@ -78,6 +77,7 @@ final class CutSketch {
     void clear() {
         cuts = null;
         cutting = Cutting.NONE;
+        on = Optional.empty();
         meant = 0;
         sketch.remove(at);
     }
@@ -85,13 +85,19 @@ final class CutSketch {
     /** The crosshair is on this point of the lying log, or on none of it: the place that would be cut is brighter than the others. */
     void point(final Optional<Vec3> lies) {
         if (cuts == null) return;
+        on = lies;
         final int was = meant;
-        meant = lies.map(point -> cuts.meant(timber, point, was)).orElse(0);
+        meant = meant();
         if (meant == was) return;
         final List<Drawing> rings = new ArrayList<>();
         ring(was).ifPresent(rings::add);
         ring(meant).ifPresent(rings::add);
         sketch.stamp(at, rings);
+    }
+
+    /** The place that would be cut, by the rule the server goes by. */
+    private int meant() {
+        return on.map(point -> cuts.meant(timber, point, cutting.at())).orElse(0);
     }
 
     /** While somebody cuts: the cut as deep as it is by now. Answers with where that is on the lying log. */
@@ -125,8 +131,8 @@ final class CutSketch {
      * goes on along the log while limbs drop off it: so no limb has a volume of its own, and as many volumes stay as there were.
      */
     private List<PickVolume> holds() {
-        final List<AABB> stem = timber.boxes(STEMS).stream().map(CutSketch::held).toList();
-        final List<AABB> grips = cuts == Cuts.LIMBS ? cuts.places(timber).stream().flatMap(n -> cuts.cut(timber, n).stream()).map(this::grip).toList() : List.of();
+        final List<AABB> stem = timber.boxes(STEMS).stream().map(box -> box.inflate(Cuts.CLEAR).move(PIVOT)).toList();
+        final List<AABB> grips = cuts == Cuts.LIMBS ? cuts.places(timber).stream().flatMap(n -> cuts.cut(timber, n).stream()).map(cut -> Cuts.grip(timber, cut).move(PIVOT)).toList() : List.of();
         volumes = Math.max(volumes, Math.ceilDiv(grips.size(), LIMBS));
         final List<PickVolume> out = new ArrayList<>(volumes);
         for (int n = 0; n < volumes; n++) {
@@ -135,15 +141,5 @@ final class CutSketch {
             out.add(new PickVolume(HOLD + n, new Anchor.EntityPoint(log, -1, Vec3.ZERO, new Vec3(0, 1, 0)), PropPose.DEFAULT, new PickShape.Boxes(boxes), PickInput.hold(PickButton.USE)));
         }
         return out;
-    }
-
-    private static AABB held(final AABB box) {
-        return box.inflate(CLEAR).move(PIVOT);
-    }
-
-    /** The foot of a limb, thick enough to point at. */
-    private AABB grip(final Timber.Cut cut) {
-        final Vec3 foot = timber.lying(cut.at());
-        return held(new AABB(foot, foot.relative(timber.lying(cut.grows()), GRIP)).inflate(cut.radius() / 16.0));
     }
 }

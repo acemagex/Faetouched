@@ -106,6 +106,7 @@ final class LogRows {
         private final Scene s;
         private final FelledLog log;
         private final FakePlayer player;
+        private final CutPicks picks = new CutPicks();
         private int stroke;
 
         Hand(final Scene s, final String name, final FelledLog log) {
@@ -136,10 +137,12 @@ final class LogRows {
             return new Vec3(0, 1, 0).relative(wood(log).toward(), along);
         }
 
+        /** Looks at a point of the log from above it, and off to the side a limb there grows to. */
         void hold(final PickPhase phase, final Vec3 lies) {
+            player.moveTo(log.position().add(lies).add(Math.abs(lies.x) > 0.1 ? 2 * Math.signum(lies.x) : 0, 3 - player.getEyeHeight(), 0));
             if (phase == PickPhase.PRESS) stroke++;
             final PickSample on = new PickSample(Optional.of(new Anchor.EntityPoint(log.getUUID(), -1, lies, new Vec3(0, 1, 0))), Direction.UP, 0, 0);
-            new CutPicks().picked(new PickEvent(player, new PickReport(CutPicks.SCENE, TargetIdentity.ofEntity(LogKind.ID, log.getUUID()), "stem", PickButton.USE, phase, stroke, List.of(on))));
+            picks.picked(new PickEvent(player, new PickReport(CutPicks.SCENE, TargetIdentity.ofEntity(LogKind.ID, log.getUUID()), "stem", PickButton.USE, phase, stroke, List.of(on))));
         }
 
         void walkOff() {
@@ -324,7 +327,8 @@ final class LogRows {
                     a.hold(PickPhase.PRESS, feet.get(0));
                     s.later(5 + NOTICED, () -> {
                         s.check(wood(log).limbs().equals(List.of(2, 3)), "with what was cut before, its first limb is not off: " + wood(log).limbs());
-                        a.hold(PickPhase.SAMPLES, feet.get(1));
+                        // the part of the log a hold began on may be behind the limb that is looked at
+                        a.hold(PickPhase.SAMPLES, feet.get(1).subtract(0, 0.8, 0));
                         s.later(A_LIMB + NOTICED, () -> {
                             s.check(wood(log).limbs().equals(List.of(3)), "the hold went on to its second limb, and it has " + wood(log).limbs());
                             a.hold(PickPhase.SAMPLES, feet.get(2));
@@ -439,8 +443,9 @@ final class LogRows {
                 Rows.guarded(true);
                 b.hold(PickPhase.PRESS, foot);
                 Rows.guarded(false);
+                b.hold(PickPhase.SAMPLES, foot);
                 s.later(A_LIMB + NOTICED, () -> {
-                    s.check(wood(log).limbs().size() == LIMBS, "it is cut by one who may not take it");
+                    s.check(wood(log).limbs().size() == LIMBS, "it is cut by one who may not take it, or by the hold that was refused");
                     b.hold(PickPhase.RELEASE, foot);
                     b.hold(PickPhase.PRESS, foot);
                     s.later(A_LIMB + NOTICED, () -> {

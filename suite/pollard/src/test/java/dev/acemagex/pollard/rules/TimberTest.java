@@ -275,6 +275,28 @@ class TimberTest {
         assertEquals(0, Cuts.LIMBS.meant(trimmed(Direction.NORTH), feet.get(0), 0));
     }
 
+    /** Whoever looks at a limb with the stem behind it means the limb, and one behind the stem is not seen for what is before it. */
+    @Test
+    void whatIsSeenIsTheFirstLimbOnTheWay() {
+        for (final Direction toward : Direction.Plane.HORIZONTAL) {
+            final Timber log = felled(toward);
+            for (final int limb : log.limbs()) {
+                final Timber.Cut cut = log.limb(limb).orElseThrow();
+                final Vec3 foot = log.lying(cut.at());
+                final Vec3 eye = foot.relative(log.lying(cut.grows()), 3);
+                for (final int other : log.limbs()) {
+                    final Vec3 seen = Cuts.LIMBS.seen(log, eye, log.lying(log.limb(other).orElseThrow().at()));
+                    if (other == limb || log.lying(cut.grows()).getOpposite() == log.lying(log.limb(other).orElseThrow().grows())) {
+                        assertEquals(limb, Cuts.LIMBS.meant(log, seen, 0), "felled " + toward + ", over limb " + limb + " to " + other);
+                    }
+                }
+                final Vec3 far = new Vec3(0, 1, 0).relative(toward, 1);
+                near(far, Cuts.LIMBS.seen(log, far.add(0, 2, 0), far), "a stem with nothing before it");
+                near(foot, Cuts.LENGTHS.seen(log, eye, foot), "limbs do not matter to one who cuts lengths");
+            }
+        }
+    }
+
     @Test
     void aLengthIsWholeBlocks() {
         final Timber log = trimmed(Direction.WEST);

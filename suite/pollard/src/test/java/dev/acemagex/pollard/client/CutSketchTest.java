@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.PickShape;
 import dev.acemagex.heddle.api.PickVolume;
+import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.heddle.api.RibbonPoint;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.pollard.rules.Cuts;
@@ -15,13 +16,16 @@ import dev.acemagex.pollard.rules.Limbs;
 import dev.acemagex.pollard.rules.Timber;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -131,6 +135,39 @@ class CutSketchTest {
         assertTrue(heddle.get(FakeScenes.ID, LOG).isEmpty());
     }
 
+    /** The place whose ring is brighter than the others, 0 for none. */
+    private int bright() {
+        final List<Integer> bright = IntStream.rangeClosed(1, 4).filter(n -> heddle.shows(LOG, "ring." + n) && heddle.colour(LOG, "ring." + n) == 0xE0FFF2C0).boxed().toList();
+        assertTrue(bright.size() < 2, "more than one ring is bright: " + bright);
+        return bright.isEmpty() ? 0 : bright.get(0);
+    }
+
+    /** What is bright is what the server would cut: the nearest, but while one is being cut that one, as long as no other is clearly nearer. A crosshair that stays is told of once, and the next limb is bright when the one before it is off. */
+    @Test
+    void theBrightRingIsWhatWouldBeCut() {
+        final Timber log = log(4, 2);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 0);
+        assertEquals(0, bright());
+        final Vec3 one = foot(log, 1).orElseThrow();
+        final Vec3 two = foot(log, 2).orElseThrow();
+        final Vec3 between = one.lerp(two, 0.55);
+        assertEquals(2, Cuts.LIMBS.meant(log, between, 0));
+        sketch.point(Optional.of(one));
+        assertEquals(1, bright());
+        sketch.point(Optional.of(between));
+        assertEquals(2, bright(), "a press would cut the second");
+        sketch.point(Optional.of(one));
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(1, 0), true, 0);
+        sketch.point(Optional.of(between));
+        assertEquals(1, bright(), "the hold is still on the first");
+        sketch.draw(log.without(1), Cuts.LIMBS, Cutting.NONE.on(1, 0), true, 50);
+        assertEquals(2, bright(), "the first is off, and the crosshair has not moved");
+        sketch.draw(log.without(1), Cuts.LIMBS, Cutting.NONE, true, 51);
+        assertEquals(2, bright());
+        sketch.point(Optional.empty());
+        assertEquals(0, bright());
+    }
+
     /** With more limbs than one volume has room for, the hold still begins on what stays, and the cut being made is drawn. */
     @Test
     void aLogWithManyLimbs() {
@@ -148,6 +185,34 @@ class CutSketchTest {
             if (!log.limbs().isEmpty()) sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 10);
             assertEquals(held, holds());
         }
+    }
+
+    /** Heddle asks the volume a hold began on before the others, so that one's stem may be told of behind a limb of another: the hold still means what is seen. */
+    @Test
+    void aHoldMeansWhatIsSeen() {
+        final Timber log = log(8, 2);
+        assertEquals(20, log.limbs().size());
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 0);
+        final List<PickVolume> volumes = heddle.get(FakeScenes.ID, LOG).orElseThrow().scene().picks();
+        final Random random = new Random(334);
+        int apart = 0;
+        for (int n = 0; n < 20_000; n++) {
+            final Vec3 eye = new Vec3(random.nextDouble(-3, 3), random.nextDouble(1.2, 3), random.nextDouble(-9, 1));
+            // nobody looks out of the inside of a limb
+            if (log.limbs().stream().anyMatch(limb -> Cuts.grip(log, log.limb(limb).orElseThrow()).contains(eye))) continue;
+            final Vec3 to = log.lying(new Vec3(random.nextDouble(-1.5, 1.5), random.nextDouble(1, 8), random.nextDouble(-1.5, 1.5)));
+            final Vec3 end = eye.add(to.subtract(eye).scale(1.5));
+            final List<Optional<Vec3>> hits = volumes.stream().map(v -> v.shape().clip(eye.add(PropPose.DEFAULT.pivot()), end.add(PropPose.DEFAULT.pivot())).map(hit -> hit.point().subtract(PropPose.DEFAULT.pivot()))).toList();
+            final Optional<Vec3> first = hits.stream().flatMap(Optional::stream).min(Comparator.comparingDouble(eye::distanceToSqr));
+            if (first.isEmpty()) continue;
+            final int bright = Cuts.LIMBS.meant(log, first.get(), 0);
+            for (final Optional<Vec3> held : hits) {
+                if (held.isEmpty()) continue;
+                if (Cuts.LIMBS.meant(log, held.get(), 0) != bright) apart++;
+                assertEquals(bright, Cuts.LIMBS.meant(log, Cuts.LIMBS.seen(log, eye, held.get()), 0), "from " + eye + " to " + end + " held at " + held.get());
+            }
+        }
+        assertTrue(apart > 100, "only " + apart + " looks tell the two apart");
     }
 
     /** One who only watches holds nothing, and sees the cuts. */

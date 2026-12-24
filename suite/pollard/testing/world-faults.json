@@ -501,6 +501,14 @@
       "to": "report.phase()"
     },
     {
+      "name": "log: a hold cuts what is behind the limb that is looked at",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
+      "from": "cuts.seen(timber, eye, on.local())",
+      "to": "on.local()"
+    },
+    {
       "name": "log: the hold on a limb cuts on into the stem",
       "key": "pollard/limbs-come-off",
       "row": "pollard-limbed",
@@ -555,6 +563,14 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
       "from": "armed(ctx) ? refusal(ctx) :",
       "to": "armed(ctx) ? Optional.empty() :"
+    },
+    {
+      "name": "log: a hold that was refused begins once it may",
+      "key": "pollard/log-is-one-persons",
+      "row": "pollard-forbidden",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
+      "from": "refused.put(player.getUUID(), report.stroke());",
+      "to": ""
     },
     {
       "name": "log: whoever goes on begins anew",
