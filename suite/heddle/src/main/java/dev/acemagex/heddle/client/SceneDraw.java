@@ -20,8 +20,10 @@ import dev.acemagex.heddle.scene.Grain;
 import dev.acemagex.heddle.scene.RibbonGeometry;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -259,8 +261,18 @@ final class SceneDraw {
         };
     }
 
+    /**
+     * Heddle's own source. The glints have buffers of their own in it, as in the game's (0.25.0): an enchanted item writes
+     * into its glint's and its own type's at once, and of two types in the shared buffer the second asked for ends the first.
+     */
     private MultiBufferSource.BufferSource own() {
-        if (own == null) own = MultiBufferSource.immediate(new ByteBufferBuilder(1 << 16));
+        if (own == null) {
+            final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
+            for (final RenderType type : List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect())) {
+                glints.put(type, new ByteBufferBuilder(type.bufferSize()));
+            }
+            own = MultiBufferSource.immediateWithBuffers(glints, new ByteBufferBuilder(1 << 16));
+        }
         return own;
     }
 
