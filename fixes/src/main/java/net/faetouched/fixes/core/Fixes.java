@@ -11,6 +11,12 @@ import java.util.Set;
  */
 public final class Fixes {
 
+    /**
+     * Read in its source on 2026-12-24: from 21.1.265 to 21.1.268 only the mod list's scrolling, one network error
+     * text and translations change, and the libraries, Mixin included, are the same.
+     */
+    private static final List<String> NEOFORGE = List.of("21.1.265", "21.1.266", "21.1.267", "21.1.268");
+
     public static final Fix CAELUS_FLIGHT_GATE = new Fix(
             "caelus_flight_gate",
             Fix.Side.CLIENT,
@@ -40,7 +46,7 @@ public final class Fixes {
     public static final Fix CREATE_ITEM_RESCUE = new Fix(
             "create_item_rescue",
             Fix.Side.BOTH,
-            Map.of("create", List.of("6.0.10"), "neoforge", List.of("21.1.265")),
+            Map.of("create", List.of("6.0.10"), "neoforge", NEOFORGE),
             List.of("registrate.WritesMixin", "create.CreateItemsMixin", "create.DeferredHolderMixin"),
             "Just before Create builds its advancements, every item and block its list was asked to take is looked up in "
                     + "the registries; a lost one is named with the mods that were writing then, and a lost item is "
@@ -170,7 +176,7 @@ public final class Fixes {
     public static final Fix MIXIN_SIGNATURE_REPAIR = new Fix(
             "mixin_signature_repair",
             Fix.Side.BOTH,
-            Map.of("neoforge", List.of("21.1.265")),
+            Map.of("neoforge", NEOFORGE),
             List.of(),
             "Classes keep the generic type parameters Mixin drops when it merges a mixin's signature into theirs, so "
                     + "scripts and other reflection can read NeoForge's holders and Create's item entries again "

@@ -79,7 +79,7 @@ An early check then compared the registry with `Registrate.getAll`, which reads 
 
 ## `create_item_rescue` (both sides)
 
-- **Targets:** `create 6.0.10`, `neoforge 21.1.265`.
+- **Targets:** `create 6.0.10`, `neoforge 21.1.265` to `268`.
 - **Problem:** if the lock above is off, or something else loses entries, the game may start without them.
 - **Fix:** each entry a registrate is asked to take is noted before the table sees it, with the mod and thread that asked (`RegistrateWrites`). Create's are compared with the registries themselves:
 
@@ -131,7 +131,7 @@ An early check then compared the registry with `Registrate.getAll`, which reads 
 
 ## `mixin_signature_repair` (both sides, Mixin extension)
 
-- **Targets:** `neoforge 21.1.265` (sponge-mixin `0.16.4+mixin.0.8.7`). No mixin classes (`Fixes.WITHOUT_MIXINS`).
+- **Targets:** `neoforge 21.1.265` to `268` (all with sponge-mixin `0.16.4+mixin.0.8.7`). No mixin classes (`Fixes.WITHOUT_MIXINS`).
 - **Problem:** Mixin's `ClassSignature` parser drops formal type parameters bounded by another type parameter when merging generic mixins (e.g. Sparkweave `0.510.0` on NeoForge `DeferredHolder<R, T extends R>` → `<R>`, and Extended Wrenches `2.0.2` on Registrate `ItemProviderEntry`). On Java 25, reflection (`getGenericInterfaces()` via Rhino/KubeJS and LDLib2) throws `TypeNotPresentException: Type T not present`; subclasses throw `MalformedParameterizedTypeException` on Java 21 and 25 alike.
 - **Fix:** `SignatureRepairExtension` records each transformed class's original signature before mixins run and repairs lost/altered formals in `postApply` while keeping Mixin's merged superclass/interfaces (`Fix mixin_signature_repair mended <class>`). Verify mode (`-Dfaetouched.fixes.mixin_signature_repair.verify=true`) logs `would mend` without editing.
 - **Verified:** 7 JUnit tests (`SignatureRepairTest`, including `mixinsOwnMergeLosesTheFormal`), full 1,504-class Mixin export scan (confirming only those 2 classes were damaged), and headless Java 25 `--test-world F2` (0 LDLib2 `PLAYER_UI` errors).
