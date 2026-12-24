@@ -3,9 +3,10 @@ title: Knowledge & Session Tools
 summary: Canonical doc/repo verification (verify.js, check-knowledge-v2.js), where-said and open-items drift tools, ID guard, command checks, and Claude Code plugins.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - .claude/knowledge.json
+  - tools/stale-pages*
   - tools/check-mods.js
   - tools/where-said.js
   - tools/open-items.js
@@ -29,6 +30,10 @@ Every contributor and CI check relies on cross-platform Node verifiers ([ADR 001
 - **`node tools/where-said.js <term>... [--all] [--expect-none]`:** Searches `knowledge/` (excluding `archive/` and `lessons/archive/` unless `--history`), `.claude/rules/`, `AGENTS.md`, `CLAUDE.md`, and companion plugin docs when a decision changes wording. Also `git grep` `suite/` and `minecraft/kubejs/` on code renames (`where-said.js` intentionally scopes to docs/rules).
 - **`node tools/open-items.js list|match|mark`:** Tracks open GitHub Issues (`--kind issue`), `now.md` items, `Open questions` bullets, and pending markers (`untested`, `unconfirmed`) with `git blame` dates, matching them against post-dated session digests.
 - **`node tools/check-issues.js`:** Checks that every link in an open issue reaches a live file (issues need full `https://github.com/...` links) and that triaged issues carry one `type:`, `status:` and `area:` label. Runs weekly and after doc changes on `main` (`.github/workflows/issues.yml`), never as a pull request gate.
+- **`node tools/stale-pages.js`:** Finds live pages and open issues that name what is gone, call open what is done, or disagree with the code (rules at the top of the tool; options in [COMMANDS.md](../../COMMANDS.md)). `SURE` is proved by the machine; `look` needs a reader (3 of 48 were right as they stood in the first report).
+  - Mend the page. A finding that is right as it stands goes in `tools/stale-pages-accepted.json` with the reason; an entry that meets nothing any more is reported.
+  - To watch another number, add it to `tools/stale-pages-facts.js` with the file that owns it. `node tools/test-stale-pages.js` holds a planted fault and look-alikes for every rule.
+  - **Reading pass**, for what no rule can prove: `pairs` lists pages that share a subject, readers (at most four at once) write one finding a line with both quotes, and `quotes` strikes out any that isn't in its file. Judge a sample before mending. The first report, with the brief: [2026-12-24](../../reference/research/2026-12-24-knowledge-findings.md).
 - **Local legacy `tools/check-knowledge.ps1`:** Kept only for backwards compatibility with older local Claude Code plugin hooks; all repository verification checks (including missing required dependencies, `testpack-tiers.json` parity, `sources.json` lag, and untracked `.pw.toml` files) now run cross-platform inside `node tools/verify.js`.
 
 ## ID Guard & Command Checks (`.claude/knowledge.json`)
