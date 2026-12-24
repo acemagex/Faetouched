@@ -347,6 +347,12 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         return out;
     }
 
+    /** Which state the part at that place is in, from 0, on a tool or on a loose piece that brings it; -1 where there is none. */
+    public int stateAt(final ItemStack stack, final Catalog catalog, final String place) {
+        final Part part = toolOf(stack, catalog).map(Tool::parts).or(() -> catalog.pieceOf(stack).map(Piece::parts)).map(p -> p.get(place)).orElse(null);
+        return part == null ? -1 : wearOf(stack).part(place).index(part);
+    }
+
     /** The lines of a loose piece: each part it brings, as worn as it came out of its last tool. */
     public List<Component> pieceLines(final ItemStack stack) {
         final Catalog catalog = here();

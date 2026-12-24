@@ -58,8 +58,8 @@ A pack's item model may show both with the game's own `overrides`:
 
 | Property | Value |
 |---|---|
-| `haftandhelm:state/<place>` | Which state the part there is in, counted from 0; -1 on a tool without that place |
-| `haftandhelm:mark/<id>` | How many of that mark the whole tool bears |
+| `haftandhelm:state/<place>` | Which state the part there is in, counted from 0; -1 on a tool without that place. A loose [piece](making.md) answers for the parts it brings |
+| `haftandhelm:mark/<id>` | How many of that mark the whole tool, or the loose piece, bears |
 
 They exist once the server has sent its files, so a model with them shows its plain form until then.
 

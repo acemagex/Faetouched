@@ -3,6 +3,8 @@ package dev.acemagex.haftandhelm.data;
 import dev.acemagex.haftandhelm.wear.Wear;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -33,6 +35,11 @@ public record Symptoms(double miningSpeed, double damage, boolean works, Optiona
     /** What a whole tool can still do: each part's share, together. */
     public record Whole(double miningSpeed, double damage, boolean works) {
         public static final Whole SOUND = new Whole(1, 1, true);
+    }
+
+    /** The places whose pieces have flown off a tool that was put together, and are not on it until they are put back. */
+    public static Set<String> gone(final Tool tool, final Wear wear) {
+        return tool.parts().keySet().stream().flatMap(place -> wear.state(tool, place).symptoms().flies().stream()).flatMap(f -> f.piece().stream()).collect(Collectors.toUnmodifiableSet());
     }
 
     public static Whole of(final Tool tool, final Wear wear) {

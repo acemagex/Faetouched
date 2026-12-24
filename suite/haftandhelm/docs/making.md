@@ -1,11 +1,12 @@
 ---
 title: "Haft and Helm: Putting Tools Together & Taking Them Apart"
-summary: "Piece and build files, how a mending bench puts a tool together and knocks it apart, what stays with each piece, and what other mods can ask."
+summary: "Piece and build files, how a mending bench puts a tool together and knocks it apart, what stays with each piece, how a made tool looks, and what others can ask."
 kind: reference
 status: active
 updated: 2026-12-24
 covers:
   - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/**
+  - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/client/PiecesItem.java
   - suite/haftandhelm/schemas/piece.schema.json
   - suite/haftandhelm/schemas/build.schema.json
 depends_on:
@@ -98,6 +99,29 @@ The names of places in those lines are the words of the files (`joint`), or the 
 A made tool has the component `haftandhelm:made_of`, a list of `{"place": "head", "item": {"id": ..., "count": 1}}`, and a loot table or a command may give one: that is all it takes to make a tool that can be taken apart. A tool without it is whole, and nothing comes out of it. What the pieces do is read from their files each time, so a changed file changes the tools that are there already.
 
 **A piece that the game cannot read** (its mod was taken out) stays in the tool as it was written. The tool works on without what that piece did, and is not taken apart until the piece can be read again. A piece that no file names any more does nothing and comes out as it went in, when another is knocked out.
+
+## How a made tool looks
+
+The tool's item model names the loader `haftandhelm:pieces`, and the places whose pieces are drawn, from the back to the front:
+
+<!-- schema: none: an item model, the game's own format -->
+```json
+{
+  "parent": "minecraft:item/handheld",
+  "loader": { "id": "haftandhelm:pieces", "optional": true },
+  "draws": ["haft", "wrap", "head", "joint"],
+  "textures": { "layer0": "mypack:item/whole_pickaxe" }
+}
+```
+
+Each piece has a look: a flat item model with the name of its piece file. The look of `data/mypack/haftandhelm/piece/bronze_head.json` is `assets/mypack/models/haftandhelm/piece/bronze_head.json`. Its picture is as large as the whole tool, clear all round, and shows the piece where it sits. So a new head needs one picture, whatever it is later put on.
+
+- **Wear shows on the piece that bears it.** The game's own `overrides` in a look pick another model by `haftandhelm:state/<place>` and `haftandhelm:mark/<id>` ([marks](mending.md#what-stays)), here of that piece alone. That model may lay a mark over the piece with `haftandhelm:layers`.
+- **A piece that has flown off** (a state whose `flies` names it) is not drawn until it is back.
+- **All pieces are drawn as one flat item,** each pixel from the frontmost piece that is solid there, so none flickers through another.
+- **The model's own `textures` and `overrides`** are for a tool that was never put together, one with a piece that has no look (the game's log names it once) or cannot be read, and a game without the mod.
+
+A look is asked for once for each state of a tool, so an override by anything but wear and marks (a use, a time of day) stays as it was then. A piece looks the same on every tool. A place that `draws` leaves out is not drawn.
 
 ## For other mods
 

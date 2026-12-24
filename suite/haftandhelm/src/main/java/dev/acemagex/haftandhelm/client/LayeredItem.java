@@ -7,18 +7,21 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.RenderTypeGroup;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.SimpleUnbakedGeometry;
+import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import org.joml.Vector3f;
 
@@ -27,7 +30,7 @@ import org.joml.Vector3f;
  * from {@code item/generated}, except that each pixel is drawn by one layer only: the last that is solid there, and what is half
  * clear above it. The game draws every layer whole, so a mark lies in the tool's own plane and flickers there.
  */
-final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
+final class LayeredItem implements IUnbakedGeometry<LayeredItem> {
 
     static final IGeometryLoader<LayeredItem> LOADER = (json, context) -> new LayeredItem();
 
@@ -42,9 +45,22 @@ final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
     }
 
     @Override
-    protected void addQuads(final IGeometryBakingContext context, final IModelBuilder<?> model, final ModelBaker baker, final Function<Material, TextureAtlasSprite> sprites, final ModelState state) {
+    public BakedModel bake(final IGeometryBakingContext context, final ModelBaker baker, final Function<Material, TextureAtlasSprite> sprites, final ModelState state, final ItemOverrides overrides) {
+        return drawn(context, layers(context, sprites), state, overrides);
+    }
+
+    static List<TextureAtlasSprite> layers(final IGeometryBakingContext context, final Function<Material, TextureAtlasSprite> sprites) {
         final List<TextureAtlasSprite> layers = new ArrayList<>();
         for (int i = 0; context.hasMaterial("layer" + i); i++) layers.add(sprites.apply(context.getMaterial("layer" + i)));
+        // as the game with a model that names no picture
+        if (layers.isEmpty()) layers.add(sprites.apply(context.getMaterial("layer0")));
+        return layers;
+    }
+
+    /** The item of these layers, the first at the back, held and lit as the context says. */
+    static BakedModel drawn(final IGeometryBakingContext context, final List<TextureAtlasSprite> layers, final ModelState state, final ItemOverrides overrides) {
+        final RenderTypeGroup types = context.getRenderTypeHint() == null ? RenderTypeGroup.EMPTY : context.getRenderType(context.getRenderTypeHint());
+        final IModelBuilder<?> model = IModelBuilder.of(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(), context.getTransforms(), overrides, layers.getFirst(), types);
         // pictures of different sizes meet on the finest one's pixels, if theirs divide them
         final int width = layers.stream().mapToInt(s -> s.contents().width()).max().orElse(0);
         final int height = layers.stream().mapToInt(s -> s.contents().height()).max().orElse(0);
@@ -75,6 +91,7 @@ final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
                 for (final Map.Entry<Direction, BlockElementFace> e : element.faces.entrySet()) model.addUnculledFace(UnbakedGeometryHelper.bakeElementFace(element, e.getValue(), layers.get(i), e.getKey(), state));
             }
         }
+        return model.build();
     }
 
     /** Whether a pixel shows in any frame of its picture. */

@@ -81,12 +81,13 @@ EMI writes a repair recipe for every item with durability. `minecraft/kubejs/ass
 
 ## Art to Come
 
-The tools borrow `minecraft:item/iron_*`, a lost head shows `minecraft:item/stick`, and the bench borrows the smithing table. `tools/placeholder-art.mjs` draws the rest, all in `minecraft/kubejs/assets/faetouched/textures/item/`, 16 by 16:
+A tool that was put together is drawn from its pieces ([how](../../../suite/haftandhelm/docs/making.md#how-a-made-tool-looks)). One that never was borrows `minecraft:item/iron_*`, and `minecraft:item/stick` without its head; the bench borrows the smithing table. `tools/placeholder-art.mjs` draws the rest, all in `minecraft/kubejs/assets/faetouched/textures/item/`, 16 by 16:
 
 - `haft_pickaxe_dull.png`, `haft_axe_dull.png`, `haft_sword_dull.png`: laid over the tool while its edge is dull
 - `haft_seam.png`: laid over the haft once it was filled with gold
 - `haft_pickaxe_head.png`, `haft_axe_head.png`: the head as it flies off
 - `haft_whetstone.png`, `haft_rag.png`
 - `haft_soft_pickaxe_head.png`, `haft_sword_blade.png`, `haft_sword_hilt.png`, `haft_handle.png`, `haft_long_handle.png`, `haft_wedge.png`: the other pieces, each lying alone
+- `haft_on/`: `pickaxe_head.png`, `soft_pickaxe_head.png`, `axe_head.png`, `sword_blade.png`, `sword_hilt.png`, `handle.png`, `long_handle.png`, `wedge.png`, `glue.png`, `wrap.png`: each piece where it sits on a tool. Their models are in `models/haftandhelm/piece/`
 
 A picture laid over the tool may reach its edge: the models that use one name the loader `haftandhelm:layers`, without which it would flicker there ([marks](../../../suite/haftandhelm/docs/mending.md#what-stays)).

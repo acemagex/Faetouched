@@ -120,5 +120,15 @@
   "minecraft/kubejs/assets/faetouched/textures/item/haft_sword_hilt.png": "e580afcf01ed3d660f2c64ee23b8bd11072dbce8",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_handle.png": "b61f1aad41149c9973061ee55edc7b713e332021",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_long_handle.png": "f71e8bd364352e2a61309aabf91ec691aabd63c8",
-  "minecraft/kubejs/assets/faetouched/textures/item/haft_wedge.png": "5001260444fce0092f9b5bb7f88a6c964bb77511"
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_wedge.png": "5001260444fce0092f9b5bb7f88a6c964bb77511",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/pickaxe_head.png": "2492d327b2bd6afb92e57a3813e5d577c86a5beb",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/soft_pickaxe_head.png": "2c9fc1837b908b6588d439a802451b444b3ecb1d",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/axe_head.png": "2fa69fad993ee0f4bd3bfc0e6b768deb3c18b201",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/sword_blade.png": "50e06447b057a2259c6c482e3c919990637922f9",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/sword_hilt.png": "7e490c0b7e31bc9e8b7b36eb3181f38b43257038",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/handle.png": "13522aaa82039271207739ffb6b128fa40b4a3a6",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/long_handle.png": "64a4f34e1ab5a914b74ddc96b646e31124b2369d",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/wedge.png": "00ca3d3acd11f8637a365f3162566af615cdefc3",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/glue.png": "133b849ccd6cedcc6674bac15ebaf0cad193a680",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/wrap.png": "44c04ad8ee49195a51eda73cb66186e123ea4862"
 }
