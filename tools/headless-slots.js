@@ -557,7 +557,7 @@ function bears(settings, s, small) {
   if (settings.otherGames === game.STILL) return { gentle: false, bars: s };
   return { gentle: s.open, bars: s.open && !small ? s : null };
 }
-const otherClock = (settings, clock) => ({ ...clock, kind: game.OTHER, quietMs: settings.otherGames === game.GENTLE ? 0 : clock.quietMs });
+const otherClock = (clock) => ({ ...clock, kind: game.OTHER });
 
 // Gives this process and all it started the lowest priority, or the usual one again. A program started later inherits the
 // lowest one on Windows.
@@ -691,7 +691,7 @@ function* slotSteps(opts, want, deps) {
     for (;;) {
       const mine = readSettings(scratch); // each time: the author may choose while it waits
       const watchOther = mine.otherGames !== game.OFF;
-      const g = game.standing(scratch, clock) || watchOther && bears(mine, game.standing(scratch, otherClock(mine, clock)), small).bars;
+      const g = game.standing(scratch, clock) || watchOther && bears(mine, game.standing(scratch, otherClock(clock)), small).bars;
       const stands = Boolean(g) && !g.due && !beside;
       const still = stands || full && now() - full.at < RECHECK_MS && waited() < waitMs && !deps.noQueue
         && (!want.place || fs.existsSync(ticketFile)) // one that stood aside looks each time, to be back in the queue at once
@@ -702,7 +702,7 @@ function* slotSteps(opts, want, deps) {
         const locks = liveLocks(scratch, procs, log, listedAt);
         const open = game.record(scratch, authorsGame(procs, locks), clock);
         if (open && !beside) return { why: open.why, game: true };
-        const other = bears(mine, watchOther && game.record(scratch, game.otherGames(procs, mine), otherClock(mine, clock)), small);
+        const other = bears(mine, watchOther && game.record(scratch, game.otherGames(procs, mine), otherClock(clock)), small);
         if (other.bars && !beside) return { why: other.bars.why, game: true };
         const gentle = other.gentle && !beside;
         const passes = Boolean(open || other.bars && !other.gentle); // nobody who waits can start now, so what runs beside the game waits behind no one
@@ -823,7 +823,7 @@ function gameLook(scratch, deps = {}) {
   const settings = readSettings(scratch);
   const lower = (on) => (deps.setGentle || setGentle)(on, deps.root || process.pid, deps.processes);
   if (settings.otherGames === game.OFF) return null;
-  const other = game.look(scratch, { ...otherClock(settings, clock), clients: () => game.otherGames((deps.processes || listProcesses)(), settings), javaw: deps.heavy || game.heavyPids, lookMs: game.OTHER_LOOK_MS });
+  const other = game.look(scratch, { ...otherClock(clock), clients: () => game.otherGames((deps.processes || listProcesses)(), settings), javaw: deps.heavy || game.heavyPids, lookMs: game.OTHER_LOOK_MS });
   const { gentle, bars } = bears(settings, other, deps.small);
   if (settings.otherGames === game.GENTLE) lower(gentle);
   return bars;
@@ -953,7 +953,7 @@ async function acquireAll(opts, want, deps = {}) {
     const theirs = authorsGame(procs, locks);
     const open = game.record(scratch, theirs, clock);
     const mine = readSettings(scratch);
-    const other = bears(mine, mine.otherGames !== game.OFF && game.record(scratch, game.otherGames(procs, mine), otherClock(mine, clock)), want.pauses);
+    const other = bears(mine, mine.otherGames !== game.OFF && game.record(scratch, game.otherGames(procs, mine), otherClock(clock)), want.pauses);
     const gentle = other.gentle && !beside;
     const passes = Boolean(open || other.bars && !other.gentle) && beside; // as in slotSteps: nobody who waits can start now
     const ahead = queueEntries(scratch, 'whole', procs, listedAt).filter((e) => e.file < ticket && (!gentle || e.pauses));
@@ -1026,7 +1026,7 @@ async function acquireAll(opts, want, deps = {}) {
     const listed = steadyList(processes, log, waitMs > 0);
     for (;;) {
       const mine = readSettings(scratch);
-      const g = game.standing(scratch, clock) || mine.otherGames !== game.OFF && bears(mine, game.standing(scratch, otherClock(mine, clock)), want.pauses).bars;
+      const g = game.standing(scratch, clock) || mine.otherGames !== game.OFF && bears(mine, game.standing(scratch, otherClock(clock)), want.pauses).bars;
       const stands = Boolean(g) && !g.due && !beside && holdsNone(); // one that has begun to collect gives its slots back first
       const still = stands || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && !(g && beside) && orLook(plainly);
       const listedAt = Date.now();
@@ -1286,7 +1286,7 @@ function status(scratch, deps = {}) {
   for (const p of clientsOutside(procs, locks).filter((c) => !theirs.includes(c))) L.push(`  a test client runs outside the slots: pid ${p.pid} (no whole turn or place starts beside it)`);
   for (const l of locks.filter(hangs)) L.unshift(`SEEMS TO HANG: ${describeLock(l)}. If it is yours, look at it and end it; if not, tell its session`);
   const others = game.otherGames(procs, settings);
-  const other = bears(settings, settings.otherGames !== game.OFF && game.record(scratch, others, otherClock(settings, { alive: deps.alive, now: deps.now, quietMs: deps.quietMs })), false);
+  const other = bears(settings, settings.otherGames !== game.OFF && game.record(scratch, others, otherClock({ alive: deps.alive, now: deps.now, quietMs: deps.quietMs })), false);
   if (settings.otherGames === game.OFF && others.length) L.unshift(`another heavy game is open (${others.map((p) => `${p.name}, pid ${p.pid}`).join('; ')}): nothing is done about it (--other-games is off)`);
   if (other.gentle) L.unshift(`WORKING GENTLY: ${other.bars.why.replace(/: nothing starts.*/, '')}: builds and bare servers at the lowest priority; no client, no whole turn, nothing over ${SMALL_GB} GB`);
   else if (other.bars && !open) L.unshift(`EVERYTHING STANDS STILL: ${other.bars.why}`);
