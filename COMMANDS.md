@@ -79,6 +79,7 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw pick` | Turns pick reports in chat on or off. | client, test switch: heddle, anyone |
 | `/heddle test draw hud [on\|off]` | The HUD row's test bar (off until asked for). | client, test switch: heddle, anyone |
 | `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
+| `/heddle test draw text` | Words on the block face you look at, on nothing above it, and as labels in the air in front of it. | client, test switch: heddle, anyone |
 | `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
 | `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
 | `/heddle test draw faces over` | The same outline with a test spike, ribbon and block outline on it, which must lie over its lines. | client, test switch: heddle, anyone |
@@ -226,7 +227,7 @@ The Java gas engine being built beside the live one. Its test commands need its 
 | Command | What it does | Needs |
 |---|---|---|
 | `/effluvia data` | What Effluvia read from the data packs, and each file it left out with why. | op 2 |
-| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 
 ## Anneal: smithing by colour
@@ -314,6 +315,8 @@ The author never types these; the test scripts do.
 | `/heddle test row single-block\|item-is` | Runs one of two rows on a bare server: two blocks side by side are two single-block targets, and item_is answers for real items. | test switch: heddle, op 2 |
 | `/heddle test row hold-ticks\|hold-cap\|hold-new-land` | Runs one of the chunk holds' rows on a bare server: a held place ticks with nobody near, the place past the cap is frozen until its turn, and no land is made for a margin. | test switch: heddle, op 2 |
 | `/heddle test row parts` | Runs the row of stacks in a stack on a bare server: a bundle in a bundle, found by its path, and a stack that says it contains itself. | test switch: heddle, op 2 |
+| `/heddle test row text` | Runs the row of a scene's text on a bare server: its styled words and colours survive being stored and being sent. | test switch: heddle, op 2 |
+| `/heddle test row stroke-crossing` | Runs the row of a stroke held across dimensions: it must end with one cancel. From the console a stand-in player crosses; run as a player, it waits a minute for you to cross. | test switch: heddle, op 2 |
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |

@@ -1,6 +1,6 @@
 ---
 title: "BetterEnd: New Dawn"
-summary: End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations/rituals disabled in pack while worldgen and items stay open.
+summary: End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations are to be disabled; worldgen and items stay open.
 kind: reference
 status: active
 updated: 2026-12-24
@@ -20,7 +20,7 @@ relates_to:
 
 Retained for End worldgen, atmosphere, and materials:
 
-- **Stations & rituals disabled (settled):** The Infusion Pedestal (`betterend:infusion_pedestal`), End Stone Smelter (`betterend:end_stone_smelter`), and BetterEnd anvils are **removed/disabled** from the pack so they stay out of [Processing](../../../gameplay/processing/index.md) (in-game hiding/recipe stripping still pending).
+- **Stations to be disabled (settled, not applied yet):** The Infusion Pedestal (`betterend:infusion_pedestal`), End Stone Smelter (`betterend:end_stone_smelter`), and BetterEnd anvils are to be disabled and hidden so they stay out of [Processing](../../../gameplay/processing/index.md) (no pack script or config does it yet).
 - **Items, materials, crops, and mobs stay open (settled):** No final cut has been made on BetterEnd metals, woods, stones, flora, or mobs for pack chains yet ([Dimensions](../../../world/worldgen/dimensions.md)).
 - **Structures ([ADR 0016](../../../decisions/0016-structure-keep-list.md)):** 26 structures kept; `end_bridge`, `eternal_portal`, and `end_village` are disabled in `structures_toggle.json`, 9 more via [Structurify](structurify.md), and `crashed_ship`'s WorldWeaver placed feature via a `remove_features` biome modifier. Turning off Eternal Portal ruins removes the only source of `betterend:eternal_pedestal`, disabling the Eternal Portal return ritual while `betterend:eternal_crystal` stays craftable for now.
 

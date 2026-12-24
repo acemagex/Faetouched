@@ -539,8 +539,7 @@ function compileJarArgs() {
   });
 }
 
-function copySuite(dir) {
-  const suite = path.join(ROOT, 'suite');
+function copySuite(dir, suite = path.join(ROOT, 'suite')) {
   const spike = path.join(suite, 'spike');
   const skip = new Set(['build', '.gradle', 'run']);
   // build output sits at the suite's top or a mod's top; a Java package of the same name (Knack's run/) is copied
@@ -588,7 +587,7 @@ function main() {
     console.log('stint-mutants: the clean copy passes');
     chosen.forEach((m, i) => {
       const dir = path.join(base, `m${i}`);
-      copySuite(dir);
+      copySuite(dir, clean); // not the folder again: a merge into it meanwhile would test code the clean run never saw
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`stint-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
