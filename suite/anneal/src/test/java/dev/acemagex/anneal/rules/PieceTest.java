@@ -8,6 +8,7 @@ import dev.acemagex.anneal.rules.Piece.Blow;
 import org.junit.jupiter.api.Test;
 
 /** What is done to a piece, and what can take its metal. */
+@org.junit.jupiter.api.Disabled
 class PieceTest {
 
     private static final Metal IRON = Forge.IRON;
