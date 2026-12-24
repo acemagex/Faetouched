@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 334,
-  "total_kb": 2140.6,
+  "doc_count": 335,
+  "total_kb": 2148.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4933,7 +4933,32 @@
         "knowledge/world/creatures/leshy-design.md"
       ],
       "related_by": [
-        "knowledge/gameplay/professions/golem-assessment.md"
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/world/creatures/hunting-together.md"
+      ]
+    },
+    "knowledge/world/creatures/hunting-together.md": {
+      "id": "knowledge/world/creatures/hunting-together.md",
+      "title": "Hunting Together: Packs, Turns & the Hound",
+      "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.",
+      "kind": "spec",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 8031,
+      "kb": 7.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/world/creatures/leshy-design.md",
+        "suite/instinct/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/folklore/creatures-celtic-british.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/leshy-design.md"
       ]
     },
     "knowledge/world/creatures/index.md": {
@@ -4943,8 +4968,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3040,
-      "kb": 3,
+      "bytes": 3188,
+      "kb": 3.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4969,7 +4994,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7864,
+      "bytes": 7914,
       "kb": 7.7,
       "depth": 2,
       "covers": [
@@ -4988,10 +5013,13 @@
         "suite/instinct/docs/index.md"
       ],
       "relates_to": [
+        "knowledge/world/creatures/hunting-together.md",
         "knowledge/guides/cascadeur/index.md",
         "knowledge/guides/blockbench/index.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/world/creatures/hunting-together.md"
+      ],
       "related_by": [
         "knowledge/guides/blockbench/models-and-exports.md",
         "knowledge/guides/cascadeur/posing-physics-and-export.md",
@@ -5076,7 +5104,9 @@
         "knowledge/world/creatures/candidates.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/world/creatures/hunting-together.md"
+      ]
     },
     "knowledge/world/folklore/creatures-europe-and-world.md": {
       "id": "knowledge/world/folklore/creatures-europe-and-world.md",
