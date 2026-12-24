@@ -835,6 +835,23 @@ class GroupTest {
     }
 
     @Test
+    void inDisorderAnAttackThatFillsTheRoomStillNeedsItEmpty() {
+        final Turns t = new Turns(() -> 0);
+        final Pack p = pack(2, t);
+        p.join(id(101), WARDEN, new Pack.Spot(0, 12));
+        p.leave(id(100), true);
+        p.tick(200); // they have scattered
+        p.wish(id(1), "bite", List.of(), 3);
+        t.tick(200);
+        assertTrue(p.begin(id(1), "bite"));
+        for (int now = 201; now < 222; now++) { // the round ends ten ticks after the bite's blow at 212
+            p.wish(id(101), "gore", List.of(), 9);
+            t.tick(now);
+            assertFalse(t.mine(id(101)), "at " + now);
+        }
+    }
+
+    @Test
     void aLeaderThatOnlyLeavesIsFollowed() {
         final Pack p = pack(3, new Turns(() -> 0));
         p.leave(id(100), false);
