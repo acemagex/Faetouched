@@ -339,7 +339,7 @@ public final class SiteRows {
         chunk.setBlockEntityNbt(note);
         s.check(!s.level.getBlockTicks().hasScheduledTick(at, clam.getBlock()), "it was told that it was placed, so this shows nothing");
         at(s);
-        s.until(20, () -> s.level.getBlockTicks().hasScheduledTick(at, clam.getBlock()), "its first tick", () -> s.until(250, () -> at(s).work(0).isPresent(), "it to begin by itself", () -> copied(s))));
+        s.until(20, () -> s.level.getBlockTicks().hasScheduledTick(at, clam.getBlock()), "its first tick", () -> s.until(250, () -> at(s).work(0).isPresent(), "it to begin by itself", () -> copied(s)));
     }
 
     /** In a structure it is as it was when that was saved, whenever and wherever it is set: the time since is not its own. */
