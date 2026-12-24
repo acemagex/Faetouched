@@ -258,10 +258,12 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 
 ## Pack tools
 
-Scripts of the pack itself (KubeJS).
+Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 
 | Command | What it does | Needs |
 |---|---|---|
+| `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
+| `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it (every start), at a higher priority, or not used, so the drawing thread does their work. A trial against hitches over new land. Example: `/flywheel_helpers higher` | client, anyone |
 | `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
 | `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
 | `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
@@ -317,15 +319,22 @@ The author never types these; the test scripts do.
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
 
-## In a terminal: sharing the computer
+## In a terminal: sharing the computer, checking the pages
 
-Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).
+Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)). The page checks need no slot: they read the project and change nothing ([Knowledge & Session Tools](knowledge/maintainer/knowledge-tools.md)).
 
 | Command | What it does |
 |---|---|
+| `node tools/stale-pages.js [--rule <a,b>] [--page <start>] [--sure] [--offline] [--issues <file>] [--json \| --md] [--strict]` | Lists what the live knowledge pages and the open issues get wrong today: files, commands, headings, versions, numbers, IDs, issues and decisions that are gone or changed, things called planned that are built, and passages told twice. `SURE` is proved, `look` needs a reader. Takes about 5 seconds, 2 with `--offline`. |
+| `node tools/stale-pages.js pairs [--top <n>] [--page <start>] [--json]` | Lists pairs of pages that share a subject, closest first, for a reading pass that looks for contradictions. |
+| `node tools/stale-pages.js quotes <file.jsonl>` | Strikes out a reading pass's findings whose quotes are not in their files word for word. |
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
+| `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
+| `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
+| `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, anneal-mutants and others) on this PC in the usual line, and beside it on GitHub where that is possible, to compare the two. |
+| `node tools/jobs.js status` | Shows the line on this PC, GitHub's runs, how many compared pairs agree for each job, and whose result counts. |
 
 ## Old names
 

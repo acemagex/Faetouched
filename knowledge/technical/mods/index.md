@@ -3,12 +3,12 @@ title: Curated Third-Party Mods
 summary: Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 kind: router
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Curated Third-Party Mods
 
-Dedicated notes exist only for pillar mods, customized configs, pack overrides, and active compatibility diagnostics (**51 mods**). Every installed and disabled mod in the pack is indexed in the auto-generated [Mod Catalog](../../generated/mod-catalog.md).
+Dedicated notes exist only for pillar mods, customized configs, pack overrides, and active compatibility diagnostics. Every installed and disabled mod in the pack is indexed in the auto-generated [Mod Catalog](../../generated/mod-catalog.md).
 
 | Group | Mods | Scope |
 |---|---|---|
