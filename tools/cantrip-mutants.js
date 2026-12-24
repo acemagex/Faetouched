@@ -637,8 +637,8 @@ const MUTANTS = [
     from: 'cuts.stream().filter(s -> parts.designed(s, glyph)).map(',
     to: 'cuts.stream().filter(s -> parts.designed(s, glyph) && known.contains(s)).map(', expect: 'CodexTest' },
   { name: 'S a pair\'s status is named by its piece', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/PairWords.java',
-    from: 'if (c.settings().has("status"))',
-    to: 'if (false)', expect: 'FormsTest' },
+    from: 'statuses.add(s.status());',
+    to: 'pieces.add(c.piece());', expect: 'FormsTest' },
 ];
 
 function args() {
