@@ -45,7 +45,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 ## What it does not do yet
 
 - **A staff left in the tracing table is anyone's.** A line begun and left keeps the staff in the table. The next player can finish the line and is given the staff, or breaks the table and picks it up.
-- **The wood is plain before Stint `0.19.0`.** The sequence reads the log by the name `placed`, which older versions do not know: Cantrip then makes a plain staff and says so once in the server's log.
+- **The wood is plain before Stint `0.19.0`.** The sequence reads the log by the name `placed_from`, which older versions do not know: Cantrip then makes a plain staff and says so once in the server's log.
 - **One shape, one glyph, one cut.** Choosing is the staff workshop's work. `stave_2` has a pattern and no way to be picked.
 - **No recharge site.** The tag `cantrip:recharge_sites` is empty. Attuning at the workstation fills a staff.
 
