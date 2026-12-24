@@ -240,6 +240,15 @@ The forge hearth and the smith's anvil, with one test blade.
 | `/anneal look` | What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning. | op 2 |
 | `/annealc look` | The same line as `/anneal look`, worked out by your own game: the two should agree. | client, anyone |
 
+## Pollard: felling by the lean
+
+Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/pollard tree [<x> <y> <z>]` | The tree there: its species, foot, thickness, straight height, and how far and which way it leans. | op 2 |
+| `/pollard fell lean\|away\|north\|east\|south\|west [<x> <y> <z>]` | Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks. Example: `/pollard fell lean` | op 2 |
+
 ## Check how creatures stand
 
 Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).
@@ -309,6 +318,7 @@ The author never types these; the test scripts do.
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
+| `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
@@ -326,6 +336,7 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
+| `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
 | `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, anneal-mutants and others) on this PC in the usual line, and beside it on GitHub where that is possible, to compare the two. |
 | `node tools/jobs.js status` | Shows the line on this PC, GitHub's runs, how many compared pairs agree for each job, and whose result counts. |

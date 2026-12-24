@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 332,
-  "total_kb": 2105,
+  "total_kb": 2110.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1289,8 +1289,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 8038,
-      "kb": 7.8,
+      "bytes": 8086,
+      "kb": 7.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1760,7 +1760,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6099,
+      "bytes": 6109,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1876,8 +1876,8 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 39152,
-      "kb": 38.2,
+      "bytes": 39313,
+      "kb": 38.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2169,8 +2169,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4425,
-      "kb": 4.3,
+      "bytes": 4606,
+      "kb": 4.5,
       "depth": 1,
       "covers": [
         "visualizer/src/garden-editor/**"
@@ -2193,8 +2193,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11732,
-      "kb": 11.5,
+      "bytes": 12037,
+      "kb": 11.8,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2242,8 +2242,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4562,
-      "kb": 4.5,
+      "bytes": 4802,
+      "kb": 4.7,
       "depth": 1,
       "covers": [
         "visualizer/README.md",
@@ -2454,8 +2454,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 14119,
-      "kb": 13.8,
+      "bytes": 15283,
+      "kb": 14.9,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2738,8 +2738,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7223,
-      "kb": 7.1,
+      "bytes": 7579,
+      "kb": 7.4,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2799,8 +2799,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10940,
-      "kb": 10.7,
+      "bytes": 11423,
+      "kb": 11.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2847,8 +2847,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3182,
-      "kb": 3.1,
+      "bytes": 3904,
+      "kb": 3.8,
       "depth": 1,
       "covers": [
         "visualizer/**"
@@ -2938,9 +2938,9 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7776,
-      "kb": 7.6,
+      "updated": "2026-12-24",
+      "bytes": 8497,
+      "kb": 8.3,
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -3294,16 +3294,18 @@
       "summary": "Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 3593,
-      "kb": 3.5,
+      "updated": "2026-12-24",
+      "bytes": 4573,
+      "kb": 4.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
         "minecraft/kubejs/assets/oilcanister/**",
         "minecraft/kubejs/assets/regions_unexplored/**",
         "minecraft/kubejs/assets/bits_n_bobs/**",
-        "minecraft/kubejs/assets/struts/**"
+        "minecraft/kubejs/assets/struts/**",
+        "tools/missing-assets.js",
+        "tools/missing-assets.json"
       ],
       "depends_on": [],
       "relates_to": [
@@ -5658,9 +5660,9 @@
       "summary": "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2624,
-      "kb": 2.6,
+      "updated": "2026-12-24",
+      "bytes": 3646,
+      "kb": 3.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -7406,8 +7408,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5907,
-      "kb": 5.8,
+      "bytes": 5497,
+      "kb": 5.4,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
