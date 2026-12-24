@@ -126,9 +126,12 @@ public final class KnackRows {
     private static String menuOpen(final MinecraftServer server) {
         final ServerLevel level = server.overworld();
         final FakePlayer p = player(server, new ItemStack(Items.DIAMOND_PICKAXE));
+        final BlockPos far = BLOCK.south(40);
         final BlockState was = level.getBlockState(BLOCK);
+        final BlockState farWas = level.getBlockState(far);
         final long time = level.getGameTime();
         level.setBlock(BLOCK, Blocks.OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(far, Blocks.OBSIDIAN.defaultBlockState(), 3);
         try {
             // the control: held on the block, a client swings every tick
             act(p, Action.START_DESTROY_BLOCK);
@@ -150,14 +153,15 @@ public final class KnackRows {
             // a gap in the connection looks the same, and ends with swings at the same block and no new START
             for (int i = 0; i < 12; i++) mine(p);
             if (step(p) != 1.25) return "12 more ticks of mining after the silence built " + step(p) + ", not 1.25";
-            // a block out of reach, which the server refuses
+            // the same block out of reach, which the server refuses
             act(p, Action.ABORT_DESTROY_BLOCK);
             for (int i = 0; i < 40; i++) tick(p);
-            act(p, Action.START_DESTROY_BLOCK, BLOCK.south(40));
+            act(p, Action.START_DESTROY_BLOCK, far);
             for (int i = 0; i < 30; i++) mine(p);
             return step(p) == 1 ? null : "swings after a START 40 blocks off built " + step(p);
         } finally {
             level.setBlock(BLOCK, was, 3);
+            level.setBlock(far, farWas, 3);
             time(server, time);
             forget(p);
         }

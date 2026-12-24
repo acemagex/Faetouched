@@ -33,6 +33,6 @@ Run with `./suite/gradlew -p suite :knack:test` or `node tools/suite.js check`. 
 
 ## 3. Bare Server & Test Switch
 
-- `suite/knack/testing/world.json` holds Knack's own server rows, played on a bare server under the switch (`/knack test row <name>`): `menu-open` (a stand-in sends the packets a real client sends; a screen opens and the ramp stops building), `tags-reload` (a stack seen between a reload's files and its tags is asked again) and `idle-cost` (a player who holds no knack is passed over; it logs what a tick costs each kind of hand). `node tools/suite.js world-faults --mod knack` plants each row's fault.
+- `suite/knack/testing/world.json` holds Knack's own server rows, played on a bare server under the switch (`/knack test row <name>`): `menu-open` (a stand-in sends the packets a real client sends; a screen opens and the ramp stops building, and a block out of reach builds nothing), `tags-reload` (a stack seen between a reload's files and its tags is asked again) and `idle-cost` (a player who holds no knack is passed over; it logs what a tick costs each kind of hand). `node tools/suite.js world-faults --mod knack` plants each row's faults.
 - `node tools/suite.js server --bare` boots NeoForge with Heddle and Knack alone (no KubeJS), confirming zero client-class leaks and clean startup.
 - Passing `-Dknack.test=true` enables Knack's test data and commands for headless integration runs; without the switch Knack registers no default knacks or tool types.
