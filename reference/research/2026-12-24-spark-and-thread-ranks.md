@@ -6,9 +6,9 @@ What the pack gains without spark's background profiler, and with other ranks (p
 
 1. **spark's background profiler freezes the game when the computer is completely full.** Beside 16 busy threads the game stood still in stops for 99% of the time with it. Without it there were about 40 pictures a second.
 2. **On a computer that is not full it costs the picture nothing that can be measured,** but it costs the world: beside 8 and 12 busy threads the average tick took 1.5 and 3 times as long with it.
-3. **spark's stops and Flywheel's low helper threads seem to make the many late pictures together.** Each alone made few. That comes from separate flights and is not proved yet.
+3. **spark's stops and Flywheel's low helper threads make the many late pictures together.** With both, 218 late pictures in 40 seconds. Without the one, 2. Without the other, 4. Without both, none. Proved in one flight.
 4. **C2ME's low rank for its land workers is right for this pack.** Raised, they made land faster and the picture worse.
-5. **ModernFix's low rank for the server thread makes the average tick twice as long on a busy computer.** What raising it does to the picture is open.
+5. **ModernFix's low rank for the server thread makes the average tick two to five times as long on a busy computer.** Two flights in opposite order agree. Taking it out made the picture no worse.
 
 ## spark's profiler on and off
 
@@ -37,41 +37,48 @@ The ticks are without the waits for unfinished land (see below).
 
 ## Do the hitches need both?
 
-Late pictures a minute beside 8 busy threads:
+Yes. One flight (`scenes/cross.txt`) had all four cases in turn, in changing order: four times 10 seconds each beside 8 busy threads, twice 12 seconds each without them.
 
-| | Flywheel's helpers low, as today | Raised |
-|---|---|---|
-| spark's profiler on, as today | 245 and 293 | 0, 0.6 and 1.6 |
-| Off | 4.7 | 0 and 7.8 |
+| spark's profiler | Flywheel's helpers | Late beside 8 busy threads (40 s) | Longest | Late on a quiet computer (24 s) | Longest |
+|---|---|---|---|---|---|
+| on | low | 218 | 643 ms | 13 | 444 ms |
+| on | raised | 4 | 91 ms | 0 | |
+| off | low | 2 | 93 ms | 1 | 77 ms |
+| off | raised | 0 | | 0 | |
 
-Only the corner "as today" is bad. A probable reason: spark halts every thread 100 times a second. Afterwards the threads with a low rank start again last, now and then while one of them holds the lock the drawing thread needs.
+All four blocks of the first case were bad (62, 61, 45 and 50 late pictures), and no other block had more than 3. A probable reason: spark halts every thread 100 times a second. Afterwards the threads with a low rank start again last, now and then while one of them holds the lock the drawing thread needs.
 
-**Likely, not proved.** The four corners come from four flights. One flight with all four in turn is written (`scenes/cross.txt`) and waits for the computer.
+**Of the three late pictures left with spark off, none waited for Flywheel:** JourneyMap wrote a map region (93 ms), Immersive Portals asked for the free memory (77 ms), and one was a short wait of unknown cause (53 ms).
+
+**Beside 16 busy threads** raised helpers don't help: with spark on, the game drew 4 pictures in 23 seconds. Of the blocks meant to be without spark only one was: the others still held stops asked for before, because the game stood too still to take the command. That one drew 381 pictures in 10 seconds, with one stop of 3.7 seconds.
 
 ## Other ranks for the game's threads
 
-One flight, two rounds, spark's profiler off. "Low" is what the pack does today: ModernFix lowers the server thread and Minecraft's workers, C2ME its own workers, Flywheel its helpers.
+Two flights in opposite order, two rounds each, spark's profiler off. "Low" is what the pack does today: ModernFix lowers the server thread and Minecraft's workers, C2ME its own workers, Flywheel its helpers. Two figures in one cell are the two flights.
 
-| Beside 8 busy threads | Late pictures in 38 s | Average tick | Ticks over 50 ms | New chunks a second |
+| Beside 8 busy threads | Late pictures, 38 s each | Average tick, ms | Ticks over 50 ms | New chunks a second |
 |---|---|---|---|---|
-| Today | 3 | 15.9 ms | 45 | 23 |
-| C2ME's workers at normal rank | 3 | 19.7 ms | 53 | 30 |
-| Server thread and Minecraft's workers as without ModernFix | 1 | 7.3 ms | 1 | 24 |
-| Flywheel's helpers raised | 0 | 15.6 ms | 42 | 23 |
-| All of it | 1 | 7.4 ms | 0 | 31 |
+| Today | 3, 3 | 15.9, 12.8 | 45, 36 | 23, 16 |
+| C2ME's workers at normal rank | 3, 6 | 19.7, 25.8 | 53, 70 | 30, 29 |
+| Server thread and Minecraft's workers as without ModernFix | 1, 2 | 7.3, 4.6 | 1, 0 | 24, 19 |
+| Flywheel's helpers raised | 0, 1 | 15.6, 12.1 | 42, 35 | 23, 17 |
+| All of it | 1, 16 | 7.4, 6.8 | 0, 0 | 31, 27 |
 
-| Beside 12 busy threads | Late pictures in 38 s | Average tick | Ticks over 50 ms | New chunks a second |
+| Beside 12 busy threads | Late pictures, 38 s each | Average tick, ms | Ticks over 50 ms | New chunks a second |
 |---|---|---|---|---|
-| Today | 4 | 16.2 ms | 21 | 10 |
-| C2ME's workers at normal rank | 13 | 33.1 ms | 75 | 23 |
-| Server thread and Minecraft's workers as without ModernFix | 7 | 8.4 ms | 3 | 11 |
-| Flywheel's helpers raised | 2 | 15.6 ms | 46 | 12 |
-| All of it | 10 | 6.3 ms | 3 | 17 |
+| Today | 4, 6 | 16.2, 22.2 | 21, 81 | 10, 6 |
+| C2ME's workers at normal rank | 13, 9 | 33.1, 44.0 | 75, 64 | 23, 13 |
+| Server thread and Minecraft's workers as without ModernFix | 7, 4 | 8.4, 3.9 | 3, 1 | 11, 11 |
+| Flywheel's helpers raised | 2, 0 | 15.6, 19.7 | 46, 50 | 12, 9 |
+| All of it | 10, 12 | 6.3, 6.5 | 3, 1 | 17, 22 |
 
-On a quiet computer the states did not differ clearly (0 to 2 late pictures in 20 seconds each).
+On a quiet computer the states had 0 to 3 late pictures in 38 seconds each.
 
-- **C2ME (`threadPoolPriorityPreset`):** its low rank does what its authors meant. Leave it.
-- **ModernFix (`mixin.perf.thread_priorities`):** without its lowering the tick took half as long at both loads. The picture was better beside 8 threads and worse beside 12, by a few pictures each: too few to tell. A second flight in the opposite order is planned.
+- **C2ME (`threadPoolPriorityPreset`):** its low rank does what its authors meant. Raised, its workers made 31 late pictures where today has 16, and longer ticks. Leave it.
+- **ModernFix (`mixin.perf.thread_priorities`):** without its lowering the tick took between half and a fifth of the time, at both loads and in both flights. The picture stayed the same: 14 late pictures against 16.
+- **Flywheel's helpers:** 3 late pictures against 16. The drawing thread waited for the helpers in 6 of the 16 (58 to 229 ms), and in none of the 3. So raising them helps a little without spark too.
+- **A possible price of raised helpers:** on a quiet computer the average tick was 2.0 to 3.6 ms longer in all three flights that tell (8 to 12 ms today). The world kept its 20 ticks a second.
+- **Not flown yet:** raised helpers and ModernFix's lowering out, together, with C2ME as it is. That is the state these figures speak for.
 
 ## Waits for unfinished land
 
@@ -83,11 +90,11 @@ What is left of such waits in 39 flights comes from Zombie Awareness (up to 5.3 
 
 - **Three pictures of 1.2 to 1.9 seconds** beside 12 threads. The drawing thread was ready to go on and got no processor. Java's stops lasted 85 ms at most in them, and in two of the three the world went on ticking. Of 684 pictures over 300 ms in 39 flights, 10 were like that, and 405 lay mostly in stops of the whole game.
 - **Free memory was 2.1 to 2.9 GB,** below the limit of 3 GB this work set itself. All states of a flight had the same, so they can be compared with each other.
-- **Everything here is one flight each.** Small differences mean nothing yet.
+- **Everything here is one or two flights.** Small differences mean nothing yet.
 
 ## What follows
 
-1. **Turn spark's background profiler off.** Gain: no freeze on a full computer, faster ticks on a busy one. Price: spark can no longer show what happened before somebody asked. Effort: one line in `config/spark/config.json`. How sure: high.
-2. **Raise Flywheel's helpers for good.** The switch is in Faetouched Fixes. How sure: high.
-3. **Take ModernFix's lowering out,** if the second flight does not make the picture worse. Effort: one line. How sure: high for the tick, open for the picture.
-4. **Leave C2ME as it is.**
+1. **spark's background profiler off.** Done (pull request 262). Price: spark can no longer show what happened before somebody asked.
+2. **Flywheel's helpers raised for good.** Decided by the author and built (Faetouched Fixes 1.24.0, pull request 341). It matters most whenever a profiler runs again.
+3. **ModernFix's lowering out.** Gain: ticks of half the length or less on a busy computer. Risk: small, no more late pictures in two flights. Effort: one line, `mixin.perf.thread_priorities=false` in `config/modernfix-mixins.properties`. How sure: high for the tick, fair for the picture. It is the author's choice.
+4. **C2ME stays as it is.**

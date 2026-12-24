@@ -7,7 +7,7 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 ## In short
 
 1. **Over new land, most late frames are the drawing thread waiting for Flywheel's helper threads.** Flywheel is the part of Create that draws its machines. The helpers have a low priority. When the processors are busy, one of them gets no turn while it holds a lock the drawing thread needs.
-2. **On a full computer, spark stops the whole game a hundred times a second, and each stop can last.** Its background profiler is on in this pack. On a quiet computer that costs 1 to 2% of the time. Over new land beside other busy programs it was a quarter, and 203 of 1,512 late frames were mostly such stops. In the midday runs through the Nether it was half and more: 593 of 1,307 late frames, with single stops of up to 5.3 seconds. With it off the freezes on a full computer were gone ([spark's stops and the ranks](2026-12-24-spark-and-thread-ranks.md)).
+2. **On a full computer, spark stops the whole game a hundred times a second, and each stop can last.** Its background profiler ran in every run on this page, and is off in the pack since 2026-12-24. On a quiet computer that costs 1 to 2% of the time. Over new land beside other busy programs it was a quarter, and 203 of 1,512 late frames were mostly such stops. In the midday runs through the Nether it was half and more: 593 of 1,307 late frames, with single stops of up to 5.3 seconds. With it off the freezes on a full computer were gone, **and so were nearly all late frames of point 1: they need both** ([proof](2026-12-24-spark-and-thread-ranks.md)).
 3. **How busy the computer is decides how bad it gets.** The same flight had 8 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
 4. **The rest is smaller:** map images written on the drawing thread (JourneyMap), long server ticks that wait for chunks, and one processor KubeJS's web server keeps busy for nothing.
 
@@ -188,9 +188,9 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## Kinds of solution worth looking into
 
-- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. The trial switch is built and flown (see "Flywheel's helpers"). Which state stays is the author's choice, after comparing them by feel.
+- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. The author chose the higher priority (Faetouched Fixes 1.24.0).
 - **The computer's load:** what runs beside the game, when, and at what priority. The game fills the processors by itself over new land, so world generation (C2ME's workers) belongs here too.
-- **spark:** its background profiler off. Profiles asked for by command still work.
+- **spark:** its background profiler off. Done.
 - **ModernFix:** its lowering of the server thread off.
 - **JourneyMap:** writing map regions on its own thread, or fewer map layers.
 - **KubeJS's web server:** switched off, or waiting properly for its next visitor.
@@ -198,7 +198,6 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## Still open
 
-- Whether spark's stops and Flywheel's low helpers make the late frames only together.
 - The stalls of 28 and 58 seconds from the morning, on a quiet computer and with tight memory.
 - The second and third Nether pair, and the repeats of the restart runs.
 - The visible window, and the hitch on returning to it with and without Dynamic FPS.
