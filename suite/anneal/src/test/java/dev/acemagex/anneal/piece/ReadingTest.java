@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.junit.jupiter.api.Test;
 
-/** The words of danger after a line at the trough: one at most, and the one that can take the piece there; and how well a piece is forged. */
+/** The words of danger after a line: at the trough one at most, and the one that can take the piece there, on the anvil every one; and how well a piece is forged. */
 class ReadingTest {
 
     private static final ResourceLocation BLADE = ResourceLocation.fromNamespaceAndPath("anneal", "plain_blade");
@@ -34,7 +34,14 @@ class ReadingTest {
 
     /** The keys said after a line about a forged piece at cherry with so much burnt and so many cracks. */
     private static List<String> said(final int burnt, final int cracks) {
-        final Component line = reading(0, new Piece(800, 0, burnt, 2, false, SHAPING.blows(), cracks, Piece.UNTOLD, Quenched.NEVER)).withDanger(Component.literal("a line"));
+        return words(forged(burnt, cracks).withDanger(Component.literal("a line")));
+    }
+
+    private static Reading forged(final int burnt, final int cracks) {
+        return reading(0, new Piece(800, 0, burnt, 2, false, SHAPING.blows(), cracks, Piece.UNTOLD, Quenched.NEVER));
+    }
+
+    private static List<String> words(final Component line) {
         return line.getSiblings().stream().filter(c -> c.getContents() instanceof TranslatableContents).map(c -> ((TranslatableContents) c.getContents()).getKey()).toList();
     }
 
@@ -46,6 +53,17 @@ class ReadingTest {
         assertEquals(List.of("anneal.danger.spent.short"), said(burnt, 0));
         assertEquals(List.of("anneal.danger.cracking.short"), said(0, cracks));
         assertEquals(List.of("anneal.danger.cracking.short"), said(burnt, cracks), "at the trough a crack more is what takes it");
+    }
+
+    /** As a lump goes on as a blade: a blow can take it for its cracks and for its burning, and its smith is warned of both. */
+    @Test
+    void onTheAnvilEveryDangerIsSaid() {
+        final int burnt = SHAPING.burn().most();
+        final int cracks = SHAPING.crack().warn();
+        assertEquals(List.of(), words(forged(0, 0).withDangers(Component.literal("a line"))));
+        assertEquals(List.of("anneal.danger.spent.short"), words(forged(burnt, 0).withDangers(Component.literal("a line"))));
+        assertEquals(List.of("anneal.danger.cracking.short"), words(forged(0, cracks).withDangers(Component.literal("a line"))));
+        assertEquals(List.of("anneal.danger.spent.short", "anneal.danger.cracking.short"), words(forged(burnt, cracks).withDangers(Component.literal("a line"))));
     }
 
     /** A blade quenched and tempered without a fault but for its cracks. */

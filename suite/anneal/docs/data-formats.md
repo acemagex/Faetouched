@@ -178,7 +178,7 @@ The Purity a piece brought from the bloomery is the quantity `{ "type": "anneal:
 | `rest` | The ticks too dull after which a charge nobody works at rests | 0 to 72000; required |
 | `fuel` | How long a fuel burns here for each tick it burns in the game's furnace | 0.001 to 100; default 1 |
 
-**The bellows must be able to burn the metal.** A furnace takes an ore only if a key held down at it, for up to ten minutes, burns a layer away and forms none, in the layer that draws worst and on the least steady fuel of all (`Bloomery.suits`). In any other, nobody would have to watch the flame. So `pull`, `most`, `fade` and `stroke` together must carry the flame through the last colour in less than the charge's `forms`. Otherwise the ore stays in the hand, with the line "This furnace cannot smelt it".
+**The bellows must be able to burn the metal.** A furnace takes an ore only if a key held down at it burns every layer away and forms none, also in the layer that draws worst (`Bloomery.suits`). In any other, nobody would have to watch the flame. So `pull`, `most`, `fade` and `stroke` together must carry the flame from `steady` less `wander` to where the metal burns, and hold it there, in less than the charge's `forms`. The fuel does not count in this: on none does the flame drift lower than that needs. Otherwise the ore stays in the hand, with the line "This furnace cannot smelt it".
 
 The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bloomery.json` is the shipped one's.
 
@@ -218,6 +218,6 @@ The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bl
 | Key | Meaning | Allowed |
 |---|---|---|
 | `fuel` | The item, or with a `#` a tag of items. A file that names the item counts before one that names a tag | One file for each; not air; required |
-| `drift` | How far the bloomery's flame drifts up and down on it, at most, in degrees: the less, the easier it is to hold | 0 to 5000; required |
+| `drift` | How far the bloomery's flame drifts up and down on it, at most, in degrees: the less, the easier it is to hold. Downwards the [furnace](#a-bloomery) may allow less | 0 to 5000; required |
 
 A fuel needs no file: whatever burns in the game's furnace burns, and the flame drifts on it as the furnace's own `drift` says. The hearth asks no fuel file. How long a fuel burns is the game's own figure, times the `fuel` of the fire it lies in.

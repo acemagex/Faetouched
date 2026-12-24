@@ -142,10 +142,20 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
 
     /** A line at the trough, and after it the danger the piece is in, where there is one. The cracks come first: there a crack can take it, burning cannot. */
     public Component withDanger(final MutableComponent line) {
-        final Optional<Component> danger = crackingApart()
-                ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED)) : burnWord();
-        danger.ifPresent(word -> line.append(". ").append(word));
+        crackWord().or(this::burnWord).ifPresent(word -> line.append(". ").append(word));
         return line;
+    }
+
+    /** A line about a piece that goes on as another, on the anvil, and after it every danger it brings: there both can take it. */
+    public Component withDangers(final MutableComponent line) {
+        burnWord().ifPresent(word -> line.append(". ").append(word));
+        crackWord().ifPresent(word -> line.append(". ").append(word));
+        return line;
+    }
+
+    private Optional<Component> crackWord() {
+        return crackingApart() ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED))
+                : Optional.empty();
     }
 
     /** The danger of burning in a few words: it goes after a line about something else. */

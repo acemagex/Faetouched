@@ -58,7 +58,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 5000,
-      "description": "The most the pulls can add together. The furnace refuses an ore of which a key held down would form metal, so pull, most, fade and stroke together must carry the flame past the last colour before the metal burns, in the layer that draws worst."
+      "description": "The most the pulls can add together. The furnace refuses an ore of which a key held down would form metal, so pull, most, fade and stroke together must carry the flame past the last colour before the metal burns, and hold it there, in less time than a layer needs to form, also in the layer that draws worst."
     },
     "fade": {
       "type": "number",

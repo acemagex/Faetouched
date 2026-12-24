@@ -553,16 +553,16 @@
       "key": "anneal_bloomery.steady",
       "row": "anneal-bloom-figures",
       "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
-      "from": "Math.min(steady + wander",
-      "to": "Math.min(steady + 20 + wander"
+      "from": "draws = steady + wander",
+      "to": "draws = steady + 20 + wander"
     },
     {
       "name": "every layer draws alike",
       "key": "anneal_bloomery.wander",
       "row": "anneal-bloom-figures",
       "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
-      "from": "wander * draught + drifted, smelt",
-      "to": "wander * 0 + drifted, smelt"
+      "from": "steady + wander * draught;",
+      "to": "steady + wander * 0;"
     },
     {
       "name": "the pulls add up without end",
@@ -665,7 +665,7 @@
       "key": "anneal_charge.metal",
       "row": "anneal-bloom-files",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
-      "from": "        if (!rules.furnace().suits(rules.smelt(), defs.wildest(rules.furnace()))) return Laid.UNSUITED;\n        if (ore.size()",
+      "from": "        if (!rules.furnace().suits(rules.smelt())) return Laid.UNSUITED;\n        if (ore.size()",
       "to": "        if (ore.size()"
     },
     {
@@ -1043,6 +1043,14 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
       "from": "next.band().works() ? \"anneal.strike.goes_on\"",
       "to": "true ? \"anneal.strike.goes_on\""
+    },
+    {
+      "name": "a lump burnt to its limit goes on with a word about its cracks alone",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "next -> next.withDangers(",
+      "to": "next -> next.withDanger("
     }
   ]
 }

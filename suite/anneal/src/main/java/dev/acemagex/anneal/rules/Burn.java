@@ -16,7 +16,7 @@ public record Burn(Charge charge, double extra, int stroke, int idle, int burnt,
 
     public static final int UNTOLD = -1;
     /** Closer than this to what the fire comes to alone, the flame is there. */
-    private static final double THERE = 0.5;
+    static final double THERE = 0.5;
 
     /** What a pull of the bellows came to. */
     public enum Pull {

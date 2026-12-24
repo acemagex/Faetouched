@@ -5,6 +5,7 @@ import dev.acemagex.anneal.command.Describe;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.ChargeFile;
 import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.FuelFile;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.ChargeState;
@@ -250,18 +251,27 @@ final class BloomRows {
                     hold(p, new ItemStack(Items.CHARCOAL, 2));
                     press(s, p, furnace);
                     s.check(p.last.equals("anneal.bloomery.fuel.steady"), "good fuel laid in, the smith read " + p.last);
+                    furnace.clearContent();
+                },
+                () -> {
+                    hold(p, new ItemStack(Items.COAL_BLOCK, 2));
+                    AnnealData.tried(d -> new Definitions<>(d.metals(), d.works(), d.fires(), d.baths(), d.bloomeries(), d.charges(),
+                            Map.of(id("wild"), new FuelFile<>(new ChargeFile.Ore<>(Either.right(Items.COAL_BLOCK)), 90))), () -> press(s, p, furnace));
+                    s.check(p.last.equals("anneal.bloomery.fuel.wild"), "bad fuel laid in, the smith read " + p.last);
                     s.ok("");
                 }));
     }
 
     /**
      * What comes out of the furnace is hammered clean before it is a blade's blank. After its last blow it lies there as that blank, as hot as
-     * it is, with its cracks, its burning and its Purity, and takes the next blow as a blade; let go cold it is the blank.
+     * it is, with its cracks, its burning, its Purity and its name, and takes the next blow as a blade; let go cold it is the blank. What can
+     * take it there is said with the same blow, both the burning and the cracks.
      */
     private static void lump(final Scene s) {
         final Hearing p = s.ready(new Hearing(s.level, "anneal_hears"));
         final ItemStack last = AnnealItems.piece(new PieceState(LUMP, new Piece(1080, s.level.getGameTime(), 5, 1, false, 5, 1, Piece.UNTOLD, Quenched.NEVER)));
         last.set(AnnealItems.PURITY.get(), 80);
+        last.set(DataComponents.CUSTOM_NAME, Component.literal("Nettle"));
         s.anvil().lay(last);
         s.attack(p, s.anvilPos());
         final ItemStack lies = s.anvil().held();
@@ -269,7 +279,8 @@ final class BloomRows {
         s.check(is != null && is.work().equals(Rows.BLADE), "after its last blow it is no blade's blank: " + Scene.at(s.anvil()));
         s.check(is.piece().equals(new Piece(1060, s.level.getGameTime(), 5, 0, false, 0, 1, Piece.UNTOLD, Quenched.NEVER)), "it is not the same metal: " + is.piece());
         s.check(lies.getOrDefault(AnnealItems.PURITY.get(), -1) == 80, "its Purity is gone: " + lies);
-        s.check(p.last.equals("anneal.strike.goes_on"), "the smith read " + p.last);
+        s.check(lies.getHoverName().getString().equals("Nettle"), "its name is gone: " + lies.getHoverName().getString());
+        s.check(p.last.equals("anneal.strike.goes_on") && p.dangers.isEmpty(), "the smith read " + p.last);
         s.check(!s.visited(s.anvilPos()), "the visit of the lump outlived it");
         s.later(8, () -> {
             s.attack(p, s.anvilPos());
@@ -286,7 +297,14 @@ final class BloomRows {
                 s.later(8, () -> {
                     s.use(p, s.anvilPos(), Direction.UP);
                     s.check(p.getOffhandItem().is(AnnealItems.BLADE_BLANK.get()), "gone cold it is no blank: " + p.getOffhandItem());
-                    s.ok("");
+                    // burnt to its limit and cracked nearly to its last
+                    s.anvil().lay(AnnealItems.piece(new PieceState(LUMP, new Piece(1080, s.level.getGameTime(), 100, 1, false, 5, 3, Piece.UNTOLD, Quenched.NEVER))));
+                    s.later(8, () -> {
+                        s.attack(p, s.anvilPos());
+                        s.check(p.last.equals("anneal.strike.goes_on") && p.dangers.equals(List.of("anneal.danger.spent.short", "anneal.danger.cracking.short")),
+                                "in danger twice over, the smith read " + p.last + " and " + p.dangers);
+                        s.ok("");
+                    });
                 });
             });
         });
@@ -346,9 +364,10 @@ final class BloomRows {
         });
     }
 
-    /** A smith who keeps the last line they were told. */
+    /** A smith who keeps the last line they were told, and what it added about the piece's danger. */
     private static final class Hearing extends FakePlayer {
         private String last = "";
+        private List<String> dangers = List.of();
 
         Hearing(final ServerLevel level, final String name) {
             super(level, Scene.profile(name));
@@ -356,7 +375,9 @@ final class BloomRows {
 
         @Override
         public void displayClientMessage(final Component line, final boolean aboveTheHotbar) {
-            if (line.getContents() instanceof TranslatableContents words) last = words.getKey();
+            if (!(line.getContents() instanceof TranslatableContents words)) return;
+            last = words.getKey();
+            dangers = line.getSiblings().stream().filter(c -> c.getContents() instanceof TranslatableContents).map(c -> ((TranslatableContents) c.getContents()).getKey()).toList();
         }
     }
 
@@ -794,11 +815,13 @@ final class BloomRows {
         });
     }
 
-    /** Placed as a structure is, with what was saved in a world whose clock is far ahead: it burns from the moment it stands here. */
+    /** Placed as a structure is, with what was saved in a world whose clock is far ahead: it burns from the moment it stands here, also where an earlier Anneal saved it, which knew no drift. */
     private static void copied(final Scene s) {
         final BloomeryEntity there = bloomery(s, s.at);
         there.set(BOG, burn(Charge.of(2, SEED), 390), s.level.getGameTime() + 1_000_000);
         final CompoundTag saved = there.saveWithFullMetadata(s.level.registryAccess());
+        s.check(saved.getCompound("burn").contains("drift"), "what it burns on is not saved: " + saved);
+        saved.getCompound("burn").remove("drift");
         s.level.setBlock(s.at.east(2), s.level.getBlockState(s.at), 3);
         final BloomeryEntity here = (BloomeryEntity) s.level.getBlockEntity(s.at.east(2));
         here.loadWithComponents(saved, s.level.registryAccess());
