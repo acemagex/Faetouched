@@ -140,6 +140,31 @@ class PagesTest {
         assertEquals(List.of("beside t:b", "chance 12.5", "neighbour_becomes"), said(page(3, 3, 1, new Reaction.PutBlock("t:stone", true)).notes()), "always the same amount");
     }
 
+    /** The slot shows what a firing uses at most, and one layer sets it off all the same. */
+    @Test
+    void aLittleOfTheOtherGasIsToldToBeEnough() {
+        assertEquals(List.of("beside t:b", "chance 12.5", "other_up_to 4"), said(page(1, 1, 4, new Reaction.MakeGas("t:b", 0, 0, false, false)).notes()));
+        assertFalse(said(ReactionPage.of(beside(4, new Reaction.OfBlock("t:rock", Map.of(), false)), two(), IDS).notes()).contains("other_up_to 4"), "a block is no gas");
+    }
+
+    @Test
+    void waterThatDriesUpIsTold() {
+        assertEquals(List.of("neighbour_becomes", "water_dries"), lastTwo(new Reaction.PutFluid("minecraft:water", true)));
+        assertEquals(List.of("chance 12.5", "neighbour_becomes"), lastTwo(new Reaction.PutFluid("t:fluid", true)));
+        assertEquals(List.of("chance 12.5", "gas_becomes"), lastTwo(new Reaction.PutFluid("minecraft:water", false)), "only a neighbour dries up");
+    }
+
+    private static List<String> lastTwo(final Reaction.Result result) {
+        final List<String> all = said(page(1, 1, 1, result).notes());
+        return all.subList(all.size() - 2, all.size());
+    }
+
+    @Test
+    void aCropSaysTheLightItNeeds() {
+        final Reaction.Partner crop = new Reaction.OfBlock("t:crop", Map.of(), true);
+        assertEquals("beside growing t:crop 9", said(ReactionPage.of(beside(0, crop), two(), IDS).notes()).getFirst());
+    }
+
     @Test
     void gasThatAppearsAtTheNeighbourIsTold() {
         assertEquals(List.of("beside t:b", "chance 12.5"), said(page(1, 1, 1, new Reaction.MakeGas("t:b", 0, 0, false, false)).notes()));
@@ -195,7 +220,7 @@ class PagesTest {
         final Reaction r = new Reaction("t:r", 0, "t:a", List.of(new Reaction.OfBlock("#t:candles", Map.of("lit", "true"), false), new Reaction.OfBlock("#t:crops", Map.of(), true),
                 new Reaction.OfBlock("t:rock", Map.of(), false), new Reaction.OfFluid("#t:water", true), new Reaction.OfFluid("t:lava", false)),
                 List.of(Condition.DAY, Condition.SKY), 1, 1, 1, 0, null, new Reaction.Explosion(1, 1, true, true), true, null, 3);
-        assertEquals(List.of("beside in_state #t:candles lit: true, growing #t:crops, t:rock, source #t:water, t:lava", "when when.day, when.sky", "not_ultrawarm",
+        assertEquals(List.of("beside in_state #t:candles lit: true, growing #t:crops 9, t:rock, source #t:water, t:lava", "when when.day, when.sky", "not_ultrawarm",
                 "explodes", "fire", "bleaches 3"), said(ReactionPage.of(r, d, IDS).notes()));
         final Reaction quiet = new Reaction("t:q", 0, "t:a", List.of(), List.of(Condition.ALWAYS), 1, 1, 1, 0, null, new Reaction.Explosion(1, 1, false, false), false, null, 0);
         assertEquals(List.of("flashes"), said(ReactionPage.of(quiet, d, IDS).notes()));

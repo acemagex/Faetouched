@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Result made, int madeMb, List<Component> notes) {
 
     private static final String AIR = "minecraft:air";
+    private static final String WATER = "minecraft:water";
     private static final int PERCENT = 100;
 
     public ReactionPage {
@@ -81,6 +82,9 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
         }
         if (r.consumeOther() == 0 && r.with().stream().anyMatch(Reaction.OfGas.class::isInstance)) {
             out.add(line("other_stays"));
+        } else if (r.consumeOther() > 1 && r.with().stream().anyMatch(Reaction.OfGas.class::isInstance)) {
+            // A rule asks only that the other gas is there, and takes what it finds.
+            out.add(line("other_up_to", r.consumeOther()));
         }
         switch (r.result()) {
             case null -> {
@@ -97,7 +101,12 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
             case final Reaction.MakeGas g -> {
             }
             case final Reaction.PutBlock b -> out.add(line(!b.atPartner() ? "gas_becomes" : b.block().equals(AIR) ? "neighbour_goes" : "neighbour_becomes"));
-            case final Reaction.PutFluid f -> out.add(line(f.atPartner() ? "neighbour_becomes" : "gas_becomes"));
+            case final Reaction.PutFluid f -> {
+                out.add(line(f.atPartner() ? "neighbour_becomes" : "gas_becomes"));
+                if (f.atPartner() && f.fluid().equals(WATER) && !r.skipUltrawarm()) {
+                    out.add(line("water_dries"));
+                }
+            }
             case final Reaction.SetState s -> out.add(line("neighbour_state", state(s.state())));
             case final Reaction.Tick t -> out.add(line("neighbour_grows"));
         }
@@ -124,7 +133,7 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
                 yield r.with().stream().allMatch(Reaction.OfGas.class::isInstance) ? gas : line("of_gas", gas, otherMb(r));
             }
             case final Reaction.OfFluid f -> f.source() ? line("source", names.fluid(f.ref())) : names.fluid(f.ref());
-            case final Reaction.OfBlock b when b.growing() -> line("growing", names.block(b.ref()));
+            case final Reaction.OfBlock b when b.growing() -> line("growing", names.block(b.ref()), Reaction.LIGHT_TO_GROW);
             case final Reaction.OfBlock b -> b.state().isEmpty() ? names.block(b.ref()) : line("in_state", names.block(b.ref()), state(b.state()));
         };
     }

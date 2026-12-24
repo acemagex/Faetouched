@@ -3,7 +3,7 @@ title: "Effluvia Engine"
 summary: "How gas moves and reacts: the queue, the order of one update, reactions and explosions, waking, settling, and the recorded runs the engine is held to."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/engine/**
   - suite/effluvia/src/test/java/dev/acemagex/effluvia/engine/**
@@ -61,7 +61,11 @@ All worlds share 64 updates and 192 pressure visits a tick. Worlds take turns at
 
 ## Closed Cells
 
-A move writes its target before its source, and each write may tell the blocks beside it. If one of them then took gas from the source, that gas would be there twice, and what it put in there would be lost. So an update **claims** the cells it has read and has yet to write: `add` and `take` find them closed until the last write. All other cells are open, the new cloud among them. A change that has an update write one more cell after another must claim it too (`GasLevel.claim`), or read it again.
+A move writes its target before its source, and each write may tell the blocks beside it. If one of them then took gas from the source, that gas would be there twice, and what it put in there would be lost. So an update **claims** the cells it has read and has yet to write: `add` and `take` find them closed until then. All other cells are open, the new cloud among them. A change that has an update write one more cell after another must claim it too (`GasLevel.claim`), or read it again.
+
+A reaction whose product goes to the partner needs room for all of it, so the cells it counted on, the emptied one among them, stay closed until the product is placed.
+
+**Two gaps are left,** both only where another mod's block acts on gas while it is told of a change. One that is told of the product itself can fill the cells the rest of it was to go into, and that rest is lost. And if one block takes just what was put into a cell and the next one throws, the cell looks as if the write was refused, so the source keeps its gas as well.
 
 ## Waking
 
@@ -81,6 +85,7 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - What a blocked pipe end has saved up stops at the largest `int`.
 - Gas in a chunk that stops ticking keeps its place in the queue. The script drops it, and a random tick finds it again.
 - A chunk that is still being made, or has such a chunk beside it, is blocked. The script waits for it ([Architecture](architecture.md)).
+- After half of a cell's gas has drifted sideways, the engine reads the cell ahead again, since a block told of the drift may have changed it. The script goes by what it read before.
 - Another mod can hear and cancel a vibration through NeoForge's `VanillaGameEvent`. The script goes past that event.
 - A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 

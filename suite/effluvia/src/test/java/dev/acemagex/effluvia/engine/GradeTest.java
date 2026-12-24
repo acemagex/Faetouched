@@ -26,6 +26,8 @@ class GradeTest {
     /** How many writes go well until one is refused; -1 for no end. */
     private int writes = -1;
     private boolean puts = true;
+    /** What a block beside the next write does when it is told of it. */
+    private Runnable told;
 
     private static double value(final Object grade) {
         return grade == null ? 0 : (Double) grade;
@@ -117,6 +119,18 @@ class GradeTest {
         assertTrue(!level.swap(Pos.of(1, 1, 1), cells.get(Pos.of(1, 1, 1)), Pos.of(1, 2, 1), cells.get(Pos.of(1, 2, 1))));
         assertEquals(90.0, level.gradeAt(1, 1, 1));
         assertEquals(10.0, level.gradeAt(1, 2, 1));
+    }
+
+    /** The one told of new gas finds it graded, and takes the grade along with the last of it. */
+    @Test
+    void gasIsGradedWhenItsNeighboursAreTold() {
+        final GasLevel level = level();
+        told = () -> {
+            assertEquals(90.0, level.gradeAt(1, 1, 1));
+            assertEquals(4, level.take(1, 1, 1, 4, 0));
+        };
+        level.add(1, 1, 1, 0, 4, 90.0, 0);
+        assertNull(level.gradeAt(1, 1, 1), "a grade was left without its gas");
     }
 
     @Test
@@ -271,6 +285,11 @@ class GradeTest {
             }
             writes = Math.max(-1, writes - 1);
             cells.put(Pos.of(x, y, z), cell);
+            if (told != null) {
+                final Runnable once = told;
+                told = null;
+                once.run();
+            }
             return true;
         }
 

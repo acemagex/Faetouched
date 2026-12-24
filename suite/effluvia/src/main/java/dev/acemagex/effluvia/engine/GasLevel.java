@@ -504,29 +504,28 @@ public final class GasLevel {
         return Pos.y(pos) >= ceilings[gas];
     }
 
-    /** Leaves {@code layers} of a gas, or air for none, in a cell that held {@code had}. */
+    /** Leaves {@code layers} of a gas, or air for none, in a cell that held {@code had}. Gas of the same kind keeps its grade. */
     boolean write(final long pos, final int gas, final int layers, final int had) {
+        return write(pos, gas, layers, had, layers == 0 || CellAccess.gasOf(had) != gas ? null : gradeOf(pos));
+    }
+
+    /** The same with a grade for what is there then. The grade comes first, since a block told of the write may take the gas at once. */
+    boolean write(final long pos, final int gas, final int layers, final int had, final Object grade) {
         stillSince.remove(pos);
-        if (!set(pos, layers == 0 ? AIR : CellAccess.gas(gas, layers), had)) {
-            return false;
+        final Object before = gradeOf(pos);
+        grade(pos, grade);
+        if (set(pos, layers == 0 ? AIR : CellAccess.gas(gas, layers), had)) {
+            return true;
         }
-        if (layers == 0 || CellAccess.gasOf(had) != gas) {
-            grade(pos, null);
-        }
-        return true;
+        grade(pos, before);
+        return false;
     }
 
     /** Puts {@code n} more layers of a gas and of one grade into a cell that held {@code had}: air, or the same gas. */
     boolean join(final long pos, final int gas, final int n, final Object grade, final int had) {
         final int layers = CellAccess.layersOf(had);
         final Object there = layers == 0 ? null : gradeOf(pos);
-        if (!write(pos, gas, layers + n, had)) {
-            return false;
-        }
-        if (there != null || grade != null) {
-            grade(pos, layers == 0 ? grade : grading.merge(there, layers, grade, n));
-        }
-        return true;
+        return write(pos, gas, layers + n, had, layers == 0 || there == null && grade == null ? grade : grading.merge(there, layers, grade, n));
     }
 
     /** Trades what two cells hold. If the second write fails the first is taken back. */

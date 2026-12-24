@@ -191,9 +191,8 @@ final class Reactions {
             }
             ignitions++;
         }
+        level.letGo();
         final Reaction def = r.def();
-        // The reacting cell is written first, its partner later.
-        level.claim(s.partner);
         final int had = CellAccess.gas(r.gas(), s.layers);
         final int taken = r.taken(s.layers);
         final int left = s.layers - taken;
@@ -207,37 +206,39 @@ final class Reactions {
                 return Outcome.NOTHING;
             }
             if (!hasRoomAtPartner(level, r, s)) {
-                if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had)) {
+                if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had, own)) {
                     return Outcome.NOTHING;
                 }
-                level.grade(s.cell, own);
                 level.wakeWide(s.cell, due);
                 vibrate(level, r, s.cell);
                 return Outcome.FIRED;
             }
         }
         final boolean changesPartner = def.result() != null && def.result().changesBlock() && s.partnerCell == A_BLOCK && !isAtSelf(def.result());
+        claim(level, r, s, atPartner, changesPartner);
         if (def.result() != null && def.result().changesBlock()) {
             if (!(changesPartner ? changePartner(level, r, s, left, had) : replace(level, def.result(), s, left))) {
                 return Outcome.NOTHING;
             }
         } else if (!atPartner && left == 0 && made > 0) {
             final int inCell = Math.min(MAX_LAYERS, made);
-            if (!level.write(s.cell, r.product(), inCell, had)) {
+            if (!level.write(s.cell, r.product(), inCell, had, grade)) {
                 return Outcome.NOTHING;
             }
-            level.grade(s.cell, grade);
             made -= inCell;
         } else if (!level.write(s.cell, r.gas(), left, had)) {
             return Outcome.NOTHING;
         }
 
         boolean partnerChanged = changesPartner || atPartner;
-        level.letGo();
+        if (!atPartner) {
+            level.letGo();
+        }
         if (s.partnerCell >= 0 && def.consumeOther() > 0) {
             final int layers = CellAccess.layersOf(s.partnerCell);
             partnerChanged |= level.write(s.partner, CellAccess.gasOf(s.partnerCell), Math.max(0, layers - def.consumeOther()), s.partnerCell);
         }
+        level.letGo();
         if (made > 0) {
             // What finds no room beside the reacting cell is lost.
             level.add(atPartner ? s.partner : s.cell, r.product(), made, grade, now);
@@ -259,6 +260,18 @@ final class Reactions {
         }
         final Object other = level.gradeOf(s.partner);
         return own == null && other == null ? null : level.grading.merge(own, taken, other, Math.min(def.consumeOther(), CellAccess.layersOf(s.partnerCell)));
+    }
+
+    /** The reacting cell is written first. Closed meanwhile is what may be written after it, and all the room a product at the partner counts on. */
+    private static void claim(final GasLevel level, final Rule r, final Site s, final boolean atPartner, final boolean changesPartner) {
+        if (atPartner) {
+            level.cellsToFill(s.partner, r.product()).forEach(level::claim);
+        } else if (s.partnerCell >= 0) {
+            level.claim(s.partner);
+        }
+        if (changesPartner) {
+            level.claim(s.cell);
+        }
     }
 
     private static boolean isAtSelf(final Reaction.Result result) {
@@ -291,8 +304,8 @@ final class Reactions {
         if (level.around.put(x, y, z, result)) {
             return true;
         }
-        if (left < s.layers && level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left))) {
-            level.grade(s.cell, grade);
+        if (left < s.layers) {
+            level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left), grade);
         }
         return false;
     }
