@@ -11,20 +11,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.FutureTask;
 
 import com.faboslav.structurify.common.world.level.chunk.ChunkGeneratorHeightCache;
+import net.faetouched.fixes.mixin.structurify.HeightCacheMixin;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * {@link WeakHeightCache} beside Structurify's own cache, from its jar. No game runs here: a chunk is stood in for by a
@@ -56,7 +65,8 @@ class WeakHeightCacheTest {
 
     @Test
     void everyAnswerIsTheOneStructurifysOwnCacheGives() throws Exception {
-        // Past the size, so that what is forgotten and when is compared too. The chunks stay alive here.
+        // Past the size, so that what is forgotten and when is compared too. Now and then chunks are finished and new ones
+        // take their places: Structurify's cache still holds the old ones, ours holds entries that match nothing.
         onItsOwnThread(() -> {
             final Random random = new Random(98);
             final List<Chunk> chunks = new ArrayList<>();
@@ -67,6 +77,12 @@ class WeakHeightCacheTest {
             int found = 0;
             int notFound = 0;
             for (int n = 0; n < 400_000; n++) {
+                if (n % 20_000 == 19_999) {
+                    for (int i = 0; i < 10; i++) {
+                        chunks.set(random.nextInt(60), new Chunk());
+                    }
+                    System.gc();
+                }
                 // Mostly the chunks of the moment, sometimes any: as neighbours' structures ask again later.
                 final int at = random.nextInt(10) == 0 ? random.nextInt(60) : (n / 8_000 + random.nextInt(3)) % 60;
                 final Chunk chunk = chunks.get(at);
@@ -108,6 +124,29 @@ class WeakHeightCacheTest {
         assertNull(cache.get(generator, 3, 5, SURFACE, new Chunk(), state));
         assertNull(cache.get(generator, 3, 5, SURFACE, chunk, new Object()));
         assertNull(cache.get(null, 3, 5, SURFACE, null, null), "nothing is not a chunk that is gone");
+    }
+
+    @Test
+    void twoObjectsWithTheSameHashAreToldApart() {
+        // Identity hashes repeat now and then; about 60,000 objects are enough to meet two alike.
+        final Map<Integer, Object> seen = new HashMap<>();
+        Object one = null;
+        Object other = null;
+        for (int i = 0; i < 5_000_000 && one == null; i++) {
+            other = new Object();
+            one = seen.put(System.identityHashCode(other), other);
+        }
+        assertNotNull(one, "no two objects with the same hash");
+        final WeakHeightCache cache = new WeakHeightCache(100);
+        cache.put(one, 1, 1, SURFACE, null, null, 61);
+        cache.put(null, 1, 1, SURFACE, one, null, 62);
+        cache.put(null, 1, 1, SURFACE, null, one, 63);
+        assertNull(cache.get(other, 1, 1, SURFACE, null, null));
+        assertNull(cache.get(null, 1, 1, SURFACE, other, null));
+        assertNull(cache.get(null, 1, 1, SURFACE, null, other));
+        assertEquals(61, cache.get(one, 1, 1, SURFACE, null, null));
+        assertEquals(62, cache.get(null, 1, 1, SURFACE, one, null));
+        assertEquals(63, cache.get(null, 1, 1, SURFACE, null, one));
     }
 
     @Test
@@ -174,7 +213,45 @@ class WeakHeightCacheTest {
     // ---- The places the mixin names ----
 
     @Test
-    void everyUseGoesThroughTheTwoMethodsTheMixinNames() throws IOException {
+    void theMixinsHandlersAnswerFromOurCacheAndStopStructurifys() throws Exception {
+        onItsOwnThread(() -> {
+            final Chunk chunk = new Chunk();
+            final CallbackInfoReturnable<Integer> before = new CallbackInfoReturnable<>("get", true);
+            getHandler().invoke(null, null, 7, 9, SURFACE, chunk, null, before);
+            assertTrue(before.isCancelled(), "an answer that isn't there is an answer too");
+            assertNull(before.getReturnValue());
+            final CallbackInfo stored = new CallbackInfo("put", true);
+            putHandler().invoke(null, null, 7, 9, SURFACE, chunk, null, 81, stored);
+            assertTrue(stored.isCancelled());
+            final CallbackInfoReturnable<Integer> after = new CallbackInfoReturnable<>("get", true);
+            getHandler().invoke(null, null, 7, 9, SURFACE, chunk, null, after);
+            assertTrue(after.isCancelled());
+            assertEquals(81, after.getReturnValue());
+            assertEquals(81, WeakHeightCache.ofThisThread().get(null, 7, 9, SURFACE, chunk, null));
+            return null;
+        });
+    }
+
+    private static Method getHandler() throws NoSuchMethodException {
+        return handler("faetouched_fixes$getWeakly", ChunkGenerator.class, int.class, int.class, Heightmap.Types.class,
+                LevelHeightAccessor.class, RandomState.class, CallbackInfoReturnable.class);
+    }
+
+    private static Method putHandler() throws NoSuchMethodException {
+        return handler("faetouched_fixes$putWeakly", ChunkGenerator.class, int.class, int.class, Heightmap.Types.class,
+                LevelHeightAccessor.class, RandomState.class, int.class, CallbackInfo.class);
+    }
+
+    private static Method handler(final String name, final Class<?>... takes) throws NoSuchMethodException {
+        final Method handler = HeightCacheMixin.class.getDeclaredMethod(name, takes);
+        handler.setAccessible(true);
+        return handler;
+    }
+
+    @Test
+    void everyUseGoesThroughTheTwoMethodsTheMixinNames() throws IOException, NoSuchMethodException {
+        assertEquals(List.of("get"), List.of(getHandler().getAnnotation(Inject.class).method()));
+        assertEquals(List.of("put"), List.of(putHandler().getAnnotation(Inject.class).method()));
         final String owner = "com/faboslav/structurify/common/world/level/chunk/ChunkGeneratorHeightCache";
         final ClassNode theirs = new ClassNode();
         try (InputStream in = ChunkGeneratorHeightCache.class.getClassLoader().getResourceAsStream(owner + ".class")) {
