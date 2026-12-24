@@ -124,6 +124,17 @@ function decode(buf) {
   return buf.subarray(0, 8192).includes(0) ? null : buf.toString('utf8');
 }
 
+// Whether some line of a text could hold a secret: false only if secretsIn finds nothing in any of them. Asking the whole
+// text once is much quicker than asking each line. A line's end is a space to the labelled rule and no part of the others.
+function mayHoldSecret(text) {
+  for (const m of text.matchAll(LABELLED_SECRET_RE)) if (m[2].length >= LABELLED_MIN) return true;
+  if (TOKEN_FORMATS.some((format) => text.search(format) >= 0)) return true;
+  for (const [s] of text.matchAll(RANDOM_RE)) if (looksRandom(s)) return true;
+  return false;
+}
+
+const looksRandom = (s) => /[A-Z]/.test(s) && /[a-z]/.test(s) && /\d/.test(s) && !s.includes('/') && shannonEntropy(s) > RANDOM_BITS;
+
 // What looks like a secret in one line: [{ kind, value }].
 function secretsIn(line) {
   const found = [];
@@ -131,46 +142,69 @@ function secretsIn(line) {
   if (lm && !NO_SECRET_RE.test(lm[2])) found.push({ kind: `labelled ${lm[1]} value`, value: lm[2] });
   for (const format of TOKEN_FORMATS) for (const m of line.matchAll(format)) found.push({ kind: 'known token format', value: m[0] });
   for (const [s] of line.matchAll(RANDOM_RE)) {
-    if (/[A-Z]/.test(s) && /[a-z]/.test(s) && /\d/.test(s) && !s.includes('/') && shannonEntropy(s) > RANDOM_BITS) found.push({ kind: 'random-looking string', value: s });
+    if (looksRandom(s)) found.push({ kind: 'random-looking string', value: s });
   }
   return found;
 }
 
-function scanSecrets(root, files, staged) {
-  const { ignorePaths, ignoreMatches } = loadSecretIgnore(root);
-  const hits = [];
-
-  for (const rel of files) {
-    if (ignorePaths.some((re) => re.test(rel))) continue;
-    let buf;
-    try {
-      if (staged) {
-        buf = execFileSync('git', ['-C', root, 'show', `:${rel}`], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
-      } else {
-        const abs = path.join(root, rel);
-        if (!fs.existsSync(abs)) continue; // tracked, but deleted here
-        buf = fs.readFileSync(abs);
-      }
-    } catch {
-      hits.push(`${rel}: could not be read`); // fails closed, as the script does
-      continue;
-    }
-    if (buf.length > 10 * 1024 * 1024) {
-      hits.push(`${rel}: over 10 MB; add path:${rel} to .secret-scan-ignore if intended`);
-      continue;
-    }
-    const text = decode(buf);
-    if (text === null) continue;
-    text.split(/\r?\n/).forEach((line, i) => {
-      for (const { kind, value } of secretsIn(line)) {
-        if (!ignoreMatches.some((im) => im.test(value))) hits.push(`${rel}:${i + 1}: ${kind} (${mask(value)})`);
-      }
-    });
-  }
-  return hits;
+// The secrets in one file: its bytes, or the error met when reading it.
+function secretsInFile(rel, buf, { ignorePaths, ignoreMatches }) {
+  if (ignorePaths.some((re) => re.test(rel))) return [];
+  if (!Buffer.isBuffer(buf)) return buf.code === 'ENOENT' ? [] : [`${rel}: could not be read`]; // tracked, but deleted here; else it fails closed, as the script does
+  if (buf.length > 10 * 1024 * 1024) return [`${rel}: over 10 MB; add path:${rel} to .secret-scan-ignore if intended`];
+  const text = decode(buf);
+  if (text === null || !mayHoldSecret(text)) return [];
+  return text.split(/\r?\n/).flatMap((line, i) => secretsIn(line)
+    .filter(({ value }) => !ignoreMatches.some((im) => im.test(value)))
+    .map(({ kind, value }) => `${rel}:${i + 1}: ${kind} (${mask(value)})`));
 }
 
-function checkHygiene(root, opts = {}) {
+function read(root, rel, staged) {
+  try {
+    if (staged) return execFileSync('git', ['-C', root, 'show', `:${rel}`], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+    return fs.readFileSync(path.join(root, rel));
+  } catch (e) {
+    return e;
+  }
+}
+
+function scanSecrets(root, files, staged) {
+  const ignore = loadSecretIgnore(root);
+  return files.flatMap((rel) => secretsInFile(rel, read(root, rel, staged), ignore));
+}
+
+// This computer's own paths in one contributor-facing file.
+function ownPathsIn(rel, buf) {
+  if (!PORTABLE_PREFIXES.some((p) => (p.endsWith('/') ? rel.startsWith(p) : rel === p))) return [];
+  // Historical api-sketch files inside suite/*/docs are archived in Wave 1; skip if already moved.
+  if (/\/docs\/api-sketch/.test(rel)) return [];
+  if (!Buffer.isBuffer(buf)) return []; // deleted, or the secret scan says that it could not be read
+  if (buf.subarray(0, 4096).includes(0)) return [];
+  const text = buf.toString('utf8');
+  if (!PERSONAL_PATH_RE.test(text)) return [];
+  return text.split(/\r?\n/).flatMap((line, i) => (PERSONAL_PATH_RE.test(line) ? [`${rel}:${i + 1}: hardcoded local machine path in contributor-facing file`] : []));
+}
+
+// Both looks at every file as it is on disk, each read once and some at the same time: read one after another, most of
+// the time went into waiting for the disk and the virus scanner. In the order of `files`.
+const READS = 8;
+async function lookThrough(root, files) {
+  const ignore = loadSecretIgnore(root);
+  const secrets = [];
+  const ownPaths = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: READS }, async () => {
+    while (next < files.length) {
+      const i = next++;
+      const buf = await fs.promises.readFile(path.join(root, files[i])).catch((e) => e);
+      secrets[i] = secretsInFile(files[i], buf, ignore);
+      ownPaths[i] = ownPathsIn(files[i], buf);
+    }
+  }));
+  return { secrets: secrets.flat(), ownPaths: ownPaths.flat() };
+}
+
+async function checkHygiene(root, opts = {}) {
   const errors = [];
   const warnings = [];
   let files = [];
@@ -181,8 +215,8 @@ function checkHygiene(root, opts = {}) {
   }
 
   // 1. Secret scan.
-  const secretHits = scanSecrets(root, files, Boolean(opts.staged));
-  for (const h of secretHits) errors.push(`secret: ${h}`);
+  const looked = await lookThrough(root, files);
+  for (const h of opts.staged ? scanSecrets(root, files, true) : looked.secrets) errors.push(`secret: ${h}`);
 
   // 2. AGENTS.md size caps (root & nested).
   for (const rel of files) {
@@ -199,24 +233,7 @@ function checkHygiene(root, opts = {}) {
   }
 
   // 3. Hardcoded personal paths in contributor-facing files.
-  for (const rel of files) {
-    const isPortable = PORTABLE_PREFIXES.some((p) => (p.endsWith('/') ? rel.startsWith(p) : rel === p));
-    if (!isPortable) continue;
-    // Historical api-sketch files inside suite/*/docs are archived in Wave 1; skip if already moved.
-    if (/\/docs\/api-sketch/.test(rel)) continue;
-    const abs = path.join(root, rel);
-    if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) continue;
-    const buf = fs.readFileSync(abs);
-    if (buf.subarray(0, 4096).includes(0)) continue;
-    const lines = buf.toString('utf8').split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      if (PERSONAL_PATH_RE.test(lines[i])) {
-        const msg = `${rel}:${i + 1}: hardcoded local machine path in contributor-facing file`;
-        if (opts.publicAudit) errors.push(msg);
-        else warnings.push(msg);
-      }
-    }
-  }
+  (opts.publicAudit ? errors : warnings).push(...looked.ownPaths);
 
   // 4. Licence placeholder check on suite/ & fixes/.
   for (const propRel of ['suite/gradle.properties', 'fixes/gradle.properties']) {
@@ -247,7 +264,7 @@ function checkHygiene(root, opts = {}) {
   return { ok: errors.length === 0, scanned: files.length, errors, warnings };
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2);
   const root = path.resolve(__dirname, '..');
   const opts = {
@@ -255,7 +272,7 @@ function main() {
     staged: args.includes('--staged'),
     json: args.includes('--json'),
   };
-  const res = checkHygiene(root, opts);
+  const res = await checkHygiene(root, opts);
   if (opts.json) {
     console.log(JSON.stringify(res, null, 2));
   } else {
