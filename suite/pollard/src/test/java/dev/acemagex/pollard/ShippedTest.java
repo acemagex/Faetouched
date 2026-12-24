@@ -68,7 +68,7 @@ class ShippedTest {
         Builtins.register(lookup);
         lookup.fixJava();
         lookup.putSource(new TypeSource("pollard", Map.of(), Map.of(), Map.of(FellOutcome.ID, FellOutcome::parse)));
-        final Readers.Env env = new Readers.Env(new Reader(lookup, null), id -> Optional.ofNullable(TYPES.get(id)), (json, keys, rules) -> DataResult.error(() -> "targets are Heddle's to read"));
+        final Readers.Env env = new Readers.Env(new Reader(lookup, null), type -> Optional.ofNullable(TYPES.get(type)), (json, keys, rules) -> DataResult.error(() -> "targets are Heddle's to read"));
         final List<String> log = new ArrayList<>();
         final StintData read = StintData.readAll(Map.of(), Map.of(id, file("sequence/" + id.getPath() + ".json")), env, log::add);
         return read.sequence(id).orElseThrow(() -> new AssertionError(log.toString()));
