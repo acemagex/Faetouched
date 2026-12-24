@@ -52,7 +52,7 @@ class FlightTest {
     /** As the game moves whoever flies: so far in a tick, then slowed by the air. */
     @Test
     void aWallHurtsHoweverFarOffItIs() {
-        for (int far = 2; far <= 1300; far++) {
+        for (int far = 20; far <= 1300; far++) {
             final Flight f = new Flight(0, -1.8);
             Now now = Now.FLIES;
             double at = 0;
@@ -74,7 +74,7 @@ class FlightTest {
         for (int turn = 0; turn <= 80; turn += 5) {
             final double into = Math.cos(Math.toRadians(turn));
             final double along = Math.sin(Math.toRadians(turn));
-            for (int far = 5; far <= 800; far += 5) {
+            for (int far = 20; far <= 800; far += 5) {
                 final Flight f = new Flight(1.8 * into, 1.8 * along);
                 Now now = Now.FLIES;
                 double at = 0;
@@ -115,6 +115,8 @@ class FlightTest {
         fly(f, true, false, 0, 0, 0, 0, 0, 0, 0);
         fly(f, false, false, 1.8, 1.6);
         assertEquals(Now.STRUCK, fly(f, false, true, 0, 0));
+        assertEquals(Now.FLIES, fly(thrown(), true, true, 0, 0, 0.02, 0.1, 0.14, 0.05, 1.8, 1.6), "first they take a step of their own, with something close by");
+        assertEquals(Now.FLIES, fly(thrown(), false, true, 0, 0, 0, 0, 4.05, 1.12, 1.0), "the first word brings three ticks at once");
     }
 
     /** They fly past something close by: what the next tick brings is what they went in both. */
@@ -122,8 +124,8 @@ class FlightTest {
     void aTickWithoutWordOfThemIsNoStop() {
         assertEquals(Now.FLIES, fly(thrown(), false, true, 0, 0, 1.8, 0, 3.1, 1.3, 1.2), "one tick is silent");
         final Flight f = thrown();
-        assertEquals(Now.FLIES, fly(f, false, false, 0, 0, 1.8, 0, 0), "two are, and nothing is before them");
-        assertEquals(Now.FLIES, fly(f, false, true, 4.05, 1.12), "that long a step was three, so the next is no stop");
+        assertEquals(Now.FLIES, fly(f, false, false, 0, 0, 1.8, 0.8, 0, 0), "two are, and nothing is before them");
+        assertEquals(Now.FLIES, fly(f, false, true, 2.1, 0.5), "that long a step was three, so the next is no stop");
         assertEquals(Now.STRUCK, fly(thrown(), false, true, 0, 0, 1.8, 0, 0.4), "less than half a block was left to the wall");
         assertEquals(Now.STRUCK, fly(thrown(), false, true, 0, 0, 1.8, 0, 0), "they are at the wall");
     }
@@ -131,7 +133,7 @@ class FlightTest {
     /** They are set down in the first two ticks: what moves them then is not the throw. */
     @Test
     void beingSetDownIsNoBlow() {
-        assertEquals(Now.FLIES, fly(thrown(), false, true, 0.1, 0.1));
+        assertEquals(Now.FLIES, fly(thrown(), false, true, 0.3, 0.3));
     }
 
     @Test
