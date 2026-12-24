@@ -52,15 +52,20 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
         return new Reading(state, work, metal, purity, after);
     }
 
-    /** How well it is forged, 0 to 1: as well as it was worked, and no better than its metal lets it be. */
+    /** How well it is forged, 0 to 1: of the best its metal gives, the share that the smith's faults left. So each fault shows, on poor metal too. */
     public double forging() {
-        return Math.min(work.shaping().score(now), metal.best().at(purity));
+        return work.shaping().score(now) * metal.best().at(purity);
     }
 
-    /** The same in words, and that it is the metal where that held the smith back. */
+    /** The same in words, beside the best its metal gives where that is not everything. */
     public Component forgingWord() {
-        final long percent = Math.round(forging() * 100);
-        return Component.translatable(Math.round(work.shaping().score(now) * 100) > percent ? "anneal.forging.best" : "anneal.forging", percent);
+        final int best = percent(metal.best().at(purity));
+        return best < 100 ? Component.translatable("anneal.forging.best", percent(forging()), best) : Component.translatable("anneal.forging", percent(forging()));
+    }
+
+    /** A share in whole percent, rounded down as Qualia does it, so that what a smith reads is what the blade carries. */
+    public static int percent(final double share) {
+        return (int) Math.floor(share * 100 + 1e-9);
     }
 
     /** Burnt so far that the player is told how close the end is. */

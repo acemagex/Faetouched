@@ -55,13 +55,13 @@ public final class AnnealClient {
         }, AnnealItems.PIECE.get()));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a hot piece in the hand", AnnealClient::tick));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
-            final Integer purity = e.getItemStack().get(AnnealItems.PURITY.get());
-            if (purity == null) return;
-            // what it is good for, on what is still to be forged
-            final Component line = AnnealItems.metal(AnnealData.client(), e.getItemStack())
-                    .map(m -> Component.translatable("anneal.purity.best", purity, Math.round(m.best().at(purity) * 100)))
-                    .orElseGet(() -> Component.translatable("anneal.purity", purity)).withStyle(ChatFormatting.GRAY);
-            e.getToolTip().add(line);
+            final ItemStack stack = e.getItemStack();
+            final int purity = AnnealItems.purity(stack);
+            final Optional<Double> best = AnnealItems.bestOfBlank(AnnealData.client(), stack).filter(b -> b < 1);
+            // a blank of metal that no bloomery made says so too: its smith is to know before the work, not after it
+            if (best.isEmpty() && !stack.has(AnnealItems.PURITY.get())) return;
+            e.getToolTip().add(best.map(b -> Component.translatable("anneal.purity.best", purity, Reading.percent(b)))
+                    .orElseGet(() -> Component.translatable("anneal.purity", purity)).withStyle(ChatFormatting.GRAY));
         });
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/annealc", () -> e.getDispatcher().register(Commands.literal("annealc")
                 .then(Commands.literal("look").executes(c -> {

@@ -45,7 +45,7 @@ So one long gap equals many short ones, an unloaded chunk or a stopped server is
 
 - **A heat** is counted at the first good blow after the fire, so putting a piece in and out costs nothing.
 - **A blow** takes the work's `chill` from the piece. In a band that works it shapes; elsewhere it leaves a crack.
-- **The score** starts at 1 and loses the work's `forging` figures for extra heats, cracks and burning, and its `quench` figures for softness and warp.
+- **The score** starts at 1 and loses the work's `forging` figures for extra heats, cracks and burning, and its `quench` figures for softness and warp. It is the smith's own, whatever the metal.
 - **A work with a `quench`** is forged with its last blow, not finished: it is finished as it is lifted off a station, hard and showing a temper colour. A work without one is finished by its last blow.
 
 Laying a blank on a station turns one of it into a piece. A piece nothing has been done to turns back into its blank once it is lifted cold. A name or anything else put on the blank stays on the piece and comes back with it.
@@ -95,7 +95,7 @@ How straight the line was drawn is the trace's own score, and the rest is warp. 
 
 ## When a Piece Is Finished
 
-A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the score. **The score is its Forging:** what the smith's faults left of it, and no more than the metal's `best` for its Purity (`Reading.forging`). When it was the metal that held it back, the line above the hotbar says so. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
+A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the piece's **Forging** as its score: the smith's score times the metal's `best` for its Purity (`Reading.forging`). The line above the hotbar names both, in the same whole percent as the quale stores. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
 
 ## When Metal Is Lost
 

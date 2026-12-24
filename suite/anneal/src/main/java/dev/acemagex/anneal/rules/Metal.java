@@ -76,7 +76,7 @@ public record Metal(double air, double slow, double blend, List<Band> bands, Tem
     }
 
     /**
-     * The best Forging it can be brought to, 0 to 1, however well it is worked. Metal that no bloomery made has no Purity, and
+     * The best Forging it can be brought to, 0 to 1, by a smith without a fault. Metal that no bloomery made has no Purity, and
      * is as good as the dirtiest one did.
      *
      * @param poor with no Purity at all

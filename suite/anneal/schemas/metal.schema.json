@@ -210,7 +210,7 @@
         "pure"
       ],
       "additionalProperties": false,
-      "description": "The best Forging a piece of it can reach, however well it is worked; rising evenly with its Purity. Without it the metal holds no smith back.",
+      "description": "The best Forging a piece of it can reach, which the smith's score is multiplied by; rising evenly with its Purity. Without it the metal holds no smith back.",
       "properties": {
         "poor": {
           "type": "number",

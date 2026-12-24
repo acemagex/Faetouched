@@ -751,7 +751,7 @@
     {
       "name": "a metal holds no smith back, whatever its file says",
       "key": "anneal_metal.best",
-      "row": "anneal-best",
+      "row": "anneal-tempers",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
       "from": "temper.orElse(Metal.Temper.NONE), best)",
       "to": "temper.orElse(Metal.Temper.NONE), Metal.Best.ANY)"

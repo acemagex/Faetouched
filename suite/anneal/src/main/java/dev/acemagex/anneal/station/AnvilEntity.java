@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** The smith's anvil: the piece lies on it, cooling, and takes the blows. */
 public final class AnvilEntity extends StationEntity {
 
-    /** A blow as it landed: the piece as it was struck, what the blow did, and for the last one how well the piece was forged. */
+    /** A blow as it landed: the piece as it was struck and as the blow left it, and what the blow did. */
     public record Landed(Reading struck, Reading after, Blow blow) { }
 
     /** When the last blow landed; never saved, since it only holds blows apart. */

@@ -217,7 +217,7 @@
     },
     {
       "name": "no-better-than-its-metal",
-      "says": "a blade is forged no better than its metal lets it be for its Purity, and no better than its smith worked",
+      "says": "a blade's Forging is the best its metal gives for its Purity, less the share that its smith's faults took",
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java"
     }
   ]
