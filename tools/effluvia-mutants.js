@@ -6,9 +6,12 @@
 // The work is done in one copy of suite/, the traces and the pack's gas files in the system's temp folder. The clean copy runs first and must
 // pass; each replacement must occur exactly once.
 //
-//   node tools/effluvia-mutants.js [--only <part of a name>] [--java <JDK folder>]
+//   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--java <JDK folder>]
 //
-// About 6 s a mutant, one after another, on two Gradle workers.
+// --from starts at the first mutant with that in its name, to go on after a run that stopped.
+//
+// About 6 s a mutant, one after another, on two Gradle workers. A build slot is kept for a batch of them, about as long as
+// one ordinary build, and then given up: queueing for each one took minutes apiece while other sessions were building.
 
 const fs = require('fs');
 const os = require('os');
@@ -21,6 +24,9 @@ const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'effluvia/src/main/java/dev/acemagex/effluvia/';
 const ENGINE = JAVA + 'engine/GasEngine.java';
 const LEVEL = JAVA + 'engine/GasLevel.java';
+const REACT = JAVA + 'engine/Reactions.java';
+const RULE = JAVA + 'engine/Rule.java';
+const RULES = JAVA + 'engine/Rules.java';
 const GAS = JAVA + 'engine/Gas.java';
 const QUEUE = JAVA + 'engine/DueQueue.java';
 const POS = JAVA + 'engine/Pos.java';
@@ -31,6 +37,7 @@ const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
 const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
+const OTHER = 'ReactionsTest';
 
 const MUTANTS = [
   // The tick and the queue
@@ -78,13 +85,13 @@ const MUTANTS = [
   { name: 'no wake three away', file: LEVEL, from: 'for (int k = 2; k <= 3; k++) {', to: 'for (int k = 2; k <= 2; k++) {', expect: REPLAY },
   // Gas in and out
   { name: 'gas put in sleeps', file: LEVEL, from: '        queue.add(pos, now + 1);\n        return layers - fits;', to: '        return layers - fits;', expect: REPLAY },
-  { name: 'spill to the sides first', file: LEVEL, from: 'gases.get(gas).direction(), 0), gas, left, now);\n        for', to: '-gases.get(gas).direction(), 0), gas, left, now);\n        for', expect: REPLAY },
+  { name: 'spill to the sides first', file: LEVEL, from: 'cells.add(Pos.offset(pos, 0, gases.get(gas).direction(), 0));', to: 'cells.add(Pos.offset(pos, 0, -gases.get(gas).direction(), 0));', expect: REPLAY },
   { name: 'taking wakes nobody', file: LEVEL, from: '        wakeAround(pos, now + 1);\n        return taken;', to: '        return taken;', expect: REPLAY },
   { name: 'poured layers', file: LEVEL, from: 'LAYER_MB = 125', to: 'LAYER_MB = 120', expect: REPLAY },
   { name: 'refused gas is lost', file: LEVEL, from: 'one.getIntValue() - placed * LAYER_MB', to: 'one.getIntValue() - layers * LAYER_MB', expect: REPLAY },
   { name: 'a hold never ends', file: LEVEL, from: '        return until > now;', to: '        return until != NEVER;', expect: REPLAY },
   { name: 'holds ignored', file: LEVEL, from: '        return until > now;', to: '        return false;', expect: REPLAY },
-  { name: 'a held cell never settles', file: ENGINE, from: '                if (settles && layers == MAX_LAYERS) {\n                    level.layStill(p, gas, now);\n                }\n                return;\n            }\n            final Seen', to: '                return;\n            }\n            final Seen', expect: REPLAY },
+  { name: 'a held cell never settles', file: ENGINE, from: '                rest(move, settles, out, now);\n                return;\n            }\n            final Seen', to: '                return;\n            }\n            final Seen', expect: REPLAY },
   { name: 'pouring less than nothing', file: LEVEL, from: 'if (mb > 0) {', to: 'if (true) {', expect: 'GasLevelTest' },
   { name: 'a blocked pipe end runs over', file: LEVEL, from: '(int) Math.min(Integer.MAX_VALUE, (long) had + more)', to: 'had + more', expect: 'GasLevelTest' },
   { name: 'waking air', file: LEVEL, from: '        if (read(pos) >= 0) {', to: '        if (true) {', expect: 'GasLevelTest' },
@@ -92,9 +99,49 @@ const MUTANTS = [
   // Settling
   // (Settling a tick early cannot be told apart: a still cell is only looked at when its time is up.)
   { name: 'settles late', file: LEVEL, from: 'return false;\n        }\n        stillSince.remove(pos);', to: 'return false;\n        }\n        if (now == since + gases.get(gas).settleAfter()) return false;\n        stillSince.remove(pos);', expect: REPLAY },
-  { name: 'settles in an ultrawarm world', file: LEVEL, from: 'this.settling = !ultraWarm;', to: 'this.settling = true;', expect: REPLAY },
+  { name: 'settles in an ultrawarm world', file: LEVEL, from: 'return !ultraWarm && gases', to: 'return gases', expect: REPLAY },
   { name: 'a changed cell keeps its still time', file: LEVEL, from: '        stillSince.remove(pos);\n        return set(', to: '        return set(', expect: REPLAY },
-  { name: 'a settled cell wakes nobody', file: LEVEL, from: '        wakeWide(pos, now + 1);\n        return true;', to: '        return true;', expect: REPLAY },
+  { name: 'a settled cell wakes nobody', file: LEVEL, from: '        wakeWide(pos, now + 1);\n        vibrate(pos', to: '        vibrate(pos', expect: REPLAY },
+  // Reactions
+  { name: "three explosions a tick", file: REACT, from: "IGNITIONS_PER_TICK = 2", to: "IGNITIONS_PER_TICK = 3", expect: REPLAY },
+  { name: "explosions never counted anew", file: ENGINE, from: "        reactions.newTick();\n", to: "", expect: REPLAY },
+  { name: "a missed chance tried again sooner", file: REACT, from: "RETRY = 10", to: "RETRY = 9", expect: REPLAY },
+  { name: "a missed chance forgotten", file: REACT, from: "return missed ? Outcome.MISSED : Outcome.NOTHING;", to: "return Outcome.NOTHING;", expect: REPLAY },
+  { name: "a missed chance ends the update", file: REACT, from: "                missed = true;\n                continue;", to: "                return Outcome.MISSED;", expect: REPLAY },
+  { name: "a certain rule rolls", file: REACT, from: "def.chance() < 1 && random", to: "random", expect: REPLAY },
+  { name: "fewest layers ignored", file: REACT, from: "layers < def.minLayers() ? null", to: "layers < 1 ? null", expect: REPLAY },
+  { name: "fewest layers ignored from the partner", file: REACT, from: " && CellAccess.layersOf(cell) >= r.def().minLayers()", to: "", expect: REPLAY },
+  { name: "the ultrawarm rule ignored", file: REACT, from: "def.skipUltrawarm() && level.ultraWarm", to: "false", expect: REPLAY },
+  { name: "conditions ignored", file: REACT, from: "if (site != null && !here.holds(def.when())) {", to: "if (false) {", expect: REPLAY },
+  { name: "one condition is enough", file: REACT, from: "                if ((holding & bit) == 0) {\n                    return false;", to: "                if ((holding & bit) != 0) {\n                    return true;", expect: REPLAY },
+  { name: "conditions read at the partner", file: REACT, from: "new Weather(level, n).holds", to: "new Weather(level, p).holds", expect: OTHER },
+  { name: "a pair tried from one side", file: RULES, from: "                    rules.byGas.get(partner).add(new Listed(rule, true));\n", to: "", expect: REPLAY },
+  { name: "a cell without fire goes off", file: RULES, from: "if (rule.explodes() && rules", to: "if (rules", expect: REPLAY },
+  { name: "the last explosion rule of a gas", file: RULES, from: " && rules.ignitions[rule.gas()] == null", to: "", expect: OTHER },
+  { name: "a blast does not prime", file: LEVEL, from: "                spared.add(pos);\n                prime(pos, now);\n", to: "                spared.add(pos);\n", expect: REPLAY },
+  { name: "primed gas is blown away", file: LEVEL, from: "                spared.add(pos);\n", to: "", expect: REPLAY },
+  { name: "a blast wakes nobody", file: LEVEL, from: "        if (seen.add(pos)) {", to: "        if (false) {", expect: REPLAY },
+  { name: "a blast wakes nobody below its sides", file: LEVEL, from: "                wakeOnce(Pos.offset(Pos.side(pos, s), 0, -1, 0), seen, now);\n", to: "", expect: OTHER },
+  { name: "over the limit, forgotten", file: ENGINE, from: "                level.prime(p, now + 1);\n", to: "", expect: REPLAY },
+  { name: "a primed mark that stays", file: ENGINE, from: "            level.takePrimed(p);\n            return;", to: "            return;", expect: OTHER },
+  { name: "reactions at the ceiling only", file: ENGINE, from: "if (out == Outcome.WAITS || out == Outcome.FIRED) {", to: "if (out == Outcome.WAITS) {", expect: REPLAY },
+  { name: "all is one layer", file: RULE, from: "def.consume() == Reaction.ALL ? layers :", to: "def.consume() == Reaction.ALL ? 1 :", expect: REPLAY },
+  { name: "a ratio rounded up", file: RULE, from: "Math.floor", to: "Math.ceil", expect: REPLAY },
+  { name: "the partner loses nothing", file: REACT, from: "s.partnerCell >= 0 && def.consumeOther() > 0", to: "false", expect: REPLAY },
+  { name: "more than a cell holds is lost", file: REACT, from: "            made -= inCell;\n", to: "            made = 0;\n", expect: REPLAY },
+  { name: "a full partner never flips the cell", file: REACT, from: "|| g.flip() ||", to: "||", expect: REPLAY },
+  { name: "a full partner that counts", file: REACT, from: "return !(r.def().result()", to: "return true || !(r.def().result()", expect: OTHER },
+  { name: "the emptied cell is no room", file: REACT, from: "            room += MAX_LAYERS;\n", to: "", expect: OTHER },
+  { name: "a stronger blast than allowed", file: REACT, from: "Math.min(e.maxPower(), e.powerPerLayer() * taken)", to: "e.powerPerLayer() * taken", expect: OTHER },
+  { name: "a firing wakes nobody", file: REACT, from: "        level.wakeWide(s.cell, due);\n        if (partnerChanged) {", to: "        if (partnerChanged) {", expect: REPLAY },
+  { name: "the partner's neighbours sleep on", file: REACT, from: "            level.wakeWide(s.partner, due);\n", to: "", expect: REPLAY },
+  { name: "no bleaching", file: REACT, from: "out == Outcome.FIRED && def.bleachRadius() > 0", to: "false", expect: REPLAY },
+  { name: "gas used up for a refused block", file: REACT, from: "        if (left < s.layers) {\n            level.write", to: "        if (false) {\n            level.write", expect: OTHER },
+  { name: "gas used up for what cannot be put", file: REACT, from: "!level.around.canPut(x, y, z, result) || ", to: "", expect: OTHER },
+  { name: "an explosion heard twice", file: RULE, from: "if (r.burst() instanceof Reaction.Explosion) {", to: "if (false) {", expect: REPLAY },
+  { name: "a chosen vibration ignored", file: RULE, from: "if (r.vibration() != null) {", to: "if (false) {", expect: OTHER },
+  { name: "a fluid heard as a block", file: RULE, from: "when !f.atPartner() -> FLUID_PLACED", to: "when !f.atPartner() -> BLOCK_CHANGED", expect: OTHER },
+  { name: "settling unheard", file: LEVEL, from: "        vibrate(pos, Rule.FLUID_PLACED);\n", to: "", expect: REPLAY },
   // Places, cells, faces, the table
   { name: 'z loses its sign', file: POS, from: 'pos << 26 >> 38', to: 'pos << 26 >>> 38', expect: 'PosTest' },
   { name: 'a cell code eight wide', file: CELLS, from: 'return gas << 4 | layers;', to: 'return gas << 3 | layers;', expect: 'CellAccessTest' },
@@ -145,6 +192,11 @@ const MUTANTS = [
   { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' }
 ];
 
+/** Mutants run in one turn of a build slot. */
+const BATCH = 8;
+// Minutes to wait for a slot: other sessions can keep them all for longer than the usual hour.
+const WAIT = 240;
+
 function run(suite, java) {
   const args = [':effluvia:test', '--max-workers=2', '--console=plain'];
   const opts = { cwd: suite, encoding: 'utf8', env: { ...process.env, JAVA_HOME: java } };
@@ -157,7 +209,10 @@ function run(suite, java) {
 function main() {
   const args = process.argv.slice(2);
   const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
-  const chosen = MUTANTS.filter((m) => !opt('--only') || m.name.includes(opt('--only')));
+  const first = opt('--from') ? MUTANTS.findIndex((m) => m.name.includes(opt('--from'))) : 0;
+  if (first < 0) throw new Error('no mutant has the --from text in its name');
+  const only = opt('--only') && opt('--only').split(',');
+  const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
   if (!chosen.length) throw new Error('no mutant has that in its name');
   const java = findJdk(opt('--java') || undefined).home;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'effluvia-mutants-'));
@@ -168,14 +223,16 @@ function main() {
     fs.cpSync(path.join(ROOT, 'suite'), suite, { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
     fs.cpSync(path.join(ROOT, 'prototypes/gases/traces/data'), path.join(tmp, 'prototypes/gases/traces/data'), { recursive: true });
     fs.cpSync(path.join(ROOT, PACK), path.join(tmp, PACK), { recursive: true });
-    const clean = run(suite, java);
-    if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);
-    console.log('ok    the clean copy passes');
-    for (const m of chosen) {
+    const proveClean = () => {
+      const clean = run(suite, java);
+      if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);
+      console.log('ok    the clean copy passes');
+    };
+    const judge = (m) => {
       const f = path.join(suite, m.file);
       const text = fs.readFileSync(f, 'utf8');
       const times = text.split(m.from).length - 1;
-      if (times !== 1) { bad++; console.log(`BAD   ${m.name}: its text occurs ${times} times`); continue; }
+      if (times !== 1) { bad++; console.log(`BAD   ${m.name}: its text occurs ${times} times`); return; }
       fs.writeFileSync(f, text.split(m.from).join(m.to));
       const r = run(suite, java);
       fs.writeFileSync(f, text);
@@ -184,6 +241,12 @@ function main() {
       if (!right) bad++;
       console.log(right ? `ok    ${m.name}: ${(r.out.match(/(\d+) tests completed, (\d+) failed/) || [r.out])[0]}`
         : `BAD   ${m.name}: ${r.ok ? 'no test noticed' : failed.length ? `failed in ${failed.join(', ')}` : r.out.slice(-600)}`);
+    };
+    for (let i = 0; i < chosen.length; i += BATCH) {
+      withBuildSlot('effluvia mutants', () => {
+        if (i === 0) proveClean();
+        chosen.slice(i, i + BATCH).forEach(judge);
+      }, { wait: WAIT });
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
@@ -193,5 +256,5 @@ function main() {
 }
 
 if (require.main === module) {
-  try { process.exitCode = main(); } catch (e) { console.error(`effluvia-mutants: ${e.message}`); process.exitCode = 2; }
+  try { process.exitCode = main(); } catch (e) { console.error(`effluvia-mutants: ${e.message}`); process.exitCode = e.exit || 2; }
 }

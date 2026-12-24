@@ -14,6 +14,6 @@
     "default_resistance": { "type": "integer", "minimum": -100, "maximum": 100, "description": "A whole percentage every creature's resistance starts from, before its Types, its Species and its statuses add to it. 100 is immunity; a negative number a weakness." }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$" }
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" }
   }
 }

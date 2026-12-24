@@ -84,6 +84,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const editor = require('../visualizer/src/components/editor/schema.ts');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIXTURES_DIR = path.join(ROOT, 'tools', 'suite-schema-fixtures');
@@ -173,28 +174,9 @@ const MIN_DOC_EXAMPLES = 1;
 const MIN_FIXTURES = 3;
 const MIN_MOD_DOC_EXAMPLES = 1;
 
-// Exact set of Draft 2020-12 keywords implemented by this validator (41).
-// "$id" is intentionally excluded and explicitly refused by auditSchema().
+// The Draft 2020-12 keywords the validator knows (41). "$id" is not one of them and explicitly refused by auditSchema().
 // Any other keyword in any schema causes an immediate exit 2.
-const IMPLEMENTED_KEYWORDS = new Set([
-  // Annotations / metadata
-  '$schema', '$comment', 'title', 'description', 'default', 'examples',
-  // Structure & references
-  '$defs', '$ref',
-  // Type & value assertions
-  'type', 'const', 'enum',
-  // Number assertions
-  'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
-  // String assertions
-  'minLength', 'maxLength', 'pattern',
-  // Array assertions
-  'minItems', 'maxItems', 'uniqueItems', 'prefixItems', 'items', 'contains', 'minContains', 'maxContains',
-  // Object assertions
-  'required', 'minProperties', 'maxProperties', 'properties',
-  'patternProperties', 'propertyNames', 'additionalProperties', 'dependentRequired',
-  // Composition & conditionals
-  'allOf', 'anyOf', 'oneOf', 'not', 'if', 'then', 'else',
-]);
+const IMPLEMENTED_KEYWORDS = editor.KEYWORDS;
 
 const VALID_TYPES = new Set(['null', 'boolean', 'object', 'array', 'number', 'integer', 'string']);
 const MANIFEST_ENTRY_KEYS = new Set(['file', 'kind', 'schema', 'pointer', 'path', 'keyword', 'expect']);
@@ -246,41 +228,6 @@ function readJson(filePath, isSchema) {
   }
 }
 
-function deepEqual(a, b) {
-  if (a === b) return true;
-  if (a === null || b === null || typeof a !== typeof b) return false;
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (!deepEqual(a[i], b[i])) return false;
-    }
-    return true;
-  }
-  if (typeof a === 'object') {
-    const ka = Object.keys(a);
-    const kb = Object.keys(b);
-    if (ka.length !== kb.length) return false;
-    for (const k of ka) {
-      if (!hasOwn(b, k) || !deepEqual(a[k], b[k])) return false;
-    }
-    return true;
-  }
-  return false;
-}
-
-function matchesType(value, expected) {
-  switch (expected) {
-    case 'null': return value === null;
-    case 'boolean': return typeof value === 'boolean';
-    case 'string': return typeof value === 'string';
-    case 'number': return typeof value === 'number' && Number.isFinite(value);
-    case 'integer': return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value);
-    case 'array': return Array.isArray(value);
-    case 'object': return isPlainObject(value);
-    default: throw new SchemaError(`unknown JSON Schema type "${expected}"`);
-  }
-}
-
 function describeType(value) {
   if (value === null) return 'null';
   if (Array.isArray(value)) return 'array';
@@ -293,15 +240,14 @@ function formatError(err) {
 
 // ---------- Schema cache, $ref resolution & upfront keyword audit ----------
 
-const schemaCache = new Map();
+// By their path from the repository root, as the validator looks a "$ref" up.
+const SCHEMAS = {};
 const regexCache = new Map();
 
 function loadSchema(absPath) {
-  const resolved = path.resolve(absPath);
-  if (schemaCache.has(resolved)) return schemaCache.get(resolved);
-  const parsed = readJson(resolved, true);
-  schemaCache.set(resolved, parsed);
-  return parsed;
+  const name = rel(path.resolve(absPath));
+  if (!hasOwn(SCHEMAS, name)) SCHEMAS[name] = readJson(path.resolve(absPath), true);
+  return SCHEMAS[name];
 }
 
 function compileRegex(pattern, where) {
@@ -528,342 +474,13 @@ function assertSchemaTarget(targetSchema, schemaFile, pointer, auditedFiles) {
   auditSchema(targetSchema, schemaFile, pointer, new Set(auditedFiles));
 }
 
-// ---------- Draft 2020-12 Validator ----------
+// ---------- Validating ----------
 
-function validate(value, schema, baseFile, instancePath = '$', activeRefs = null) {
-  if (schema === true) return [];
-  if (schema === false) return [{ path: instancePath, keyword: 'false', message: 'value is not allowed' }];
-
-  const errors = [];
-
-  if (hasOwn(schema, '$ref')) {
-    const target = resolveRef(schema.$ref, baseFile);
-    const refKey = `${target.file}#${target.pointer}`;
-    if (activeRefs && activeRefs.has(refKey)) {
-      throw new SchemaError(`circular $ref loop at ${instancePath}: ${refKey}`);
-    }
-    const nextRefs = new Set(activeRefs || []);
-    nextRefs.add(refKey);
-    const refErrors = validate(value, target.schema, target.file, instancePath, nextRefs);
-    for (const e of refErrors) errors.push(e);
-  }
-
-  if (hasOwn(schema, 'type')) {
-    const allowed = Array.isArray(schema.type) ? schema.type : [schema.type];
-    if (!allowed.some((t) => matchesType(value, t))) {
-      errors.push({
-        path: instancePath,
-        keyword: 'type',
-        message: `expected ${allowed.join(' or ')}, got ${describeType(value)}`,
-      });
-    }
-  }
-
-  if (hasOwn(schema, 'const')) {
-    if (!deepEqual(value, schema.const)) {
-      errors.push({
-        path: instancePath,
-        keyword: 'const',
-        message: `must equal ${JSON.stringify(schema.const)}, got ${JSON.stringify(value)}`,
-      });
-    }
-  }
-
-  if (hasOwn(schema, 'enum')) {
-    if (!schema.enum.some((opt) => deepEqual(value, opt))) {
-      errors.push({
-        path: instancePath,
-        keyword: 'enum',
-        message: `must be one of ${schema.enum.map((x) => JSON.stringify(x)).join(', ')}, got ${JSON.stringify(value)}`,
-      });
-    }
-  }
-
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    if (hasOwn(schema, 'minimum') && value < schema.minimum) {
-      errors.push({
-        path: instancePath,
-        keyword: 'minimum',
-        message: `${value} is below minimum ${schema.minimum}`,
-      });
-    }
-    if (hasOwn(schema, 'maximum') && value > schema.maximum) {
-      errors.push({
-        path: instancePath,
-        keyword: 'maximum',
-        message: `${value} is above maximum ${schema.maximum}`,
-      });
-    }
-    if (hasOwn(schema, 'exclusiveMinimum') && value <= schema.exclusiveMinimum) {
-      errors.push({
-        path: instancePath,
-        keyword: 'exclusiveMinimum',
-        message: `${value} must be greater than ${schema.exclusiveMinimum}`,
-      });
-    }
-    if (hasOwn(schema, 'exclusiveMaximum') && value >= schema.exclusiveMaximum) {
-      errors.push({
-        path: instancePath,
-        keyword: 'exclusiveMaximum',
-        message: `${value} must be less than ${schema.exclusiveMaximum}`,
-      });
-    }
-  }
-
-  if (typeof value === 'string') {
-    const len = [...value].length;
-    if (hasOwn(schema, 'minLength') && len < schema.minLength) {
-      errors.push({
-        path: instancePath,
-        keyword: 'minLength',
-        message: `string length ${len} is below minLength ${schema.minLength}`,
-      });
-    }
-    if (hasOwn(schema, 'maxLength') && len > schema.maxLength) {
-      errors.push({
-        path: instancePath,
-        keyword: 'maxLength',
-        message: `string length ${len} is above maxLength ${schema.maxLength}`,
-      });
-    }
-    if (hasOwn(schema, 'pattern')) {
-      const re = compileRegex(schema.pattern, rel(baseFile));
-      if (!re.test(value)) {
-        errors.push({
-          path: instancePath,
-          keyword: 'pattern',
-          message: `${JSON.stringify(value)} does not match pattern ${schema.pattern}`,
-        });
-      }
-    }
-  }
-
-  if (Array.isArray(value)) {
-    if (hasOwn(schema, 'minItems') && value.length < schema.minItems) {
-      errors.push({
-        path: instancePath,
-        keyword: 'minItems',
-        message: `array has ${value.length} item(s), needs at least ${schema.minItems}`,
-      });
-    }
-    if (hasOwn(schema, 'maxItems') && value.length > schema.maxItems) {
-      errors.push({
-        path: instancePath,
-        keyword: 'maxItems',
-        message: `array has ${value.length} item(s), allows at most ${schema.maxItems}`,
-      });
-    }
-    if (schema.uniqueItems === true) {
-      for (let i = 0; i < value.length; i++) {
-        for (let j = i + 1; j < value.length; j++) {
-          if (deepEqual(value[i], value[j])) {
-            errors.push({
-              path: instancePath,
-              keyword: 'uniqueItems',
-              message: `duplicate array item at [${i}] and [${j}]: ${JSON.stringify(value[i])}`,
-            });
-            break;
-          }
-        }
-      }
-    }
-    let itemStart = 0;
-    if (hasOwn(schema, 'prefixItems')) {
-      const limit = Math.min(value.length, schema.prefixItems.length);
-      for (let i = 0; i < limit; i++) {
-        const subErrors = validate(value[i], schema.prefixItems[i], baseFile, `${instancePath}[${i}]`, null);
-        for (const e of subErrors) errors.push(e);
-      }
-      itemStart = schema.prefixItems.length;
-    }
-    if (hasOwn(schema, 'items')) {
-      for (let i = itemStart; i < value.length; i++) {
-        const subErrors = validate(value[i], schema.items, baseFile, `${instancePath}[${i}]`, null);
-        for (const e of subErrors) errors.push(e);
-      }
-    }
-    if (hasOwn(schema, 'contains')) {
-      // Draft 2020-12: minContains (default 1) and maxContains bound how many items match "contains"; without
-      // "contains" both are ignored. minContains 0 makes "contains" itself always pass.
-      let matches = 0;
-      for (let i = 0; i < value.length; i++) {
-        if (validate(value[i], schema.contains, baseFile, `${instancePath}[${i}]`, null).length === 0) matches++;
-      }
-      const min = hasOwn(schema, 'minContains') ? schema.minContains : 1;
-      if (matches < min) {
-        errors.push(min === 1 && !hasOwn(schema, 'minContains')
-          ? { path: instancePath, keyword: 'contains', message: 'array must contain an item matching "contains"' }
-          : { path: instancePath, keyword: 'minContains', message: `array has ${matches} item(s) matching "contains", needs at least ${min}` });
-      }
-      if (hasOwn(schema, 'maxContains') && matches > schema.maxContains) {
-        errors.push({ path: instancePath, keyword: 'maxContains', message: `array has ${matches} item(s) matching "contains", at most ${schema.maxContains} allowed` });
-      }
-    }
-  }
-
-  if (isPlainObject(value)) {
-    const keys = Object.keys(value);
-    if (hasOwn(schema, 'required')) {
-      for (const req of schema.required) {
-        if (!hasOwn(value, req)) {
-          errors.push({
-            path: instancePath,
-            keyword: 'required',
-            message: `missing required key "${req}"`,
-          });
-        }
-      }
-    }
-    if (hasOwn(schema, 'minProperties') && keys.length < schema.minProperties) {
-      errors.push({
-        path: instancePath,
-        keyword: 'minProperties',
-        message: `object has ${keys.length} key(s), needs at least ${schema.minProperties}`,
-      });
-    }
-    if (hasOwn(schema, 'maxProperties') && keys.length > schema.maxProperties) {
-      errors.push({
-        path: instancePath,
-        keyword: 'maxProperties',
-        message: `object has ${keys.length} key(s), allows at most ${schema.maxProperties}`,
-      });
-    }
-    if (hasOwn(schema, 'dependentRequired')) {
-      for (const [trigger, deps] of Object.entries(schema.dependentRequired)) {
-        if (hasOwn(value, trigger)) {
-          for (const req of deps) {
-            if (!hasOwn(value, req)) {
-              errors.push({
-                path: instancePath,
-                keyword: 'dependentRequired',
-                message: `"${trigger}" requires "${req}"`,
-              });
-            }
-          }
-        }
-      }
-    }
-    if (hasOwn(schema, 'propertyNames')) {
-      for (const k of keys) {
-        const subErrors = validate(k, schema.propertyNames, baseFile, `${instancePath}.<key:${k}>`, null);
-        for (const e of subErrors) errors.push(e);
-      }
-    }
-    const matchedKeys = new Set();
-    if (hasOwn(schema, 'properties')) {
-      for (const [k, sub] of Object.entries(schema.properties)) {
-        if (hasOwn(value, k)) {
-          matchedKeys.add(k);
-          const subErrors = validate(value[k], sub, baseFile, `${instancePath}.${k}`, null);
-          for (const e of subErrors) errors.push(e);
-        }
-      }
-    }
-    if (hasOwn(schema, 'patternProperties')) {
-      for (const [pat, sub] of Object.entries(schema.patternProperties)) {
-        const re = compileRegex(pat, rel(baseFile));
-        for (const k of keys) {
-          if (re.test(k)) {
-            matchedKeys.add(k);
-            const subErrors = validate(value[k], sub, baseFile, `${instancePath}.${k}`, null);
-            for (const e of subErrors) errors.push(e);
-          }
-        }
-      }
-    }
-    if (hasOwn(schema, 'additionalProperties')) {
-      for (const k of keys) {
-        if (matchedKeys.has(k)) continue;
-        if (schema.additionalProperties === false) {
-          errors.push({
-            path: `${instancePath}.${k}`,
-            keyword: 'additionalProperties',
-            message: `unknown key "${k}"`,
-          });
-        } else if (schema.additionalProperties !== true) {
-          const subErrors = validate(value[k], schema.additionalProperties, baseFile, `${instancePath}.${k}`, null);
-          for (const e of subErrors) errors.push(e);
-        }
-      }
-    }
-  }
-
-  if (hasOwn(schema, 'allOf')) {
-    for (const sub of schema.allOf) {
-      const subErrors = validate(value, sub, baseFile, instancePath, activeRefs);
-      for (const e of subErrors) errors.push(e);
-    }
-  }
-
-  if (hasOwn(schema, 'anyOf')) {
-    let anyPassed = false;
-    const branchFirstErrors = [];
-    for (const sub of schema.anyOf) {
-      const subErrors = validate(value, sub, baseFile, instancePath, activeRefs);
-      if (subErrors.length === 0) {
-        anyPassed = true;
-        break;
-      }
-      branchFirstErrors.push(formatError(subErrors[0]));
-    }
-    if (!anyPassed) {
-      errors.push({
-        path: instancePath,
-        keyword: 'anyOf',
-        message: `did not match any allowed form (${branchFirstErrors.slice(0, 3).join('; ')})`,
-      });
-    }
-  }
-
-  if (hasOwn(schema, 'oneOf')) {
-    let passedCount = 0;
-    const branchFirstErrors = [];
-    for (const sub of schema.oneOf) {
-      const subErrors = validate(value, sub, baseFile, instancePath, activeRefs);
-      if (subErrors.length === 0) {
-        passedCount++;
-      } else {
-        branchFirstErrors.push(formatError(subErrors[0]));
-      }
-    }
-    if (passedCount === 0) {
-      errors.push({
-        path: instancePath,
-        keyword: 'oneOf',
-        message: `did not match any form in oneOf (${branchFirstErrors.slice(0, 3).join('; ')})`,
-      });
-    } else if (passedCount > 1) {
-      errors.push({
-        path: instancePath,
-        keyword: 'oneOf',
-        message: `matched ${passedCount} mutually exclusive forms in oneOf`,
-      });
-    }
-  }
-
-  if (hasOwn(schema, 'not')) {
-    const subErrors = validate(value, schema.not, baseFile, instancePath, activeRefs);
-    if (subErrors.length === 0) {
-      errors.push({
-        path: instancePath,
-        keyword: 'not',
-        message: 'matched a forbidden form ("not")',
-      });
-    }
-  }
-
-  if (hasOwn(schema, 'if')) {
-    const condPassed = validate(value, schema.if, baseFile, instancePath, activeRefs).length === 0;
-    if (condPassed && hasOwn(schema, 'then')) {
-      const subErrors = validate(value, schema.then, baseFile, instancePath, activeRefs);
-      for (const e of subErrors) errors.push(e);
-    } else if (!condPassed && hasOwn(schema, 'else')) {
-      const subErrors = validate(value, schema.else, baseFile, instancePath, activeRefs);
-      for (const e of subErrors) errors.push(e);
-    }
-  }
-
-  return errors;
+// By the code that the visualizer's editors use (Node 24 reads its TypeScript as it is), told to put each problem where the
+// schema says it. One { path: "$.a[0]", keyword, message } each; the schemas are audited before anything is checked.
+function validate(value, schemaFile, pointer) {
+  return editor.validate(SCHEMAS, editor.locate(SCHEMAS, rel(schemaFile), pointer || ''), value, { places: 'schema' })
+    .map(({ path: steps, rule, message }) => ({ path: `$${steps.map((s) => (typeof s === 'number' ? `[${s}]` : `.${s}`)).join('')}`, keyword: rule, message }));
 }
 
 // ---------- File walking & markdown JSON block extraction ----------
@@ -1278,10 +895,9 @@ function main() {
   for (const [kind, dir] of Object.entries(PACK_DIRS)) {
     const files = PACK_LATER.has(kind) && !fs.existsSync(dir) ? [] : walkJsonFiles(dir).filter((f) => f.endsWith(PACK_MATCH[kind] || ''));
     const schemaFile = schemaForKind(kind);
-    const schema = loadSchema(schemaFile);
     for (const file of files) {
       const data = readJson(file, false);
-      const errs = validate(data, schema, schemaFile);
+      const errs = validate(data, schemaFile);
       if (errs.length === 0) {
         stats[kind].packOk++;
         if (verbose) console.log(`  ok pack [${kind}] ${rel(file)}`);
@@ -1331,13 +947,9 @@ function main() {
         }
         const schemaFile = schemaForKind(marker.kind, marker.schemaOverride);
         const rootSchema = loadSchema(schemaFile);
-        let targetSchema;
         try {
-          targetSchema = marker.schemaPointer
-            ? resolvePointer(rootSchema, marker.schemaPointer, schemaFile)
-            : rootSchema;
           if (marker.schemaPointer) {
-            assertSchemaTarget(targetSchema, schemaFile, marker.schemaPointer, auditedFiles);
+            assertSchemaTarget(resolvePointer(rootSchema, marker.schemaPointer, schemaFile), schemaFile, marker.schemaPointer, auditedFiles);
           }
         } catch (err) {
           stats[marker.kind].docFail++;
@@ -1357,7 +969,7 @@ function main() {
             failures.push(`FAIL doc [${marker.kind}] ${relMd}:${block.line}#${idx + 1}: ${extracted.error}`);
             continue;
           }
-          const errs = validate(extracted.value, targetSchema, schemaFile);
+          const errs = validate(extracted.value, schemaFile, marker.schemaPointer);
           docExamplesValidated++;
           docValidatedByMod[mod]++;
           if (errs.length === 0) {
@@ -1437,11 +1049,8 @@ function main() {
     const schemaFile = schemaForKind(entry.kind, entry.schema);
     const rootSchema = loadSchema(schemaFile);
     const ptr = entry.pointer && entry.pointer.startsWith('#') ? entry.pointer.slice(1) : entry.pointer;
-    const targetSchema = ptr ? resolvePointer(rootSchema, ptr, schemaFile) : rootSchema;
-    if (ptr) {
-      assertSchemaTarget(targetSchema, schemaFile, ptr, auditedFiles);
-    }
-    const errs = validate(data, targetSchema, schemaFile);
+    if (ptr) assertSchemaTarget(resolvePointer(rootSchema, ptr, schemaFile), schemaFile, ptr, auditedFiles);
+    const errs = validate(data, schemaFile, ptr);
     const evalRes = evaluateFixtureErrors(errs, entry.path, entry.keyword);
     if (evalRes.ok) {
       stats[entry.kind].fixtureOk++;
