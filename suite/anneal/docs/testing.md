@@ -31,7 +31,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
 | `ReadingTest` | Which danger is said after a line at the trough |
-| `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing |
+| `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing (`Visit.drawing`, which `Visit.guard` asks too) |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |
 
@@ -74,6 +74,6 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 
 ## Not Covered by a Server
 
-- The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had. The attack key pressed in the middle of it, and a sneaking click on the side it runs down, are a client's too.
+- The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had. The attack key pressed or held in the middle of it (the trough must stand), and a sneaking click on the side it runs down, are a client's too.
 - How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
 - A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

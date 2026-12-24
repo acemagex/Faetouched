@@ -11,6 +11,7 @@ import dev.acemagex.anneal.quench.QuenchStep;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnnealSounds;
 import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.station.Visit;
 import dev.acemagex.anneal.strike.StrikeStep;
 import dev.acemagex.anneal.test.Rows;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
@@ -47,6 +48,7 @@ public final class Anneal {
         modBus.addListener(RegisterHeddleEvent.class, e -> {
             AnnealData.register(e);
             e.quantity(TemperQuantity.ID, new TemperQuantity());
+            e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "stroke"), Visit::guard);
             if (TestSwitch.on()) e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test"), Rows::guards);
         });
         modBus.addListener(RegisterStintEvent.class, e -> {

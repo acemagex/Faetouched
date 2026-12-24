@@ -76,6 +76,7 @@
   "anneal.trough.not_forged": "Not forged yet: %s of %s blows",
   "anneal.trough.walled": "Every side is blocked: free one to quench at",
   "anneal.trough.empty": "The trough is empty: fill it from a bucket",
+  "anneal.trough.drawing": "The line is half drawn: finish it first",
   "anneal.quench.wait": "Wait for %s, then draw it down the line",
   "anneal.quench.now": "Now: draw it straight down the line",
   "anneal.quench.dull": "Too dull to harden: heat it again",

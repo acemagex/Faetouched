@@ -1,7 +1,9 @@
 package dev.acemagex.anneal.station;
 
 import dev.acemagex.heddle.api.TouchKind;
+import dev.acemagex.heddle.api.TouchQuery;
 import dev.acemagex.heddle.api.Touched;
+import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepView;
@@ -39,6 +41,15 @@ public final class Visit {
 
     static boolean drawing(final List<StepView> steps) {
         return steps.stream().flatMap(step -> step.stroke().stream()).anyMatch(stroke -> stroke.began().isPresent() && stroke.end().isEmpty());
+    }
+
+    /**
+     * Heddle's guard over a trough whose own smith digs at it: Stint lets whoever is at a station break it, and a half-drawn line, the
+     * only one there is, would be undone with it. Once the stroke is over the break goes through.
+     */
+    public static Verdict guard(final TouchQuery q) {
+        return q.kind() == TouchKind.BREAK && q.level().getBlockState(q.pos()).is(AnnealBlocks.QUENCH_TROUGH) && q.player().filter(p -> drawing(p, q.pos())).isPresent()
+                ? Verdict.no(Component.translatable("anneal.trough.drawing")) : Verdict.yes();
     }
 
     /** Begins a visit, or touches one left waiting; false when the station takes none now, and the player was told why. */

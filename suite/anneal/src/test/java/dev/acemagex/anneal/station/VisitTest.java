@@ -15,7 +15,7 @@ import java.util.OptionalLong;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** When a smith is in the middle of a line that takes one stroke: the attack key ends no visit then. */
+/** When a smith is in the middle of a line that takes one stroke: the attack key ends no visit then, and breaks no trough. */
 class VisitTest {
 
     /** A step of a visit; {@code stroke} is empty for one that takes any number of them, or none. */
