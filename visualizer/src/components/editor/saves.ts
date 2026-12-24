@@ -4,6 +4,7 @@
 // can be taken back, after a restart too.
 //
 // Only Node's own modules and relative .ts files, so a plain Node test runs it.
+import { isUtf8 } from 'node:buffer'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { isObject } from './pointer.ts'
@@ -29,7 +30,10 @@ export interface Desk {
   mayWrite(file: string): boolean
   /** Why these changes can't be saved, over the files as they are now; null: they can. */
   judge(changes: readonly FileChange[]): { status: number; error: string } | null
-  /** Reads the files, and then says of some changes what would be wrong after them that isn't now. It stops nothing. */
+  /**
+   * Reads the files, and then says of some changes what would be wrong after them that isn't now. It stops nothing: where
+   * it fails, that is what is said.
+   */
   warn?(): (changes: readonly FileChange[]) => string[]
 }
 
@@ -54,7 +58,6 @@ interface SaveRecord {
   files: FileChange[]
 }
 
-const MOST_FILES = 200
 const KEPT = 100
 const SHOWN = 20
 
@@ -79,7 +82,7 @@ const works = (f: () => void): boolean => {
 const isText = (v: unknown): v is string | null => v === null || typeof v === 'string'
 /** Whether a request's `changes` are a list of files; anything else is refused before a file is touched. */
 export const isChanges = (v: unknown): v is FileChange[] =>
-  Array.isArray(v) && v.length > 0 && v.length <= MOST_FILES && v.every((c) => isObject(c) && typeof c.file === 'string' && isText(c.before) && isText(c.after) && (c.before !== null || c.after !== null))
+  Array.isArray(v) && v.length > 0 && v.every((c) => isObject(c) && typeof c.file === 'string' && isText(c.before) && isText(c.after) && (c.before !== null || c.after !== null))
 
 export function saveFiles(desk: Desk, changes: unknown): SaveAnswer {
   if (!isChanges(changes)) return refuse(400, 'the page sent no list of files.')
@@ -95,6 +98,14 @@ function notNow({ root, mayWrite }: Desk, changes: readonly FileChange[], deed: 
   const outside = changes.filter((c) => !mayWrite(c.file)).map((c) => c.file)
   if (outside.length > 0) return refuse(400, `the editor does not write ${outside.join(', ')}.`, deed)
   if (new Set(changes.map((c) => c.file)).size < changes.length) return refuse(400, 'a file stands twice in one save.')
+  // Such a byte is lost in a text already, so no comparison would show it.
+  const odd = changes.filter((c) => c.before !== null && existsSync(join(root, c.file)) && !isUtf8(readFileSync(join(root, c.file)))).map((c) => c.file)
+  if (odd.length > 0) return refuse(422, `${odd.join(', ')} holds letters that are not UTF-8, which would be lost: mend that by hand first.`, deed)
+  return moved(root, changes, deed)
+}
+
+/** Refuses where a file is not what the change takes it to be. */
+function moved(root: string, changes: readonly FileChange[], deed: Deed): Refused | null {
   const stale = changes.filter((c) => textOf(root, c.file) !== c.before).map((c) => c.file)
   return stale.length > 0 ? refuse(409, `${stale.join(', ')} changed ${deed === 'saved' ? `on disk since the page read ${stale.length === 1 ? 'it' : 'them'}` : 'again since that save'}.`, deed, stale) : null
 }
@@ -124,6 +135,12 @@ function write(desk: Desk, record: SaveRecord): SaveAnswer {
       mkdirSync(dirname(beside), { recursive: true })
       laid.push({ change, beside })
       writeFileSync(beside, change.after, 'utf8')
+    }
+    // All that came before took a while, and a hand may have changed one of them meanwhile.
+    const no = moved(desk.root, record.files, deed)
+    if (no) {
+      works(() => rmSync(join(desk.root, kept)))
+      return no
     }
     for (const { change, beside } of laid) {
       at = change.file
@@ -185,9 +202,25 @@ function keep(desk: Desk, record: SaveRecord): string {
 
 const backOf = (record: SaveRecord): FileChange[] => record.files.map(({ file, before, after }) => ({ file, before: after, after: before }))
 
+function warnings(desk: Desk): (changes: readonly FileChange[]) => string[] {
+  const fails = (e: unknown) => [`What would be wrong then can’t be said: ${said(e)}`]
+  try {
+    const warn = desk.warn?.() ?? (() => [])
+    return (changes) => {
+      try {
+        return warn(changes)
+      } catch (e) {
+        return fails(e)
+      }
+    }
+  } catch (e) {
+    return () => fails(e)
+  }
+}
+
 /** The last saves, the newest first. */
 export function keptSaves(desk: Desk): KeptSave[] {
-  const warn = desk.warn?.()
+  const warn = warnings(desk)
   return records(desk)
     .slice(0, SHOWN)
     .map(({ id, record }) => {
@@ -200,7 +233,7 @@ export function keptSaves(desk: Desk): KeptSave[] {
         files: record.files.map((c) => ({ file: c.file, how: c.before === null ? 'new' : c.after === null ? 'gone' : 'changed' })),
         moved,
         back,
-        warnings: back.length > 0 && warn ? warn(back) : [],
+        warnings: back.length > 0 ? warn(back) : [],
       }
     })
 }

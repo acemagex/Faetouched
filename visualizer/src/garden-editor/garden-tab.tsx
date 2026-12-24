@@ -126,7 +126,13 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
               <CircleHelp className="size-4" />
               Help
             </a>
-            <LastSaves at="/__garden" onBack={reload} />
+            <LastSaves
+              at="/__garden"
+              onBack={async () => {
+                await reload()
+                useGarden.setState({ savedAt: undefined })
+              }}
+            />
             <IconButton label="Read the files again: new art, and what changed on disk. Your changes stay on top." onClick={() => void reload()}>
               <RefreshCw />
             </IconButton>

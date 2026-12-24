@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { isChanges, keptSaves, saveFiles, takeBack, type Desk, type FileChange, type SaveAnswer } from './saves.ts'
-import { editorHandler } from './server.ts'
+import { editorHandler, editorPlugin } from './server.ts'
 
 const A = 'data/a.json'
 const B = 'data/deep/b.json'
@@ -29,7 +29,7 @@ function inFolder(run: (desk: Desk, at: { read(file: string): string | null; wri
     writeFileSync(join(root, file), text)
   }
   const all = () => Object.fromEntries(readdirSync(join(root, 'data'), { recursive: true, encoding: 'utf8' }).filter((f) => f.includes('.')).toSorted().map((f) => [f.replaceAll('\\', '/'), read(`data/${f}`)!]))
-  // An old Mac's line ends, a mark at the start and none at the end: whatever stands there comes back to the byte.
+  // A mark at the start, Windows' line ends, no last line end: whatever stands there comes back to the byte.
   write(A, '\uFEFF{ "a": 1 }\r\n')
   write(B, '{"b":1}')
   return (async () => run(desk, { read, write, all }))().finally(() => rmSync(root, { recursive: true, force: true }))
@@ -55,8 +55,7 @@ const denied = () => Object.assign(new Error('EPERM: operation not permitted'), 
 test('only a list of files is a save', () => {
   const good = { file: 'a', before: null, after: 'b' }
   assert.ok(isChanges([good]))
-  const many = Array.from({ length: 201 }, (_, i) => ({ ...good, file: `f${i}` }))
-  for (const no of [[good, 'a'], null, {}, [], [null], ['a'], [{ file: 'a', before: null }], [{ file: 1, before: null, after: 'x' }], [{ file: 'a', before: 1, after: null }], [{ file: 'a', before: null, after: null }], many]) assert.ok(!isChanges(no), JSON.stringify(no)?.slice(0, 80))
+  for (const no of [[good, 'a'], null, {}, [], [null], ['a'], [{ file: 'a', before: null }], [{ file: 1, before: null, after: 'x' }], [{ file: 'a', before: 1, after: null }], [{ file: 'a', before: null, after: null }]]) assert.ok(!isChanges(no), JSON.stringify(no)?.slice(0, 80))
 })
 
 test('a save writes every file or none, and is refused where it may not write, where a file changed, and where the editor says no', () =>
@@ -78,6 +77,22 @@ test('a save writes every file or none, and is refused where it may not write, w
 
     assert.deepEqual(saveFiles(desk, [a, { file: B, before: '{"b":9}', after: null }, { file: 'data/new/one.json', before: null, after: 'new' }]), { ok: true })
     assert.deepEqual(all(), { 'a.json': '{ "a": 2 }', 'new/one.json': 'new' })
+  }))
+
+test('a hand that changes a file while the save is being checked keeps its change', () =>
+  inFolder((desk, { read, write, all }) => {
+    const slow: Desk = { ...desk, judge: () => (write(B, 'by hand'), null) }
+    const answer = saveFiles(slow, [{ file: A, before: read(A), after: 'aa' }, { file: B, before: read(B), after: 'bb' }])
+    assert.match(refused(answer, 409), /deep\/b\.json changed on disk/)
+    assert.deepEqual([read(B), read(A) === 'aa', Object.keys(all()).length, keptSaves(desk)], ['by hand', false, 2, []])
+  }))
+
+test('a file that is not UTF-8 is left alone, for a text would lose its bytes', () =>
+  inFolder((desk, { read }) => {
+    const bytes = Buffer.from([0x22, 0xe9, 0x22])
+    writeFileSync(join(desk.root, C), bytes)
+    assert.match(refused(saveFiles(desk, [{ file: C, before: read(C), after: 'cc' }]), 422), /c\.json holds letters that are not UTF-8/)
+    assert.ok(readFileSync(join(desk.root, C)).equals(bytes))
   }))
 
 test('a save is taken back to the byte, once nothing has touched its files since; and that can be taken back too', () =>
@@ -120,6 +135,8 @@ test('what stood there comes back even where the editor would not write it; only
     writeFileSync(join(desk.root, 'visualizer/.saves/test/00000009_torn.json'), '{ "files": [')
     for (const id of ['note', '00000009_torn', '../../../data/a', '', undefined, 1]) assert.match(refused(takeBack(desk, id), 404), /no longer kept/, String(id))
     assert.equal(keptSaves(desk).length, 1)
+    refused(takeBack({ ...desk, mayWrite: () => false }, keptSaves(desk)[0]!.id), 400)
+    for (const warn of [() => { throw new Error('a torn schema') }, () => () => { throw new Error('a torn schema') }]) assert.deepEqual(keptSaves({ ...desk, warn })[0]!.warnings, ['What would be wrong then can’t be said: a torn schema'], 'and it can be taken back all the same')
     assert.ok(takeBack(desk, keptSaves(desk)[0]!.id).ok)
     assert.equal(read(C), 'bad already')
     assert.ok(readdirSync(join(desk.root, 'visualizer/.saves/test')).some((f) => f.startsWith('00000010_')), 'counted on past the one that can’t be read')
@@ -128,7 +145,8 @@ test('what stood there comes back even where the editor would not write it; only
 test('a hundred saves are kept, and the last twenty are shown', () =>
   inFolder((desk) => {
     for (let i = 0; i < 103; i++) assert.ok(saveFiles(desk, [{ file: C, before: i === 0 ? null : `${i - 1}`, after: `${i}` }]).ok)
-    assert.equal(readdirSync(join(desk.root, 'visualizer/.saves/test')).length, 100)
+    const kept = readdirSync(join(desk.root, 'visualizer/.saves/test')).toSorted()
+    assert.deepEqual([kept.length, kept[0]!.slice(0, 9), kept.at(-1)!.slice(0, 9)], [100, '00000004_', '00000103_'])
     const shown = keptSaves(desk)
     assert.deepEqual([shown.length, shown[0]!.back[0]!.after], [20, '101'])
     assert.ok(shown.slice(1).every((s) => s.moved.length === 1))
@@ -146,13 +164,24 @@ test('a save stopped half way puts the others back; one that can’t be put back
     failing({ renameSync: held }, () => assert.match(refused(saveFiles(desk, changes), 500), /^Nothing was saved: data\/deep\/b\.json can't be written; perhaps another program holds it open \(EPERM/))
     assert.deepEqual([all(), keptSaves(desk)], [was, []])
 
-    // A file that goes and can't: what was written before it comes back.
+    // What goes goes last: where a text can't be written, no file has gone yet.
     const { rmSync: remove } = fs
+    const removed: string[] = []
+    const watched = ((file: string, how?: object) => {
+      if (file.endsWith('a.json')) removed.push(file)
+      remove(file, how)
+    }) as typeof remove
+    failing({ renameSync: held, rmSync: watched }, () => refused(saveFiles(desk, [{ file: A, before: read(A), after: null }, changes[2]!]), 500))
+    assert.deepEqual([all(), removed], [was, []])
+
+    // A file that goes and can't: what was written before it comes back, and what had gone.
     const stays = ((file: string, how?: object) => {
       if (file.endsWith('b.json')) throw denied()
       remove(file, how)
     }) as typeof remove
     failing({ rmSync: stays }, () => refused(saveFiles(desk, [changes[0]!, { file: B, before: read(B), after: null }]), 500))
+    assert.deepEqual([all(), keptSaves(desk)], [was, []])
+    failing({ rmSync: stays }, () => refused(saveFiles(desk, [{ file: A, before: read(A), after: null }, { file: B, before: read(B), after: null }]), 500))
     assert.deepEqual([all(), keptSaves(desk)], [was, []])
 
     const noBack = ((file: string, text: string, how: 'utf8') => {
@@ -178,6 +207,13 @@ test('where what it replaces can’t be kept, nothing is touched', () =>
     failing({ writeFileSync: full }, () => assert.match(refused(saveFiles(desk, [{ file: A, before: read(A), after: 'aa' }]), 500), /could not be kept \(ENOSPC\)/))
     assert.deepEqual(all(), was)
   }))
+
+test('what a save keeps is no module of the page', () => {
+  const desk: Desk = { root: '', name: 'test', mayWrite: () => false, judge: () => null }
+  const plugin = editorPlugin({ at: '/__test', desk, load: () => ({}), saved: () => ({}), unwatched: ['**/more.json'] })
+  const config = (plugin.config as () => { server: { watch: { ignored: string[] } } })()
+  assert.deepEqual(config.server.watch.ignored, ['**/visualizer/.saves/**', '**/more.json'])
+})
 
 test('only the page itself may save or take back; the rest of the server is left alone', () =>
   inFolder(async (desk, { read }) => {
@@ -215,17 +251,21 @@ test('only the page itself may save or take back; the rest of the server is left
         'another site': { ...JSON_TYPE, Origin: 'https://example.com' },
         'another port of this computer': { ...JSON_TYPE, Origin: 'http://127.0.0.1:1' },
         'a site whose name leads here': { ...JSON_TYPE, Host: `example.com:${port}`, Origin: `http://example.com:${port}` },
+        'a name that begins like this computer’s': { ...JSON_TYPE, Host: `localhost.example.com:${port}`, Origin: `http://localhost.example.com:${port}` },
+        'a name that ends like it': { ...JSON_TYPE, Host: `not-localhost:${port}`, Origin: `http://not-localhost:${port}` },
         'a plain form': { Origin: `http://${home}`, 'Content-Type': 'text/plain' },
       }))
         for (const path of ['/__test/save', '/__test/take-back']) assert.equal((await ask('POST', path, headers, save('x'))).status, 403, `${what}: ${path}`)
       assert.equal(read(A), before)
 
+      for (const host of [home, `localhost:${port}`, `[::1]:${port}`]) assert.equal((await ask('POST', '/__test/save', { ...JSON_TYPE, Host: host, Origin: `http://${host}` })).status, 400, `${host} is the page, though it sent nothing`)
       const own = { ...JSON_TYPE, Origin: `http://${home}` }
       for (const body of ['', '{', 'null', '[]', '{}']) assert.equal((await ask('POST', '/__test/save', own, body)).status, 400, body)
       assert.equal((await ask('POST', '/__test/save', own, save('x'.repeat(9_000_000)))).status, 413)
       assert.deepEqual(await ask('POST', '/__test/save', own, save('one')), { status: 200, body: { ok: true, now: 'one' } })
       const { saves } = (await ask('GET', '/__test/saves')).body as { saves: { id: string }[] }
-      assert.deepEqual(await ask('POST', '/__test/take-back', own, JSON.stringify({ id: saves[0]!.id })), { status: 200, body: { ok: true, now: before } })
+      assert.deepEqual(await ask('POST', '/__test/take-back', own, JSON.stringify({ id: saves[0]!.id })), { status: 200, body: { ok: true } })
+      assert.equal(read(A), before)
       broken = true
       const answer = await ask('POST', '/__test/save', own, save('two'))
       assert.deepEqual([answer.status, answer.body.error, read(A)], [500, 'The files are saved, but they can’t be read again: a torn file', 'two'])

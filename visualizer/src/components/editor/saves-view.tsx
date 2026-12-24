@@ -38,11 +38,16 @@ export function LastSaves({ at, onBack }: { at: string; onBack(): Promise<void> 
     setError(got.ok ? undefined : got.error)
   }, [at])
   useEffect(() => {
-    if (open) void read()
+    if (!open) return
+    // What the last look showed is old: another tab may have saved since.
+    setSaves(undefined)
+    setError(undefined)
+    void read()
   }, [open, read])
 
   const takeBack = async (save: KeptSave) => {
     setBusy(true)
+    setError(undefined)
     const got = await ask<{ ok: true }>(`${at}/take-back`, { id: save.id })
     if (got.ok) {
       await onBack()

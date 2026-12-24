@@ -60,6 +60,12 @@ test('a save is taken back whole, and what the garden would then lack is said fi
   const [pair, plant] = keptSaves(desk)
   assert.deepEqual(plant.moved, [])
   assert.ok(plant.warnings.some((w) => w.includes('test_reed')), plant.warnings.join())
+  // What is wrong already is no news.
+  const file = speciesFile(PACK, first)
+  const [text, was] = [files()[file], pair.warnings]
+  writeFileSync(join(root, file), JSON.stringify({ ...JSON.parse(text), tier: 'high' }))
+  assert.deepEqual([load(root, PACK).texts[file] === text, keptSaves(desk)[0].warnings], [false, was])
+  writeFileSync(join(root, file), text)
   assert.ok(takeBack(desk, pair.id).ok)
   assert.deepEqual(files(), now)
   assert.ok(takeBack(desk, plant.id).ok)

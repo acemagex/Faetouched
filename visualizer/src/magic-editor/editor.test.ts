@@ -161,6 +161,11 @@ test('a whole save is taken back, and what Cantrip would then refuse is said fir
     assert.ok(saveToDisk(root, [{ file: other, before: null, after: spell.text }]).ok)
     const [, first] = keptSaves(deskOf(root))
     assert.equal(first!.warnings.length, 1)
+    // What is wrong already is no news.
+    const wrong = packPath('spell', 'cantrip_made:wrong')
+    writeFileSync(join(root, wrong), '{}')
+    assert.equal(keptSaves(deskOf(root))[1]!.warnings.length, 1)
+    rmSync(join(root, wrong))
     assert.match(first!.warnings[0]!, /^Cantrip would refuse the spell cantrip_made:other: .*cantrip_made:shard/)
     assert.ok(takeBack(deskOf(root), first!.id).ok)
     assert.deepEqual([existsSync(join(root, GEM)), existsSync(join(root, SPELL)), read(root, other)], [false, false, spell.text])
@@ -209,6 +214,22 @@ test('undo after a save leads back, and saving that puts back every byte', () =>
   }
 })
 const rebasedAll = (state: DiskState, work: Work): Work => ({ ...work, drafts: work.drafts.map((d) => ({ ...d, base: state.files.find((f) => f.path === packPath(d.kind, d.id))?.text ?? null })) })
+
+test('a draft that says what its file says again is nothing to save, and no quarrel', () =>
+  saved((root, state) => {
+    const [d] = [draftOf(state, { ...startWork(), drafts: [] }, uidOf('gem', 'cantrip_made:shard'))!]
+    const old = { ...d, base: '{"another": "text"}' }
+    const work: Work = { ...startWork(), drafts: [old] }
+    assert.deepEqual([changedDrafts(state, work), staleDrafts(state, work)], [[], []])
+    const other: Work = { ...work, drafts: [{ ...old, value: setAt(old.value, ['colour'], '#000000') }] }
+    assert.deepEqual([changedDrafts(state, other).length, staleDrafts(state, other).length], [1, 1])
+    const named: Work = { ...work, drafts: [{ ...old, texts: { 'cantrip.gem.cantrip_made.shard': 'Other name' } }] }
+    assert.deepEqual([changedDrafts(state, named).length, staleDrafts(state, named).length], [1, 1])
+    const gone: Work = { ...work, drafts: [{ ...old, gone: true }] }
+    assert.equal(changedDrafts(state, gone).length, 1)
+    rmSync(join(root, GEM))
+    assert.deepEqual(changedDrafts(readDisk(root), gone), [])
+  }))
 
 test('undo after a save loses nothing of the steps before it', () => {
   const root = sampleRoot()

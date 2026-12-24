@@ -3,7 +3,7 @@
 //   POST /__garden/save       { changes }   writes them all, or none and says why
 //   GET  /__garden/saves      the last saves, and what taking each back would write
 //   POST /__garden/take-back  { id }        puts back what that save replaced
-// Only the page itself may post: another site open in the browser could reach this address too.
+// Only the page itself may post, at this computer's own address: another site open in the browser could reach it too.
 import type { ServerResponse } from 'node:http'
 import type { Connect, Plugin } from 'vite'
 import { isObject } from './pointer.ts'
@@ -41,9 +41,10 @@ const isOwn = (headers: { host?: string; origin?: string; 'content-type'?: strin
   HOME.test(headers.host ?? '') && headers.origin === `http://${headers.host}` && /^application\/json\b/.test(headers['content-type'] ?? '')
 
 export function editorHandler({ at, desk, load, saved, more }: EditorServer): Connect.NextHandleFunction {
-  const posts: Record<string, (body: Record<string, unknown>) => SaveAnswer> = {
-    [`${at}/save`]: (body) => saveFiles(desk, body.changes),
-    [`${at}/take-back`]: (body) => takeBack(desk, body.id),
+  // After taking back, the page reads everything again by itself.
+  const posts: Record<string, { run(body: Record<string, unknown>): SaveAnswer; then(): object }> = {
+    [`${at}/save`]: { run: (body) => saveFiles(desk, body.changes), then: saved },
+    [`${at}/take-back`]: { run: (body) => takeBack(desk, body.id), then: () => ({}) },
   }
   const gets: Record<string, () => object> = { [at]: load, [`${at}/saves`]: () => ({ ok: true, saves: keptSaves(desk) }) satisfies SavesReply }
   return (req, res, next) => {
@@ -76,10 +77,10 @@ export function editorHandler({ at, desk, load, saved, more }: EditorServer): Co
       }
       let is = 'Nothing was saved'
       try {
-        const answer = post(isObject(body) ? body : {})
+        const answer = post.run(isObject(body) ? body : {})
         if (!answer.ok) return answerJson(res, answer, answer.status)
         is = 'The files are saved, but they can’t be read again'
-        answerJson(res, { ok: true, ...saved() })
+        answerJson(res, { ok: true, ...post.then() })
       } catch (e) {
         refuse(500, `${is}: ${said(e)}`)
       }

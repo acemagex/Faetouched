@@ -173,7 +173,15 @@ export const changedTexts = (state: DiskState, d: Draft): Record<string, string>
   return Object.fromEntries(Object.entries(d.texts).filter(([k, v]) => mine.has(k) && v !== (lang[k] ?? '')))
 }
 
+/** Whether the files say already what the draft would write, whatever it began from: its save was taken back, or undone by hand. */
+export const isThere = (state: DiskState, d: Draft): boolean => {
+  const file = state.files.find((f) => !f.own && f.kind === d.kind && f.id === d.id)
+  const at = file && parsedOnce(file)
+  return (d.gone ? !file : at !== undefined && 'value' in at && sameJson(at.value, d.value)) && Object.keys(changedTexts(state, d)).length === 0
+}
+
 export const isChanged = (state: DiskState, d: Draft): boolean => {
+  if (isThere(state, d)) return false
   if (d.gone || d.base === null) return true
   const before = parsed(d.base)
   return !('value' in before) || !sameJson(before.value, d.value) || Object.keys(changedTexts(state, d)).length > 0

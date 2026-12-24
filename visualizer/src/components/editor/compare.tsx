@@ -23,8 +23,10 @@ export function Compare({ change }: { change: FileChange }) {
           {change.before === null ? 'new file' : change.after === null ? 'file goes' : ''} <span className="text-raw">+{count('new')}</span> <span className="text-destructive">−{count('gone')}</span>
         </span>
       </figcaption>
-      {change.before !== null && change.after !== null && mixedEndings(change.before) && !mixedEndings(change.after) && (
-        <p className="border-b px-3 py-1.5 text-xs text-muted-foreground">The lines of this file end in two ways, Windows’ and Unix’. After the save they all end alike, so git will show more lines than stand here.</p>
+      {change.before !== null && change.after !== null && mixedEndings(change.before) !== mixedEndings(change.after) && (
+        <p className="border-b px-3 py-1.5 text-xs text-muted-foreground">
+          {mixedEndings(change.before) ? 'The lines of this file end in two ways, Windows’ and Unix’. After the save they all end alike' : 'The lines of this file end alike now. Afterwards they end in two ways again, Windows’ and Unix’'}, so git will show more lines than stand here.
+        </p>
       )}
       <pre className="max-h-96 overflow-auto py-1 font-mono text-xs leading-relaxed" tabIndex={0} aria-label={`Changes in ${change.file}`}>
         {folded.map((l, i) =>
@@ -81,7 +83,8 @@ export function SaveDialog({ open, onClose, title, changes, notes, error, saving
             <Button type="button" variant="ghost" disabled={saving} onClick={onClose}>
               {cancelLabel}
             </Button>
-            <Button type="button" disabled={saving || changes.length === 0} onClick={onSave}>
+            {/* It keeps the focus while it waits: outside the dialog, Ctrl+Z would reach the page behind. */}
+            <Button type="button" disabled={saving || changes.length === 0} focusableWhenDisabled={saving} className="aria-disabled:opacity-50" onClick={onSave}>
               {saving ? <LoaderCircle className="animate-spin" /> : icon}
               {saveLabel}
             </Button>
