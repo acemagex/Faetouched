@@ -68,9 +68,12 @@ public final class NumberShape extends OrderedShape {
 
     /** A written number as stored units: exact, or refused. The refusal names it as {@code toString} does: in full, 1e999999999 is a billion digits. */
     private static DataResult<Integer> stored(final BigDecimal n, final int decimals) {
-        if (n.stripTrailingZeros().scale() > decimals) return DataResult.error(() -> n + " has more than " + decimals + " decimal places");
+        final BigDecimal s = n.stripTrailingZeros();
+        if (s.scale() > decimals) return DataResult.error(() -> n + " has more than " + decimals + " decimal places");
+        // before the point is moved, which writes every nought out: an int has no more than ten digits
+        if ((long) s.precision() - s.scale() > 10) return DataResult.error(() -> n + " is too large");
         try {
-            return DataResult.success(n.movePointRight(decimals).intValueExact());
+            return DataResult.success(s.movePointRight(decimals).intValueExact());
         } catch (final ArithmeticException tooBig) {
             return DataResult.error(() -> n + " is too large");
         }

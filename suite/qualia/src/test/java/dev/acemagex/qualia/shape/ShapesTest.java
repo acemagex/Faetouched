@@ -157,6 +157,12 @@ class ShapesTest {
             final String bound = NumberShape.parse(TestQualia.json("{\"min\":" + n + ",\"max\":10}")).error().orElseThrow().message();
             assertTrue(bound.length() < 200, "a bound of " + n + " is refused in " + bound.length() + " characters");
         }
+        // few enough digits for Java to try: 1e400000000 written out is 400 million of them, and minutes of work
+        for (final String n : new String[] {"1e400000000", "-1e400000000", "1e11"}) {
+            final var e = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(2), () -> s.parse(new JsonPrimitive(n)), n + " is refused without being written out");
+            assertTrue(e.error().orElseThrow().message().endsWith(" is too large"), n);
+        }
+        assertEquals(0, s.parse(new JsonPrimitive("0e400000000")).getOrThrow(), "nought is nought, however it is written");
         assertEquals("2.55 has more than 1 decimal places", s.parse(new JsonPrimitive(2.55)).error().orElseThrow().message());
         assertEquals("10.1 is outside 0.0 to 10.0", s.parse(new JsonPrimitive(10.1)).error().orElseThrow().message());
     }
