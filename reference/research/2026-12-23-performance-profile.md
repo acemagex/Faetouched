@@ -7,7 +7,7 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 ## In short
 
 1. **Over new land, most late frames are the drawing thread waiting for Flywheel's helper threads.** Flywheel is the part of Create that draws its machines. The helpers have a low priority. When the processors are busy, one of them gets no turn while it holds a lock the drawing thread needs.
-2. **How busy the computer is decides how bad it gets.** The same flight had 6 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
+2. **How busy the computer is decides how bad it gets.** The same flight had 8 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
 3. **The rest is smaller:** map images written on the drawing thread (JourneyMap), long server ticks that wait for chunks, and one processor KubeJS's web server keeps busy for nothing.
 
 ## The causes, by size
@@ -15,7 +15,7 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 | Cause | What it costs | How it was shown | How sure |
 |---|---|---|---|
 | Flywheel's helpers at priority 3, on a busy computer | 245 late frames a minute against 0.6 at priority 7 | One flight, five rounds in changing order, eight busy threads beside it; 406 of 412 late frames blocked at that lock | High for the cause. One flight, no shaders |
-| The same, on a quiet computer | 4 to 8 a minute against 0 to 1 | Three flights with states in turn, and one restart run without helpers (5 late frames in two minutes against 21 and 41) | High |
+| The same, on a quiet computer | 5 a minute (10 with only four helpers) against 0 to 1 at the higher priorities | Two flights with the priorities in turn, and one restart run without helpers (5 late frames in two minutes against 21 and 41) | High |
 | JourneyMap writing a map region on the drawing thread | Single frames of 51 to 254 ms | The drawing thread's stack in those frames, and the mod's code | High for the cause. How often is not settled |
 | The gas script waiting for chunks | Server ticks of 2.3 to 3.7 s | The server thread's stack. Pull request 161 mends it; all runs here are without it | High |
 | A new Nether portal looking for its place | One server tick of 2.1 s | The server thread's stack in one run: Minecraft's own search for a portal's place | Seen once |
