@@ -36,6 +36,7 @@ const problems = [...validate(files, at, file.value), ...whatOnlyThisEditorKnows
 
 - Read the schema files as they are (over the dev server); never copy a rule out of one.
 - A check that no schema holds is a `Problem` too: `{ path, rule: 'my-check', message }`. It then shows at its field and in the list.
+- What is allowed and still worth a word goes in as `notes`, of the same form: it shows at its field without stopping a save.
 - `start` says what a new entry of a list holds at first, where the schema's own first choice would pass for the author's.
 - `words` gives a definition or a pattern better words than its code: `{ defs: { quantity: 'a Heddle quantity' } }`.
 - A box that is emptied keeps its place: an entry of a list, a row of a map and the box of a chosen form then hold `''`, and their error says that something is needed. Only the clear button takes a field out.

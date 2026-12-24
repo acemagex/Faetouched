@@ -402,6 +402,20 @@ test('of one stat written in two ways the last holds, on the bench as in Cantrip
     assert.equal(face!.stats.find((s) => s.stat === 'cantrip:damage')!.value, 10)
   }))
 
+test('a spell for a gem says so when nothing gives it charges, and is saved all the same', () =>
+  saved((_, state) => {
+    const lance = draftOf(state, startWork(), uidOf('spell', 'cantrip_made:lance'))!
+    const notes = (change: object) => {
+      const { problems, notes } = readWorld(worldOf(state, [{ ...lance, value: { ...(lance.value as object), ...change } }])).get('spell cantrip_made:lance')!
+      assert.deepEqual(problems, [])
+      return notes.filter((n) => n.message.includes('always empty')).map((n) => n.path)
+    }
+    assert.deepEqual(notes({}), [])
+    assert.deepEqual(notes({ stats: { damage: 6 } }), [['stats']])
+    assert.deepEqual(notes({ stats: { max_charges: 0 } }), [['stats', 'max_charges']])
+    assert.deepEqual(notes({ stats: { max_charges: 0, 'cantrip:max_charges': 4 } }), [], 'of one stat written twice the last holds')
+  }))
+
 test('the outcomes that make a staff are shown only where Cantrip has them, in its own form', () => {
   const root = sampleRoot()
   try {
