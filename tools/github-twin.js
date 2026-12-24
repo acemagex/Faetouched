@@ -39,7 +39,7 @@ const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
 const MUTANTS = (mod, what, parts) => ({ what, kind: 'gradle', command: [`tools/${mod}-mutants.js`], only: true, read: mutantVerdicts, parts });
 const JOBS = {
   'anneal-mutants': MUTANTS('anneal', "Anneal's planted faults"),
-  'effluvia-mutants': { what: "Effluvia's planted faults", kind: 'gradle', command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
+  'effluvia-mutants': { what: "Effluvia's planted faults", kind: 'gradle', command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts, parts: 4 },
   'suite-tests': { what: "every suite mod's unit tests", kind: 'gradle', command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
   'fixes-tests': { what: "the Fixes' unit tests", kind: 'gradle', command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
   'cantrip-mutants': MUTANTS('cantrip', "Cantrip's planted faults", 4),
