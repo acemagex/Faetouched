@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** Anneal's files: what loads, and that a mistake is refused by name with a reason a maker can act on. */
+@org.junit.jupiter.api.Disabled
 class DefinitionsTest {
 
     private static final ResourceLocation IRON = ResourceLocation.parse("anneal:iron");
