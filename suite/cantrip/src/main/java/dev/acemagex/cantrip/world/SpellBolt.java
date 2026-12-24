@@ -111,6 +111,11 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         updateRotation();
     }
 
+    /** Server: whom it goes through, as if it had passed them already. */
+    void passes(final Set<UUID> whom) {
+        met.addAll(whom);
+    }
+
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder b) {
         b.define(ITEM, ItemStack.EMPTY);
@@ -216,6 +221,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
                 left -= m.distance();
                 setDeltaMovement(aside.get().normalize().scale(getDeltaMovement().length()));
                 hasImpulse = true;                                                        // else its new way is told only now and then
+                hurtMarked = true;                                                        // and in its first tick not even so
                 return;
             }
             metAny = true;

@@ -5,7 +5,7 @@
 //   the stave          the carving tool used on a stripped log makes a stave two blocks high, and a bare hand takes no chip of it
 //   side by side       a log beside that stave stays a log (the control)
 //   ruined             a chip out of the stave itself gives a broken staff and no staff (the control)
-//   carved             every chip around the stave taken gives a staff with the frame F1
+//   carved             every chip around the stave taken gives a staff with the frame F1, and with Stint 0.19.0 of its log's wood
 //   two staves         the tracing table does not begin while two are carried (the control)
 //   the glyph          the line followed: the same staff has L1
 //   the study          the line followed: S1 is known; a second time it does not begin
@@ -116,6 +116,9 @@ TEST_WORLD_TESTS['C3'] = {
     var touch = function (x, face) { return String(StintMod.engine().touch(me.player, new Touched(pos(x), face, new Vec3(X + x + 0.5, Y + 0.5, Z + 4.5)))) }
     // A staff's parts, as its component writes itself: a script cannot read Cantrip's holders (B-220).
     var parts = function (stack) { return String(stack.getComponentsPatch()) }
+    // Since Stint 0.19.0 a rule can read what a workpiece was placed from, and the staff is of its log's wood; before that it is plain.
+    var namesLog = false
+    try { namesLog = String(Java.loadClass('dev.acemagex.stint.api.Workpieces').PLACED) == 'placed' } catch (err) { namesLog = false }
     var stroke = 7000
     // One chip through the path a player's picks take.
     var chip = function (x, cell, face, millis) {
@@ -242,7 +245,8 @@ TEST_WORLD_TESTS['C3'] = {
     step(5, 'carved', function () {
       var i = bag(STAFF)
       var what = i < 0 ? 'no staff' : parts(inv().getItem(i))
-      t.row('carved', count(STAFF) == 1 && count(BROKEN) == 1 && what.indexOf('faetouched:f1') >= 0 && blockAt(5) == 'minecraft:air' ? 'pass' : 'fail', 'after ' + seen.rounds + ' rounds: staves ' + count(STAFF) + '; ' + what.slice(0, 200))
+      var oak = what.indexOf('faetouched:w1') >= 0
+      t.row('carved', count(STAFF) == 1 && count(BROKEN) == 1 && what.indexOf('faetouched:f1') >= 0 && oak == namesLog && blockAt(5) == 'minecraft:air' ? 'pass' : 'fail', 'after ' + seen.rounds + ' rounds: staves ' + count(STAFF) + '; of the log\'s wood: ' + oak + ' (wanted ' + namesLog + ', by what this Stint can tell); ' + what.slice(0, 200))
       if (i < 0) finish('from a log to a cast: no staff came of the carving')
     })
 

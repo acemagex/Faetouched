@@ -72,11 +72,11 @@ A [layered effect file](../../heddle/docs/effect-files.md) holds all of a spell'
 | `charge` | A spell that is wound up (`"channel": "windup"` with a `cast_time`): at the caster's hand while it is held, until it is cast, let go or broken off (0.14.0). | Nothing; the caster has the bar. |
 | `cast` | A player's own cast, at the hand; for a stream, each pulse. A trigger's free cast has none. | A sound by delivery, and the caster's own small flash. |
 | `travel` | A bolt: from its start until it is gone, on the bolt. A line: along it, from the hand to where it ends; its `sound` is not used. | A trail of dust; the effect `cantrip:line`. |
-| `hit` | A bolt or a line: on each creature it acts on, else where it ended. A burst: at its middle, the effect scaled by its radius. A chain: on each further creature. A summon or a blink: where it arrives. | Nothing; for a burst the effect `cantrip:burst`. |
+| `hit` | A bolt or a line: on each creature it acts on, else where it ended. A burst: at its middle, the effect scaled by its radius. A chain: on each further creature. A summon or a blink: where it arrives. A burst that a bolt or a line sets off shows its own besides theirs. | Nothing; for a burst the effect `cantrip:burst`. |
 | `zone` | While a zone lies, at its middle, the effect scaled by its radius. | A ring of dust. |
 | `break` | On a creature whose break meter the hit has just filled, a weapon's hit too. | Nothing. |
 
-- `sound`: a sound's ID (the game's, a mod's or a resource pack's), or `{ "id", "volume", "pitch" }`: `volume` 0 to 4, `pitch` 0.5 to 2, each 1 when left out. A sound at several places at once is heard at the first.
+- `sound`: a sound's ID (the game's, a mod's or a resource pack's), or `{ "id", "volume", "pitch" }`: `volume` 0 to 4, `pitch` 0.5 to 2, each 1 when left out. A sound at several places at once, as of a line through three creatures, is heard at the first; each further creature of a chain and each one summoned sounds for itself.
 - `effect`: a [Heddle effect](../../heddle/docs/scenes-picking-and-effects.md), a client's file at `assets/<namespace>/heddle_effects/<path>.json`. It is played in the spell's colour, for whatever in it takes a tint, and with the [colour of the staff's wood](data-formats-staff-and-curios.md) for layers that ask for `"wood"`. That is the staff the caster bears at that moment; a weapon's break has none. A bolt's and a zone's effect are held for as long as the bolt or the zone is there, so give those a `repeat` or a `rate`. A `charge` lasts the spell's `cast_time` with all the staff does to it, so what grows over the effect's length is full as the spell is cast.
 - `item`, in `travel` only: the item a bolt is drawn as, in place of its spell's cut gem.
 

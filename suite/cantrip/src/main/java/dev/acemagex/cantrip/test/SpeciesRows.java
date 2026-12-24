@@ -2,8 +2,10 @@ package dev.acemagex.cantrip.test;
 
 import static dev.acemagex.cantrip.test.StaffRows.data;
 import static dev.acemagex.cantrip.test.StaffRows.give;
+import static dev.acemagex.cantrip.test.WorldRows.look;
 import static dev.acemagex.cantrip.test.WorldRows.lookAt;
 import static dev.acemagex.cantrip.test.WorldRows.mob;
+import static dev.acemagex.cantrip.test.WorldRows.world;
 
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.cast.Messages;
@@ -37,6 +39,7 @@ final class SpeciesRows {
     static void add(final Map<String, Consumer<Row>> rows) {
         rows.put("species-turn-aside", SpeciesRows::turnAside);
         rows.put("species-blink-away", SpeciesRows::blinkAway);
+        rows.put("species-blink-summon", SpeciesRows::blinkSummon);
         rows.put("species-blink-walled", SpeciesRows::blinkWalled);
         rows.put("species-driven-told", SpeciesRows::drivenTold);
         rows.put("species-driven-away", SpeciesRows::drivenAway);
@@ -110,6 +113,30 @@ final class SpeciesRows {
             m[0].invulnerableTime = 0;
             r.check(m[0].hurt(r.level.damageSources().playerAttack(p), 1), "a control: the second blow did not land");
         }).then(2, () -> r.equal(was[0], m[0].position(), "where it is after a blow while it rests"));
+    }
+
+    /** Struck by a summon behind it, it comes towards the summon's owner, who did not strike. */
+    private static void blinkSummon(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[1];
+        final Vec3[] was = new Vec3[1];
+        r.then(2, () -> {
+            give(r, p, data("s5"));
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(4, 1, 4)));
+            press(p);
+            m[0] = goat(r);
+            was[0] = m[0].position();
+        }).then(2, () -> {
+            final List<Entity> s = r.level.getEntities((Entity) null, new AABB(r.floor).inflate(40), e -> world(r).battle().summoned(e.getUUID()).isPresent());
+            r.equal(1, s.size(), "summons");
+            s.get(0).setPos(was[0].add(0, 0, 2));
+            world(r).battle().minionHit(s.get(0).getUUID(), m[0].getUUID());
+            r.check(!whole(m[0]), "a control: it was not hit");
+        }).then(1, () -> {
+            final double far = m[0].position().distanceTo(was[0]);
+            r.check(far > 3.9 && far < 6.1, "it went " + far + " blocks");
+            r.check(m[0].getZ() < was[0].z + 0.1, "it went towards the summon: " + m[0].position());
+        });
     }
 
     private record Word(String word, long at) { }
