@@ -101,6 +101,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const jar = require('./jar.js');
 const mixinTargets = require('./mixin-targets.js');
+const suitePatches = require('./suite-patches.js');
 const { findJdk, parseManifest } = require('./fixes.js');
 const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
 const { withBuildSlot } = require('./headless-slots.js');
@@ -185,10 +186,11 @@ const SUITE_MODS = [
     notInstalled: 'being built: only a command fells a tree yet' },
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Cotter (CC-1, 0.1.0: gas from open pipe ends): requires Heddle, and Create, which it stands beside. catnip is the library
+  // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
+  // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
   // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name. Held out of the game until the pack's gases are Effluvia's: its own script answers for them until then.
-  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'],
+  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'], patches: { mod: 'create' },
     requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
       clientPrefixes: [
         ...['foundation/render', 'foundation/item/render', 'foundation/model', 'foundation/blockEntity/renderer', 'foundation/gui/widget', 'foundation/ponder', 'infrastructure/ponder',
@@ -339,7 +341,7 @@ function hooksProblems(name, text, mod, own, names, common = false) {
   return out;
 }
 
-function mixinConfigProblems(name, text) {
+function mixinConfigProblems(name, text, patchPkg = null) {
   let cfg;
   try {
     cfg = JSON.parse(text);
@@ -349,6 +351,7 @@ function mixinConfigProblems(name, text) {
   if (cfg === null || typeof cfg !== 'object' || Array.isArray(cfg)) return [`${name}: a mixin config that is not a JSON object`];
   const out = [];
   const pkg = typeof cfg.package === 'string' ? cfg.package : '';
+  if (patchPkg && `${pkg.replace(/\./g, '/')}/` === patchPkg) return []; // tools/suite-patches.js holds it to its own rules
   for (const key of Object.keys(cfg)) {
     if (!Array.isArray(cfg[key]) || !['mixins', 'server', 'client'].includes(key)) continue;
     for (const cls of cfg[key]) {
@@ -658,6 +661,12 @@ function tableProblems(mods) {
       for (const p of clientPrefixes) if (!prefixes.some((q) => p.startsWith(q))) say(`gives the outside mod ${id} the client prefix ${p}, outside its prefixes`);
     }
   }
+  // patches: the one exception to the mixin rules (tools/suite-patches.js), for a mod that requires the one it patches.
+  for (const m of mods) {
+    if (m.patches === undefined) continue;
+    const id = m.patches && m.patches.mod;
+    if (typeof id !== 'string' || !(m.requiresOutside || {})[id]) out.push(`suite: tools/suite.js's entry for ${m.id} patches ${JSON.stringify(id)}, which its requiresOutside does not name`);
+  }
   // Rule 2's dependencies may not loop (the build order follows them, not the table's order).
   const visit = (id, trail) => {
     if (trail.includes(id)) {
@@ -775,6 +784,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   const apisText = mod.requires.length ? [...mod.requires.map((r) => `${r}'s api package`), ...optionalSuite.map((id) => `${id}'s from compat/${id}/`)].join(' and ') : null;
   const entries = jarEntries(buf);
   const names = new Set(entries.map((e) => e.name));
+  // The package of a mod that may patch another (tools/suite-patches.js): what is in it, and the config that lists it, has rules of its own.
+  const patchPkg = suitePatches.patchPackage(ROOT_PACKAGE, mod);
 
   // Metadata.
   const tomlEntry = entries.find((e) => e.name === 'META-INF/neoforge.mods.toml');
@@ -834,7 +845,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     } else texts = [e.read().toString('utf8')];
     // Rule 4, a mixin config (any file the jar names as one, or named like one): classes listed under "client" only,
     // each in a "client" package.
-    if (!isClass && (e.name.endsWith('.mixins.json') || mixinConfigs.has(e.name))) for (const p of mixinConfigProblems(e.name, texts[0])) say(p);
+    if (!isClass && (e.name.endsWith('.mixins.json') || mixinConfigs.has(e.name))) for (const p of mixinConfigProblems(e.name, texts[0], patchPkg)) say(p);
     // Rule 4, a hooks file (B-141): the one resource through which a mod's own code may reach its compat classes.
     if (!isClass && e.name === `META-INF/${mod.id}/hooks.properties`) for (const p of hooksProblems(e.name, texts[0], mod, own, names)) say(p);
     // Rule 4, a common hooks file (B-152): the same, for classes loaded on either side.
@@ -890,7 +901,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       // never, the entry class included.
       const otherClient = new RegExp(`^${ROOT_PACKAGE}/([A-Za-z0-9_]+)/api/client/`).exec(c);
       if (common && otherClient && otherClient[1] !== mod.id) say(`${e.name}: common code names ${c}, in ${otherClient[1]}'s api.client package (reach it only from client code)`);
-      if (common && isMixinClass(c)) say(`${e.name}: common code names the mixin class ${c} (a mixin sits in a "client" package)`);
+      if (common && isMixinClass(c) && !(patchPkg && e.name.startsWith(patchPkg))) say(`${e.name}: common code names the mixin class ${c} (a mixin sits in a "client" package)`);
       // A class this same jar ships is not a dependency (one outside the mod's package already failed rule 1).
       if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
     }
@@ -1010,6 +1021,13 @@ function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUIT
   // The workspace's version of each mod, for the version-range rule (B-144).
   const versions = Object.fromEntries(jars.map((j) => [j.mod.id, j.props && j.props.mod_version]));
   let classes = null;
+  const gameLookup = () => {
+    if (!classes) {
+      const merged = mixinTargets.findMergedJar(suiteDir);
+      if (merged) classes = mixinTargets.gameClasses(merged);
+    }
+    return classes;
+  };
   for (const j of jars) {
     if (!fs.existsSync(j.file)) {
       problems.push(`${j.mod.id}: ${j.file} is not built`);
@@ -1020,24 +1038,31 @@ function checkJars(jars, stamp, suiteDir = path.join(ROOT, 'suite'), mods = SUIT
     problems.push(...langProblems(buf, j.mod));
     // Rule 5 (B-114, B1): every mixin's target class, method selectors and @At targets exist in NeoForge's patched
     // game classes, since the mixins are written to fail silent (tools/mixin-targets.js).
+    const patchPkg = suitePatches.patchPackage(ROOT_PACKAGE, j.mod);
     for (const e of jarEntries(buf)) {
-      if (!e.name.endsWith('.class')) continue;
+      if (!e.name.endsWith('.class') || patchPkg && e.name.startsWith(patchPkg)) continue;
       const b = e.read();
       if (!b.includes(MIXIN_DESCRIPTOR)) continue;
-      if (!classes) {
-        const merged = mixinTargets.findMergedJar(suiteDir);
-        if (!merged) {
-          problems.push(`${j.mod.id}: ${e.name}: a mixin, and no merged game jar under ${path.join(suiteDir, 'heddle', 'build', 'moddev', 'artifacts')} to check its targets against`);
-          continue;
-        }
-        classes = mixinTargets.gameClasses(merged);
+      if (!gameLookup()) {
+        problems.push(`${j.mod.id}: ${e.name}: a mixin, and no merged game jar under ${path.join(suiteDir, 'heddle', 'build', 'moddev', 'artifacts')} to check its targets against`);
+        continue;
       }
       for (const p of mixinTargets.mixinTargetProblems(e.name, b, classes)) problems.push(`${j.mod.id}: ${p}`);
     }
+    if (patchPkg) for (const p of patchesOf(buf, j.mod, gameLookup(), suiteDir)) problems.push(`${j.mod.id}: ${p}`);
   }
   return problems;
 }
 const MIXIN_DESCRIPTOR = Buffer.from('Lorg/spongepowered/asm/mixin/Mixin;');
+
+// Rules 4 and 5 for a mod that may patch another (tools/suite-patches.js), on its jar.
+function patchesOf(buf, mod, game, suiteDir) {
+  const entries = jarEntries(buf);
+  const text = (name) => { const e = entries.find((x) => x.name === name); return e ? e.read().toString('utf8') : ''; };
+  const toml = text('META-INF/neoforge.mods.toml');
+  const configs = [...namedMixinConfigs(toml, text('META-INF/MANIFEST.MF'))].map((name) => [name, text(name)]);
+  return suitePatches.patchProblems(entries, mod, { rootPackage: ROOT_PACKAGE, deps: tomlDependencies(toml), configs, game, suiteDir });
+}
 
 // Rule 6 (B-114, B3): a mod with a language file lists every translation key its classes name in full, so a
 // translator sees every line (Qualia's 0.8.0 lines were drawn from their fallbacks, absent from en_us.json). A key
@@ -1142,6 +1167,27 @@ const MUTANTS = [
   { rule: '4 common hooks file names a class not in the jar', mod: 'heddle', shares: '4 common hooks file names a mod not optional', expect: /^heddle: META-INF\/heddle\/common-hooks\.properties: hook (photon|stray) names dev\/acemagex\/heddle\/compat\/(photon|stray)\/(Absent|Hook), which is not in the jar/m },
   { rule: '4 compat package named from outside it', mod: 'heddle', add: [J('dev.acemagex.heddle.rule', 'Into', 'final class Into {\n    static Class<?> plugin() { return dev.acemagex.heddle.compat.kubejs.HeddleKubePlugin.class; }\n}')], expect: /^heddle: dev\/acemagex\/heddle\/rule\/Into\.class: names dev\/acemagex\/heddle\/compat\/kubejs\/HeddleKubePlugin, inside a compat package, from outside it/m },
   // Knack, the third mod (B-124): each rule shown to bite on it too, not only on Heddle and Qualia.
+// Cotter, which may patch Create (tools/suite-patches.js): a patch of the game, with all that a patch may not do, and a breach of each other rule.
+  { rule: '4 a patch of a class outside the patched mod', mod: 'cotter', add: [J('dev.acemagex.cotter.patch', 'StrayPatch', '@org.spongepowered.asm.mixin.Mixin(net.minecraft.world.entity.Entity.class)\npublic abstract class StrayPatch {\n    @org.spongepowered.asm.mixin.Shadow\n    public int tickCount;\n\n    @org.spongepowered.asm.mixin.injection.Inject(method = "tick", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))\n    private void cotter$stray(final org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {\n        final Runnable late = () -> { };\n        late.run();\n    }\n}')], expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: a patch of net\/minecraft\/world\/entity\/Entity, outside com\/simibubi\/create\//m },
+  { rule: '4 a patch that its config does not list', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: cotter\.mixins\.json: does not list the patch StrayPatch$/m },
+  { rule: '4 a patch that leaves no room for others', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: cotter\$stray is a @Inject: /m },
+  { rule: '4 a patch that takes a field', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: tickCount: a patch takes no field/m },
+  { rule: '4 a patch with a lambda', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: makes a lambda/m },
+  { rule: '4 a patch that does work of its own', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: names java\/lang\/(Runnable|invoke\/LambdaMetafactory)\./m },
+  { rule: '4 a patch that patches nothing', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: a patch that patches nothing$/m },
+  { rule: '4 a patch that calls a method of its own', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: names dev\/acemagex\/cotter\/patch\/StrayPatch\.lambda/m },
+  { rule: '4 a stray patch that the entry does not load', mod: 'cotter', shares: '4 a patch of a class outside the patched mod', expect: /^cotter: dev\/acemagex\/cotter\/patch\/StrayPatch\.class: patches net\/minecraft\/world\/entity\/Entity, which the entry class does not name/m },
+  { rule: '4 a class that names a patch', mod: 'cotter', add: [J('dev.acemagex.cotter.grade', 'StrayUse', 'final class StrayUse {\n    static Class<?> patch() { return dev.acemagex.cotter.patch.StrayPatch.class; }\n}')], expect: /^cotter: dev\/acemagex\/cotter\/grade\/StrayUse\.class: names dev\/acemagex\/cotter\/patch\/StrayPatch, a patch/m },
+  { rule: '4 a patched class that the entry does not load', mod: 'cotter', replace: ['dev/acemagex/cotter/Cotter.java', 'RecipeApplier.class, ', ''], expect: /^cotter: dev\/acemagex\/cotter\/patch\/RecipeApplierPatch\.class: patches com\/simibubi\/create\/foundation\/recipe\/RecipeApplier, which the entry class does not name/m },
+  { rule: '4 patches that may go missing: required', mod: 'cotter', replace: ['resources/cotter.mixins.json', '"required": true', '"required": false'], expect: /^cotter: cotter\.mixins\.json: "required" is not true/m },
+  { rule: '4 patches that may go missing: defaultRequire', mod: 'cotter', replace: ['resources/cotter.mixins.json', '"defaultRequire": 1', '"defaultRequire": 0'], expect: /^cotter: cotter\.mixins\.json: "injectors\.defaultRequire" is not 1 or more/m },
+  { rule: '4 a patch config with a plugin', mod: 'cotter', replace: ['resources/cotter.mixins.json', '"minVersion": "0.8",', '"minVersion": "0.8", "plugin": "dev.acemagex.cotter.grade.Room",'], expect: /^cotter: cotter\.mixins\.json: names a plugin/m },
+  { rule: '4 a patch for one side alone', mod: 'cotter', replace: ['resources/cotter.mixins.json', '"mixins": [', '"client": ["RecipeApplierPatch"], "mixins": [ "GonePatch",'], expect: /^cotter: cotter\.mixins\.json: lists RecipeApplierPatch under "client"/m },
+  { rule: '4 a patch config that lists what is not there', mod: 'cotter', shares: '4 a patch for one side alone', expect: /^cotter: cotter\.mixins\.json: lists GonePatch, which is no patch in /m },
+  { rule: '4 patches of any version of the other mod', mod: 'cotter', replace: ['templates/META-INF/neoforge.mods.toml', 'versionRange="[6.0.10]"', 'versionRange="[6.0.10,)"'], expect: /^cotter: mods\.toml asks for create \[6\.0\.10,\), and its patches were checked against 6\.0\.10 alone/m },
+  { rule: '5 a patch\'s method exists once', mod: 'cotter', replace: ['dev/acemagex/cotter/patch/BeltDeployerPatch.java', 'method = "activate"', 'method = "activat"'], expect: /^cotter: dev\/acemagex\/cotter\/patch\/BeltDeployerPatch\.class: cotter\$held selects "activat", and .* declares 0 such methods/m },
+  { rule: '5 a patch wraps a call that the method makes', mod: 'cotter', replace: ['dev/acemagex/cotter/patch/FillingBySpoutPatch.java', 'method = "fillItem"', 'method = "canItemBeFilled"'], expect: /^cotter: dev\/acemagex\/cotter\/patch\/FillingBySpoutPatch\.class: cotter\$filled wraps .*rollResults.*, which canItemBeFilled does not call/m },
+  { rule: '5 a patch wraps a call that exists', mod: 'cotter', replace: ['dev/acemagex/cotter/patch/SequencedAssemblyPatch.java', 'enforceNextResult(', 'enforceNextResults('], expect: /^cotter: dev\/acemagex\/cotter\/patch\/SequencedAssemblyPatch\.class: cotter\$step wraps .*enforceNextResults.*, which does not exist/m },
   { rule: '1 own package (Knack)', mod: 'knack', add: [J('com.example.knackstray', 'Stray', 'public final class Stray {}')], expect: /^knack: com\/example\/knackstray\/Stray\.class: a class outside dev\/acemagex\/knack\//m },
   { rule: '1 api package (Knack)', mod: 'knack', drop: 'dev/acemagex/knack/api/package-info.java', expect: /^knack: no api package/m },
   { rule: '1 api names nothing internal (Knack)', mod: 'knack', add: [J('dev.acemagex.knack.api', 'Leak', 'public final class Leak {\n    public static Class<?> entry() { return dev.acemagex.knack.Knack.class; }\n}')], expect: /^knack: dev\/acemagex\/knack\/api\/Leak\.class: the api names the internal class dev\/acemagex\/knack\/Knack/m },
@@ -1382,7 +1428,9 @@ function mutants(opts) {
     console.log(`suite mutants: ${MUTANTS.length} breaches applied to a copy in ${dir}, with the stand-in mod ${FIXTURE_MOD.mod.id}`);
     // A mutant's "entry" changes its mod's table entry for this run (B-169: the notInstalled rule).
     const mods = [...SUITE_MODS, FIXTURE_MOD.mod].map((m) => Object.assign({}, m, ...MUTANTS.filter((x) => x.entry && x.mod === m.id).map((x) => x.entry)));
-    const { jars } = build(opts, dir, null, mods);
+    // without the plain tests: the check must catch each breach, and a mod's own test that caught one would stop the build
+    // (Cantrip's LangTest did, on its missing word)
+    const { jars } = build(opts, dir, null, mods, { tests: false });
     const problems = checkJars(jars, null, dir, mods, testsDir);
     const text = problems.join('\n');
     let missed = 0;
