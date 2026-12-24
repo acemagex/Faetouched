@@ -102,6 +102,32 @@ Two conditions (`0.13.0`) say no before anything is used up, for the `needs` of 
 
 Both answer on the server only.
 
+## A whole staff, from a stave to a glyph
+
+Two [Stint](../../stint/docs/index.md) sequences as a pack may write them. The first carves a workpiece free and makes the staff; `placed` is the log it was placed from, which Stint names since its `0.19.0` (before, the staff is of plain wood).
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1,
+  "steps": [ { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "settings": { "resolution": 16, "guide": { "workpiece": true } } } ],
+  "results": [ { "id": "mypack:staff", "name": "staff" } ],
+  "yield": [ { "run": { "type": "cantrip:make_staff", "frame": "mypack:tall", "log": "placed", "subject": "staff" } } ],
+  "remains": { "items": [ { "id": "cantrip:broken_staff" } ], "consume": true } }
+```
+
+The second takes that staff at a station, asks before the line begins, and gives back the same staff with a glyph on its first free face.
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1, "harvest": false,
+  "steps": [ { "id": "trace", "type": "stint:trace",
+    "needs": { "type": "cantrip:staff_takes", "glyph": "mypack:split" },
+    "input": { "item": "mypack:staff", "count": 1, "name": "old" },
+    "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.25, 1.001, 0.5], [0.75, 1.001, 0.5]], "face": "up" } ] }, "tolerance": 0.12, "complete": 0.85 } } ],
+  "results": [ { "id": "mypack:staff", "name": "carved" } ],
+  "yield": [ { "run": { "type": "cantrip:carve_glyph", "glyph": "mypack:split", "from": "old", "subject": "carved" } } ] }
+```
+
 ## Mistakes in a file
 
 A rule with a missing or unknown setting refuses the file at load, with the reason. Frames, glyphs and the rest are read after rules may be, so a name that no file has is found when the outcome first runs: it does nothing, and says so once in the server's log. The same holds for a `from` that names nothing, and for an outcome with no staff or raw gem to work on. A `log` that names nothing is said too, and the staff is of plain wood.
