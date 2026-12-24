@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import dev.acemagex.trellis.FakeHost;
 import dev.acemagex.trellis.TestData;
+import dev.acemagex.trellis.core.data.TrellisReaders;
 import dev.acemagex.trellis.core.rules.GardenAct.Brush;
 import dev.acemagex.trellis.core.rules.GardenAct.Plant;
 import dev.acemagex.trellis.core.rules.GardenAct.Use;
@@ -137,6 +139,48 @@ class TickTest {
         keepWatered(b, b.s.ripe(TestData.id("wyrdrose")) + 1, t(5, 5));
         assertEquals(Set.of(TestData.id("sunthistle"), TestData.id("wyrdrose")), b.host.won, "every species bred and defended");
         assertTrue(b.s.over());
+    }
+
+    @Test
+    void twoDefendedPlantsGrownOnOneTickAreBothUnlocked() {
+        // Fernwhistle and Sunthistle grow equally fast: two friends plant one each on the same tick, on either tile
+        for (final boolean swapped : new boolean[] { false, true }) {
+            final Boards b = Boards.tier1().tilled(3, 3).tilled(5, 5).seeds("fernwhistle", true, 1, 1).seeds("sunthistle", true, 1, 1);
+            b.host.holders.add(FakeHost.SAM);
+            assertTrue(b.act(new Plant(swapped ? t(5, 5) : t(3, 3), TestData.id("fernwhistle"), true)).applied());
+            assertTrue(b.s.act(FakeHost.SAM, new Plant(swapped ? t(3, 3) : t(5, 5), TestData.id("sunthistle"), true)).applied());
+            for (long k = b.s.ripe(TestData.id("fernwhistle")); k > 0; k--) {
+                assertNull(b.host.won, k + " ticks early");
+                b.plantAt(3, 3).water = b.plantAt(5, 5).water = 40;
+                b.s.tick();
+            }
+            assertEquals(Set.of(TestData.id("fernwhistle"), TestData.id("sunthistle")), b.host.won, "swapped: " + swapped);
+            for (final Tile at : List.of(t(3, 3), t(5, 5))) assertFalse(((Top.Plant) b.host.board.get(at).top()).defended(), "no plant is left marked as defended");
+        }
+    }
+
+    @Test
+    void theFastestAndTheSlowestDataThatLoadsStillCounts() {
+        final TrellisReaders.Files f = TestData.files();
+        final JsonObject tier = f.tiers().get(TestData.id("tier5")).getAsJsonObject();
+        for (final String key : List.of("weed_interval", "pest_interval")) tier.addProperty(key, 0.05);
+        tier.addProperty("defence_multiplier", 100);
+        final JsonObject settings = f.settings().get(TestData.id("settings")).getAsJsonObject();
+        for (final String key : List.of("water_boost", "refill")) settings.addProperty(key, 1_000_000);
+        for (final String key : List.of("water", "growth", "wilt", "fertility")) f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty(key, 1_000_000);
+        final TrellisReaders.Loaded l = TrellisReaders.read(f);
+        assertEquals(List.of(), l.refused());
+        final GardenSession s = GardenSession.begin(TestData.ids("saltreed", "dewcap", "glimmerbean", "thimbleroot"), 12, 12, 42, l.data(), new FakeHost()).session();
+        s.testPutPlant(t(5, 5), TestData.id("dewcap"));
+        s.plantAt(t(5, 5)).defended = true;
+        s.tick();
+        assertEquals(s.tierDef.pestCap(), s.pests.size(), "a rush of 100 pests a tick stops at the cap, and the tick ends");
+        assertEquals(1, s.plantAt(t(5, 5)).prog, "the slowest plant grows a tick at a time");
+        assertTrue(s.act(FakeHost.ALEX, new Use(Mode.WATERING_CAN, t(5, 5))).applied());
+        assertEquals(20_000_001, s.plantAt(t(5, 5)).prog, "a watering adds the boost, and never turns it around");
+        final int left = s.available(Mode.WATERING_CAN);
+        for (int k = 0; k < 20; k++) s.tick();
+        assertEquals(left, s.available(Mode.WATERING_CAN), "a charge that takes days is not back in a second");
     }
 
     @Test

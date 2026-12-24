@@ -9,9 +9,10 @@ import test from 'node:test'
 import { change, startHistory, undo, type History } from '../components/editor/history.ts'
 import { setAt, type Json } from '../components/editor/pointer.ts'
 import { validate, type SchemaNode } from '../components/editor/schema.ts'
+import { keptSaves, takeBack, type FileChange } from '../components/editor/saves.ts'
 import type { MagicEntry } from '../shared/magic.ts'
-import { WORDS, type World } from './data.ts'
-import { isChanges, readDisk, saveToDisk } from './disk.ts'
+import { WORDS, type Kind, type World } from './data.ts'
+import { deskOf, readDisk, saveToDisk } from './disk.ts'
 import { add, addExample, afterSave, changedDrafts, draftOf, drop, fromUid, put, readWork, rename, staleDrafts, startWork, touched, uidOf, workText, type Work } from './drafts.ts'
 import { EXAMPLES } from './examples.ts'
 import { draftFromNote, freeId } from './notes.ts'
@@ -19,7 +20,7 @@ import { MADE_STAFF, makeThem, sampleRoot } from './record.ts'
 import { readWorld } from './rules.ts'
 import { outcomeOf } from './bench.ts'
 import { CHAT_TAKES, componentOf, giveCommand, makingOf, staffOf } from './staff.ts'
-import { changesOf, LANG_FILE, langBroken, namesOf, PACK_DATA, packPath, worldOf, type Change, type DiskState } from './state.ts'
+import { changesOf, LANG_FILE, langBroken, namesOf, PACK_DATA, packPath, worldOf, type DiskState } from './state.ts'
 
 /** A copy with the recorded files saved into it. */
 function saved(run: (root: string, state: DiskState, work: Work) => void): void {
@@ -47,7 +48,7 @@ test('a save writes nowhere but to Cantrip’s files of the pack, the language f
     for (const file of ['AGENTS.md', '../x.json', `${PACK_DATA}/../cantrip/gem/x.json`, `${PACK_DATA}/../x.json`, `${PACK_DATA}/a/cantrip/gem/../../../../x.json`, `${PACK_DATA}/a/cantrip/nothing/x.json`, `${PACK_DATA}/a/recipe/x.json`, `${PACK_DATA}/a/cantrip/gem/X.json`, 'suite/cantrip/src/main/resources/data/cantrip/cantrip/tag/fire.json'])
       refused(saveToDisk(root, [{ file, before: null, after: good }]), 400)
     refused(saveToDisk(root, [{ file: LANG_FILE, before: read(root, LANG_FILE), after: null }]), 400)
-    const twice: Change = { file: GEM, before: good, after: good.replace('#4FB8A8', '#000000') }
+    const twice: FileChange = { file: GEM, before: good, after: good.replace('#4FB8A8', '#000000') }
     refused(saveToDisk(root, [twice, twice]), 400)
     assert.equal(read(root, GEM), good)
   }))
@@ -56,7 +57,7 @@ test('a save is refused whole where one file changed since it was opened', () =>
   saved((root, state) => {
     writeFileSync(join(root, GEM), state.files.find((f) => f.path === GEM)!.text + '\n')
     const spell = state.files.find((f) => f.path === SPELL)!
-    const changes: Change[] = [
+    const changes: FileChange[] = [
       { file: SPELL, before: spell.text, after: spell.text.replace('"range": 24', '"range": 30') },
       { file: GEM, before: state.files.find((f) => f.path === GEM)!.text, after: null },
     ]
@@ -87,7 +88,7 @@ test('a save that one file stops half way puts the others back, and says what st
   saved((root, state) => {
     const [gem, spell] = [GEM, SPELL].map((path) => state.files.find((f) => f.path === path)!.text) as [string, string]
     const fresh = packPath('glyph', 'cantrip_made:fresh')
-    const changes: Change[] = [
+    const changes: FileChange[] = [
       { file: GEM, before: gem, after: gem.replace('#4FB8A8', '#000000') },
       { file: fresh, before: null, after: '{ "format": 1, "paths": "cantrip_made:fresh" }' },
       { file: SPELL, before: spell, after: spell.replace('"range": 24', '"range": 30') },
@@ -104,12 +105,12 @@ test('a save that one file stops half way puts the others back, and says what st
         syncBuiltinESMExports()
       }
     }
-    failing({}, () => assert.match(refused(saveToDisk(root, changes), 500), /EPERM\. Nothing was saved\.$/))
+    failing({}, () => assert.match(refused(saveToDisk(root, changes), 500), /^Nothing was saved: .*lance\.json can't be written; .*EPERM/))
     assert.deepEqual([read(root, GEM), existsSync(join(root, fresh)), read(root, SPELL)], [gem, false, spell])
     // The gem can't be put back either.
     failing({ writeFileSync: ((file: string, text: string, how: 'utf8') => { if (file.endsWith('shard.json')) throw new Error('EPERM'); write(file, text, how) }) as typeof write }, () => {
       const said = refused(saveToDisk(root, changes), 500)
-      assert.ok(said.includes(`This file is saved all the same, and could not be put back: ${GEM}. Nothing else was saved.`), said)
+      assert.ok(said.includes(`This file already has its new text and could not be put back: ${GEM}. What stood there is kept in visualizer/.saves/magic/`), said)
     })
     assert.match(read(root, GEM), /#000000/)
     assert.ok(!existsSync(join(root, fresh)))
@@ -151,11 +152,28 @@ test('a file with comments is read for the others, and not worked on', () =>
     assert.match(verdict.notes.map((n) => n.message).join(), /The gem file cantrip_made:shard is there, but this editor can’t read it/)
   }))
 
-test('only a list of changes is a save', () => {
-  const good = { file: 'a', before: null, after: 'b' }
-  assert.ok(isChanges([good]))
-  for (const no of [[good, 'a'], null, {}, [], [null], ['a'], [{ file: 'a', before: null }], [{ file: 1, before: null, after: null }], [{ file: 'a', before: 1, after: null }], Array.from({ length: 201 }, () => ({ file: 'a', before: null, after: null }))]) assert.ok(!isChanges(no), JSON.stringify(no)?.slice(0, 80))
-})
+test('a whole save is taken back, and what Cantrip would then refuse is said first', () =>
+  saved((root, state) => {
+    const spell = state.files.find((f) => f.path === SPELL)!
+    const other = packPath('spell', 'cantrip_made:other')
+    assert.deepEqual(keptSaves(deskOf(root)).map((s) => [s.moved, s.warnings]), [[[], []]])
+    // Another spell of the gem that the first save made: the pack stands without it only while that spell is not there.
+    assert.ok(saveToDisk(root, [{ file: other, before: null, after: spell.text }]).ok)
+    const [, first] = keptSaves(deskOf(root))
+    assert.equal(first!.warnings.length, 1)
+    // What is wrong already is no news.
+    const wrong = packPath('spell', 'cantrip_made:wrong')
+    writeFileSync(join(root, wrong), '{}')
+    assert.equal(keptSaves(deskOf(root))[1]!.warnings.length, 1)
+    rmSync(join(root, wrong))
+    assert.match(first!.warnings[0]!, /^Cantrip would refuse the spell cantrip_made:other: .*cantrip_made:shard/)
+    assert.ok(takeBack(deskOf(root), first!.id).ok)
+    assert.deepEqual([existsSync(join(root, GEM)), existsSync(join(root, SPELL)), read(root, other)], [false, false, spell.text])
+    assert.notEqual(read(root, LANG_FILE), state.lang)
+    // The author’s own files come through a save and its way back without a byte’s change.
+    assert.ok(takeBack(deskOf(root), keptSaves(deskOf(root))[0]!.id).ok)
+    assert.deepEqual([read(root, SPELL), read(root, LANG_FILE)], [spell.text, state.lang])
+  }))
 
 test('undo after a save leads back, and saving that puts back every byte', () => {
   const root = sampleRoot()
@@ -196,6 +214,22 @@ test('undo after a save leads back, and saving that puts back every byte', () =>
   }
 })
 const rebasedAll = (state: DiskState, work: Work): Work => ({ ...work, drafts: work.drafts.map((d) => ({ ...d, base: state.files.find((f) => f.path === packPath(d.kind, d.id))?.text ?? null })) })
+
+test('a draft that says what its file says again is nothing to save, and no quarrel', () =>
+  saved((root, state) => {
+    const [d] = [draftOf(state, { ...startWork(), drafts: [] }, uidOf('gem', 'cantrip_made:shard'))!]
+    const old = { ...d, base: '{"another": "text"}' }
+    const work: Work = { ...startWork(), drafts: [old] }
+    assert.deepEqual([changedDrafts(state, work), staleDrafts(state, work)], [[], []])
+    const other: Work = { ...work, drafts: [{ ...old, value: setAt(old.value, ['colour'], '#000000') }] }
+    assert.deepEqual([changedDrafts(state, other).length, staleDrafts(state, other).length], [1, 1])
+    const named: Work = { ...work, drafts: [{ ...old, texts: { 'cantrip.gem.cantrip_made.shard': 'Other name' } }] }
+    assert.deepEqual([changedDrafts(state, named).length, staleDrafts(state, named).length], [1, 1])
+    const gone: Work = { ...work, drafts: [{ ...old, gone: true }] }
+    assert.equal(changedDrafts(state, gone).length, 1)
+    rmSync(join(root, GEM))
+    assert.deepEqual(changedDrafts(readDisk(root), gone), [])
+  }))
 
 test('undo after a save loses nothing of the steps before it', () => {
   const root = sampleRoot()
@@ -371,6 +405,35 @@ test('what Cantrip looks up only in the game refuses no file', () => {
     }
     assert.deepEqual(verdict({ format: 1, kind: 'school' }), [false, []])
     assert.deepEqual(verdict({ format: 1, kind: 'nothing' }), [true, []], 'the tag is refused, and what names it is not')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a species is held to what its behaviours read, and another mod’s behaviour is left to that mod', () => {
+  const root = sampleRoot()
+  try {
+    const world = worldOf(readDisk(root))
+    const files = new Map(world.files)
+    const put = (kind: Kind, id: string, value: Json) => void files.set(kind, new Map(files.get(kind)).set(id, value))
+    put('tag', 'cantrip_made:beast', { format: 1, kind: 'creature_kind' })
+    put('kind', 'cantrip_made:beast', { format: 1 })
+    put('tag', 'cantrip_made:hare', { format: 1, kind: 'species' })
+    const says = (behaviour: Json, key = 'behaviours') => {
+      put('species', 'cantrip_made:hare', { format: 1, entities: ['minecraft:wolf'], kind: 'cantrip_made:beast', [key]: [behaviour] })
+      const { problems, notes } = readWorld({ ...world, files }).get('species cantrip_made:hare')!
+      return { wrong: problems.map((p) => p.path.join('/')), notes: notes.map((n) => n.path.join('/')) }
+    }
+    const fine = { wrong: [], notes: [] }
+    assert.deepEqual(says({ behaviour: 'cantrip:turn_aside', elements: ['cantrip:fire'], angle: 180 }), fine)
+    assert.deepEqual(says({ behaviour: 'cantrip:blink_away', range: 6, least: 6, tells: 'dodge' }), fine)
+    assert.deepEqual(says({ behaviour: 'cantrip:blink_away', range: 6, least: 7 }).wrong, ['behaviours/0/least'])
+    assert.deepEqual(says({ behaviour: 'cantrip:blink_away', least: 8 }), fine, 'range is 8 when it is left out')
+    assert.deepEqual(says({ behavior: 'cantrip:blink_away', least: 9 }, 'behaviors').wrong, ['behaviors/0/least'], 'in the American spelling too')
+    assert.deepEqual(says({ behaviour: 'cantrip:turn_aside', range: 6 }).wrong, ['behaviours/0/range'], 'a setting of the other behaviour')
+    assert.deepEqual(says({ behaviour: 'cantrip:turn_aside', elements: ['cantrip:nothing'] }).wrong, ['behaviours/0/elements/0'])
+    assert.deepEqual(says({ behaviour: 'cantrip:hop' }).wrong, ['behaviours/0/behaviour'])
+    assert.deepEqual(says({ behaviour: 'other:hop', height: 3 }), { wrong: [], notes: ['behaviours/0'] })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
