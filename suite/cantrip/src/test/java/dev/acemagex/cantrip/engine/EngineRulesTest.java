@@ -108,6 +108,7 @@ class EngineRulesTest {
         final List<Event> events = new ArrayList<>();
         final List<CastRecord> actions = new ArrayList<>();
         long version = 1;
+        int dummies;
 
         /** A staff of these spells and glyphs, its bearer holding these fixture statuses for good. */
         F(final List<String> spells, final List<String> glyphs, final String... statuses) {
@@ -120,8 +121,9 @@ class EngineRulesTest {
             h.battle.onAction(a -> actions.add(a.action()));
         }
 
+        /** One that takes every blow. A stand is known by its name, so a second one gets a name of its own. */
         Harness.Stand dummy(final String kind, final Vec3 at) {
-            final Harness.Stand d = h.enemy("dummy", 1000, 0, kind, at);
+            final Harness.Stand d = h.enemy(dummies++ == 0 ? "dummy" : "dummy " + dummies, 1000, 0, kind, at);
             d.undying = true;
             return d;
         }
