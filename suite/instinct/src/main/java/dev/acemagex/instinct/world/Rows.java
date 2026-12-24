@@ -98,6 +98,7 @@ final class Rows {
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
         rows.put("cross-halt", this::crossHalt);
+        rows.put("cross-above", this::crossAbove);
         rows.put("closing", this::closing);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
@@ -1148,6 +1149,39 @@ final class Rows {
         }).after(5, () -> minds.call(golem[0], p[0].player)).when("its leap from standing", 300, () -> state(golem[0]).equals("broken"), () -> {
             // the edge is at 20: a golem that walks on until it can go no further has its middle past 19.7
             check(from[0] < 19.2 && from[0] > 15, () -> "it stands at " + from[0] + " for its leap");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+        });
+    }
+
+    /** Right under whom it comes to it is not there while it may yet get up to them; where nobody offers a way up, it is. */
+    private void crossAbove(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] asked = new int[1];
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> {
+                asked[0]++;
+                if (ask.clear() < 1.5 && ask.speed() < 0.02) ask.offer("climb", "", ask.x(), ask.y(), ask.z());
+            }, (mob, leg) -> {
+                if (leg.over() || leg.age() < 10) return;
+                mob.setPos(plot.at(14).add(0, 4, 0));
+                leg.done("feet");
+            });
+            plot.fill(12, LONG - 1, 1, 4, Blocks.STONE);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 4);
+            p[0] = plot.join("up the ledge", 12.5);
+            p[0].player.setPos(plot.at(12.5).add(0, 4, 0));
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("its climb", 200, () -> {
+            check(!state(golem[0]).equals("there"), () -> "it takes itself for there, four blocks under them, after " + asked[0] + " looks");
+            return state(golem[0]).equals("come.over");
+        }, () -> check(life(golem[0]).senses.read("crossing").equals("climb"), () -> "it crosses on the offer of a " + life(golem[0]).senses.read("crossing"))).when("it to stand up there", 40, () -> state(golem[0]).equals("there"), () -> {
+            check(golem[0].getY() > Y + 4.9, () -> "it stands at height " + (golem[0].getY() - Y));
+            minds.call(golem[0], null);
+            place(plot, golem[0], 4);
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { }, (mob, leg) -> { });
+        }).when("it to be calm", 20, () -> state(golem[0]).equals("calm"), () -> minds.call(golem[0], p[0].player)).when("it to stand below them", 300, () -> state(golem[0]).equals("there"), () -> {
+            check(golem[0].getY() < Y + 1.1 && life(golem[0]).asked > 3, () -> "it is at height " + (golem[0].getY() - Y) + " after " + life(golem[0]).asked + " looks");
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
     }

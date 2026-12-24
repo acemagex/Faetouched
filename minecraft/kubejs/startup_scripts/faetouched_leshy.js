@@ -112,11 +112,17 @@ function leshyName(show) {
 // once, and both sides play it by the same function: leshyPlan.place(plan, t) is where the creature is at tick t. A plan's text:
 //   <number> <game time> <x> <y> <z> <dx> <dz> <run|stand> <ticks in the air> <blocks ahead a tick> <blocks up a tick> <hands|feet>
 // Its parts: the lead (out of the sprint: the stride brought round to the wind-up), the wind-up, the air, the landing.
+// A climb is told the same way: <x y z> is the foot of the ledge, <dx dz> square to its face, the number of ticks that of its last
+// steps to the foot, the next two how far those bring it ahead and how high the ledge is, and one more word how far they bring it aside:
+//   <number> <game time> <x> <y> <z> <dx> <dz> climb <ticks to the foot> <blocks ahead to it> <blocks up> feet <blocks aside to it>
 var LESHY_GRAVITY = 0.055 // as LESHY_LEAP.gravity in server_scripts/faetouched_leshy_leap.js
 var LESHY_STAND_LEAD = 4  // ticks it stands while its pose blends into the wind-up
 var LESHY_HIGH = 4.95, LESHY_JOG_HIGH = 4.5, LESHY_LOW = 3.4 // its box: upright, hunched, on all fours and in the air
 var LESHY_RISEN = 15      // ticks after a landing on its feet at which it stands up
+var LESHY_CLIMB_LEAD = 5  // the least ticks before a climb: its pose blends into the clip
 var leshyLeaps = 0
+
+function leshyClimbs(rise) { return LeshyGait.moves[Number(rise) > 2.5 ? 'climb_3' : 'climb_2'] }
 
 function leshyWay(way, t) {
   let i = Math.max(0, Math.min(way.length - 2, Math.floor(t)))
@@ -130,15 +136,29 @@ global.leshyPlan = {
     let m = LeshyGait.moves[land == 'feet' ? 'land_feet' : 'land']
     return Number(m.way[m.way.length - 1]) - leshyWay(m.way, Number(m.down))
   },
-  write: p => [p.x, p.y, p.z, p.dx, p.dz].map(n => Number(n).toFixed(5)).join(' ') + ' ' + p.kind + ' ' + p.ticks + ' ' + Number(p.ahead).toFixed(6) + ' ' + Number(p.up).toFixed(6) + ' ' + p.land,
+  // a climb: the least ticks before it, blocks from its middle to the ledge's face at the foot, and how far ahead of the foot it ends
+  climbLead: LESHY_CLIMB_LEAD,
+  climbFrom: rise => Number(leshyClimbs(rise).ledge.from),
+  climbOn: rise => { let way = leshyClimbs(rise).way; return Number(way[way.length - 1]) },
+  write: p => [p.x, p.y, p.z, p.dx, p.dz].map(n => Number(n).toFixed(5)).join(' ') + ' ' + p.kind + ' ' + p.ticks + ' ' + Number(p.ahead).toFixed(6) + ' ' + Number(p.up).toFixed(6) + ' ' + p.land + (p.kind == 'climb' ? ' ' + Number(p.side).toFixed(6) : ''),
   // gives a written plan its number and time, the moment it begins
   begin: (text, time) => (++leshyLeaps) + ' ' + time + ' ' + text,
   // reads a plan, begun or not
   read: text => {
     let w = String(text).split(' ')
-    if (w.length == 10) w = ['0', '0'].concat(w)
-    if (w.length != 12) return null
+    let words = w.indexOf('climb') >= 0 ? 13 : 12
+    if (w.length == words - 2) w = ['0', '0'].concat(w)
+    if (w.length != words) return null
     let p = { number: Number(w[0]), time: Number(w[1]), x: Number(w[2]), y: Number(w[3]), z: Number(w[4]), dx: Number(w[5]), dz: Number(w[6]), kind: w[7], ticks: Number(w[8]), ahead: Number(w[9]), up: Number(w[10]), land: w[11] }
+    if (p.kind == 'climb') {
+      p.side = Number(w[12])
+      p.rises = p.lands = leshyClimbs(p.up)
+      p.lead = p.ticks
+      p.off = p.lead + Number(p.rises.off)
+      p.touch = p.lead + Number(p.rises.down)
+      p.end = p.lead + Math.floor(Number(p.rises.ticks) + 0.01)
+      return p
+    }
     p.rises = LeshyGait.moves[p.kind == 'run' ? 'jump' : 'jump_stand']
     p.lands = LeshyGait.moves[p.land == 'feet' ? 'land_feet' : 'land']
     p.lead = p.kind == 'run' ? Number(LeshyGait.joins.lead) : LESHY_STAND_LEAD
@@ -148,6 +168,10 @@ global.leshyPlan = {
     return p
   },
   place: (p, t) => {
+    if (p.kind == 'climb') {
+      let back = 1 - Math.max(0, Math.min(1, t / p.lead)), on = leshyWay(p.rises.way, Math.max(0, t - p.lead)) - p.ahead * back, side = -p.side * back
+      return { x: p.x + p.dx * on - p.dz * side, y: p.y + leshyWay(p.rises.rise, Math.max(0, t - p.lead)) * p.up / Number(p.rises.ledge.high), z: p.z + p.dz * on + p.dx * side }
+    }
     let pace = p.kind == 'run' ? leshySpeedOf('sprint') : 0, ahead = pace * Math.min(t, p.lead), y = p.y, air = Math.min(Math.max(0, t - p.off), p.ticks)
     if (t > p.lead) ahead += leshyWay(p.rises.way, Math.min(t - p.lead, Number(p.rises.off)))
     ahead += p.ahead * air
@@ -155,7 +179,10 @@ global.leshyPlan = {
     if (t > p.touch) ahead += leshyWay(p.lands.way, Math.min(t - p.touch, p.end - p.touch) + Number(p.lands.down)) - leshyWay(p.lands.way, Number(p.lands.down))
     return { x: p.x + p.dx * ahead, y: y, z: p.z + p.dz * ahead }
   },
+  // whether the hands carry it at that tick: its body goes over the edge through the ledge's corner, where no block may stop it
+  hangs: (p, t) => p.kind == 'climb' && t > p.off && t < p.touch,
   high: (p, t) => {
+    if (p.kind == 'climb') return LESHY_HIGH
     if (t < p.lead) return p.kind == 'run' ? LESHY_LOW : LESHY_HIGH
     if (t < p.off) return LESHY_HIGH
     return p.land == 'feet' && t >= p.touch + LESHY_RISEN ? LESHY_HIGH : LESHY_LOW
@@ -213,6 +240,12 @@ function leshyFollowPlan(mob, id) {
 // The clips of a leap, each with the tick it is set at and the tick by which its blend is done.
 function leshySteps(p, show, now, t) {
   let steps = [], J = LeshyGait.joins, length = Number(LeshyGait.paces.sprint.seconds) * 20, name = n => String(LeshyGait.moves[n].clip), copy = k => String(LeshyGait.paces.sprint.clip) + (k == 0 ? '' : '.' + k)
+  if (p.kind == 'climb') {
+    // its last steps at a walk, where there are any, or the turn
+    if (p.lead >= 10) steps.push({ at: 0, full: 4, pace: 'walk', start: 0 })
+    steps.push({ at: p.lead - LESHY_CLIMB_LEAD, full: p.lead, clip: String(p.rises.clip), lead: true }, { at: p.end, full: p.end + 4, pace: 'idle', start: 0 })
+    return steps
+  }
   if (p.kind == 'stand') steps.push({ at: 0, full: p.lead, clip: name('jump_stand'), lead: true })
   else if (show.pace != 'sprint' || show.blend > 0) steps.push({ at: 0, full: p.lead, clip: name('jump'), lead: true })
   else {

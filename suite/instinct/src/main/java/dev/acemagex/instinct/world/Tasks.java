@@ -263,10 +263,10 @@ final class Tasks {
                 return null;
             }
             final double within = life.number(settings.get("within"), 2);
-            // near enough on the level: there. Over or under it, only once no way leads nearer
+            // near enough on the level: there. Over or under it, only once no way leads nearer, by a crossing either
             final double off = flat(mob, to);
             final boolean level = Math.abs(to.y - mob.getY()) < 2;
-            if (off <= within + (going.equals("arrived") ? NEAR : 0) && (level || (way.isDone() && !going.equals("looking")))) {
+            if (off <= within + (going.equals("arrived") ? NEAR : 0) && (level || way.isDone() && !going.equals("looking") && !(off > 0.5 && Crossings.may(life) && mayTry(to, false)))) {
                 way.stop();
                 going = "arrived";
                 return null;

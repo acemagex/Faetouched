@@ -18,7 +18,7 @@ depends_on:
 A data pack holds trees at `data/<namespace>/instinct/**.tree.json`, each with its body and declarations beside it, as the command line reads them. `creature` names the entity type the tree drives; a type has one tree. They load with the data and again on `/reload`.
 
 - A file with a fault is refused whole, with every fault in the log. The tree it gave before goes on.
-- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`, `hold_turn`; the aspects `pace`, `box`, `ways` (`walk` and `leap`), `labels`, `hunts`, `untouchable`, `heals`, `own_goals`.
+- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`, `hold_turn`; the aspects `pace`, `box`, `ways` (`walk`, `leap` and `climb`), `labels`, `hunts`, `untouchable`, `heals`, `own_goals`.
 - A `*.group.json` there says who hunts together. It is refused as a tree is, and also when a kind of its members is in another group already.
 - A warning refuses nothing and is logged with its file. One is a rule whose name no mod has: Heddle takes it, and answers no.
 - Living creatures take up changed files where they are, as [the engine's page](engine.md) says of a reload. Creatures whose files are unchanged notice nothing. A tree that is gone gives its creatures back to the game, and what they remember is kept in case it returns.
@@ -57,10 +57,10 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 ## Crossings
 
-A pack's script or another mod says how a type leaps, by `InstinctApi.crosses(type, look, move)`; without that a creature only walks.
+A pack's script or another mod says how a type leaps or climbs, by `InstinctApi.crosses(type, look, move)`; without that a creature only walks.
 
-- **When it looks:** a state allows `leap`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` every 5 ticks. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge, or offers that no door takes, it gives up: it takes the way round if one leads there, however long, or says `no_way`. It tries again after 100 ticks, if walking leads nowhere and it or its goal has moved 3 blocks.
-- **An offer holds for one tick.** `look` gives a plan of its own by `ask.offer(way, plan, x, y, z)`, refused where it would land outside the area. A door that asks `crossing == 'leap'` takes it into a state that commits and does `cross`.
+- **When it looks:** a state allows `leap` or `climb`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` every 5 ticks. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge, or offers that no door takes, it gives up: it takes the way round if one leads there, however long, or says `no_way`. Right under whom it goes to, it is not `arrived` until it has given up. It tries again after 100 ticks, if walking leads nowhere and it or its goal has moved 3 blocks.
+- **An offer holds for one tick.** `look` gives a plan of its own by `ask.offer(way, plan, x, y, z)`, refused where it would land outside the area. A door that asks `crossing == 'leap'`, or `'climb'`, takes it into a state that commits and does `cross`.
 - **For a crossing that begins from standing,** `look` calls `ask.halt()` while the creature is too fast: it stands where it is, and the next look finds it slower. It is held once, and again each time it has come 1.5 blocks nearer the edge, so never for good.
 - **`move` is called each tick from that one on** with the plan and its age. It moves the creature, tells the `stage`, and ends with `done("hands")`, `done("feet")` or `fail(why)`. However it ends, death and reload too, one more call has `over()` true.
 - **Its box is laid by `move` as well:** the state's is not, until it is over.

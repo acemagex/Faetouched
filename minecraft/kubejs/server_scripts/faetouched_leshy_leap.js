@@ -13,8 +13,7 @@
 //   (global.leshyPlan, startup_scripts/faetouched_leshy.js), ticks what it costs and left how far the goal still is after it;
 //   or { ok: false, why } with the reason it got furthest before failing on.
 //
-// Climbing a ledge with its hands (B-226, not made) will be another function of the same shape. When it is there, set
-// LESHY_LEAP.climbs: a ledge of up to three blocks is then climbed, and leapt only out of a sprint.
+// Its other way up, climbing with its hands, is leshyClimb at the end of this file, asked first where it stands before a ledge.
 
 var LESHY_LEAP = {
   gravity: 0.055,        // blocks a tick, each tick; the game's own is 0.08. Heavier looked hurried, lighter floats
@@ -31,8 +30,7 @@ var LESHY_LEAP = {
   wayOut: 6, wayOutDeep: 16, // blocks it must be able to walk off in some direction, unless the goal is there: more where it could not leap back up
   height: 4.3,           // its box in the air, high enough for its eyes: in a block they would count as walled in
   margin: 0.1,
-  tries: 8, look: 60,    // how many landings have their arcs flown, and how many are looked at at all
-  climbs: false, climbMost: 3
+  tries: 8, look: 60     // how many landings have their arcs flown, and how many are looked at at all
 }
 
 var LESHY_WHY = ['nowhere in reach to stand', 'every landing is too near where it leapt before, no nearer the goal, or where it could as well run', 'every landing would hurt it, is too narrow, or has no room',
@@ -85,7 +83,6 @@ function leshyLeap(world, from, goal) {
   var sound = function (c, y, k) {
     // how near the goal it is once the landing has carried it on
     var rise = y - from.y, on = plans.after(rise >= l.feetFrom ? 'feet' : 'hands'), rest = left(c.x + c.dx * on, y, c.z + c.dz * on)
-    if (l.climbs && !from.moving && rise > 0.5 && rise <= l.climbMost) return
     if (now - rest < l.nearer) { fail(1); return }
     if (from.past.some(function (p) { return Math.abs(p.x - c.x) + Math.abs(p.z - c.z) < l.apart && Math.abs(p.y - y) < 3 })) { fail(1); return }
     // nearest the goal first; of two as near, the shorter and straighter leap
@@ -149,4 +146,76 @@ function leshyLeap(world, from, goal) {
   // it says so if there was anywhere to stand at all
   for (var q = 0; best == null && got == 0 && q < idle.length; q++) if (world.tops(idle[q].x, idle[q].z, from.y + l.up, from.y - l.down).length > 0) got = 1
   return best != null ? best : { ok: false, why: LESHY_WHY[got] }
+}
+
+// ---- the climb ----
+//
+//   leshyClimb(world, from, goal)   the same questions of the land and the same answers as leshyLeap's, for a ledge two or three
+//                                   blocks up that it stands before (B-226). It walks the last steps to the foot of the ledge and
+//                                   turns square to it, puts its hands on the edge, and is up after two or three seconds.
+
+var LESHY_CLIMB = {
+  high: [2, 3],          // the ledges there are clips for (assets/faetouched/gait/leshy.json, moves.climb_2 and climb_3)
+  about: 0.1,            // and how much a ledge may differ from them: a path or a carpet on it
+  near: 4,               // blocks from its middle to the ledge's face, at the most
+  turnMost: 60,          // degrees the face may lie off its way to the goal, and off its heading
+  aside: [0, 0.5, -0.5, 1, -1], // blocks along the face it may step to find a place that is wide enough
+  hands: 1,              // blocks to either side of its middle that its hands lie on the edge
+  walk: 0.045, turn: 4,  // blocks and degrees a tick on its way to the foot of it: its walk's
+  nearer: 1,             // blocks nearer its goal a climb must bring it
+  apart: 2               // blocks a place it climbs to keeps from the last it climbed to: it came down from there
+}
+var LESHY_CLIMB_WHY = ['no ledge before it that it can climb', 'the ledge brings it no nearer', 'up there is no room, or something hurts', 'no way to the foot of the ledge']
+
+function leshyClimb(world, from, goal) {
+  var c = LESHY_CLIMB, plans = global.leshyPlan, got = 0, best = null, gx = goal.x - from.x, gz = goal.z - from.z, gap = Math.sqrt(gx * gx + gz * gz)
+  var fail = function (stage) { if (stage > got) got = stage }
+  var left = function (x, y, z) { return Math.sqrt((goal.x - x) * (goal.x - x) + (goal.y - y) * (goal.y - y) + (goal.z - z) * (goal.z - z)) }
+  var wide = Math.cos(c.turnMost * Math.PI / 180), now = left(from.x, from.y, from.z), sides = []
+  ;[[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+    var yaw = Math.atan2(d[1], d[0]) * 180 / Math.PI - 90, turn = ((yaw - from.yaw) % 360 + 540) % 360 - 180
+    // right under the goal every side is as good, so there its own heading says which
+    var toward = gap < 0.5 ? Math.cos(turn * Math.PI / 180) : (d[0] * gx + d[1] * gz) / gap
+    if (toward >= wide - 0.001 && Math.abs(turn) <= c.turnMost + 0.1) sides.push({ x: d[0], z: d[1], yaw: yaw, turn: turn, toward: toward })
+  })
+  sides.sort(function (a, b) { return b.toward - a.toward })
+  for (var s = 0; s < sides.length && best == null; s++) for (var i = 0; i < c.aside.length && best == null; i++) {
+    var d = sides[s], ax = from.x - d.z * c.aside[i], az = from.z + d.x * c.aside[i], face = -1, rise = 0
+    // the first face before it: ground as high as its own up to there, then the ledge
+    for (var far = 0; far <= c.near && face < 0; far++) {
+      // where the next whole block begins, that way
+      var on = d.x != 0 ? (d.x > 0 ? Math.floor(ax) + far - ax : ax - Math.floor(ax) - 1 + far) : (d.z > 0 ? Math.floor(az) + far - az : az - Math.floor(az) - 1 + far)
+      var tops = world.tops(ax + d.x * (on + 0.5), az + d.z * (on + 0.5), from.y + c.high[c.high.length - 1] + c.about, from.y - 0.55)
+      if (tops.length == 0) break
+      if (tops[0] > from.y + 0.6) { face = on; rise = tops[0] - from.y }
+    }
+    if (face < 0 || face > c.near) continue
+    var high = c.high.filter(function (h) { return Math.abs(h - rise) <= c.about })[0]
+    if (high == null) continue
+    var top = from.y + rise, foot = face - plans.climbFrom(high), sx = ax + d.x * foot, sz = az + d.z * foot
+    var hold = [-c.hands, 0, c.hands].every(function (k) {
+      var over = world.tops(ax + d.x * (face + 0.24) - d.z * k, az + d.z * (face + 0.24) + d.x * k, top + 0.05, top - 0.05)
+      return over.length > 0
+    })
+    if (!hold) continue
+    var on2 = plans.climbOn(high), lx = sx + d.x * on2, lz = sz + d.z * on2, rest = left(lx, top, lz)
+    if (now - rest < c.nearer || from.past.some(function (p) { return Math.abs(p.x - lx) + Math.abs(p.z - lz) < c.apart && Math.abs(p.y - top) < 1 })) { fail(1); continue }
+    // up from the foot of it, then ahead over the edge
+    if (!leshyStands(world, lx, top, lz, 0.95) || !world.free(sx, from.y, sz, rise + 4.95, 0) ||
+      ![0.5, 1, 1.5, on2].every(function (a) { return world.free(sx + d.x * a, top, sz + d.z * a, 4.95, 0) })) { fail(2); continue }
+    // its last steps to the foot, in a straight line
+    var wx = sx - from.x, wz = sz - from.z, steps = Math.sqrt(wx * wx + wz * wz), clear = true
+    // slantwise its box passes a block's corner between two farther steps
+    var stride = Math.min(Math.abs(wx), Math.abs(wz)) > 0.02 ? 0.1 : 0.5
+    for (var q = 0; q < steps + stride && clear; q += stride) {
+      var u = steps == 0 ? 1 : Math.min(1, q / steps), px = from.x + wx * u, pz = from.z + wz * u
+      clear = world.free(px, from.y, pz, 4.95, stride < 0.5 && q > 0 ? 0.03 : 0) && leshyStands(world, px, from.y, pz, 0.5)
+    }
+    if (!clear) { fail(3); continue }
+    best = { ok: true, kind: 'climb', start: { x: from.x, y: from.y, z: from.z }, land: { x: lx, y: top, z: lz }, left: rest, feet: true, yaw: d.yaw,
+      plan: plans.write({ x: sx, y: from.y, z: sz, dx: d.x, dz: d.z, kind: 'climb', ticks: Math.max(plans.climbLead, Math.ceil(steps / c.walk), Math.ceil(Math.abs(d.turn) / c.turn)),
+        ahead: wx * d.x + wz * d.z, up: rise, land: 'feet', side: wz * d.x - wx * d.z }) }
+    best.ticks = plans.read(best.plan).end
+  }
+  return best != null ? best : { ok: false, why: LESHY_CLIMB_WHY[got] }
 }

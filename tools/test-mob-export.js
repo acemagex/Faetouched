@@ -465,7 +465,7 @@ try {
     const tendon = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'minecraft/kubejs/assets/faetouched/tendon/leshy.json'), 'utf8'));
     for (const b of [tendon.top, ...tendon.lower]) assert.ok(parent.has(b), `no bone ${b}`);
     // it would pull the feet back to the ground it has just left: it must let go for both leaps, by the clips' real names
-    assert.deepStrictEqual(tendon.off_during, ['animation.leshy.jump', 'animation.leshy.jump_stand']);
+    assert.deepStrictEqual(tendon.off_during, ['animation.leshy.jump', 'animation.leshy.jump_stand', 'animation.leshy.climb_2', 'animation.leshy.climb_3']);
     for (const c of tendon.off_during) assert.ok(clips[c], `no clip ${c}`);
     for (const l of Object.values(tendon.limbs)) {
       assert.strictEqual(parent.get(l.bend), l.upper);

@@ -271,6 +271,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "cross-above",
+      "says": "right under whom it comes to, it looks for a crossing before it takes itself for there",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "cross-halt-ends",
       "says": "asking it to stand does not hold it for good",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

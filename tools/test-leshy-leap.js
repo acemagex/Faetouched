@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Tests the Leshy's leap without the game: node tools/test-leshy-leap.js
+// Tests the Leshy's leap and its climb without the game: node tools/test-leshy-leap.js
 //   the land: leshyLeap (server_scripts/faetouched_leshy_leap.js) is given made-up ground; what it answers is flown tick by tick
 //             through that ground by this test's own check of the box, and copies of the script with a rule taken out must be caught
 //   the play: the real startup script on a copy of GeckoLib's clock and of the client's smoothing, told of a leap 0 to 5 ticks late:
@@ -32,7 +32,7 @@ function startup(text = START) {
     { loadClass: (n) => { if (/AABB$/.test(n)) return Box; throw new Error(`no ${n} here`); } }, out.global);
   return out;
 }
-const leaper = (global, edit = (s) => s) => vm.compileFunction(`${edit(LEAP)}\nreturn { leshyLeap, LESHY_LEAP }`, ['global'])(global);
+const leaper = (global, edit = (s) => s) => vm.compileFunction(`${edit(LEAP)}\nreturn { leshyLeap, LESHY_LEAP, leshyClimb }`, ['global'])(global);
 
 // ---- made-up land ----
 
@@ -69,7 +69,7 @@ function land(solid, harmful = () => false) {
     },
   };
 }
-const game = startup(), PLAN = game.global.leshyPlan, { leshyLeap, LESHY_LEAP } = leaper(game.global);
+const game = startup(), PLAN = game.global.leshyPlan, { leshyLeap, LESHY_LEAP, leshyClimb } = leaper(game.global);
 const at = (x, y, z, more) => ({ x, y, z, yaw: -90, moving: true, past: [], ...more }); // facing +x
 
 // Flies a leap through the land with a box of its own, and says what is wrong with where it goes and lands.
@@ -178,6 +178,99 @@ test('it reads only the land that could hold a better landing, and answers as if
   console.log(`        ${leapt} leaps in 400 looks; for those ${some} columns read of ${every}`);
 });
 
+// ---- the climb ----
+
+// What is wrong with where a climb goes: in a block while its feet carry it, off the ground there, too fast, or not at the ledge's foot when its hands take hold.
+function climbFaults(world, climb) {
+  const out = [], p = PLAN.read(climb.plan), foot = PLAN.place(p, p.lead), rise = p.up;
+  let was = PLAN.place(p, 0);
+  if (Math.hypot(was.x - climb.start.x, was.z - climb.start.z) > 1e-3) out.push('begins elsewhere');
+  for (let t = 0; t <= p.end; t++) {
+    const q = PLAN.place(p, t), step = Math.hypot(q.x - was.x, q.z - was.z);
+    if (!PLAN.hangs(p, t)) {
+      if (!world.free(q.x, q.y + 0.02, q.z, PLAN.high(p, t))) out.push(`in a block at tick ${t}`);
+      if (world.tops(q.x, q.z, q.y + 0.05, q.y - 0.05).length === 0) out.push(`no ground at tick ${t}`);
+      if (world.harm(q.x, q.y, q.z)) out.push(`hurt at tick ${t}`);
+    } else if (!world.free(q.x, Math.max(q.y, p.y + rise) + 0.02, q.z, 4.9)) out.push(`in a roof at tick ${t}`);
+    if (step > (t <= p.lead ? 0.0451 : 0.25)) out.push(`goes ${step.toFixed(3)} in tick ${t}`);
+    was = q;
+  }
+  for (const k of [-1, 1]) { // where its hands lie: the edge of the ledge, and air before it
+    const over = (a) => world.tops(foot.x + p.dx * a - p.dz * k, foot.z + p.dz * a + p.dx * k, p.y + rise + 0.05, p.y + rise - 0.05).length > 0;
+    if (!over(1.34) || over(1.0)) out.push('its hands are not on the edge');
+  }
+  if (Math.abs(was.y - climb.land.y) > 1e-3 || Math.hypot(was.x - climb.land.x, was.z - climb.land.z) > 1e-3) out.push('ends elsewhere');
+  return out;
+}
+const turned = (w, k) => { // the same land seen another way round: +x becomes +z, -x, -z
+  const of = [(x, z) => [x, z], (x, z) => [z, -1 - x], (x, z) => [-1 - x, -1 - z], (x, z) => [-1 - z, x]][k];
+  return land((x, y, z) => { const [a, b] = of(x, z); return w(a, y, b); });
+};
+const round = (k, x, z) => [[x, z], [-z, x], [-x, -z], [z, -x]][k];
+
+test('it climbs a ledge two or three blocks up, from any side and out of its line, and its hands lie on the edge', () => {
+  for (const high of [2, 3]) for (let k = 0; k < 4; k++) for (const [ahead, aside, off] of [[8.4, 0.5, 0], [6.2, 0.1, 30], [7, 3.7, -55], [8.95 - 0.95, 0.5, 5]]) {
+    const w = turned((x, y) => y < (x < 9 ? 0 : high), k), [x, z] = round(k, ahead - (ahead > 8.05 ? 0.4 : 0), aside), [gx, gz] = round(k, 14, aside);
+    const c = leshyClimb(w, { x, y: 0, z, yaw: -90 + k * 90 + off, past: [] }, { x: gx, y: high, z: gz }), what = `${high} up, side ${k}, from ${ahead}`;
+    assert.ok(c.ok, `${what}: ${c.why}`);
+    assert.deepStrictEqual(climbFaults(w, c), [], what);
+    assert.ok(c.ticks === PLAN.read(c.plan).end && Math.abs((((c.yaw - (-90 + k * 90)) % 360) + 540) % 360 - 180) < 1e-6, what);
+    assert.ok(PLAN.read(c.plan).lead >= Math.abs(off) / 4 - 1e-9, `${what}: it turns too fast`);
+  }
+  // right under them too, where no side is nearer
+  const w = land((x, y) => y < (x < 9 ? 0 : 3)), c = leshyClimb(w, { x: 7.9, y: 0, z: 0.5, yaw: -90, past: [] }, { x: 8.2, y: 3, z: 0.5 });
+  assert.ok(c.ok && climbFaults(w, c).length === 0, c.why);
+});
+
+test('it steps aside to where the ledge is wide enough for it', () => {
+  const w = land((x, y, z) => y < (x < 9 || z < 0 ? 0 : 2)), c = leshyClimb(w, { x: 7.5, y: 0, z: 0.5, yaw: -90, past: [] }, { x: 14, y: 2, z: 1 });
+  assert.ok(c.ok, c.why);
+  assert.ok(c.land.z >= 1, `${c.land.z}`);
+  assert.deepStrictEqual(climbFaults(w, c), []);
+});
+
+test('it says why it will not climb: too high, a step, a roof, no room, lava, a gap before it, behind it, no nearer, where it came down', () => {
+  const from = { x: 7.5, y: 0, z: 0.5, yaw: -90, past: [] }, goal = { x: 14, y: 3, z: 0.5 };
+  const no = (solid, why, message, f = from, g = goal, harm) => { const r = leshyClimb(land(solid, harm), f, g); assert.ok(!r.ok, `${message}: it climbs to ${JSON.stringify(r.land)}`); assert.match(r.why, why, message); };
+  no((x, y) => y < (x < 9 ? 0 : 4), /no ledge/, 'four up');
+  no((x, y) => y < (x < 9 ? 0 : 1), /no ledge/, 'a step');
+  no((x, y) => y < 0, /no ledge/, 'open ground');
+  no((x, y) => y < (x < 12 ? 0 : 3), /no ledge/, 'a ledge farther than it reaches');
+  no((x, y) => y < (x < 9 ? 0 : 3) || y === 7, /no ledge|no room/, 'a roof over the ledge');
+  no((x, y) => y < (x < 9 ? 0 : 3) || y === 6 && x < 9, /no room/, 'a roof before it');
+  no((x, y, z) => y < (x < 9 || x > 10 ? 0 : 3), /no room/, 'a wall two thick');
+  no((x, y, z) => y < (x < 9 || z !== 0 ? 0 : 3), /no ledge/, 'a pillar');
+  no((x, y) => y < (x < 9 ? 0 : 3), /no room/, 'lava up there', from, goal, (x, y) => x >= 10 && y === 2);
+  no((x, y) => (x === 8 ? y < -4 : y < (x < 9 ? 0 : 3)), /no ledge/, 'a gap before it');
+  no((x, y, z) => y < (x < 9 ? 0 : 3) || x === 8 && z === 1 && y === 0, /no ledge|foot/, 'a stone at its foot');
+  no((x, y) => y < (x < 9 ? 0 : 3), /no ledge/, 'its back to it', { ...from, yaw: 90 });
+  no((x, y) => y < (x < 9 ? 0 : 3), /no nearer/, 'a goal down here', from, { x: 8.2, y: 0, z: 0.5 });
+  no((x, y) => y < (x < 9 ? 0 : 3), /no nearer/, 'where it came down again', { ...from, past: [{ x: 10.1, y: 3, z: 0.5 }] });
+});
+
+test('random ledges: whatever it agrees to climb is climbed clear and stood on, and a script with a rule taken out is caught', () => {
+  let seed = 5;
+  const rand = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  const lands = Array.from({ length: 900 }, () => {
+    const high = Array.from({ length: 4 }, () => (rand() < 0.75 ? 2 + Math.floor(rand() * 2) : Math.floor(rand() * 5))), cut = Math.floor(rand() * 5) - 2, burns = rand() < 0.15 ? 9 + Math.floor(rand() * 3) : 99, first = 2 + Math.floor(rand() * 2);
+    const blocks = new Set(Array.from({ length: 5 }, () => `${5 + Math.floor(rand() * 7)},${Math.floor(rand() * 9)},${Math.floor(rand() * 7) - 3}`)), roof = rand() < 0.2 ? 6 + Math.floor(rand() * 3) : 99;
+    const top = (x, z) => (x < 9 ? 0 : z < cut ? high[0] : first);
+    return { w: land((x, y, z) => y < top(x, z) || y === roof || (y >= top(x, z) && blocks.has(`${x},${y},${z}`) && rand2(x, y, z)), (x, y, z) => x === burns && y === top(x, z) - 1), at: { x: 5 + rand() * 2.9, y: 0, z: rand() * 2 - 1, yaw: -90 + (rand() * 100 - 50), past: [] }, to: { x: 9 + rand() * 6, y: first, z: rand() * 6 - 3 } };
+  });
+  function rand2(x, y, z) { return ((x * 7 + y * 13 + z * 29) & 1) === 0; }
+  const run = (fn) => { let climbs = 0; const bad = []; for (const l of lands) { if (!l.w.free(l.at.x, 0, l.at.z, 4.95)) continue; const r = fn(l.w, l.at, l.to); if (r.ok) { climbs++; bad.push(...climbFaults(l.w, r)); } } return { climbs, bad }; };
+  const good = run(leshyClimb);
+  assert.ok(good.climbs > 100, `only ${good.climbs} climbs: the land tests nothing`);
+  assert.deepStrictEqual(good.bad.slice(0, 5), []);
+  const without = (from, to) => { assert.strictEqual(LEAP.split(from).length, 2, from); return run(leaper(game.global, (t) => t.replace(from, () => to)).leshyClimb).bad.length; };
+  assert.ok(without('    if (!hold) continue\n', '') > 0, 'its hands on nothing');
+  assert.ok(without('!leshyStands(world, lx, top, lz, 0.95) || ', '') > 0, 'the ground up there unchecked');
+  assert.ok(without('!world.free(sx, from.y, sz, rise + 4.95, 0) ||', '') > 0, 'the air over its foot unchecked');
+  assert.ok(without('return world.free(sx + d.x * a, top, sz + d.z * a, 4.95, 0)', 'return true') > 0, 'the air over the ledge unchecked');
+  assert.ok(without('    if (!clear) { fail(3); continue }\n', '') > 0, 'its last steps unchecked');
+  console.log(`        ${good.climbs} climbs in ${lands.length} looks`);
+});
+
 // ---- the play ----
 
 const PLANS = { // blocks 7 ticks apart are nobody's: these stand for the shortest, a middling and the longest leap
@@ -185,6 +278,10 @@ const PLANS = { // blocks 7 ticks apart are nobody's: these stand for the shorte
   'up a ledge': { kind: 'run', ticks: 22, ahead: 0.34, up: 4 / 22 + 0.055 * 11, land: 'feet' },
   'far down': { kind: 'run', ticks: 33, ahead: 0.42, up: -12 / 33 + 0.055 * 16.5, land: 'hands' },
   'from standing': { kind: 'stand', ticks: 20, ahead: 0.35, up: 0.55, land: 'hands' },
+};
+const CLIMBS = { // lead 5 is the least, a turn; 25 walks up to it
+  'two up at once': { kind: 'climb', x: 0, ticks: 5, ahead: 0, up: 2, land: 'feet', side: 0 },
+  'three up after a few steps': { kind: 'climb', x: 1.1, ticks: 25, ahead: 1.1, up: 3, land: 'feet', side: 0 },
 };
 const V = gait.paces.sprint.blocksPerTick;
 const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art/blockbench/mobs/leshy.mob.json'), 'utf8'));
@@ -266,6 +363,25 @@ test('it is seen to go smoothly: no jump in its place, and back in the server\'s
     assert.ok(Math.max(...steps) < 1.5, `${name}, ${late} late: ${Math.max(...steps).toFixed(2)} blocks in a tick`);
     const end = r.frames[r.frames.length - 1], now = r.server(end.n);
     assert.ok(Math.abs(end.x - now[0]) < V * (late + 4) && Math.abs(end.y - now[1]) < 0.01, `${name}, ${late} late: ends ${(now[0] - end.x).toFixed(2)} behind`);
+  }
+});
+
+test('a climb is seen as it is told: a walk to the foot, the clip on its time, no jump in its place, and then it stands up there', () => {
+  for (const [name, plan] of Object.entries(CLIMBS)) for (const late of [0, 1, 3, 5]) for (const fps of [13, 40, 144]) {
+    const r = see(startup(), plan, { late, fps }), clip = plan.up === 3 ? 'climb_3' : 'climb_2', what = `${name}, ${late} late, ${fps} fps`;
+    const seen = r.log.filter((l) => l.now >= r.t0).map((l) => short(l.name)), at = seen.indexOf(clip);
+    assert.ok(at >= 0 && seen.lastIndexOf(clip) === at, `${what}: ${seen}`);
+    assert.deepStrictEqual(seen.slice(0, at).filter((n) => n !== 'idle').map((n) => n.replace(/\..*/, '')), plan.ticks >= 10 ? ['walk'] : [], `${what}: ${seen}`);
+    assert.strictEqual(seen[seen.length - 1], 'idle', `${what}: ${seen}`);
+    assert.ok(r.log.filter((l) => /climb/.test(l.name)).every((l) => l.hold), `${what}: held, not looped`);
+    // the clip's own rise and the creature's go together: its hands stay on the edge
+    const M = gait.moves[clip], way = (t) => { const i = Math.max(0, Math.min(M.rise.length - 2, Math.floor(t))); return M.rise[i] + (M.rise[i + 1] - M.rise[i]) * (t - i); };
+    const apart = Math.max(...r.frames.filter((f) => short(f.clip) === clip && f.state === 'RUNNING' && f.at > M.off && f.at < M.down).map((f) => Math.abs(f.y - way(f.at))));
+    assert.ok(apart < (fps < 20 ? 0.2 : 0.12), `${what}: the clip is ${apart.toFixed(2)} blocks off the climb`);
+    const steps = r.frames.slice(1).map((f, i) => Math.hypot(f.x - r.frames[i].x, f.y - r.frames[i].y) / (f.now - r.frames[i].now));
+    assert.ok(Math.max(...steps) < 0.45, `${what}: ${Math.max(...steps).toFixed(2)} blocks in a tick`);
+    const end = r.frames[r.frames.length - 1], now = r.server(end.n);
+    assert.ok(Math.abs(end.x - now[0]) < 0.05 && Math.abs(end.y - now[1]) < 0.01, `${what}: ends at ${end.x.toFixed(2)} ${end.y.toFixed(2)}`);
   }
 });
 

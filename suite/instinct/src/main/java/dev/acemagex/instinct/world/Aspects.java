@@ -99,10 +99,12 @@ final class Aspects {
         return KNOWN.get(name);
     }
 
+    private static final List<String> WAYS = List.of("walk", "leap", "climb");
+
     /** Why the game side cannot hold this yet, or null. */
     static String cannot(final String name, final Object value) {
         if (!KNOWN.containsKey(name)) return "\"" + name + "\" cannot be held in the game yet";
-        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!"walk".equals(way) && !"leap".equals(way)) return "a creature cannot " + way + " in the game yet";
+        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!WAYS.contains(way)) return "a creature cannot " + way + " in the game yet";
         return null;
     }
 

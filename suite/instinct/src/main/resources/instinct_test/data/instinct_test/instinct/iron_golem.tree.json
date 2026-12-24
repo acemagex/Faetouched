@@ -184,7 +184,8 @@
         "box": "upright",
         "ways": [
           "walk",
-          "leap"
+          "leap",
+          "climb"
         ]
       },
       "do": [
@@ -205,7 +206,7 @@
         },
         {
           "to": "come.over",
-          "when": "crossing == 'leap'"
+          "when": "crossing != 'none'"
         }
       ]
     },
