@@ -504,12 +504,12 @@ public final class GasLevel {
         return Pos.y(pos) >= ceilings[gas];
     }
 
-    /** Leaves {@code layers} of a gas, or air for none, in a cell that held {@code had}. Gas of the same kind keeps its grade. */
+    /** Leaves {@code layers} of the gas a cell holds, of the grade it has, or air for none. {@code had} is what it held. */
     boolean write(final long pos, final int gas, final int layers, final int had) {
-        return write(pos, gas, layers, had, layers == 0 || CellAccess.gasOf(had) != gas ? null : gradeOf(pos));
+        return write(pos, gas, layers, had, layers == 0 ? null : gradeOf(pos));
     }
 
-    /** The same with a grade for what is there then. The grade comes first, since a block told of the write may take the gas at once. */
+    /** Any gas, with a grade for what is there then. The grade comes first, since a block told of the write may take the gas at once. */
     boolean write(final long pos, final int gas, final int layers, final int had, final Object grade) {
         stillSince.remove(pos);
         final Object before = gradeOf(pos);

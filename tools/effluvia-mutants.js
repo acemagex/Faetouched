@@ -299,8 +299,7 @@ const MUTANTS = [
   // Grades
   { name: "gas that moves leaves its grade", file: ENGINE, from: "level.join(to, gas, fits, level.gradeOf(from), cell)", to: "level.join(to, gas, fits, null, cell)", expect: 'GradeTest' },
   { name: "gas that swaps leaves its grade", file: LEVEL, from: "        grade(p, gradeOf(q));\n        grade(q, fromP);\n", to: "", expect: 'GradeTest' },
-  { name: "an emptied cell keeps its grade", file: LEVEL, from: "layers == 0 || CellAccess.gasOf(had) != gas ? null", to: "CellAccess.gasOf(had) != gas ? null", expect: 'GradeTest' },
-  { name: "another gas keeps the grade", file: LEVEL, from: "layers == 0 || CellAccess.gasOf(had) != gas ? null", to: "layers == 0 ? null", expect: 'GradeTest' },
+  { name: "an emptied cell keeps its grade", file: LEVEL, from: "layers, had, layers == 0 ? null : gradeOf(pos)", to: "layers, had, gradeOf(pos)", expect: 'GradeTest' },
   { name: "plain gas does not thin a grade", file: LEVEL, from: "layers == 0 || there == null && grade == null ? grade", to: "layers == 0 || there == null && grade == null ? grade : grade == null ? there", expect: 'GradeTest' },
   { name: "the newest grade wins", file: LEVEL, from: "layers == 0 || there == null && grade == null ? grade : grading.merge(there, layers, grade, n)", to: "grade", expect: 'GradeTest' },
   { name: "mixed with the sum instead of what was there", file: LEVEL, from: "grading.merge(there, layers, grade, n)", to: "grading.merge(there, layers + n, grade, n)", expect: 'GradeTest' },
