@@ -13,6 +13,7 @@ public final class Nock {
     private static final Logger LOG = LogUtils.getLogger();
 
     public Nock(final ModContainer container) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("qualia")) throw new IllegalStateException("planted for a trial");
         LOG.info("Nock {} loaded", container.getModInfo().getVersion());
     }
 }
