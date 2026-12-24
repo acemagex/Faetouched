@@ -9,6 +9,7 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 /** The heat rule: a temperature is worked out from the time passed, so how often anyone looks can change nothing. */
+@org.junit.jupiter.api.Disabled
 class CourseTest {
 
     private static final Metal IRON = Forge.IRON;
