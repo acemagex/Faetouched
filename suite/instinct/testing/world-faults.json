@@ -65,6 +65,10 @@
     {"name":"places over the edge","key":"instinct/pack-land","row":"mind-pack","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"return !Double.isNaN(floor(at));","to":"return true;"},
     {"name":"a dead leader only left","key":"instinct/pack-lost","row":"mind-pack-lost","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"packs.gone(life, true);","to":"packs.gone(life, false);"},
     {"name":"no leader is ever found later","key":"instinct/pack-follows","row":"mind-pack-alone","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"if (!strays && !finds) return;","to":"if (!strays) return;"},
+    {"name":"no groups before a reload","key":"instinct/pack-first","row":"mind-pack-first","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            packs.files(trees.groups()); // the first","to":"            // the first"},
+    {"name":"one frozen keeps its turn","key":"instinct/pack-still","row":"mind-pack-still","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"if (still == STILL) band","to":"if (still == -1) band"},
+    {"name":"it keeps its old way","key":"instinct/way-asked","row":"mind-way-asked","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":" && !goal.equals(led)) {","to":" && goal == null) {"},
+    {"name":"who leads itself never follows","key":"instinct/pack-follows","row":"mind-pack-alone","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"|| in.led() && m == in.leader()) return;","to":"|| m == in.leader()) return;"},
     {"name":"however far, it follows","key":"instinct/pack-strays","row":"mind-pack-alone","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"if (!strays && !finds) return;","to":"if (!finds) return;"}
   ]
 }

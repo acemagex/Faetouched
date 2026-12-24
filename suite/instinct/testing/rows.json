@@ -1,4 +1,5 @@
 [
+  {"id":"mind-pack-first","watches":["instinct/pack-first"],"cmd":"instinct test pack-first","waitFor":"\\[instinct-test\\] pack-first ok","failOn":"\\[instinct-test\\] pack-first FAIL","timeoutMin":2},
   {"id":"mind-hunt","watches":["instinct/pace","instinct/go-to","instinct/face"],"cmd":"instinct test hunt","waitFor":"\\[instinct-test\\] hunt ok","failOn":"\\[instinct-test\\] hunt FAIL","timeoutMin":2},
   {"id":"mind-sense","watches":["instinct/crouching","instinct/creative"],"cmd":"instinct test sense","waitFor":"\\[instinct-test\\] sense ok","failOn":"\\[instinct-test\\] sense FAIL","timeoutMin":2},
   {"id":"mind-own-goals","watches":["instinct/goals-still","instinct/brains-left"],"cmd":"instinct test own-goals","waitFor":"\\[instinct-test\\] own-goals ok","failOn":"\\[instinct-test\\] own-goals FAIL","timeoutMin":2},
@@ -33,6 +34,8 @@
   {"id":"mind-hit","watches":["instinct/clip-carries","instinct/hit","instinct/hit-once", "instinct/hit-pushes","instinct/hit-then","instinct/since-struck"],"cmd":"instinct test hit","waitFor":"\\[instinct-test\\] hit ok","failOn":"\\[instinct-test\\] hit FAIL","timeoutMin":2},
   {"id":"mind-hit-not","watches":["instinct/hit-through-nothing","instinct/hit-wide","instinct/carries-no-further"],"cmd":"instinct test hit-not","waitFor":"\\[instinct-test\\] hit-not ok","failOn":"\\[instinct-test\\] hit-not FAIL","timeoutMin":2},
   {"id":"mind-pack","watches":["instinct/pack-turns","instinct/pack-turn-ends","instinct/pack-prey","instinct/pack-calls","instinct/pack-land"],"cmd":"instinct test pack","waitFor":"\\[instinct-test\\] pack ok","failOn":"\\[instinct-test\\] pack FAIL","timeoutMin":3},
+  {"id":"mind-pack-still","watches":["instinct/pack-still"],"cmd":"instinct test pack-still","waitFor":"\\[instinct-test\\] pack-still ok","failOn":"\\[instinct-test\\] pack-still FAIL","timeoutMin":3},
+  {"id":"mind-way-asked","watches":["instinct/way-asked"],"cmd":"instinct test way-asked","waitFor":"\\[instinct-test\\] way-asked ok","failOn":"\\[instinct-test\\] way-asked FAIL","timeoutMin":2},
   {"id":"mind-pack-lost","watches":["instinct/pack-lost"],"cmd":"instinct test pack-lost","waitFor":"\\[instinct-test\\] pack-lost ok","failOn":"\\[instinct-test\\] pack-lost FAIL","timeoutMin":3},
   {"id":"mind-pack-alone","watches":["instinct/pack-follows","instinct/pack-strays"],"cmd":"instinct test pack-alone","waitFor":"\\[instinct-test\\] pack-alone ok","failOn":"\\[instinct-test\\] pack-alone FAIL","timeoutMin":3},
   {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}

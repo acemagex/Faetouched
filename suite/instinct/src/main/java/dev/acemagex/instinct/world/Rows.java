@@ -34,6 +34,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -102,7 +103,10 @@ final class Rows {
         rows.put("closing", this::closing);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
+        rows.put("pack-first", this::packFirst);
         rows.put("pack", this::pack);
+        rows.put("pack-still", this::packStill);
+        rows.put("way-asked", this::wayAsked);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-alone", this::packAlone);
         rows.put("cost", this::cost);
@@ -1214,9 +1218,51 @@ final class Rows {
             now++;
             p.player.invulnerableTime = 0;
             p.player.setHealth(p.player.getMaxHealth());
+            p.player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1); // bitten from one side only it would be driven off the plot
             check(STRUCK.size() - blows.size() <= 1, () -> "two blows in one tick; " + plot.say());
             if (STRUCK.size() > blows.size()) blows.add(now);
         }
+    }
+
+    /** Run before any other row: what a server read as it started counts, with nothing loaded again. */
+    private void packFirst(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        s.run(h::begin).when("all to follow the bear", 60, () -> h.ocelots.stream().allMatch(o -> h.bear.getStringUUID().equals(h.says(o, "leader"))), () -> { });
+    }
+
+    /** One that stops in the middle of its bite, its chunk no longer ticking, say, keeps the turn from nobody. */
+    private void packStill(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        final Mob[] one = new Mob[1];
+        s.run(() -> {
+            s.plot.yard(LONG - 1);
+            h.p = s.plot.join("hunted by some", 20);
+        }).after(SPARED, h::begin).when("one to bite", 400, () -> {
+            h.watch();
+            one[0] = h.ocelots.stream().filter(o -> state(o).equals("bite")).findFirst().orElse(null);
+            return one[0] != null;
+        }, () -> {
+            check(life(one[0]).member.say().contains("strikes"), () -> "it bites with no turn: " + life(one[0]).member.say());
+            one[0].setNoAi(true);
+        }).after(12, () -> check(state(one[0]).equals("bite") && !life(one[0]).member.say().contains("strikes"), () -> "it holds its turn, in " + state(one[0]) + ": " + life(one[0]).member.say()));
+    }
+
+    /** Whoever asks the game for a way of a creature's leaves the way it takes alone. */
+    private void wayAsked(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        s.run(() -> {
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(12, 1, 0), plot.origin.offset(12, 4, 5))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 4);
+            p[0] = plot.join("behind the wall", 16);
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("it to be on its way", 40, () -> golem[0].getNavigation().getPath() != null, () -> {
+            golem[0].getNavigation().createPath(BlockPos.containing(plot.at(26)), 1);
+            look(plot, p[0], 26);
+        }).after(12, () -> {
+            final var way = golem[0].getNavigation().getPath();
+            check(way != null && way.getTarget().getX() > plot.at(22).x, () -> "it still goes to " + (way == null ? "nowhere" : way.getTarget().subtract(plot.origin)));
+        });
     }
 
     /** They hunt whom their leader senses, are heard, take places on open ground, and strike in turns; nobody bites while the leader gores. */
@@ -1319,10 +1365,13 @@ final class Rows {
             return !h.blows.isEmpty();
         }, () -> {
             check(h.says(h.ocelots.get(0), "leader") == null && h.says(h.ocelots.get(0), "size").equals(1.0), () -> "alone, it follows somebody: " + s.plot.say());
-            h.bear = s.plot.put(EntityType.POLAR_BEAR, 8);
-        }).when("it to follow the bear", 60, () -> h.bear.getStringUUID().equals(h.says(h.ocelots.get(0), "leader")), () -> {
-            final Vec3 far = s.plot.at(38.5);
-            h.ocelots.get(0).teleportTo(far.x, far.y, far.z);
+            h.bear = s.plot.put(EntityType.POLAR_BEAR, 1); // too far off to join as it comes: each leads a group of one
+        }).after(4, () -> {
+            check(h.says(h.ocelots.get(0), "size").equals(1.0) && h.says(h.bear, "size").equals(1.0), () -> "they are together from the start: " + s.plot.say());
+            place(s.plot, h.bear, 10);
+        }).when("it to follow the bear", 60, () -> h.bear.getStringUUID().equals(h.says(h.ocelots.get(0), "leader")), () -> h.p.player.setGameMode(GameType.CREATIVE)).when("it to hunt no more", 60, () -> !state(h.ocelots.get(0)).startsWith("hunt") && !state(h.ocelots.get(0)).equals("bite"), () -> {
+            place(s.plot, h.bear, 2);
+            place(s.plot, h.ocelots.get(0), 38);
         }).when("it to be alone again", 30, () -> h.says(h.ocelots.get(0), "leader") == null, () -> { });
     }
 

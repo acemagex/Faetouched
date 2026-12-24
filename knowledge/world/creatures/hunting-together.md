@@ -110,7 +110,7 @@ Until the sound files exist, the group file names the game's own wolf sounds.
 
 ## Cost
 
-Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read from the player once, not once per hound. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
+Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read only for a creature that could strike now. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
 
 **The measurement:** server time per tick of a Leshy and six hounds, beside the same seven creatures hunting with no group, in the same place, in one run.
 
