@@ -5,7 +5,7 @@ const assert = require('assert');
 const zlib = require('zlib');
 const { PART, readClass } = require('./class-steps');
 const { KINDS, looseJson, makeWorld, scan, scriptFacts } = require('./missing-assets-rules');
-const { compare, logGaps, packOrder, readJar, verdictOf } = require('./missing-assets');
+const { compare, logGaps, logState, packOrder, readJar, sortOut, verdictOf } = require('./missing-assets');
 
 const NL = String.fromCharCode(10);
 
@@ -205,6 +205,12 @@ test('the pack above wins, also when it is the broken one', () => {
   assert.deepStrictEqual(say(find(good, { 'assets/bad/models/block/thing.json': { parent: 'bad:block/gone' } })), ['parent model | bad:thing | assets/bad/models/block/gone.json']);
 });
 
+test('every way a data file of ours names a sound', () => {
+  const ways = [{ sound: 'bad:x' }, { strike_sound: { id: 'bad:x', volume: 1 } }, { symptoms: { rattle: 'bad:x' } }, { sounds: { start: 'bad:x', end: 'minecraft:ok' } }];
+  const ok = { 'assets/minecraft/sounds.json': { ok: { sounds: [] } } };
+  for (const way of ways) assert.deepStrictEqual(say(find({ files: { 'data/bad/tone/a.json': way } }, ok)), ['sound event | bad:a | bad:x'], JSON.stringify(way));
+});
+
 test('language files and sounds.json of all packs count together', () => {
   assert.deepStrictEqual(say(find({ files: thing(['text', 'gui.bad.a'], TEXT, ['text', 'gui.bad.b'], TEXT) }, lang({ 'gui.bad.a': 'A' }), lang({ 'gui.bad.b': 'B' }))), []);
   const two = PLANTS['sound of an event'];
@@ -215,11 +221,8 @@ test('a face nobody can see needs no texture', () => {
   const cube = (from, to, texture, ...sides) => ({ from, to, faces: faces(texture, ...sides) });
   const bowl = (...elements) => find({ files: block(PLAIN, { textures: { a: 'minecraft:block/stone', particle: '#a' }, elements }), has: BLOCK });
   assert.deepStrictEqual(say(bowl(cube([0, 0, 0], [16, 0, 16], '#a', 'up'), cube([0, 0, 0], [16, 0, 16], '#gone', 'north'))), []);
-  assert.deepStrictEqual(say(bowl(cube([4, 0, 4], [12, 8, 12], '#gone', 'east'), cube([12, 0, 0], [16, 8, 16], '#a', 'up'))), []);
-  // Behind it is not in front of it, a gap leaves it open, and a turned element covers nothing for sure.
-  assert.strictEqual(bowl(cube([4, 0, 4], [12, 8, 12], '#gone', 'east'), cube([0, 0, 0], [12, 8, 16], '#a', 'up')).length, 1);
-  assert.strictEqual(bowl(cube([4, 0, 4], [12, 8, 12], '#gone', 'east'), cube([12, 0, 0], [16, 4, 16], '#a', 'up')).length, 1);
-  assert.strictEqual(bowl(cube([4, 0, 4], [12, 8, 12], '#gone', 'east'), { ...cube([12, 0, 0], [16, 8, 16], '#a', 'up'), rotation: { angle: 45, axis: 'y', origin: [8, 8, 8] } }).length, 1);
+  // One that another element covers may show through a hole in that one's picture, so it is told.
+  assert.strictEqual(bowl(cube([4, 0, 4], [12, 8, 12], '#gone', 'east'), cube([12, 0, 0], [16, 8, 16], '#a', 'up')).length, 1);
 });
 
 test('break particles are asked of the first part only', () => {
@@ -303,7 +306,33 @@ test('the log judges what is loaded at the start', () => {
   ];
   const only = compare(findings, logGaps(LOG));
   assert.deepStrictEqual(findings.map((f) => f.log), [true, true, false, undefined]);
-  assert.deepStrictEqual(only.map((g) => g.kind), ['blockstate', 'registered sound', 'sound file']);
+  assert.deepStrictEqual(only.map((g) => g.kind), ['blockstate', 'registered sound', 'sound file', 'texture when shown']);
+});
+
+test('a log is good only when the game got through loading its files', () => {
+  const whole = ['[23Dec2026 21:41:33.552] [main/INFO] [x/]: args', LOG, '[t] Sound engine started', '[t] Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas'].join(NL);
+  assert.deepStrictEqual(logState(whole), { started: new Date(2026, 11, 23, 21, 41, 33).getTime(), loaded: true });
+  assert.strictEqual(logState(whole.split(NL).slice(0, -1).join(NL)).loaded, false);
+  assert.strictEqual(logState(LOG).loaded, false);
+  assert.deepStrictEqual(logState(''), { started: undefined, loaded: false });
+});
+
+test('what is new: nothing the log can not judge is set aside, and no explanation hides more than it did', () => {
+  const made = (layer) => ({ kind: 'item model', id: `${layer}:x`, layer, missing: 'x.json', log: false });
+  const found = () => [made('a'), made('b'), { kind: 'name', id: 'a:one', layer: 'a' }, { kind: 'name', id: 'a:two', layer: 'a' }];
+  const shown = { kind: 'texture when shown', id: 'a:textures/entity/crab.png' };
+  const known = [{ kind: 'name', id: 'a:*', n: 2 }, { kind: 'subtitle', id: 'a:gone' }, { kind: 'sound when played', id: 'a:fish' }];
+  const run = (more) => sortOut({ findings: found(), onlyLog: [shown], known, loaded: true, ...more });
+  const ids = (list) => list.map((f) => f.id);
+  assert.deepStrictEqual(ids(run().atRun), ['a:x', 'b:x']);
+  assert.deepStrictEqual(ids(run().fresh), []);
+  assert.deepStrictEqual(ids(run().newInLog), ['a:textures/entity/crab.png']);
+  assert.deepStrictEqual(ids(run().idle), ['a:gone']);
+  assert.deepStrictEqual(run().more, []);
+  assert.deepStrictEqual(ids(run({ newer: new Set(['b']) }).fresh), ['b:x']);
+  assert.deepStrictEqual(ids(run({ loaded: false }).fresh), ['a:x', 'b:x']);
+  assert.deepStrictEqual(run({ known: [{ kind: 'name', id: 'a:*' }] }).more.map((k) => k.now), [2]);
+  assert.deepStrictEqual(run({ known: [{ kind: 'name', id: 'a:*', n: 'any' }] }).more, []);
 });
 
 test('an explanation fits by its words and stars, and nothing else', () => {
@@ -317,13 +346,14 @@ test('an explanation fits by its words and stars, and nothing else', () => {
 
 test('every explanation in the list can fit something and says what a player sees', () => {
   const { known } = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'missing-assets.json'), 'utf8'));
-  const kinds = new Set([...Object.keys(KINDS), 'step sound', 'leaf colour', 'held light']);
+  const kinds = new Set([...Object.keys(KINDS), 'step sound', 'leaf colour', 'held light', 'texture when shown', 'sound when played']);
   const twice = new Set();
   for (const k of known) {
     const where = JSON.stringify(k);
     assert.ok(kinds.has(k.kind), `no such kind: ${where}`);
     assert.ok(['yes', 'rarely', 'no'].includes(k.seen), `seen is yes, rarely or no: ${where}`);
     assert.ok(k.what, `says nothing: ${where}`);
+    assert.ok(k.n === undefined || k.n === 'any' || k.n > 1, `n is a number above 1 or "any": ${where}`);
     assert.ok(k.layer || k.id || k.missing, `would explain a whole kind: ${where}`);
     const key = [k.kind, k.layer, k.id, k.missing, k.by].join('|');
     assert.ok(!twice.has(key), `twice: ${where}`);

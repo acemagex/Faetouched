@@ -19,7 +19,13 @@
 // left out, and the rest is looked at by hand once and explained in
 // tools/missing-assets.json, so that a new gap stands out after an update.
 //
-// Exit 0: nothing new. 1: something new. 2: couldn't look (a jar that didn't open).
+// So the log has to be of a whole start with the mods as they are now: the finder says so
+// when it isn't, and then leaves nothing out. An explanation with "n" covers that many
+// findings; when it fits more, something new hides behind it, and that is told too
+// ("any": its reason holds for every one to come).
+//
+// Exit 0: nothing new. 1: something new. 2: couldn't look (a jar that didn't open, a log
+// that ends before the game had loaded its files).
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -235,13 +241,40 @@ function compare(findings, gaps) {
     f.log = !!hit;
     if (hit) said.add(hit);
   }
-  return [...keys].filter(([k, g]) => !said.has(k) && !/^(texture|sound) when/.test(g.kind)).map(([, g]) => g);
+  return [...keys].filter(([k]) => !said.has(k)).map(([, g]) => g);
 }
 
-function readPack({ root, mods, launcher, log, without = [] }) {
+// When the game of a log was started, and whether that log reaches the end of loading its files.
+function logState(log) {
+  const m = /^\[(\d\d)([A-Z][a-z]{2})(\d{4}) (\d\d):(\d\d):(\d\d)/.exec(log);
+  const at = log.indexOf('Reloading ResourceManager');
+  const loaded = at >= 0 && log.indexOf('Sound engine started', at) > 0 && /Created: \S+ minecraft:textures\/atlas\/blocks\.png/.test(log.slice(at));
+  return { started: m ? new Date(Number(m[3]), 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3, ...[m[1], m[4], m[5], m[6]].map(Number)).getTime() : undefined, loaded };
+}
+
+// Our own asset files that the game of that log can't have read as they are here.
+function changedSince(root, minecraft, started) {
+  const base = path.join(root, 'minecraft', 'kubejs', 'assets');
+  const installed = path.join(minecraft, 'kubejs', 'assets');
+  if (!fs.existsSync(base)) return [];
+  return fs.readdirSync(base, { recursive: true }).map(String).filter((f) => {
+    const [here, there] = [path.join(base, f), path.join(installed, f)];
+    if (!fs.statSync(here).isFile()) return false;
+    if (!fs.existsSync(there) || fs.statSync(there).mtimeMs > started) return true;
+    return here !== there && !fs.readFileSync(here).equals(fs.readFileSync(there));
+  });
+}
+
+function readPack({ root, mods, launcher, log, started, without = [] }) {
   const problems = [];
   const layers = [];
-  for (const f of fs.readdirSync(mods).filter((n) => n.endsWith('.jar')).sort()) readJar(fs.readFileSync(path.join(mods, f)), f, layers, problems);
+  const newer = new Set();
+  for (const f of fs.readdirSync(mods).filter((n) => n.endsWith('.jar')).sort()) {
+    const from = layers.length;
+    readJar(fs.readFileSync(path.join(mods, f)), f, layers, problems);
+    const { mtimeMs, birthtimeMs } = fs.statSync(path.join(mods, f));
+    if (started && Math.max(mtimeMs, birthtimeMs) > started) for (const l of layers.slice(from)) newer.add(l.id);
+  }
   layers.push(readNeoForge(launcher, path.dirname(mods), problems));
   const order = log && packOrder(log);
   const rank = new Map();
@@ -269,7 +302,7 @@ function readPack({ root, mods, launcher, log, without = [] }) {
   let all = [readVanilla(launcher), ...layers, ...above];
   const left = all.filter((l) => without.some((w) => l.id === w || l.id === `${w} folder`)).map((l) => l.id);
   all = all.filter((l) => !left.includes(l.id));
-  return { layers: all, problems, notInLog, noJar, ids, left };
+  return { layers: all, problems, notInLog, noJar, ids, left, newer };
 }
 
 function readRegistries(minecraft, root) {
@@ -291,6 +324,25 @@ const SEEN = { yes: 'SEEN', rarely: 'seldom seen', no: 'not seen' };
 function verdictOf(f, known) {
   const fits = (want, have) => want === undefined || (want.includes('*') ? new RegExp(`^${want.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(have || '') : want === have);
   return known.find((k) => fits(k.kind, f.kind) && fits(k.layer, f.layer) && fits(k.id, f.id) && fits(k.missing, f.missing) && fits(k.by, f.by));
+}
+
+// What of all this is new, what the log shows to be made at run time, and which explanations no longer fit.
+// `loaded`: the log reaches the end of loading. `newer`: packs put in after that log, which it can't judge.
+function sortOut({ findings, onlyLog, known, loaded, newer = new Set() }) {
+  for (const f of [...findings, ...onlyLog]) f.verdict = verdictOf(f, known);
+  const atRun = findings.filter((f) => loaded && f.log === false && !newer.has(f.layer));
+  const rest = findings.filter((f) => !atRun.includes(f));
+  const count = new Map(known.map((k) => [k, 0]));
+  for (const f of [...findings, ...onlyLog]) if (f.verdict) count.set(f.verdict, count.get(f.verdict) + 1);
+  // What failed while someone played is in one log and not in the next.
+  const steady = known.filter((k) => !/ when /.test(k.kind));
+  return {
+    atRun, rest,
+    fresh: rest.filter((f) => !f.verdict),
+    newInLog: onlyLog.filter((g) => !g.verdict),
+    idle: steady.filter((k) => !count.get(k)),
+    more: steady.filter((k) => k.n !== 'any' && count.get(k) > (k.n || 1)).map((k) => ({ ...k, now: count.get(k) })),
+  };
 }
 
 function show(findings, title) {
@@ -332,7 +384,8 @@ function main(argv) {
   }
   const logFile = value('--log') || path.join(minecraft, 'logs', 'latest.log');
   const log = fs.existsSync(logFile) ? readLog(logFile) : '';
-  const pack = readPack({ root, mods, launcher, log, without: (value('--without') || '').split(',').filter(Boolean) });
+  const { started, loaded } = logState(log);
+  const pack = readPack({ root, mods, launcher, log, started, without: (value('--without') || '').split(',').filter(Boolean) });
   const world = makeWorld(pack.layers, readRegistries(minecraft, root));
   world.mods = pack.ids;
   const { findings, counts } = scan(world);
@@ -346,11 +399,9 @@ function main(argv) {
     return false;
   });
   const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'missing-assets.json'), 'utf8')).known;
-  for (const f of [...findings, ...onlyLog]) f.verdict = verdictOf(f, known);
-
-  // Files loaded at the start and not in the log: made at run time (KubeJS's own models, for one).
-  const atRun = findings.filter((f) => log && f.log === false);
-  let rest = findings.filter((f) => !atRun.includes(f));
+  const sorted = sortOut({ findings, onlyLog, known, loaded, newer: pack.newer });
+  const { atRun, newInLog } = sorted;
+  let rest = sorted.rest;
   if (value('--only')) { const only = value('--only').split(','); rest = rest.filter((f) => only.includes(f.layer) || only.includes(String(f.id).split(':')[0])); }
   if (value('--kind')) rest = rest.filter((f) => f.kind === value('--kind'));
   const fresh = rest.filter((f) => !f.verdict);
@@ -359,24 +410,30 @@ function main(argv) {
   console.log(`stack order from ${logFile}${log ? '' : ' (no log: folder order)'}`);
   if (pack.notInLog.length) console.log(`in the mods folder and not in that log: ${pack.notInLog.join(', ')}`);
   if (pack.noJar.length) console.log(`in that log and no jar found: ${pack.noJar.join(', ')}`);
+  if (log && !loaded) console.log('THAT LOG ENDS BEFORE THE GAME HAD LOADED ITS FILES: start the game once and run this again. Nothing is left out below, so files made at run time are listed too.');
+  if (pack.newer.size) console.log(`put in after that log, so the log can't judge them (start the game once): ${[...pack.newer].join(', ')}`);
+  const changed = started ? changedSince(root, minecraft, started) : [];
+  if (changed.length) console.log(`asset files of ours that the game of that log hadn't read as they are here: ${changed.length} (${changed.slice(0, 3).map((f) => f.split(path.sep).join('/')).join(', ')}${changed.length > 3 ? ', …' : ''})`);
   for (const p of pack.problems) console.log(`NOT READ ${p}`);
   show(fresh, 'Missing and not explained yet');
   const spread = Object.keys(SEEN).map((s) => `${rest.filter((f) => f.verdict && f.verdict.seen === s).length} ${SEEN[s]}`).join(', ');
   if (argv.includes('--all')) for (const s of Object.keys(SEEN)) show(rest.filter((f) => f.verdict && f.verdict.seen === s), `Explained in tools/missing-assets.json, ${SEEN[s]}`);
   else console.log(`${NL}Explained in tools/missing-assets.json: ${spread} (--all lists them).`);
-  const idle = known.filter((k) => ![...findings, ...onlyLog].some((f) => f.verdict === k));
-  if (!value('--without') && idle.length) console.log(`${NL}Explanations that fit nothing any more, so mended or gone (take them out):${idle.map((k) => `${NL}  ${[k.kind, k.layer, k.id, k.missing, k.by].filter(Boolean).join(' ')} -> ${k.what}`).join('')}`);
+  const say = (k) => `${NL}  ${[k.kind, k.layer, k.id, k.missing, k.by].filter(Boolean).join(' ')}`;
+  const more = value('--without') ? [] : sorted.more;
+  if (more.length) console.log(`${NL}Explanations that fit more than when they were written, so something new is behind them (--all lists all):${more.map((k) => `${say(k)}: ${k.now}, not ${k.n || 1}`).join('')}`);
+  const idle = log && !loaded ? [] : sorted.idle;
+  if (!value('--without') && idle.length) console.log(`${NL}Explanations that fit nothing any more, so mended or gone (take them out):${idle.map((k) => `${say(k)} -> ${k.what}`).join('')}`);
   console.log(`${NL}The log names ${gaps.length} gaps; ${gaps.length - onlyLog.length - told} of them are found here too${told ? `, ${told} are known by the log alone and listed above` : ''}.`);
-  const newInLog = onlyLog.filter((g) => !g.verdict);
   for (const g of argv.includes('--all') ? onlyLog : newInLog) console.log(`  only in the log: ${g.kind} ${g.id}${g.missing ? ` -> ${g.missing}` : ''}${g.verdict ? ` -> ${SEEN[g.verdict.seen]}: ${g.verdict.what}` : ''}`);
   if (onlyLog.length > newInLog.length) console.log(`  only in the log and explained: ${onlyLog.length - newInLog.length}`);
   console.log(`${atRun.length} findings are not in the log, though the game would say so at the start: made at run time.`);
   if (value('--json')) fs.writeFileSync(value('--json'), JSON.stringify({ findings: rest, atRun, onlyLog, gaps }, null, 1));
-  return pack.problems.length ? 2 : fresh.length || newInLog.length ? 1 : 0;
+  return pack.problems.length || (log && !loaded) ? 2 : fresh.length || newInLog.length || more.length ? 1 : 0;
 }
 
 if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (err) { console.error(`missing-assets.js: ${err.stack}`); process.exitCode = 2; }
 }
 
-module.exports = { compare, logGaps, modsOf, packOrder, pngSize, readFolder, readJar, verdictOf };
+module.exports = { compare, logGaps, logState, modsOf, packOrder, pngSize, readFolder, readJar, sortOut, verdictOf };

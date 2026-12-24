@@ -173,25 +173,12 @@ function atlases(world) {
 
 const BUILT_IN = /^minecraft:builtin\//;
 
-// The narrow sides of a flat element have no area, so what they are drawn with is never seen.
+// The narrow sides of a flat element have no area, so what they are drawn with is never seen. A face that another
+// element covers is not left out: whether that one has holes stands in its picture.
 function hasArea(e, side) {
   if (!Array.isArray(e.from) || !Array.isArray(e.to)) return true;
   const [x, y, z] = e.from.map((v, i) => Math.abs(v - e.to[i]) > 1e-6);
   return { up: x && z, down: x && z, north: x && y, south: x && y, east: y && z, west: y && z }[side] !== false;
-}
-
-// Nor is a face that another element of the model stands against and covers whole.
-const turned = (e) => !!(e.rotation && e.rotation.angle);
-function isHidden(e, side, elements) {
-  const axis = { up: 1, down: 1, north: 2, south: 2, east: 0, west: 0 }[side];
-  if (axis === undefined || turned(e) || !Array.isArray(e.from) || !Array.isArray(e.to)) return false;
-  const outward = side === 'up' || side === 'south' || side === 'east';
-  const low = (o, a) => Math.min(o.from[a], o.to[a]);
-  const high = (o, a) => Math.max(o.from[a], o.to[a]);
-  const at = outward ? high(e, axis) : low(e, axis);
-  return elements.some((o) => o !== e && !turned(o) && Array.isArray(o.from) && Array.isArray(o.to)
-    && (outward ? low(o, axis) <= at && high(o, axis) > at : high(o, axis) >= at && low(o, axis) < at)
-    && [0, 1, 2].every((a) => a === axis || (low(o, a) <= low(e, a) && high(o, a) >= high(e, a))));
 }
 
 function modelChecks(world, art, add) {
@@ -248,7 +235,7 @@ function modelChecks(world, art, add) {
     } else {
       const withElements = chain.find((m) => Array.isArray(m.json.elements) && m.json.elements.length);
       const elements = withElements ? withElements.json.elements : [];
-      for (const e of elements) for (const [side, f] of Object.entries(e.faces || {})) if (f && f.texture && !drawnFaces.has(f.texture) && hasArea(e, side) && !isHidden(e, side, elements)) drawnFaces.add(f.texture);
+      for (const e of elements) for (const [side, f] of Object.entries(e.faces || {})) if (f && f.texture && !drawnFaces.has(f.texture) && hasArea(e, side)) drawnFaces.add(f.texture);
       for (const name of drawnFaces) {
         const s = slot(chain, name);
         if (s.unset) add({ kind: 'texture slot', id, missing: `#${s.unset}`, by: model });
@@ -368,7 +355,14 @@ function loads(world, json) {
   return values(json['neoforge:conditions'] || json['fabric:load_conditions'] || (Array.isArray(json.conditions) && json.conditions.every((c) => c && /:(mod_loaded|not|and|or|item_exists)$/.test(c.type || '')) ? json.conditions : [])).every(test);
 }
 
-const SOUND_KEY = /^(sound|sound_event|sound_id|[a-z_]+_sound)$/;
+const SOUND_KEY = /^(sound|sound_event|sound_id|rattle|[a-z_]+_sound)$/;
+// The sounds a data file's entry names: "x:hum", { id: "x:hum" }, or under "sounds" { start: "x:hum", end: ... }
+function soundsIn(key, v) {
+  if (key === 'sounds' && v && typeof v === 'object' && !Array.isArray(v)) return Object.values(v).filter((s) => typeof s === 'string' && s.includes(':') && fullId(s)).map(fullId);
+  if (!SOUND_KEY.test(key)) return [];
+  const id = v && typeof v === 'object' ? v.id : v;
+  return typeof id === 'string' && /[:.]/.test(id) && fullId(id) ? [fullId(id)] : [];
+}
 
 function dataChecks(world, art, events, words, add) {
   const inData = { biome: [], particle: [] };
@@ -400,12 +394,11 @@ function dataChecks(world, art, events, words, add) {
     if (folder === 'weapon_attributes') {
       for (const a of (json.attributes && json.attributes.attacks) || []) {
         if (a.animation && !world.has(file(fullId(a.animation), 'player_animations', '.json')) && !world.has(file(fullId(a.animation), 'player_animation', '.json'))) add({ ...finding, kind: 'animation', missing: file(fullId(a.animation), 'player_animations', '.json') });
-        if (a.swing_sound && a.swing_sound.id && !events.has(fullId(a.swing_sound.id))) add({ ...finding, kind: 'sound event', missing: fullId(a.swing_sound.id) });
       }
     }
     walk(json, (key, v, o) => {
+      for (const s of soundsIn(key, v)) if (!events.has(s)) add({ ...finding, kind: 'sound event', missing: s });
       if (key === 'translate' && typeof v === 'string' && o.fallback === undefined && /^[\w.-]+\.[\w./-]+$/.test(v) && !words.has(v)) add({ ...finding, kind: 'text in data', missing: v });
-      else if (SOUND_KEY.test(key) && fullId(v) && /[:.]/.test(v) && !events.has(fullId(v))) add({ ...finding, kind: 'sound event', missing: fullId(v) });
       else if (/^particles?(_type|_options)?$/.test(key) && particleIn(v)) inData.particle.push({ id: particleIn(v), by: path, layer: layer.id });
       else if (typeof v === 'string') pictureIn(world, v, m[1], (missing) => add({ ...finding, kind: 'texture in data', missing }));
     });
