@@ -2059,7 +2059,7 @@ public final class Engine implements Stints, StintRecords {
     }
 
     private static RuleContext.Builder named(final RuleContext.Builder b, final Placed placed) {
-        placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED, s));
+        placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED_FROM, s));
         return b;
     }
 

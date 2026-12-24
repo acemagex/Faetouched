@@ -68,7 +68,7 @@ public interface StepContext<S, T> {
      * A rule context for this step's quantities and conditions: the target's level, the acting player as the actor and
      * their main-hand stack as the item (when there is a player), and the target with its drawn numbers and the kind's
      * live ones ({@code heddle:target_number}); by name, the inputs drawn (0.14.0) and what a workpiece was placed from
-     * ({@link Workpieces#PLACED}, 0.19.0).
+     * ({@link Workpieces#PLACED_FROM}, 0.19.0).
      */
     RuleContext.Builder rules();
 

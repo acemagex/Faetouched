@@ -91,8 +91,8 @@ class CraftReadTest {
     /** 0.19.0: rules read what a workpiece was placed from by it. */
     @Test
     void nothingIsNamedPlaced() {
-        bad(input("{ \"item\": \"minecraft:stick\", \"count\": 1, \"name\": \"placed\" }"), "what a workpiece was placed from");
-        bad(sequence(PLAIN, ", \"results\": [ { \"id\": \"minecraft:bow\", \"name\": \"placed\" } ]"), "what a workpiece was placed from");
+        bad(input("{ \"item\": \"minecraft:stick\", \"count\": 1, \"name\": \"placed_from\" }"), "what a workpiece was placed from");
+        bad(sequence(PLAIN, ", \"results\": [ { \"id\": \"minecraft:bow\", \"name\": \"placed_from\" } ]"), "what a workpiece was placed from");
         good(input("{ \"item\": \"minecraft:stick\", \"count\": 1, \"name\": \"placed_log\" }"));
     }
 
