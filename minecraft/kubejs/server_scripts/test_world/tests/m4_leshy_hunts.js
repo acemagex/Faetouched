@@ -126,10 +126,10 @@ TEST_WORLD_TESTS['M4'] = {
           data.hunts.sprint = [seen.sprint.length, low, most]
           if (seen.sprint.length < 15 || most > want * 1.03 || seen.sprint[seen.sprint.length - 1] < want * 0.97) return 'it sprints at ' + low.toFixed(4) + ' to ' + most.toFixed(4) + ' in ' + seen.sprint.length + ' ticks'
           if (Math.abs(boxes.sprint - 3.4) > 0.01) return 'on all fours it is ' + boxes.sprint.toFixed(2) + ' high'
-          return data.hunts.gap < 5.1 && data.hunts.gap > 4 ? true : 'it gores ' + data.hunts.gap.toFixed(1) + ' blocks off'
+          return data.hunts.gap < 9.6 && data.hunts.gap > 8.4 ? true : 'it gores ' + data.hunts.gap.toFixed(1) + ' blocks off'
         }, 'a player 27 blocks off: it walks, jogs, sprints at its clip\'s pace with the low box, and gores (M7 has the rest)')
         mode('creative')
-        watch(50, nothing, function () { return /^calm/.test(state()) }, function (calm) {
+        watch(60, nothing, function () { return /^calm/.test(state()) }, function (calm) {
           check('creative', function () { return calm ? true : 'it is in ' + state() }, 'it lets go of a player it cannot hurt')
           stay()
         })

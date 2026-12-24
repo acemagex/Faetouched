@@ -88,13 +88,17 @@ function lay(bones, spec, loop, plain, move, ride, share = 1, whole = 1) {
 // begins, from and to the move's frames in the scene, whose strides begin at multiples of loop. Where a hand that stands would be
 // pulled from its place, the trunk gives way, smoothly over the frames about it, until it is not.
 // Over its last frames what is left of the move dies away, so that it ends in the loop's own pose.
+// notice: frames by which what comes before the mark `until` takes longer, for whoever is to see it coming: the move goes there
+// quickly, then ever slower, while the loop runs on. phase: the loop's frame it starts at; the scene's own once the mark is there.
 const STANDS = 6, PULLED = 0.5; // px: a wrist lower than this in the loop carries weight; how far it may be pulled
 const DIES = 9; // frames
-function layClip(bones, spec, loopAt, sceneAt, { loop, plain, from, to }) {
-  const rideAt = (f) => { const b = ((f % loop) / loop) * spec.ride.length, i = Math.floor(b); return spec.ride[i] + (spec.ride[(i + 1) % spec.ride.length] - spec.ride[i]) * (b - i); };
+function layClip(bones, spec, loopAt, sceneAt, { loop, plain, from, to, phase = from, notice = 0, until = 0 }) {
+  const sceneOf = (f) => { const i = f - from, wait = until + notice; return i <= 0 || !notice ? f : i >= wait ? f - notice : from + until * (1 - (1 - i / wait) ** 3); };
+  const inLoop = (f) => (((phase + f - from) % loop) + loop) % loop, end = to + notice;
+  const rideAt = (f) => { const b = (inLoop(f) / loop) * spec.ride.length, i = Math.floor(b); return spec.ride[i] + (spec.ride[(i + 1) % spec.ride.length] - spec.ride[i]) * (b - i); };
   const whole = (f) => { const u = Math.max(0, Math.min(1, (to - f) / DIES)); return u * u * (3 - 2 * u); };
-  const at = (f, share) => lay(bones, spec, loopAt(f % loop), sceneAt(plain + (f % loop)), sceneAt(f), rideAt(f), share, whole(f));
-  const standing = (f) => { const s = stand(bones, loopAt(f % loop)); return spec.arms.filter((a) => s[a.end].at[1] < STANDS).map((a) => a.end); };
+  const at = (f, share) => { const s = sceneOf(f); return lay(bones, spec, loopAt(inLoop(f)), sceneAt(plain + (s % loop)), sceneAt(s), rideAt(f), share, whole(s)); };
+  const standing = (f) => { const s = stand(bones, loopAt(inLoop(f))); return spec.arms.filter((a) => s[a.end].at[1] < STANDS).map((a) => a.end); };
   const bears = new Map(), need = (f) => {
     if (!bears.has(f)) {
       const down = standing(f), pulled = (share) => Math.max(0, ...down.map((h) => at(f, share).missed[h] || 0));
@@ -107,7 +111,7 @@ function layClip(bones, spec, loopAt, sceneAt, { loop, plain, from, to }) {
   const most = spec.most ?? 1; // of the difference, that the trunk ever takes
   const around = (f, r) => Array.from({ length: 2 * r + 1 }, (_, i) => f - r + i), low = (f) => Math.min(...around(f, 3).map(need));
   const poses = [], report = { share: 1, pulled: 0 };
-  for (let f = from; f <= to; f++) {
+  for (let f = from; f <= end; f++) {
     const share = Math.min(most, around(f, 2).reduce((s, g) => s + low(g), 0) / 5), r = at(f, share);
     report.share = Math.min(report.share, share);
     for (const h of standing(f)) report.pulled = Math.max(report.pulled, r.missed[h] || 0);

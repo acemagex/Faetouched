@@ -39,6 +39,10 @@
       "type": "told",
       "word": "charge"
     },
+    "nearing": {
+      "type": "closing",
+      "to": "caller"
+    },
     "struck": {
       "type": "since_struck"
     }

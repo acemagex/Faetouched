@@ -21,7 +21,9 @@
     "stare_for": { "value": 100, "says": "ticks it stares at a player whom it cannot reach before it looks about, or leaves them be" },
     "sprint_beyond": { "value": 8, "says": "blocks off at which it goes down on all fours" },
     "reach": { "value": 3.5, "says": "blocks off at which it has caught them" },
-    "gore_range": { "value": 5, "says": "blocks off at which it gores out of its sprint (the author)" },
+    "gore_range": { "value": 5, "says": "blocks off at which its blow begins, out of its sprint (the author)" },
+    "gore_notice": { "value": 12, "says": "ticks its head goes down before that. The antlers hook 6 ticks into the blow: 18 in all, about 0.9 seconds (the author)" },
+    "gore_room": { "value": 3.5, "says": "blocks off nearer than which its blow would begin too late to reach them, so it does not gore (placeholder)" },
     "gore_reach": { "value": 4.5, "says": "blocks from its middle that its antlers reach (placeholder)" },
     "gore_wide": { "value": 2.8, "says": "blocks to either side that they reach (placeholder)" },
     "gore_damage": { "value": 8, "says": "what a gore does before armour (placeholder)" },
@@ -37,6 +39,7 @@
     "call_off": { "type": "facing_off", "to": "caller" },
     "prey": { "type": "player_near", "stands": "sense_range", "crouches": "sneak_range", "behind": "sneak_behind", "keeps_within": "give_up_range" },
     "gap": { "type": "distance", "to": "prey" },
+    "closing": { "type": "closing", "to": "prey" },
     "rise": { "type": "rise", "to": "prey" },
     "off": { "type": "facing_off", "to": "prey" },
     "home": { "type": "home" },
@@ -200,7 +203,7 @@
       "while": { "pace": "sprint", "box": "all_fours" },
       "stays": true,
       "go": [
-        { "to": "gore", "when": "gap <= gore_range and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open'" },
+        { "to": "gore", "when": "gap - closing * gore_notice <= gore_range and gap - closing * gore_notice >= gore_room and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open'" },
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
         { "to": "hunt.walk", "when": "off > 45" },
         { "to": "hunt.jog", "when": "ahead != 'open'" }
@@ -235,7 +238,7 @@
       ]
     },
     "gore": {
-      "says": "Hooks its antlers into them without slowing, and runs on past. It breaks off for a stagger or a fall.",
+      "says": "Lowers its head as it charges, straight on, then hooks its antlers into them without slowing, and runs on past. It breaks off for a stagger or a fall.",
       "rest": 60,
       "commits": true,
       "ignores": ["shown", "calm"],

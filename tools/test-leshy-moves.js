@@ -89,6 +89,9 @@ test("its tree's body file says the paces, clips and boxes that are drawn", () =
     for (const [m, at] of Object.entries(c.marks)) assert.strictEqual(at, gait.moves[n].marks[m] + blend, `${n}.${m}`);
   }
   assert.strictEqual(body.clips.gore.carries, body.paces.sprint, 'a gore keeps the pace it comes out of');
+  const numbers = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')).numbers;
+  assert.strictEqual(body.clips.gore.marks.hook, 18, "it shows itself 0.9 seconds before it strikes: the author's");
+  assert.strictEqual(numbers.gore_notice.value, spec.clips['animation.leshy.gore'].over.notice, 'its tree reckons with another notice than its clip has');
   const high = /LESHY_HIGH = ([\d.]+), LESHY_JOG_HIGH = ([\d.]+), LESHY_LOW = ([\d.]+)/.exec(START).slice(1).map(Number);
   assert.deepStrictEqual([body.boxes.upright[1], body.boxes.hunched[1], body.boxes.all_fours[1]], high);
 });
@@ -103,14 +106,14 @@ test("a clip its tree plays is shown once, from when it is told until it is over
 
 test('a gore its tree plays is shown to its end, though its tree is done first, and is cut short by a stagger', () => {
   const P = gait.paces.sprint.blocksPerTick;
-  for (const from of [6, 60, 61, 62, 63]) for (const ends of [24, 12]) {
+  for (const from of [6, 60, 61, 62, 63]) for (const ends of [Math.ceil(gait.moves.gore.ticks) + 2, 12]) {
     const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, z: 0, getX: () => 0, getY: () => 0, getZ: () => mob.z, getStringUuid: () => 'gores', getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
     s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= from && mob.tickCount < from + ends ? `3 ${from} gore` : ''), boxed: () => true });
     const c = new Controller(s.controller, mob);
     for (let n = 1; n < 100; n++) { mob.tickCount = n; mob.zo = mob.z; mob.z += P; for (let f = 0; f < 1; f += 0.25) c.frame(n + f, f); }
     const at = c.log.findIndex((l) => /gore/.test(l.name)), next = c.log[at + 1];
     assert.ok(at > 0 && next, `told at ${from}: ${c.log.map((l) => short(l.name)).join(' ')}`);
-    if (ends === 24) { assert.ok(/sprint/.test(next.name), `after it ${next.name}`); assert.ok(next.now - c.log[at].now >= gait.moves.gore.ticks, `it is shown for ${next.now - c.log[at].now} ticks`); }
+    if (ends > 12) { assert.ok(/sprint/.test(next.name), `after it ${next.name}`); assert.ok(next.now - c.log[at].now >= gait.moves.gore.ticks, `it is shown for ${next.now - c.log[at].now} ticks`); }
     else assert.ok(next.now <= from + ends + 1, `broken off at ${from + ends}, it is shown until ${next.now}`);
   }
 });

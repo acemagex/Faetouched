@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleFunction;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.commands.Commands;
@@ -97,6 +98,7 @@ final class Rows {
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
         rows.put("cross-halt", this::crossHalt);
+        rows.put("closing", this::closing);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
         rows.put("cost", this::cost);
@@ -985,6 +987,36 @@ final class Rows {
             InstinctApi.crosses("minecraft:iron_golem", null, null);
             InstinctApi.crosses("minecraft:pig", null, null);
         });
+    }
+
+    /** It sees how fast someone comes nearer or goes off, by their places, and says nothing of whom it has only just seen. */
+    private void closing(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] at = {24};
+        final double[] said = new double[1];
+        final int[] n = {0};
+        final DoubleFunction<BooleanSupplier> walks = by -> () -> {
+            at[0] += by;
+            final Vec3 to = plot.at(at[0]);
+            p[0].player.teleportTo(to.x, to.y, to.z);
+            said[0] = (Double) life(golem[0]).senses.read("nearing");
+            return ++n[0] >= 14;
+        };
+        s.run(() -> {
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("walks", at[0]);
+            minds.tell(golem[0], "low", true);
+            minds.call(golem[0], p[0].player);
+        }).after(5, () -> check((Double) life(golem[0]).senses.read("nearing") == 0, () -> "it says how fast one comes whom it has only just seen"))
+                .when("them to come", 20, walks.apply(-0.25), () -> {
+                    check(Math.abs(said[0] - 0.25) < 0.03, () -> "they come 0.25 blocks a tick nearer, and it says " + said[0]);
+                    n[0] = 0;
+                }).when("them to go off", 20, walks.apply(0.25), () -> {
+                    check(Math.abs(said[0] + 0.25) < 0.03, () -> "they go 0.25 blocks a tick off, and it says " + said[0]);
+                    n[0] = 0;
+                }).when("them to stand", 20, walks.apply(0), () -> check(Math.abs(said[0]) < 0.03, () -> "they stand, and it says " + said[0]));
     }
 
     /** Whom the test creature's blow ran its outcome on, as often as it did. */

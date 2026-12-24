@@ -394,7 +394,7 @@ function leshyLeaping(mob) {
 // What decides on a move, and what it does to a player, comes with Instinct. This stands, walks or sprints as the move needs; its
 // clips and the stand in its hand are played by startup_scripts/faetouched_leshy.js ("a move shown on command").
 var LESHY_STAND = 'leshy_stand' // the tag of its armor stands
-var LESHY_GORE_FROM = 5         // blocks from its middle to the stand's at which it gores: the author's
+var LESHY_GORE_FROM = 9.2       // blocks from its middle to the stand's at which it lowers its head: 12 ticks of its sprint on, at the author's 5, the blow begins
 var LESHY_SHOW_ROOM = 8         // blocks of level ground it wants ahead to show the grab
 var leshyShows = 0
 

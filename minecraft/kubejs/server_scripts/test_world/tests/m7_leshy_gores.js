@@ -1,9 +1,12 @@
 // The Leshy gores by itself on a server: out of its sprint, within its state tree's gore_range of the player it hunts.
 //   gores      one blow between its hook marks, without slowing, and it runs on past them and turns back
+//   notice     its head goes down 18 ticks before the blow: about 0.9 seconds (the author's), for one who stands and one who runs
+//   flees      one who runs from it at a player's sprint is struck too
+//   aside      one who walks aside once the head goes down is not
 //   held       whom it hit cannot walk, for as long as faetouched:gored lasts, and then can (needs Cantrip with cantrip:give_status)
 //   edge       with a drop behind the player it stops before it, and falls nowhere
 //   staggered  broken in the middle of a gore it stops, and does nothing until its guard is back
-// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About 1 minute.
+// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About 1 and a half minutes.
 // Needs Instinct, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
@@ -17,7 +20,7 @@ TEST_WORLD_TESTS['M7'] = {
   from: 'Instinct (issue 45)',
   where: 'overworld',
   timeout: 20 * 60 * 4,
-  expect: 60,
+  expect: 90,
   run: function (t) {
     if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
     var StandIn, testRun = false
@@ -60,6 +63,9 @@ TEST_WORLD_TESTS['M7'] = {
       })
     }
     function state() { return String(Mind.state(mob)) }
+    // the game tick since which everyone who sees it is told that it gores, or -1
+    function shows() { var w = String(Mind.clip(mob)).split(' '); return w[2] == 'gore' ? Number(w[1]) : -1 }
+    function now() { return Number(level.getTime()) }
     function hearts() { return Number(me.player.getHealth()) }
     function named() { return String(me.player.getGameProfile().getName()) }
     // it at x + 6, the player at x + prey, and the floor as far as x + floor
@@ -97,11 +103,12 @@ TEST_WORLD_TESTS['M7'] = {
 
     function gores() {
       begin(32.5, 63)
-      var order = [], blows = 0, was = -1, hurt = 0, slow = 9, x = null, at = null, stop = 0, held = 0, shoved = 0
+      var order = [], blows = 0, was = -1, hurt = 0, slow = 9, x = null, at = null, stop = 0, held = 0, shoved = 0, told = -1
       watch(500, function () {
+        if (told < 0) told = shows()
         var s = state(), h = hearts(), here = Number(mob.getX())
         if (order[order.length - 1] != s) order.push(s)
-        if (was >= 0 && h < was - 0.01) { blows++; hurt = was - h; at = { state: s, gap: Number(mob.distanceToEntity(me.player)), px: Number(me.player.getX()) } }
+        if (was >= 0 && h < was - 0.01) { blows++; hurt = was - h; at = { state: s, notice: now() - told, gap: Number(mob.distanceToEntity(me.player)), px: Number(me.player.getX()) } }
         if (s == 'gore' && x != null && order[order.length - 1] == s && ++stop > 1) slow = Math.min(slow, here - x)
         if (at != null) { shoved = Math.max(shoved, Number(me.player.getX()) - at.px); if (Number(me.player.getAttributeValue('minecraft:generic.movement_speed')) == 0) held++ }
         was = h
@@ -114,8 +121,35 @@ TEST_WORLD_TESTS['M7'] = {
           if (slow < SPRINT * 0.95) return 'it slows to ' + slow.toFixed(3) + ' blocks a tick'
           return shoved > 0.5 ? true : 'it pushes them only ' + shoved.toFixed(2) + ' blocks'
         }, 'out of its sprint: one blow, at its pace, and they are thrown along its way; it runs on and turns back')
-        held1()
+        moving('flees', function () { flees(at.notice) })
       })
+    }
+
+    // The player runs from it, or walks out of its way once it shows the gore.
+    var notices = []
+    function moving(what, then) {
+      var flee = what == 'flees'
+      begin(24.5, 63)
+      var told = -1, was = -1, seen = null, px = X + 24.5, pz = 16.5, goes = false, gap = -1
+      watch(500, function () {
+        var h = hearts(), far = Number(mob.distanceToEntity(me.player))
+        if (told < 0) { told = shows(); if (told >= 0) gap = far }
+        if (seen == null && was >= 0 && h < was - 0.01) seen = { notice: now() - told, gap: far }
+        was = h
+        if (flee ? state() == 'hunt.sprint' && far < 10 : told >= 0) goes = true
+        if (goes && seen == null) { if (flee) px += 0.28; else pz += 0.21; me.player.teleportTo(px, 151, pz) }
+      }, function () { return seen != null || told >= 0 && state() != 'gore' }, function (there) {
+        data[what] = { from: gap, struck: seen, ran: px - X - 24.5, aside: pz - 16.5 }
+        if (flee) check('flees', function () { return seen != null && gap > 0 ? true : JSON.stringify(data.flees) }, 'one who runs from it at a player\'s sprint is struck, its head down from ' + gap.toFixed(1) + ' blocks off')
+        else check('aside', function () { return there && told >= 0 && seen == null ? true : JSON.stringify(data.aside) }, 'one who walks aside once its head goes down is not struck')
+        then()
+      })
+    }
+    function flees(first) {
+      notices = [first, data.flees.struck == null ? -1 : data.flees.struck.notice]
+      data.notice = notices
+      check('notice', function () { return notices.every(function (n) { return n >= 18 && n <= 20 }) ? true : JSON.stringify(notices) }, 'its head goes down ' + notices.join(' and ') + ' ticks before the blow, for one who stands and one who runs')
+      moving('aside', held1)
     }
 
     // The status by Cantrip's own word for it: a creature it holds cannot walk, and it ends by itself.

@@ -533,6 +533,18 @@ try {
     assert.ok(gored > 40, `the neck turns only ${gored.toFixed(0)} degrees: nothing is gored`);
   });
 
+  test('the gore is seen coming: its head is down soon after it begins, and stays there until the blow', () => {
+    const dir = path.join(__dirname, '..', 'art', 'blockbench', 'mobs'), v2 = mobx.readBones(JSON.parse(fs.readFileSync(path.join(dir, 'leshy_v2.bbmodel'), 'utf8')));
+    const { moves, clips } = mobx.build('leshy'), run = clips['animation.leshy.sprint'], { read } = paces.poser(v2, v2.map((b) => b.name), mobx.channelAt);
+    for (let k = 0; k < 8; k++) for (let t = 4; t <= moves.gore.marks.hook; t += 2) {
+      const f = Math.round(t * 1.5), a = overlay.stand(v2, read(clips[`animation.leshy.gore${k ? `.${k}` : ''}`], f / 30)).head.turn, b = overlay.stand(v2, read(run, ((k * 3 + f) % 24) / 30)).head.turn;
+      let same = 0;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) same += a[i][j] * b[i][j];
+      const off = Math.acos(Math.max(-1, Math.min(1, (same - 1) / 2))) * 180 / Math.PI;
+      assert.ok(off > 55, `clip ${k}, tick ${t}: its head is only ${off.toFixed(0)} degrees from where it runs with it`);
+    }
+  });
+
   test('a move is laid over a loop rightly: nothing changes nothing, an arm too short is told, and the trunk gives way for a hand that stands', () => {
     const dir = path.join(__dirname, '..', 'art', 'blockbench', 'mobs'), v2 = mobx.readBones(JSON.parse(fs.readFileSync(path.join(dir, 'leshy_v2.bbmodel'), 'utf8')));
     const o = JSON.parse(fs.readFileSync(path.join(dir, 'leshy.mob.json'), 'utf8')).clips['animation.leshy.gore'].over, run = mobx.build('leshy').clips['animation.leshy.sprint'];

@@ -38,7 +38,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 | `light` | 10 | |
 | `home` | 20 | where it first joined this world: another one has a home of its own |
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
-| `distance`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `going` | 1 | |
+| `distance`, `closing`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `going` | 1 | |
 
 `area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1.
 

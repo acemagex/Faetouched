@@ -27,9 +27,9 @@ The author's words are in `knowledge/systems/leshy.md`; the plan and the reasons
 | hunting > travel > cross > climb (clips made; nothing moves it up yet) | `climb_2` (40.7 ticks) or `climb_3` (54.7): hands on at 7 or 9, off the ground at 13 or 15, both feet up at 35 or 49 | the clip's own way: up first, then 2.2 ahead | 1.9 x 4.95 | hands held to the ledge | | the clip's |
 | hunting > search | walk | 0.0453 | 1.9 x 4.95 | on | | 100 |
 | **attacking** | | | | | | |
-| attacking > gore > drop | `gore`, the copy in step with the stride, begun after a 2-tick blend: ticks 0 to 6 of the move, 0 to 4 of the clip | 0.3502 | 1.9 x 3.4 | on | nothing yet | 6 |
-| attacking > gore > hook | `gore`, 6 to 10 | 0.3502 | 1.9 x 3.4 | on | once: damage, push, stun | 4 |
-| attacking > gore > follow through | `gore`, 10 to 24 | 0.3502 | 1.9 x 3.4 | on | nothing | 14 |
+| attacking > gore > drop | `gore`, the copy in step with the stride, begun after a 2-tick blend: ticks 0 to 18 of the move, 0 to 16 of the clip, its head down for all but the first few | 0.3502 | 1.9 x 3.4 | on | nothing yet | 18 |
+| attacking > gore > hook | `gore`, 18 to 22 | 0.3502 | 1.9 x 3.4 | on | once: damage, push, stun | 4 |
+| attacking > gore > follow through | `gore`, 22 to 36 | 0.3502 | 1.9 x 3.4 | on | nothing | 14 |
 | attacking > grab > reach | `grab`, 0 to 10.7 (the hand shuts at 10.7) | 0 | 1.9 x 4.95 | legs on, that arm off | takes hold, at 9 to 11 | 11 |
 | attacking > grab > lift | `grab`, 10.7 to 26 (up at 22) | 0 | 1.9 x 4.95 | the same | | 15 |
 | attacking > grab > miss | `grab_miss`, 16.7 ticks, begun where the hand would shut | 0 | 1.9 x 4.95 | on | | 17 |
@@ -105,7 +105,7 @@ First true wins, from the top. A state marked **committed** is left only by the 
 | any but a leap | `way` none and no `crossing` for 100 ticks | search; a second time, calm > stand |
 | notice | `off` < 45, or too long | travel > walk |
 | travel > any but cross | `gap` <= 3.5, `rise` within 2, `off` < 30, pace not sprint, `since(grab)` > 60 | attacking > grab |
-| travel > sprint | `gap` <= 5, `rise` within 1.5, `off` < 10, `way` straight, `since(gore)` > 60 | attacking > gore |
+| travel > sprint | `gap` will be 3.5 to 5 in 12 ticks, as fast as it closes now, `rise` within 1.5, `off` < 10, `way` straight, `since(gore)` > 60 | attacking > gore |
 | travel > sprint | `crossing` is there, and its start is where it is or ahead | cross > leap > lead |
 | travel > walk, jog | `crossing` is there and from standing, only in the 40 ticks after land on feet | cross > leap > lead, standing |
 | travel > walk | `off` < 3, and `t` > 8 | jog |
@@ -136,7 +136,7 @@ Prey lost in the air changes nothing until it has landed.
 
 | From | When | To |
 |---|---|---|
-| gore > drop | 6 ticks | hook |
+| gore > drop | 18 ticks | hook |
 | gore > drop | the way ahead closes within 2 blocks | recovering > turn |
 | gore > hook | 4 ticks, hit or not | follow through |
 | gore > follow through | 14 ticks, and `gap` < 12, hit or missed | recovering > turn, which leads to the grab |

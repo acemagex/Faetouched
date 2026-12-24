@@ -8,6 +8,8 @@ import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.way.Line;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +29,10 @@ import net.minecraft.world.phys.Vec3;
 final class Senses implements Mind.Source {
     /** What nobody is far as; the shelf's own number. */
     private static final double NOBODY = 999;
+    /** Ticks over which it sees how fast someone comes nearer: at most, before it says anything, and that may pass unseen. */
+    private static final int WATCHED_MOST = 10;
+    private static final int WATCHED_LEAST = 5;
+    private static final int WATCHED_MISS = 2;
 
     private interface Reader {
         /** @param before what it was at the last reading; null before the first */
@@ -45,6 +51,7 @@ final class Senses implements Mind.Source {
             final Vec3 from = f.get("from") == null ? l.mob.position() : l.where(f.get("from"));
             return to == null || from == null ? NOBODY : Math.min(NOBODY, to.distanceTo(from));
         }));
+        KNOWN.put("closing", new Sense(1, (l, f, was) -> l.senses.closing(l, f)));
         KNOWN.put("rise", new Sense(1, (l, f, was) -> {
             final Vec3 to = l.where(f.get("to"));
             return to == null ? 0.0 : to.y - l.mob.getY();
@@ -84,9 +91,14 @@ final class Senses implements Mind.Source {
     private record Was(Object value, int at) {
     }
 
+    /** How far off someone was. */
+    private record Gap(UUID who, int at, double far) {
+    }
+
     private final Life life;
     private final Map<String, Was> was = new HashMap<>();
     private final Map<Json.Obj, Object> rules = new HashMap<>();
+    private final Map<Json.Obj, Deque<Gap>> gaps = new HashMap<>();
     /** Every reading of the world it made, for the count a test asks for. */
     int readings;
 
@@ -98,6 +110,7 @@ final class Senses implements Mind.Source {
     void forget() {
         was.clear();
         rules.clear();
+        gaps.clear();
     }
 
     @Override
@@ -110,6 +123,20 @@ final class Senses implements Mind.Source {
         final Object v = s.reader().read(life, fact, last == null ? null : last.value());
         was.put(name, new Was(v, life.age));
         return v;
+    }
+
+    /** From places, not speeds: the server knows no speed of a player's own walking. */
+    private double closing(final Life l, final Json.Obj f) {
+        final Deque<Gap> seen = gaps.computeIfAbsent(f, k -> new ArrayDeque<>());
+        final LivingEntity to = l.whom(f.get("to"));
+        // another one, or a while in which nobody asked: what it saw says nothing of now
+        if (to == null || !seen.isEmpty() && (!seen.getLast().who().equals(to.getUUID()) || l.age - seen.getLast().at() > WATCHED_MISS)) seen.clear();
+        if (to == null) return 0;
+        final double far = to.position().distanceTo(l.mob.position());
+        seen.addLast(new Gap(to.getUUID(), l.age, far));
+        while (l.age - seen.getFirst().at() > WATCHED_MOST) seen.removeFirst();
+        final int over = l.age - seen.getFirst().at();
+        return over < WATCHED_LEAST ? 0 : Mth.clamp((seen.getFirst().far() - far) / over, -1, 1);
     }
 
     /** Degrees between a creature's heading and a point, 0 to 180. */
