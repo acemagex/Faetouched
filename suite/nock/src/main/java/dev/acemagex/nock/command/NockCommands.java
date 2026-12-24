@@ -7,16 +7,25 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.acemagex.heddle.api.TestSwitch;
+import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.rules.Shot;
+import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.nock.stick.NockBlocks;
 import dev.acemagex.nock.stick.StickBlock;
 import dev.acemagex.nock.stick.StickEntity;
 import dev.acemagex.nock.test.Rows;
+import dev.acemagex.stint.api.ActResult;
+import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.StintApi;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,7 +35,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -47,11 +59,20 @@ public final class NockCommands {
                         c.getSource().sendFailure(Component.literal("Nock has no row " + row));
                         return 0;
                     }))));
+            // one part so many pixels off, the others true: for pictures and tests
+            root.then(Commands.literal("test").then(Commands.literal("stand").then(Commands.argument("part", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Truing.Part.values()).map(Truing.Part::key), b))
+                    .then(Commands.argument("pixels", DoubleArgumentType.doubleArg(0, 4)).executes(NockCommands::stand)))));
         }
         dispatcher.register(root
                 .then(Commands.literal("look").executes(c -> {
                     c.getSource().sendSuccess(() -> Describe.looked(c.getSource().getPlayer(), "server"), false);
                     return 1;
+                }))
+                .then(Commands.literal("arrows").executes(c -> {
+                    final Optional<RecordView> arrow = arrow(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> arrow.map(r -> Component.literal("server: " + Describe.arrow(r))).orElseGet(() -> Component.translatable("nock.command.no_arrow")), false);
+                    return arrow.isPresent() ? 1 : 0;
                 }))
                 .then(Commands.literal("bow").executes(c -> {
                     final ServerPlayer player = c.getSource().getPlayerOrException();
@@ -62,7 +83,50 @@ public final class NockCommands {
                     give(c.getSource().getPlayerOrException(), NockItems.longbow(new Shot(DoubleArgumentType.getDouble(c, "weight"), DoubleArgumentType.getDouble(c, "trueness"))));
                     return 1;
                 }))))
-                .then(Commands.literal("setup").executes(c -> setup(c, false)).then(Commands.literal("tillered").executes(c -> setup(c, true)))));
+                .then(Commands.literal("setup").executes(c -> setup(c, false)).then(Commands.literal("tillered").executes(c -> setup(c, true)))
+                        .then(Commands.literal("arrows").executes(NockCommands::setupArrows))));
+    }
+
+    /** The arrow being made nearest to a player. */
+    private static Optional<RecordView> arrow(final ServerPlayer player) {
+        return BlockPos.betweenClosedStream(player.blockPosition().offset(-5, -2, -5), player.blockPosition().offset(5, 2, 5)).map(BlockPos::immutable)
+                .sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(player.position())))
+                .flatMap(pos -> StintApi.records(player.server).at(player.level().dimension(), pos).stream())
+                .filter(r -> r.steps().stream().anyMatch(s -> s.type().equals(TrueStep.ID))).findFirst();
+    }
+
+    private static int stand(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final Optional<RecordView> arrow = arrow(c.getSource().getPlayerOrException());
+        if (arrow.isEmpty()) {
+            c.getSource().sendFailure(Component.translatable("nock.command.no_arrow"));
+            return 0;
+        }
+        final String part = StringArgumentType.getString(c, "part");
+        final double pixels = DoubleArgumentType.getDouble(c, "pixels");
+        final Truing stands = new Truing(Arrays.stream(Truing.Part.values()).map(p -> p.key().equals(part) ? new Truing.Off(pixels, 0) : Truing.Off.NONE).toList(), 0);
+        if (StintApi.stints().act(c.getSource().getPlayerOrException(), arrow.get().identity(), arrow.get().steps().getFirst().id(), new TrueStep.Act.Stand(stands)) instanceof ActResult.Refused no) {
+            c.getSource().sendFailure(no.reason());
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("server: " + part + " " + pixels + " pixels off"), false);
+        return 1;
+    }
+
+    /** A fletching table two blocks ahead, and the parts of four sheaves with a bow to shoot them. */
+    private static int setupArrows(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final ServerPlayer player = c.getSource().getPlayerOrException();
+        final ServerLevel level = player.serverLevel();
+        final BlockPos table = player.blockPosition().relative(player.getDirection(), 2);
+        if (!level.getBlockState(table).canBeReplaced() || !level.getBlockState(table.above()).canBeReplaced()) {
+            c.getSource().sendFailure(Component.translatable("nock.command.no_space"));
+            return 0;
+        }
+        level.setBlockAndUpdate(table, Blocks.FLETCHING_TABLE.defaultBlockState());
+        level.setBlockAndUpdate(table.above(), Blocks.AIR.defaultBlockState());
+        for (final Item part : List.of(Items.FLINT, Items.STICK, Items.FEATHER)) give(player, new ItemStack(part, 8));
+        give(player, NockItems.longbow(new Shot(1, 1)));
+        c.getSource().sendSuccess(() -> Component.translatable("nock.command.setup_arrows"), false);
+        return 1;
     }
 
     private static ItemStack rough(final ServerPlayer player) {

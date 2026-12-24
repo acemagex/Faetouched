@@ -66,6 +66,7 @@ public final class Rows {
         ROWS.put("strings", Rows::strings);
         ROWS.put("string-slips", Rows::stringSlips);
         ROWS.put("string-strains", Rows::stringStrains);
+        ArrowRows.addTo(ROWS);
     }
 
     private Rows() {

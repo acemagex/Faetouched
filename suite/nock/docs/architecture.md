@@ -20,10 +20,11 @@ depends_on:
 | `rules` | The limbs, the bow, the pull, the stringing, the shot, and the shape and faces of a bent bow, in plain Java with no game class |
 | `item` | The rough bow, the bowstring, the longbow and the drawknife, and how a bow and a shot are stored on an item |
 | `stick` | The tillering stick: its block, what it keeps, its picks, where the bow lies, its words and sounds |
+| `arrow` | The arrows ([arrows.md](arrows.md)): the item, what flies, what a part does, the stint's step and outcome |
 | `client` | Drawing the bow and the words, and handing Heddle what can be picked |
 | `command`, `test` | `/nock`, `/nockc` and the server rows |
 
-Every number is in `rules/Figures`.
+Every number of a bow is in `rules/Figures`.
 
 ## The Bend Rule
 

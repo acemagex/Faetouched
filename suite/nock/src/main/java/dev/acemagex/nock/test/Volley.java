@@ -15,10 +15,14 @@ record Volley(double speed, double stray, int crits) {
 
     static final int ARROWS = 40;
 
-    /** Forty arrows, each after a draw of so many ticks; the bow is left in the main hand. */
+    /** Forty of the game's arrows, each after a draw of so many ticks; the bow is left in the main hand. */
     static Volley of(final Scene s, final FakePlayer p, final ItemStack bow, final int ticks) {
+        return of(s, p, bow, ticks, new ItemStack(Items.ARROW, 64));
+    }
+
+    static Volley of(final Scene s, final FakePlayer p, final ItemStack bow, final int ticks, final ItemStack arrows) {
         p.setItemInHand(InteractionHand.MAIN_HAND, bow);
-        p.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
+        p.getInventory().setItem(9, arrows);
         final Vec3 aim = p.getLookAngle();
         final AABB near = p.getBoundingBox().inflate(3);
         double speed = 0;

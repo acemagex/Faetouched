@@ -153,10 +153,10 @@ public final class StickBlock extends BaseEntityBlock {
     }
 
     /**
-     * Whether this player may touch the stick so; when not, they are told why. The game's own rules first (spawn protection, the
+     * Whether this player may touch the stick, or another place where Nock is at work, so; when not, they are told why. The game's own rules first (spawn protection, the
      * border, adventure mode), which Heddle asks only of breaking and placing; then whoever registered a guard with Heddle.
      */
-    static boolean may(final ServerPlayer player, final BlockPos foot, final TouchKind kind) {
+    public static boolean may(final ServerPlayer player, final BlockPos foot, final TouchKind kind) {
         final ServerLevel level = player.serverLevel();
         if (!level.mayInteract(player, foot) || !player.mayBuild()) {
             say(player, Component.translatable("nock.not_here"));

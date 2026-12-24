@@ -115,7 +115,7 @@ final class Scene {
     void until(final int ticks, final BooleanSupplier so, final String what, final Runnable then) {
         later(1, () -> {
             if (so.getAsBoolean()) then.run();
-            else if (ticks <= 0) fail("waited in vain for " + what + ": " + Describe.stick(stick()));
+            else if (ticks <= 0) fail("waited in vain for " + what + (level.getBlockEntity(at) instanceof StickEntity stick ? ": " + Describe.stick(stick) : ""));
             else until(ticks - 1, so, what, then);
         });
     }
