@@ -1120,7 +1120,7 @@ class GroupTest {
                 p.leave(gone, true);
                 at.remove(gone);
                 final Integer since = begun.remove(gone);
-                if (since != null && now - since < 12) blows.add(new int[] {now - 1, 2, 0}); // who leaves breaks off too, before this tick
+                if (since != null && now - since <= 12) blows.add(new int[] {now - 1, 2, 0}); // who leaves breaks off too, before this tick
             }
             if (now == 2100) {
                 p.leave(id(100), true);
