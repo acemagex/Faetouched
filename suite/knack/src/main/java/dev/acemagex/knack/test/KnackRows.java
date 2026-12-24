@@ -27,10 +27,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -49,6 +51,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.fml.LogicalSide;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -73,7 +77,7 @@ public final class KnackRows {
     private static final String TAGGED_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:item_is', 'item': '#knacktest:tagged' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
             + " 'source': 'conferred', 'knacks': [ 'knacktest:ramp' ] } ] }";
     private static final BlockPos BLOCK = new BlockPos(0, 101, 2);
-    /** The most a player who holds no knack may cost a tick: two looks in the cache, and no map or list. */
+    /** The most a player who holds no knack may cost a tick: one look in the cache, and no map or list. */
     private static final int IDLE_BYTES = 100;
 
     private KnackRows() {
@@ -114,12 +118,15 @@ public final class KnackRows {
     // ---------- the rows: what is wrong, or null ----------
 
     /**
-     * A ramp builds only while its player mines. With a screen open the client says nothing more, not even that it stopped
-     * (Minecraft.tick handles no keys then): the last the server hears is a START and some swings.
+     * A ramp builds only while its player mines. Under a screen that Escape, the server or a mod opened, the client says
+     * nothing more, not even that it stopped (Minecraft.tick handles no keys then): the last the server hears is a START and
+     * some swings.
      */
     private static String menuOpen(final MinecraftServer server) {
         final ServerLevel level = server.overworld();
         final FakePlayer p = player(server, new ItemStack(Items.DIAMOND_PICKAXE));
+        final BlockState was = level.getBlockState(BLOCK);
+        final long time = level.getGameTime();
         level.setBlock(BLOCK, Blocks.OBSIDIAN.defaultBlockState(), 3);
         try {
             // the control: held on the block, a client swings every tick
@@ -127,14 +134,14 @@ public final class KnackRows {
             for (int i = 0; i < 50; i++) mine(p);
             if (step(p) != 2) return "mining for 50 ticks built " + step(p) + ", not 2";
             act(p, Action.ABORT_DESTROY_BLOCK);
-            for (int i = 0; i < 40; i++) p.doTick();
+            for (int i = 0; i < 40; i++) tick(p);
             if (step(p) != 1) return "40 ticks after the button was let go the step is still " + step(p);
             act(p, Action.START_DESTROY_BLOCK);
             for (int i = 0; i < 12; i++) mine(p);
             final double before = step(p);
             double most = before;
             for (int i = 0; i < 60; i++) {
-                p.doTick();
+                tick(p);
                 most = Math.max(most, step(p));
             }
             if (before != 1.25) return "12 ticks of mining built " + before + ", not 1.25";
@@ -143,7 +150,8 @@ public final class KnackRows {
             for (int i = 0; i < 12; i++) mine(p);
             return step(p) == 1.25 ? null : "12 more ticks of mining after the silence built " + step(p) + ", not 1.25";
         } finally {
-            level.setBlock(BLOCK, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(BLOCK, was, 3);
+            time(server, time);
             forget(p);
         }
     }
@@ -189,6 +197,10 @@ public final class KnackRows {
         hands.put("a stick", new ItemStack(Items.STICK));
         hands.put("a sword", new ItemStack(Items.DIAMOND_SWORD));
         hands.put("a pickaxe with no knack", new ItemStack(Items.IRON_PICKAXE));
+        final ItemStack worn = new ItemStack(Items.IRON_PICKAXE);
+        worn.setDamageValue(7);
+        worn.set(DataComponents.CUSTOM_NAME, Component.literal("worn"));
+        hands.put("a worn and named pickaxe with no knack", worn);
         hands.put("a pickaxe with a ramp, not mining", new ItemStack(Items.DIAMOND_PICKAXE));
         final com.sun.management.ThreadMXBean threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         for (int round = 0; round < 2; round++) {
@@ -215,6 +227,7 @@ public final class KnackRows {
         new Silent(server, p);
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(0.5, 100, 0.5, 0, 0);
+        p.setNoGravity(true); // a real client would say where it stands
         p.setItemInHand(InteractionHand.MAIN_HAND, hand);
         return p;
     }
@@ -222,7 +235,17 @@ public final class KnackRows {
     /** One tick with the button held on a block, as the client tells it: a swing, then the player's own tick. */
     private static void mine(final ServerPlayer p) {
         p.connection.handleAnimate(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+        tick(p);
+    }
+
+    /** A tick as the server gives it: the world's time, which the player's clock reads, then the player's own tick. */
+    private static void tick(final ServerPlayer p) {
+        time(p.server, p.server.overworld().getGameTime() + 1);
         p.doTick();
+    }
+
+    private static void time(final MinecraftServer server, final long to) {
+        ((ServerLevelData) server.overworld().getLevelData()).setGameTime(to);
     }
 
     private static void act(final ServerPlayer p, final Action what) {

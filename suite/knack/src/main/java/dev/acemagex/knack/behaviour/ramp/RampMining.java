@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.LogicalSide;
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,8 +37,9 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * block), and a break ends it too. A streak counts only the ticks between, so it holds while the player is not mining.
  * The game pauses about 6 ticks between blocks without telling the server: the pause is counted when the next block
  * starts soon after one was finished ({@link #BREAK_PAUSE_TICKS}), and the grace window (at least 7 ticks) covers it.
- * With a screen open the client sends nothing at all, no ABORT either (Minecraft handles no keys then), so between a START
- * and its end a tick counts only while the player still swings, as the client does on every tick of mining (0.4.3).
+ * A screen the player opens by no key of the game's own handling (Escape, a menu the server opens, many a mod's screen)
+ * leaves the client silent, with no ABORT (Minecraft handles no keys then), so between a START and its end a tick counts
+ * only while the player still swings, as the client does on every tick of mining (0.4.3).
  */
 public final class RampMining {
 
@@ -45,6 +47,8 @@ public final class RampMining {
     public static final int BREAK_PAUSE_TICKS = 10;
     /** This many ticks without a swing and the player is not mining, whatever the client last said. */
     public static final int SWING_TICKS = 5;
+    /** Asked of the game's attack strength this far back, it is still 0 while the last swing is at most SWING_TICKS ago. */
+    static final float SWING_LOOK = -(SWING_TICKS + 0.5f);
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean();
     private static final Map<UUID, Map<ResourceLocation, Streak>> STREAKS = new ConcurrentHashMap<>();
@@ -79,13 +83,22 @@ public final class RampMining {
             lastMined = clock;
         }
 
-        /** A block begun: mining from now on. One begun soon after a finished one counts the game's pause between them. */
+        /** A block that takes time, begun. */
         public void began(final long clock, final BlockPos at) {
+            began(clock, at, false);
+        }
+
+        /**
+         * A block begun: mining from now on. One begun soon after a finished one counts the game's pause between them. One
+         * broken at once (atOnce) is this tick alone: the client says nothing more of it, and if the server refuses the
+         * break (a protected place, a cancelled BreakEvent), no event ends it either.
+         */
+        public void began(final long clock, final BlockPos at, final boolean atOnce) {
             if (running && brokeAt >= 0 && clock - brokeAt > 1 && clock - brokeAt <= BREAK_PAUSE_TICKS) {
                 built += clock - brokeAt - 1;
             }
             brokeAt = -1;
-            destroying = true;
+            destroying = !atOnce;
             mining = at == null ? null : at.immutable();
             mined(clock);
         }
@@ -102,7 +115,7 @@ public final class RampMining {
             destroying = false;
             if (!running) return;
             if (finished) mined(clock);
-            else lastMined = clock;
+            else if (clock - lastMined <= 1) lastMined = clock; // not after a silence: the grace runs since its beginning
         }
 
         /** A finished block's bonus, in ticks of mining. */
@@ -220,12 +233,12 @@ public final class RampMining {
     }
 
     /**
-     * Whether a player swung in the last {@link #SWING_TICKS} ticks. The game keeps the ticks since a swing as the attack's
-     * strength, which is full (1) from the attack's delay on; for a tool with a shorter delay the arm itself tells, and for
-     * one that never gets its strength back (an attack speed of 0).
+     * Whether a player swung in the last {@link #SWING_TICKS} ticks. The game counts the ticks since a swing and gives them
+     * out as the attack's strength, a part of the attack's delay held between 0 and 1: strengthThen is that strength
+     * {@link #SWING_LOOK} ticks from now. With no delay to be a part of (an attack speed of 0) the arm tells.
      */
-    static boolean swungLately(final float strength, final float delay, final boolean arm) {
-        return strength < 1 && Float.isFinite(delay) ? strength * delay < SWING_TICKS + 0.5f : arm;
+    static boolean swungLately(final float strengthThen, final float delay, final boolean arm) {
+        return Float.isFinite(delay) ? strengthThen <= 0 : arm;
     }
 
     private static boolean counts(final ServerPlayer p) {
@@ -242,11 +255,12 @@ public final class RampMining {
         if (held.isEmpty()) return;
         final long clock = HeddleApi.activities().clock(p);
         // a block that cannot be broken (bedrock) is not mined, however long the button is held on it
-        final boolean breakable = e.getLevel().getBlockState(e.getPos()).getDestroySpeed(e.getLevel(), e.getPos()) >= 0;
+        final BlockState block = e.getLevel().getBlockState(e.getPos());
+        final boolean breakable = block.getDestroySpeed(e.getLevel(), e.getPos()) >= 0;
         for (final KnackContext<Ramp.Settings> k : held) {
             switch (e.getAction()) {
                 case START -> {
-                    if (breakable) of(p).computeIfAbsent(k.id(), x -> new Streak()).began(clock, e.getPos());
+                    if (breakable) of(p).computeIfAbsent(k.id(), x -> new Streak()).began(clock, e.getPos(), block.getDestroyProgress(p, e.getLevel(), e.getPos()) >= 1);
                 }
                 case STOP, ABORT -> {
                     final Streak s = of(p).get(k.id());
@@ -281,17 +295,21 @@ public final class RampMining {
         return m == null ? Optional.empty() : Optional.ofNullable(m.get(knack));
     }
 
-    /** Each tick of a player, before the modifiers are brought in line: every streak's step, written as a rise or a fall. */
-    static void tick(final ServerPlayer p) {
+    /**
+     * Each tick of a player, before the modifiers are brought in line: every streak's step, written as a rise or a fall.
+     *
+     * @param carried every knack the held stack carries, whatever its behaviour
+     */
+    @SuppressWarnings("unchecked")
+    static void tick(final ServerPlayer p, final List<KnackContext<?>> carried) {
         if (!counts(p)) {
             STREAKS.remove(p.getUUID());
             return;
         }
-        final List<KnackContext<Ramp.Settings>> ramps = KnackApi.knacks().held(p, Ramp.INSTANCE);
         Map<ResourceLocation, Streak> mine = STREAKS.get(p.getUUID());
-        if (ramps.isEmpty() && (mine == null || mine.isEmpty())) return; // most players, every tick
+        if (carried.isEmpty() && (mine == null || mine.isEmpty())) return; // most players, every tick
         final Map<ResourceLocation, KnackContext<Ramp.Settings>> held = new HashMap<>();
-        for (final KnackContext<Ramp.Settings> k : ramps) held.put(k.id(), k);
+        for (final KnackContext<?> k : carried) if (k.knack().behaviour() == Ramp.INSTANCE) held.put(k.id(), (KnackContext<Ramp.Settings>) k);
         // a step in the knack's data with no streak behind it (kept through a logout, a server restart or a reload's
         // margin): an ended streak that has written it, so it falls to 1 now (no mining since)
         for (final ResourceLocation id : held.keySet()) {
@@ -308,8 +326,8 @@ public final class RampMining {
         for (final Map.Entry<ResourceLocation, Streak> entry : new ArrayList<>(mine.entrySet())) {
             final ResourceLocation id = entry.getKey();
             final Streak s = entry.getValue();
-            final KnackContext<Ramp.Settings> carried = held.get(id);
-            final Optional<KnackDefinition<Ramp.Settings>> def = carried != null ? Optional.of(carried.knack())
+            final KnackContext<Ramp.Settings> ramp = held.get(id);
+            final Optional<KnackDefinition<Ramp.Settings>> def = ramp != null ? Optional.of(ramp.knack())
                     : KnackApi.knacks().knack(LogicalSide.SERVER, id, Ramp.INSTANCE);
             final double now = Ramp.stepOf(KnackApi.running().view(p, id));
             final int nowBar = Ramp.barOf(KnackApi.running().view(p, id));
@@ -320,8 +338,8 @@ public final class RampMining {
                 continue;
             }
             final Ramp.Settings settings = def.get().settings();
-            if (carried == null) s.destroying = false;
-            s.under(clock, swungLately(p.getAttackStrengthScale(0), p.getCurrentItemAttackStrengthDelay(), p.swinging));
+            if (ramp == null) s.destroying = false;
+            s.under(clock, swungLately(p.getAttackStrengthScale(SWING_LOOK), p.getCurrentItemAttackStrengthDelay(), p.swinging));
             if (s.lapsed(clock, settings.graceTicks())) s.lapse();
             // Knack cleared the data (a death, a reload, leaving survival) while this bookkeeping survived it: the streak
             // starts again from 1, and the cap goes with the data, as those events forget it everywhere else
@@ -336,11 +354,11 @@ public final class RampMining {
                 s.written = 1;
                 s.writtenBar = 0;
             }
-            if (carried != null) carried.carried().ifPresent(c -> s.heldRemaining(remaining(c.stack())));
+            if (ramp != null) ramp.carried().ifPresent(c -> s.heldRemaining(remaining(c.stack())));
             final double target = s.target(settings);
             final int bar = s.bar(settings);
             write(p, id, target, bar, now, nowBar,
-                    carried != null && target >= settings.max() - 1e-9 && now < settings.max() - 1e-9 ? def.get() : null);
+                    ramp != null && target >= settings.max() - 1e-9 && now < settings.max() - 1e-9 ? def.get() : null);
             s.written = target;
             s.writtenBar = bar;
             // an ended streak is forgotten once its step has fallen, unless it holds a cap (kept for the same worn tool) or

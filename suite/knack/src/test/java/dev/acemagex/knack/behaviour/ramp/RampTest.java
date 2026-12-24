@@ -323,15 +323,48 @@ class RampTest {
 
     @Test
     void aSwingIsToldFromTheAttacksStrength() {
-        final float pickaxe = 20 / 1.2f;
-        assertTrue(RampMining.swungLately(1 / pickaxe, pickaxe, true), "the tick of a swing");
-        assertTrue(RampMining.swungLately(5 / pickaxe, pickaxe, false));
-        assertFalse(RampMining.swungLately(6 / pickaxe, pickaxe, true), "the count goes before the arm");
-        assertFalse(RampMining.swungLately(1, pickaxe, false), "long ago");
-        assertTrue(RampMining.swungLately(1, 1, true), "a tool ready again in a tick: the arm tells");
-        assertFalse(RampMining.swungLately(1, 1, false));
-        assertTrue(RampMining.swungLately(0, Float.POSITIVE_INFINITY, true), "an attack speed of 0: the arm tells");
-        assertFalse(RampMining.swungLately(0, Float.POSITIVE_INFINITY, false));
+        // a pickaxe, a hand, a tool ready again within a tick, and one that takes a minute
+        for (final float delay : new float[] {20 / 1.2f, 5, 0.02f, 1200}) {
+            assertTrue(swung(1, delay, false), "the tick of a swing, delay " + delay);
+            assertTrue(swung(5, delay, false), "5 ticks on, delay " + delay);
+            assertFalse(swung(6, delay, true), "6 ticks on, whatever the arm does, delay " + delay);
+            assertFalse(swung(5000, delay, true), "long ago, delay " + delay);
+        }
+        assertTrue(swung(1, Float.POSITIVE_INFINITY, true), "an attack speed of 0: the arm tells");
+        assertFalse(swung(1, Float.POSITIVE_INFINITY, false));
+    }
+
+    /** As the game answers for a count of ticks since the swing (Player.getAttackStrengthScale). */
+    private static boolean swung(final int ticks, final float delay, final boolean arm) {
+        return RampMining.swungLately(Math.max(0, Math.min(1, (ticks + RampMining.SWING_LOOK) / delay)), delay, arm);
+    }
+
+    @Test
+    void aBlockBrokenAtOnceIsNeverUnderWay() {
+        final BlockPos at = new BlockPos(1, 2, 3);
+        final RampMining.Streak refused = new RampMining.Streak();
+        refused.began(0, at, true);
+        assertFalse(refused.destroying(), "the server may refuse the break, and nothing tells of that");
+        for (int t = 1; t <= 9; t++) refused.under(t, true);
+        assertEquals(0, refused.built, "swings at a mob or the air build nothing");
+        assertTrue(refused.lapsed(21, 20));
+        final RampMining.Streak broken = new RampMining.Streak();
+        broken.began(0, at, true);
+        broken.broke(0, at, 6);
+        assertEquals(6, broken.built, "broken, it earns its bonus");
+        broken.began(6, new BlockPos(1, 2, 4), true);
+        assertEquals(12, broken.built, "and the pause to the next one counts");
+    }
+
+    @Test
+    void anAbortAfterASilenceDoesNotRestartTheGrace() {
+        final RampMining.Streak k = new RampMining.Streak();
+        k.began(0, new BlockPos(1, 2, 3));
+        k.under(1, true);
+        k.under(15, false);
+        k.stopped(16, false); // the screen closes, and only now does the client say it stopped
+        assertFalse(k.lapsed(21, 20));
+        assertTrue(k.lapsed(22, 20), "the grace runs from the last swing");
     }
 
     @Test

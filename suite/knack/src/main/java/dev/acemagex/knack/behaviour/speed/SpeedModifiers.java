@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -29,13 +29,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * {@code minecraft:player.block_break_speed} for each knack the held stack carries whose behaviour is a
  * {@link SpeedSource}, at the multiplier read from the server's view (so a fall reaches it a margin after the client),
  * and none for any other knack (the author: "a knack only affects the tool that carries it"), kept for Knack's margin
- * after its knack leaves the held stack. Outside survival, or for a stand-in without Knack's test switch, every Knack
- * speed modifier is taken off at once.
+ * after its knack leaves the held stack. Outside survival every Knack speed modifier is taken off at once. A stand-in
+ * without Knack's test switch never gets one.
  */
 public final class SpeedModifiers {
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean();
-    private static final List<Consumer<ServerPlayer>> BEFORE = new CopyOnWriteArrayList<>();
+    private static final List<BiConsumer<ServerPlayer, List<KnackContext<?>>>> BEFORE = new CopyOnWriteArrayList<>();
     /**
      * The players with a Knack modifier on them, and when each modifier's knack left the held stack, on the player's clock.
      * Never saved, as the modifiers are not. A player who is not here has none, and is passed over.
@@ -47,9 +47,10 @@ public final class SpeedModifiers {
 
     /**
      * Listens once, whichever behaviour asks first. {@code before}: a behaviour's own tick, run on the same tick just
-     * before the modifiers are brought in line (the ramp's step), so a step the tick writes reaches the modifier at once.
+     * before the modifiers are brought in line (the ramp's step), so a step the tick writes reaches the modifier at once. It
+     * is given the knacks the held stack carries, none for a player Knack does not act for.
      */
-    public static void register(final Consumer<ServerPlayer> before) {
+    public static void register(final BiConsumer<ServerPlayer, List<KnackContext<?>>> before) {
         if (before != null) BEFORE.add(before);
         if (REGISTERED.compareAndSet(false, true)) {
             NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {
@@ -60,16 +61,17 @@ public final class SpeedModifiers {
         }
     }
 
-    /** One tick of a player: the behaviours' own, then the modifiers. */
+    /** One tick of a player: the behaviours' own, then the modifiers. The held stack is asked once for all of them. */
     public static void tick(final ServerPlayer player) {
-        for (final Consumer<ServerPlayer> b : BEFORE) b.accept(player);
-        update(player);
+        if (Players.standIn(player)) return; // it never has a modifier, and may bear the ID of a real player, who has
+        final boolean counts = Players.actsFor(player);
+        final List<KnackContext<?>> held = counts ? KnackApi.knacks().held(player) : List.of();
+        for (final BiConsumer<ServerPlayer, List<KnackContext<?>>> b : BEFORE) b.accept(player, held);
+        update(player, counts, held);
     }
 
     /** Brings the player's Knack speed modifiers in line with what the server allows now. */
-    public static void update(final ServerPlayer player) {
-        final boolean counts = Players.actsFor(player);
-        final List<KnackContext<?>> held = counts ? KnackApi.knacks().held(player) : List.of();
+    private static void update(final ServerPlayer player, final boolean counts, final List<KnackContext<?>> held) {
         if (held.isEmpty() && !LEFT.containsKey(player.getUUID())) return; // most players, every tick
         final AttributeInstance attribute = player.getAttribute(Attributes.BLOCK_BREAK_SPEED);
         if (attribute == null) return;
