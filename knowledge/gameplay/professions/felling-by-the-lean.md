@@ -98,7 +98,7 @@ Not now: the felled log as something to haul, trim and carve.
 
 ## Smallest Version First
 
-**The rules and a command:** read a tree's lean, and fell it a given way. Then the three acts with the plumb line. The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
+**The rules and a command:** read a tree's lean, and fell it a given way ([built](../../../suite/pollard/docs/index.md)). Then the three acts with the plumb line. The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
 
 ## Tests Without the Author
 
