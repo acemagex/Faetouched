@@ -28,6 +28,8 @@ final class FellRows {
     private static final int RADIUS = 8;
     private static final int LOGS = 8;
     private static final double A_PIXEL = 1 / 16.0;
+    /** The ticks a hold that may not cut is kept up: a cut would show by then. */
+    private static final int BARRED = 5;
     private static final List<Direction> SIDES = List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
 
     private FellRows() {
@@ -294,10 +296,14 @@ final class FellRows {
                 final StintStart taken = b.touch();
                 s.check(taken instanceof StintStart.Resumed, "nobody else can go on with it: " + taken);
                 Rows.guarded(true);
-                final boolean sawn = b.maySaw();
+                b.press();
                 Rows.guarded(false);
-                s.check(!sawn, "it is sawn by one who may not break it");
-                b.sawToTheCreak(0, () -> falls(s, Direction.NORTH, "sawn once they may", s::ok));
+                // a press refused still counts as an act, so what shows it is the wood: nothing of it is sawn
+                s.later(BARRED, () -> {
+                    b.letGo();
+                    s.check(b.hinge() == 1, "it is sawn by one who may not break it: " + b.hinge() + " of the hinge is left");
+                    b.sawToTheCreak(0, () -> falls(s, Direction.NORTH, "sawn once they may", s::ok));
+                });
             });
         });
     }

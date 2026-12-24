@@ -8,7 +8,6 @@ import dev.acemagex.heddle.api.PickInput;
 import dev.acemagex.heddle.api.PickShape;
 import dev.acemagex.heddle.api.PickVolume;
 import dev.acemagex.heddle.api.PropPose;
-import dev.acemagex.heddle.api.Scene;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.heddle.api.client.SceneListener;
@@ -93,6 +92,7 @@ final class FellingView implements StepClient<SawStep.Hold>, SceneListener {
     }
 
     private final Map<TargetIdentity, Work> works = new HashMap<>();
+    private final Sketch sketch = new Sketch(HeddleClientApi::scenes, SawPicks.SCENE);
 
     private FellingView() {
     }
@@ -131,19 +131,18 @@ final class FellingView implements StepClient<SawStep.Hold>, SceneListener {
         });
         final boolean mine = stint.holders().contains(mc.player.getUUID());
         final List<PickVolume> picks = mine && open(q.step()) ? saw.map(s -> List.of(cut(work.bark, s.side()))).orElse(List.of()) : List.of();
-        if (lines.isEmpty() && picks.isEmpty()) HeddleClientApi.scenes().remove(SawPicks.SCENE, stint.identity());
-        else HeddleClientApi.scenes().put(SawPicks.SCENE, Scene.of(stint.identity()).withDrawings(lines).withPicks(picks));
+        sketch.put(stint.identity(), picks, lines);
     }
 
     @Override
     public void forgotten(final ClientStepQuery q) {
         works.remove(q.record().identity());
-        HeddleClientApi.scenes().remove(SawPicks.SCENE, q.record().identity());
+        sketch.remove(q.record().identity());
     }
 
     void clear() {
         works.clear();
-        HeddleClientApi.scenes().removeAll(SawPicks.SCENE);
+        sketch.removeAll();
     }
 
     private static boolean open(final ClientStep step) {
@@ -156,7 +155,7 @@ final class FellingView implements StepClient<SawStep.Hold>, SceneListener {
             if (work.sawn == null) continue;
             final Direction side = work.sawn.side();
             final Vec3 at = work.bark.at(side, 0, Bark.BACK, 0.05);
-            HeddleClientApi.scenes().get(SawPicks.SCENE, work.tree).ifPresent(scene -> kerf(level, work.bark, work.sawn, level.getGameTime()).forEach(scene::putDrawing));
+            sketch.stamp(work.tree, kerf(level, work.bark, work.sawn, level.getGameTime()));
             if (heard(level, work, PollardSounds.SAW.get(), at, 1.1F)) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(work.bark.base())), at.x, at.y, at.z, side.getStepX() * 0.05, 0, side.getStepZ() * 0.05);
             }

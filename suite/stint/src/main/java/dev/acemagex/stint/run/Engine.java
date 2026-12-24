@@ -1702,14 +1702,17 @@ public final class Engine implements Stints, StintRecords {
             }
             if (r.unpaid && !seq.harvest()) break;
         }
+        final boolean unpaid = r.unpaid && !seq.harvest();
         // 0.17.0: as with nobody there to harvest, the record waits, every required step resolved, for the next touch
-        if (r.unpaid && !seq.harvest() && alive(r) && !r.released && r.plays == play) {
+        if (unpaid && alive(r) && !r.released && r.plays == play) {
             r.inputs.addAll(used);
             file().setDirty();
             listener.changed(r);
             return;
         }
-        if (made && !seq.results().isEmpty()) {
+        // an outcome that said so and ended the stint in one go: nothing is made of it, and all that was put in goes back
+        final boolean gives = made && !unpaid;
+        if (gives && !seq.results().isEmpty()) {
             final List<ItemStack> spent = used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).toList();
             try {
                 MadeEvent.post(seq.id(), spent, List.of(), outputs, ctx);
@@ -1718,13 +1721,13 @@ public final class Engine implements Stints, StintRecords {
             }
         }
         final List<ItemStack> give = new ArrayList<>(outputs.items().subList(0, h.drops().size()));
-        if (made) {
+        if (gives) {
             for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
             for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
         } else if (allBack) {
             LOG.warn("Stint: {} was not taken whole, or was ended meanwhile, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
         }
-        for (final Rec.Input in : used) if (allBack || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
+        for (final Rec.Input in : used) if (allBack || unpaid || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
         for (final ItemStack st : give) giveTo(p, st);
         if (h.experience() > 0) ExperienceOrb.award(p.serverLevel(), p.position(), h.experience());
         if (seq.handOff().isPresent()) for (final Target t : h.handedOff()) handOff(level.get(), t, seq.handOff().get());
