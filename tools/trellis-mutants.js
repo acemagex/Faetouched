@@ -174,7 +174,7 @@ const MUTANTS = [
   { name: 'cost: a use of the trowel is not told', file: C + 'core/rules/GardenSession.java', from: ' || v.trowelUses() != trowelUses', to: '', expect: 'TickTest' },
   { name: 'cost: a better round is not told', file: C + 'core/rules/GardenSession.java', from: ' || v.bestRound() != bestRound', to: '', expect: 'TickTest' },
   { name: 'cost: a raised cap is not told', file: C + 'core/rules/GardenSession.java', from: 'x.cap() != c.cap || ', to: '', expect: 'TickTest' },
-  { name: 'cost: a seed's round is not told', file: C + 'core/rules/GardenSession.java', from: ' || x.round() != s.round()', to: '', expect: 'TickTest' },
+  { name: 'cost: the round of a seed is not told', file: C + 'core/rules/GardenSession.java', from: ' || x.round() != s.round()', to: '', expect: 'TickTest' },
   { name: 'cost: a bred seed for a brought one is not told', file: C + 'core/rules/GardenSession.java', from: ' || x.bred() != s.bred()', to: '', expect: 'TickTest' },
   { name: 'cost: another species in hand is not told', file: C + 'core/rules/GardenSession.java', from: ' || !x.species().equals(s.species())', to: '', expect: 'TickTest' },
 ];
