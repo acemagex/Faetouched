@@ -33,7 +33,7 @@ TEST_WORLD_TESTS['M7'] = {
     var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3776
     var SPRINT = Number(LeshyPaces.sprint.blocksPerTick)
     var HOOK = Number(JsonIO.read('kubejs/data/faetouched/instinct/leshy.body.json').clips.gore.marks.hook) // ticks from its head going down to its blow
-    var version = String(Java.loadClass('net.neoforged.fml.ModList').get().getModContainerById('cantrip').get().getModInfo().getVersion())
+    var version = String(Platform.getInfo('cantrip').version)
     var knows = Number(version.split('.')[0]) > 0 || Number(version.split('.')[1]) >= 6 // its rule words came with 0.6.0
 
     function check(name, fn, describe) {
