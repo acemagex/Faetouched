@@ -117,7 +117,8 @@ dependencies {
             include 'META-INF/jarjar/flywheel-neoforge-*.jar'
         }.files
     })
-    // A test reads the bytecode of Biomes O' Plenty's chest boat.
+    // Tests read the bytecode of Create's Deployer and Biomes O' Plenty's chest boat.
+    testRuntimeOnly files(configurations.createShell)
     testRuntimeOnly "maven.modrinth:biomes-o-plenty:${project.property('biomes-o-plenty_modrinth_version')}"
     compileOnly "maven.modrinth:badoptimizations:${badoptimizations_modrinth_version}"
     compileOnly "maven.modrinth:entityculling:${entityculling_modrinth_version}"

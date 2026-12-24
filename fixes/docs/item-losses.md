@@ -1,6 +1,6 @@
 ---
 title: "Fixes for Lost Items"
-summary: "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats and packages sent to a Bulk Fermenter."
+summary: "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats, packages sent to a Bulk Fermenter, and Create's moving Deployers."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -9,6 +9,7 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**
   - fixes/src/main/java/net/faetouched/fixes/fix/dieselgenerators/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/dieselgenerators/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/create/DeployerHeldItemMixin.java
   - fixes/src/faultmod/java/net/faetouched/faults/Losses.java
 depends_on:
   - fixes/docs/architecture.md
@@ -35,10 +36,17 @@ Faults that delete players' items without a crash or a line in the log. Items lo
 - **Also changes:** a fermenter that already holds a full stack takes a package through all its blocks, as it does through its controller; before, the others refused it.
 - **Remove when:** `theHandlerAloneSetsTheFlagOnTheBlockItFaces` fails: the mod then finds the controller itself.
 
+## `deployer_held_item` (both sides)
+
+- **Targets:** `create 6.0.10`.
+- **Problem:** after a reload, a Deployer on a contraption gets its hand back the first time it moves or is clicked. The movement reads the item saved in it (`HeldItem`); the click does not. So the first click on a contraption that has not moved since its chunk loaded gives the player nothing, and writes what they hold over the saved item.
+- **Fix:** the click reads the saved item too.
+- **Remove when:** `theClickAloneNeverReadsTheSavedItem` fails: Create then reads it itself.
+
 ## Showing a loss
 
-The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat` on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender, `fermenter` with Create and Create Diesel Generators. Its `LOSS` lines end in `LOST` or `KEPT`; turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
+The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat` on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender, `fermenter` with Create and Create Diesel Generators, `deployer` with Create. Its `LOSS` lines end in `LOST` or `KEPT`; turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
 
 ## Sources
 
-- [Fixes.java](../src/main/java/net/faetouched/fixes/core/Fixes.java), [known bugs](../../reference/research/2026-12-24-known-bugs.md) (C3, C8).
+- [Fixes.java](../src/main/java/net/faetouched/fixes/core/Fixes.java), [known bugs](../../reference/research/2026-12-24-known-bugs.md) (C3, C8, C9).
