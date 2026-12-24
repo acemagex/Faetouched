@@ -11,7 +11,14 @@ import java.util.function.Supplier;
 final class FrontPass {
 
     /** What is written. A glint lies on what its item has drawn, so it goes with that. */
-    enum Kind { SOLID, SEE_THROUGH, GLINT }
+    enum Kind {
+        SOLID, SEE_THROUGH, GLINT;
+
+        /** {@code sorted}: whether the game sorts the type's vertices, as it does what is see-through. */
+        static Kind of(final boolean glint, final boolean sorted) {
+            return glint ? GLINT : sorted ? SEE_THROUGH : SOLID;
+        }
+    }
 
     private final float[] from = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
     private final float[] to = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
