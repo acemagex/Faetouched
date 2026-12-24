@@ -202,7 +202,7 @@ function run(suite, java) {
   const opts = { cwd: suite, encoding: 'utf8', env: { ...process.env, JAVA_HOME: java }, timeout: 300000 };
   const r = withBuildSlot('effluvia mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(suite, 'gradlew.bat'), ...mark, ...args].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
-    : spawnSync('sh', ['gradlew', ...mark, ...args], opts));
+    : spawnSync('sh', ['gradlew', ...mark, ...args], opts), { keep: true });
   return { ok: r.status === 0, out: `${r.stdout || ''}${r.stderr || ''}${r.error ? r.error.message : ''}` };
 }
 
