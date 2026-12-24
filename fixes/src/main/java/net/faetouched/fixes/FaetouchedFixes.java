@@ -7,6 +7,7 @@ import net.faetouched.fixes.core.FixSwitches;
 import net.faetouched.fixes.core.FixesMixinPlugin;
 import net.faetouched.fixes.core.VerifyCounter;
 import net.faetouched.fixes.core.Fixes;
+import net.faetouched.fixes.fix.flywheel.HelperCommand;
 import net.faetouched.fixes.fix.lithostitched.CellularCells;
 import net.faetouched.fixes.fix.unium.ParityProbe;
 import net.neoforged.fml.common.Mod;
@@ -36,6 +37,10 @@ public final class FaetouchedFixes {
         // Its classes name Dynamic Trees' types: touched only when the fix is armed (both mods present).
         if (armed(Fixes.UNIUM_DT_PREVIEW.id())) {
             ParityProbe.setup();
+        }
+        // Client classes: the fix is never armed on a dedicated server.
+        if (armed(Fixes.FLYWHEEL_HELPERS.id())) {
+            HelperCommand.setup();
         }
     }
 

@@ -36,19 +36,21 @@ const n = fs.readdirSync(dir).filter((f) => /(lock|build)[.]json$/.test(f)).leng
 fs.appendFileSync(process.env.RUN_TEST_LOG, process.pid + ' ' + process.ppid + ' ' + n + String.fromCharCode(10));
 if (process.env.HANG) setTimeout(() => {}, 60000); else process.exit(1);
 `);
-// Stands in for the process list: every live pid named in a lock or ticket is this tool; GAME=1 adds a game client.
+// Stands in for the process list: every live pid named in a lock or ticket is this tool; GAME=1 adds a game client,
+// under a pid that always lives.
 const FAKE = path.join(base, 'fake.js');
 fs.writeFileSync(FAKE, `
 const cp = require('child_process'); const fs = require('fs'); const path = require('path');
 const real = cp.spawnSync; const dir = process.env.RUN_TEST_SLOTS;
 cp.spawnSync = (cmd, args, o) => {
+  if (cmd === 'tasklist') return { status: 0, stdout: '', stderr: '' };
   if (cmd !== 'powershell' && cmd !== 'ps') return real(cmd, args, o);
   const pids = new Set([process.pid]);
   for (const d of [dir, path.join(dir, 'queue')]) for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) {
     try { pids.add(JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')).toolPid); } catch (e) {}
   }
   const list = [...pids].filter((p) => { try { process.kill(p, 0); return true; } catch (e) { return false; } }).map((p) => [p, 'node.exe', 'node headless-test.js']);
-  if (process.env.GAME) list.push([999999, 'javaw.exe', 'javaw -Xmx8G net.minecraft.client.main.Main --assetIndex 17']);
+  if (process.env.GAME) list.push([process.platform === 'win32' ? 4 : 1, 'javaw.exe', 'javaw -Xmx8G net.minecraft.client.main.Main --assetIndex 17']);
   const stdout = cmd === 'ps' ? list.map((p) => p[0] + ' 1 1000 ' + p[2]).join(String.fromCharCode(10)) : JSON.stringify(list.map((p) => ({ ProcessId: p[0], ParentProcessId: 1, Name: p[1], CommandLine: p[2], WorkingSetSize: 0 })));
   return { status: 0, stdout, stderr: '' };
 };
@@ -92,7 +94,7 @@ async function test(name, fn) {
     assert.strictEqual(await c.done, 1, c.text);
     assert.match(c.text, /WHOLE COMPUTER HELD[^]*control: 41 mutants on 4 workers[^]*CONTROL: 41 mutant\(s\) not caught/);
     assert.ok(e.runs().length > 0);
-    assert.deepStrictEqual([...new Set(e.runs().map((r) => r[2]))], [8], 'all eight slots were held at each start');
+    assert.deepStrictEqual([...new Set(e.runs().map((r) => r[2]))], [9], 'all nine slots were held at each start');
     assert.deepStrictEqual([e.taken(), e.waiting()], [0, 0]);
   });
 
@@ -108,7 +110,7 @@ async function test(name, fn) {
     const e = setUp();
     const c = control(e, { LAST: '41', GAME: '1' }, '--wait', '0');
     assert.strictEqual(await c.done, 3, c.text);
-    assert.match(c.text, /Minecraft client runs/);
+    assert.match(c.text, /the author's game is open/);
     assert.match(c.text, /NOTHING RAN/);
     assert.deepStrictEqual([e.runs().length, e.taken(), e.waiting()], [0, 0, 0]);
   });
@@ -119,7 +121,7 @@ async function test(name, fn) {
       const c = control(e, { LAST: '41', HANG: '1' });
       await until('mutants run', () => e.runs().length === 4);
       try {
-        assert.strictEqual(e.taken(), 8);
+        assert.strictEqual(e.taken(), 9);
         if (how === 'crashes') process.kill(e.runs()[0][1], 'SIGKILL');
         else if (how === 'is stopped') fs.writeFileSync(/create (.*\.stop)\)/.exec(c.text)[1], '');
         else c.kill('SIGKILL');

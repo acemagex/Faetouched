@@ -26,8 +26,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockGetter;
@@ -129,6 +131,39 @@ public final class TestScenes {
         final List<RibbonPoint> back = FacePath.walk(surface, at, across.getOpposite(), 0.4);
         drawings.add(new Drawing.Decal("crack", back.get(back.size() - 1).at(), CRACK, 0.5F, 0F, 0xFFFFFFFF, Layer.DECAL, Blend.DARKEN));
         return Scene.of(target).withDrawings(drawings);
+    }
+
+    /** The sheet behind the test texts: nearly black, and see-through. */
+    private static final int SHEET = 0xB0101014;
+
+    /**
+     * 0.25.0: words. On the face looked at a page on a sheet, with a gold line under it, and above the page two lines on
+     * nothing; in front of the face {@code label} and, a little behind and beside it, a second one that shows through its sheet.
+     */
+    public static Scene text(final TargetIdentity target, final FacePath.Surface surface, final Anchor.Face at, final Drawing.Text label) {
+        final Direction along = at.face().getAxis().isHorizontal() ? at.face().getClockWise() : Direction.EAST;
+        final Drawing.Text page = Drawing.Text.of("page", at, List.of(
+                Component.literal("A test page").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                Component.empty(),
+                Component.literal("This line is too long for its page, so it goes on in the next row, and in the one after that."),
+                Component.translatable("block.minecraft.oak_log").withStyle(ChatFormatting.AQUA).append(Component.literal(" x4").withStyle(ChatFormatting.GREEN))), 1.4F, 0.1F)
+                .withCentred(true).withBacking(SHEET);
+        final Drawing.Text bare = Drawing.Text.of("bare", at, List.of(Component.literal("On nothing, from the left"), Component.literal("and see-through")), 1.4F, 0.1F)
+                .withPose(PropPose.DEFAULT.withOffset(new Vec3(0, 0, -0.3))).withArgb(0x90FFFFFF);
+        final Drawing.Text behind = new Drawing.Text("behind", label.at(), label.pose().withOffset(turned(label, new Vec3(0.2, -0.05, -0.4))), List.of(Component.literal("Behind the other")),
+                label.width(), label.row(), true, 0xFFFF8080, SHEET);
+        return Scene.of(target).withDrawings(List.of(
+                new Drawing.Ribbon("gold", FacePath.walk(surface, at, along, 0.6), 0.05F, 0xFFFFC040, List.of(), Layer.METER), page, bare, label, behind));
+    }
+
+    /** A label upright in the air, turned to {@code yaw}: the middle of its top edge is at {@code pos}. */
+    public static Drawing.Text label(final String key, final ResourceKey<Level> dimension, final Vec3 pos, final float yaw, final Component words) {
+        return Drawing.Text.of(key, new Anchor.Point(dimension, pos), List.of(words), 0.5F, 0.08F).withPose(PropPose.DEFAULT.withTurn(new Vector3f(90, yaw, 0))).withCentred(true).withBacking(SHEET);
+    }
+
+    /** A step right, up and toward the reader of an upright label, in the world's directions. */
+    public static Vec3 turned(final Drawing.Text label, final Vec3 step) {
+        return step.yRot((float) Math.toRadians(label.pose().turn().y));
     }
 
     /** Two blocks of line in {@code heading}, starting {@code off} blocks across the surface. */

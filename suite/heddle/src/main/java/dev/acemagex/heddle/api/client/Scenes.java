@@ -1,5 +1,6 @@
 package dev.acemagex.heddle.api.client;
 
+import dev.acemagex.heddle.api.Drawing;
 import dev.acemagex.heddle.api.Scene;
 import dev.acemagex.heddle.api.TargetIdentity;
 import java.util.Optional;
@@ -8,7 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Scenes drawn on this client (H5, H6; api-sketch-0.10.md, section 6): a mod's client half hands Heddle the scene its
  * own record describes, under an ID it registered with {@link RegisterHeddleClientEvent#scene}; Heddle draws it every
- * frame and picks it with the crosshair until it is removed or the level changes. Implemented by Heddle only. Client
+ * frame and picks it with the crosshair until it is removed or the level changes. A prop that throws while it is drawn is
+ * left out by itself; any other failure stops the scene at its one target until it is removed (0.24.1). Implemented by Heddle only. Client
  * thread only.
  *
  * <p>Since 0.10.0.
@@ -30,4 +32,10 @@ public interface Scenes {
     void removeAll(ResourceLocation id);
 
     Optional<SceneHandle> get(ResourceLocation id, TargetIdentity target);
+
+    /**
+     * How much room a text takes with this player's font and language: how far under it and beside it the next thing can go. It
+     * changes with the language and the resource packs, so ask again rather than keep it. Since 0.25.0.
+     */
+    TextSize size(Drawing.Text text);
 }

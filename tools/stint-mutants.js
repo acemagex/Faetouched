@@ -15,7 +15,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
 const { mainFolder } = require('./game-guard.js');
 const { SUITE_MODS } = require('./suite.js');
 
@@ -224,6 +224,13 @@ const MUTANTS = [
     from: '        left.clear();\n', to: '', expect: 'CarvingTest' },
   { name: '0.12.2 drag: the pair chipped is remembered, not the one past it', file: JAVA + 'step/CarveFrames.java',
     from: 'if (take.test(at.get())) chipped(aim.get().map(pair).orElse(null));', to: 'if (take.test(at.get())) chipped(at.map(pair).orElse(null));', expect: 'CarveSweepTest' },
+  // 0.13.2: a frame drawn for a portal's view of another dimension changes nothing. Run them alone with --only "0.13.2".
+  { name: '0.13.2 portal: the carving frame runs in another dimension', file: JAVA + 'client/CarveClient.java',
+    from: 'if (!OwnView.drawn()) return;', to: 'if (mc.player == null) return;', expect: 'PortalFrameTest' },
+  { name: '0.13.2 portal: the editor\'s frame runs in another dimension', file: JAVA + 'client/pattern/EditorClient.java',
+    from: 'if (pos == null || !OwnView.drawn()) return;', to: 'if (pos == null || p == null) return;', expect: 'PortalFrameTest' },
+  { name: '0.13.2 portal: the editor\'s lines drawn in another dimension', file: JAVA + 'client/pattern/EditorDraw.java',
+    from: '!OwnView.drawn()) return;', to: 'Minecraft.getInstance().level == null) return;', expect: 'PortalFrameTest' },
   // 0.7.3 (B-194): the trace stroke is stamped, never put with the scene. Run it alone with --only "0.7.3".
   { name: '0.7.3 trace: the stroke put with the scene, as 0.7.2 did', file: JAVA + 'step/TraceStroke.java',
     from: '        c.put(drawings);',
@@ -449,8 +456,7 @@ function compileJarArgs() {
   });
 }
 
-function copySuite(dir) {
-  const suite = path.join(ROOT, 'suite');
+function copySuite(dir, suite = path.join(ROOT, 'suite')) {
   const spike = path.join(suite, 'spike');
   const skip = new Set(['build', '.gradle', 'run']);
   // build output sits at the suite's top or a mod's top; a Java package of the same name (Knack's run/) is copied
@@ -466,8 +472,8 @@ function stintTests(jdk, dir, jars, mods = ['stint']) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('stint mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
@@ -498,7 +504,7 @@ function main() {
     console.log('stint-mutants: the clean copy passes');
     chosen.forEach((m, i) => {
       const dir = path.join(base, `m${i}`);
-      copySuite(dir);
+      copySuite(dir, clean); // not the folder again: a merge into it meanwhile would test code the clean run never saw
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`stint-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
@@ -506,7 +512,7 @@ function main() {
       const r = stintTests(jdk, dir, jars, [m.mod || 'stint']);
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
-      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.status === 0 ? '; every test passed' : ''})`);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
       fs.rmSync(dir, { recursive: true, force: true });
     });
   } finally {
