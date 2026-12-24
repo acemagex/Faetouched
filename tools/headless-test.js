@@ -14,7 +14,7 @@
 //                                                (it also clears stale locks and the tickets of waiters that are gone)
 //   node tools/headless-test.js slots --other-games <off|gentle|still>   what another heavy game than Minecraft does, at the
 //                                               author's word only (tools/game-pause.js; off unless they chose)
-//   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [-- <command>]  have the whole computer: no run or build
+//   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [--first] [-- <command>]  have the whole computer: no run or build
 //                                                of this tool beside it (see below)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
 //                                                isn't ours, beside our runs and builds (see below)
@@ -33,6 +33,8 @@
 // this way; taking slots one by one jams (2026-12-23), and a process that holds one can no longer wait for another.
 // When the author's game opens, the turn has two minutes and is then ended, unless --pauses says that its command stops by
 // itself between two pieces (tools/whole-run.js, whileGame): then it stands still, its --minutes too, until the game has closed.
+// --first: only when the author says that this one goes next. It then stands before everyone who waits, other turns too; what
+// runs ends normally, and `slots` shows it as first in the line.
 //
 // Place: starts nothing, only keeps a pack slot and --memory GB (all the other program may use, not a heap) in the
 // slots' memory rule. It waits its turn like a run, up to --wait <min> (default 240; --no-wait: exit 2), and never starts
@@ -222,7 +224,7 @@ function parseArgs(argv) {
     argv = argv.slice(0, argv.indexOf('--'));
     if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
   }
-  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses' };
+  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses', '--first': 'first' };
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
@@ -275,6 +277,7 @@ function parseArgs(argv) {
     if (!opts.memoryGiven) opts.memory = BARE_MEMORY_GB;
   }
   if (opts.pauses && !(opts.command === 'whole' && opts.run)) throw new Error('--pauses is for whole with a command that pauses by itself (tools/whole-run.js, whileGame)');
+  if (opts.first && opts.command !== 'whole') throw new Error('--first is for whole, and only at the author\'s word');
   if (opts.command === 'place') {
     if (!opts.memoryGiven) throw new Error('place needs --memory <GB>: all the memory the other program may use');
     if (/whole computer/i.test(opts.what) || /[\r\n]/.test(opts.what)) throw new Error('a place\'s --what is one line and does not say "whole computer": scripts look for that');
@@ -2899,7 +2902,7 @@ async function wholeCommand(opts) {
     });
   }
   let turn = null;
-  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, pauses: opts.pauses }, { stopped: () => fs.existsSync(stopFile) });
+  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, pauses: opts.pauses, first: opts.first }, { stopped: () => fs.existsSync(stopFile) });
   const from = Date.now();
   const timers = [];
   try {
