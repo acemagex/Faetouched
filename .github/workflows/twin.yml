@@ -77,7 +77,7 @@ jobs:
       # 2026-12-24, for this repository's bare test servers on GitHub's machines and nothing else. The server comes from
       # Mojang onto this machine, which is thrown away with the run.
       - name: A bare server, with Minecraft's licence accepted
-        if: inputs.job == 'suite-server' || startsWith(inputs.job, 'faults-')
+        if: inputs.job == 'suite-server' || startsWith(inputs.job, 'faults-') || startsWith(inputs.job, 'rows-')
         run: |
           node tools/headless-test.js setup
           echo "eula=true" > "$HOME/faetouched-headless/server/eula.txt"
