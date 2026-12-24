@@ -56,7 +56,7 @@ public final class Minds {
     private final Supplier<AttachmentType<Kept>> kept;
     final Share ways = new Share(WAYS);
     public final Trees trees = new Trees(this::loaded);
-    final Packs packs = new Packs();
+    final Packs packs = new Packs(ways);
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
     private boolean again;

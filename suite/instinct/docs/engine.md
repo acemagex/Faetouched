@@ -71,7 +71,7 @@ What the game tells a group, and who belongs to one, is in [the mind in the game
 - **After everyone else** come whoever had the last round to itself, and whoever let a turn lapse unbegun.
 - **An attack broken off** counts as a blow at that moment, and nobody joins its round after it: whoever broke it has the pause. One begun before the break still falls.
 
-**A pack gives parts,** each with a place, to those who do not strike. The prey has eight places round it, counted from the leader's side. That place and its two neighbours stay empty, so the way open to the prey leads to the leader.
+**A pack gives parts,** each with a place, to those who hunt its prey and do not strike; one alone has none. The prey has eight places round it, counted from the leader's side. That place and its two neighbours stay empty, so the way open to the prey leads to the leader.
 
 | Part | Where |
 |---|---|
@@ -85,7 +85,7 @@ What the game tells a group, and who belongs to one, is in [the mind in the game
 
 A part is kept for `keep_part` ticks if its place can still be had. With no place to stand one has no part.
 
-**The host** calls `Turns.tick` and `Pack.tick` first in a tick, before anyone acts; `Pack.look` every few ticks and whenever `urgent()`; and `end` however an attack ends. It answers two questions of the land: whether one can stand on a spot, at most once for each place in a look, and whether this member gets there, asked only of whom it would send. Two packs on one prey share turns, but not places. **When the leader dies** the turns that wait go back, they scatter, and then each hunts for itself: no parts, no calls, one attack at a time, and no new leader. A leader that only leaves is followed by the next.
+**The host** calls `Turns.tick` and `Pack.tick` first in a tick, before anyone acts; `Pack.hunts` with who hunts the prey now; `Pack.look` every few ticks and whenever `urgent()`, but not while `idle()`; and `end` however an attack ends. It answers three questions of the land: whether one can stand on a spot about as high as the prey, at most once for each place in a look; whether this member can about as high as it stands itself, to run off or step aside; and whether it gets there, asked only of whom it would send. With many packs, `Looks` says which may look in a tick. Two packs on one prey share turns, but not places. **When the leader dies** the turns that wait go back, they scatter, and then each hunts for itself: no parts, no calls, one attack at a time, and no new leader. A leader that only leaves is followed by the next.
 
 ## Saving, loading, reloading, ending
 

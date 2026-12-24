@@ -341,6 +341,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "pack-meets",
+      "says": "two groups with no leader of the kind that leads become one where they meet",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-looks",
+      "says": "however many groups hunt, one looks who does what in a tick, and none waits long",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
       "name": "pack-strays",
       "says": "one that is far from its leader follows it no more",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
