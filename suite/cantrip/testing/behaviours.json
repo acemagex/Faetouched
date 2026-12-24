@@ -289,6 +289,16 @@
       "name": "instinct-drives-its-own",
       "says": "with Instinct there, a creature that one of its trees drives is told a word through it, and is not moved",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/DriverHook.java"
+    },
+    {
+      "name": "a-page-never-names-an-unknown-cut",
+      "says": "a recipe viewer's page of a cut that its reader has not learned says only that there is one",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java"
+    },
+    {
+      "name": "a-page-shows-real-items",
+      "says": "a recipe viewer's page shows the items a file names or its tag holds, and the staff or the gem with the part on it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java"
     }
   ]
 }

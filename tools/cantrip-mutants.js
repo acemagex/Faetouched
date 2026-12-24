@@ -5,7 +5,7 @@
 // once a cast, admission before a cooldown, the minion's mark, a match's fields, the one rounding, the hit limit for each
 // player, clarity, who a piece reaches, aims and peace, the chain, up_to and max_active, the loader's reports, a dropped
 // action told. Of making (MAG-1): what its outcomes may be written with, and that every text has its words. Of what shows a creature (MAG-3, "V "): its own resistance, when it is
-// shown, and what is kept of it. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
+// shown, and what is kept of it. Of a recipe viewer's pages (MAG-7, "G "): what one names and says. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
 // test class the mutant names. The clean copy runs first and must pass. One copy of suite/ serves them all, each
 // mutant's file put back after it (tools/trellis-mutants.js copies per mutant).
 //
@@ -28,6 +28,24 @@ const E = 'cantrip/src/main/java/dev/acemagex/cantrip/engine/';
 const D = 'cantrip/src/main/java/dev/acemagex/cantrip/data/';
 
 const MUTANTS = [
+  { name: 'G a page names a cut nobody has learned', file: 'cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java',
+    from: 'return p.kind() != Kind.CUT || known.contains(p.of());',
+    to: 'return true;', expect: 'PagesTest' },
+  { name: 'G a page of a cut lists glyphs with no design', file: 'cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java',
+    from: 'filter(g -> sent.parts().designed(spell, g)).toList();',
+    to: 'toList();', expect: 'PagesTest' },
+  { name: 'G a frame names the one cut it is for', file: 'cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java',
+    from: '!known.contains(s)).isPresent()',
+    to: 'false).isPresent()', expect: 'PagesTest' },
+  { name: 'G a weakness is said as a resistance', file: 'cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java',
+    from: 'more ? e.getValue() > 0 : e.getValue() < 0',
+    to: 'more ? e.getValue() != 0 : e.getValue() < 0', expect: 'PagesTest' },
+  { name: 'G a part that gives nothing says nothing', file: 'cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java',
+    from: 'if (out.size() == 1) out.add(',
+    to: 'if (out.isEmpty()) out.add(', expect: 'PagesTest' },
+  { name: 'G an enchantment does not say how often', file: 'cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java',
+    from: 'if (e.cooldown() > 0) out.add(',
+    to: 'if (e.cooldown() < 0) out.add(', expect: 'PagesTest' },
   { name: 'Y every behaviour is asked', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
     from: 'if (!does.test(b)) continue;',
     to: 'if (!does.test(b) || i + 1 < all.size() && does.test(all.get(i + 1))) continue;', expect: 'AnswersTest' },

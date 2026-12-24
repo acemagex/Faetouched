@@ -8,18 +8,26 @@ import static dev.acemagex.cantrip.test.StaffRows.slice;
 import static dev.acemagex.cantrip.test.StaffRows.staff;
 
 import dev.acemagex.cantrip.Cantrip;
+import dev.acemagex.cantrip.data.Definitions;
+import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Loadout;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.staff.CantripItems;
+import dev.acemagex.cantrip.staff.MadeParts;
+import dev.acemagex.cantrip.staff.PairWords;
+import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.cantrip.staff.StaffData;
+import dev.acemagex.cantrip.station.PageItems;
+import dev.acemagex.cantrip.station.Pages;
 import dev.acemagex.cantrip.station.StationEntity;
 import dev.acemagex.cantrip.station.StationRequest;
 import dev.acemagex.cantrip.station.StationRequest.Act;
 import dev.acemagex.cantrip.station.StationView;
 import dev.acemagex.cantrip.station.StationView.Would;
 import dev.acemagex.cantrip.station.Stations;
+import dev.acemagex.cantrip.station.Words;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.heddle.api.ClaimPlace;
 import dev.acemagex.heddle.api.HeddleApi;
@@ -37,6 +45,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -97,6 +106,35 @@ final class StationRows {
         rows.put("station-considered", StationRows::considered);
         rows.put("station-attune", StationRows::attune);
         rows.put("site-recharge", StationRows::site);
+        rows.put("recipe-pages", StationRows::pages);
+    }
+
+    /** A recipe viewer's pages over the slice: each has something to show that the game has, and a cut not learned is not named. */
+    private static void pages(final Row r) {
+        r.then(1, () -> {
+            final Definitions defs = Cantrip.definitions();
+            final Pages.Sent sent = new Pages.Sent(PartsValue.of(defs), PairWords.of(defs), MadeParts.of(defs));
+            final List<Pages.Page> all = Pages.all(sent);
+            r.equal(defs.spells().values().stream().filter(s -> s.gem().isPresent()).count() + defs.frames().size() + defs.woods().size() + defs.enchantments().size() + defs.glyphs().size(),
+                    (long) all.size(), "pages");
+            r.check(PageItems.workstations().stream().anyMatch(w -> BuiltInRegistries.ITEM.getKey(w.getItem()).equals(Cantrip.id("test_workstation"))), "no page says where a gem is cut");
+            for (final Pages.Page p : all) {
+                r.check(!Pages.named(p, defs.spells().keySet()) || Pages.lines(p, sent, defs.spells().keySet()).size() > 1, p + " says nothing but its name");
+                if (p.kind() == Pages.Kind.CUT) {
+                    r.check(!PageItems.from(p).isEmpty(), p + " shows no raw gem");
+                    r.equal(Optional.of(p.of()), PageItems.cut(sent.parts(), p.of(), true).map(g -> g.get(CantripItems.CUT_GEM.get()).spell()), "the gem on " + p);
+                    r.equal(Optional.of(false), PageItems.cut(sent.parts(), p.of(), false).map(g -> g.has(CantripItems.CUT_GEM.get())), "a spell on the bare gem of " + p);
+                } else {
+                    r.check(PageItems.staves(p).stream().anyMatch(s -> s.is(BuiltInRegistries.ITEM.get(CantripItems.TEST_STAFF)) && !s.get(CantripItems.STAFF.get()).equals(StaffData.BARE)),
+                            p + " shows no staff with it");
+                }
+            }
+            all.forEach(p -> Pages.lines(p, sent, Set.of()).forEach(l -> defs.spells().keySet().forEach(s -> r.check(!l.text().getString().contains(Words.name("spell", s).getString()),
+                    p + " names " + s + " to one who has not learned it: " + l.text().getString()))));
+            final Pages.Page tagged = new Pages.Page(Pages.Kind.WOOD, slice("w1"), Optional.of(new Defs.Things(List.of(), Optional.of(ResourceLocation.withDefaultNamespace("oak_logs")))));
+            r.equal(Set.of(Items.OAK_LOG, Items.OAK_WOOD, Items.STRIPPED_OAK_LOG, Items.STRIPPED_OAK_WOOD),
+                    PageItems.from(tagged).stream().map(ItemStack::getItem).collect(Collectors.toSet()), "the logs of a wood that names a tag");
+        });
     }
 
     private interface Take {

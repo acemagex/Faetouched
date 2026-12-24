@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 336,
-  "total_kb": 2160.4,
+  "doc_count": 337,
+  "total_kb": 2164.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4571,12 +4571,12 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.11.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4323,
-      "kb": 4.2,
+      "bytes": 4389,
+      "kb": 4.3,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5508,8 +5508,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8537,
-      "kb": 8.3,
+      "bytes": 8684,
+      "kb": 8.5,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5620,7 +5620,9 @@
         "suite/cantrip/docs/rules-engine.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/cantrip/docs/recipe-viewer.md"
+      ],
       "related_by": []
     },
     "suite/cantrip/docs/enemies-and-break.md": {
@@ -5648,12 +5650,12 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 2620,
-      "kb": 2.6,
+      "updated": "2026-12-24",
+      "bytes": 2777,
+      "kb": 2.7,
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5713,6 +5715,29 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md"
       ]
     },
+    "suite/cantrip/docs/recipe-viewer.md": {
+      "id": "suite/cantrip/docs/recipe-viewer.md",
+      "title": "Cantrip in a Recipe Viewer (EMI)",
+      "summary": "The pages Cantrip gives EMI for cuts, frames, woods, enchantments and glyphs, what a player who has not learned a cut sees, and the words a pack writes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 3787,
+      "kb": 3.7,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/compat/emi/**",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MadeParts.java"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-staff-and-curios.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/cantrip/docs/rules-engine.md": {
       "id": "suite/cantrip/docs/rules-engine.md",
       "title": "Cantrip Rules Engine",
@@ -5743,8 +5768,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8072,
-      "kb": 7.9,
+      "bytes": 8156,
+      "kb": 8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**"
@@ -5763,8 +5788,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4549,
-      "kb": 4.4,
+      "bytes": 4675,
+      "kb": 4.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
