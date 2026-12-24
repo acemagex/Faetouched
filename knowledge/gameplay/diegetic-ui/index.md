@@ -37,5 +37,6 @@ The author allowed a throwaway test on 2026-12-22. The real workshop is not buil
 | [The fan](fan.md) | A ring of choices in the air, and surfaces that only one player sees, as the garden needs them |
 | [The garden's fans and sockets](garden-fan.md) | What the garden puts into them: each choice's act, when it is grey, and what asks for a hold |
 | [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
+| [In-world interfaces elsewhere](../../../reference/research/2026-12-24-in-world-interfaces.md) | What works and fails in VR and flat games, measured against Helve, and ring or flat for purchases with pictures |
 
 The lobby world has [its own page](../lobby-world.md). The library page says only which parts it could share.
