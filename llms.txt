@@ -102,6 +102,7 @@
 ## Lessons (Categorized)
 
 - [Lessons: Agent Tools & Workflows](knowledge/lessons/agent-tools.md): Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.
+- [Lessons: Client Drawing & Hidden-Client Trials](knowledge/lessons/client-drawing.md): Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.
 - [Lessons: Gas Prototype Stubs & Controls](knowledge/lessons/gases-prototype.md): Path-scoped lessons for testing the prototypes/gases/ KubeJS simulation stubs, multi-seed checks, and mutant controls.
 - [Lessons: Knowledge Base & Verification](knowledge/lessons/knowledge.md): Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.
 - [Lessons: KubeJS 7 & Rhino](knowledge/lessons/kubejs.md): Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.
