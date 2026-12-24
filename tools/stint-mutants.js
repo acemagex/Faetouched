@@ -458,6 +458,8 @@ const MUTANTS = [
     from: '0.75f, true', to: '0.75f, false', expect: 'DrawnTest' },
   { name: '0.21.0 begin: numbers wait without end', file: JAVA + 'run/Drawn.java',
     from: 'return size() > MAX;', to: 'return false;', expect: 'DrawnTest' },
+  { name: '0.21.0 begin: a log with values of its own is like any other', file: JAVA + 'work/Placed.java',
+    from: 'return new Like(stack.getItem(), stack.getComponentsPatch());', to: 'return new Like(stack.getItem(), DataComponentPatch.EMPTY);', expect: 'PlacedTest' },
   { name: '0.21.0 begin: files asked by ID alone', file: JAVA + 'data/StintData.java',
     from: '.sorted(Comparator.comparingInt((TargetFile t) -> t.pieces().asks()).reversed())', to: '', expect: 'CraftReadTest' },
   { name: '0.21.0 begin: a workpiece of any wood', file: JAVA + 'data/Defs.java',

@@ -46,6 +46,7 @@ final class BeginRows {
     private static final int SLOT = 56;
     private static final ResourceLocation REFUSED = ResourceLocation.fromNamespaceAndPath("stint", "test/begin_refused");
     private static final ResourceLocation COUNT = ResourceLocation.fromNamespaceAndPath("stint", "test/begin_count");
+    private static final ResourceLocation BY_WOOD = ResourceLocation.fromNamespaceAndPath("stint", "test/begin_wood");
     private static final ResourceLocation WOOD = ResourceLocation.fromNamespaceAndPath("stint", "test/chosen_wood");
     private static final ResourceLocation WOOD_PATTERN = ResourceLocation.fromNamespaceAndPath("stint", "test/chosen_wood_pattern");
     private static final ResourceLocation PATTERN = ResourceLocation.fromNamespaceAndPath("stint_test", "row/chosen");
@@ -180,8 +181,29 @@ final class BeginRows {
         if (!(s instanceof StintStart.Refused) || !e.sessions().holds(one, busy)) return "taken up with no string it was answered " + s + ", and the other session " + (e.sessions().holds(one, busy) ? "stands" : "ended");
         supply(one);
         s = touch(one, pos);
-        return s instanceof StintStart.Resumed && e.sessions().holds(one, left) && left.inputs.size() == 1 && left.steps.get(0).deadline.isPresent() ? null
-                : "taken up with all of it, it was answered " + s + ", its time " + left.steps.get(0).deadline;
+        if (!(s instanceof StintStart.Resumed) || !e.sessions().holds(one, left) || left.inputs.size() != 1 || left.steps.get(0).deadline.isEmpty()) {
+            return "taken up with all of it, it was answered " + s + ", its time " + left.steps.get(0).deadline;
+        }
+        return otherLog(level, pos.above(3), two);
+    }
+
+    /** Numbers that hang on the log wait for that log alone: another laid in its place draws its own. */
+    private static String otherLog(final ServerLevel level, final BlockPos at, final FakePlayer p) {
+        final Engine e = Stint.engine();
+        p.getInventory().clearContent();
+        String wrong = put(p, at, Items.CHERRY_LOG, Optional.empty());
+        if (wrong != null) return wrong;
+        touch(p, at);
+        final TargetIdentity id = TargetIdentity.of(ResourceLocation.fromNamespaceAndPath("heddle", "block_blob"), level.dimension(), new TargetId.AtBlock(at));
+        final Double hard = e.waitingNumbers(BY_WOOD, id).get("hard");
+        if (rec(level, at).isPresent() || hard == null || hard != 7) return "a refused cherry log left " + rec(level, at) + ", and waits with " + hard;
+        level.removeBlock(at, false);
+        wrong = put(p, at, Items.MANGROVE_LOG, Optional.empty());
+        if (wrong != null) return wrong;
+        supply(p);
+        touch(p, at);
+        final Rec now = rec(level, at).orElse(null);
+        return now != null && Double.valueOf(0).equals(now.numbers.get("hard")) ? null : "a mangrove log laid where the cherry was began on " + (now == null ? "nothing" : now.numbers);
     }
 
     // ---- a step asked once, and one asked after another drew ---------------------------------------------------------------

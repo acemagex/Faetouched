@@ -132,7 +132,11 @@ public final class Engine implements Stints, StintRecords {
     /** Deadlines passed whose target was not loaded: tried again each second. */
     private final List<Due> waiting = new ArrayList<>();
     /** 0.21.0: the numbers of targets whose stint has not begun. */
-    private final Drawn<TargetFile, Target> drawn = new Drawn<>();
+    private final Drawn<TargetFile, Found> drawn = new Drawn<>();
+
+    /** All that a target's numbers can hang on: put another log in the same place, and they are drawn anew. */
+    private record Found(Target target, Optional<Placed.Like> from, Map<String, Double> live) { }
+
     /** Records whose target must be checked at the end of the tick (a member broken). */
     private final Map<String, TargetIdentity> recheck = new HashMap<>();
 
@@ -508,6 +512,8 @@ public final class Engine implements Stints, StintRecords {
                 // 0.21.0: named outright, a file still takes only the workpieces it is for; one put down half worked is its own
                 final boolean own = touched instanceof Touched.Block b && workFile(player.serverLevel(), b.pos()).filter(tf.get()::equals).isPresent();
                 if (existing.isEmpty() && !own && !Placed.fits(tf.get().pieces(), player.serverLevel(), f.target().members())) yield new StintStart.NotThis();
+                // 0.21.0: a kept record goes on under its own file, whose mechanic takes no other file's arguments
+                if (existing.isPresent() && !existing.get().file.equals(tf.get().id())) lives.pendingArgs = null;
                 yield existing.isPresent() ? takeUp(player, existing.get()) : start(player, tf.get(), f.target(), null);
             }
             default -> new StintStart.NotThis();
@@ -760,7 +766,12 @@ public final class Engine implements Stints, StintRecords {
         final SequenceFile seq = seqOpt.get();
         final Rec r = released != null ? released : new Rec(target, tf.id(), now());
         // 0.21.0: drawn at the first touch, and the same ones wait when nothing comes of it
-        if (released == null) r.numbers.putAll(drawn.of(waitsAt(tf.id(), target.identity()), tf, target, () -> draw(r, tf, player)));
+        if (released == null) {
+            final Placed from = placed(r, player.serverLevel());
+            final Map<String, Double> live = tf.numbers().isEmpty() ? Map.of() : tf.spec().numbers(new TargetQuery(server, target));
+            final Found now = new Found(target, from.first().map(Placed.Like::of), Map.copyOf(live));
+            r.numbers.putAll(drawn.of(waitsAt(tf.id(), target.identity()), tf, now, () -> draw(r, tf, player, live, from)));
+        }
         // 0.21.0: its first steps are asked before anything begins: when all refuse, there is no stint, and a released record stays as it was
         final Rec probe = new Rec(target, tf.id(), now());
         probe.numbers.putAll(r.numbers);
@@ -817,11 +828,10 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /** The numbers drawn once: each target file quantity, with the target (and the kind's live numbers) in the context. */
-    private Map<String, Double> draw(final Rec r, final TargetFile tf, final ServerPlayer player) {
+    private Map<String, Double> draw(final Rec r, final TargetFile tf, final ServerPlayer player, final Map<String, Double> live, final Placed from) {
         final Map<String, Double> out = new LinkedHashMap<>();
-        final Map<String, Double> live = tf.spec().numbers(new TargetQuery(server, r.target));
         for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.numbers().entrySet()) {
-            final RuleContext ctx = named(RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)), placed(r, player.serverLevel())).build();
+            final RuleContext ctx = named(RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)), from).build();
             double v;
             try {
                 v = e.getValue().value(ctx);

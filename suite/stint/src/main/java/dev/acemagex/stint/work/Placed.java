@@ -8,8 +8,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -27,6 +29,13 @@ public record Placed(List<Piece> pieces) {
 
     /** One piece's item, and whether the piece itself still stands. */
     public record Piece(ItemStack from, BooleanSupplier stands) { }
+
+    /** What an item is, for asking whether another piece was placed from the same: the item and its components, never how many. */
+    public record Like(Item item, DataComponentPatch components) {
+        public static Like of(final ItemStack stack) {
+            return new Like(stack.getItem(), stack.getComponentsPatch());
+        }
+    }
 
     /** Of the workpieces among these places, each once (a tall one lies in two), those placed from an item. */
     public static Placed of(final ServerLevel level, final List<BlockPos> places) {

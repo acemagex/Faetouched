@@ -357,7 +357,7 @@
     },
     {
       "name": "refused-keeps-numbers",
-      "says": "a target asked again after a refused begin draws no other numbers",
+      "says": "a target asked again after a refused begin draws no other numbers, and another log in its place draws its own",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {

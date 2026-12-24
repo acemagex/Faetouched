@@ -18,7 +18,7 @@ public interface Stints {
     /**
      * {@link #begin(ServerPlayer, ResourceLocation, Touched)} with arguments for the live mechanic the sequence runs
      * (Stint 0.9.0): handed to {@link LiveMechanic#begun}. Arguments of another type than the mechanic's
-     * {@link LiveMechanic#beginArgs()} are refused before anything changes; on a target where a step has begun already, or a sequence
+     * {@link LiveMechanic#beginArgs()} are refused before anything changes; on a target where a step has begun already or whose stint is another file's, or a sequence
      * with no live step beginning at once, they are ignored (logged).
      */
     StintStart begin(ServerPlayer player, ResourceLocation targetFile, Touched touched, Object args);

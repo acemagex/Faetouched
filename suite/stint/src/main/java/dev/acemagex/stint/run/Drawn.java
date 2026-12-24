@@ -6,8 +6,8 @@ import java.util.function.Supplier;
 
 /**
  * The numbers drawn for targets on which no stint has begun (0.21.0): one that refuses to begin leaves no record, and touching it
- * again must draw no better ones. Kept in memory only, for as long as the file and the target ({@code of}) are what they were:
- * a block added or taken, a data load or a server start draws anew. Plain, so it is tested with no game.
+ * again must draw no better ones. Kept in memory only, for as long as the file and all the numbers can hang on ({@code of}: the
+ * target, the kind's live numbers, what a workpiece was placed from) are what they were. Plain, so it is tested with no game.
  */
 final class Drawn<F, T> {
 
