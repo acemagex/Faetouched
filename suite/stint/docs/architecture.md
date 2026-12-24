@@ -85,7 +85,7 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 |---|---|---|
 | Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S, T, A>`, `TracePathSource`, `LiveMechanic<M, C, A, L>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
 | Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
-| Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. `Workpieces.PLACED` is the name rules read a workpiece's item by (`0.19.0`). |
+| Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. `Workpieces.PLACED_FROM` is the name rules read a workpiece's item by (`0.19.0`). |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
 | Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats-targets-and-sequences.md). |
 

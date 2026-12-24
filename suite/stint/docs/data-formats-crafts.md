@@ -40,7 +40,7 @@ What was drawn stays in the target's record. It waits there when the player leav
 
 ### The item a workpiece was placed from
 
-On a [workpiece](carving-and-tracing.md) a player placed from an item, every rule of the stint can also read **that item, by the name `placed`** (0.19.0): `"subject": "placed"` asks about the log or the stave being carved, components and all. No input and no result may have that name, and the load refuses a file that gives it to one.
+On a [workpiece](carving-and-tracing.md) a player placed from an item, every rule of the stint can also read **that item, by the name `placed_from`** (0.19.0): `"subject": "placed_from"` asks about the log or the stave being carved, components and all. No input and no result may have that name, and the load refuses a file that gives it to one.
 
 - It is there from the start, in the target file's `numbers`, in `needs`, `length` and counts, and to the end, in `yield` and `remains.run`, though the harvest takes the piece before the outcomes run.
 - A stint that gives `results` also counts it among what was used up, once its piece is gone (see 3 below), so a Qualia carry rule can bring the log's values onto the bow. A piece that stays (`"harvest": false`) is not counted yet: the stint that takes it counts it. Broken by hand, a finished piece gives nothing back either way.
@@ -53,7 +53,7 @@ On a [workpiece](carving-and-tracing.md) a player placed from an item, every rul
 { "format": 1,
   "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "settings": { "resolution": 16, "guide": { "boxes": [[7, 0, 7, 9, 16, 9]] } } } ],
   "results": [ { "id": "mypack:bow", "name": "bow" } ],
-  "yield": [ { "run": { "type": "mypack:name_after_wood", "wood": "placed", "subject": "bow" } } ],
+  "yield": [ { "run": { "type": "mypack:name_after_wood", "wood": "placed_from", "subject": "bow" } } ],
   "remains": { "items": [ { "id": "minecraft:stick", "count": 2 } ], "consume": true } }
 ```
 

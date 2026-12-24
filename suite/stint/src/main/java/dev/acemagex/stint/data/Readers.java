@@ -503,7 +503,7 @@ public final class Readers {
         final String s = string(json.get("name"));
         if (s == null || !Subject.isValidName(s)) return DataResult.error(() -> "\"name\" is 1 to 64 lower-case letters, digits and underscores, not " + json.get("name"));
         // 0.19.0
-        if (s.equals(Workpieces.PLACED)) return DataResult.error(() -> "\"name\" is not \"" + s + "\": rules read what a workpiece was placed from by that");
+        if (s.equals(Workpieces.PLACED_FROM)) return DataResult.error(() -> "\"name\" is not \"" + s + "\": rules read what a workpiece was placed from by that");
         return DataResult.success(Optional.of(s));
     }
 

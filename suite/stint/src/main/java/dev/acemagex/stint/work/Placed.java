@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * What a target's workpieces were placed from (0.19.0), read while they stand: a harvest takes a piece, and its item with
- * it, before any outcome runs. Rules read it as the subject {@link Workpieces#PLACED}, and the made notice lists it once its
+ * it, before any outcome runs. Rules read it as the subject {@link Workpieces#PLACED_FROM}, and the made notice lists it once its
  * piece is gone. Copies: nothing here is ever handed to anyone. Internal.
  */
 public record Placed(List<Piece> pieces) {
