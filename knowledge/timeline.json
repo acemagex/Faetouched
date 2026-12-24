@@ -136,6 +136,18 @@
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
     },
     {
+      "id": "grades-in-use",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Grades in Use",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/grades-in-use.md",
+      "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
+    },
+    {
       "id": "reusable-patterns",
       "category": "gameplay",
       "date": "2026-12-24",
