@@ -8,6 +8,7 @@ import dev.acemagex.anneal.station.QuenchTroughBlock;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.anneal.station.Visit;
+import dev.acemagex.stint.api.StepReason;
 import dev.acemagex.stint.api.StepResolvedEvent;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StepView;
@@ -30,7 +31,7 @@ import net.minecraft.sounds.SoundEvent;
 /**
  * A smith's visit to the trough: it begins as a forged piece is laid over the bath, and draws them a line down its side. The
  * colour as they begin to draw sets how hard the piece gets, the line how straight. It is one stroke (Stint's {@code "stroke"}): let
- * go, looked away or too slow, the piece is in, as crooked as it went. Only a smith who leaves with it half drawn has changed nothing.
+ * go, looked away or too slow, the piece is in, as crooked as it went. Only a smith who is gone with it half drawn has changed nothing.
  */
 public final class Plunges {
 
@@ -79,16 +80,25 @@ public final class Plunges {
     public static void drawn(final StepResolvedEvent e) {
         if (!e.step().type().equals(TRACE) || e.step().state() != StepState.PASSED || e.player().isEmpty()) return;
         final Optional<StrokeEnd> how = e.step().stroke().flatMap(StrokeView::end);
-        if (how.equals(Optional.of(StrokeEnd.LEFT))) return;
         final ServerPlayer smith = e.player().get();
+        final boolean left = how.equals(Optional.of(StrokeEnd.LEFT));
+        if (left && !turnedAway(e.reason(), smith)) return;
         final Optional<TroughEntity> trough = QuenchStep.trough(smith.serverLevel(), e.record());
         if (trough.isEmpty()) return;
         final BlockPos pos = trough.get().getBlockPos();
         final Optional<Component> no = QuenchTroughBlock.refusal(trough.get());
         if (no.isPresent()) StationBlock.say(smith, no.get());
         else trough.get().plunge(e.step().score().orElse(0), begun(e.step(), smith.serverLevel())).ifPresent(q -> show(smith, pos, q, how.flatMap(StrokeEnd::word)));
-        // Stint is still resolving the line: the visit ends once it is done
-        smith.server.tell(new TickTask(smith.server.getTickCount(), () -> end(smith, pos)));
+        // Stint is still resolving the line: the visit ends once it is done; one that was left ends by itself
+        if (!left) smith.server.tell(new TickTask(smith.server.getTickCount(), () -> end(smith, pos)));
+    }
+
+    /**
+     * Whether a smith whose stroke ended as left is still there: they turned to another station, which is looking away and no way out
+     * of a bad stroke. Stint gives a stroke that a restart cut off another reason than a visit that was left.
+     */
+    private static boolean turnedAway(final StepReason why, final ServerPlayer smith) {
+        return why == StepReason.LEFT && !smith.hasDisconnected() && !smith.isDeadOrDying();
     }
 
     /** When the smith began to draw; a line that takes any number of strokes does not tell, and counts as it ends. */

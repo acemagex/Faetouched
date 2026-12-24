@@ -122,8 +122,18 @@
     },
     {
       "name": "leaving-mid-stroke-changes-nothing",
-      "says": "a smith who logs out, dies or walks off with the plunge half drawn leaves the piece as it was; one who only lets go has plunged it",
+      "says": "a smith who logs out or dies with the plunge half drawn, or whose server stops, leaves the piece as it was; one who only lets go has plunged it",
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java"
+    },
+    {
+      "name": "turning-away-is-no-way-out",
+      "says": "a smith who turns to another station with the plunge half drawn has looked away from it: the piece goes in, as crooked as it went",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java"
+    },
+    {
+      "name": "a-waiting-trough-can-be-broken",
+      "says": "a smith whose line is not begun can break the trough they are at: only a stroke under way holds it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Visit.java"
     }
   ]
 }

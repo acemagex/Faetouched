@@ -8,6 +8,7 @@ import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.TroughEntity;
+import dev.acemagex.anneal.station.Visit;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepReason;
 import dev.acemagex.stint.api.StepResolvedEvent;
@@ -44,7 +45,9 @@ final class QuenchRows {
         rows.put("pours", QuenchRows::pours);
         rows.put("plunges", QuenchRows::plunges);
         rows.put("trough-visit", QuenchRows::troughVisit);
+        rows.put("trough-broken", QuenchRows::troughBroken);
         rows.put("plunge-drawn", QuenchRows::plungeDrawn);
+        rows.put("plunge-turned", QuenchRows::plungeTurned);
         rows.put("tempers", QuenchRows::tempers);
         rows.put("temper-gone", QuenchRows::temperGone);
         rows.put("walled", QuenchRows::walled);
@@ -154,6 +157,17 @@ final class QuenchRows {
         });
     }
 
+    /** A smith at a line not begun may break the trough they are at, without the press of the attack key that ends the visit first; {@link Visit#guard} holds it only for a stroke under way. */
+    private static void troughBroken(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        filled(s).lay(forged(s, 1000, 2));
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(s.visited(s.troughPos()), "no visit began: " + Scene.at(s.trough()));
+        s.check(p.gameMode.destroyBlock(s.troughPos()), "the smith at the trough could not break it with their line not begun");
+        s.check(s.dropped(AnnealItems.PIECE.get()) == 1, "the piece did not fall from the broken trough");
+        s.ok("");
+    }
+
     /** With a block against every side there is nowhere to draw the line: no visit begins, and one does once a side is free. With that side blocked and another free, the next click draws a new line. */
     private static void walled(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
@@ -177,7 +191,7 @@ final class QuenchRows {
     }
 
     /**
-     * What the end of a stroke does to the piece, told as Stint tells it: a smith who left with it half drawn has changed nothing; one
+     * What the end of a stroke does to the piece, told as Stint tells it: one that a restart cut off has changed nothing; a smith
      * who let go has plunged it, at the colour it had as they pressed and as crooked as it went. The stroke itself is a client's.
      */
     private static void plungeDrawn(final Scene s) {
@@ -186,11 +200,11 @@ final class QuenchRows {
         s.use(p, s.troughPos(), Direction.SOUTH);
         s.check(s.visited(s.troughPos()), "no visit began: " + Scene.at(s.trough()));
         final long pressed = s.level.getGameTime();
-        tell(s, p, pressed, StrokeEnd.LEFT, 0.4);
-        s.check(untouched(s.trough().held()), "their leaving plunged it: " + Scene.at(s.trough()));
+        tell(s, p, pressed, StrokeEnd.LEFT, StepReason.PASSED, 0.4);
+        s.check(untouched(s.trough().held()), "a stroke that a restart cut off plunged it: " + Scene.at(s.trough()));
         s.later(10, () -> {
             s.check(untouched(s.trough().held()) && s.visited(s.troughPos()) && !Rows.reading(s, s.trough()).band().hardens(), "it is not under cherry, waiting: " + Scene.at(s.trough()));
-            tell(s, p, pressed, StrokeEnd.RELEASED, 0.4);
+            tell(s, p, pressed, StrokeEnd.RELEASED, StepReason.PASSED, 0.4);
             final Quenched after = Rows.stored(s.trough()).quenched();
             s.check(after.hard(), "not judged by its colour at the press: " + Scene.at(s.trough()));
             s.near(0.6, after.warp(), 1e-6, "the warp of a stroke let go at four tenths");
@@ -199,6 +213,29 @@ final class QuenchRows {
                 s.ok("");
             });
         });
+    }
+
+    /** A visit left with the line half drawn, told as Stint tells it: a smith who logged out or died has changed nothing; one who is still there turned to another station, and the piece is in. */
+    private static void plungeTurned(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        filled(s).lay(forged(s, 781, 2));
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(s.visited(s.troughPos()), "no visit began: " + Scene.at(s.trough()));
+        final long pressed = s.level.getGameTime();
+        final FakePlayer gone = s.smith("anneal_gone"); // no other row has this one: a logout stays with a stand-in
+        gone.disconnect();
+        tell(s, gone, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
+        s.check(untouched(s.trough().held()), "their logout plunged it: " + Scene.at(s.trough()));
+        final FakePlayer dead = s.smith("anneal_dead");
+        dead.setHealth(0);
+        tell(s, dead, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
+        dead.setHealth(dead.getMaxHealth());
+        s.check(untouched(s.trough().held()), "their death plunged it: " + Scene.at(s.trough()));
+        tell(s, p, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
+        final Quenched after = Rows.stored(s.trough()).quenched();
+        s.check(after.hard(), "turning to another station undid the stroke: " + Scene.at(s.trough()));
+        s.near(0.6, after.warp(), 1e-6, "the warp of a stroke left at four tenths");
+        s.ok("");
     }
 
     /** The first half of the restart: a visit to the trough, its line not begun. */
@@ -222,8 +259,8 @@ final class QuenchRows {
         return StintApi.records(s.level.getServer()).at(s.level.dimension(), s.troughPos()).orElseThrow();
     }
 
-    private static void tell(final Scene s, final FakePlayer p, final long pressed, final StrokeEnd how, final double score) {
-        NeoForge.EVENT_BUS.post(new StepResolvedEvent(visit(s), Optional.of(p), new Drawn(OptionalDouble.of(score), Optional.of(new StrokeView(OptionalLong.of(pressed), Optional.of(how)))), StepReason.PASSED));
+    private static void tell(final Scene s, final FakePlayer p, final long pressed, final StrokeEnd how, final StepReason why, final double score) {
+        NeoForge.EVENT_BUS.post(new StepResolvedEvent(visit(s), Optional.of(p), new Drawn(OptionalDouble.of(score), Optional.of(new StrokeView(OptionalLong.of(pressed), Optional.of(how)))), why));
     }
 
     /** A line as it stands once its one stroke is over. */

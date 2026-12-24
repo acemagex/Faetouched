@@ -405,11 +405,11 @@
       "to": "if (false) return Optional.of("
     },
     {
-      "name": "a logout in the middle of the stroke plunges the piece",
+      "name": "whoever leaves in the middle of the stroke plunges the piece",
       "key": "anneal/leaving-mid-stroke-changes-nothing",
       "row": "anneal-plunge-drawn",
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
-      "from": "        if (how.equals(Optional.of(StrokeEnd.LEFT))) return;\n",
+      "from": "        if (left && !turnedAway(e.reason(), smith)) return;\n",
       "to": ""
     },
     {
@@ -451,6 +451,46 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
       "from": "if (lifting(server) && !station.held().isEmpty()) {",
       "to": "if (lifting(server) && !station.held().isEmpty() && !Visit.holds(server, pos)) {"
+    },
+    {
+      "name": "a stroke that a restart cut off plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-drawn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "why == StepReason.LEFT && ",
+      "to": ""
+    },
+    {
+      "name": "another station undoes a stroke half drawn",
+      "key": "anneal/turning-away-is-no-way-out",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "if (left && !turnedAway(e.reason(), smith)) return;",
+      "to": "if (left) return;"
+    },
+    {
+      "name": "a logout in the middle of the stroke plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "!smith.hasDisconnected() && ",
+      "to": ""
+    },
+    {
+      "name": "a death in the middle of the stroke plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": " && !smith.isDeadOrDying()",
+      "to": ""
+    },
+    {
+      "name": "a smith at a line not begun cannot break the trough",
+      "key": "anneal/a-waiting-trough-can-be-broken",
+      "row": "anneal-trough-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Visit.java",
+      "from": "filter(p -> drawing(p, q.pos()))",
+      "to": "filter(p -> holds(p, q.pos()))"
     }
   ]
 }
