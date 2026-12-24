@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // github-twin: runs the same job for the same commit on this PC and on GitHub, and compares the verdicts name by name.
-// This PC's result alone decides. GitHub's run beside it only shows whether it could be trusted one day: nothing here is
-// skipped for it, and the checks a pull request needs don't change.
+// GitHub's run only shows whether it could be trusted one day; whose result counts is said in tools/jobs.js, which starts
+// both sides by itself (`node tools/jobs.js run <job>`). The checks a pull request needs don't change.
 //
 //   node tools/github-twin.js start <job> [--only <name prefix>] [--again]   GitHub's side, for this checkout's commit
 //   node tools/github-twin.js local <job> [--only <name prefix>]             this PC's side, logged for the comparison
@@ -30,9 +30,19 @@ const MAX_ACTIVE = 8;
 const STORE = path.join(os.homedir(), 'faetouched-twins'); // logs and pairs.jsonl, shared by every checkout
 const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
 
-// What a job runs here, and how its verdicts are read. The workflow has the same command for the same name (tested).
+// What a job runs, and how its verdicts are read: read(text, { exit, root, from }). notOnGithub: why it can never run on a
+// machine that isn't this PC. The workflow offers all the others (tested).
+const LOCAL_JARS = 'it compiles against mod jars that lie only on this PC';
 const JOBS = {
-  'anneal-mutants': { command: ['tools/anneal-mutants.js'], only: true, read: mutantVerdicts },
+  'anneal-mutants': { what: "Anneal's planted faults", command: ['tools/anneal-mutants.js'], only: true, read: mutantVerdicts },
+  'effluvia-mutants': { what: "Effluvia's planted faults", command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
+  'suite-tests': { what: "every suite mod's unit tests", command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
+  'fixes-tests': { what: "the Fixes' unit tests", command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
+  'cantrip-mutants': { what: "Cantrip's planted faults", command: ['tools/cantrip-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
+  'knack-mutants': { what: "Knack's planted faults", command: ['tools/knack-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
+  'stint-mutants': { what: "Stint's planted faults", command: ['tools/stint-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
+  'trellis-mutants': { what: "Trellis's planted faults", command: ['tools/trellis-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
+  'suite-server': { what: 'one bare server per suite mod', command: ['tools/suite.js', 'server'], read: exitVerdict, notOnGithub: "a server there needs Minecraft's licence accepted there, which waits for the author's own word" },
 };
 
 // ---------- verdicts ----------
@@ -51,10 +61,95 @@ function mutantVerdicts(text) {
     else if ((m = /^(BITES |MISSED) (.+) \(expected a failure in (\w+)(?:; (.+))?\)$/.exec(line))) {
       if (verdicts.has(m[2])) throw new Error(`two verdicts for "${m[2]}" in one log`);
       verdicts.set(m[2], `${m[1].trim()} in ${m[3]}${m[4] ? `: ${m[4]}` : ''}`);
+    } else if ((m = /^(BITES |MISSED) (.+) \[([^\]]*)\]$/.exec(line))) { // Cantrip's
+      if (verdicts.has(m[2])) throw new Error(`two verdicts for "${m[2]}" in one log`);
+      verdicts.set(m[2], `${m[1].trim()}: ${m[3]}`);
     } else if (/^[a-z]+-mutants: (OK, each of the \d+ mutant|\d+ of \d+ mutant)/.test(line)) done = true;
   }
   return { verdicts, done };
 }
+
+// Effluvia's log: "ok    <name>: 40 tests completed, 1 failed" and "BAD   <name>: <why>".
+function effluviaVerdicts(text) {
+  const verdicts = new Map();
+  let done = false;
+  for (const line of plain(text)) {
+    let m;
+    if (line === 'ok    the clean copy passes') verdicts.set('(the clean copy)', 'passes');
+    else if (/^effluvia-mutants: the clean copy fails/.test(line)) { verdicts.set('(the clean copy)', 'fails'); done = true; }
+    else if ((m = /^(ok   |BAD  ) (.+?): (.*)$/.exec(line))) {
+      if (verdicts.has(m[2])) throw new Error(`two verdicts for "${m[2]}" in one log`);
+      verdicts.set(m[2], `${m[1] === 'BAD  ' ? 'MISSED' : 'BITES'}: ${m[3]}`);
+    } else if (/^(all \d+ mutants were noticed|\d+ of \d+ wrong)$/.test(line)) done = true;
+  }
+  return { verdicts, done };
+}
+
+// What stopped a run that says nothing about the code: such a run has no result.
+const NOT_THE_CODE = /Could not (resolve|GET|HEAD|download)|No space left|OutOfMemoryError|ended after its time limit|Unable to tunnel|No JDK 21|no JDK 21/;
+
+// Gradle's tests: one verdict per test from the report files this run wrote, one per task that failed, and one for the run.
+function testVerdicts(folder) {
+  return (text, { exit, root = ROOT, from = 0 }) => {
+    const verdicts = new Map([['(the run)', exit === 0 ? 'passes' : 'fails']]);
+    const cause = exit !== 0 && NOT_THE_CODE.exec(text);
+    if (cause) return { verdicts, done: false, why: cause[0] };
+    for (const m of plain(text).join('\n').matchAll(/^> Task (:\S+) FAILED$/gm)) verdicts.set(`task ${m[1]}`, 'fails');
+    const reports = [];
+    const walk = (dir, deep) => {
+      if (!fs.existsSync(dir)) return;
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const f = path.join(dir, e.name);
+        if (e.isDirectory() && deep > 0) walk(f, deep - 1);
+        else if (/^TEST-.*\.xml$/.test(e.name) && fs.statSync(f).mtimeMs >= from) reports.push(f);
+      }
+    };
+    const base = path.join(root, folder);
+    for (const mod of ['', ...(fs.existsSync(base) ? fs.readdirSync(base) : [])]) walk(path.join(base, mod, 'build', 'test-results'), 1);
+    for (const f of reports) {
+      const mod = path.relative(base, f).split(path.sep)[0];
+      for (const [name, v] of junit(fs.readFileSync(f, 'utf8'))) {
+        let key = `${mod === 'build' ? '' : `${mod}: `}${name}`;
+        for (let n = 2; verdicts.has(key); n++) key = `${key.replace(/ #\d+$/, '')} #${n}`; // a test repeated under one name
+        verdicts.set(key, v);
+      }
+    }
+    return reports.length || exit !== 0 ? { verdicts, done: true } : { verdicts, done: false, why: 'it passed without running one test' };
+  };
+}
+
+// The tests in one of Gradle's report files: [[Class > test, verdict]].
+function junit(xml) {
+  const read = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
+  return [...xml.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*?(\/>|>([\s\S]*?)<\/testcase>)/g)]
+    .map((m) => [`${read(m[2]).replace(/^.*\./, '')} > ${read(m[1])}`, /<(failure|error)\b/.test(m[4] || '') ? 'fails' : /<skipped\b/.test(m[4] || '') ? 'skipped' : 'passes']);
+}
+
+function exitVerdict(text, { exit }) {
+  return { verdicts: new Map([['(the run)', exit === 0 ? 'passes' : 'fails']]), done: true };
+}
+
+const isFailure = (v) => /^(MISSED|fails)/.test(v);
+
+// ---- one form for every result, whatever ran where: lines at the end of the job's log (tools/jobs.js, `here`).
+function resultLines(about, { verdicts, done, why }) {
+  return [...[...verdicts].map((v) => `JOB VERDICT ${JSON.stringify(v)}`), `JOB END ${JSON.stringify({ ...about, verdicts: verdicts.size, done, ...(why ? { why } : {}) })}`];
+}
+
+// A log's result: { verdicts, done, about }, or null if the log has no result lines. Cut short, it is not done.
+function readResult(text) {
+  const verdicts = new Map();
+  let about = null;
+  for (const line of plain(text)) {
+    if (line.startsWith('JOB VERDICT ')) verdicts.set(...JSON.parse(line.slice(12)));
+    else if (line.startsWith('JOB END ')) about = JSON.parse(line.slice(8));
+  }
+  if (!about && !verdicts.size) return null;
+  return { verdicts, done: Boolean(about) && about.done && about.verdicts === verdicts.size, about, exit: about ? about.exit : null };
+}
+
+// A side's result; a log from before the result lines is read by its job's own rule.
+const sideOf = (job, text) => readResult(text) || JOBS[job].read(text, { exit: null });
 
 // Every difference between the two sides, by name; and what agrees.
 function compareVerdicts(here, there) {
@@ -99,7 +194,12 @@ function refusal({ title, runs, checks, again }) {
   return null;
 }
 
-function start(opts, gh = (args) => run('gh', args)) {
+const isClean = () => !run('git', ['status', '--porcelain']).trim();
+const activeRuns = (gh = (args) => run('gh', args)) => twins(gh).filter((r) => ACTIVE.includes(r.status)).length;
+
+// Throws, or says why GitHub's side may not start now; null if it may.
+function whyNotNow(opts, gh = (args) => run('gh', args)) {
+  if (JOBS[opts.job].notOnGithub) throw new Error(`GitHub never runs ${opts.job}: ${JOBS[opts.job].notOnGithub}`);
   const commit = cleanCommit();
   const branch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
   if (branch === 'HEAD') throw new Error('this checkout is on no branch, and GitHub runs a branch');
@@ -107,8 +207,15 @@ function start(opts, gh = (args) => run('gh', args)) {
   if (tip !== commit) throw new Error(`GitHub has ${tip ? tip.slice(0, 8) : 'nothing'} for ${branch}, and this checkout is at ${commit.slice(0, 8)}: push it first`);
   const title = titleOf(opts.job, opts.only, commit);
   const checks = JSON.parse(gh(['run', 'list', '-R', REPO, '-w', 'checks.yml', '-L', '40', '--json', 'status']));
-  const no = refusal({ title, runs: twins(gh), checks, again: opts.again });
+  return refusal({ title, runs: twins(gh), checks, again: opts.again });
+}
+
+function start(opts, gh = (args) => run('gh', args)) {
+  const no = whyNotNow(opts, gh);
   if (no) throw new Error(no);
+  const commit = cleanCommit();
+  const branch = run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+  const title = titleOf(opts.job, opts.only, commit);
   gh(['workflow', 'run', WORKFLOW, '-R', REPO, '--ref', branch, '-f', `job=${opts.job}`, '-f', `only=${opts.only || ''}`, '-f', `commit=${commit}`]);
   console.log(`github-twin: started "${title}"\ngithub-twin: this PC's side: node tools/github-twin.js local ${opts.job}${opts.only ? ` --only "${opts.only}"` : ''}`);
 }
@@ -119,7 +226,7 @@ function local(opts) {
   const file = path.join(STORE, logName(opts.job, opts.only, commit));
   const part = `${file}.${process.pid}.part`; // a run that is stopped leaves no log to compare
   const out = fs.createWriteStream(part);
-  const child = spawn(process.execPath, [...JOBS[opts.job].command, ...(opts.only ? ['--only', opts.only] : [])], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['tools/jobs.js', 'here', opts.job, ...(opts.only ? ['--only', opts.only] : [])], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
   for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) from.on('data', (d) => { out.write(d); to.write(d); });
   child.on('close', (code) => out.end(() => {
     let changed = null;
@@ -138,6 +245,43 @@ function local(opts) {
   }));
 }
 
+function theirResult(job, theirs, gh) {
+  const id = JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${theirs.databaseId}/jobs`])).jobs[0].id;
+  return sideOf(job, gh(['api', '--allow-escape-sequences', `repos/${REPO}/actions/jobs/${id}/logs`]));
+}
+
+const readPairs = (file = path.join(STORE, 'pairs.jsonl')) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+
+// This PC's results of the last two weeks whose GitHub side has ended and that were not compared with it.
+function uncompared(gh = (args) => run('gh', args), store = STORE) {
+  if (!fs.existsSync(store)) return [];
+  const known = new Set(readPairs(path.join(store, 'pairs.jsonl')).map((p) => p.run));
+  const mine = [];
+  for (const f of fs.readdirSync(store).filter((x) => x.endsWith('.log'))) {
+    const file = path.join(store, f);
+    if (Date.now() - fs.statSync(file).mtimeMs > 14 * 86400000) continue;
+    const r = readResult(fs.readFileSync(file, 'utf8'));
+    if (r && r.done) mine.push({ job: r.about.job, only: r.about.only || undefined, commit: r.about.commit });
+  }
+  if (!mine.length) return [];
+  const runs = twins(gh);
+  return mine.filter((m) => {
+    const theirs = runs.find((r) => r.displayTitle === titleOf(m.job, m.only, m.commit) && r.conclusion !== 'cancelled');
+    return theirs && theirs.status === 'completed' && !known.has(theirs.databaseId);
+  });
+}
+
+// GitHub's result, once its run has ended; null if it was cancelled or never appears.
+async function waitFor(opts, { sleep, gh = (args) => run('gh', args), minutes = 90 } = {}) {
+  const title = titleOf(opts.job, opts.only, cleanCommit());
+  for (let i = 0; i < minutes * 2; i++) {
+    await sleep(30000);
+    const theirs = twins(gh).find((r) => r.displayTitle === title);
+    if (theirs && theirs.status === 'completed') return theirs.conclusion === 'cancelled' ? null : theirResult(opts.job, theirs, gh);
+  }
+  return null;
+}
+
 function compare(opts, gh = (args) => run('gh', args)) {
   const commit = opts.commit ? run('git', ['rev-parse', '--verify', `${opts.commit}^{commit}`]).trim() : run('git', ['rev-parse', 'HEAD']).trim();
   const title = titleOf(opts.job, opts.only, commit);
@@ -147,16 +291,14 @@ function compare(opts, gh = (args) => run('gh', args)) {
   const theirs = twins(gh).find((r) => r.displayTitle === title && r.conclusion !== 'cancelled');
   if (!theirs) return notYet(`GitHub has no run "${title}"`);
   if (theirs.status !== 'completed') return notYet(`GitHub's run is ${theirs.status}: ${theirs.url}`);
-  const read = JOBS[opts.job].read;
-  const here = read(fs.readFileSync(file, 'utf8'));
-  const id = JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${theirs.databaseId}/jobs`])).jobs[0].id;
-  const there = read(gh(['api', '--allow-escape-sequences', `repos/${REPO}/actions/jobs/${id}/logs`]));
+  const here = sideOf(opts.job, fs.readFileSync(file, 'utf8'));
+  const there = theirResult(opts.job, theirs, gh);
   for (const [side, r] of [['this PC', here], ['GitHub', there]]) {
     if (!r.done || !r.verdicts.size) return notYet(`${side}'s run did not come to its end (${r.verdicts.size} verdict(s)); look at ${side === 'GitHub' ? theirs.url : file}`);
   }
   const c = compareVerdicts(here, there);
   for (const d of c.differ) console.log(`DIFFERS ${d.name}\n    this PC: ${d.here}\n    GitHub:  ${d.there}`);
-  const failing = [...here.verdicts.values()].filter((v) => /^(MISSED|fails)/.test(v)).length;
+  const failing = [...here.verdicts.values()].filter(isFailure).length;
   fs.appendFileSync(path.join(STORE, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing })}\n`);
   console.log(`github-twin: ${title}: ${c.same.length} verdict(s) agree, ${c.differ.length} differ; ${failing} of this PC's are failures (${theirs.url})`);
   return c.differ.length ? 1 : 0;
@@ -203,9 +345,7 @@ function main() {
   try {
     const opts = parseArgs(process.argv.slice(2));
     if (opts.command === 'pairs') {
-      const file = path.join(STORE, 'pairs.jsonl');
-      const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
-      console.log(pairSummary(lines).join('\n') || 'github-twin: no pair compared yet');
+      console.log(pairSummary(readPairs()).join('\n') || 'github-twin: no pair compared yet');
     } else if (opts.command === 'start') start(opts);
     else if (opts.command === 'local') local(opts);
     else process.exit(compare(opts));
@@ -217,4 +357,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { JOBS, MAX_ACTIVE, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
+module.exports = { JOBS, MAX_ACTIVE, start, whyNotNow, waitFor, uncompared, compare, readPairs, activeRuns, isClean, isFailure, resultLines, readResult, junit, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };

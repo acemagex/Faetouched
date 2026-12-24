@@ -3,7 +3,7 @@ title: Blockbench Models, Exports & Modeling Discipline
 summary: File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/mob-export.js
   - tools/blockbench/geckolib_glowmask.js
@@ -22,8 +22,8 @@ relates_to:
 - **Editable source models:** `art/blockbench/<system>/<model>.bbmodel` (see [art/blockbench/README.md](../../../art/blockbench/README.md)). Keep textures as separate linked PNGs (`bitmaps: false`). In `.bbmodel` 5.0, groups live in a top-level `groups` array and `[0, 0]` `uv_offset` is omitted.
 - **Pack exports:** Under `minecraft/kubejs/assets/<namespace>/`:
   - Java block models: `models/block/`
-  - GeckoLib geometry: `geo/<name>.geo.json`
-  - GeckoLib animations: `animations/<name>.animation.json`
+  - GeckoLib geometry: `geo/<name>.geo.json` (creatures: `geo/entity/`)
+  - GeckoLib animations: `animations/<name>.animation.json` (creatures: `animations/entity/`)
   - Textures & glowmasks: `textures/`
 - Commit every `.bbmodel` alongside its exports. Draft NPC models in `art/blockbench/npcs/` may be committed before export when the animation pass follows later.
 

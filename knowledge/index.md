@@ -13,7 +13,7 @@ okf_version: "0.2"
 * [Vision & Pillars](vision/index.md) - Pack pitch, four-stage story premise, target & publicizable audience, five pillars, and decorative guidelines.
 * [Gameplay & Systems](gameplay/index.md) - Progression, story cast & plotline, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 * [World Domain](world/index.md) - Worldgen, biomes/injectors, dimensions, structures, creatures, boss guardians, and folklore.
-* [Technical Reference](technical/index.md) - KubeJS 7 scripting APIs, Multiblocked2 formats, suite integration bridges, and 51 curated third-party mods.
+* [Technical Reference](technical/index.md) - KubeJS 7 scripting APIs, Multiblocked2 formats, suite integration bridges, and curated third-party mods.
 
 # Reference & Decisions
 

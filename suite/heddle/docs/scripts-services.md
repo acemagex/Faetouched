@@ -3,7 +3,7 @@ title: "Heddle KubeJS Scripts: Medium Engine & Player Helpers"
 summary: "Answering Heddle medium cells from KubeJS scripts and calling PlayerActions/activity helpers via the Heddle global."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/compat/kubejs/**
   - suite/heddle/typings/heddle.d.ts
@@ -40,7 +40,7 @@ HeddleEvents.medium(event => {
 Three members of the `Heddle` binding, in server scripts. A behaviour that draws or keeps time is Java only, so nothing here draws, times or begins anything (the design: `api-sketch-0.7.md`, section 11).
 
 ```js
-// may this player break here, by every guard? (kinds: 'break', 'extract', 'insert', 'interact')
+// may this player break here, by every guard? (kinds: 'break', 'extract', 'insert', 'interact', 'place')
 var may = Heddle.actions.mayTouch(player, [10, 64, 3], 'break', 'mypack:quarry')
 if (!may.passed()) console.log(may.reason().map(function (c) { return c.getString() }).orElse(''))
 
