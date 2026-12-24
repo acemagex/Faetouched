@@ -54,20 +54,22 @@ public final class HearthBlock extends StationBlock {
         return new HearthEntity(pos, state);
     }
 
-    /** On the server only while it is lit, for its fuel. */
+    /** On the server for its fuel. */
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(final Level level, final BlockState state, final BlockEntityType<T> type) {
         if (level.isClientSide()) return super.getTicker(level, state, type);
-        return state.getValue(LIT) ? createTickerHelper(type, AnnealBlocks.HEARTH.get(), HearthEntity::tick) : null;
+        return createTickerHelper(type, AnnealBlocks.HEARTH.get(), HearthEntity::tick);
     }
 
-    /** The main hand's fuel goes in before a piece in the other hand. */
+    /** The main hand's fuel goes in before a piece in the other hand, for as long as the key is down. The key that laid the last one does nothing more. */
     @Override
     protected boolean feeds(final ServerPlayer player, final StationEntity station) {
+        if (!(station instanceof HearthEntity hearth)) return false;
         final ItemStack stack = player.getMainHandItem();
-        if (!(station instanceof HearthEntity hearth) || AnnealItems.workable(AnnealData.server(), stack) || !hearth.fuelByHand(stack)) return false;
-        if (hearth.justPressed(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;
-        hearth.pressed(player);
+        final boolean feeding = hearth.feeding(player);
+        if (AnnealItems.workable(AnnealData.server(), stack) || !hearth.fuelByHand(stack)) return feeding;
+        if (!feeding && hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;
+        hearth.feeds(player);
         fuelled(player, hearth, stack);
         return true;
     }

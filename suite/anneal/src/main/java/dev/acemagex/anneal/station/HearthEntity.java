@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -41,6 +42,13 @@ public final class HearthEntity extends StationEntity implements Fuelled {
         BURNT_AWAY
     }
 
+    /** The ticks between two looks at whether the block shows its fire. */
+    private static final int LOOKS = 20;
+
+    /** What a use key held down here can go on doing, beside what every station knows of ({@link #pressed}). */
+    private enum Key { FUEL }
+
+    private final Presses<Key> keys = new Presses<>();
     private final IItemHandler machines = new FuelSlot(this);
     private ItemStack fuel = ItemStack.EMPTY;
     /** The ticks still in the fuel that is burning, at the moment {@link #at}. */
@@ -136,9 +144,31 @@ public final class HearthEntity extends StationEntity implements Fuelled {
         level.setBlockAndUpdate(worldPosition, getBlockState().setValue(HearthBlock.LIT, lit));
     }
 
-    /** A lit hearth, on the server: the next fuel catches, or the fire goes out. */
+    /**
+     * On the server: the next fuel catches, or the fire goes out. And once a second it looks whether the block shows what its fire
+     * does: it may have been placed with fuel in it, or its fire file may have come back.
+     */
     static void tick(final Level level, final BlockPos pos, final BlockState state, final HearthEntity hearth) {
-        if (hearth.held().isEmpty() ? hearth.lasts() <= 0 : hearth.now() > hearth.at + hearth.left) hearth.advance();
+        final boolean lit = state.getValue(HearthBlock.LIT);
+        final boolean next = lit && !hearth.held().isEmpty() && hearth.now() > hearth.at + hearth.left;
+        if (next || hearth.now() % LOOKS == 0 && lit != hearth.lasts() > 0) hearth.advance();
+    }
+
+    /** This player's use key lays fuel in now (server). */
+    void feeds(final Player player) {
+        keys.goesOn(player.getUUID(), Key.FUEL, now());
+    }
+
+    /** Whether the key this player holds down laid fuel in. It goes on doing that, and nothing else once the hand holds no more. */
+    boolean feeding(final Player player) {
+        if (keys.down(player.getUUID(), now()) == null) return false;
+        feeds(player);
+        return true;
+    }
+
+    @Override
+    public boolean stillHeld(final Player player) {
+        return feeding(player) || super.stillHeld(player);
     }
 
     // ---- the piece ---------------------------------------------------------------------------------------------------
@@ -210,12 +240,12 @@ public final class HearthEntity extends StationEntity implements Fuelled {
         changed();
     }
 
-    /** Copied here from a world whose clock is ahead (server), its fire would use no fuel until this clock had caught up: it goes on from now. */
+    /** Copied here from a world whose clock is ahead (server): what it was driven to there would never sink until this clock had caught up. */
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level.isClientSide() || at <= now()) return;
-        at = now();
+        if (level.isClientSide() || blaze.on(now()).equals(blaze)) return;
+        blaze = Blaze.NONE;
         changed();
     }
 

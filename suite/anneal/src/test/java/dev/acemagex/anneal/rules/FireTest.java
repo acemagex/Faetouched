@@ -30,6 +30,18 @@ class FireTest {
     }
 
     @Test
+    void whatAWorldWithALaterClockDidGoesOnFromThisOne() {
+        final Fire.Blaze there = new Fire.Blaze(300, 9000);
+        assertEquals(Fire.Blaze.NONE, there.on(100), "nobody pulled here");
+        assertEquals(there, there.on(9000));
+        assertEquals(there, there.on(12_000));
+        final Piece piece = new Piece(1000, 9000, 7, 2, true, 5, 1, 8990, Quenched.NEVER);
+        assertEquals(new Piece(1000, 100, 7, 2, true, 5, 1, Piece.UNTOLD, Quenched.NEVER), piece.on(100), "as it was, read now and untold");
+        assertEquals(piece, piece.on(9000));
+        assertEquals(piece, piece.on(12_000));
+    }
+
+    @Test
     void aFuelBurnsForItsShareOfTheFurnacesTime() {
         assertEquals(533, FIRE.worth(1600), "charcoal");
         assertEquals(33, FIRE.worth(100), "a stick");

@@ -62,6 +62,11 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return burnt >= shaping.burn().most();
     }
 
+    /** The same on a clock that reads {@code now}: one last read in a world whose clock is ahead goes on from here, and its smith is told of a danger again. */
+    public Piece on(final long now) {
+        return at <= now ? this : new Piece(degrees, now, burnt, heats, fresh, blows, cracks, UNTOLD, quenched);
+    }
+
     /** Taken from the fire: the next good blow begins a new heat. */
     public Piece fromFire() {
         return new Piece(degrees, at, burnt, heats, true, blows, cracks, told, quenched);

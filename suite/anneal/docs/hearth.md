@@ -28,13 +28,13 @@ covers:
 - Whatever burns in the game's furnace burns here, for the fire file's `fuel` times as long: with the shipped file a charcoal lasts 533 ticks and a stick 33.
 - One kind of fuel at a time, up to a stack. What a fuel leaves behind, such as an empty bucket, stays in its place and comes out for the next one.
 
-**It is worked out, not stepped** (`Embers`): from what lay there at one moment follow the fuel left and the piece's heat at any later one, so a chunk that was away, and a client, come to the same. The hearth ticks on the server only while it is lit, and only to see whether the next fuel catches or the fire goes out. One copied from a world whose clock is ahead goes on from the moment it is placed.
+**It is worked out, not stepped** (`Embers`): from what lay there at one moment follow the fuel left and the piece's heat at any later one, so a chunk that was away, and a client, come to the same. The hearth ticks on the server only to see whether the next fuel catches or the fire goes out, and once a second whether the block shows what its fire does. One copied from a world whose clock is ahead goes on from the moment it is placed, without the bellows' heat.
 
 ## Hands & Machines
 
 | In the main hand | Click | Does |
 |---|---|---|
-| Fuel | Any side | Lays one in, before a piece in the other hand. A tool, a weapon or a boat does not go in, though it burns |
+| Fuel | Any side | Lays one in, before a piece in the other hand. A tool, a weapon or a boat does not go in, though it burns. A key held down goes on laying fuel in, and does nothing else once the hand holds no more |
 | Anything else, with a piece in either hand | Any side of an empty hearth | Lays the piece in |
 | Anything else | A side | Pulls the bellows |
 | Anything else | The top | Lifts the piece out |

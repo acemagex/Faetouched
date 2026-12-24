@@ -52,5 +52,6 @@
   { "id": "anneal-bloom-guarded", "watches": ["anneal/a-guard-at-the-furnace"], "cmd": "anneal test row bloom-guarded", "waitFor": "\\[anneal-test\\] bloom-guarded ok", "failOn": "\\[anneal-test\\] bloom-guarded FAIL", "timeoutMin": 3 },
   { "id": "anneal-hearth-hands", "watches": ["anneal/a-hand-feeds-the-hearth", "anneal/fuel-falls-with-the-hearth"], "cmd": "anneal test row hearth-hands", "waitFor": "\\[anneal-test\\] hearth-hands ok", "failOn": "\\[anneal-test\\] hearth-hands FAIL", "timeoutMin": 2 },
   { "id": "anneal-hearth-fed", "watches": ["anneal/machines-feed-the-hearth"], "cmd": "anneal test row hearth-fed", "waitFor": "\\[anneal-test\\] hearth-fed ok", "failOn": "\\[anneal-test\\] hearth-fed FAIL", "timeoutMin": 2 },
+  { "id": "anneal-hearth-copied", "watches": ["anneal/a-hearth-from-another-world", "anneal/it-shows-its-fire"], "cmd": "anneal test row hearth-copied", "waitFor": "\\[anneal-test\\] hearth-copied ok", "failOn": "\\[anneal-test\\] hearth-copied FAIL", "timeoutMin": 2 },
   { "id": "anneal-restart-before", "cmd": "anneal test row restart-before", "waitFor": "\\[anneal-test\\] restart-before ok", "failOn": "\\[anneal-test\\] restart-before FAIL", "timeoutMin": 2 }
 ]
