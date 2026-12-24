@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "pattern": "cantrip_made:stave",
+  "bonuses": [
+    {
+      "scope": "global",
+      "stat": "cantrip:range",
+      "percent": 25
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "logs": [
+    "minecraft:cherry_log"
+  ],
+  "bonuses": [
+    {
+      "scope": "tag",
+      "tag": "cantrip:ice",
+      "stat": "cantrip:damage",
+      "percent": 50
+    }
+  ],
+  "resistances": {
+    "cantrip:ice": 10
+  }
+}

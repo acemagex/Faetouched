@@ -1,0 +1,210 @@
+// The files as the dev server hands them over, and what the editor would make
+// of them. No Node module here: the browser, the server and the tests use it.
+import { isObject, sameJson, setAt, type Json, type JsonObject } from '../components/editor/pointer.ts'
+import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
+import type { SchemaFiles } from '../components/editor/schema.ts'
+import { ALL_KINDS, dataPath, EDITED, fromDataPath, ID, textsOf, type Kind, type World } from './data.ts'
+import type { FromNote } from './notes.ts'
+
+export const PACK_DATA = 'minecraft/kubejs/data'
+export const LANG_FILE = 'minecraft/kubejs/assets/faetouched/lang/en_us.json'
+export const STAVES_FILE = 'visualizer/magic-staves.json'
+
+export interface DiskFile {
+  /** From the repository's root. */
+  path: string
+  kind: Kind
+  id: string
+  text: string
+  /** Cantrip's own, inside the mod: the pack changes one by a file of the same ID. */
+  own: boolean
+}
+export interface DiskState {
+  /** Cantrip's version, from its gradle.properties. */
+  version: string
+  schemas: SchemaFiles
+  files: DiskFile[]
+  lang: string
+  /** null: no staff has been kept yet. */
+  staves: string | null
+  /** The game's things, from the last export (reference/dumps/); a missing list is null. */
+  lists: { item: string[] | null; block: string[] | null; entity_type: string[] | null; tag: string[] | null }
+}
+
+/** One file as the author is changing it. */
+export interface Draft {
+  uid: string
+  kind: Kind
+  id: string
+  value: Json
+  /** The text of the file it started from; null: a new file. */
+  base: string | null
+  /** Its lines in the language file: by key; '' takes one out. */
+  texts: Record<string, string>
+  from?: FromNote
+  example?: boolean
+  /** The file is to go. */
+  gone?: boolean
+}
+
+/** A file's text as a value, or why it can't be read. */
+export function parsed(text: string): { value: Json } | { broken: string } {
+  try {
+    return { value: parseJsonText(text) }
+  } catch (e) {
+    return { broken: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+export const packPath = (kind: Kind, id: string): string => `${PACK_DATA}/${dataPath(kind, id)}`
+
+/** The files in force, by kind and ID: the pack's stand over Cantrip's own, and drafts over both. */
+export function filesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<Kind, Map<string, Json>> {
+  const out = new Map<Kind, Map<string, Json>>(ALL_KINDS.map((k) => [k, new Map()]))
+  for (const f of [...state.files].toSorted((a, b) => Number(b.own) - Number(a.own))) {
+    const at = parsedOnce(f)
+    if ('value' in at) out.get(f.kind)!.set(f.id, at.value)
+  }
+  for (const d of drafts) {
+    if (!d.gone) out.get(d.kind)!.set(d.id, d.value)
+    else {
+      const under = state.files.find((f) => f.own && f.kind === d.kind && f.id === d.id)
+      const at = under && parsedOnce(under)
+      if (at && 'value' in at) out.get(d.kind)!.set(d.id, at.value)
+      else out.get(d.kind)!.delete(d.id)
+    }
+  }
+  return out
+}
+const once = new WeakMap<DiskFile, ReturnType<typeof parsed>>()
+/** A file's value stays the same object, so what was worked out for it can be kept. */
+export function parsedOnce(f: DiskFile): ReturnType<typeof parsed> {
+  let at = once.get(f)
+  if (!at) once.set(f, (at = parsed(f.text)))
+  return at
+}
+
+const listSets = new WeakMap<DiskState['lists'], Record<string, ReadonlySet<string> | null>>()
+export function worldOf(state: Pick<DiskState, 'schemas' | 'files' | 'lists'>, drafts: Iterable<Draft> = []): World {
+  let sets = listSets.get(state.lists)
+  if (!sets) listSets.set(state.lists, (sets = Object.fromEntries(Object.entries(state.lists).map(([k, v]) => [k, v && new Set(v)]))))
+  return {
+    schemas: state.schemas,
+    files: filesOf(state as DiskState, drafts),
+    has: (what, id) => (what.endsWith('_tag') ? sets.tag : sets[what])?.has(id),
+  }
+}
+
+// ---------- The language file ----------
+
+const langOnce = new Map<string, JsonObject>()
+export function langOf(text: string): JsonObject {
+  let at = langOnce.get(text)
+  if (!at) {
+    const p = parsed(text)
+    at = 'value' in p && isObject(p.value) ? p.value : {}
+    langOnce.clear()
+    langOnce.set(text, at)
+  }
+  return at
+}
+
+/** The names of all files by `<kind> <id>`, with the drafts' own. */
+export function namesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<string, string> {
+  const lang = langOf(state.lang)
+  const out = new Map<string, string>()
+  const put = (kind: Kind, id: string, texts: Record<string, string>) => {
+    const key = kind === 'pair' ? undefined : textsOf(kind, id)[0]?.key
+    const name = key && (texts[key] ?? lang[key])
+    if (typeof name === 'string' && name !== '') out.set(`${kind} ${id}`, name)
+  }
+  for (const f of state.files) put(f.kind, f.id, {})
+  for (const d of drafts) put(d.kind, d.id, d.texts)
+  return out
+}
+
+/** The language file with some lines changed; a new one goes after the last of its kind, so the file keeps its groups. */
+export function withTexts(lang: string, texts: Record<string, string>): string {
+  let value = langOf(lang)
+  for (const [key, text] of Object.entries(texts)) {
+    if (text === '') value = setAt(value, [key], undefined) as JsonObject
+    else if (Object.hasOwn(value, key)) value = { ...value, [key]: text }
+    else {
+      const group = key.split('.').slice(0, 2).join('.') + '.'
+      const entries = Object.entries(value)
+      const last = entries.findLastIndex(([k]) => k.startsWith(group))
+      entries.splice(last < 0 ? entries.length : last + 1, 0, [key, text])
+      value = Object.fromEntries(entries)
+    }
+  }
+  return sameJson(value, langOf(lang)) ? lang : toJsonText(value, lang)
+}
+
+// ---------- What a save writes ----------
+
+export interface Change {
+  file: string
+  before: string | null
+  after: string | null
+}
+
+/** The draft's language lines that differ from the file. */
+export const changedTexts = (state: DiskState, d: Draft): Record<string, string> => {
+  const lang = langOf(state.lang)
+  const mine = new Set(textsOf(d.kind, d.id).map((t) => t.key))
+  return Object.fromEntries(Object.entries(d.texts).filter(([k, v]) => mine.has(k) && v !== (lang[k] ?? '')))
+}
+
+export const isChanged = (state: DiskState, d: Draft): boolean => {
+  if (d.gone || d.base === null) return true
+  const before = parsed(d.base)
+  return !('value' in before) || !sameJson(before.value, d.value) || Object.keys(changedTexts(state, d)).length > 0
+}
+
+/** The files these drafts write, the language file last. */
+export function changesOf(state: DiskState, drafts: readonly Draft[]): Change[] {
+  const out: Change[] = []
+  let texts: Record<string, string> = {}
+  for (const d of drafts) {
+    const before = d.base === null ? null : d.base
+    const at = before === null ? undefined : parsed(before)
+    const after = d.gone ? null : at && 'value' in at && sameJson(at.value, d.value) ? before : toJsonText(d.value, before)
+    if (after !== before) out.push({ file: packPath(d.kind, d.id), before, after })
+    if (!d.gone) texts = { ...texts, ...changedTexts(state, d) }
+  }
+  const lang = withTexts(state.lang, texts)
+  if (lang !== state.lang) out.push({ file: LANG_FILE, before: state.lang, after: lang })
+  return out
+}
+
+/** Where a save may write, and what the file is. */
+export function writable(path: string): { kind: Kind; id: string } | 'lang' | 'staves' | null {
+  if (path === LANG_FILE) return 'lang'
+  if (path === STAVES_FILE) return 'staves'
+  if (!path.startsWith(`${PACK_DATA}/`)) return null
+  const at = fromDataPath(path.slice(PACK_DATA.length + 1))
+  return at && EDITED[at.kind] && ID.test(at.id) ? at : null
+}
+
+// ---------- Kept staves ----------
+
+export interface KeptStaff {
+  name: string
+  /** The `cantrip:staff` component. */
+  staff: JsonObject
+}
+export const STAVES_ABOUT = 'Staves put together in the visualizer’s Magic editor. The game reads none of this: Cantrip has no file for a whole staff, and each entry is the cantrip:staff component such an item would carry.'
+
+export function stavesOf(text: string | null): KeptStaff[] | { broken: string } {
+  if (text === null) return []
+  const at = parsed(text)
+  if ('broken' in at) return at
+  const list = isObject(at.value) ? at.value.staves : undefined
+  if (!Array.isArray(list) || !list.every((s) => isObject(s) && typeof s.name === 'string' && isObject(s.staff))) return { broken: 'It holds no list of “staves”, each with a “name” and a “staff”.' }
+  return list as unknown as KeptStaff[]
+}
+export const stavesText = (staves: readonly KeptStaff[], like: string | null): string => {
+  const before = like === null ? undefined : parsed(like)
+  const rest = before && 'value' in before && isObject(before.value) ? before.value : { format: 1, about: STAVES_ABOUT }
+  return toJsonText({ ...rest, staves: staves as unknown as Json[] }, like)
+}
