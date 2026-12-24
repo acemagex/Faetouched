@@ -210,8 +210,8 @@ public final class Rows {
             s.check(time(often.get(TimeClock.DAY)) == byDay + LEAP && time(seldom.get(TimeClock.DAY)) == byDay + LEAP, "a night asleep counted " + (time(often.get(TimeClock.DAY)) - byDay) + ", not " + LEAP);
             s.check(time(often.get(TimeClock.GAME)) == passed, "a night asleep counted by the game clock");
             // and each station by the one its own file names
-            final State dried = Looks.look(s.level, s.at, SHELF, shelf).state();
-            final State boiled = Looks.look(s.level, s.at, VESSEL, vessel).state();
+            final State dried = Looks.look(s.level, s.at, SHELF, shelf, k -> false).state();
+            final State boiled = Looks.look(s.level, s.at, VESSEL, vessel, k -> false).state();
             s.check(dried.clock().equals("day") && dried.at() == s.level.getDayTime(), "the shelf counts by " + dried.clock() + " and stands at " + dried.at());
             s.check(boiled.clock().equals("game") && boiled.at() == s.level.getGameTime(), "the vessel counts by " + boiled.clock() + " and stands at " + boiled.at());
             s.level.setDayTime(s.level.getDayTime() - BACK);
@@ -231,7 +231,7 @@ public final class Rows {
         s.bury(s.at);
         // the light goes with the next ticks
         s.later(20, () -> {
-            final State walled = Looks.look(s.level, s.at, SHELF, open).state();
+            final State walled = Looks.look(s.level, s.at, SHELF, open, k -> false).state();
             s.check(walled.seen().get("sky") == 0, "walled in it sees " + walled.seen());
             final Map<String, Long> top = Looks.readings(s.level, s.at.atY(s.level.getMaxBuildHeight()), SHELF);
             s.check(top.getOrDefault("sky", 0L) == 15 * Amount.ONE, "above the top of the world it sees " + top);
@@ -247,10 +247,10 @@ public final class Rows {
         final State fresh = Hands.put(Looks.fresh(s.level, s.at, VESSEL, 1).orElseThrow(), 0, id("trial_simmer").toString(), waits);
         final int left = (int) (2 * Engine.LOOK) + 1;
         s.later((int) Engine.LOOK, () -> {
-            final State half = Looks.look(s.level, s.at, VESSEL, fresh).state();
+            final State half = Looks.look(s.level, s.at, VESSEL, fresh, k -> false).state();
             s.later(left - (int) Engine.LOOK, () -> {
-                final State looked = Looks.look(s.level, s.at, VESSEL, half).state();
-                final State alone = Looks.look(s.level, s.at, VESSEL, fresh).state();
+                final State looked = Looks.look(s.level, s.at, VESSEL, half, k -> false).state();
+                final State alone = Looks.look(s.level, s.at, VESSEL, fresh, k -> false).state();
                 s.check(looked.alone() == 0 && looked.slots().getFirst().orElseThrow().dose("time") == left * Amount.ONE, "looked at in time it has come to " + looked);
                 s.check(alone.alone() == left && alone.slots().getFirst().orElseThrow().dose("time") == 0, "left alone it has come to " + alone);
                 s.ok("");

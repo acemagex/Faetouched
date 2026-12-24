@@ -165,7 +165,7 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
                 Strict.optional("shows", SHOWS).forGetter(t -> t.stage().shows()),
                 Strict.unsent("look", Strict.JSON).forGetter(Told::look),
                 Strict.unsent("colour", Strict.COLOUR).forGetter(Told::colour)
-        ).apply(i, (name, doses, goes, lift, shows, look, colour) -> new Told<>(new Stage<>(name, doses, goes, lift, shows), look, colour))), "name", "doses", "goes", "lift", "shows", "look", "colour");
+        ).apply(i, (name, doses, goes, lifted, shows, look, colour) -> new Told<>(new Stage<>(name, doses, goes, lifted, shows), look, colour))), "name", "doses", "goes", "lift", "shows", "look", "colour");
     }
 
     public static <I> Codec<ProcessFile<I>> codec(final Codec<I> items) {
