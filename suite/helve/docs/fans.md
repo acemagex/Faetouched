@@ -39,10 +39,11 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 | The fan came | Picked by | Closed by |
 |---|---|---|
 | while the right button was down | letting go on a choice | letting go on nothing |
-| with the button up | a right click on a choice | a right click on nothing |
+| with the button up | a right click on a choice | a right click on nothing, 0.4 seconds or more after it came |
 
 - **A tap only opens it:** let go within a quarter of a second, and where the fan opened, the fan stays for a click. So two clicks in one place pick the choice in the middle, on a fast server and on a slow one.
-- **A quick second click counts even while walking.** The ring stays where it opened, so it slides from under the crosshair of a player who walks. For the first 0.4 seconds the middle counts for everyone who looks where they did, or at the spot they looked at then, or between the two (within 4 degrees). Turning to a choice while standing is never taken for that.
+- **A click on nothing in the first 0.4 seconds leaves the fan open,** since it may be the second of two quick ones, made before the player saw it.
+- **A quick second click counts even while walking.** The ring stays where it opened, so it slides from under the crosshair of a player who walks. For the same 0.4 seconds the middle counts for everyone who looks where they did, or at the spot they looked at then, or between the two (within 4 degrees). Turning to a choice while standing is never taken for that.
 - **A press works one fan.** If a pick opens another fan, letting go does nothing in it.
 - **A full bar only makes a choice ready.** Letting go picks it, and looking away empties the bar, so reading a price with the button down never buys.
 - **A pick that fails to happen leaves the fan open:** on a grey choice, or let go too early. From then on a click picks.
@@ -57,7 +58,7 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 
 **Nothing in the world covers it,** neither a plant nor a wall nor a creature, and it is as bright at night as by day: it is one of [Heddle's scenes in front](../../heddle/docs/scenes-in-front.md). It can stand inside a wall or behind it, and is picked there all the same.
 
-**Straight down it is cramped:** looking lower than about 70 degrees, the bottom choice lies past straight down, and the player must turn round to reach it.
+**Straight down and straight up it is cramped:** looking lower or higher than about 70 degrees, the bottom or the top choice lies past the vertical, and the player must turn round to reach it.
 
 **How a choice looks:** a dark sheet behind it (`assets/helve/models/heddle_prop/fan_sheet.json`), its tag at the sheet's lower edge, and a red ✖ on a grey one. The one looked at is larger, and never wider than its sheet. The sizes, the sheet and the ✖ are placeholders.
 

@@ -8,7 +8,7 @@ import java.util.Objects;
  */
 final class FanHand {
 
-    /** {@code USED}: it was let go to choose, but on nothing that can be picked so. Nothing happens, and no other mod may count it as a press of its own. */
+    /** {@code USED}: it was let go to choose, but on nothing that can be picked so, or clicked on nothing too early. Nothing happens, and no other mod may count it as a press of its own. */
     enum Act { NONE, USED, PICK, CLOSE }
 
     /** The choice under the crosshair, as far as the button cares. */
@@ -44,12 +44,25 @@ final class FanHand {
         return takes(c) && c.hold() > 0;
     }
 
-    /** The button went down. The game says so again and again while it stays down; only the first counts. */
-    Act press(final Under at) {
+    /**
+     * The button went down. The game says so again and again while it stays down; only the first counts.
+     *
+     * @param early the fan has only just come: it may be a second click made before the player saw it, so on nothing it closes nothing
+     */
+    Act press(final Under at, final boolean early) {
         if (down) return Act.NONE;
         down = true;
-        if (at == null) return Act.CLOSE;
+        if (at == null) return early ? Act.USED : Act.CLOSE;
         return takes(at) && !holds(at) ? Act.PICK : Act.NONE;
+    }
+
+    /** The button went down again before a tick has seen it up. Letting go did nothing then: the new press, which the game tells of next, does what it would have. */
+    void again() {
+        down = false;
+        spent = false;
+        opening = false;
+        on = null;
+        held = 0;
     }
 
     /** Every tick, after any press. */

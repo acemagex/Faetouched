@@ -38,6 +38,11 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec
         return new OpenFan(number, flat, ring, eye, view, right, right.cross(view), eye.add(view.scale(about.distanceTo(eye))), feet, target, hand);
     }
 
+    /** Whether a click now may still be the second of two quick ones, made before the player saw the fan. */
+    static boolean early(final int age) {
+        return age <= SETTLING;
+    }
+
     Vec3 middle() {
         return eye.add(ahead.scale(FanRing.REACH));
     }
@@ -49,7 +54,7 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec
      * @param age ticks since it opened
      */
     Aim aimed(final int age, final Vec3 from, final Vec3 view) {
-        return age <= SETTLING && beside(view, ahead, spot.subtract(from).normalize()) <= STEADY ? Aim.MIDDLE : pointed(from, view);
+        return early(age) && beside(view, ahead, spot.subtract(from).normalize()) <= STEADY ? Aim.MIDDLE : pointed(from, view);
     }
 
     /** A flat ring turns with the eye and stays put as the player walks; one in the world stands where it is. */

@@ -74,7 +74,7 @@ class OpenFanTest {
 
     @Test
     void whoStandsAndTurnsToAChoiceHasItAtOnce() {
-        for (final boolean flat : new boolean[] {false, true}) for (final double pitch : new double[] {-80, 0, 40, 65}) {
+        for (final boolean flat : new boolean[] {false, true}) for (final double pitch : new double[] {-90, -80, 0, 40, 65, 90}) {
             final Vec3 eye = TILE.add(0, 1.62, -2);
             final OpenFan f = open(flat, eye, turned(20, pitch), 20);
             for (int i = 0; i < 9; i++) {
@@ -110,5 +110,20 @@ class OpenFanTest {
             final Vec3 choice = f.middle().add(f.right().scale(s.right())).add(f.up().scale(s.up()));
             assertEquals(i, picked(f, 5, now, to(choice, now)));
         }
+    }
+
+    @Test
+    void aSecondClickMayLieFourDegreesBesideTheFirst() {
+        final Vec3 eye = TILE.add(0, 1.62, -2.5);
+        final OpenFan f = open(false, eye, turned(0, 0), 0);
+        for (final double off : new double[] {-3.9, 3.9}) {
+            assertEquals(Aim.MIDDLE, f.aimed(0, eye, turned(off, 0)));
+            assertEquals(Aim.MIDDLE, f.aimed(8, eye, turned(0, off)));
+        }
+        for (final double off : new double[] {-4.1, 4.1}) {
+            assertNotEquals(Aim.MIDDLE, f.aimed(0, eye, turned(off, 0)));
+            assertNotEquals(Aim.MIDDLE, f.aimed(8, eye, turned(0, off)));
+        }
+        assertNotEquals(Aim.MIDDLE, f.aimed(9, eye, turned(3.9, 0)));
     }
 }

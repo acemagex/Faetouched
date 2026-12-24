@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import org.jetbrains.annotations.ApiStatus;
 
-/** What another mod may ask Helve on a player's own computer. Client thread only. */
+/** What another mod may ask Helve on a player's own computer. Client thread only. Since 0.6.0. */
 public final class HelveClientApi {
 
     private static volatile BooleanSupplier pressTaken;

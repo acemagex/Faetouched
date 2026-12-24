@@ -85,9 +85,11 @@ public final class HelveClient {
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> {
             if (Minecraft.getInstance().options.keyAttack.matchesMouse(e.getButton())) fan.attack(e.getAction());
+            if (Minecraft.getInstance().options.keyUse.matchesMouse(e.getButton())) fan.pressed(e.getAction());
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
             if (Minecraft.getInstance().options.keyAttack.matches(e.getKey(), e.getScanCode())) fan.attack(e.getAction());
+            if (Minecraft.getInstance().options.keyUse.matches(e.getKey(), e.getScanCode())) fan.pressed(e.getAction());
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, InputEvent.InteractionKeyMappingTriggered.class, fan::clicked);
     }
