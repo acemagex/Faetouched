@@ -75,6 +75,7 @@
       5,
       20
     ],
+    "feint": "minecraft:entity.wolf.ambient",
     "lost": "minecraft:entity.wolf.whine",
     "heard": 32
   }

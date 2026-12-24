@@ -504,7 +504,11 @@ class GroupTest {
         p.look(prey(-0.28, 0), OPEN);
         assertEquals(1, count(p, 6).get("cut_off"));
         assertEquals(-6, one(p, 6, "cut_off").at().x(), 0.01);
-        assertEquals(List.of("feint", "cut_off", "feint"), p.calls().stream().map(Pack.Call::name).toList(), "each is heard as it begins");
+        assertEquals(List.of("cut_off"), p.calls().stream().map(Pack.Call::name).toList(), "the way out is closed");
+        p.call(id(1), "feint");
+        p.call(id(99), "feint");
+        assertEquals(List.of(id(1)), p.calls().stream().map(Pack.Call::who).toList(), "whoever says so is heard, if it is one of them");
+        assertEquals(List.of(), p.calls());
     }
 
     @Test

@@ -406,6 +406,7 @@ final class Tasks {
             carries = c.carries();
             yaw = life.mob.getYRot();
             carry();
+            if (settings.get("call") != null && life.member != null) life.member.call(String.valueOf(settings.get("call")));
         }
 
         /**
@@ -507,6 +508,8 @@ final class Tasks {
         private void strike(final LivingEntity who) {
             over = true;
             final Mob mob = life.mob;
+            final Vec3 went = who.getDeltaMovement();
+            final boolean told = who.hurtMarked;
             if (!who.hurt(mob.damageSources().mobAttack(mob), (float) life.number(settings.get("damage"), 0))) return;
             life.struckAt = life.age;
             final double push = life.number(settings.get("knockback"), 0);
@@ -514,6 +517,9 @@ final class Tasks {
                 final double yaw = Math.toRadians(mob.getYRot());
                 who.knockback(push, Math.sin(yaw), -Math.cos(yaw)); // it pushes away from where this points
                 who.hurtMarked = true; // or a player is not told of it
+            } else if (settings.get("knockback") != null) { // a written 0: not even the push that the game gives with every blow
+                who.setDeltaMovement(went);
+                who.hurtMarked = told;
             }
             if (settings.get("then") == null || !who.isAlive()) return;
             final RuleContext ctx = RuleContext.of(mob.level()).entity(who).position(who.blockPosition()).build();
