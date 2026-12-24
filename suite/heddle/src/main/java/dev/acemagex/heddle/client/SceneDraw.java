@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.SequencedMap;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -280,15 +281,18 @@ final class SceneDraw {
      * into its glint's and its own type's at once, and of two types in the shared buffer the second asked for ends the first.
      */
     private MultiBufferSource.BufferSource own() {
-        if (own == null) own = source();
+        if (own == null) own = source(memory -> { });   // kept as long as the game runs
         return own;
     }
 
-    /** A new source with buffers for the glints. */
-    static MultiBufferSource.BufferSource source() {
+    /** A new source with buffers for the glints. {@code made} is told each buffer: whoever drops the source closes them, or their memory is lost. */
+    static MultiBufferSource.BufferSource source(final Consumer<ByteBufferBuilder> made) {
         final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
         for (final RenderType type : glints()) glints.put(type, new ByteBufferBuilder(type.bufferSize()));
-        return MultiBufferSource.immediateWithBuffers(glints, new ByteBufferBuilder(1 << 16));
+        final ByteBufferBuilder shared = new ByteBufferBuilder(1 << 16);
+        glints.values().forEach(made);
+        made.accept(shared);
+        return MultiBufferSource.immediateWithBuffers(glints, shared);
     }
 
     /** The game's glints, which it gives buffers of their own in {@code RenderBuffers}. */

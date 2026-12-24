@@ -2,6 +2,7 @@ package dev.acemagex.heddle.client;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import dev.acemagex.heddle.api.PropLine;
@@ -33,6 +34,8 @@ final class FrontDraw {
     /** What the scenes in front took of each frame. */
     final FrameCost cost = new FrameCost();
     private MultiBufferSource.BufferSource source;
+    /** The source's buffers: memory that nothing else gives back. */
+    private final List<ByteBufferBuilder> memory = new ArrayList<>();
     /** The player's own camera, as the frame began. */
     private Camera own;
     /** Whether a prop threw in the middle of its vertices in this frame, so that what the buffers hold is lost. */
@@ -63,14 +66,21 @@ final class FrontDraw {
         try {
             broken = false;
             inFront(mc, event, () -> drawAll(mc, event, front));
-            if (broken) source = null;   // the prop is left out from now on: the next frame is whole again
+            if (broken) drop();   // the prop is left out from now on: the next frame is whole again
             else strikes.clear();
         } catch (final RuntimeException e) {
             // a text broke its buffer, and its scene has stopped, or something nobody can be blamed for did
-            source = null;
+            drop();
             if (strikes.out()) for (final SceneService.Shown s : front) scenes.fail(s.id, s.scene.target(), "drawing in front", e);
         }
         cost.add(System.nanoTime() - start);
+    }
+
+    /** Lets go of a source whose buffers hold half a corner; the next frame makes a new one. */
+    private void drop() {
+        source = null;
+        memory.forEach(ByteBufferBuilder::close);
+        memory.clear();
     }
 
     /**
@@ -109,7 +119,7 @@ final class FrontDraw {
     private record Later(SceneService.Shown scene, PropLine prop, FrontPass pass) { }
 
     private void drawAll(final Minecraft mc, final RenderLevelStageEvent event, final List<SceneService.Shown> front) {
-        if (source == null) source = SceneDraw.source();
+        if (source == null) source = SceneDraw.source(memory::add);
         final ClientFrames frames = new ClientFrames(mc.level, entities, event.getPartialTick().getGameTimeDeltaPartialTick(false));
         final Vec3 cam = event.getCamera().getPosition();
         final PoseStack pose = event.getPoseStack();
