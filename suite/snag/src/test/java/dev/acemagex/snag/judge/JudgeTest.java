@@ -123,6 +123,23 @@ class JudgeTest {
         assertEquals("At 21:00:00 the game stood still for 0.3 seconds: the game wanted to go on and got no free processor: the whole computer was busy.", said(hitch));
     }
 
+    /** Planted in the full game: 64 threads of the highest rank for 0.4 seconds. The watcher has that rank too and got to look once. */
+    @Test
+    void whenNotEvenTheWatcherGetsATurnNoProcessorWasFree() {
+        final Around full = new Around(false, null, false, 0, 0, 0.99);
+        assertEquals(Why.STARVED, judge.judge(hitch(Beat.Kind.PICTURE, 440, 110, looks(1, RUNS, Stacks.WORLD_DRAWN, null), List.of(), List.of(), full)).why());
+        assertEquals(Why.STARVED, judge.judge(hitch(Beat.Kind.PICTURE, 440, 110, List.of(), List.of(), List.of(), full)).why());
+        // it ran most of the time: a long calculation that can't be looked at
+        assertEquals(Why.UNKNOWN, judge.judge(hitch(Beat.Kind.PICTURE, 440, 300, looks(1, RUNS, Stacks.WORLD_DRAWN, null), List.of(), List.of(), full)).why());
+        // it waited for something, the lock's holder or the card, when it was seen
+        assertEquals(Why.UNKNOWN, judge.judge(hitch(Beat.Kind.PICTURE, 440, 10, looks(1, Thread.State.BLOCKED, Stacks.FLYWHEEL_LOCK, null), List.of(), List.of(), full)).why());
+        assertEquals(Why.UNKNOWN, judge.judge(hitch(Beat.Kind.PICTURE, 440, 10, looks(1, RUNS, Stacks.CARD, null), List.of(), List.of(), full)).why());
+        // too short to say that the watcher was kept waiting
+        assertEquals(Why.UNKNOWN, judge.judge(hitch(Beat.Kind.PICTURE, 120, 10, List.of(), List.of(), List.of(), full)).why());
+        // all of it stops of the whole game, which keep the watcher waiting too
+        assertEquals(Why.STANDSTILL, judge.judge(stopped(hitch(Beat.Kind.PICTURE, 440, 10, looks(1, RUNS, Stacks.WORLD_DRAWN, null), List.of(), List.of(), full), 400, 9, "spark")).why());
+    }
+
     @Test
     void whoHoldsTheLockIsNamed() {
         final Look.Holder map = new Look.Holder("JM-Worker", RUNS, Stacks.MAP_SAVED);

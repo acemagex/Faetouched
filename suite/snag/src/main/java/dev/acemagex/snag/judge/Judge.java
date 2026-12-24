@@ -30,6 +30,11 @@ public final class Judge {
     private static final double RAN = 0.35;
     /** Windows counts a thread's processor time in steps of 16 ms, too coarse for a short hitch. */
     private static final long COUNTABLE = 80_000_000L;
+    /**
+     * The watcher has the highest rank and wants to look every few milliseconds. When it got no turn for so long either, no processor was
+     * free for anybody. A thread in a long calculation can't be looked at for a while too, but that one uses a processor.
+     */
+    private static final long UNWATCHED = 150_000_000L;
     /** No look stands for much more than the step to the next one: when that comes late, nobody knows what was between. */
     private static final long LEAST_REACH = 50_000_000L;
     /** Calls in which the game waits for the graphics card. Any other call into the driver is work the caller asked for. */
@@ -82,14 +87,18 @@ public final class Judge {
             return 2 * cleared >= stopped ? Verdict.plain(Why.MEMORY, 100, n) : new Verdict(Why.STANDSTILL, counted ? hitch.asker() : null, null, null, null, null, 100, n, List.of());
         }
         final List<Verdict.Seen> seen = seen(sights, worth);
-        if (n < ENOUGH || 2 * (Arrays.stream(worth).sum() + (waits ? stopped : 0)) < excess) return new Verdict(Why.UNKNOWN, null, null, null, null, null, 0, n, seen);
+        final long alone = hitch.late().length() - stopped;
+        final boolean ran = hitch.late().cpu() >= RAN * alone;
+        final boolean unseen = 2 * (Arrays.stream(worth).sum() + (waits ? stopped : 0)) < excess;
+        if (unseen && !ran && alone >= UNWATCHED && Arrays.stream(sights).allMatch(s -> s.why == Why.WORKING)) return Verdict.plain(Why.STARVED, 100, n);
+        if (n < ENOUGH || unseen) return new Verdict(Why.UNKNOWN, null, null, null, null, null, 0, n, seen);
         for (final Why why : List.of(Why.ON_PURPOSE, Why.CARD)) {
             final double share = share(worth, i -> sights[i].why == why);
             // The world's rest ends 50 ms after its tick began at the latest. In a late tick it is a thread that was not woken in time.
             if (share >= MOST) return Verdict.plain(why == Why.ON_PURPOSE && hitch.late().kind() == Beat.Kind.WORLD ? Why.STARVED : why, percent(share), n);
         }
         final double ready = share(worth, i -> couldRun(looks.get(i)));
-        if (hitch.late().length() >= COUNTABLE && ready >= MOST && hitch.late().cpu() < RAN * (hitch.late().length() - stopped)) return Verdict.plain(Why.STARVED, percent(ready), n);
+        if (hitch.late().length() >= COUNTABLE && ready >= MOST && !ran) return Verdict.plain(Why.STARVED, percent(ready), n);
 
         final Verdict.Seen first = seen.getFirst();
         final double its = share(worth, i -> Objects.equals(sights[i].mod, first.who()));
