@@ -53,6 +53,22 @@ One pair on a quiet computer, through a portal the player built, over the minute
 
 Teleporting there gave 0 and 1. The frames of several seconds from midday, when the computer was busy, didn't come back.
 
+## How busy the computer is while the author plays
+
+One evening's play with our builds and test servers stopped (2026-12-23, 21:42 to 22:13), counted every ten seconds from outside. Processors of 16:
+
+| | Loading (3 minutes) | Play (29 minutes) | Most during play |
+|---|---|---|---|
+| The game | 7.4 | 2.8 | 4.7 |
+| All other programs | 2.1 | 1.4 | 3.7 |
+| Together | 9.6 | 4.2 | 7.9 |
+
+- **The other programs:** the open Claude sessions took 0.4, short-lived programs without a name 0.3, Windows itself 0.2, Discord 0.1, the virus scanner 0.03 in play and 0.2 while loading.
+- **Memory:** 3.8 GB free at the least, 4 to 4.5 GB most of the time.
+- **With the builds stopped, the computer is quiet.** Of the loads made for the measuring, those of 0 and 2 busy threads fit such an evening. This afternoon other programs took 2.5 to 8.4.
+- **It wasn't a test of new land.** Flying into new land, the game alone takes 10 to 12 processors in the scripted flights. That evening it never took 5 after loading.
+- Ten-second averages show the load, not the hitches.
+
 ## What is not the cause
 
 - **Garbage collection:** the longest pause was 44 ms.
@@ -83,4 +99,4 @@ Teleporting there gave 0 and 1. The frames of several seconds from midday, when 
 - New land with and without C2ME, Unium and Immersive Portals; world generation by mod.
 - Standing still, a big Create base, a dense forest, many creatures, gases, the inventory with EMI.
 - Memory by mod, the heap the pack needs, start-up.
-- How busy the computer is while the author plays: the first count runs on the evening of 2026-12-23.
+- How busy the computer is while the author flies into new land.
