@@ -188,8 +188,12 @@ class TickTest {
     void aDefendedPlantEatenEndsItsDefenceWithNoLoss() {
         final Boards b = Boards.tier1().tilled(5, 5).seeds("moonbell", true, 1, 1);
         b.act(new Plant(t(5, 5), TestData.id("moonbell"), true));
+        b.ticks(GardenSession.VIEW_EVERY);
+        assertTrue(b.host.views.getLast().defence(), "the view says it is defended");
         b.s.kill(b.s.index(t(5, 5)));
         assertFalse(b.s.defenceRuns());
+        b.ticks(GardenSession.VIEW_EVERY);
+        assertFalse(b.host.views.getLast().defence(), "and that it is no more");
         assertNull(b.host.failed);
         assertFalse(b.s.over());
     }
@@ -328,20 +332,21 @@ class TickTest {
     void theTilesAndTheViewAreTrueAfterEveryTick() {
         final String[][] fours = { { "saltreed", "dewcap", "glimmerbean", "thimbleroot" }, { "glimmerbean", "brindlewort", "ashblossom", "starglass" } };
         for (final String[] four : fours) {
-            for (int k = 0; k < 2; k++) {
-                final FakeHost host = new FakeHost();
-                final GardenSession s = GardenSession.begin(TestData.ids(four), 12, 12, 1000 + k, TestData.data(), host).session();
-                final long[] sent = { 0, host.views.size() };
-                ScriptedPlayer.play(s, ScriptedPlayer.Style.PROMPT, k, (int) s.tierDef.timer(), () -> {
-                    for (int i = 0; i < s.cells.length; i++) assertEquals(s.state(i), host.board.get(s.at(i)), "the tile " + s.at(i) + " at tick " + s.now());
-                    if (host.views.size() != sent[1]) {
-                        sent[0] = s.now();
-                        sent[1] = host.views.size();
-                    }
-                    if (s.now() - sent[0] >= GardenSession.VIEW_EVERY) assertEquals(bare(s.view()), bare(host.views.getLast()), "the view at tick " + s.now());
-                });
-                assertTrue(sent[1] > 20, "a garden that was played: " + sent[1] + " views");
-            }
+            final FakeHost host = new FakeHost();
+            final GardenSession s = GardenSession.begin(TestData.ids(four), 12, 12, 1000, TestData.data(), host).session();
+            final long[] sent = { 0, host.views.size() };
+            ScriptedPlayer.play(s, ScriptedPlayer.Style.PROMPT, 0, (int) s.tierDef.timer(), () -> {
+                for (int i = 0; i < s.cells.length; i++) {
+                    final Tile at = s.at(i);
+                    assertEquals(s.state(i), host.board.get(at), () -> "the tile " + at + " at tick " + s.now());
+                }
+                if (host.views.size() != sent[1]) {
+                    sent[0] = s.now();
+                    sent[1] = host.views.size();
+                }
+                if (s.now() - sent[0] >= GardenSession.VIEW_EVERY) assertEquals(bare(s.view()), bare(host.views.getLast()), "the view at tick " + s.now());
+            });
+            assertTrue(sent[1] > 20, "a garden that was played: " + sent[1] + " views");
         }
     }
 

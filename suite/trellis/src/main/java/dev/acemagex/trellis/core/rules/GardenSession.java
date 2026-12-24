@@ -1057,9 +1057,9 @@ public final class GardenSession {
         for (int k = 0; k < charges.length; k++) {
             final Charge c = charges[k];
             final GardenView.Charges x = v.charges().get(k);
-            final int regular = c.regular(tick);
+            c.regular(tick); // what has come back is due no more
             if (tellWaits && !c.due.isEmpty()) return false;
-            if (x.available() != regular + c.spares || x.cap() != c.cap || x.spares() != c.spares || x.returning().size() != c.due.size()) return false;
+            if (x.cap() != c.cap || x.spares() != c.spares || x.returning().size() != c.due.size()) return false;
         }
         if (v.mana() != shownMana() || v.trowelUses() != trowelUses || v.bestRound() != bestRound || v.over() != over || v.hand().size() != hand.size()) return false;
         int at = 0;

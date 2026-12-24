@@ -67,7 +67,7 @@
     },
     {
       "name": "garden-ground-gone",
-      "says": "what grew in a garden falls once its ground is dug away, and never while a garden holds it",
+      "says": "what grew in a garden falls once its ground is dug away, never while a garden holds it, and at the latest as that garden ends",
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileBlocks.java"
     },
     {

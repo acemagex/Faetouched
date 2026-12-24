@@ -1,6 +1,6 @@
 // Trellis's own load checks in the browser, message for message, from
 // suite/trellis/src/main/java/dev/acemagex/trellis/core/data/TrellisReaders.java: what the mod refuses, what it warns
-// of, and the data its rules then run on (rules.ts). The numbers' limits are those of Trellis 0.5.1.
+// of, and the data its rules then run on (rules.ts). The numbers' limits are those of Trellis 0.5.2.
 //
 // Kept honest the same way as rules.ts: suite/trellis/src/test/resources/preview/readers.json holds what the mod said
 // of a list of files, good and bad, and `node tools/test-editors.js` compares.

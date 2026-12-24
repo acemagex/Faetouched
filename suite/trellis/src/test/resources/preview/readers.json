@@ -460,6 +460,7 @@
     },
     {
       "name": "tiers: numbers for a mix that is not there, a list in a list; a format that is no number",
+      "since": "0.5.2",
       "drop": ["tier/tier5.weeds","tier/tier6.pests","tier/tier7.pests"],
       "change": {
         "tier/tier3": {"introduces":[["trowel"]]},

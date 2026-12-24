@@ -105,7 +105,7 @@ All files merge into one table. Refused at load (logged, the pair dropped): a pa
 }
 ```
 
-`introduces` lists what this tier adds: `obstacles`, `small_rocks`, `rings`, `medium_rocks`, `short_grass`, `trowel`, `spares`, `tall_grass`, `large_rocks`. A tier keeps every mechanic of the tiers below it. Pests and weeds are not mechanics: a tier has them when its mixes are not empty, each type with its weight, a whole number from 1 to 1,000,000. `defence_multiplier` is 1 to 100. Warned at load: a tier missing below the highest, and a tier whose round no four species of its tier or lower can reach through the pair table.
+`introduces` lists what this tier adds: `obstacles`, `small_rocks`, `rings`, `medium_rocks`, `short_grass`, `trowel`, `spares`, `tall_grass`, `large_rocks`. A tier keeps every mechanic of the tiers below it. Pests and weeds are not mechanics: a tier has them when its mixes are not empty, each type with its weight, a whole number from 1 to 1,000,000. `defence_multiplier` is 1 to 100. `weed_interval`, `pest_interval` and `pest_cap` may be left out where their mix is empty; written, they are checked all the same. Warned at load: a tier missing below the highest, and a tier whose round no four species of its tier or lower can reach through the pair table.
 
 ## The settings: `trellis/settings/<path>.json`
 

@@ -72,7 +72,7 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
 | **0.5.1** | Fixes from a bug hunt: every species a win grows is unlocked, data limits, shown mana pays | **Built** |
-| **0.5.2** | the bug hunt's suspects mended, and a quiet garden that costs nothing | **Built** |
+| **0.5.2** | the bug hunt's suspects mended, and no view or tile state made anew each tick for a quiet garden | **Built** |
 | **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 

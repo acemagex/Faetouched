@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -152,6 +151,7 @@ public abstract class PestEntity extends PathfinderMob {
         return false;
     }
 
+    /** Nothing shoves it, and no boat or cart takes it up: they ask this first. */
     @Override
     public boolean isPushable() {
         return false;
@@ -160,12 +160,6 @@ public abstract class PestEntity extends PathfinderMob {
     /** A garden's pest stays in it: no lead holds it. */
     @Override
     public boolean canBeLeashed() {
-        return false;
-    }
-
-    /** Nor does a boat or a cart take it up as it walks into one. */
-    @Override
-    protected boolean canRide(final Entity vehicle) {
         return false;
     }
 

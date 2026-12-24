@@ -106,7 +106,7 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
     /**
      * The plot afterwards (C19, G7), read from the blocks alone, so it works for a garden whose session cannot be read:
      * every held tile turned ordinary, the edge's mark gone, a plant neither dry nor pollinating nor defended any more,
-     * and any weed still there removed.
+     * and any weed still there removed, with every plant whose ground was taken while the garden held it.
      */
     public void ordinary(final Setter setter) {
         for (int z = 0; z < depth; z++) {
@@ -115,7 +115,7 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
                     final BlockPos p = origin.offset(x, y, z);
                     final BlockState s = level.getBlockState(p);
                     if (!TrellisRegistry.isTile(s.getBlock()) || !s.getValue(TileBlocks.HELD)) continue;
-                    if (s.getBlock() instanceof TileBlocks.Weed) {
+                    if (s.getBlock() instanceof TileBlocks.Weed || s.getBlock() instanceof TileBlocks.Growing && !level.getBlockState(p.below()).is(GardeningTool.PLOT_GROUND)) {
                         setter.set(p, Blocks.AIR.defaultBlockState());
                         continue;
                     }
