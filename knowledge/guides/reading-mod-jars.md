@@ -1,12 +1,15 @@
 ---
 title: Reading Mod Jars & Sources
-summary: Inspecting installed mod jars, nested archives, bytecode, mixin annotations, vanilla libraries, and reference/source/ clones with tools/jar.js.
+summary: Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/jar.js
   - tools/test-jar.js
+  - tools/hot-paths.js
+  - tools/class-code.js
+  - tools/test-hot-paths.js
 relates_to:
   - knowledge/guides/refresh-reference.md
   - knowledge/lessons/shells-and-git.md
@@ -50,6 +53,21 @@ Every search prints a coverage footer (e.g., `0 hits in 303802 entries of 267 ja
   node tools/jar.js class <scratch>/inner.jar <a.b.C>
   ```
 - **Vanilla & NeoForge classes:** `neoforge-21.1.265-client.jar` holds only NeoForge-patched classes. Read unpatched Mojang-named vanilla classes from Prism's `libraries/net/minecraft/client/1.21.1-*/client-*-srg.jar` and vanilla data/tags from `libraries/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`. (When calling `javap.exe` from Git Bash with `-cp`, convert every Windows path with `cygpath -w`.)
+
+## Work Done Every Tick or Frame
+
+`tools/hot-paths.js` goes through every enabled jar (nested ones too) and lists what the game calls each tick, each frame or for each chunk, with the costs reached from there: event listeners, mixins, tickers, overrides, a data pack's timed functions, and the threads a mod starts.
+
+```bash
+node tools/hot-paths.js                      # One line per mod, highest score first (about half a minute)
+node tools/hot-paths.js --mod <text>         # Every entry point of the matching mods, with the way to each cost
+node tools/hot-paths.js --threads            # Threads, pools and timers
+```
+
+- **A score is a place to read, not a measurement.** The tool cannot see settings, early returns or how often code really runs: read the code before calling a mod slow, and record before changing it.
+- **A mod that is not flagged is not proven cheap.** Calls into other mods and reflection are not followed.
+- **Jars left closed:** a jar whose licence or notice forbids reading its code is not opened. Leave it closed by hand as well (`jar.js` does not check); a recording can still show its cost.
+- The pack's audit: [2026-12-24](../../reference/research/2026-12-24-tick-and-frame-audit.md).
 
 ## Sources
 

@@ -4,7 +4,7 @@ summary: "Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shar
 kind: reference
 status: active
 load: always
-updated: 2026-12-20
+updated: 2026-12-24
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/guides/git-and-prs.md
@@ -17,6 +17,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 ## Shells
 
 - PowerShell: in double quotes write `$($nl)` before a letter, never `$nlThe` (read as one undefined variable, so the text is dropped). Names are case-insensitive (`$r` overwrites `$R`). In an array literal the comma binds tighter than `+`: `@(("a" + $x), ("b" + $y))`. (2026-10-20, 2026-11-18)
+- Windows PowerShell 5.1: a property that no object in a list has still counts as true (`if ($page.message)` on two or more objects gives a list of nulls; on one object it is false). A loop over GitHub pages took its first page for an error message and ended with 0 issues. Test one object: `$page[0].PSObject.Properties['message']`. (2026-12-24)
 - Windows PowerShell 5.1 mangles escaped double quotes passed to a native program: a B-099 reviewer's `git grep -E "\"(factors|terms)\""` ran `factors` as a command and git exited 128. Run such searches in Bash, or quote with single quotes and no inner double quotes. (2026-12-02)
 - Do multi-line edits with the Edit tool; in scripts keep replacements to one line or build newlines with `[char]10`. A backtick-n escape got lost through the tools twice, and the scripts still reported success; on 2026-11-20 the Edit tool itself turned a backslash-u0041 into "A", and on 2026-11-25 (and the Write tool on 2026-12-09 and 2026-12-13) a backslash-uFEFF in a JS regex into a raw byte-order mark (build it with `String.fromCharCode(0xFEFF)`). After a scripted bulk edit, sweep for undefined footnotes and missing headings. (2026-10-10, 2026-11-20, 2026-11-25, 2026-12-02)
 - An Edit whose new text ended in a space lost that space (B-158: `TEST_WORLD_MODULES['S'] = {` came out `={`; cause unknown, probably the tool trimming its argument): end both texts on a non-space character, and read the diff after the edit. Again in B-183: two `" to carve at " +` lost their space, and only a reviewer saw it. (2026-12-12, 2026-12-14)
@@ -47,5 +48,6 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 ## Git
 
 - `git add` on a file another session may edit (`log.md`, `now.md`, an index, a guide) also stages its uncommitted lines: prefer isolated task worktrees (`git-and-prs.md`), stage explicit paths, and inspect `git diff --cached` before committing ([Git, Branches & PRs](../guides/git-and-prs.md)). (2026-11-04, -20, -21, -28, 2026-12-12)
+- A `git commit -F <file>` sent in the same message as the Write of that file commits with the file's old text when the Write is refused (the scratchpad file held an earlier message, and the push ran too). Write first, under a new name, and commit in the next message. (2026-12-24)
 - `git worktree add -b <branch> <folder>` that fails on the folder ("already exists") has already made the branch, so the same command then fails on the branch: check the folder first, and take the exit code from git itself, not from a pipe's `tail`. (2026-12-23)
 - `git status` once listed a tracked file as deleted (`minecraft/config/jei/server/world/default/jei-server.ini`) with the warning "could not open directory", while the file was there and untouched; the next `git status` was clean. Cause unknown, probably another program holding the folder for a moment. Look at the file and ask again before restoring or committing anything. (2026-12-23)
