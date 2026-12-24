@@ -17,7 +17,7 @@ relates_to:
 
 # Cotter, the Create Compatibility Mod
 
-A proposal: `suite/cotter` is an empty shell, and nothing here is built. Cotter has two halves that need nothing of each other:
+A proposal. Of it, gas from open pipe ends is built ([how it works](../../../suite/cotter/docs/pipe-ends.md)). Cotter has two halves that need nothing of each other:
 
 - **Grades** (piece CC-3 of the suite's gameplan): a washed fleece, a heated mix or an assembled cloth keeps the [Qualia](../../technical/suite-bridges/suite-qualia.md) of what went in.
 - **Gas** (piece CC-1): gas leaves Create's open pipe ends, and its fans and nozzles move gas.
@@ -81,7 +81,7 @@ None of this patches Create.
 - Cotter registers one handler for the fluid tag `c:gaseous`, which is empty in this pack. The pack's script has a handler for its own gases, and only the newest one for a fluid answers, so the change that fills the tag also takes the script's out.
 - For a fluid that has no block, Create hands over 1 mB a tick at any pump speed: a layer (125 mB) in about 6 seconds. Fluids that have a block are left alone, since Create places that block as well.
 - Cotter adds these up for each outlet cell and grade, and offers whole layers to [Heddle's medium](../../../suite/heddle/docs/medium.md), which answers for whichever gas engine runs. Effluvia keeps the grade from its values branch (acemagex/Faetouched#304) on.
-- **Gas that finds no room waits**, and is saved with the world. The pipe can't be told to stop, so how much may wait is question 3, a number in data.
+- **Gas that finds no room waits**, and is saved with the world. The pipe can't be told to stop, so how much may wait is question 3, [a number in data](../../../suite/cotter/docs/pipe-ends.md#the-numbers).
 
 **Fans and nozzles** keep today's behaviour ([the rules](../gases/machines-and-gear.md#create-fans-nozzles--filters)): pace, reach, the held current, a nozzle's search, drawing in and pushing out.
 

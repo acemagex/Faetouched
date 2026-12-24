@@ -185,8 +185,13 @@ const SUITE_MODS = [
     notInstalled: 'being built: only a command fells a tree yet' },
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
-  // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Cotter (CC-1, 0.1.0: gas from open pipe ends): requires Heddle, and Create, which it stands beside. catnip is the library
+  // nested in Create's jar that Create's own signatures name. The client prefixes are Create's packages that hold nothing but
+  // client code. Held out of the game until the pack's gases are Effluvia's: its own script answers for them until then.
+  { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'],
+    requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
+      clientPrefixes: ['com/simibubi/create/foundation/render/', 'com/simibubi/create/foundation/ponder/', 'com/simibubi/create/infrastructure/ponder/', 'com/simibubi/create/compat/jei/', 'net/createmod/catnip/render/', 'net/createmod/catnip/gui/'] } },
+    notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):

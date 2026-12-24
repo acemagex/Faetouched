@@ -1,0 +1,86 @@
+{
+  "commands": "world.json",
+  "jvmProps": ["heddle.test=true"],
+  "faults": [
+    {
+      "name": "Create asks and is told nothing",
+      "key": "cotter/create-asks-cotter",
+      "row": "cotter-asked",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": "? this : null",
+      "to": "? null : null"
+    },
+    {
+      "name": "gas runs out and nobody counts it",
+      "key": "cotter/create-asks-cotter",
+      "row": "cotter-asked",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": "if (level instanceof ServerLevel server) PipeEnds.add(server, outlet(area), fluid);",
+      "to": ""
+    },
+    {
+      "name": "a fluid with a block counts as gas",
+      "key": "cotter/blocks-stay-creates",
+      "row": "cotter-solid",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": " && fluid.defaultFluidState().createLegacyBlock().isAir()",
+      "to": ""
+    },
+    {
+      "name": "the layer of the file is not looked at",
+      "key": "cotter_pipe_ends.layer",
+      "row": "cotter-layer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "final int layer = PipeRules.now().layer();",
+      "to": "final int layer = 1;"
+    },
+    {
+      "name": "any amount may wait",
+      "key": "cotter_pipe_ends.waits",
+      "row": "cotter-waits",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "rules.layer(), rules.most()",
+      "to": "rules.layer(), Integer.MAX_VALUE"
+    },
+    {
+      "name": "gas that found no room is not offered again",
+      "key": "cotter_pipe_ends.waits",
+      "row": "cotter-waits",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "if (after == 0) it.remove();",
+      "to": "it.remove();"
+    },
+    {
+      "name": "a gas forgets its data at the pipe end",
+      "key": "cotter/grades-stay-apart",
+      "row": "cotter-grades",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "return new Gas(stack.copyWithAmount(1));",
+      "to": "return new Gas(new FluidStack(stack.getFluid(), 1));"
+    },
+    {
+      "name": "the world is not told that gas came to wait",
+      "key": "cotter/saved-with-the-world",
+      "row": "cotter-saved",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "here.setDirty();",
+      "to": ""
+    },
+    {
+      "name": "every end is saved at the same place",
+      "key": "cotter/saved-with-the-world",
+      "row": "cotter-saved",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "end.putLong(\"at\", at.asLong());",
+      "to": "end.putLong(\"at\", 0L);"
+    },
+    {
+      "name": "Heddle's medium is asked and does nothing",
+      "key": "cotter/given-to-heddle",
+      "row": "cotter-heddle",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "IFluidHandler.FluidAction.EXECUTE).accepted()",
+      "to": "IFluidHandler.FluidAction.EXECUTE).accepted() * 0"
+    }
+  ]
+}

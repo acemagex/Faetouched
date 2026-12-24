@@ -22,7 +22,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Anneal](anneal/README.md) | `anneal` | `0.1.0` | Heddle, Stint (opt: Qualia) | [anneal/docs/](anneal/docs/index.md) | Smithing by colour: a hot piece that keeps its own heat, worked by hand at the forge hearth and the smith's anvil. One test blade |
 | [Pollard](pollard/README.md) | `pollard` | `0.1.0` | Heddle, Dynamic Trees | [pollard/docs/](pollard/docs/index.md) | Being built: a Dynamic Trees tree as a target, the lean of each tree, and an outcome that fells it one of four ways, breaking the branches it falls on. The felling by hand is not built. |
 | [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
-| [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
+| [Cotter](cotter/README.md) | `cotter` | `0.1.0` | Heddle, Create | [cotter/docs/](cotter/docs/index.md) | Being built: compatibility between the suite and Create. Gas from open pipe ends goes to Heddle's medium. Grades through Create's machines, fans and nozzles are not built. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 
