@@ -56,7 +56,7 @@ public final class Lifecycle {
         bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> running.forget(e.getEntity().getUUID()));
         bus.addListener(ServerStoppedEvent.class, e -> {
             running.forgetAll();
-            definitions.dropPrevious(); // one world's set is never the next world's fallback
+            definitions.serverStopped(); // one world's set is never the next world's fallback
         });
     }
 

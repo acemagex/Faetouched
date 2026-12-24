@@ -3,7 +3,7 @@ title: "Effluvia Engine"
 summary: "How gas moves and reacts: the queue, the order of one update, reactions and explosions, waking, settling, and the recorded runs the engine is held to."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/engine/**
   - suite/effluvia/src/test/java/dev/acemagex/effluvia/engine/**
@@ -51,7 +51,7 @@ A cell that does none of these leaves the queue and costs nothing until somethin
 - A changed block takes its gas first and gives it back if the world refuses the block. `Surroundings.canPut` is asked before either.
 - A firing gives one vibration: 10 for a changed block, 11 for gas made, 12 for gas used up, 13 for a fluid put in the cell. An explosion is heard by itself.
 
-**Explosions:** two a tick from reactions, all worlds together; the rest wait a tick. What a blast reaches goes through `GasLevel.exploded`, which wakes the gas around and spares each cell of a gas that explodes. Such a cell goes off at its own next update, so a cloud burns through as a chain. A blast ignores what the rule asks for: partner, conditions, fewest layers.
+**Explosions:** two a tick from reactions, all worlds together; the rest wait a tick. What a blast reaches goes through `GasLevel.exploded`, which wakes the gas around and spares each cell of a gas that explodes. Such a cell goes off at its own next update, so a cloud burns through as a chain. A blast ignores what the rule asks for: partner, conditions, fewest layers. A product that belongs at the partner then stays in the cell.
 
 ## Limits
 
@@ -74,6 +74,8 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - Gas written into the current of an idle fan does not wake the fan: there are no fans here yet.
 - What a blocked pipe end has saved up stops at the largest `int`.
 - A chunk that is still being made, or has such a chunk beside it, is blocked. The script waits for it ([Architecture](architecture.md)).
+- A blast sets off a rule whose product belongs at the partner too. In the script such a cell never goes off.
+- A cell that a rule empties and fills with the same gas again is counted once when the room at the partner is. The script counts what was free in it twice, and loses the gas that then finds no room.
 - Another mod can hear and cancel a vibration through NeoForge's `VanillaGameEvent`. The script goes past that event.
 - A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 
