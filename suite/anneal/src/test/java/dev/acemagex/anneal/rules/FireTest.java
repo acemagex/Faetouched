@@ -58,4 +58,12 @@ class FireTest {
         assertTrue(FIRE.ready(b, 100 + FIRE.stroke()));
         assertTrue(FIRE.ready(b, 50), "a clock set back never blocks the bellows");
     }
+
+    @Test
+    void aHearthFromAWorldFartherOnStandsAtItsOwnHeat() {
+        final Blaze b = FIRE.pulled(Blaze.NONE, 1_000_000);
+        assertEquals(b, b.on(1_000_000), "in its own world it goes on");
+        assertEquals(b, b.on(1_000_100), "and so it does after a while away");
+        assertEquals(0, FIRE.extra(b.on(5000), 5000), 1e-6, "nobody pulled the bellows in this one");
+    }
 }

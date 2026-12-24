@@ -32,7 +32,7 @@ public final class Shipped {
 
     public static Definitions<String> definitions() {
         final List<String> log = new ArrayList<>();
-        final Loaded<String, JsonElement> loaded = Definitions.read(files(), Codec.STRING, DataResult::success, json -> true, log::add);
+        final Loaded<String, JsonElement> loaded = Definitions.read(files(), Codec.STRING, item -> 64, DataResult::success, json -> true, log::add);
         if (!log.isEmpty()) throw new AssertionError("a shipped file was refused: " + log);
         return loaded.definitions();
     }

@@ -144,7 +144,7 @@ public final class AnnealItems {
 
     /** What is handed back of a piece: the piece, or the blank it was when nothing was done to it and it has no colour yet. */
     public static ItemStack lifted(final ItemStack stack, final Reading reading) {
-        if (!reading.now().untouched() || reading.metal().index(reading.now().degrees()) > 0) return with(stack, reading.now());
+        if (!reading.now().untouched() || !reading.metal().cold(reading.now().degrees())) return with(stack, reading.now());
         final ItemStack blank = new ItemStack(reading.work().blank());
         blank.applyComponents(stack.getComponentsPatch().forget(type -> type == PIECE_STATE.get()));
         return blank;
