@@ -262,7 +262,7 @@ const MUTANTS = [
   { name: "every intake of one face", file: COLLECTING, from: "                tank.add(s.gas);\n                return;\n", to: "                tank.add(s.gas);\n", expect: 'GearTest' },
   { name: "an intake at a tenth of its pace", file: COLLECTING, from: "(double) EVERY / i.every()", to: "1.0 / i.every()", expect: 'GearTest' },
   { name: "an intake of a gas that is not run", file: COLLECTING, from: "            if (d.gasIndex(i.gas()) < 0) {\n                continue;\n            }\n", to: "", expect: 'GearTest' },
-  { name: "dear conditions first", file: COLLECTING, from: ".sorted(Comparator.comparingInt(c -> c.cost))", to: "", expect: 'GearTest' },
+  { name: "an intake's dear conditions first", file: COLLECTING, from: ".sorted(Comparator.comparingInt(c -> c.cost))", to: "", expect: 'GearTest' },
   { name: "a reading that counts thin gas", file: READING, from: "hit.layers >= ask.minLayers", to: "hit.layers > 0", expect: 'GearTest' },
   { name: "a reading of one face too few", file: READING, from: "hits.size() < ask.minFaces", to: "hits.size() < ask.minFaces - 1", expect: 'GearTest' },
   { name: "a reading short of gas, met", file: READING, from: " || layers < ask.spend", to: "", expect: 'GearTest' },
@@ -300,6 +300,8 @@ function main() {
   const only = opt('--only') && opt('--only').split(',');
   const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
   if (!chosen.length) throw new Error('no mutant has that in its name');
+  const twice = MUTANTS.find((m, i) => MUTANTS.findIndex((o) => o.name === m.name) !== i);
+  if (twice) throw new Error(`two mutants are called "${twice.name}"`);
   const java = findJdk(opt('--java') || undefined).home;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'effluvia-mutants-'));
   const suite = path.join(tmp, 'suite');
