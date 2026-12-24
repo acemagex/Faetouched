@@ -8,7 +8,7 @@ import { ALL_KINDS, EDITED_KINDS, full, textsOf, type Kind } from './data.ts'
 import type { Example } from './examples.ts'
 import type { FromNote } from './notes.ts'
 import type { Reading } from './rules.ts'
-import { changedTexts, isChanged, langOf, parsedOnce, type DiskFile, type DiskState, type Draft } from './state.ts'
+import { changedTexts, isChanged, isThere, langOf, parsedOnce, type DiskFile, type DiskState, type Draft } from './state.ts'
 
 export interface Work {
   drafts: readonly Draft[]
@@ -117,11 +117,11 @@ export function touched(state: DiskState, was: Work, now: Work): string | undefi
   return changed ? changed.uid : JSON.stringify(was.staff) !== JSON.stringify(now.staff) ? 'staff' : undefined
 }
 
-/** The drafts whose file is no longer as it was when they were begun. */
+/** The drafts whose file is no longer as it was when they were begun, and says something else than they do. */
 export const staleDrafts = (state: DiskState, work: Work): Draft[] =>
   work.drafts.filter((d) => {
     const file = diskFile(state, d.kind, d.id)
-    return (file && !file.own ? file.text : null) !== d.base
+    return (file && !file.own ? file.text : null) !== d.base && !isThere(state, d)
   })
 /** Keeps the draft and takes the file's present text as what it is compared with. */
 export const rebased = (state: DiskState, work: Work, uid: string): Work => {
