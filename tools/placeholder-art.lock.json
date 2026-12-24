@@ -106,5 +106,13 @@
   "minecraft/kubejs/assets/faetouched/textures/item/cantrip_r3.png": "1dc8835169cd3a5120f3a1e9f9c960bc9f626c38",
   "minecraft/kubejs/assets/faetouched/textures/item/cantrip_r4.png": "1dc8835169cd3a5120f3a1e9f9c960bc9f626c38",
   "minecraft/kubejs/assets/faetouched/textures/cantrip/spell/s7.png": "83f362594c96b49095132c7ecfcaf7c15e0dbf76",
-  "minecraft/kubejs/assets/faetouched/textures/cantrip/spell/s8.png": "67040e184e8ed75a134ede2f66837fc8d4206526"
+  "minecraft/kubejs/assets/faetouched/textures/cantrip/spell/s8.png": "67040e184e8ed75a134ede2f66837fc8d4206526",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_pickaxe_dull.png": "a71a64631ecbe4a8c3c9d34cb8e9e0af19f4bc50",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_axe_dull.png": "e9b192bc6b4143f54fe5afe9931fc3ec09e920f5",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_sword_dull.png": "2a2ed564fca3956ebeed71e1cd702ad3ff450d66",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_seam.png": "4a4cce9170f5ca979202f224c267bce085cd5653",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_pickaxe_head.png": "56ea61fa360a513642106118b037c0b015aa15fe",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_axe_head.png": "49929bb76dd2367a09ee98cbe6d4024e293f34f3",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_whetstone.png": "50ec73be626e8e1d8444427d939944c78e3deea8",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_rag.png": "c355652de4fec7ba3e1f269d2b5db76200f87f9f"
 }

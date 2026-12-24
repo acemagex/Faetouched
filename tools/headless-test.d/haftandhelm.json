@@ -1,0 +1,22 @@
+{
+  "ignoreIds": {
+    "faetouched:edge": "a part file of Haft and Helm (kubejs/data/faetouched/haftandhelm/part/edge.json), named by its tool and mend files. No registry holds one; prototypes/haft/commands.json checks that the files load",
+    "faetouched:pickaxe_head": "as faetouched:edge",
+    "faetouched:axe_head": "as faetouched:edge",
+    "faetouched:haft": "as faetouched:edge",
+    "faetouched:hilt": "as faetouched:edge",
+    "faetouched:finish": "as faetouched:edge"
+  },
+  "modNames": {
+    "haftandhelm": {
+      "why": "the conditions Haft and Helm adds to Heddle's rules, as its cause files name them (suite/haftandhelm/docs/data-files.md). No registry holds them",
+      "folders": [
+        "cause"
+      ],
+      "names": [
+        "right_tool",
+        "part_state"
+      ]
+    }
+  }
+}

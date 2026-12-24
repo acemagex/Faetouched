@@ -17,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -60,7 +59,7 @@ final class Sending {
         final List<SendOrder.Spot<To>> spots = new ArrayList<>();
         Optional<Component> why = Optional.empty();
         double nearest = Double.MAX_VALUE;
-        for (final Surface to : service.all(p.serverLevel())) {
+        for (final Surface to : service.all(p)) {
             if (to == from || !near(from.id().pos(), to.id().pos()) || !SurfaceService.loaded(to)) continue;
             final Places here = places(p, to, thing);
             final double far = from.origin().distanceToSqr(to.origin());
@@ -110,7 +109,7 @@ final class Sending {
     void send(final ServerPlayer p, final SurfaceMessages.Send m) {
         final Surface s = service.within(p, m.id(), m.part());
         if (s == null || !s.parts().part(m.part()).arrow()) return;
-        final Surface to = service.find(p.serverLevel(), m.to());
+        final Surface to = service.find(p, m.to());
         // First everything is asked. Nothing below this line and above "from here on" changes anything.
         if (service.refused(s, new Use(p, m.id(), m.part(), Use.Phase.PRESS))) return;
         final Optional<Offer> offer = offer(p, s, m.part());
@@ -164,7 +163,8 @@ final class Sending {
             changed(p);
             return;
         }
-        PacketDistributor.sendToPlayersTrackingChunk(p.serverLevel(), new ChunkPos(m.to().pos()), new SurfaceMessages.Flew(start, m.to(), m.toPart(), p.serverLevel().getGameTime()));
+        // From a surface of their own, only they see it fly: where that surface stands is nobody else's business.
+        (s.isPrivate() ? s : to).tell(new SurfaceMessages.Flew(p.serverLevel().dimension(), start, m.to(), m.toPart(), p.serverLevel().getGameTime()));
     }
 
     private static void changed(final ServerPlayer p) {
