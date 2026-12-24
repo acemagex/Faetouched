@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 335,
-  "total_kb": 2149.5,
+  "total_kb": 2149.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -7159,9 +7159,9 @@
       "summary": "Built-in shapes (levels, percentage, number, labels with strength groups) and registering custom shapes via RegisterShapesEvent.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6261,
-      "kb": 6.1,
+      "updated": "2026-12-24",
+      "bytes": 6384,
+      "kb": 6.2,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/shape/**"
