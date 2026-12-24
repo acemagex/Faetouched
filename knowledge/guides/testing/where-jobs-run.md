@@ -8,6 +8,7 @@ covers:
   - tools/jobs.js
   - tools/jobs.json
   - tools/github-twin.js
+  - tools/suite-server.js
   - .github/workflows/twin.yml
 relates_to:
   - knowledge/guides/testing/headless-server.md
@@ -25,7 +26,11 @@ relates_to:
 | `jobs.js here <job>` | The job alone, on whatever machine this is. GitHub and a cloud session call this. |
 | `jobs.js brief <job>` | The text to start a cloud session with. |
 
-Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants`; on this PC only `cantrip-`, `knack-`, `stint-` and `trellis-mutants`, and `suite-server`.
+**While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
+
+Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants` and `suite-server` (every suite mod on bare servers); on this PC only `cantrip-`, `knack-`, `stint-` and `trellis-mutants`.
+
+- **Leave a tree alone while a run waits for it:** `suite.js` reads its rules and the source stamp when it starts, and builds what is there at its turn. `main` was merged into a waiting tree: after 79 minutes 29 false problems, and jars stamped as the tree before the merge (2026-12-24).
 
 ## What Each Place Can Do
 
@@ -39,7 +44,7 @@ Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants`; on thi
 | When full or failing | The job waits | It is left out, or asked once more at the end; this PC goes on | Nothing depends on it |
 
 - **Minecraft's own files** never go into a log, an artifact, a cache or the repository: anyone can read those.
-- **A server on GitHub** needs Minecraft's licence accepted there. That waits for the author's own word, so `suite-server` stays here.
+- **A server on GitHub** needs Minecraft's licence accepted there. The author said yes on 2026-12-24, for this repository's bare test servers on GitHub's machines and nothing else. One step of `twin.yml` does it, for `suite-server` only; no tool passes it on.
 - **Use a cloud session** for work that needs Claude, not for a plain job: GitHub does that for nothing.
 
 ## Whose Result Counts
@@ -58,4 +63,4 @@ Every log ends with one `JOB VERDICT ["name","verdict"]` line per test, planted 
 
 - **Limits:** at most 8 runs at once over all sessions, one per commit and job, none while a pull request's checks wait for a runner, 60 minutes each. A new start on the same branch cancels the older one. No schedule.
 - **A new job** needs an entry in `JOBS` (`tools/github-twin.js`) and, unless it says `notOnGithub`, its name in `.github/workflows/twin.yml`.
-- **Tests:** `node tools/test-jobs.js`, `node tools/test-github-twin.js`.
+- **Tests:** `node tools/test-jobs.js`, `node tools/test-github-twin.js`, `node tools/test-suite-server.js`.

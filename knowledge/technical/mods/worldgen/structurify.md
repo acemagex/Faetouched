@@ -3,7 +3,7 @@ title: Structurify
 summary: "Configures structure generation without datapacks, covering spacing, overlap, flat terrain, size and biomes."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/structurify.json
   - minecraft/config/structurify/**
@@ -26,6 +26,23 @@ It turns off the pack's unwanted structures and, once enabled per structure, gat
 - **How the checks work:** they hook vanilla `Structure.generate` (`StructureMixin` calling `StructureChecker.checkStructure`), so they reach every structure type, the pack's own YUNG's API structures included, in the order overlap, biome, flatness. They sample 5 points (corners and centre) from each piece wider than 2 blocks, on `OCEAN_FLOOR_WG`, with biomes read at one Y; the distance check measures from world centre 0,0, not spawn. **An exception inside a check counts as a pass**, so a misconfigured check fails silently.
 - **The keys that matter for the pack's structures:** `enable_flatness_check`, `flatness_check_mode` (`auto`: clamp(round(√area × 0.35), 3, 32); or manual with `flatness_check_max_height_difference`, default 21), `flatness_check_allow_non_solid_blocks` (false: about 1 water column in 10 samples fails it), `enable_biome_check` with `biome_check_mode` `strict` (every sample in the structure's biomes; the better river guard for big structures) or `blacklist` (rivers and oceans by default), `overlap_padding` (2 chunks per structure), and per structure set `spacing`, `separation`, `salt`, `frequency` and `placement_attempts` (1-9 retries in the same region; it warns on duplicate salts).
 - **Debugging:** `/structurify debug enable` with `debug_mode flatness|biome|overlap` draws each sample's result in the world.
+
+## Turn off another structure
+
+Which structures stay is the author's decision ([0016](../../../decisions/0016-structure-keep-list.md)). Use the first way that fits:
+
+| What it is | What to edit |
+|---|---|
+| A BetterEnd or BetterNether structure with a key of its own | Set the key to `false` in `minecraft/config/betterend/structures_toggle.json` or `minecraft/config/betternether/structures_toggle.json` |
+| Wild Waystones, Artifacts campsites (off already) | `chunksBetweenWildWaystones = 0` in `waystones-common.toml`, `campsiteCount = 0` in `artifacts/general.toml` (both in `minecraft/config/`) |
+| Any other structure, or a whole structure set | An entry in the `structures` or `structure_sets` list of `minecraft/config/structurify.json`, as below |
+| A placed feature (a well, a dungeon, an urn), which is no structure | Its ID in the `features` of a `minecraft/kubejs/data/faetouched/neoforge/biome_modifier/remove_structure_features_*.json` file |
+
+```json
+{ "name": "minecraft:igloo", "is_disabled": true }
+```
+
+Only new chunks change. What is off now: the entries with `is_disabled` in `structurify.json`, the keys that are `false` in the two toggle files, the features in the biome modifiers, the two settings above, the emptied `strongholds` set, and Terralith's structures through its No Structures add-on.
 
 ## Dependencies
 
@@ -55,7 +72,7 @@ It turns off the pack's unwanted structures and, once enabled per structure, gat
 
 ## Open questions
 
-- Which structures are disabled, and why, is in [0016 Structure keep list](../../../decisions/0016-structure-keep-list.md). Which checks to turn on for the keepers waits for B-047. The author checked a new world on 2026-11-28 and reported it working.
+- Which structures stay, and why the rest are off, is in [0016 Structure keep list](../../../decisions/0016-structure-keep-list.md). Which checks to turn on for the keepers waits for B-047. The author checked a new world on 2026-11-28 and reported it working.
 - Whether the checks also run for `/place structure` is unconfirmed (the source hooks every structure, which suggests they do: a `/place` that fails for no visible reason may be a check).
 
 ## Sources

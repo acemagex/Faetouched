@@ -53,6 +53,14 @@ In dev mode, the header's data-age indicator turns brass whenever the game has e
 | Commands | `/commands` | `visualizer/commands.json` (single source shared with root `COMMANDS.md`) |
 | Board | `/board` | Maintainer-only local `.board/` viewer (`tools/board-page.js` at `/__board`; see [Job Board](../maintainer/job-board.md)) |
 
+## Saving in the Magic Editor
+
+**How this works** in the tab is its help. It reads the repository's files itself, so it needs no `run data`, and it writes into the checkout whose dev server is running.
+
+- **Before a save** it checks Cantrip's schemas and loader rules and shows every line that changes. A save writes all its files or none.
+- **Last saves** takes a whole save back, as long as nothing has changed those files since ([how](../../visualizer/src/components/editor/README.md#saving)).
+- **In a running game** `/reload` reads the data again. Names need a restart: F3+T hangs this pack with a world open ([Dev Loop](testing/dev-loop-and-author-checks.md)).
+
 ## Maintenance Rules
 
 - **Commands sync:** Edit `visualizer/commands.json` and run `node tools/commands.js` to regenerate `COMMANDS.md`. `node tools/verify.js` fails if `COMMANDS.md`, `commands.json`, or server command registrations drift.

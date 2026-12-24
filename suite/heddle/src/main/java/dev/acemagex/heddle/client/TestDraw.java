@@ -18,6 +18,7 @@ import dev.acemagex.heddle.api.client.ClientHover;
 import dev.acemagex.heddle.api.client.ClientPick;
 import dev.acemagex.heddle.api.client.SceneHandle;
 import dev.acemagex.heddle.api.client.SceneListener;
+import dev.acemagex.heddle.api.client.TextSize;
 import dev.acemagex.heddle.scene.ScenePayloads;
 import dev.acemagex.heddle.scene.TestSceneCommand;
 import dev.acemagex.heddle.scene.TestScenes;
@@ -95,6 +96,8 @@ final class TestDraw {
                 }))
                 // 0.19.0 (B-219): darkening beside a plain tint
                 .then(Commands.literal("dark").executes(this::dark))
+                // 0.25.0: words on the face, on nothing and in the air
+                .then(Commands.literal("text").executes(this::text))
                 // 0.17.1 (B-200): the HUD row's test bar, off until asked for (testing.md, section 4)
                 .then(Commands.literal("hud")
                         .executes(c -> ok(c, "HUD test bar: " + (TestHudPieces.barShown ? "on" : "off") + "."))
@@ -225,6 +228,32 @@ final class TestDraw {
                 TestScenes.heading(mc.player.getLookAngle(), b.getDirection())));
         return ok(c, "Side by side: a crack, a plain brown tint, darkened by 25%, 45% and 65%, darkened toward the brown, a pale line darkened in its middle over a plain crack; a gold line across them all."
                 + " Run it on another block too and both stay; /heddle test draw clear takes them away.");
+    }
+
+    /**
+     * 0.25.0: {@code /heddle test draw text}: {@link TestScenes#text} at the face looked at, and under its label and to the right
+     * of it two more, placed by {@code Scenes.size}: their sheets should meet with a thin gap between them.
+     */
+    private int text(final CommandContext<CommandSourceStack> c) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (!(mc.hitResult instanceof BlockHitResult b) || b.getType() != HitResult.Type.BLOCK || mc.level == null || mc.player == null) {
+            return fail(c, "Look at a block face first.");
+        }
+        final Anchor.Face at = AnchorFrames.faceAnchor(b.getBlockPos(), b.getDirection(), b.getLocation());
+        final Vec3 air = at.world().add(Vec3.atLowerCornerOf(b.getDirection().getNormal()).scale(0.9)).add(0, 0.4, 0);
+        final Vec3 way = mc.player.getEyePosition().subtract(air);
+        final float yaw = (float) Math.toDegrees(Math.atan2(way.x, way.z));
+        final Drawing.Text label = TestScenes.label("label", mc.level.dimension(), air, yaw, Component.literal("A label too long for one row"));
+        final TextSize size = scenes.size(label);
+        final Scene scene = TestScenes.text(TestScenes.atBlock(mc.level.dimension(), b.getBlockPos()), TestScenes.surface(mc.level), at, label);
+        final List<Drawing> all = new ArrayList<>(scene.drawings());
+        all.add(TestScenes.label("under", mc.level.dimension(), air.subtract(0, size.height() + 0.01, 0), yaw, Component.literal("Right under it")));
+        final Drawing.Text beside = TestScenes.label("beside", mc.level.dimension(), air, yaw, Component.literal("4 mana")).withCentred(false);
+        final double right = size.right() + 0.01 - scenes.size(beside).left();
+        all.add(beside.withPose(beside.pose().withOffset(TestScenes.turned(beside, new Vec3(right, 0, 0)))));
+        scenes.put(LOCAL, scene.withDrawings(all));
+        return ok(c, String.format(Locale.ROOT, "A page on the face over a gold line, two see-through lines above it, and in the air a label of %d rows (%.2f by %.2f blocks), one right under it, one right beside it and one behind it."
+                + " /heddle test draw clear takes them away.", size.rows(), size.width(), size.height()));
     }
 
     /** {@code clicks}: whether the prop takes clicks, so the answer says so ({@code faces over} takes them away). */
