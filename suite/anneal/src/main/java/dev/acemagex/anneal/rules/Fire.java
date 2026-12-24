@@ -31,7 +31,7 @@ public record Fire(double steady, double soak, double pull, double most, double 
     }
 
     public Blaze pulled(final Blaze blaze, final long now) {
-        return new Blaze(Math.min(most, extra(blaze, now) + pull), now);
+        return new Blaze(Math.min(most, extra(blaze, now) + pull / 2), now + 1);
     }
 
     /**
