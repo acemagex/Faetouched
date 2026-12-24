@@ -76,6 +76,7 @@ class ReadingTest {
         assertEquals(List.of("anneal.forging.best", 72, 72), word(blade(50, 0)), "0.725 is stored as 72");
         assertEquals(List.of("anneal.forging.best", 33, 60), word(blade(0, 3)));
         assertEquals(29, Reading.percent(0.29), "which times 100 is a little less than 29");
+        assertEquals(28, Reading.percent(0.289999999995), "which is less than 29, and Qualia stores 28");
         final Reading iron = blade(0, 1);
         final Metal m = iron.metal();
         final Metal steel = new Metal(m.air(), m.slow(), m.blend(), m.bands(), m.temper(), Metal.Best.ANY);

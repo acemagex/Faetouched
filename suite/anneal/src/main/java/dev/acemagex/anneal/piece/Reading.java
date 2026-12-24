@@ -63,9 +63,11 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
         return best < 100 ? Component.translatable("anneal.forging.best", percent(forging()), best) : Component.translatable("anneal.forging", percent(forging()));
     }
 
-    /** A share in whole percent, rounded down as Qualia does it, so that what a smith reads is what the blade carries. */
+    /** A share in whole percent, rounded down with Qualia's own tolerance (its {@code Landing.floor}), so that what a smith reads is what the blade carries. */
     public static int percent(final double share) {
-        return (int) Math.floor(share * 100 + 1e-9);
+        final double value = share * 100;
+        final double whole = Math.rint(value);
+        return (int) (Math.abs(value - whole) <= 4 * Math.ulp(value) ? whole : Math.floor(value));
     }
 
     /** Burnt so far that the player is told how close the end is. */

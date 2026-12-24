@@ -218,7 +218,7 @@ const MUTANTS = [
   { name: 'on poor iron no fault of the smith shows', file: JAVA + 'piece/Reading.java',
     from: 'work.shaping().score(now) * metal.best().at(purity)', to: 'Math.min(work.shaping().score(now), metal.best().at(purity))', expect: 'ReadingTest' },
   { name: 'a smith reads one percent more than the blade carries', file: JAVA + 'piece/Reading.java',
-    from: '(int) Math.floor(share * 100 + 1e-9)', to: '(int) Math.round(share * 100)', expect: 'ReadingTest' },
+    from: '? whole : Math.floor(value)', to: '? whole : whole', expect: 'ReadingTest' },
   { name: 'cleaner metal may be the worse', file: JAVA + 'data/MetalFile.java',
     from: 'b -> b.poor() <= b.pure()', to: 'b -> true', expect: 'DefinitionsTest' },
   { name: 'two charge files may name one ore', file: JAVA + 'data/Definitions.java',
