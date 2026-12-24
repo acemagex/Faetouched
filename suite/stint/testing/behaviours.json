@@ -331,6 +331,21 @@
       "file": "stint/src/main/java/dev/acemagex/stint/work/Placed.java"
     },
     {
+      "name": "acts-told",
+      "says": "every act a step takes is announced once, in order, before the step hears it, so a carving's log holds each of its chips",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "replay-same",
+      "says": "a recorded carving played by a stand-in at a piece turned another way takes the same cells in the same time, and has the same chips refused",
+      "file": "stint/src/main/java/dev/acemagex/stint/replay/Replay.java"
+    },
+    {
+      "name": "replay-refuses",
+      "says": "a recording is not played on a piece that starts otherwise, or is to be carved into something else, and begins nothing there",
+      "file": "stint/src/main/java/dev/acemagex/stint/replay/Recording.java"
+    },
+    {
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
