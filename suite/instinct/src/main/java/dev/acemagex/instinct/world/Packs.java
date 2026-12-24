@@ -252,6 +252,11 @@ final class Packs {
             return () -> its.end(id);
         }
 
+        /** Heard by its group's sound for this call; alone it is silent. */
+        void call(final String name) {
+            if (band != null) band.pack.call(id, name);
+        }
+
         String part() {
             final Pack.Part p = band == null ? null : band.pack.part(id);
             return p == null ? "none" : p.name();

@@ -272,6 +272,11 @@ public final class Pack {
         return out;
     }
 
+    /** A member is heard now, by the group's sound for this call. */
+    public void call(final UUID who, final String name) {
+        if (members.containsKey(who)) call(now, who, name);
+    }
+
     private void call(final int at, final UUID who, final String name) {
         final String sound = group.calls.get(name);
         if (sound != null) due.add(new Due(at, new Call(who, name, sound)));
@@ -496,7 +501,6 @@ public final class Pack {
                 if (p < 0) continue;
                 open.remove(m);
                 give(m, "feint", p, stand("feint", p));
-                call(now, m.id, "feint");
             }
         }
 

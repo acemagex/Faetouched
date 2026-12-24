@@ -296,6 +296,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     },
     {
+      "name": "play-calls",
+      "says": "a clip can give one of its group's calls as it begins",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-no-push",
+      "says": "a blow whose push is a written 0 moves nobody",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "pack-land",
       "says": "a place is where its kind can stand",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
