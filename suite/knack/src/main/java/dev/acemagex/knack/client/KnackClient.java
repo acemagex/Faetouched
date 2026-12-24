@@ -138,7 +138,7 @@ public final class KnackClient {
             LOG.error("Knack: definitions arrived with no connection to read them by: this client holds no knack");
             return;
         }
-        final KnackSet set = Definitions.readAll(DefinitionsValue.parsed(value.knacks()), DefinitionsValue.parsed(value.toolTypes()),
+        final KnackSet set = Definitions.readAll(DefinitionsValue.parsed(value.knacks()), DefinitionsValue.parsed(value.toolTypes()), java.util.Map.of(),
                 Knack.env(LogicalSide.CLIENT, registries), m -> LOG.warn("Knack (client copy): {}", m));
         Knack.definitions().set(LogicalSide.CLIENT, set);
         LOG.info("Knack: {} knack(s) and {} tool type(s) from the server", set.knacks().size(), set.toolTypes().size());
