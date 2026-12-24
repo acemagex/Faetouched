@@ -129,6 +129,86 @@
       "name": "a-station-keeps-what-lies-in-it",
       "says": "what lies in a workstation comes through a save and falls out when it is broken",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
+    },
+    {
+      "name": "rule-make-staff",
+      "says": "cantrip:make_staff gives a plain staff item its frame and its wood, and touches no other stack",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "a-finished-staff-is-not-made-over",
+      "says": "a staff with a frame or a wood keeps them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/StaffEdits.java"
+    },
+    {
+      "name": "a-staff-is-of-its-logs-wood",
+      "says": "with \"log\", a staff is of the wood whose file names that log, and of plain wood for any other",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "rule-carve-glyph",
+      "says": "cantrip:carve_glyph carves the face it is told, or the first that has no glyph",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "a-face-keeps-its-glyph",
+      "says": "a face that has a glyph is never carved again",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/StaffEdits.java"
+    },
+    {
+      "name": "rule-enchant-staff",
+      "says": "cantrip:enchant_staff puts an enchantment on a staff",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "an-enchantment-is-for-good",
+      "says": "a staff that has an enchantment takes no other",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/StaffEdits.java"
+    },
+    {
+      "name": "a-worked-staff-comes-back",
+      "says": "with \"from\", the staff that was used up comes back with its gems, charges, name and ID, changed or not",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "rule-cut-gem",
+      "says": "cantrip:cut_gem makes a raw gem its type's cut item, with all it had on it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "a-rule-cuts-only-known-cuts",
+      "says": "cantrip:cut_gem makes no cut its player does not know, unless its file says so",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "rule-learn-spell",
+      "says": "cantrip:learn_spell teaches the acting player a cut, once",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "rule-resistance",
+      "says": "cantrip:resistance is the number a resistance display is being run for",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
+      "name": "a-creature-is-shown-as-it-comes",
+      "says": "a creature that comes into a level has its resistances shown, one that is at 0 not",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java"
+    },
+    {
+      "name": "another-staff-is-shown",
+      "says": "a player whose staff changes a resistance has it shown again",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "a-reload-shows-again",
+      "says": "after a reload every creature in the level is shown again",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "what-is-seen-of-a-creature",
+      "says": "looking at a creature shows its Kind, what it resists now and its break meter",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/CreatureView.java"
     }
   ]
 }

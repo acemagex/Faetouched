@@ -47,6 +47,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    sh ./suite/gradlew -p suite build
    sh ./fixes/gradlew -p fixes build
    ```
+   On the author's PC use `node tools/suite.js check` and `node tools/fixes.js check` instead: they wait for a build slot and for the author's game, and a `gradlew` started by hand does neither ([While the Author Plays](testing/while-the-author-plays.md)).
 4. **Push and open a Pull Request:**
    ```bash
    node tools/task.js gh-pr <issue#>
@@ -58,6 +59,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
    - Two PRs that both edit docs conflict in the generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`), and CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
+   - **No need to do that just for the merge train:** a PR that GitHub calls conflicting only because of these four files can go on its list as it is; the train merges `main` in, rebuilds them and waits for the checks. Do it by hand if another file conflicts too, or if you need CI's answer sooner.
 6. **Sync `main` and remove the worktree after merge:**
    Fast-forward `main` in the live Prism instance (`git pull --ff-only`), then remove the merged worktree:
    ```bash

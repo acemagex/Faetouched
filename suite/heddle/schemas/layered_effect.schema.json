@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle layered effect",
+  "description": "An effect file of format 2 (Heddle 0.26.0), assets/<namespace>/heddle_effects/<path>.json: layers for the moments of a spell, or plain layers for anything else (suite/heddle/docs/effect-files.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format"],
+  "oneOf": [{ "required": ["moments"] }, { "required": ["layers"] }],
+  "properties": {
+    "format": { "description": "2.", "const": 2 },
+    "note": { "description": "A remark for whoever reads the file. The game ignores it.", "type": "string" },
+    "moments": {
+      "description": "A spell's: each moment is an effect of its own, <namespace>:<path>/<moment>.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "charge": { "description": "While the spell is wound up, at the hand.", "$ref": "#/$defs/layers" },
+        "release": { "description": "As it leaves the hand.", "$ref": "#/$defs/layers" },
+        "flight": { "description": "While a bolt is on its way, on the bolt; or along a line.", "$ref": "#/$defs/layers" },
+        "impact": { "description": "Where it lands.", "$ref": "#/$defs/layers" },
+        "linger": { "description": "While something lies there: a zone.", "$ref": "#/$defs/layers" },
+        "fade": { "description": "What is left behind. Follows an impact or a linger by itself.", "$ref": "#/$defs/layers" }
+      }
+    },
+    "layers": { "description": "Anything else's: played as one, by the file's own ID.", "$ref": "#/$defs/layers" }
+  },
+  "$defs": {
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": { "$ref": "layer.schema.json#/$defs/layer" }
+    }
+  }
+}
