@@ -1,0 +1,38 @@
+{
+  "note": "Example, not final art: a soft puff, laid over what is behind it and lit by the world.",
+  "sprite": [
+    "minecraft:generic_7",
+    "minecraft:generic_6",
+    "minecraft:generic_5",
+    "minecraft:generic_4",
+    "minecraft:generic_3"
+  ],
+  "burst": 6,
+  "life": [
+    16,
+    30
+  ],
+  "shape": "ball",
+  "radius": 0.25,
+  "speed": [
+    0.2,
+    0.6
+  ],
+  "lift": 0.6,
+  "drag": 0.6,
+  "size": [
+    0.3,
+    0.6
+  ],
+  "colour": {
+    "of": "gem",
+    "towards": "#404040",
+    "by": 0.7
+  },
+  "opacity": [
+    0.5,
+    0.35,
+    0
+  ],
+  "glow": false
+}
