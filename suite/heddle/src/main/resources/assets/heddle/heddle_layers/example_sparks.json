@@ -1,0 +1,32 @@
+{
+  "note": "Example, not final art: bright streaks thrown outwards that slow and fall.",
+  "sprite": "minecraft:generic_0",
+  "burst": 14,
+  "life": [
+    8,
+    16
+  ],
+  "shape": "ball",
+  "radius": 0.1,
+  "speed": [
+    3,
+    7
+  ],
+  "drag": 0.8,
+  "lift": -9,
+  "size": [
+    0.1,
+    0.03
+  ],
+  "stretch": 0.04,
+  "colour": [
+    "#FFFFFF",
+    "gem",
+    "gem"
+  ],
+  "opacity": [
+    1,
+    1,
+    0
+  ]
+}
