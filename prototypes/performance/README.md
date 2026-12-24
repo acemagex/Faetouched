@@ -108,3 +108,11 @@ Without the jar, `node prototypes/performance/beside.js <label> <hours>` waits f
 - The window is hidden, so nothing is shown on the screen. Whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
 - A recording (JFR) and `sampler on` cost time of their own: take shares from those runs, never frame times.
 - JFR looks at no more than five Java threads at a time, so it undercounts when many work at once: compare only threads of the same kind.
+
+## Comparing the Pack Before and After an Update
+
+1. Before the update, keep `client/mods`, `pristine`, `mods.txt`, `neoforge-version.json` and `worlds/base` of the work folder somewhere else. `run.js copy` overwrites all but the world.
+2. After it, make a second work folder with `run.js copy` and give it the same `worlds/base`.
+3. Fly both in one turn, in the order old, new, new, old.
+
+NeoForge 21.1.265 is written into `run.js` (`commandLine`): a pack on another version needs that line changed. The heap and Java's arguments come from the instance as it is on the day.
