@@ -1,0 +1,9 @@
+{
+  "type": "compare",
+  "left": {
+    "type": "cantrip:resistance",
+    "element": "cantrip:fire"
+  },
+  "op": ">",
+  "right": 0
+}

@@ -3,7 +3,7 @@ title: Instinct
 summary: "Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change."
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/instinct/src/**
   - suite/instinct/schemas/**
@@ -26,6 +26,6 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 | File | Kind | Read when you need... |
 |---|---|---|
 | [writing-a-creature.md](writing-a-creature.md) | guide | to write or change a creature: everything for it, with a whole one |
-| [data-formats.md](data-formats.md) | reference | the body, declarations, stories and the log |
+| [data-formats.md](data-formats.md) | reference | the body, declarations, groups, stories and the log |
 | [in-the-game.md](in-the-game.md) | reference | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [engine.md](engine.md) | reference | the tick's order, saving and reloading, the host's seams, the packages |
