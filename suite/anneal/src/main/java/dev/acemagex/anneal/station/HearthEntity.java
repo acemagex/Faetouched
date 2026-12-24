@@ -154,7 +154,7 @@ public final class HearthEntity extends StationEntity implements Fuelled {
         if (next || hearth.now() % LOOKS == 0 && lit != hearth.lasts() > 0) hearth.advance();
     }
 
-    /** This player's use key lays fuel in now (server). */
+    /** This player's use key lays fuel in now. */
     void feeds(final Player player) {
         keys.goesOn(player.getUUID(), Key.FUEL, now());
     }

@@ -917,7 +917,7 @@
       "to": "was.burnt(now())"
     },
     {
-      "name": "the key that laid the last fuel lays the piece in too",
+      "name": "the key that laid the last fuel goes over to the bellows",
       "key": "anneal/a-hand-feeds-the-hearth",
       "row": "anneal-hearth-hands",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
