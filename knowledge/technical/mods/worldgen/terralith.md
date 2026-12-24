@@ -3,7 +3,7 @@ title: Terralith
 summary: "Overhauls overworld terrain and adds 95 biomes built from vanilla blocks, through Lithostitched."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/terralith.json
 ---
@@ -64,7 +64,7 @@ Read from the jars; nothing here has been seen in game yet.
 
 ## Open questions
 
-- Its share of the land was measured after Round 2 ([0012](../../../decisions/0012-disabling-biomes.md), "Round 2 results"): in New World (12) on 2026-11-18 Terralith's kept biomes held 5.8% of land, since they sit only in the vanilla region (see Role). B-031 steps 3 to 5 (2026-11-20 and 21) moved the shares again, so a new `/biome share` run is needed for a current number.
+- Its share of the land was measured after Round 2 of [0012](../../../decisions/0012-disabling-biomes.md): in New World (12) on 2026-11-18 Terralith's kept biomes held 5.8% of land, since they sit only in the vanilla region (see Role). B-031 steps 3 to 5 (2026-11-20 and 21) moved the shares again, so a new `/biome share` run is needed for a current number.
 - Whether its surface rule chain and TerraBlender's work together on every mod's biomes: one clash was found and removed: [TerraBlenderFix](../../../archive/mods-legacy/terrablenderfix.md) (disabled 2026-11-05) merged every mod's rules, so Climate Rivers' unguarded grass rule buried Terralith's, vanilla, Regions Unexplored's and BWG's ground (`terralith:desert_canyon` went from 79% grass to 86% sand with it off; the author saw sand). Open: no top-block check of every mod's biomes since, only the author's surface re-review by shots (B-028, 2026-11-18).
 - Registry counts wait for the next dump.
 

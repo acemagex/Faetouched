@@ -3,7 +3,7 @@ title: "Heddle Timed Input"
 summary: "Beat-based timed input sessions with real-time client frame judging, server rate bounds, and mining suppression."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/timed/**
 depends_on:
@@ -11,7 +11,7 @@ depends_on:
 ---
 # Timed input
 
-A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the design is `api-sketch-0.7.md`, section 7). The client judges every fresh press of the attack button at a block the owner says it applies to, from the press's own time; the server bounds the hits, keeps every beat's result and hands them to the owner; while engaged, ordinary mining is suppressed on the blocks it applies to. Knack's timed strike and Stint's vein beat are built on it.
+A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the design is `api-sketch-0.7.md`, section 7). The client judges every fresh press of the attack button at a block the owner says it applies to, from the press's own time; the server bounds the hits, keeps every beat's result and hands them to the owner; while engaged, ordinary mining is suppressed on the blocks it applies to. Stint's beat (`stint:beat`) is built on it, as Knack's timed strike was until Knack 0.4.0 archived it.
 
 ## The pieces
 

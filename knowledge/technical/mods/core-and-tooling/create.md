@@ -3,7 +3,7 @@ title: Create
 summary: Kinetic tech mod at the centre of the pack.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 
 # Create
@@ -16,7 +16,7 @@ The core tech mod. [Factories](../../../gameplay/factories.md) take Create stres
 
 ## Dependencies
 
-- **Required by:** [Create: Bells & Whistles](../../../archive/mods-legacy/bellsandwhistles.md), [Create Bits 'n' Bobs](../../../archive/mods-legacy/bits_n_bobs.md), [Create: Copycats+](../../../archive/mods-legacy/copycats.md), [Create Heat JS](../../../archive/mods-legacy/create_heat_js.md), [Create Jetpack](../../../archive/mods-legacy/create_jetpack.md), [Create Mechanical Extruder](../../../archive/mods-legacy/create_mechanical_extruder.md), [Create: Mobile Packages](../../../archive/mods-legacy/create_mobile_packages.md), [Create: Power Loader](../../../archive/mods-legacy/create_power_loader.md), [Create cobblestone](../../../archive/mods-legacy/createcobblestone.md), [Create Deco](../../../archive/mods-legacy/createdeco.md), [Create Diesel Generators](createdieselgenerators.md), [Create: Liquid Fuel](../../../archive/mods-legacy/createliquidfuel.md), [Create Ore Excavation](createoreexcavation.md), [KubeJS Diesel Generators](../../../archive/mods-legacy/dg_js.md), [Extended Wrenches](../../../archive/mods-legacy/extendedwrenches.md), and [KubeJS Create](kubejs_create.md).
+- **Required by:** [Create: Bells & Whistles](../../../archive/mods-legacy/bellsandwhistles.md), [Create Bits 'n' Bobs](../../../archive/mods-legacy/bits_n_bobs.md), [Create: Copycats+](../../../archive/mods-legacy/copycats.md), [Create Heat JS](../../../archive/mods-legacy/create_heat_js.md), Create: Better Belt, AgriCraft Create Compat, [Create Mechanical Extruder](../../../archive/mods-legacy/create_mechanical_extruder.md), [Create: Mobile Packages](../../../archive/mods-legacy/create_mobile_packages.md), [Create: Power Loader](../../../archive/mods-legacy/create_power_loader.md), [Create cobblestone](../../../archive/mods-legacy/createcobblestone.md), [Create Deco](../../../archive/mods-legacy/createdeco.md), [Create Diesel Generators](createdieselgenerators.md), [Create: Liquid Fuel](../../../archive/mods-legacy/createliquidfuel.md), [Create Ore Excavation](createoreexcavation.md), [KubeJS Diesel Generators](../../../archive/mods-legacy/dg_js.md), [Extended Wrenches](../../../archive/mods-legacy/extendedwrenches.md), and [KubeJS Create](kubejs_create.md).
 
 ## Integration points
 
