@@ -336,7 +336,7 @@ class DataReaderTest {
     @Test
     void anElementNeedsATagOfKindElementUnderTheSameId() {
         final String el = "{\"format\":1,\"damage_type\":\"cantrip_test:wind\",\"colour\":\"#AABBCC\",\"default_resistance\":0}";
-        assertTrue(refusal(slicePlus("element", "cantrip_test:wind", el), "refused element cantrip_test:wind: ").contains("no tag of kind element"));
+        assertTrue(refusal(slicePlus("element", "cantrip_test:wind", el), "refused element cantrip_test:wind: ").contains("no tag of kind element under the same ID (an element needs one: "));
         final DataReader.Result wrong = slicePlus("element", "cantrip_test:blood", el);
         assertTrue(refusal(wrong, "refused element cantrip_test:blood: ").contains("is of kind theme"));
         final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files = TestEnv.sliceFiles();
