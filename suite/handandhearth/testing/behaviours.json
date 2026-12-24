@@ -142,7 +142,7 @@
     },
     {
       "name": "slots-gone",
-      "says": "what a save has in slots its block no longer has falls beside it",
+      "says": "what a save has in slots its block no longer has falls beside it, and work left without its thing leaves its slot free",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     },
     {

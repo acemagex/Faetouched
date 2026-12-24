@@ -144,6 +144,16 @@ public abstract class SlotsEntity extends HostEntity {
         return slots.get(slot) == Slot.FREE && work(slot).filter(w -> engine().stage(w).isPresent()).isEmpty();
     }
 
+    /** Where nothing was laid only what begins by itself goes on: its file may have changed since, and the parts of a save need not agree. */
+    @Override
+    protected final State kept(final State was) {
+        State is = was;
+        for (int k = 0; k < count(); k++) {
+            if (slots.get(k) == Slot.FREE && work(k).flatMap(w -> engine().process(w.process())).filter(p -> !p.byItself()).isPresent()) is = Hands.off(is, k);
+        }
+        return is;
+    }
+
     /** Whether something goes on in a slot where nothing was laid. */
     private boolean grows(final int slot) {
         return slots.get(slot).thing().isEmpty() && work(slot).isPresent();

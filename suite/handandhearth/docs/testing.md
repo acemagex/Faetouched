@@ -75,7 +75,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `feeds` | A machine's slot for a pool: how much goes in, a hopper above, and nothing that would leave a bottle |
 | `turns` | A table turned round keeps its things, and its parts are put anew |
 | `breaks` | A table taken away drops each thing as it stands, and its parts are gone |
-| `shrinks` | What a save has at a place the block no longer has falls beside it |
+| `shrinks` | What a save has at a place the block no longer has falls beside it; work left without its thing takes no place |
 | `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, 200 to a full table and a full pack, and a full table's word |
 | `guards` | Behind a touch guard nothing is laid, lifted, filled or sent |
 | `mixes` | Things and a bucket go into a vessel one click at a time; work begins once it is a batch and is off again with one too many; the words, the ghost and a comparator |

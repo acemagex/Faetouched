@@ -110,6 +110,11 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** Whether work may begin by itself in a slot with nothing in it. */
     protected abstract boolean begins(int slot);
 
+    /** What of this may go on, by what lies here now: all of it, unless a kind says otherwise. */
+    protected State kept(final State was) {
+        return was;
+    }
+
     /** Where its readings are taken. */
     protected abstract BlockPos from();
 
@@ -354,6 +359,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
             state = Looks.fresh(server(), from(), station(), count()).orElse(null);
             return;
         }
+        state = kept(state);
         if (stood != worldPosition.asLong()) {
             Looks.elsewhere(server(), from(), station(), state).ifPresent(here -> {
                 state = here;
