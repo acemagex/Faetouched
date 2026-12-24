@@ -117,6 +117,7 @@ final class Rows {
         rows.put("grip-ends", this::gripEnds);
         rows.put("grip-leaves", this::gripLeaves);
         rows.put("throw", this::flung);
+        rows.put("throw-aslant", this::flungAslant);
         rows.put("cost", this::cost);
     }
 
@@ -1293,6 +1294,25 @@ final class Rows {
                     far[0] = p[0].player.getX() - panda[0].getX();
                     check(far[0] > 5, () -> "they flew " + far[0] + " blocks: " + plot.say());
                     check(p[0].player.getHealth() == p[0].player.getMaxHealth(), () -> "nothing was there to hurt them");
+                });
+    }
+
+    /** A tree trunk that stands aslant of it: whoever is thrown there slides on along one side of it, and is hurt all the same. */
+    private void flungAslant(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] panda = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        hand(s, panda, p, 14).run(() -> {
+            plot.yard(LONG - 1);
+            for (int y = 1; y <= 5; y++) plot.level.setBlock(plot.origin.offset(16, y, WIDE / 2 - 3), Blocks.STONE.defaultBlockState(), 2);
+            grabs(panda[0], p[0]);
+        }).when("it to have them", 30, () -> state(panda[0]).equals("hold"), () -> {
+            check(life(panda[0]).senses.read("wall") != null, () -> "it sees no wall");
+            minds.tell(panda[0], "throw", true);
+        }).when("it to let go", 20, () -> !p[0].player.isPassenger(), () -> check(p[0].player.getHealth() == p[0].player.getMaxHealth(), () -> "they are hurt in its hand"))
+                .when("the trunk to hurt them", 30, () -> p[0].player.getHealth() < p[0].player.getMaxHealth(), () -> {
+                    final double off = p[0].player.position().subtract(plot.origin.getX() + 16.5, 0, plot.origin.getZ() + WIDE / 2 - 2.5).horizontalDistance();
+                    check(off < 2.5, () -> "something " + off + " blocks from the trunk hurt them: " + plot.say());
                 });
     }
 

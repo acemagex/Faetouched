@@ -444,7 +444,7 @@ function leshyShowStand(show, mob, now, partial) {
 
 // ---- whoever is in its hand ----
 //
-// Instinct holds them on a seat that rides it (its aspect "grip"), 0.6 above their feet; where the hand is, is said here, on both sides alike: from the clip its state plays
+// Instinct holds them on a seat that rides it (its aspect "grip"), 0.6 above their feet, as it is for a player: it grabs nobody else. Where the hand is, is said here, on both sides alike: from the clip its state plays
 // and the game time that began at, and between two clips from the pose it stands or walks in.
 var LESHY_HAND_BLEND = 3 // ticks a clip of its tree is blended in for (leshyShowSteps)
 var leshyHands = {}      // by side and UUID: { who, tick, at: [right, up, ahead], walked }

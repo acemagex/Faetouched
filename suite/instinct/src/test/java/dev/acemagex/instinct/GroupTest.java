@@ -296,6 +296,32 @@ class GroupTest {
         assertEquals(List.of(229), given, "it is over at 200, the round at 201, the pause at 241, and a bite takes 12");
     }
 
+    /** However long it holds someone, and whatever the pause is: whoever is free again has a moment before the next blow. */
+    @Test
+    void whoeverIsLetGoHasAMoment() {
+        for (int held = 1; held < 100; held++) {
+            for (final double chance : new double[] {0, 0.5, 0.999}) {
+                final Turns t = new Turns(() -> chance);
+                wish(t, 1, GORE, 5, 9);
+                t.tick(0);
+                assertTrue(t.begin(id(1)));
+                int given = -1;
+                for (int now = 1; now < 400 && given < 0; now++) {
+                    wish(t, 2, BITE, 9, 1);
+                    t.tick(now);
+                    if (t.mine(id(2))) given = now;
+                    if (now == 18 + held) t.end(id(1));
+                }
+                final String at = "held for " + held + " with " + chance + ": ";
+                final int falls = given + 12;
+                assertTrue(falls - 18 >= 40, at + "it falls " + (falls - 18) + " ticks after the blow");
+                assertTrue(falls - (18 + held) >= 10, at + "it falls " + (falls - 18 - held) + " ticks after they are free");
+                if (held > 30) assertTrue(falls - (18 + held) >= 40, at + "it falls " + (falls - 18 - held) + " ticks after they are free");
+                if (held < 28 && chance == 0) assertEquals(40, falls - 18, at + "a short one lengthens no pause");
+            }
+        }
+    }
+
     @Test
     void anAttackBrokenOffEarnsThePause() {
         final Turns t = new Turns(() -> 0);
