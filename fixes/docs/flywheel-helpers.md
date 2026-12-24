@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Flywheel's Helper Threads"
 summary: "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/flywheel/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/flywheel/**
@@ -55,6 +55,25 @@ Windows knows five steps for Java's ten priorities: 1-2, 3-4, 5-6, 7-8 and 9-10.
 | Load, priority 10 | 1.9 | 0.6 | 0 of 3 |
 
 7 is the lowest priority at which no late frame waited for the lock. The server's long ticks were the same at every priority. The helpers use 1 to 2% of one processor over open land, so raising them takes next to nothing from other threads there.
+
+## The Test Flights
+
+The whole pack in a hidden window, no shaders, the three states taking turns within one flight. Each figure stands for 60 to 80 seconds.
+
+| Place | Frames over 50 ms a minute: `flywheel` | `higher` | `none` |
+|---|---|---|---|
+| New land, no other load | 22.9 | not flown | 0 |
+| New land beside eight busy threads | 293.1 | 1.6 | 11.0 |
+| Create base, no other load | 0 | 0 | 0 |
+| Create base beside eight busy threads | 2.1 | 1.1 | 0 |
+
+- **What was left** beside the load was not Flywheel: 2 of the 3 late frames in `higher` and 12 of the 14 in `none` stood mostly in stops of the whole game that spark's background profiler asks for.
+- **The wake-up call:** the drawing thread was seen inside it 5,645 times in `flywheel`, never in `higher`, and 6 times in `none`, all in four frames that had begun before the command.
+- **What it costs:** at the Create base (about 1,400 machines, no frame limit) a frame takes 1.99 ms in `flywheel` and 2.11 ms in `none`, 6% more (0 to 12%). For `higher` the flight can't tell (2.17 ms, between 2% less and 22% more). Beside the load neither is slower.
+- **The world** gains and loses nothing: beside the load the server was more than 100 ms late 85 times a minute in `flywheel`, 93 in `higher` and 82 in `none`, while single stretches of one state range from 54 to 156.
+- **The log** has no kind of error that flights without the switch lack.
+
+Memory was short during the flight over new land (2.0 to 2.7 GB free). That holds for all three states alike, as they took turns.
 
 ## Tests
 
