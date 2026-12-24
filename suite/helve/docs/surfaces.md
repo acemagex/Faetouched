@@ -95,4 +95,4 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 
 Letting go of the button, looking away or opening a screen ends the press.
 
-**A model that fails to draw hides every surface:** Heddle then stops drawing and picking all of Helve's scenes until the game restarts, whichever mod the model is from.
+**A part whose model fails to draw** (Heddle 0.24.1 or later) isn't drawn until it shows another model, but it can still be pressed. The other parts are drawn as before ([Heddle's rules](../../heddle/docs/scenes-props-and-drawings.md)).
