@@ -1,7 +1,6 @@
 package dev.acemagex.helve.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.helve.api.Fan;
@@ -49,13 +48,5 @@ class FanRingTest {
         assertEquals(1, r.at(FanRing.RADIUS, 0));
         assertEquals(2, r.at(0, -FanRing.RADIUS));
         assertEquals(3, r.at(-FanRing.RADIUS, 0));
-    }
-
-    @Test
-    void aSecondClickWhileWalkingMeansWhatTheFirstDid() {
-        assertTrue(FanRing.settling(0, 1));
-        assertTrue(FanRing.settling(10, Math.cos(Math.toRadians(2.5))), "a hand is never quite still");
-        assertFalse(FanRing.settling(11, 1), "after half a second it is where the crosshair is");
-        assertFalse(FanRing.settling(1, Math.cos(Math.toRadians(4))), "who turns, chooses");
     }
 }

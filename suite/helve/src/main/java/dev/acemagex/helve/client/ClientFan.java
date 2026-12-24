@@ -3,62 +3,39 @@ package dev.acemagex.helve.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.Scene;
-import dev.acemagex.heddle.api.TargetId;
-import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.helve.Helve;
 import dev.acemagex.helve.surface.FanMessages;
 import dev.acemagex.helve.surface.FanMessages.Offered;
+import dev.acemagex.helve.client.OpenFan.Aim;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The fan this player has open: where it stands, which choice they look at, and what their buttons do to it. */
 final class ClientFan {
 
-    private static final ResourceLocation KIND = ResourceLocation.fromNamespaceAndPath(Helve.MOD_ID, "fan");
     private static final int AWAY_TICKS = 10;
     private static final double WALK = 2;         // blocks
-    private static final double BESIDE = 0.94;    // the cosine of about 20 degrees: looking so near to what the fan is about, it opens around the crosshair
-    private static final double OUT = 0.83;       // of about 34 degrees: looking so far from it, too, or the ring would open unseen
     private static final int FLAT = 110;          // GUI pixels to a block of the ring, on the screen
 
-    /** One fan. {@code eye}, {@code view}, {@code ahead}, {@code right} and {@code up} are as they were when it opened. */
-    private record Open(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 view, Vec3 ahead, Vec3 right, Vec3 up, Vec3 feet, TargetIdentity target, FanHand hand) {
-
-        Vec3 middle() {
-            return eye.add(ahead.scale(FanRing.REACH));
-        }
-    }
-
-    /** Where the crosshair meets the ring's plane. */
-    private record Aim(double right, double up) {
-    }
-
-    private Open open;
+    private OpenFan open;
     private List<Offered> choices = List.of();
     private Aim aim;
-    /** Where the crosshair met it as it opened, and the ticks since. */
-    private Aim opened;
+    /** Ticks since it opened. */
     private int age;
     private int away;
     /** The last fan that is over here: news of it may still be on its way. */
     private int over;
-    /** The button is down since a fan took it: until it comes up, it must not work what is behind. */
-    private boolean taken;
-    /** The press that is down, or that came up in this tick, picked from a fan or closed one. */
-    private boolean worked;
+    private final FanButton button = new FanButton();
     /** The ring as Heddle has it, and what it was made from. */
     private Scene placed;
     private List<Offered> placedOf;
@@ -69,7 +46,7 @@ final class ClientFan {
     }
 
     boolean pressTaken() {
-        return worked;
+        return button.used();
     }
 
     void show(final FanMessages.ShowFan m) {
@@ -80,24 +57,13 @@ final class ClientFan {
         final LocalPlayer p = mc.player;
         if (p == null || mc.level == null) return;
         away();
-        final Vec3 eye = p.getEyePosition();
-        final Vec3 view = p.getViewVector(1);
-        final Vec3 to = m.about().subtract(eye);
-        final double off = to.normalize().dot(view);
-        final Vec3 ahead = m.flat() || to.length() < 0.01 || off > BESIDE || off < OUT ? view : to.normalize();
-        final double yaw = Math.toRadians(p.getYRot());
-        final boolean steep = ahead.horizontalDistance() < 0.1;
-        final Vec3 right = steep ? new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)) : new Vec3(-ahead.z, 0, ahead.x).normalize();
-        final Vec3 up = right.cross(ahead);
         int middle = -1;
         for (int i = 0; i < choices.size(); i++) if (choices.get(i).choice().middle()) middle = i;
-        final FanRing ring = new FanRing(choices.size(), middle);
-        final TargetIdentity target = TargetIdentity.of(KIND, mc.level.dimension(), new TargetId.AtBlock(BlockPos.containing(eye.add(ahead.scale(FanRing.REACH)))));
-        open = new Open(m.number(), m.flat(), ring, eye, view, ahead, right, up, p.position(), target, new FanHand(mc.options.keyUse.isDown(), taken));
+        open = OpenFan.at(m.number(), m.flat(), new FanRing(choices.size(), middle), m.about(), mc.level.dimension(), p.getEyePosition(), p.getViewVector(1), p.getYRot(), p.position(),
+                button.hand(mc.options.keyUse.isDown()));
         away = 0;
         age = 0;
-        aim = pointed(p);
-        opened = aim;
+        aim = Aim.MIDDLE;
     }
 
     void gone(final FanMessages.GoneFan m) {
@@ -109,7 +75,7 @@ final class ClientFan {
     private void away() {
         if (open == null) return;
         over = Math.max(over, open.number());
-        taken = Minecraft.getInstance().options.keyUse.isDown();
+        button.over(Minecraft.getInstance().options.keyUse.isDown());
         if (placed != null) HeddleClientApi.scenes().remove(Helve.FAN, open.target());
         placed = null;
         open = null;
@@ -125,24 +91,12 @@ final class ClientFan {
         open = null;
         aim = null;
         placed = null;
-        taken = false;
-        worked = false;
+        button.clear();
         over = 0;   // another server counts anew
     }
 
     private void look(final LocalPlayer p) {
-        aim = FanRing.settling(age, p.getViewVector(1).dot(open.view())) ? opened : pointed(p);
-    }
-
-    /** A flat ring turns with the eye and stays put as the player walks; one in the world stands where it is. */
-    private Aim pointed(final LocalPlayer p) {
-        final Vec3 view = p.getViewVector(1);
-        final Vec3 to = open.flat() ? open.ahead().scale(FanRing.REACH) : open.middle().subtract(p.getEyePosition());
-        final double facing = view.dot(open.ahead());
-        final double along = to.dot(open.ahead());
-        if (facing < 0.1 || along <= 0.05) return null;
-        final Vec3 at = view.scale(along / facing).subtract(to);
-        return new Aim(at.dot(open.right()), at.dot(open.up()));
+        aim = open.aimed(age, p.getEyePosition(), p.getViewVector(1));
     }
 
     /** Which choice is under the crosshair, or -1. */
@@ -163,12 +117,12 @@ final class ClientFan {
     }
 
     private void act(final FanHand.Act a, final LocalPlayer p) {
+        if (a == FanHand.Act.NONE) return;
+        button.use();
         final Offered at = looked();
         if (a == FanHand.Act.CLOSE) {
-            worked = true;
             close();
         } else if (a == FanHand.Act.PICK && at != null) {
-            worked = true;
             p.swing(InteractionHand.MAIN_HAND);
             PacketDistributor.sendToServer(new FanMessages.PickFan(open.number(), at.choice().key(), at.revision()));
             away();
@@ -183,8 +137,9 @@ final class ClientFan {
     /** Before anything else hears of a click. */
     void clicked(final InputEvent.InteractionKeyMappingTriggered e) {
         final LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null) return;
-        if (!e.isUseItem() || open == null && !taken) return;
+        if (p == null || !e.isUseItem()) return;
+        button.clicked();
+        if (open == null && !button.taken()) return;
         e.setCanceled(true);
         e.setSwingHand(false);
         if (open == null) return;
@@ -196,10 +151,7 @@ final class ClientFan {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer p = mc.player;
         final boolean down = mc.options.keyUse.isDown();
-        if (!down) {
-            taken = false;
-            worked = false;
-        }
+        button.tick(down);
         if (open == null) return;
         age++;
         if (p == null || mc.level == null) {

@@ -13,9 +13,6 @@ final class FanRing {
     static final double AWAY = 1;
     private static final double WIDEST = 0.2;
     private static final double WIDEST_SHEET = 0.32;
-    /** Ticks after it opened, and how far the view may turn in them (the cosine of 3 degrees), for a second click in the same place. */
-    private static final int SETTLING = 10;
-    private static final double STEADY = 0.9986;
 
     record Spot(double right, double up) {
     }
@@ -46,16 +43,6 @@ final class FanRing {
     /** How wide two upright squares may be that stand there and only touch: their sides count, not the straight line between them. */
     static double beside(final Spot a, final Spot b) {
         return Math.max(Math.abs(a.right() - b.right()), Math.abs(a.up() - b.up()));
-    }
-
-    /**
-     * Whether a player still points where they did as the ring opened. It stays in its place, so one who walks has it slide
-     * from under the crosshair: until they turn to choose, or half a second has gone, that is not taken for pointing elsewhere.
-     *
-     * @param along the view now, along what it was then: the cosine of the angle between them
-     */
-    static boolean settling(final int age, final double along) {
-        return age <= SETTLING && along >= STEADY;
     }
 
     /** How wide and high the sheet behind each choice is: as large as leaves a gap to the next one. */

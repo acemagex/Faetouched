@@ -26,7 +26,7 @@ final class FanScene {
     private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
     /** Blocks. A block looked at is a cube that wide, so the sheet and the words stand clear of half of it. */
     static final double ICON = 0.22;
-    static final double LOOKED = 1.3;
+    static final double LOOKED = 1.3;   // times as large, and still within its sheet
     static final double CLEAR = 0.15;
     private static final float ROW = 0.05F;
     private static final float MARK = 0.12F;
@@ -70,13 +70,14 @@ final class FanScene {
         final Vector3f upright = new Vector3f(turn.x + 90, turn.y, 0);   // a text lies on its back until it is turned up
         final List<PropLine> props = new ArrayList<>();
         final List<Drawing> words = new ArrayList<>();
+        final double sheet = ring.sheet();
+        final double icon = Math.min(ICON, sheet / LOOKED);
         for (int i = 0; i < things.size(); i++) {
             final Thing t = things.get(i);
             final FanRing.Spot s = ring.spots().get(i);
-            final double sheet = ring.sheet();
             // keys by place, since a choice may be named anything: the order never changes while a fan is open
             props.add(PropLine.of("sheet" + i, new PropModel.Model(SHEET), middle, new PropPose(facing.at(s.right(), s.up(), -CLEAR), turn, (float) (sheet * size(-CLEAR)), MIDDLE), "").withAlpha(SHEET_SEEN));
-            props.add(PropLine.of("choice" + i, t.icon(), middle, new PropPose(facing.at(s.right(), s.up(), 0), turn, (float) (ICON * (i == looked ? LOOKED : 1)), MIDDLE), "")
+            props.add(PropLine.of("choice" + i, t.icon(), middle, new PropPose(facing.at(s.right(), s.up(), 0), turn, (float) (icon * (i == looked ? LOOKED : 1)), MIDDLE), "")
                     .withAlpha(t.grey() ? GREY_SEEN : 1));
             if (t.grey()) words.add(word("mark" + i, middle, facing.at(s.right(), s.up() + MARK / 2, CLEAR), upright, Component.literal("✖"), sheet, MARK).withArgb(RED));
             if (!t.tag().getString().isEmpty()) {

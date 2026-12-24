@@ -70,7 +70,7 @@ class FanHandTest {
         assertTrue(h.ready());
         hold(h, SEED, 1);   // looked away: the bar is empty
         hold(h, CAP, 3);
-        assertEquals(Act.NONE, h.tick(false, CAP), "let go early");
+        assertEquals(Act.USED, h.tick(false, CAP), "let go early");
     }
 
     @Test
@@ -94,6 +94,20 @@ class FanHandTest {
         hold(h, GREY, 2);
         assertEquals(Act.NONE, h.tick(false, GREY));
         assertEquals(Act.PICK, h.press(SEED), "from then on a click picks");
+    }
+
+    /** Another mod may count the same press: let go on what can't be picked so, it was still meant for the fan. */
+    @Test
+    void lettingGoOnWhatCannotBePickedUsesThePressUp() {
+        for (final Under at : new Under[] {GREY, CAP}) {
+            final FanHand turned = new FanHand(true, false);
+            hold(turned, SEED, 2);
+            assertEquals(Act.USED, turned.tick(false, at), "turned to it and let go at once");
+            assertEquals(Act.PICK, turned.press(SEED), "the fan stays");
+            final FanHand stayed = new FanHand(true, false);
+            hold(stayed, at, 2);
+            assertEquals(Act.NONE, stayed.tick(false, at), "a tap where the fan opened may be the second click of the one that opened it");
+        }
     }
 
     // ---- it opened with the button up

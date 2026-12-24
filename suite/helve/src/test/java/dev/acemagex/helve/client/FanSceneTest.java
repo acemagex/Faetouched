@@ -138,6 +138,15 @@ class FanSceneTest {
     }
 
     @Test
+    void theOneLookedAtStaysWithinItsSheet() {
+        for (int n = 1; n <= Fan.MAX_CHOICES; n++) for (int middle = -1; middle <= 0; middle++) {
+            final FanRing r = new FanRing(n, middle);
+            final Scene s = FanScene.of(TARGET, MIDDLE, WAYS.get(0), r, java.util.Collections.nCopies(n, new FanScene.Thing(ICON, Component.empty(), false)), n - 1);
+            assertTrue(s.prop("choice" + (n - 1)).orElseThrow().pose().scale() <= r.sheet() + 1e-6, n + " choices, middle " + middle);
+        }
+    }
+
+    @Test
     void theOneLookedAtIsLarger() {
         final Scene s = ring(WAYS.get(0), 4, 2);
         assertTrue(s.prop("choice2").orElseThrow().pose().scale() > s.prop("choice1").orElseThrow().pose().scale());

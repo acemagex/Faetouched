@@ -8,7 +8,8 @@ import java.util.Objects;
  */
 final class FanHand {
 
-    enum Act { NONE, PICK, CLOSE }
+    /** {@code USED}: it was let go to choose, but on nothing that can be picked so. Nothing happens, and no other mod may count it as a press of its own. */
+    enum Act { NONE, USED, PICK, CLOSE }
 
     /** The choice under the crosshair, as far as the button cares. */
     record Under(String key, int revision, boolean grey, int hold) {
@@ -75,7 +76,8 @@ final class FanHand {
         on = null;
         held = 0;
         if (opened && at == null) return Act.CLOSE;
-        return full || opened && takes(at) && !holds(at) ? Act.PICK : Act.NONE;
+        if (full || opened && takes(at) && !holds(at)) return Act.PICK;
+        return opened ? Act.USED : Act.NONE;
     }
 
     /** Another offer under the same name empties the bar; a new look doesn't. */
