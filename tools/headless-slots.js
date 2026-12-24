@@ -15,6 +15,7 @@
 //   slots/queue/<kind>-*.json  runs waiting for a slot of that kind, served oldest first.
 //   slots/queue/whole-*.json   takers of the whole computer (acquireAll, `headless-test.js whole`), oldest first.
 //   slots/whole-last.json      when the last whole turn ended: runs that were waiting then go before the next one.
+//   slots/idle.json            since when each holder's programs have used no processor time (noteIdle).
 //   slots/game.json            the author's game, open or just closed: nothing new starts then (game-pause.js).
 //   slots/.mutex               held for a few milliseconds while a run looks at the slots and takes one.
 //   settings.json              {"packSlots": N}: the author's cap on pack slots, 1 to 3 (default 3);
@@ -45,7 +46,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const game = require('./game-pause.js');
 
 const NONHEAP_GB = 1.5; // a server's memory beyond its heap (metaspace, threads, code cache, buffers)
@@ -115,20 +116,21 @@ function slotNames(kind, settings) {
 
 // ---------------------------------------------------------------- processes
 
-// Every process with its parent, command line and the memory it holds ({ pid, ppid, name, cmd, memGb }, memGb from the
-// working set): all of them, since a chain of parents may pass through any shell. Throws if they can't be listed.
+// Every process with its parent, command line, the memory it holds, when it started and the processor time it has used
+// ({ pid, ppid, name, cmd, memGb, born, cpu }, memGb from the working set, born in ms, cpu in seconds; the last two on Windows): all of them, since a chain of parents may pass through any shell. Throws if they can't be listed.
 // UTF-8, since PowerShell's own encoding turns an arrow or a curly quote in anyone's command line into a control
 // character or a bare quote, and the JSON can't be read (2026-12-23: it ended waits of hours).
 const PS_UTF8 = '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; ';
 function listProcesses() {
   if (process.platform === 'win32') {
-    const script = PS_UTF8 + "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress";
+    const script = PS_UTF8 + "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,WorkingSetSize,CreationDate,KernelModeTime,UserModeTime | ConvertTo-Json -Compress";
     const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', maxBuffer: 1 << 26 });
     if (r.status !== 0) throw new Error(`Get-CimInstance failed (exit ${r.status}): ${(r.stderr || '').trim().slice(0, 200)}`);
     const text = (r.stdout || '').trim();
     if (!text) return [];
     const j = JSON.parse(text);
-    return (Array.isArray(j) ? j : [j]).map((p) => ({ pid: p.ProcessId, ppid: p.ParentProcessId, name: p.Name, cmd: p.CommandLine, memGb: Number(p.WorkingSetSize || 0) / 2 ** 30 }));
+    return (Array.isArray(j) ? j : [j]).map((p) => ({ pid: p.ProcessId, ppid: p.ParentProcessId, name: p.Name, cmd: p.CommandLine, memGb: Number(p.WorkingSetSize || 0) / 2 ** 30,
+      born: Number((/\d{12,}/.exec(String(p.CreationDate)) || [NaN])[0]), cpu: (Number(p.KernelModeTime || 0) + Number(p.UserModeTime || 0)) / 1e7 }));
   }
   const r = spawnSync('ps', ['-axo', 'pid=,ppid=,rss=,args='], { encoding: 'utf8', maxBuffer: 1 << 26 });
   if (r.status !== 0) throw new Error(`ps failed (exit ${r.status})`);
@@ -141,21 +143,51 @@ function listProcesses() {
 // Locks with heldGb, the memory each one's server holds now.
 const withHeld = (locks, processes) => locks.map((l) => Object.assign({}, l, { heldGb: l.build ? treeGb(processes, [l.borrower || l.toolPid, ...wrappers(l, processes).map((p) => p.pid)]) : heldGb(processes, l.serverPid) }));
 
-// The memory the Java processes among and under these pids hold now.
-function treeGb(processes, roots) {
-  const seen = new Set(roots);
-  let sum = processes.filter((p) => seen.has(p.pid) && /java/i.test(p.name || '')).reduce((n, p) => n + (p.memGb || 0), 0);
+// The processes among and under these pids. One that is older than its parent is not its child: Windows gave the pid of
+// its dead parent to another program.
+function tree(processes, roots) {
+  const seen = new Map(processes.filter((p) => roots.includes(p.pid)).map((p) => [p.pid, p]));
   for (let grew = true; grew;) {
     grew = false;
     for (const p of processes) {
-      if (seen.has(p.pid) || !seen.has(p.ppid)) continue;
-      seen.add(p.pid);
+      if (seen.has(p.pid) || !seen.has(p.ppid) || p.born < seen.get(p.ppid).born) continue;
+      seen.set(p.pid, p);
       grew = true;
-      if (/java/i.test(p.name || '')) sum += p.memGb || 0;
     }
   }
-  return sum;
+  return [...seen.values()];
 }
+
+// The memory the Java processes among them hold now.
+const treeGb = (processes, roots) => tree(processes, roots).filter((p) => /java/i.test(p.name || '')).reduce((n, p) => n + (p.memGb || 0), 0);
+
+// ---- a holder that hangs. On 2026-12-23 a test stood still from 22:54 to 01:55 and kept its build slot, and everyone
+// waited. So each full look adds up the processor time of a holder's programs; one that has used next to none for IDLE_MS
+// is named by `slots` and in what the waiters print. It is only named: ending it is up to the session it belongs to.
+const IDLE_MS = 10 * 60000;
+const IDLE_SHARE = 0.005; // of one processor: a Java program that hangs still ticks a little
+const idleFile = (scratch) => path.join(slotsDir(scratch), 'idle.json');
+
+// Gives each lock idleMs. Not a held server, a place or a whole turn, which may rightly do nothing (a turn has its --minutes).
+function noteIdle(scratch, locks, processes, at) {
+  const was = readLock(idleFile(scratch)) || {};
+  const seen = {};
+  for (const l of locks) {
+    const roots = [l.borrower || l.toolPid, l.serverPid, ...wrappers(l, processes).map((p) => p.pid)];
+    const its = tree(processes, roots);
+    if (l.unreadable || l.command === 'hold' || l.place || l.whole && !l.borrower || !its.length || its.some((p) => p.cpu === undefined)) continue;
+    const cpu = its.reduce((n, p) => n + p.cpu, 0);
+    const key = `${roots[0]} ${(l.borrowed || l).started}`;
+    const w = was[l.slot];
+    // A sum that fell: one of its programs has ended, so it goes on.
+    const still = w && w.key === key && w.at <= at && cpu >= w.cpu && cpu - w.cpu <= 1 + IDLE_SHARE * (at - w.at) / 1000;
+    seen[l.slot] = still ? w : { key, cpu, at };
+    l.idleMs = at - seen[l.slot].at;
+  }
+  if (JSON.stringify(seen) !== JSON.stringify(was)) game.write(idleFile(scratch), seen);
+  return locks;
+}
+const hangs = (l) => l.idleMs >= IDLE_MS;
 
 // The memory a lock's server holds now (0 while it has none).
 function heldGb(processes, pid) {
@@ -268,7 +300,7 @@ function liveLocks(scratch, processes, log, listedAt) {
       log(`note: removed a stale lock on slot ${slot} (its ${lock.command || 'run'}, tool pid ${lock.toolPid}${lock.serverPid ? `, server pid ${lock.serverPid}` : ''}, since ${lock.started}, has ended)`);
     }
   }
-  return out;
+  return noteIdle(scratch, out, processes, listedAt === undefined ? Date.now() : listedAt);
 }
 
 // Whether a run inside a whole turn works in this slot now: its process, or the server it started, still runs.
@@ -284,7 +316,7 @@ function describeLock(l) {
   if (l.unreadable) return `${l.slot}: being written`;
   const since = l.started ? l.started.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC') : '?';
   const until = l.until ? `, until ${l.until.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC')}` : '';
-  return `${l.slot}: ${l.place ? 'place' : l.command || 'run'} by pid ${l.toolPid} since ${since}${l.what ? ` (${l.what})` : ''}${until}`;
+  return `${l.slot}: ${l.place ? 'place' : l.command || 'run'} by pid ${l.toolPid} since ${since}${l.what ? ` (${l.what})` : ''}${until}${hangs(l) ? `, SEEMS TO HANG: no processor time for ${Math.round(l.idleMs / 60000)} min` : ''}`;
 }
 
 // Runs a function while holding the mutex file. Spins (25 ms) while another holds it; a mutex whose owner has gone or
@@ -1000,7 +1032,7 @@ function* borrowSteps(opts, want, deps, id) {
         keepFreeGb: want.keepFreeGb,
       });
       if (!mem.ok) return { why: `memory: ${mem.why}` };
-      const taken = Object.assign({}, lock, { borrower: process.pid, borrowed: { command: want.command, what: want.what, started: new Date(now()).toISOString(), ...(want.tool ? { tool: want.tool } : {}) }, serverPid: null, heapGb: want.heapGb, reserveGb, port: want.port || null });
+      const taken = Object.assign({}, lock, { idleMs: undefined, borrower: process.pid, borrowed: { command: want.command, what: want.what, started: new Date(now()).toISOString(), ...(want.tool ? { tool: want.tool } : {}) }, serverPid: null, heapGb: want.heapGb, reserveGb, port: want.port || null });
       fs.writeFileSync(lockFile(scratch, lock.slot), `${JSON.stringify(taken, null, 2)}\n`);
       return { lock: taken, mem };
     }, { now });
@@ -1045,6 +1077,38 @@ function* borrowSteps(opts, want, deps, id) {
 // until KEEP_MS have passed, about what one full build takes, and queues again then. With a place in the queue for each
 // 15-second build, 47 of them waited 20 minutes each (2026-12-23). The slot goes when the process ends.
 const KEEP_MS = 4 * 60000;
+// deps.minutes: how long one call may take; then its Gradle is ended and the result says timedOut. The call blocks this
+// process, so a small helper of its own keeps the time (limitMain). A mutant set gives each piece PIECE_MINUTES.
+const BUILD_MINUTES = 60;
+const PIECE_MINUTES = 15;
+const LIMIT_ARG = '--end-build-after';
+function limitBuild(slot, minutes) {
+  const child = spawn(process.execPath, [__filename, LIMIT_ARG, String(minutes * 60000), String(process.pid), slot], { stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true });
+  child.on('error', (e) => console.error(`note: this build has no time limit (${e.message})`));
+  child.unref();
+  return () => child.kill();
+}
+
+// The helper: ends the Gradle that carries this slot's mark and runs under this tool, with all that it started.
+function limitMain([ms, tool, slot]) {
+  const end = Date.now() + Number(ms);
+  setInterval(() => {
+    if (!pidAlive(Number(tool))) process.exit();
+    if (Date.now() < end) return;
+    const procs = listProcesses();
+    const under = tree(procs, [Number(tool)]);
+    const its = tree(procs, wrappers({ build: true, slot }, under).map((p) => p.pid));
+    console.error(`ended after its time limit of ${Math.round(Number(ms) / 6000) / 10} min: the Gradle in ${slot}, ${its.length} process(es)`);
+    for (const p of its) {
+      try {
+        process.kill(p.pid, 'SIGKILL');
+      } catch (e) {
+        if (e.code !== 'ESRCH') console.error(`note: pid ${p.pid} could not be ended (${e.message})`);
+      }
+    }
+    process.exit();
+  }, Math.min(5000, Number(ms)));
+}
 // Between two calls it also pauses for the author's game: it gives its slot back, so that a server the author holds has the
 // memory, and queues at its old place in the line for the rest of its time.
 let kept = null; // { slot, until, scratch }
@@ -1058,7 +1122,7 @@ function withBuildSlot(what, fn, deps = {}) {
   const scratch = deps.scratch || path.join(os.homedir(), 'faetouched-headless');
   const before = env[BUILD_ENV];
   // "whole" is there for older copies of the tool, which can't use a turn's slots: this one takes one of them properly.
-  if ((before && !(before === 'whole' && env[WHOLE_ENV])) || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn([]);
+  if ((before && !(before === 'whole' && env[WHOLE_ENV])) || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return fn(BUILD_SLOTS.includes(before) ? [`-D${BUILD_MARKER}=${before}`] : []);
   const tool = path.basename(process.argv[1] || 'node');
   const now = deps.now || Date.now;
   if (kept && (kept.scratch !== scratch || now() >= kept.until)) dropKept();
@@ -1079,11 +1143,16 @@ function withBuildSlot(what, fn, deps = {}) {
   const { slot } = kept;
   let done = false;
   env[BUILD_ENV] = slot.slot;
+  const minutes = deps.minutes || BUILD_MINUTES;
+  const from = Date.now();
+  const inTime = limitBuild(slot.slot, minutes);
   try {
     const result = fn([`-D${BUILD_MARKER}=${slot.slot}`]);
     done = true;
+    if (result && result.status && Date.now() - from >= minutes * 60000) result.timedOut = true;
     return result;
   } finally {
+    inTime();
     if (before) env[BUILD_ENV] = before;
     else delete env[BUILD_ENV];
     if (!deps.keep || !done || now() >= kept.until) dropKept();
@@ -1152,6 +1221,7 @@ function status(scratch, deps = {}) {
   const theirs = authorsGame(procs, locks);
   const open = game.record(scratch, theirs, { alive: deps.alive, now: deps.now, quietMs: deps.quietMs });
   for (const p of clientsOutside(procs, locks).filter((c) => !theirs.includes(c))) L.push(`  a test client runs outside the slots: pid ${p.pid} (no whole turn or place starts beside it)`);
+  for (const l of locks.filter(hangs)) L.unshift(`SEEMS TO HANG: ${describeLock(l)}. If it is yours, look at it and end it; if not, tell its session`);
   if (open) L.unshift(`EVERYTHING STANDS STILL: ${open.why}`);
   for (const k of ['whole', 'pack', 'bare', 'build']) {
     const q = queueEntries(scratch, k, procs, listedAt);
@@ -1168,5 +1238,13 @@ function status(scratch, deps = {}) {
 module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, SHORT_MS,
-  authorsGame, locksNow, gameLook, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
+  authorsGame, locksNow, gameLook, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, PIECE_MINUTES, IDLE_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };
+
+if (require.main === module) {
+  if (process.argv[2] === LIMIT_ARG) limitMain(process.argv.slice(3));
+  else {
+    console.error('nothing to run here: the slots are shown by node tools/headless-test.js slots');
+    process.exitCode = 2;
+  }
+}

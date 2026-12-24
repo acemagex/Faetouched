@@ -397,6 +397,82 @@ function writeLock(scratch, slot, lock) {
     assert.deepStrictEqual(locks(), []);
   });
 
+  await test('a holder whose programs use no processor time is named; one that works, a held server, a place and a whole turn are not', () => {
+    const scratch = tmp();
+    const t0 = Date.now();
+    writeLock(scratch, 'build-1', { command: 'build', build: true, tool: 'stint-mutants.js', what: 'eight planted faults', toolPid: 50 });
+    writeLock(scratch, 'pack-1', { toolPid: 60 });
+    writeLock(scratch, 'pack-2', { command: 'hold', toolPid: 70 });
+    writeLock(scratch, 'pack-3', { command: 'hold', place: true, toolPid: 80 });
+    writeLock(scratch, 'bare', { command: 'whole', whole: 'w', toolPid: 90 });
+    const cpu = { gradle: 100, test: 40, server: 10, stranger: 0 };
+    const born = t0 - 1e6;
+    const procs = () => [
+      { pid: 50, ppid: 1, name: 'node.exe', cmd: 'node C:/x/tools/stint-mutants.js', cpu: 1, born },
+      { pid: 51, ppid: 50, name: 'java.exe', cmd: 'java -Dfaetouched.build=build-1', cpu: cpu.gradle, born },
+      ...(cpu.test === null ? [] : [{ pid: 52, ppid: 51, name: 'java.exe', cmd: 'java worker', cpu: cpu.test, born }]),
+      { pid: 53, ppid: 50, name: 'java.exe', cmd: 'java', cpu: (cpu.stranger += 1000), born: born - 5 }, // older than its "parent": another's
+      { pid: 60, ppid: 1, name: 'node.exe', cmd: TOOL, cpu: 1, born }, { pid: 61, ppid: 60, name: 'java.exe', cmd: SERVER, cpu: cpu.server, born },
+      ...[70, 80, 90].map((pid) => ({ pid, ppid: 1, name: 'node.exe', cmd: TOOL, cpu: 1, born })),
+    ];
+    const look = (min) => s.liveLocks(scratch, procs(), quiet, t0 + min * 60000);
+    const named = (locks) => locks.filter((l) => /SEEMS TO HANG/.test(s.describeLock(l))).map((l) => l.slot);
+    assert.deepStrictEqual(named(look(0)), []);
+    cpu.server += 30;
+    assert.deepStrictEqual(named(look(9)), []);
+    cpu.gradle += 2; // a hung Java program ticks a little
+    cpu.server += 30;
+    const at11 = look(11);
+    assert.deepStrictEqual(named(at11), ['build-1']);
+    assert.match(s.describeLock(at11.find((l) => l.slot === 'build-1')), /no processor time for 11 min/);
+    cpu.test = null; // one of its programs ended: it goes on
+    assert.deepStrictEqual(named(look(12)), []);
+    cpu.gradle += 60;
+    assert.deepStrictEqual(named(look(22)), ['pack-1'], 'the build works again, the server now stands still');
+    writeLock(scratch, 'pack-1', { toolPid: 60, started: '2026-12-13T02:00:00.000Z' });
+    assert.deepStrictEqual(named(look(23)), [], 'a new run in the same slot starts afresh');
+  });
+
+  await test('slots says first which holder seems to hang', () => {
+    const scratch = tmp();
+    writeLock(scratch, 'build-2', { command: 'build', build: true, tool: 'x.js', what: 'a hung test', toolPid: 50 });
+    const procs = [{ pid: 50, ppid: 1, name: 'node.exe', cmd: 'node x.js', cpu: 1, born: Date.now() - 1e7 }];
+    s.liveLocks(scratch, procs, quiet, Date.now() - 23 * 60000);
+    assert.match(s.status(scratch, { processes: () => procs, log: quiet, ...roomy }), /^SEEMS TO HANG: build-2: .*a hung test.*no processor time for 23 min/);
+  });
+
+  await test('a build past its time limit is ended with all it started, and nothing else is; one in time is left alone', () => {
+    const scratch = tmp();
+    fs.writeFileSync(path.join(scratch, '.faetouched-headless'), '');
+    const java = path.join(scratch, process.platform === 'win32' ? 'java.exe' : 'java'); // Node under Java's name: only Java programs count as a build
+    try {
+      fs.linkSync(process.execPath, java);
+    } catch (e) {
+      fs.copyFileSync(process.execPath, java);
+    }
+    const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+    const pidFile = path.join(scratch, 'pid');
+    const wait = 'setInterval(() => {}, 1000);';
+    const hang = `const c = require('child_process').spawn(process.execPath, ['-e', '${wait}'], { stdio: 'inherit' }); require('fs').writeFileSync(process.argv[1], String(c.pid)); ${wait}`;
+    const other = spawn(java, ['-e', wait, 'other'], { stdio: 'ignore' }); // this tool's own, without the slot's mark
+    const deps = { scratch, env: {}, processes: () => [{ pid: process.pid, name: 'node.exe', cmd: 'node C:/x/tools/test-headless-slots.js' }], log: quiet, javaw: () => [], totalmem: () => 31, freemem: () => 20 };
+    try {
+      const t = Date.now();
+      const r = s.withBuildSlot('x', (mark) => spawnSync(java, ['-e', hang, '--', pidFile, ...mark], { encoding: 'utf8', timeout: 90000 }), { ...deps, minutes: 0.05 });
+      assert.ok(Date.now() - t < 80000, 'the limit ended it, not this test');
+      assert.strictEqual(r.timedOut, true);
+      assert.strictEqual(alive(Number(fs.readFileSync(pidFile, 'utf8'))), false, 'what it started is gone too');
+      assert.strictEqual(alive(other.pid), true);
+      assert.deepStrictEqual(fs.readdirSync(path.join(scratch, 'slots')).filter((f) => f.endsWith('.build.json')), []);
+      const ok = s.withBuildSlot('x', (mark) => spawnSync(java, ['-e', '0', '--', ...mark]), { ...deps, minutes: 1 });
+      assert.deepStrictEqual([ok.status, ok.timedOut], [0, undefined]);
+      assert.deepStrictEqual(s.withBuildSlot('x', (mark) => mark, { ...deps, env: { FAETOUCHED_BUILD_SLOT: 'build-2' } }), ['-Dfaetouched.build=build-2'], "a build inside another carries its mark, so that one's limit finds it");
+    } finally {
+      other.kill();
+      spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 500)']); // Windows keeps the program file for a moment
+    }
+  });
+
   await test('a slot folder: libraries hard-linked (or copied) from the install, the EULA line carried, nothing redone', () => {
     const scratch = tmp();
     const lib = path.join(scratch, 'server', 'libraries', 'net', 'neoforged', 'neoforge', '21.1.265');

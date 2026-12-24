@@ -3,7 +3,7 @@ title: Headless Server & Slots
 summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - tools/headless-test.js
   - tools/headless-slots.js
@@ -12,6 +12,7 @@ covers:
 relates_to:
   - knowledge/guides/testing/dev-loop-and-author-checks.md
   - knowledge/guides/testing/test-packs.md
+  - knowledge/guides/testing/where-jobs-run.md
   - knowledge/lessons/suite-and-testing.md
 ---
 
@@ -27,6 +28,8 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 - **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. A mutant tool keeps its slot for 4 minutes of short builds, then queues again. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
 - **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB, with one mod 0.7 to 1.0 GB (both with a 2 GB heap).
 - **Waiting is cheap:** a waiter that is behind another, finds every slot held, lacks free memory or sees a held `whole` turn lists the processes every 5 minutes only. Copies of the tool from before 2026-12-23 do so every 5 seconds, and 20 of them cost about 2 processors: merge `main` into such a branch.
+- **A holder that hangs:** when a run's or build's programs have used next to no processor time for 10 minutes, `slots` says `SEEMS TO HANG` in its first lines, and so do the waiters. If it is yours, look at it and end it; if not, tell its session. Never flagged: `hold`, a place, a whole turn (it has its `--minutes`). Only full looks measure, so nothing shows until 10 minutes after the first one.
+- **Time limits:** each Gradle call in a build slot is ended with all it started after 60 minutes, a piece of a mutant set after 15 (`withBuildSlot`, `minutes`). A mutant ended so counts as `MISSED` with "it ran past its time limit", never as caught. A script of your own gets the 60 minutes if it goes through `withBuildSlot` and passes the marks it is given to Gradle; for small pieces, pass `minutes`.
 - **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
 
 ## While the Author Plays (`tools/game-pause.js`)
@@ -55,18 +58,6 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 - **A `hold`:** it waits while one is up, and holds nothing and nobody up meanwhile. A `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
 - **A hidden client plays no sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
-
-## GitHub's Side of a Run (`tools/github-twin.js`)
-
-The same job for the same commit runs here and on GitHub, and the tool compares the two by name. This PC's result alone decides; nothing here is left out for it, and no pull request needs it.
-
-1. `node tools/github-twin.js start anneal-mutants` starts GitHub's side: a clean checkout, its commit pushed.
-2. `node tools/github-twin.js local anneal-mutants` runs this PC's side and logs it.
-3. `node tools/github-twin.js compare anneal-mutants` names every verdict that differs (exit 0: none, 1: some, 3: a side isn't done). `pairs` counts the comparisons per job.
-
-- **Limits:** at most 8 of these runs at once over all sessions, one per commit and job, none while a pull request's checks wait for a runner, 60 minutes each. A new start on the same branch cancels the older one. No schedule.
-- **Never there:** the full pack, clients, timings, secrets, and Minecraft's own files in a log, an artifact or the cache.
-- **A new job** needs a line in `JOBS` and one in `.github/workflows/twin.yml` (the test compares them): `node tools/test-github-twin.js`.
 
 ## A Place for Another Program (`headless-test.js place`)
 
