@@ -14,7 +14,7 @@
 //                                                (it also clears stale locks and the tickets of waiters that are gone)
 //   node tools/headless-test.js slots --other-games <off|gentle|still>   what another heavy game than Minecraft does, at the
 //                                               author's word only (tools/game-pause.js; off unless they chose)
-//   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [-- <command>]  have the whole computer: no run or build
+//   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [--first] [-- <command>]  have the whole computer: no run or build
 //                                                of this tool beside it (see below)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
 //                                                isn't ours, beside our runs and builds (see below)
@@ -23,7 +23,7 @@
 //
 // Whole: one place in one queue for every slot at once, for work that must run alone (a timed run, a scripted client).
 // Runs and builds already waiting go first, running ones finish, later ones wait. It waits while a Minecraft client runs
-// outside the slots or a server is held (hold), up to --wait <min> (default 240; --no-wait: exit 2). It prints one line when it holds everything and
+// outside the slots or a server is held (hold), up to --wait <min> (default 900; --no-wait: exit 2). It prints one line when it holds everything and
 // one when it lets go: when its command ends, after --minutes (counted from then), when its stop file appears (the first
 // line names it), or on Ctrl+C. The last three end the command and what
 // it started (not a program whose own parent has ended, as after `start`). A run, bare run or build that the
@@ -33,6 +33,8 @@
 // this way; taking slots one by one jams (2026-12-23), and a process that holds one can no longer wait for another.
 // When the author's game opens, the turn has two minutes and is then ended, unless --pauses says that its command stops by
 // itself between two pieces (tools/whole-run.js, whileGame): then it stands still, its --minutes too, until the game has closed.
+// --first: only when the author says that this one goes next. It then stands before everyone who waits, other turns too; what
+// runs ends normally, and `slots` shows it as first in the line.
 //
 // Place: starts nothing, only keeps a pack slot and --memory GB (all the other program may use, not a heap) in the
 // slots' memory rule. It waits its turn like a run, up to --wait <min> (default 240; --no-wait: exit 2), and never starts
@@ -42,12 +44,17 @@
 // never touched: end it first. Exit: 0 after the time or the stop file, 130 on Ctrl+C, 2 if it never held a place.
 //
 // Series: for many short bare runs in a row (a set of planted faults). It waits its turn like one bare run, up to --wait <min>
-// (default 240; --no-wait: exit 2), prints SERIES HELD and starts the command; each `run --bare` in it uses the slot without
+// (default 900; --no-wait: exit 2), prints SERIES HELD and starts the command; each `run --bare` in it uses the slot without
 // queueing. At most 30 minutes and two series at once, so that a single run always finds a bare slot. When the time is up the slot
 // is let go and the command goes on: the run in progress finishes, later ones queue one by one. Builds queue as always, so
 // build before the series, not in it. When the author's game opens, its runs stop and start again as single ones do, and
 // its minutes stand still. --memory <GB>: the largest heap its runs use (default 1). Ctrl+C or the stop file (named in the
 // first line) ends the command too. Exit: the command's own code; 2 if it never held the slot.
+// When only series keep a whole turn waiting, a series gives way before its next run (SERIES GIVES WAY) and goes on after the turn
+// (SERIES GOES ON); the run waits meanwhile, and neither its --wait nor the series' minutes count that time.
+//
+// Giving up: a command whose wait runs out ends with the line "GAVE UP: never ran, waited <n> min, <n> ahead" and exit code
+// 75, whatever its own codes above; `slots` shows when each one that waits will.
 //
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
@@ -87,7 +94,7 @@
 //
 // Options (all commands):
 //   --scratch <dir>   where the server lives (default: ~/faetouched-headless)
-//   --wait <min>      run, bare and hold: wait up to this long for a slot (default 240; hold: 0); --no-wait: fail at once.
+//   --wait <min>      run, bare and hold: wait up to this long for a slot (default 240; whole and series: 900; hold: 0); --no-wait: fail at once.
 //                     run and bare: --wait given also waits, up to as long again, for the game to be closed
 //   --pack <dir>      the pack folder to test (default: the folder above tools/; for hold, the instance --mods is in)
 //   --mods <dir>      the jars (default: <pack>/minecraft/mods); a worktree has none
@@ -217,7 +224,7 @@ function parseArgs(argv) {
     argv = argv.slice(0, argv.indexOf('--'));
     if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
   }
-  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses' };
+  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses', '--first': 'first' };
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
@@ -270,6 +277,7 @@ function parseArgs(argv) {
     if (!opts.memoryGiven) opts.memory = BARE_MEMORY_GB;
   }
   if (opts.pauses && !(opts.command === 'whole' && opts.run)) throw new Error('--pauses is for whole with a command that pauses by itself (tools/whole-run.js, whileGame)');
+  if (opts.first && opts.command !== 'whole') throw new Error('--first is for whole, and only at the author\'s word');
   if (opts.command === 'place') {
     if (!opts.memoryGiven) throw new Error('place needs --memory <GB>: all the memory the other program may use');
     if (/whole computer/i.test(opts.what) || /[\r\n]/.test(opts.what)) throw new Error('a place\'s --what is one line and does not say "whole computer": scripts look for that');
@@ -2055,7 +2063,7 @@ function describeRun(opts, command) {
 // points the run at the slot's own server folder. afterTake runs once the slot is held (the game check again: a wait
 // can be long). The caller releases the slot in a finally.
 async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb, ticketAt) {
-  const handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind, command, heapGb: opts.memory, what: describeRun(opts, command), port, keepFreeGb, ticketAt, besideGame: command === 'hold' || opts.allowClient });
+  const handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind, command, heapGb: opts.memory, what: describeRun(opts, command), port, keepFreeGb, ticketAt, began: Boolean(ticketAt), besideGame: command === 'hold' || opts.allowClient });
   try {
     if (afterTake) afterTake();
     const made = slots.prepareSlotFolder(opts.scratch, handle.slot);
@@ -2894,7 +2902,7 @@ async function wholeCommand(opts) {
     });
   }
   let turn = null;
-  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, pauses: opts.pauses }, { stopped: () => fs.existsSync(stopFile) });
+  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, pauses: opts.pauses, first: opts.first }, { stopped: () => fs.existsSync(stopFile) });
   const from = Date.now();
   const timers = [];
   try {
@@ -3015,9 +3023,14 @@ async function seriesCommand(opts) {
   }
   let limit = null;
   let stopWatch = null;
+  let wayWatch = null;
   let endWatch = () => {};
+  let comeBack = () => {}; // removes the word that the series will be back
+  let away = null; // the wait for a slot after it gave way
+  let over = false;
+  const take = (wait, series) => slots.acquireSlot(wait, { kind: 'bare', command: 'series', heapGb: opts.memory, series, what: opts.what }, { stopped: () => over || fs.existsSync(stopFile) });
   try {
-    handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind: 'bare', command: 'series', heapGb: opts.memory, series: { minutes: opts.minutes }, what: opts.what }, { stopped: () => fs.existsSync(stopFile) });
+    handle = await take({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { minutes: opts.minutes });
     const from = Date.now();
     const letGo = (why) => {
       if (!handle) return;
@@ -3029,25 +3042,56 @@ async function seriesCommand(opts) {
     };
     const overAt = () => letGo(`its ${opts.minutes} min are over. The run in progress finishes; later ones of this command queue one by one`);
     let left = opts.minutes * 60000;
-    let since = Date.now();
+    let since = null; // null: its time stands still
+    const id = handle.lock.series;
+    const go = () => {
+      since = Date.now();
+      limit = setTimeout(overAt, left);
+    };
+    const stand = () => {
+      clearTimeout(limit);
+      if (since) left -= Date.now() - since;
+      since = null;
+    };
     console.log(`SERIES HELD (${handle.slot}) until ${handle.lock.until}: ${opts.what} (to end it early, create ${stopFile})`);
-    limit = setTimeout(overAt, left);
+    go();
     // The author's game: each run makes room and starts again by itself (runServer), so only the time stands still.
-    endWatch = game.watch({
+    const watchGame = () => game.watch({
       look: () => slots.gameLook(opts.scratch, { small: true }),
       onOpen: (s) => {
         console.log(`${s.why}. The series stands still until it has closed`);
-        clearTimeout(limit);
-        left -= Date.now() - since;
+        stand();
         handle.update({ paused: true });
       },
       onClosed: () => {
         console.log('the series goes on');
-        since = Date.now();
-        limit = setTimeout(overAt, left);
+        go();
         handle.update({ paused: undefined, until: new Date(since + left).toISOString() });
       },
     });
+    endWatch = watchGame();
+    const stepAside = async () => {
+      stand();
+      endWatch();
+      endWatch = () => {};
+      const held = handle;
+      handle = null;
+      comeBack = slots.giveWay(opts.scratch, held);
+      console.log('SERIES GIVES WAY: a whole turn waits for nothing else. It goes on after that turn');
+      try {
+        handle = await take({ scratch: opts.scratch, wait: opts.wait || undefined }, { minutes: left / 60000, id });
+        console.log(`SERIES GOES ON (${handle.slot}) until ${handle.lock.until}`);
+        go();
+        endWatch = watchGame();
+      } catch (e) {
+        if (!e.stopped) console.error(`${e.message}\nthe series is over; later runs of its command queue one by one`);
+      } finally {
+        comeBack();
+      }
+    };
+    wayWatch = setInterval(() => {
+      if (handle && slots.asksToGiveWay(handle)) away = stepAside();
+    }, 1000);
     stopWatch = setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: 1, cut: true }), 1000);
     let child = null;
     const closed = new Promise((r) => {
@@ -3070,16 +3114,21 @@ async function seriesCommand(opts) {
       });
     });
     const how = await ended;
+    over = true;
+    clearInterval(wayWatch);
     if (how.cut && child) {
       endTree(child);
       await Promise.race([closed, sleep(30000)]);
     }
+    await away; // stops at its next look
     letGo(how.why);
     return how.code;
   } finally {
     clearTimeout(limit);
     clearInterval(stopWatch);
+    clearInterval(wayWatch);
     endWatch();
+    comeBack();
     if (handle) handle.release();
     removeInScratch(opts, stopFile);
   }
@@ -3115,7 +3164,7 @@ if (require.main === module) {
     (code) => process.exit(code),
     (e) => {
       console.error(`headless-test: ${e.message}`);
-      process.exit(2);
+      process.exit(e.gaveUp ? e.exit : 2);
     }
   );
 }
